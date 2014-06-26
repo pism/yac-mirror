@@ -889,6 +889,26 @@ module mo_yac_finterface
 
   end interface
 
+  interface
+
+     subroutine yac_cput_ptr_ ( field_id,         &
+                                collection_size,  &
+                                send_field,       &
+                                info,             &
+                                ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       type(c_ptr)                   :: send_field(*)       !< [IN] returned field handle
+       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cput_ptr_
+
+  end interface
+
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for receiving coupling fields

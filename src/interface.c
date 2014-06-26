@@ -272,7 +272,7 @@ void yac_cconnect_subdomains ( int const comp_id,
   init_domain(domain, component_comm, subdomains, nbr_subdomain_ids, domain_name );
 
   /**
-   *  \todo 
+   *  \todo
    *  - The enddef_domain call should be moved to a dedicated enddef routine for the initialisation process
    **/
 
@@ -534,7 +534,7 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
 void yac_cdef_mask ( int const * mask_data,
                      int points_id,
                      int * mask_id ) {
-       
+
   struct mask * mask;
   struct points * points;
 
@@ -795,7 +795,7 @@ void yac_cget ( int const field_id,
 
 /* ---------------------------------------------------------------------- */
 
- 
+
 void yac_cput_ ( int const field_id,
                  int const nbr_hor_points,
                  int const collection_size,
@@ -853,6 +853,66 @@ void yac_cput_ ( int const field_id,
   free(send_field_);
 
   free(num_points);
+}
+
+/* ---------------------------------------------------------------------- */
+
+
+void yac_cput_ptr_ ( int const field_id,
+                     int const collection_size,
+                     double ** send_field,   // send_field[collection_size *
+                                             //            nSubdomains *
+                                             //            nPointSets][Points]
+                     int    *info,
+                     int    *ierr ) {
+
+  /* Needed to transfer from Fortran data structure to C */
+
+  struct coupling_field *cpl_field;
+
+  double **** send_field_;
+
+  int num_subdomains, num_pointsets;
+
+  if (collection_size != 1)
+    abort_message ( "ERROR: collection size != 1 is not yet supported.",
+                    __FILE__, __LINE__ );
+
+  cpl_field = unique_id_to_pointer(field_id);
+
+  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_pointsets  = get_coupling_field_num_pointsets(cpl_field);
+
+  send_field_ = malloc(collection_size * sizeof(*send_field_));
+
+  for (unsigned h = 0; h < collection_size; ++h) {
+
+    send_field_[h] = malloc(num_subdomains * sizeof(**send_field_));
+
+    for (unsigned i = 0; i < num_subdomains; i++) {
+
+      send_field_[h][i] = malloc(num_pointsets * sizeof(***send_field_));
+
+      for (unsigned j = 0; j < num_pointsets; j++) {
+        send_field_[h][i][j] = *send_field;
+        send_field++;
+      }
+    }
+  }
+
+  /* We do not have to allocate a third dimension here. It should be sufficient
+     to pass the pointer. Upon return the real data should have been saved by
+     the comm_bsend of the MPI if not already communicated to the remote process */
+
+  yac_cput ( field_id, collection_size, send_field_[0], info, ierr );
+
+  for (unsigned h = 0; h < collection_size; ++h) {
+    for (unsigned i = 0; i < num_subdomains; ++i)
+      free(send_field_[h][i]);
+    free(send_field_[h]);
+  }
+  free(send_field_);
+
 }
 
 /* ---------------------------------------------------------------------- */

@@ -324,6 +324,23 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/** Sending of the coupling fields
+
+     \param field_id           - 
+     \param collection_size    -
+     \param send_field_        - send buffer
+     \param info               - returned info
+     \param ierror             - returned error
+*/
+
+void yac_cput_ptr_ ( int const field_id,
+                     int const collection_size,
+                     double ** send_field_,
+                     int    *info,
+                     int    *ierr );
+
+/* -------------------------------------------------------------------------------- */
+
 /** End of the definition phase, invocation of the search
 
      \param nbr_comps          - number of components defined on the calling process
