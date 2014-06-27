@@ -1,4 +1,3 @@
-#define VERBOSE1
 /**
  * @file test_config_xml.c
  *
@@ -39,16 +38,13 @@
 #include <ctype.h>
 
 #include "tests.h"
-#include "utils.h"
 #include "config_xml.h"
-
 
 /**
  * Executes all given interface functions. Based on examples/config_xml_example.c
  * written by Teresa Holfeld.
  *
  */
-
 
 // macros for indices
 #define FIRST          0
@@ -71,8 +67,6 @@ static const char FIRST_NAME[] = "ICON-ocean";
 static const char NON_EXISTENT[] = "Non-existent";
 static const char TRANSIENT_STANDARD_NAME_EXAMPLE[] = "sea_surface_temperature";
 
-
-
 int main(void) {
 #ifdef USE_XML2
 
@@ -94,7 +88,7 @@ int main(void) {
 #ifdef VERBOSE
    printf("Number of components: %d\n", a);
 #endif
-   if ( a != 3 ) abort_message("unexpected number of components\n", __FILE__, __LINE__);
+   if ( a != 3 ) PUT_ERR ("unexpected number of components.\n");
    // expected: exists == 1
    exists = yac_xml_component_name_exists_in_xml(FIRST_NAME);
 
@@ -103,7 +97,7 @@ int main(void) {
       printf("Component with name '%s' exists. \n", FIRST_NAME);
    }
 #endif
-   if (!exists) abort_message("unexpected component name\n", __FILE__, __LINE__);
+   if (!exists) PUT_ERR ("unexpected component name.\n");
 
    // expected: exists == 0
    exists = yac_xml_component_name_exists_in_xml(NON_EXISTENT);
@@ -112,7 +106,7 @@ int main(void) {
       printf("Component with name '%s' does not exist. \n", NON_EXISTENT);
    }
 #endif
-   if (exists) abort_message("unexpected component name\n", __FILE__, __LINE__);
+   if (exists) PUT_ERR ("unexpected component name.\n");
 
    // expected: exists == 1
    exists = yac_xml_component_id_exists_in_xml(FIRST_ID);
@@ -121,7 +115,7 @@ int main(void) {
       printf("Component with ID '%d' exists. \n", FIRST_ID);
    }
 #endif
-   if (!exists) abort_message("unexpected component id\n", __FILE__, __LINE__);
+   if (!exists) PUT_ERR ("unexpected component id.\n");
 
    // expected: exists == 0
    exists = yac_xml_component_id_exists_in_xml(THIRTEENTH_ID);
@@ -130,19 +124,19 @@ int main(void) {
       printf("Component with ID '%d' does not exist. \n", THIRTEENTH_ID);
    }
 #endif
-   if (exists) abort_message("unexpected component name\n", __FILE__, __LINE__);
+   if (exists) PUT_ERR ("unexpected component name.\n");
 
    int b = yac_xml_get_component_id(FIRST);
 #ifdef VERBOSE
    printf("ID of component %d: %d\n", FIRST, b);
 #endif
-   if ( b != 1 ) abort_message("unexpected component id\n", __FILE__, __LINE__);
+   if ( b != 1 ) PUT_ERR ("unexpected component id.\n");
 
    int c = yac_xml_get_component_id_by_component_name(FIRST_NAME);
 #ifdef VERBOSE
    printf("ID of component '%s': %d \n", FIRST_NAME, c);
 #endif
-   if ( c != 1 ) abort_message("unexpected component id\n", __FILE__, __LINE__);
+   if ( c != 1 ) PUT_ERR ("unexpected component id.\n");
 
    yac_xml_component * a_component = malloc(sizeof(yac_xml_component));
    yac_xml_get_component(FIRST, a_component);
@@ -172,57 +166,57 @@ int main(void) {
 #ifdef VERBOSE
    printf("Get component name of %d: %s \n", FIRST, a_name);
 #endif
-   if (strcmp(a_name, "ICON-ocean") == 1) abort_message("unexpected component name\n", __FILE__, __LINE__);
+   if (strcmp(a_name, "ICON-ocean") == 1) PUT_ERR ("unexpected component name.\n");
 
    const char * b_name = yac_xml_get_component_name_by_component_id(FIRST_ID);
 #ifdef VERBOSE
    printf("Get component name by component ID %d: %s \n", FIRST_ID, b_name);
 #endif
-   if (strcmp(b_name, "ICON-ocean") == 1) abort_message("unexpected component name\n", __FILE__, __LINE__);
+   if (strcmp(b_name, "ICON-ocean") == 1) PUT_ERR ("unexpected component name.\n");
 
    const char * a_model = yac_xml_get_component_model(FIRST);
 #ifdef VERBOSE
    printf("Get component model of %d: %s \n", FIRST, a_model);
 #endif
-   if (strcmp(a_model, "some_model...") == 1) abort_message("unexpected component model\n", __FILE__, __LINE__);
+   if (strcmp(a_model, "some_model...") == 1) PUT_ERR ("unexpected component model.\n");
 
    const char * b_model = yac_xml_get_component_model_by_component_id(FIRST_ID);
 #ifdef VERBOSE
    printf("Get component model by component ID %d: %s \n", FIRST_ID, b_model);
 #endif
-   if (strcmp(b_model, "some_model...") == 1) abort_message("unexpected component model\n", __FILE__, __LINE__);
+   if (strcmp(b_model, "some_model...") == 1) PUT_ERR ("unexpected component model.\n");
 
    const char * a_simulated = yac_xml_get_component_simulated(FIRST);
 #ifdef VERBOSE
    printf("Get component simulated of %d: %s \n", FIRST, a_simulated);
 #endif
-   if (strcmp(a_simulated, "ocean") == 1) abort_message("unexpected component\n", __FILE__, __LINE__);
+   if (strcmp(a_simulated, "ocean") == 1) PUT_ERR ("unexpected component.\n");
 
    const char * b_simulated = yac_xml_get_component_simulated_by_component_id(FIRST_ID);
 #ifdef VERBOSE
    printf("Get component simulated by ID %d: %s \n", FIRST_ID, b_simulated);
 #endif
-   if (strcmp(b_simulated, "ocean") == 1) abort_message("unexpected component\n", __FILE__, __LINE__);
+   if (strcmp(b_simulated, "ocean") == 1) PUT_ERR ("unexpected component.\n");
 
    int a_no_t = yac_xml_get_number_of_transient_grid_refs(FIRST);
 #ifdef VERBOSE
    printf("Get number of transients in component %d: %d \n", FIRST, a_no_t);
 #endif
-   if ( a_no_t != 5 ) abort_message("unexpected number of transients\n", __FILE__, __LINE__);
+   if ( a_no_t != 5 ) PUT_ERR ("unexpected number of transients.\n");
 
    int b_no_t = yac_xml_get_number_of_transient_grid_refs_by_component_id(FIRST_ID);
 #ifdef VERBOSE
    printf("Get number of transients in component by component ID %d: %d \n",
          FIRST_ID, b_no_t);
 #endif
-   if ( b_no_t != 5 ) abort_message("unexpected number of transients\n", __FILE__, __LINE__);
+   if ( b_no_t != 5 ) PUT_ERR ("unexpected number of transients.\n");
 
    int transient_grid_ref_id = yac_xml_get_transient_grid_ref_id(FIRST, THIRD);
 #ifdef VERBOSE
    printf("Get transient grid ref id of transient_grid_ref no. %d of component no. %d: %d \n",
          THIRD, FIRST, transient_grid_ref_id);
 #endif
-   if ( transient_grid_ref_id != 3 ) abort_message("unexpected transient_grid_ref_id\n", __FILE__, __LINE__);
+   if ( transient_grid_ref_id != 3 ) PUT_ERR ("unexpected transient_grid_ref_id.\n");
 
    int transient_grid_ref_id_by_component_id =
          yac_xml_get_transient_grid_ref_id_by_component_id(FIRST_ID, THIRD);
@@ -231,7 +225,7 @@ int main(void) {
             THIRD, FIRST_ID, transient_grid_ref_id_by_component_id);
 #endif
    if ( transient_grid_ref_id_by_component_id != 3 )
-	   abort_message("unexpected transient_grid_ref_id_by_component_id\n", __FILE__, __LINE__);
+	   PUT_ERR ("unexpected transient_grid_ref_id_by_component_id.\n");
 
    int transient_ref = yac_xml_get_transient_id_by_transient_grid_ref_id(FIRST,
          SECOND_ID);
@@ -239,7 +233,7 @@ int main(void) {
    printf("Get transient id by transient_grid_ref with ID %d in component with index %d: %d \n",
                SECOND_ID, FIRST, transient_ref);
 #endif
-   if ( transient_ref != 1 ) abort_message("unexpected transient_ref\n", __FILE__, __LINE__);
+   if ( transient_ref != 1 ) PUT_ERR ("unexpected transient_ref.\n");
 
    int transient_ref_by_component_id =
          yac_xml_get_transient_id_by_transient_grid_ref_id_by_component_id(FIRST_ID,
@@ -248,14 +242,14 @@ int main(void) {
    printf("Get transient id by transient_grid_ref with ID %d in component with ID %d: %d \n",
                   SECOND_ID, FIRST_ID, transient_ref_by_component_id);
 #endif
-   if ( transient_ref_by_component_id != 1 ) abort_message("unexpected transient_ref_by_component_id\n", __FILE__, __LINE__);
+   if ( transient_ref_by_component_id != 1 ) PUT_ERR ("unexpected transient_ref_by_component_id.\n");
 
    int grid_ref = yac_xml_get_grid_id_by_transient_grid_ref_id(SECOND, FIRST_ID);
 #ifdef VERBOSE
    printf("Get grid id by transient_grid_ref with ID %d in component with index %d: %d \n",
                   FIRST_ID, SECOND, grid_ref);
 #endif
-   if ( grid_ref != 2 ) abort_message("unexpected grid_ref\n", __FILE__, __LINE__);
+   if ( grid_ref != 2 ) PUT_ERR ("unexpected grid_ref.\n");
 
    int grid_ref_by_component_id =
          yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(SECOND_ID,
@@ -264,7 +258,7 @@ int main(void) {
    printf("Get grid id by transient_grid_ref with ID %d in component with ID %d: %d \n",
                      FIRST_ID, SECOND_ID, grid_ref_by_component_id);
 #endif
-   if ( grid_ref_by_component_id != 2 ) abort_message("unexpected grid_ref_by_component_id\n", __FILE__, __LINE__);
+   if ( grid_ref_by_component_id != 2 ) PUT_ERR ("unexpected grid_ref_by_component_id.\n");
 
    //* transients *************************************************************/
 
@@ -276,7 +270,7 @@ int main(void) {
 #ifdef VERBOSE
    printf("Number of transients: %d \n", no_t_total);
 #endif
-   if ( no_t_total != 9 ) abort_message("unexpected no_t_total\n", __FILE__, __LINE__);
+   if ( no_t_total != 9 ) PUT_ERR ("unexpected no_t_total.\n");
 
    int t_id = yac_xml_get_transient_id_by_transient_standard_name(
          TRANSIENT_STANDARD_NAME_EXAMPLE);
@@ -284,7 +278,7 @@ int main(void) {
    printf("Get transient ID by transient standard name '%s': %d \n",
          TRANSIENT_STANDARD_NAME_EXAMPLE, t_id);
 #endif
-   if ( t_id != 1 ) abort_message("unexpected transient_id\n", __FILE__, __LINE__);
+   if ( t_id != 1 ) PUT_ERR ("unexpected transient_id.\n");
 
   // expected: exists == 1
    exists = yac_xml_transient_id_exists_in_xml(FIRST_ID);
@@ -293,7 +287,7 @@ int main(void) {
       printf("Transient with ID '%d' exists. \n", FIRST_ID);
    }
 #endif
-   if ( !exists ) abort_message("nonexisting entry\n", __FILE__, __LINE__);
+   if ( !exists ) PUT_ERR ("nonexisting entry.\n");
 
    // expected: exists == 0
    exists = yac_xml_transient_id_exists_in_xml(THIRTEENTH_ID);
@@ -302,7 +296,7 @@ int main(void) {
       printf("Transient with ID '%d' does not exist. \n", THIRTEENTH_ID);
    }
 #endif
-   if ( exists ) abort_message("unexpected existing entry\n", __FILE__, __LINE__);
+   if ( exists ) PUT_ERR ("unexpected existing entry.\n");
 
    const char * a_standard_name = yac_xml_get_transient_standard_name_by_transient_id(
          FIRST_ID);
@@ -321,7 +315,7 @@ int main(void) {
             TRANSIENT_STANDARD_NAME_EXAMPLE);
    }
 #endif
-   if ( !exists ) abort_message("nonexisting entry\n", __FILE__, __LINE__);
+   if ( !exists ) PUT_ERR ("nonexisting entry.\n");
 
    // expected: exists == 0
    exists = yac_xml_transient_standard_name_exists_in_xml(NON_EXISTENT);
@@ -331,7 +325,7 @@ int main(void) {
             NON_EXISTENT);
    }
 #endif
-   if ( exists ) abort_message("unexpected entry\n", __FILE__, __LINE__);
+   if ( exists ) PUT_ERR ("unexpected entry.\n");
 
    yac_xml_transient * a_t = malloc(sizeof(yac_xml_transient));
    yac_xml_get_transient(FIRST, a_t);
@@ -378,7 +372,7 @@ int main(void) {
       printf("Grid with ID '%d' exists. \n", FIRST_ID);
    }
 #endif
-   if ( !exists ) abort_message("nonexisting entry\n", __FILE__, __LINE__);
+   if ( !exists ) PUT_ERR ("nonexisting entry.\n");
 
    // expected: exists == 0
    exists = yac_xml_grid_id_exists_in_xml(THIRTEENTH_ID);
@@ -387,7 +381,7 @@ int main(void) {
       printf("Grid with ID '%d' does not exist. \n", THIRTEENTH_ID);
    }
 #endif
-   if ( exists ) abort_message("unexpected entry\n", __FILE__, __LINE__);
+   if ( exists ) PUT_ERR ("unexpected entry.\n");
 
    const char * a_alias_name = yac_xml_get_grid_alias_name_by_grid_id(FIRST_ID);
 #ifdef VERBOSE
@@ -417,7 +411,7 @@ int main(void) {
    yac_xml_grid * grids = malloc(a_no_grids * sizeof(yac_xml_grid));
    yac_xml_get_all_grids(grids);
 #ifdef VERBOSE
-   for (i = 0; i < a_no_grids; i++) {
+   for (int i = 0; i < a_no_grids; i++) {
       printf("   Alias name: '%s', ID: %d \n", grids[i].name,
             grids[i].global_id);
    }
@@ -434,13 +428,13 @@ int main(void) {
 #ifdef VERBOSE
    printf("Start date: %s \n", start_date);
 #endif
-   if (strcmp(start_date, "2008-03-09T16:05:07") == 1) abort_message("wrong start date\n", __FILE__, __LINE__);
+   if (strcmp(start_date, "2008-03-09T16:05:07") == 1) PUT_ERR ("wrong start date.\n");
 
    const char * end_date = yac_xml_get_end_date();
 #ifdef VERBOSE
    printf("End date: %s \n", end_date);
 #endif
-   if (strcmp(end_date, "2008-03-10T16:05:07") == 1) abort_message("wrong end date\n", __FILE__, __LINE__);
+   if (strcmp(end_date, "2008-03-10T16:05:07") == 1) PUT_ERR ("wrong end date.\n");
 
    yac_xml_timestep_unit unit = yac_xml_get_timestep_unit();
 #ifdef VERBOSE
@@ -487,7 +481,7 @@ int main(void) {
    case T_MILLISECOND:
       break;
    default:
-	  abort_message("timestep unit undefined.\n", __FILE__, __LINE__);
+	  PUT_ERR ("timestep unit undefined..\n");
       break;
    }
 #endif
@@ -502,26 +496,26 @@ int main(void) {
 #ifdef VERBOSE
    printf("Number of couples: %d\n", couples);
 #endif
-   if ( couples != 1 ) abort_message("unexpected number of couples\n", __FILE__, __LINE__);
+   if ( couples != 1 ) PUT_ERR ("unexpected number of couples.\n");
 
    int first_component_id = yac_xml_get_first_component_id(FIRST);
 #ifdef VERBOSE
    printf("First component ID of couple %d: %d \n", FIRST, first_component_id);
 #endif
-   if ( first_component_id != 1 ) abort_message("unexpected first_component_id\n", __FILE__, __LINE__);
+   if ( first_component_id != 1 ) PUT_ERR ("unexpected first_component_id.\n");
 
    int second_component_id = yac_xml_get_second_component_id(FIRST);
 #ifdef VERBOSE
    printf("Second component ID of couple %d: %d \n", FIRST,
          second_component_id);
 #endif
-   if ( second_component_id != 2 ) abort_message("unexpected second_component_id\n", __FILE__, __LINE__);
+   if ( second_component_id != 2 ) PUT_ERR ("unexpected second_component_id.\n");
 
    int no_t_c = yac_xml_get_number_of_transient_couples(FIRST);
 #ifdef VERBOSE
    printf("Number of transient couples of couple %d: %d \n", FIRST, no_t_c);
 #endif
-   if ( no_t_c != 2 ) abort_message("unexpected number of transient couples\n", __FILE__, __LINE__);
+   if ( no_t_c != 2 ) PUT_ERR ("unexpected number of transient couples.\n");
 
    int t_c_id = yac_xml_get_transient_couple_transient_id(FIRST, FIRST);
 #ifdef VERBOSE
@@ -529,7 +523,7 @@ int main(void) {
          "Get transient couple transient ID (of couple %d, transient couple %d): %d \n",
          FIRST, FIRST, t_c_id);
 #endif
-   if ( t_c_id != 1 ) abort_message("unexpected transient ID\n", __FILE__, __LINE__);
+   if ( t_c_id != 1 ) PUT_ERR ("unexpected transient ID.\n");
 
    yac_xml_transient * t_c_t = malloc(sizeof(yac_xml_transient));
    yac_xml_get_transient_couple_transient(FIRST, FIRST, t_c_t);
@@ -538,7 +532,7 @@ int main(void) {
          "Get transient couple transient (od couple %d, transient %d): standard name '%s', ID %d \n",
          FIRST, FIRST, t_c_t->name, t_c_t->global_id);
 #endif
-   if ( t_c_t->global_id != 1 ) abort_message("unexpected global ID\n", __FILE__, __LINE__);
+   if ( t_c_t->global_id != 1 ) PUT_ERR ("unexpected global ID.\n");
    yac_xml_free_xml_transient(t_c_t);
 
    int k = yac_xml_get_source_component_id(FIRST, SECOND);
@@ -546,14 +540,14 @@ int main(void) {
    printf("Get source component ID (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, k);
 #endif
-   if ( k != 2 ) abort_message("unexpected ID\n", __FILE__, __LINE__);
+   if ( k != 2 ) PUT_ERR ("unexpected ID.\n");
 
    int l = yac_xml_get_target_component_id(FIRST, SECOND);
 #ifdef VERBOSE
    printf("Get target component ID (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, l);
 #endif
-   if ( l != 1 ) abort_message("unexpected ID\n", __FILE__, __LINE__);
+   if ( l != 1 ) PUT_ERR ("unexpected ID.\n");
 
    int source_transient_grid_ref_id = yac_xml_get_source_transient_grid_ref_id(FIRST,
          SECOND);
@@ -562,7 +556,7 @@ int main(void) {
          "Get source transient_grid_ref ID (of couple %d, transient couple %d): %d \n",
          SECOND, FIRST, source_transient_grid_ref_id);
 #endif
-   if ( source_transient_grid_ref_id != 3 ) abort_message("unexpected ID\n", __FILE__, __LINE__);
+   if ( source_transient_grid_ref_id != 3 ) PUT_ERR ("unexpected ID.\n");
 
    int target_transient_grid_ref_id = yac_xml_get_target_transient_grid_ref_id(FIRST,
          SECOND);
@@ -571,28 +565,28 @@ int main(void) {
          "Get target transient_grid_ref ID (of couple %d, transient couple %d): %d \n",
          SECOND, FIRST, target_transient_grid_ref_id);
 #endif
-   if ( target_transient_grid_ref_id != 3 ) abort_message("unexpected ID\n", __FILE__, __LINE__);
+   if ( target_transient_grid_ref_id != 3 ) PUT_ERR ("unexpected ID.\n");
 
    int source_timestep = yac_xml_get_source_timestep(FIRST, FIRST);
 #ifdef VERBOSE
    printf("Get source timestep (of couple %d, transient couple %d): %d \n",
          FIRST, FIRST, source_timestep);
 #endif
-   if ( source_timestep != 10 ) abort_message("unexpected timestep\n", __FILE__, __LINE__);
+   if ( source_timestep != 10 ) PUT_ERR ("unexpected timestep.\n");
 
    int target_timestep = yac_xml_get_target_timestep(FIRST, FIRST);
 #ifdef VERBOSE
    printf("Get target timestep (of couple %d, transient couple %d): %d \n",
             FIRST, FIRST, target_timestep);
 #endif
-   if ( target_timestep != 20 ) abort_message("unexpected timestep\n", __FILE__, __LINE__);
+   if ( target_timestep != 20 ) PUT_ERR ("unexpected timestep.\n");
 
    int coupling_period = yac_xml_get_coupling_period(FIRST, SECOND);
 #ifdef VERBOSE
    printf("Get coupling period (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, coupling_period);
 #endif
-   if ( coupling_period != 60 ) abort_message("unexpected coupling_period\n", __FILE__, __LINE__);
+   if ( coupling_period != 60 ) PUT_ERR ("unexpected coupling_period.\n");
 
    yac_xml_operation o = yac_xml_get_coupling_period_operation(FIRST, SECOND);
 #ifdef VERBOSE
@@ -610,14 +604,14 @@ int main(void) {
             FIRST, SECOND);
    }
 #endif
-   if (o != T_ACCUMULATE) abort_message("unexpected time operation\n", __FILE__, __LINE__);
+   if (o != T_ACCUMULATE) PUT_ERR ("unexpected time operation.\n");
 
    int lag = yac_xml_get_coupling_lag(FIRST, SECOND);
 #ifdef VERBOSE
    printf("Get coupling lag (of couple %d, transient couple %d): %d \n", FIRST,
          SECOND, lag);
 #endif
-   if ( lag != 30 ) abort_message("wrong ID\n", __FILE__, __LINE__);
+   if ( lag != 30 ) PUT_ERR ("wrong ID.\n");
 
    int id = yac_xml_get_component_id_of_interpolation_done_by(FIRST, SECOND);
 #ifdef VERBOSE
@@ -625,20 +619,20 @@ int main(void) {
          "Get component ID of interpolation done by (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, id);
 #endif
-   if ( id != 2 ) abort_message("wrong ID\n", __FILE__, __LINE__);
+   if ( id != 2 ) PUT_ERR ("wrong ID.\n");
 
    int no_interpolations = yac_xml_get_number_of_interpolations(FIRST, SECOND);
 #ifdef VERBOSE
    printf("Number of interpolations (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, no_interpolations);
 #endif
-   if ( no_interpolations != 3 ) abort_message("wrong number of interpolations\n", __FILE__, __LINE__);
+   if ( no_interpolations != 3 ) PUT_ERR ("wrong number of interpolations.\n");
 
    int equals = yac_xml_compare_interpolation_lists(FIRST, FIRST, FIRST, FIRST);
 #ifdef VERBOSE
    printf("Interpolation lists are equal (0:0, 0:0): %d \n", equals);
 #endif
-   if ( !equals ) abort_message("lists do not compare\n", __FILE__, __LINE__);
+   if ( !equals ) PUT_ERR ("lists do not compare.\n");
 
    int equals_not = yac_xml_compare_interpolation_lists(FIRST, FIRST, FIRST, SECOND);
 #ifdef VERBOSE
@@ -647,7 +641,7 @@ int main(void) {
    printf("Interpolations of couple %d, transient couple %d: \n", FIRST,
          SECOND);
 #endif
-   if ( equals_not ) abort_message("lists should not be equal\n", __FILE__, __LINE__);
+   if ( equals_not ) PUT_ERR ("lists should not be equal.\n");
 
    for (int i = 0; i < no_interpolations; i++) {
       enum interpolation_list interpolation = yac_xml_get_interpolation_method(FIRST,
@@ -656,6 +650,9 @@ int main(void) {
 #ifdef VERBOSE
       printf("   Interpolation #%d: %s \n", i, interpolation_name);
 #endif
+      if ( i == 0 && strcmp(interpolation_name, "average") ) PUT_ERR ("yac_xml_get_interpolation_method average\n");
+      if ( i == 1 && strcmp(interpolation_name, "n-nearest_neighbor") ) PUT_ERR ("yac_xml_get_interpolation_method n-nearest_neighbor\n");
+      if ( i == 2 && strcmp(interpolation_name, "conservative") ) PUT_ERR ("yac_xml_get_interpolation_method conservative\n");
    }
    int has_parameters = yac_xml_interpolation_has_parameters(FIRST, SECOND, THIRD);
 #ifdef VERBOSE
@@ -665,6 +662,7 @@ int main(void) {
             THIRD, SECOND, FIRST);
    }
 #endif
+   if (!has_parameters) PUT_ERR ("yac_xml_interpolation_has_parameters should provide parameters\n");
 
    has_parameters = yac_xml_interpolation_has_parameters(FIRST, FIRST, FIRST);
 #ifdef VERBOSE
@@ -674,6 +672,7 @@ int main(void) {
             FIRST, FIRST, FIRST);
    }
 #endif
+   if (has_parameters) PUT_ERR ("yac_xml_interpolation_has_parameters should not provide parameters\n");
 
    char * parameter = "n";
    int has_parameter = yac_xml_interpolation_has_parameter(FIRST, SECOND, SECOND, parameter);
@@ -684,6 +683,7 @@ int main(void) {
             SECOND, SECOND, FIRST, parameter);
    }
 #endif
+   if (!has_parameter) PUT_ERR ("yac_xml_interpolation_has_parameters should provide parameters\n");
 
    has_parameter = yac_xml_interpolation_has_parameter(FIRST, SECOND, SECOND,
          NON_EXISTENT);
@@ -694,6 +694,7 @@ int main(void) {
             SECOND, SECOND, FIRST, NON_EXISTENT);
    }
 #endif
+   if (has_parameter) PUT_ERR ("yac_xml_interpolation_has_parameters should not provide parameters\n");
 
    int number_parameters = yac_xml_get_interpolation_number_of_parameters(FIRST, SECOND,
          THIRD);
@@ -702,12 +703,14 @@ int main(void) {
          "Interpolation %d in transient couple %d in couple %d has %d parameters. \n",
          THIRD, SECOND, FIRST, number_parameters);
 #endif
+   if (number_parameters != 3) PUT_ERR ("wrong number of parameters.\n");
 
    const char * parameter_name = yac_xml_get_interpolation_parameter_name(FIRST, SECOND, THIRD, FIRST);
 #ifdef VERBOSE
    printf("Parameter name of parameter #%d (couple %d, transient couple %d, interpolation %d): '%s' \n",
          FIRST, FIRST, SECOND, THIRD, parameter_name);
 #endif
+   if ( strcmp(parameter_name, "enforced_conservation") ) PUT_ERR ("yac_xml_get_interpolation_parameter_name: wrong name\n");
 
    const char * parameter_value = yac_xml_get_interpolation_parameter_value_string(
          FIRST, SECOND, SECOND, parameter);
@@ -717,6 +720,7 @@ int main(void) {
          parameter, FIRST, SECOND, SECOND, parameter_value);
    yac_xml_free_xml_string(parameter_value);
 #endif
+   if (!strcmp(parameter_value,"2")) PUT_ERR ("wrong parameter value\n");
 
    const int parameter_value_int = yac_xml_get_interpolation_parameter_value_int(FIRST,
          SECOND, SECOND, parameter);
@@ -725,6 +729,7 @@ int main(void) {
          "Parameter value (int) of attribute '%s' (couple %d, transient couple %d, interpolation %d): %d \n",
          parameter, FIRST, SECOND, SECOND, parameter_value_int);
 #endif
+   if (parameter_value_int != 2) PUT_ERR ("wrong int value for parameter.\n");
 
    const double parameter_value_double =
          yac_xml_get_interpolation_parameter_value_double(FIRST, SECOND, SECOND,
@@ -734,6 +739,7 @@ int main(void) {
          "Parameter value (double) of attribute '%s' (couple %d, transient couple %d, interpolation %d): %f \n",
          parameter, FIRST, SECOND, SECOND, parameter_value_double);
 #endif
+   if (parameter_value_double != 2.0) PUT_ERR ("wrong double value for parameter.\n");
 
    exists = yac_xml_has_mask_value(FIRST, FIRST);
 
@@ -743,7 +749,7 @@ int main(void) {
             FIRST);
    }
 #endif
-   if ( !exists ) abort_message("nonexisting entry\n", __FILE__, __LINE__);
+   if ( !exists ) PUT_ERR ("nonexisting entry.\n");
 
    exists = yac_xml_has_mask_value(FIRST, SECOND);
 #ifdef VERBOSE
@@ -752,16 +758,16 @@ int main(void) {
             FIRST);
    }
 #endif
-   if ( exists ) abort_message("unexpected entry\n", __FILE__, __LINE__);
+   if ( exists ) PUT_ERR ("unexpected entry.\n");
 
    if (yac_xml_use_source_mask_is_set(FIRST, FIRST)) {
      int use_source_mask = yac_xml_get_use_source_mask(FIRST, FIRST);
-     if (!use_source_mask) abort_message("unexpected source mask\n", __FILE__, __LINE__);
+     if (!use_source_mask) PUT_ERR ("unexpected source mask.\n");
    }
 
    if (yac_xml_use_source_mask_is_set(FIRST, SECOND)) {
      int use_source_mask = yac_xml_get_use_source_mask(FIRST, SECOND);
-     if (use_source_mask) abort_message("unexpected source mask\n", __FILE__, __LINE__);
+     if (use_source_mask) PUT_ERR ("unexpected source mask.\n");
    }
 
    double mask_value = yac_xml_get_mask_value(FIRST, FIRST);
@@ -769,6 +775,7 @@ int main(void) {
    printf("Get mask value of transient couple %d in couple %d: %f \n", FIRST,
          FIRST, mask_value);
 #endif
+   if (mask_value != 999.0 ) PUT_ERR ("yac_xml_get_mask_value: wrong mask value\n");
 
    int at_source_before = yac_xml_debug_mode_at_source_before_interpolation(FIRST,
          SECOND);
@@ -777,6 +784,7 @@ int main(void) {
          "Debug mode at source before interpolation? (couple %d, transient couple %d): %d \n",
          FIRST, SECOND, at_source_before);
 #endif
+   if (at_source_before != 1 ) PUT_ERR ("yac_xml_debug_mode_at_source_before_interpolation: wrong value\n");
 
    int at_source_after = yac_xml_debug_mode_at_source_after_interpolation(FIRST,
          SECOND);
@@ -785,6 +793,7 @@ int main(void) {
          "Debug mode at source after interpolation? (couple %d, transient couple %d): %d \n",
          FIRST, SECOND, at_source_after);
 #endif
+   if (at_source_after != 0 ) PUT_ERR ("yac_xml_debug_mode_at_source_after_interpolation: wrong value\n");
 
    int at_target = yac_xml_debug_mode_at_target(FIRST, SECOND);
 #ifdef VERBOSE
@@ -792,6 +801,7 @@ int main(void) {
          "Debug mode at target? (couple %d, transient couple %d): %d \n",
          FIRST, SECOND, at_target);
 #endif
+   if (at_target != 0 ) PUT_ERR ("yac_xml_debug_mode_at_target: wrong value\n");
 
    int write_restart = yac_xml_enforce_write_restart(FIRST, SECOND);
 #ifdef VERBOSE
@@ -800,6 +810,7 @@ int main(void) {
 
    printf("tests successfully executed.\n");
 #endif
+   if (write_restart != 0 ) PUT_ERR ("yac_xml_enforce_write_restart: wrong value\n");
 
    //* destroy ****************************************************************/
 
