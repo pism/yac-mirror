@@ -292,9 +292,26 @@
 
      void yac_cget ( int const field_id,
                      int const collection_size,
-                     double **recv_field,
+                     double ***recv_field,
                      int    *info,
                      int    *ierror );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Receiving of the coupling fields
+
+     \param field_id           - 
+     \param collection_size    -
+     \param recv_field_        - receive buffer
+     \param info               - returned info argument indicating the action performed
+     \param ierror             - returned error
+*/
+
+     void yac_cget_ptr_ ( int const field_id,
+                          int const collection_size,
+                          double **recv_field_,
+                          int    *info,
+                          int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -317,7 +334,7 @@
 
      void yac_cput ( int const field_id,
                      int const collection_size,
-                     double *** const send_field,
+                     double **** const send_field,
                      int *info,
                      int *ierror );
 

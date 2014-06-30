@@ -702,7 +702,8 @@ void yac_cdef_field ( char const * name,
 void yac_cget_ ( int const field_id,
                  int const nbr_hor_points,
                  int const collection_size,
-                 double *recv_field,  // recv_field[nSubdomains][Points]
+                 double *recv_field,   // recv_field[collection_size*nSubdomains]
+                                       //           [Points]
                  int    *info,
                  int    *ierr ) {
 
@@ -710,9 +711,7 @@ void yac_cget_ ( int const field_id,
 
   struct coupling_field *cpl_field;
 
-  double **recv_field_;
-
-  unsigned i;
+  double ***recv_field_;
 
   int num_subdomains, num_points;
 
@@ -724,17 +723,21 @@ void yac_cget_ ( int const field_id,
 
   num_points = get_data_size(***get_coupling_field_pointsets(cpl_field));
 
-  recv_field_ = malloc(num_subdomains * sizeof(*recv_field_));
+  recv_field_ = malloc(collection_size * sizeof(*recv_field_));
+  for (int i = 0; i < collection_size; ++i)
+    recv_field_[i] = malloc(num_subdomains * sizeof(**recv_field_));
 
-  int offset = 0;
-
-  for (i = 0; i < num_subdomains; i++) {
-    recv_field_[i] = recv_field + offset;
-    offset += num_points;
+  for (int i = 0; i < collection_size; ++i) {
+    for (int j = 0; j < num_subdomains; j++) {
+      recv_field_[i][j] = recv_field;
+      recv_field += num_points;
+    }
   }
 
   yac_cget ( field_id, collection_size, recv_field_, info, ierr );
 
+  for (int i = 0; i < collection_size; ++i)
+    free(recv_field_[i]);
   free(recv_field_);
 }
 
@@ -754,10 +757,6 @@ void yac_cget_ptr_ ( int const field_id,
   double ***recv_field_;
 
   int num_subdomains;
-
-  if (collection_size != 1)
-    abort_message ( "ERROR: collection size != 1 is not yet supported.",
-                    __FILE__, __LINE__ );
 
   cpl_field = unique_id_to_pointer(field_id);
 
@@ -779,7 +778,7 @@ void yac_cget_ptr_ ( int const field_id,
   }
 
 
-  yac_cget ( field_id, collection_size, recv_field_[0], info, ierr );
+  yac_cget ( field_id, collection_size, recv_field_, info, ierr );
 
   for (unsigned i = 0; i < collection_size; ++i)
     free(recv_field_[i]);
@@ -789,8 +788,9 @@ void yac_cget_ptr_ ( int const field_id,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget ( int const field_id,
-                int const collection_size,
-                double **recv_field,  // recv_field[nSubdomains][Points]
+                int collection_size,
+                double ***recv_field,  // recv_field[collection_size]
+                                       //           [nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -832,7 +832,11 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  get_field(get_coupling_field_get_op_interpolation(cpl_field), recv_field );
+  struct field_interpolation * interpolation =
+    get_coupling_field_get_op_interpolation(cpl_field);
+
+  for (int i = 0; i < collection_size; ++i)
+    get_field(interpolation, recv_field[i]);
 
   *info = 1;
   *ierr = 0;
@@ -854,9 +858,7 @@ void yac_cput_ ( int const field_id,
 
   struct coupling_field *cpl_field;
 
-  double *** send_field_;
-
-  unsigned i, j;
+  double **** send_field_;
 
   int num_subdomains, num_pointsets, *num_points;
 
@@ -871,21 +873,30 @@ void yac_cput_ ( int const field_id,
 
   struct points *** points = get_coupling_field_pointsets(cpl_field);
 
-  for ( j = 0; j < num_pointsets; j++ ) {
+  for (unsigned j = 0; j < num_pointsets; j++ ) {
     num_points[j] = get_data_size(*(points[0][j]));
+
+    for (unsigned i = 0; i < num_subdomains; ++i)
+      if (get_data_size(*(points[i][j])) != num_points[j])
+        abort_message("ERROR: yac_cput: point sets of different subdomains "
+                      "differ in size", __FILE__, __LINE__);
   }
 
-  send_field_ = malloc(num_subdomains * sizeof(*send_field_));
+  send_field_ = malloc(collection_size * sizeof(*send_field_));
 
-  int offset = 0;
+  for (unsigned i = 0; i < collection_size; ++i) {
 
-  for (i = 0; i < num_subdomains; i++) {
+    send_field_[i] = malloc(num_subdomains * sizeof(**send_field_));
 
-    send_field_[i] = malloc(num_pointsets * sizeof(**send_field_));
+    for (unsigned j = 0; j < num_subdomains; ++j) {
 
-    for (j = 0; j < num_pointsets; j++) {
-      send_field_[i][j] = send_field + offset;
-      offset += num_points[j];
+      send_field_[i][j] = malloc(num_pointsets * sizeof(***send_field_));
+
+      for (unsigned k = 0; k < num_pointsets; ++k) {
+
+        send_field_[i][j][k] = send_field;
+        send_field += num_points[k];
+      }
     }
   }
 
@@ -895,8 +906,12 @@ void yac_cput_ ( int const field_id,
 
   yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
-  for (i = 0; i < num_subdomains; ++i)
+  for (unsigned i = 0; i < collection_size; ++i) {
+    for (unsigned j = 0; j < num_subdomains; ++j) {
+      free(send_field_[i][j]);
+    }
     free(send_field_[i]);
+  }
   free(send_field_);
 
   free(num_points);
@@ -920,10 +935,6 @@ void yac_cput_ptr_ ( int const field_id,
   double **** send_field_;
 
   int num_subdomains, num_pointsets;
-
-  if (collection_size != 1)
-    abort_message ( "ERROR: collection size != 1 is not yet supported.",
-                    __FILE__, __LINE__ );
 
   cpl_field = unique_id_to_pointer(field_id);
 
@@ -951,7 +962,7 @@ void yac_cput_ptr_ ( int const field_id,
      to pass the pointer. Upon return the real data should have been saved by
      the comm_bsend of the MPI if not already communicated to the remote process */
 
-  yac_cput ( field_id, collection_size, send_field_[0], info, ierr );
+  yac_cput ( field_id, collection_size, send_field_, info, ierr );
 
   for (unsigned h = 0; h < collection_size; ++h) {
     for (unsigned i = 0; i < num_subdomains; ++i)
@@ -966,7 +977,9 @@ void yac_cput_ptr_ ( int const field_id,
 
 void yac_cput ( int const field_id,
                 int const collection_size,
-                double ***send_field,   // send_field[nSubdomains][nPointSets][Points]
+                double ****send_field,   // send_field[collection_size]
+                                         //           [nSubdomains]
+                                         //           [nPointSets][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -984,7 +997,8 @@ void yac_cput ( int const field_id,
   cpl_field = unique_id_to_pointer(field_id);
 
   if ( collection_size != get_coupling_field_collection_size(cpl_field) )
-    abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+    abort_message ( "ERROR: collection size does not match with xml.",
+                    __FILE__, __LINE__ );
 
   int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
   int num_pointsets = get_coupling_field_num_pointsets(cpl_field);
@@ -1060,7 +1074,8 @@ void yac_cput ( int const field_id,
 
       // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
-      put_field ( interpolation, send_field );
+      for (unsigned i = 0; i < collection_size; ++i)
+        put_field ( interpolation, send_field[i] );
 
       *info = COUPLING;
       *ierr = 0;
@@ -1076,7 +1091,7 @@ void yac_cput ( int const field_id,
 
     /* accumulate data */
 
-    double *** send_field_acc =
+    double **** send_field_acc =
       get_coupling_field_put_op_send_field_acc(cpl_field, put_idx);
 
     int time_accumulation_count =
@@ -1084,10 +1099,12 @@ void yac_cput ( int const field_id,
 
     time_accumulation_count++;
 
-    for ( i = 0; i < num_subdomains; i++) {
-      for ( j = 0; j < num_pointsets; j++ ) {
-        for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-          send_field_acc[i][j][m] += send_field[i][j][m];
+    for (unsigned h = 0; h < collection_size; h++) {
+      for ( i = 0; i < num_subdomains; i++) {
+        for ( j = 0; j < num_pointsets; j++ ) {
+          for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+            send_field_acc[h][i][j][m] += send_field[h][i][j][m];
+          }
         }
       }
     }
@@ -1110,10 +1127,12 @@ void yac_cput ( int const field_id,
     if ( get_event_time_operation(event_id) == TIME_AVERAGE ) {
       double weight = 1.0 / time_accumulation_count;
 
-      for ( i = 0; i < num_subdomains; i++) {
-        for ( j = 0; j < num_pointsets; j++ ) {
-          for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
-            send_field_acc[i][j][m] *= weight;
+      for (unsigned h = 0; h < collection_size; ++h) {
+        for ( i = 0; i < num_subdomains; i++) {
+          for ( j = 0; j < num_pointsets; j++ ) {
+            for ( m = 0; m < num_points[i*num_pointsets+j]; m++ ) {
+              send_field_acc[h][i][j][m] *= weight;
+            }
           }
         }
       }
@@ -1123,7 +1142,8 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-    put_field ( interpolation, send_field_acc );
+    for (unsigned i = 0; i < collection_size; ++i)
+      put_field ( interpolation, send_field_acc[i] );
 
     *info = COUPLING;
 
@@ -1330,5 +1350,3 @@ void yac_cget_model_timestep_id ( int field_id,
 
   return;
 }
-
-

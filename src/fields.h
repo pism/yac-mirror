@@ -189,7 +189,7 @@ get_coupling_field_put_op_interpolation(struct coupling_field * field,
  *          it will be allocated and initialised with zeros
  * @see get_coupling_field_num_puts
  */
-double ***
+double ****
 get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                          unsigned put_idx);
 
@@ -205,7 +205,7 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-double ***
+double ****
 init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                           unsigned put_idx,
                                           double init_value);
