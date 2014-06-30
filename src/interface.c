@@ -985,7 +985,7 @@ void yac_cput ( int const field_id,
 
   struct coupling_field *cpl_field;
 
-  *info = 0;
+  *info = NONE;
   *ierr = -1;
 
   unsigned i, j, m;
@@ -1032,7 +1032,7 @@ void yac_cput ( int const field_id,
 
     lag    = get_event_lag ( event_id );
 
-    if ( action == NONE ) return;
+    if ( action == NONE ) continue;
 
     /* ------------------------------------------------------------------
        If it is time for restart, set appropriate flags and return
@@ -1040,7 +1040,7 @@ void yac_cput ( int const field_id,
 
     if ( action == RESTART ) {
 
-      *info = RESTART;
+      *info = MAX (*info, RESTART);
       *ierr = 0;
 
       if ( num_points != NULL ) free(num_points);
@@ -1077,12 +1077,12 @@ void yac_cput ( int const field_id,
       for (unsigned i = 0; i < collection_size; ++i)
         put_field ( interpolation, send_field[i] );
 
-      *info = COUPLING;
+      *info = MAX (*info, COUPLING);
       *ierr = 0;
 
       free(num_points);
 
-      return;
+      continue;
     }
 
     /* ------------------------------------------------------------------
@@ -1145,7 +1145,7 @@ void yac_cput ( int const field_id,
     for (unsigned i = 0; i < collection_size; ++i)
       put_field ( interpolation, send_field_acc[i] );
 
-    *info = COUPLING;
+    *info = MAX (*info, COUPLING);
 
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
