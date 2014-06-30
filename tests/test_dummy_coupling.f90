@@ -63,15 +63,11 @@ END MODULE mo_dummy_coupling
 PROGRAM dummy_coupling
 
   USE mpi
-  USE utest, ONLY             : start_test
+  USE utest
 
   IMPLICIT NONE
 
   INTEGER :: i, ierror, npes, rank
-
-  LOGICAL :: result
-  LOGICAL :: results(3)
-  LOGICAL :: global_results(3)
 
   CALL start_test("dummy_coupling")
 
@@ -80,55 +76,36 @@ PROGRAM dummy_coupling
   CALL mpi_comm_rank ( MPI_COMM_WORLD, rank, ierror )
   CALL mpi_comm_size ( MPI_COMM_WORLD, npes, ierror )
 
-  DO i = 1, npes
-     results(i) = .TRUE.
-  ENDDO
-
   SELECT CASE ( rank )
 
       CASE ( 0 )
-          CALL dummy_atmosphere ( results(1) )
+          CALL dummy_atmosphere ( )
 
       CASE ( 1 )
-          CALL dummy_ocean ( results(2) )
+          CALL dummy_ocean ( )
 
       CASE ( 2 )
-          CALL dummy_io ( results(3) )
+          CALL dummy_io ( )
 
       CASE DEFAULT
-          result = .FALSE.
           WRITE ( * , * ) "Too many processes have been launched"
-          CALL dummy_terminate ( result )
+          CALL test ( .FALSE. )
+          CALL stop_test
+          CALL exit_tests
+          CALL mpi_abort (MPI_COMM_WORLD, 999, ierror)
 
   END SELECT
 
-  CALL mpi_allreduce ( results, global_results, npes, MPI_LOGICAL, MPI_LAND, MPI_COMM_WORLD, ierror )
-
   CALL mpi_finalize (ierror)
 
-  result = global_results(1) .AND. global_results(2) .AND. global_results(3)
-
-  CALL dummy_terminate ( result )
+  CALL stop_test
+  CALL exit_tests
 
 END PROGRAM dummy_coupling
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_terminate ( result )
-
-  USE utest
-
-  LOGICAL, INTENT(IN) :: result
-
-  CALL test ( result )
-  CALL stop_test
-  CALL exit_tests
-
-END SUBROUTINE dummy_terminate
-
-! ------------------------------------------------------------------------
-
-SUBROUTINE dummy_atmosphere ( result )
+SUBROUTINE dummy_atmosphere ( )
 
   USE mpi
   USE mo_dummy_coupling
@@ -144,16 +121,13 @@ SUBROUTINE dummy_atmosphere ( result )
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
        &                       yac_redirstdout, yac_abort_message
+  USE utest
 
   IMPLICIT NONE
-
-  LOGICAL, INTENT(OUT) :: result
 
   INTEGER :: id, role
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  result = .TRUE.
 
   ! Initialise the coupler
   xml_filename = "coupling_dummy.xml"
@@ -322,30 +296,51 @@ SUBROUTINE dummy_atmosphere ( result )
   DO i = 1, nbr_fields
     CALL yac_fget_model_timestep ( field_id(i), &
                                    timestep_string )
-    WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
+    IF ( TRIM(timestep_string) .NE. "PT10M" ) THEN
+       WRITE ( 6 , * ) "Wrong time step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+       CALL test (.FALSE. )
+    ENDIF
   ENDDO
 
   DO i = 1, nbr_fields
     CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
-    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+    IF ( TRIM(timestep_string) .NE. "PT01H" ) THEN
+       WRITE ( 6 , * ) "Wrong coupling step ", TRIM(field_name(i)), " ", TRIM(timestep_string)
+       CALL test (.FALSE. )
+    ENDIF
   ENDDO
 
   DO i = 1, nbr_fields
     CALL yac_fget_field_id_from_name ( field_name(i), id )
-    IF ( id .NE. field_id(i) ) &
-      CALL yac_abort_message ( "field IDs do not match", __FILE__ , __LINE__ )
+    IF ( id .NE. field_id(i) ) THEN
+      WRITE ( 6 , * ) "field ID does not match", __FILE__ , __LINE__
+      CALL test (.FALSE. )
+    ENDIF
   ENDDO
 
   DO i = 1, nbr_fields
     CALL yac_fget_role_of_field ( field_id(i), role )
     CALL yac_fget_field_name_from_id ( field_id(i), dummy_name )
-    WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role
+    IF ( i < 7 .AND. role .NE. 1 ) THEN
+      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
+      CALL test (.FALSE. )
+    ELSE IF ( i > 6 .AND. role .NE. 2 ) THEN
+      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
+      CALL test (.FALSE. )
+    ENDIF
   ENDDO
 
   DO i = 1, nbr_fields
     CALL yac_fget_role_of_field ( field_name(i), role )
     CALL yac_fget_field_id_from_name ( field_name(i), id )
-    WRITE ( 6 , * ) "Requested role for ID ", id , " is ", role
+    IF ( i < 7 .AND. role .NE. 1 ) THEN
+      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
+      CALL test (.FALSE. )
+    ELSE IF ( i > 6 .AND. role .NE. 2 ) THEN
+      WRITE ( 6 , * ) "Wrong requested role for ", TRIM(dummy_name) , " is ", role
+      CALL test (.FALSE. )
+    ENDIF
+
   ENDDO
 
   !
@@ -362,8 +357,6 @@ SUBROUTINE dummy_atmosphere ( result )
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
 #else
   CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUX 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
 #endif
 
   ! zonal  wind stress
@@ -377,8 +370,6 @@ SUBROUTINE dummy_atmosphere ( result )
        WRITE ( 6 , * ) "atmosphere CPL TAUY 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
 #else
   CALL yac_fput ( field_id(2), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUY 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
 #endif
 
   ! surface fresh water flux
@@ -423,18 +414,24 @@ SUBROUTINE dummy_atmosphere ( result )
 
   ! SST
   CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL SST", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 .AND. buffer(1,1) /= 110.0_wp ) THEN
+     WRITE ( 6 , * ) "atmosphere CPL SST", buffer(1,1)
+     CALL test (.FALSE. )
+  ENDIF
 
   ! zonal velocity
   CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL OCEANU", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 .AND. buffer(1,1) /= 120.0_wp ) THEN
+     WRITE ( 6 , * ) "atmosphere CPL OCEANU ", buffer(1,1)
+     CALL test (.FALSE. )
+  ENDIF
 
   ! meridional velocity
   CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL OCEANV", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
+  IF ( info > 0 .AND. buffer(1,1) /= 130.0_wp ) THEN
+     WRITE ( 6 , * ) "atmosphere CPL OCEANV ", buffer(1,1)
+     CALL test (.FALSE. )
+  ENDIF
 
   ! Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
@@ -443,12 +440,27 @@ SUBROUTINE dummy_atmosphere ( result )
   CALL yac_fget ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 #endif
   IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "atmosphere CPL ice 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
+     IF ( buffer(1,1) /= 140.1_wp ) THEN
+        WRITE ( 6 , * ) "atmosphere CPL ice 1 ", buffer(1,1)
+        CALL test (.FALSE. )
+     ENDIF
 #ifdef send_bundles
-     WRITE ( 6 , * ) "atmosphere CPL ice 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
-     WRITE ( 6 , * ) "atmosphere CPL ice 3", MINVAL(buffer(1:nbr_cells,3:3)), MAXVAL(buffer(1:nbr_cells,3:3))
-     WRITE ( 6 , * ) "atmosphere CPL ice 4", MINVAL(buffer(1:nbr_cells,4:4)), MAXVAL(buffer(1:nbr_cells,4:4))
-     WRITE ( 6 , * ) "atmosphere CPL ice 5", MINVAL(buffer(1:nbr_cells,5:5)), MAXVAL(buffer(1:nbr_cells,5:5))
+     IF ( buffer(1,2) /= 140.2_wp ) THEN
+        WRITE ( 6 , * ) "atmosphere CPL ice 2 ", buffer(1,1)
+        CALL test (.FALSE. )
+     ENDIF
+     IF ( buffer(1,3) /= 140.3_wp ) THEN
+        WRITE ( 6 , * ) "atmosphere CPL ice 3 ", buffer(1,1)
+        CALL test (.FALSE. )
+     ENDIF
+     IF ( buffer(1,4) /= 140.4_wp ) THEN
+        WRITE ( 6 , * ) "atmosphere CPL ice 4 ", buffer(1,1)
+        CALL test (.FALSE. )
+     ENDIF
+     IF ( buffer(1,5) /= 140.5_wp ) THEN
+        WRITE ( 6 , * ) "atmosphere CPL ice 5 ", buffer(1,1)
+        CALL test (.FALSE. )
+     ENDIF
 #endif
   ENDIF
 
@@ -461,7 +473,7 @@ END SUBROUTINE dummy_atmosphere
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_ocean ( result )
+SUBROUTINE dummy_ocean ( )
 
   USE mpi
   USE mo_dummy_coupling
@@ -476,12 +488,8 @@ SUBROUTINE dummy_ocean ( result )
 
   IMPLICIT NONE
 
-  LOGICAL, INTENT(OUT) :: result
-
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  result = .TRUE.
 
   ! Initialise the coupler
   xml_filename = "coupling_dummy.xml"
@@ -651,20 +659,14 @@ SUBROUTINE dummy_ocean ( result )
   ! SST
   buffer(:,1) = 110.0_wp
   CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
   buffer(:,1) = 120.0_wp
   CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
   buffer(:,1) = 130.0_wp
   CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! Ice thickness, concentration, T1 and T2
   buffer(:,1) = 140.1_wp
@@ -677,15 +679,6 @@ SUBROUTINE dummy_ocean ( result )
 #else
   CALL yac_fput ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
 #endif
-  IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-#ifdef send_bundles
-     WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
-     WRITE ( 6 , * ) "ocean CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
-     WRITE ( 6 , * ) "ocean CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
-     WRITE ( 6 , * ) "ocean CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
-#endif
-  ENDIF
 
   !
   ! Receive fields from atmosphere
@@ -738,7 +731,7 @@ END SUBROUTINE dummy_ocean
 
 ! ------------------------------------------------------------------------
 
-SUBROUTINE dummy_io (result )
+SUBROUTINE dummy_io ( )
 
   USE mpi
 
@@ -750,12 +743,8 @@ SUBROUTINE dummy_io (result )
 
   IMPLICIT NONE
 
-  LOGICAL, INTENT(OUT) :: result
-
   INTEGER :: i, ierror
   INTEGER :: local_comm, npes, rank
-
-  result = .TRUE.
 
   ! Initialise the coupler
   xml_filename = "coupling_dummy.xml"

@@ -93,14 +93,11 @@ int * cell_to_vertex;
 int * cell_mask;
 int * field_id;
 
-int dummy_atmosphere ();
-int dummy_ocean ();
-int dummy_io ();
+void dummy_atmosphere ();
+void dummy_ocean ();
+void dummy_io ();
 
 int main (void) {
-
-  int results[3] = {1,1,1};
-  int global_results[3];
 
   int size, rank;
 
@@ -112,15 +109,15 @@ int main (void) {
   switch ( rank ) {
 
   case 0:
-    dummy_atmosphere ( &results[0] );
+    dummy_atmosphere ( );
     break;
 
   case 1:
-    dummy_ocean ( &results[1] );
+    dummy_ocean ( );
     break;
 
   case 2:
-    dummy_io ( &results[2] );
+    dummy_io ( );
     break;
 
   default:
@@ -128,20 +125,14 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
-  MPI_Allreduce ( results, global_results, size, MPI_LOGICAL, MPI_LAND, MPI_COMM_WORLD );
-
   MPI_Finalize ();
 
-  if ( !global_results[0] ) PUT_ERR("ERROR: in atmosphere component\n");
-  if ( !global_results[1] ) PUT_ERR("ERROR: in ocean component\n");
-  if ( !global_results[2] ) PUT_ERR("ERROR: in io component\n");
+  return TEST_EXIT_CODE;
 }
 
 /* -------------------------------------------------------------------- */
 
-int dummy_atmosphere () {
-
-  int result = 1;
+void dummy_atmosphere () {
 
   int size, rank;
 
@@ -279,12 +270,12 @@ int dummy_atmosphere () {
 
   for ( i = 0; i < no_of_fields; ++i ) {
     yac_cget_model_timestep_id ( field_id[i], timestep_string );
-    printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
+    if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
   }
 
   for ( i = 0; i < no_of_fields; ++i ) {
     yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
-    printf ( "Field Name %s: coupling step: %s \n", fieldName[i], timestep_string);
+    if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
   }
   free (timestep_string);
 
@@ -325,11 +316,8 @@ int dummy_atmosphere () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
 #ifdef send_bundles
     yac_cput ( field_id[0], 2, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
 #else
     yac_cput ( field_id[0], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
 #endif
 
     // zonal  wind stress
@@ -337,12 +325,9 @@ int dummy_atmosphere () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
 #ifdef send_bundles
     yac_cput ( field_id[1], 2, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
-#else
+ #else
     yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
-#endif
+ #endif
 
     // surface fresh water flux
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
@@ -397,17 +382,17 @@ int dummy_atmosphere () {
     // SST
 
     yac_cget ( field_id[6], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL SST %f \n", buffer[0] );
+    if (info > 0 && buffer[0] != 110.1 ) PUT_ERR ( "wrong atmosphere CPL SST\n");
 
     // zonal velocity
 
     yac_cget ( field_id[7], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL OCEANU %f \n", buffer[0] );
+    if (info > 0 && buffer[0] != 120.1 ) PUT_ERR ( "wrong atmosphere CPL OCEANU\n");
 
     // meridional velocity
 
     yac_cget ( field_id[8], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL OCEANV %f \n", buffer[0] );
+    if (info > 0 && buffer[0] != 130.1 ) PUT_ERR ( "wrong atmosphere CPL OCEANV\n");
 
     // Ice thickness, concentration, T1 and T2
 #ifdef send_bundles
@@ -416,12 +401,12 @@ int dummy_atmosphere () {
     yac_cget ( field_id[9], 1, collection_data, &info, &ierror );
 #endif
     if ( info > 0 ) {
-      printf ( "atmosphere CPL ice 1 %f \n", buffer[0*nbr_cells+0] );
+      if (info > 0 && buffer[0] != 140.1 ) PUT_ERR ( "wrong atmosphere CPL ice 1\n");
 #ifdef send_bundles
-      printf ( "atmosphere CPL ice 2 %f \n", buffer[1*nbr_cells+0] );
-      printf ( "atmosphere CPL ice 3 %f \n", buffer[2*nbr_cells+0] );
-      printf ( "atmosphere CPL ice 4 %f \n", buffer[3*nbr_cells+0] );
-      printf ( "atmosphere CPL ice 5 %f \n", buffer[4*nbr_cells+0] );
+      if (info > 0 && buffer[1] != 110.2 ) PUT_ERR ( "wrong atmosphere CPL ice 2\n");
+      if (info > 0 && buffer[2] != 110.3 ) PUT_ERR ( "wrong atmosphere CPL ice 3\n");
+      if (info > 0 && buffer[3] != 110.4 ) PUT_ERR ( "wrong atmosphere CPL ice 4\n");
+      if (info > 0 && buffer[4] != 110.5 ) PUT_ERR ( "wrong atmosphere CPL ice 5\n");
 #endif
     }
   }
@@ -431,14 +416,12 @@ int dummy_atmosphere () {
 
   yac_cfinalize ();
 
-  return result;
 }
 
 /* -------------------------------------------------------------------- */
 
-int dummy_ocean () {
+void dummy_ocean () {
 
-  int result = 1;
   int size, rank;
 
   MPI_Comm local_comm;
@@ -605,21 +588,18 @@ int dummy_ocean () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
 
     yac_cput ( field_id[6], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "ocean CPL SST %f \n", buffer[0*nbr_cells+0]);
 
     // zonal velocity
 
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 120.1;
 
     yac_cput ( field_id[7], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "ocean CPL U %f \n", buffer[0*nbr_cells+0]);
 
     // meridional velocity
 
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 130.1;
 
     yac_cput ( field_id[8], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "ocean CPL V %f \n", buffer[0*nbr_cells+0]);
 
     // Ice thickness, concentration, T1 and T2
 
@@ -633,15 +613,6 @@ int dummy_ocean () {
 #else
     yac_cput ( field_id[9], 1, collection_data, &info, &ierror );
 #endif
-    if ( info > 0 ) {
-      if ( info > 0 ) printf ( "ocean CPL ice 1 %f \n", buffer[0*nbr_cells+0]);
-#ifdef send_bundles
-      if ( info > 0 ) printf ( "ocean CPL ice 2 %f \n", buffer[1*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 3 %f \n", buffer[2*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 4 %f \n", buffer[3*nbr_cells+0]);
-      if ( info > 0 ) printf ( "ocean CPL ice 5 %f \n", buffer[4*nbr_cells+0]);
-#endif
-    }
   }
 
   // Receive fields from atmosphere
@@ -695,14 +666,12 @@ int dummy_ocean () {
 
   yac_cfinalize ();
 
-  return result;
 }
 
 /* -------------------------------------------------------------------- */
 
-int dummy_io () {
+void dummy_io () {
 
-  int result = 1;
   int size, rank;
 
   MPI_Comm local_comm;
@@ -734,7 +703,6 @@ int dummy_io () {
 
   yac_cfinalize ();
 
-  return result;
 }
 
 
