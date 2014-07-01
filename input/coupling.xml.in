@@ -109,7 +109,7 @@
 					<lag>30</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="2" use_source_mask="true">
+					interpolation_done_by="2" use_source_mask="false">
 					<interpolation method="average"
 						mask_handling="partial_average"/>
 					<interpolation method="n-nearest_neighbor" 
