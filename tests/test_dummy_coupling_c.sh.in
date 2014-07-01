@@ -1,0 +1,3 @@
+#! @SHELL@
+
+@MPI_LAUNCH@ -n 3 ./test_dummy_coupling_c.x

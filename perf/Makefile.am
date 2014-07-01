@@ -1,7 +1,7 @@
-noinst_PROGRAMS =							\
-	perf_test_cell_search.x						\
-	perf_test_bisection.x                                           \
-        perf_test_point_search.x
+noinst_PROGRAMS =            \
+    perf_test_cell_search.x  \
+    perf_test_bisection.x    \
+    perf_test_point_search.x
 
 AM_CFLAGS = -I$(srcdir)/../src
 

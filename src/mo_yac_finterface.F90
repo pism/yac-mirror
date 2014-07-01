@@ -85,6 +85,20 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   pointer data types
+  !!
+  !----------------------------------------------------------------------
+
+  type yac_r4_ptr
+    real, pointer :: p(:)
+  end type yac_r4_ptr
+
+  type yac_r8_ptr
+    double precision, pointer :: p(:)
+  end type yac_r8_ptr
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran2C interface for yac collective routines
   !!
   !----------------------------------------------------------------------
@@ -111,18 +125,12 @@ module mo_yac_finterface
 
   end interface
 
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran interface to finalise the coupling
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
      subroutine yac_ffinalize ()
      end subroutine yac_ffinalize
   end interface
-
-#ifndef __WITHOUT_ISO_C_BINDING
 
   !----------------------------------------------------------------------
   !>
@@ -141,18 +149,12 @@ module mo_yac_finterface
 
   end interface
 
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface to finalise the coupling
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
      subroutine yac_cfinalize () bind( c )
      end subroutine yac_cfinalize
   end interface
-
-#endif
 
   !----------------------------------------------------------------------
   !>
@@ -173,13 +175,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for the component definition
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -192,8 +188,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_comp
 
   end interface
-
-#endif
 
   !> \example test_def_grid.F90
   !! This shows how to use yac_fdef_subdomain.
@@ -220,13 +214,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for the subdomain definition
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -240,9 +228,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_subdomain
 
   end interface
-
-#endif
-
 
   !----------------------------------------------------------------------
   !>
@@ -265,13 +250,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for the connection of subdomains
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -290,9 +269,6 @@ module mo_yac_finterface
      end subroutine yac_cconnect_subdomains
 
   end interface
-
-#endif
-
 
   !> \example test_def_elements.F90
   !! This shows how to use yac_fdef_elements.
@@ -423,14 +399,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of subdomain elements
-  !!   for regular subdomains
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -451,13 +420,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_elements_reg2d
 
   end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of subdomain elements
-  !!   for unstructured subdomains
-  !!
-  !----------------------------------------------------------------------
 
   interface
 
@@ -482,8 +444,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_elements_unstruct
 
   end interface
-
-#endif
 
   !> \example test_def_points.F90
   !! This shows how to use yac_fdef_points.
@@ -570,13 +530,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of points on regular subdomains
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -602,12 +556,6 @@ module mo_yac_finterface
 
   end interface
 
-  !--------------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for the definition of points on unstructured subdomains
-  !!
-  !--------------------------------------------------------------------------
-
   interface
 
      subroutine yac_cdef_points_unstruct ( subdomain_id, &
@@ -631,8 +579,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_points_unstruct
 
   end interface
-
-#endif
 
   !----------------------------------------------------------------------
   !>
@@ -668,13 +614,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of masks
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -691,8 +631,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_mask
 
   end interface
-
-#endif
 
   !-----------------------------------------------------------------------------------
   !>
@@ -718,13 +656,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !--------------------------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of connectivity between vertices and cells
-  !!
-  !--------------------------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -745,8 +677,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_point_connectivity
 
   end interface
-
-#endif
 
   !----------------------------------------------------------------------
   !>
@@ -772,13 +702,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface to specify the process location of indices
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -799,8 +723,6 @@ module mo_yac_finterface
      end subroutine yac_cdef_index_location
 
   end interface
-
-#endif
 
   !----------------------------------------------------------------------
   !>
@@ -832,13 +754,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for the definition of coupling fields
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -864,8 +780,6 @@ module mo_yac_finterface
 
   end interface
 
-#endif
-
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for sending coupling fields
@@ -889,11 +803,38 @@ module mo_yac_finterface
        integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding
                                                         !! yac_fconnect_subdomains call
-       real, intent (in)             :: send_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [IN] returned field
+       real, intent (in)             :: send_field(nbr_hor_points, &
+         &                                         collection_size, &
+         &                                         nbr_pointsets, &
+         &                                         nbr_subdomains) !< [IN] returned field
        integer, intent (out)         :: info            !< [OUT] returned info argument
        integer, intent (out)         :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fput_r4
+
+     subroutine yac_fput_r4_ptr ( field_id,         &
+          &                       collection_size,  &
+          &                       nbr_pointsets,    &
+          &                       nbr_subdomains,   &
+          &                       send_field,       &
+          &                       info,             &
+          &                       ierror )
+
+       import :: yac_r4_ptr
+
+       integer, intent (in)     :: field_id        !< [IN] field identifier
+       integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+       integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                                   !<      from corresponding
+                                                   !<      yac_fconnect_subdomains call
+       type(yac_r4_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+         &                                         collection_size)
+                                                   !< [IN] returned field
+       integer, intent (out)    :: info            !< [OUT] returned info
+       integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_r4_ptr
 
      subroutine yac_fput_single_domain_r4 ( field_id,         &
                                             nbr_hor_points,   &
@@ -938,6 +879,30 @@ module mo_yac_finterface
 
      end subroutine yac_fput_r8
 
+     subroutine yac_fput_r8_ptr ( field_id,         &
+          &                       collection_size,  &
+          &                       nbr_pointsets,    &
+          &                       nbr_subdomains,   &
+          &                       send_field,       &
+          &                       info,             &
+          &                       ierror )
+
+         import :: yac_r8_ptr
+
+         integer, intent (in)     :: field_id        !< [IN] field identifier
+         integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
+         integer, intent (in)     :: nbr_pointsets   !< [IN] number of point sets
+         integer, intent (in)     :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                                     !<      from corresponding
+                                                     !<      yac_fconnect_subdomains call
+         type(yac_r8_ptr), intent (in) :: send_field(nbr_pointsets, nbr_subdomains, &
+           &                                         collection_size)
+                                                     !< [IN] returned field
+         integer, intent (out)    :: info            !< [OUT] returned info
+         integer, intent (out)    :: ierror          !< [OUT] returned error
+
+     end subroutine yac_fput_r8_ptr
+
      subroutine yac_fput_single_domain_r8 ( field_id,         &
                                             nbr_hor_points,   &
                                             collection_size,  &
@@ -962,13 +927,7 @@ module mo_yac_finterface
 
   end interface yac_fput
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !-----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interfaces for sending coupling fields
-  !!
-  !-----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -992,7 +951,25 @@ module mo_yac_finterface
 
   end interface
 
-#endif
+  interface
+
+     subroutine yac_cput_ptr_ ( field_id,         &
+                                collection_size,  &
+                                send_field,       &
+                                info,             &
+                                ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       type(c_ptr)                   :: send_field(*)       !< [IN] returned field handle
+       integer ( kind=c_int )        :: info                !< [OUT] returned info argument
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cput_ptr_
+
+  end interface
 
   !----------------------------------------------------------------------
   !>
@@ -1021,6 +998,28 @@ module mo_yac_finterface
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
      end subroutine yac_fget_r4
+
+     subroutine yac_fget_r4_ptr ( field_id,         &
+                                  collection_size,  &
+                                  nbr_pointsets,    &
+                                  nbr_subdomains,   &
+                                  recv_field,       &
+                                  info,             &
+                                  ierror )
+
+       import :: yac_r4_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       type(yac_r4_ptr)      :: recv_field(nbr_pointsets, &
+         &                                 nbr_subdomains, &
+         &                                 collection_size) !< [OUT] returned field
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_r4_ptr
 
      subroutine yac_fget_single_domain_r4 ( field_id,         &
                                             nbr_hor_points,   &
@@ -1064,6 +1063,30 @@ module mo_yac_finterface
 
      end subroutine yac_fget_r8
 
+
+
+     subroutine yac_fget_r8_ptr ( field_id,         &
+                                  collection_size,  &
+                                  nbr_pointsets,    &
+                                  nbr_subdomains,   &
+                                  recv_field,       &
+                                  info,             &
+                                  ierror )
+
+       import :: yac_r8_ptr
+
+       integer, intent (in)  :: field_id        !< [IN] field identifier
+       integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+       integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+       integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
+       type(yac_r8_ptr)      :: recv_field(nbr_pointsets, &
+         &                                 nbr_subdomains, &
+         &                                 collection_size) !< [OUT] returned field
+       integer, intent (out) :: info            !< [OUT] returned info
+       integer, intent (out) :: ierror          !< [OUT] returned error handler
+
+     end subroutine yac_fget_r8_ptr
+
      subroutine yac_fget_single_domain_r8 ( field_id,         &
                                             nbr_hor_points,   &
                                             collection_size,  &
@@ -1086,13 +1109,7 @@ module mo_yac_finterface
 
   end interface yac_fget
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for receiving coupling fields
-  !!
-  !----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1107,7 +1124,7 @@ module mo_yac_finterface
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
        integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
-       integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
        real    ( kind=c_double )     :: recv_field(*)       !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
        integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
@@ -1116,7 +1133,25 @@ module mo_yac_finterface
 
   end interface
 
-#endif
+  interface
+
+     subroutine yac_cget_ptr_ ( field_id,         &
+                                collection_size,  &
+                                recv_field,       &
+                                info,             &
+                                ierror ) bind(c)
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
+
+       integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
+       integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
+       type(c_ptr)                   :: recv_field(*)       !< [OUT] returned field
+       integer ( kind=c_int )        :: info                !< [OUT] returned info
+       integer ( kind=c_int )        :: ierror              !< [OUT] returned error handler
+
+     end subroutine yac_cget_ptr_
+
+  end interface
 
   !----------------------------------------------------------------------
   !>
@@ -1135,13 +1170,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !-----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for getting back a local MPI communicator
-  !!
-  !-----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1156,8 +1185,6 @@ module mo_yac_finterface
 
   end interface
 
-#endif
-
   !----------------------------------------------------------------------
   !>
   !!   Fortran interface for invoking the end of the definition phase
@@ -1169,22 +1196,16 @@ module mo_yac_finterface
      subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )
 
        integer, intent (in)  :: nbr_comps             !< [IN]  number of components
-       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs 
+       integer, intent (in)  :: comp_ids(nbr_comps)   !< [IN]  list of component IDs
        integer, intent (in)  :: nbr_fields            !< [IN]  number of fields
-       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs 
+       integer, intent (in)  :: field_ids(nbr_fields) !< [IN]  list of field IDs
        integer, intent (out) :: ierror                !< [OUT] returned error handler
 
      end subroutine yac_fsearch
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-
-  !-----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for invoking the end of the definition phase
-  !!
-  !-----------------------------------------------------------------------
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1193,16 +1214,14 @@ module mo_yac_finterface
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value :: nbr_comps            !< [IN]  number of components
-       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs 
+       integer ( kind=c_int )        :: comp_ids(nbr_comps)  !< [IN]  list of component IDs
        integer ( kind=c_int ), value :: nbr_fields           !< [IN]  number of fields
-       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs 
+       integer ( kind=c_int )        :: field_ids(nbr_comps) !< [IN]  list of field IDs
        integer ( kind=c_int )        :: ierror               !< [OUT] returned error handler
 
      end subroutine yac_csearch
 
   end interface
-
-#endif
 
   !----------------------------------------------------------------------
   !>
@@ -1220,7 +1239,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1233,8 +1252,6 @@ module mo_yac_finterface
      end subroutine yac_cget_nbr_fields
 
   end interface
-
-#endif
 
   ! ---------------------------------------------------------------------
 
@@ -1249,8 +1266,8 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
-  
+  ! --- ISO_C interface -------------------------------------------------
+
   interface
 
      subroutine yac_cget_field_ids ( nbr_fields, field_ids ) bind(c)
@@ -1263,8 +1280,6 @@ module mo_yac_finterface
      end subroutine yac_cget_field_ids
 
   end interface
-
-#endif
 
   ! ---------------------------------------------------------------------
 
@@ -1281,7 +1296,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1295,8 +1310,6 @@ module mo_yac_finterface
      end subroutine yac_cget_field_id_from_name
 
   end interface
-
-#endif
 
   ! ---------------------------------------------------------------------
 
@@ -1313,7 +1326,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1328,8 +1341,6 @@ module mo_yac_finterface
 
   end interface
 
-#endif
-
   ! ---------------------------------------------------------------------
 
   interface yac_fget_role_of_field
@@ -1343,6 +1354,8 @@ module mo_yac_finterface
 
     end subroutine yac_fget_role_of_field_by_id
 
+    ! ....................................................................
+
     subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
       import :: YAC_MAX_CHARLEN
@@ -1354,7 +1367,7 @@ module mo_yac_finterface
 
   end interface yac_fget_role_of_field
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1367,7 +1380,7 @@ module mo_yac_finterface
 
     end subroutine yac_cget_role_of_field_by_id
 
-  ! ----------------------------------------------------------
+    ! ...................................................................
 
     subroutine yac_cget_role_of_field_by_name ( field_name, role ) bind(c)
 
@@ -1379,8 +1392,6 @@ module mo_yac_finterface
     end subroutine yac_cget_role_of_field_by_name
 
   end interface
-
-#endif
 
 ! ---------------------------------------------------------------------
 
@@ -1395,7 +1406,7 @@ module mo_yac_finterface
 
      end subroutine yac_fget_model_timestep_id
 
-     ! ----------------------------------------------------------
+     ! ..................................................................
 
      subroutine yac_fget_model_timestep_name ( field_name, string )
 
@@ -1408,7 +1419,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1421,7 +1432,7 @@ module mo_yac_finterface
 
      end subroutine yac_cget_model_timestep_id
 
-     ! ----------------------------------------------------------
+     ! ..................................................................
 
      subroutine yac_cget_model_timestep_name ( field_name, string ) bind(c)
 
@@ -1433,8 +1444,6 @@ module mo_yac_finterface
      end subroutine yac_cget_model_timestep_name
 
    end interface
-
-#endif
 
   ! ---------------------------------------------------------------------
 
@@ -1449,7 +1458,7 @@ module mo_yac_finterface
 
      end subroutine yac_fget_coupling_timestep_id
 
-     ! ----------------------------------------------------------
+     ! ..................................................................
 
      subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
@@ -1462,7 +1471,7 @@ module mo_yac_finterface
 
   end interface
 
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1475,7 +1484,7 @@ module mo_yac_finterface
 
      end subroutine yac_cget_coupling_timestep_id
 
-     ! ----------------------------------------------------------
+     ! ..................................................................
 
      subroutine yac_cget_coupling_timestep_name ( field_name, string ) bind(c)
 
@@ -1488,11 +1497,7 @@ module mo_yac_finterface
 
    end interface
 
-#endif
-
-  ! ---------------------------------------------------------------------
-
-#ifndef __WITHOUT_ISO_C_BINDING
+  ! --- ISO_C interface -------------------------------------------------
 
   interface
 
@@ -1524,7 +1529,5 @@ module mo_yac_finterface
      end subroutine yac_redirstdout
 
   end interface
-
-#endif
 
 end module mo_yac_finterface

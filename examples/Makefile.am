@@ -26,10 +26,6 @@ endif
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
-if ! use_iso_c_fortran
-AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
-endif
-
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
