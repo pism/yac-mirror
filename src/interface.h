@@ -342,14 +342,14 @@ FCALLSCSUB5 ( yac_cdef_elements_reg2d, YAC_CDEF_ELEMENTS_REG2D, yac_cdef_element
 
      \param field_id           - 
      \param nbr_hor_points     - 
-     \param nbr_vrt_bundles    - 
+     \param collection_size    -
      \param recv_field_        - receive buffer
      \param info               - returned info argument indicating the action performed
      \param ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
                       int const nbr_hor_points,
-                      int const nbr_vrt_bundles,
+                      int const collection_size,
                       double *recv_field_,
                       int    *info,
                       int    *ierror );
@@ -360,7 +360,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      void yac_cget ( int const field_id,
                      int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
+                     int const collection_size,
                      double **recv_field,
                      int    *info,
                      int    *ierror );
@@ -371,7 +371,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      \param field_id           - 
      \param nbr_hor_points     - 
-     \param nbr_vrt_bundles    - 
+     \param collection_size    -
      \param send_field_        - send buffer
      \param info               - returned info
      \param ierror             - returned error
@@ -379,7 +379,7 @@ FCALLSCSUB6 ( yac_cget_, YAC_CGET_, yac_cget_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      void yac_cput_ ( int const field_id,
                       int const nbr_hor_points,
-                      int const nbr_vrt_bundles,
+                      int const collection_size,
                       double *send_field_,
                       int    *info,
                       int    *ierror );
@@ -390,7 +390,7 @@ FCALLSCSUB5 ( yac_cput_, YAC_CPUT_, yac_cput_, INT, INT, INT, DOUBLEV, PINT, PIN
 
      void yac_cput ( int const field_id,
                      int const nbr_hor_points,
-                     int const nbr_vrt_bundles,
+                     int const collection_size,
                      double *** const send_field,
                      int *info,
                      int *ierror );

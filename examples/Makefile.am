@@ -8,10 +8,12 @@ noinst_PROGRAMS =         \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
 	toy_mpiom_ocn.x       \
-	dummy_ocean.x         \
 	dummy_atmosphere.x    \
-	dummy_ocean_c.x       \
+	dummy_io.x            \
+	dummy_ocean.x         \
 	dummy_atmosphere_c.x  \
+	dummy_io_c.x          \
+	dummy_ocean_c.x       \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
@@ -54,9 +56,13 @@ toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_
 
 dummy_atmosphere_x_LDADD = $(LDADD) 
 
+dummy_io_x_LDADD = $(LDADD) 
+
 dummy_ocean_x_LDADD = $(LDADD) 
 
 dummy_atmosphere_c_x_LDADD = $(LDADD) 
+
+dummy_io_c_x_LDADD = $(LDADD) 
 
 dummy_ocean_c_x_LDADD = $(LDADD) 
 
@@ -86,7 +92,11 @@ dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
 
 dummy_ocean_x_SOURCES = dummy_ocean.f90
 
+dummy_io_x_SOURCES = dummy_io.f90
+
 dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
+
+dummy_io_c_x_SOURCES = dummy_io_c.c
 
 dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
 

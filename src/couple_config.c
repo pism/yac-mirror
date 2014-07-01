@@ -420,6 +420,16 @@ void generate_transient(struct domain_pair_couple * domain_pair,
                   __FILE__, __LINE__);
   }
 
+  unsigned collection_size = 1;
+
+  /*
+   *  \todo
+   *   - unsigned collection_size = yac_xml_get_transient_collection_size ( couple_idx, transient_idx );
+   *
+   */
+
+  set_coupling_field_collection_size ( curr_transient->field , collection_size );
+
   curr_transient->couple_idx = couple_idx;
   curr_transient->transient_idx = transient_idx;
   curr_transient->type = type;
