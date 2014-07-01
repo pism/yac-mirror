@@ -556,8 +556,15 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
 	    }
 
 	  int64_t i = 0L;
-	  /* The year from base date to base_date + delta years - 1 */
-	  for (i = base_dt->date.year; i < base_dt->date.year + td->year; i++)
+
+	  /* Fast-Fwd >= 400 */
+          for (i = base_dt->date.year; ((base_dt->date.year + td->year - i) >= 400); i = i + 400)
+            {
+                  jd_return->day = jd_return->day + NO_OF_DAYS_IN_400_YEARS;
+            }
+
+	  /* The year from (target date - 399) to base_date + delta years - 1 */
+	  for (; i < base_dt->date.year + td->year; i++)
 	    {
 	      if (
 			((testYearIsLeapYear(i + 1)) && (base_dt->date.month >= 3))
@@ -615,8 +622,16 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
 	    }
 
 	  int64_t i = 0L;
-	  /* The year from base date to base_date - delta years + 1 */
-	  for (i = base_dt->date.year; i > base_dt->date.year - td->year; i--)
+
+           /* Fast-Fwd: >= 400 */
+          for (i = base_dt->date.year; (base_dt->date.year - td->year - i <= -400 ); i = i - 400)
+            {
+                  jd_return->day = jd_return->day - NO_OF_DAYS_IN_400_YEARS;
+            }
+
+
+	  /* The year from (target date + 399) to base_date - delta years + 1 */
+	  for (; i > base_dt->date.year - td->year; i--)
 	    {
 	      if (
 			((testYearIsLeapYear(i - 1)) && (base_dt->date.month < 3))
@@ -790,6 +805,16 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           int64_t j = base_dt->date.year;
           /* Initialize to 0. */
           td_return->year = 0;
+
+		  /* Fast-Fwd: >= 400 */
+          while (days >= NO_OF_DAYS_IN_400_YEARS)
+            {
+                  td_return->year = td_return->year + 400;
+                  j = j + 400;
+                  days = days - NO_OF_DAYS_IN_400_YEARS;
+
+            };
+
           do
             {
 
@@ -880,6 +905,16 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           int64_t j = base_dt->date.year;
           /* Initialize. */
           td_return->year = 0;
+
+	  /* Fast-Fwd: >= 400  */
+          while (days >= NO_OF_DAYS_IN_400_YEARS)
+            {
+                  td_return->year = td_return->year + 400;
+                  j = j - 400;
+                  days = days - NO_OF_DAYS_IN_400_YEARS;
+		
+            };
+
           do
             {
               /* Loop over and get the year by substracting 366/365 days depending

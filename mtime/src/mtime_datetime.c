@@ -331,7 +331,7 @@ else
 
 
 /*! \cond PRIVATE */
-/* Internal function. Test is year is a leap year. */
+/* Internal function. Test is year a leap year? */
 
 bool
 testYearIsLeapYear(int64_t year)
