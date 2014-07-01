@@ -8,9 +8,6 @@ test_PROGRAMS_ =                                    \
         test_communicator_local.x                   \
         test_communicator_mpi.x                     \
         test_config_xml.x                           \
-        test_data_exchange.x                        \
-        test_data_exchange_direct.x                 \
-        test_data_exchange_direct_coll.x            \
         test_def_elements.x                         \
         test_def_grid.x                             \
         test_def_points.x                           \
@@ -61,7 +58,6 @@ test_SCRIPTS_ =                                        \
         test_dummy_coupling.sh                         \
         test_dummy_coupling_c.sh                       \
         test_mpi_communicator.sh                       \
-        test_mpi_direct_data_exchange_coll.sh          \
         test_interpolation_method_conserv_parallel.sh  \
         test_interpolation_method_patch_parallel.sh    \
         test_interpolation_method_nnn_parallel.sh      \
@@ -142,12 +138,6 @@ test_domain_x_SOURCES = test_domain.c tests.c
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c
 
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 tests.c
-
-test_data_exchange_x_SOURCES = test_data_exchange.c tests.c
-
-test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c tests.c
-
-test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c tests.c
 
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 

@@ -56,14 +56,8 @@ libyac_a_SOURCES =                              \
         component.h                             \
         couple_config.c                         \
         couple_config.h                         \
-        data_exchange.c                         \
-        data_exchange.h                         \
         dep_list.c                              \
         dep_list.h                              \
-        direct_data_exchange.c                  \
-        direct_data_exchange.h                  \
-        direct_data_exchange_coll.c             \
-        direct_data_exchange_coll.h             \
         domain.c                                \
         domain.h                                \
         ensure_array_size.c                     \
@@ -99,8 +93,6 @@ libyac_a_SOURCES =                              \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \
-        halo_data_exchange.c                    \
-        halo_data_exchange.h                    \
         interface.c                             \
         interface.h                             \
         interpolation_method.c                  \
