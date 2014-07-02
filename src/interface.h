@@ -261,7 +261,7 @@
      \param mask_ids                 - mask IDs
      \param num_pointsets            - number of pointsets per subdomain
      \param field_id                 - returned field_id which has to be used to identify coupling fields
-                                       in yac_put and yac_get.
+                                       in yac_cput and yac_cget.
 */
 
        void yac_cdef_field ( char const * field_name,
