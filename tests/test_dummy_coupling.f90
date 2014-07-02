@@ -17,9 +17,6 @@ MODULE mo_dummy_coupling
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
-  INTEGER, PARAMETER :: CELL = 0 ! one point per cell
-  ! (see definition of enum location in points.h)
-
   INTEGER, PARAMETER :: max_char_length = 132
 
   CHARACTER(LEN=max_char_length) :: dummy_name
@@ -120,7 +117,7 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout
+       &                       yac_redirstdout, CELL
   USE utest
 
   IMPLICIT NONE
@@ -484,7 +481,7 @@ SUBROUTINE dummy_ocean ( )
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_redirstdout
+       &                       yac_redirstdout, CELL
 
   IMPLICIT NONE
 

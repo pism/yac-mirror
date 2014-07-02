@@ -75,13 +75,15 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
-  !!   Grid types
+  !!   Point types (see also points.h)
   !!
   !----------------------------------------------------------------------
 
-  integer, parameter :: YAC_UNDEFINED = 0
-  integer, parameter :: YAC_UNSTRUCT  = 1
-  integer, parameter :: YAC_REG2D     = 2
+  enum, bind(c)
+   enumerator :: CELL   = 0
+   enumerator :: CORNER = 1
+   enumerator :: EDGE   = 2
+  end enum
 
   !----------------------------------------------------------------------
   !>

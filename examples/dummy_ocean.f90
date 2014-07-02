@@ -8,7 +8,7 @@ PROGRAM dummy_ocean
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_redirstdout
+       &                       yac_redirstdout, CELL
 
   IMPLICIT NONE
 
@@ -22,8 +22,6 @@ PROGRAM dummy_ocean
   INTEGER, PARAMETER :: max_char_length = 132
 
   INTEGER, PARAMETER :: nbr_subdomain_ids = 1
-  INTEGER, PARAMETER :: CELL = 0 ! one point per cell
-  ! (see definition of enum location in points.h)
 
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
