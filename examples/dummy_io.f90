@@ -19,7 +19,7 @@ PROGRAM dummy_io
   CHARACTER(LEN=max_char_length) :: xsd_filename
   CHARACTER(LEN=max_char_length) :: comp_name
 
-  INTEGER :: i, info, ierror
+  INTEGER :: i, ierror
   INTEGER :: comp_ids(1), field_ids(1)
 
   INTEGER :: local_comm, npes, rank

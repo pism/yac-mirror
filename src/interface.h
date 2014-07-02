@@ -261,7 +261,7 @@
      \param mask_ids                 - mask IDs
      \param num_pointsets            - number of pointsets per subdomain
      \param field_id                 - returned field_id which has to be used to identify coupling fields
-                                       in yac_put and yac_get.
+                                       in yac_cput and yac_cget.
 */
 
        void yac_cdef_field ( char const * field_name,
@@ -277,14 +277,12 @@
 /** Receiving of the coupling fields
 
      \param field_id           - 
-     \param nbr_hor_points     - 
      \param collection_size    -
      \param recv_field_        - receive buffer
      \param info               - returned info argument indicating the action performed
      \param ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
-                      int const nbr_hor_points,
                       int const collection_size,
                       double *recv_field_,
                       int    *info,
@@ -318,7 +316,6 @@
 /** Sending of the coupling fields
 
      \param field_id           - 
-     \param nbr_hor_points     - 
      \param collection_size    -
      \param send_field_        - send buffer
      \param info               - returned info
@@ -326,7 +323,6 @@
 */
 
      void yac_cput_ ( int const field_id,
-                      int const nbr_hor_points,
                       int const collection_size,
                       double *send_field_,
                       int    *info,

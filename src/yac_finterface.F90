@@ -675,7 +675,6 @@ subroutine yac_fput_r4 ( field_id,         &
   send_buffer = DBLE(send_field)
 
   call yac_cput_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             send_buffer,      &
      &             info,             &
@@ -772,7 +771,6 @@ subroutine yac_fput_single_domain_r4 ( field_id,         &
   send_buffer = DBLE(send_field)
 
   call yac_cput_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             send_buffer,      &
      &             info,             &
@@ -805,7 +803,6 @@ subroutine yac_fput_r8 ( field_id,         &
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
   call yac_cput_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             send_field,       &
      &             info,             &
@@ -887,7 +884,6 @@ subroutine yac_fput_single_domain_r8 ( field_id,         &
   endif
 
   call yac_cput_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             send_field,       &
      &             info,             &
@@ -925,7 +921,6 @@ subroutine yac_fget_r4 ( field_id,         &
     &                             nbr_pointsets, nbr_subdomains)
 
   call yac_cget_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             recv_buffer,      &
      &             info,             &
@@ -1022,7 +1017,6 @@ subroutine yac_fget_single_domain_r4 ( field_id,         &
   endif
 
   call yac_cget_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             recv_buffer,      &
      &             info,             &
@@ -1058,7 +1052,6 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
   call yac_cget_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             recv_field,       &
      &             info,             &
@@ -1137,7 +1130,6 @@ subroutine yac_fget_single_domain_r8 ( field_id,         &
   endif
 
   call yac_cget_ ( field_id,         &
-     &             nbr_hor_points,   &
      &             collection_size,  &
      &             recv_field,       &
      &             info,             &

@@ -37,8 +37,6 @@
 #include "domain.h"
 #include "communicator.h"
 #include "dep_list.h"
-#include "data_exchange.h"
-#include "halo_data_exchange.h"
 #include "points.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
@@ -303,7 +301,6 @@ void init_domain_data(struct domain * domain, struct communicator * comm,
       domain->name = NULL;
    }
    domain->subdomains_by_user = 1;
-   domain->halo_exchange_available = 0;
 }
 
 void init_domain(struct domain * domain, struct communicator * comm,
@@ -312,11 +309,6 @@ void init_domain(struct domain * domain, struct communicator * comm,
 
    init_domain_data(domain, comm, subdomains, num_local_subdomains, domain_name);
 
-   // generate halo exchange data
-   init_halo_data_exchange(domain, CORNER);
-   init_halo_data_exchange(domain, CELL);
-   init_halo_data_exchange(domain, EDGE);
-   domain->halo_exchange_available = 1;
 }
 
 unsigned get_num_subdomains(struct domain * domain) {
@@ -618,76 +610,9 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
    }
 }
 
-void update_halo_data(struct domain domain, double ** data,
-                      enum location data_location) {
-
-   if (!domain.halo_exchange_available)
-     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
-
-   switch (data_location) {
-      case CORNER:
-         exchange_data_put(domain.halo_exchange.corners, data);
-         exchange_data_get(domain.halo_exchange.corners, data);
-         break;
-      case CELL:
-         exchange_data_put(domain.halo_exchange.cells, data);
-         exchange_data_get(domain.halo_exchange.cells, data);
-         break;
-      case EDGE:
-         exchange_data_put(domain.halo_exchange.edges, data);
-         exchange_data_get(domain.halo_exchange.edges, data);
-         break;
-   }
-}
-
-void update_halo_data_async(struct domain domain, double ** data,
-                            enum location data_location) {
-
-   if (!domain.halo_exchange_available)
-     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
-
-   switch (data_location) {
-      case CORNER:
-         exchange_data_put(domain.halo_exchange.corners, data);
-         exchange_data_get_async(domain.halo_exchange.corners, data);
-         break;
-      case CELL:
-         exchange_data_put(domain.halo_exchange.cells, data);
-         exchange_data_get_async(domain.halo_exchange.cells, data);
-         break;
-      case EDGE:
-         exchange_data_put(domain.halo_exchange.edges, data);
-         exchange_data_get_async(domain.halo_exchange.edges, data);
-         break;
-   }
-}
-
-void update_halo_data_sync(struct domain domain, enum location data_location) {
-
-   if (!domain.halo_exchange_available)
-     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
-
-   switch (data_location) {
-      case CORNER:
-         exchange_data_sync(domain.halo_exchange.corners);
-         break;
-      case CELL:
-         exchange_data_sync(domain.halo_exchange.cells);
-         break;
-      case EDGE:
-         exchange_data_sync(domain.halo_exchange.edges);
-         break;
-   }
-}
-
 void enddef_domain(struct domain * domain) {
 
-   if (!domain->halo_exchange_available)
-     abort_message ( "ERROR: No halo exchange available", __FILE__, __LINE__ );
-
-   enddef_data_exchange(&(domain->halo_exchange.corners));
-   enddef_data_exchange(&(domain->halo_exchange.cells));
-   enddef_data_exchange(&(domain->halo_exchange.edges));
+  return;
 }
 
 void get_subdomain_extents(struct domain domain,
@@ -732,12 +657,6 @@ void free_domain(struct domain * domain) {
       free(domain->subdomains[0]);
 
    free(domain->subdomains);
-
-   if (domain->halo_exchange_available) {
-      free_data_exchange(&(domain->halo_exchange.corners));
-      free_data_exchange(&(domain->halo_exchange.cells));
-      free_data_exchange(&(domain->halo_exchange.edges));
-   }
 
    free(domain->name);
 }

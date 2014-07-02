@@ -64,6 +64,14 @@ int main (void) {
             PUT_ERR("error in get_comm_size\n")
       }
 
+      {
+        struct communicator * test_comm =
+          named_local_comm_new(comm, "get_unique_comm_tag_local_blank_test");
+
+        get_unique_comm_tag(test_comm, NULL);
+        get_unique_comm_tag(test_comm, NULL);
+      }
+
       { // the unique id generation
          unsigned ids[3];
 

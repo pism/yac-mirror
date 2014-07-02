@@ -700,7 +700,6 @@ void yac_cdef_field ( char const * name,
 /* ---------------------------------------------------------------------- */
 
 void yac_cget_ ( int const field_id,
-                 int const nbr_hor_points,
                  int const collection_size,
                  double *recv_field,   // recv_field[collection_size*nSubdomains]
                                        //           [Points]
@@ -848,7 +847,6 @@ void yac_cget ( int const field_id,
 
 
 void yac_cput_ ( int const field_id,
-                 int const nbr_hor_points,
                  int const collection_size,
                  double *send_field,   // send_field[nSubdomains][nPointSets][Points]
                  int    *info,

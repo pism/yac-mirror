@@ -67,7 +67,7 @@ PROGRAM dummy_coupling
 
   IMPLICIT NONE
 
-  INTEGER :: i, ierror, npes, rank
+  INTEGER :: ierror, npes, rank
 
   CALL start_test("dummy_coupling")
 
@@ -120,7 +120,7 @@ SUBROUTINE dummy_atmosphere ( )
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout, yac_abort_message
+       &                       yac_redirstdout
   USE utest
 
   IMPLICIT NONE
