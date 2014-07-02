@@ -932,7 +932,6 @@ module mo_yac_finterface
   interface
 
      subroutine yac_cput_ ( field_id,         &
-                            nbr_hor_points,   &
                             collection_size,  &
                             send_field,       &
                             info,             &
@@ -941,7 +940,6 @@ module mo_yac_finterface
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
-       integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: collection_size     !< [IN] number of vertical level or bundles
        real    ( kind=c_double )     :: send_field(*)       !< [IN] returned field handle
        integer ( kind=c_int )        :: info                !< [OUT] returned info argument
@@ -1114,7 +1112,6 @@ module mo_yac_finterface
   interface
 
      subroutine yac_cget_ ( field_id,         &
-                            nbr_hor_points,   &
                             collection_size,  &
                             recv_field,       &
                             info,             &
@@ -1123,7 +1120,6 @@ module mo_yac_finterface
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
        integer ( kind=c_int ), value :: field_id            !< [IN] point identifier
-       integer ( kind=c_int ), value :: nbr_hor_points      !< [IN] number of horizontal points
        integer ( kind=c_int ), value :: collection_size     !< [IN] collection size
        real    ( kind=c_double )     :: recv_field(*)       !< [OUT] returned field
        integer ( kind=c_int )        :: info                !< [OUT] returned info
