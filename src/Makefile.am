@@ -56,14 +56,8 @@ libyac_a_SOURCES =                              \
         component.h                             \
         couple_config.c                         \
         couple_config.h                         \
-        data_exchange.c                         \
-        data_exchange.h                         \
         dep_list.c                              \
         dep_list.h                              \
-        direct_data_exchange.c                  \
-        direct_data_exchange.h                  \
-        direct_data_exchange_coll.c             \
-        direct_data_exchange_coll.h             \
         domain.c                                \
         domain.h                                \
         ensure_array_size.c                     \
@@ -99,8 +93,6 @@ libyac_a_SOURCES =                              \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \
-        halo_data_exchange.c                    \
-        halo_data_exchange.h                    \
         interface.c                             \
         interface.h                             \
         interpolation_method.c                  \
@@ -146,10 +138,6 @@ libyac_a_SOURCES =                              \
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
 AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include $(XML2_C_INCLUDE)
-
-if ! use_iso_c_fortran
-AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
-endif
 
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)

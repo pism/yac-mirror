@@ -42,7 +42,6 @@
 #include "communicator.h"
 #include "points.h"
 #include "dep_list.h"
-#include "data_exchange.h"
 #include "geometry.h"
 
 /**
@@ -83,19 +82,6 @@ struct subdomain {
 };
 
 /**
- * contains information for updating halo defined for the local grid
- */
-struct halo_exchange_data {
-
-   //! information on how to update the halos for the corners
-   struct data_exchange corners;
-   //! information on how to update the halos for the cells
-   struct data_exchange cells;
-   //! information on how to update the halos for the edges
-   struct data_exchange edges;
-};
-
-/**
  * contains information on the part of the global data %domain that is processed by the
  * local process
  */
@@ -113,11 +99,6 @@ struct domain {
    unsigned num_subdomains;
    //! are the subdomain provided by the user or automatically generate (e.g. by \ref unpack_domain)
    unsigned subdomains_by_user;
-
-   //! information on how to update halo data
-   struct halo_exchange_data halo_exchange;
-   //! is the halo exchange data available
-   unsigned halo_exchange_available;
 };
 
 /**
@@ -327,44 +308,6 @@ unsigned get_num_total_halo_points(struct domain * domain,
  */
 void get_halo_points(struct subdomain subdomain, enum location data_location,
                      int * global_ids, unsigned * local_ids, unsigned rank);
-
-/**
- * performs a synchronous halo update operation \n
- * "data" contains pointers to the data arrays of each %subdomain(block) associated with
- * the given domain \n
- * halo data for other processes is read and halo data from other processes is written
- * from/to the respective positions in the arrays pointed to by "data"
- * @param[in] domain
- * @param[in,out] data array of pointers to arrays containing the point data for each %subdomain
- * @param[in] data_location indicates whether the user provided the data of the corners, cell, or edges
- * @see update_halo_data_async
- */
-void update_halo_data(struct domain domain, double ** data,
-                      enum location data_location);
-
-/**
- * performs a asynchronous halo update operation (the routine does not wait for the completion of the halo update) \n
- * "data" contains pointers to the data arrays of each %subdomain(block) associated with
- * the given domain \n
- * halo data for other processes is read and halo data from other processes is written
- * from/to the respective positions in the arrays pointed to by "data"
- * @param[in] domain
- * @param[in,out] data array of pointers to arrays containing the point data for each %subdomain
- * @param[in] data_location indicates whether the user provided the data of the corners, cell, or edges
- * @see update_halo_data_sync
- *
- * \remark a call to update_halo_data_sync finishes the update operation, until then the memory associated to data should not be accessed
- */
-void update_halo_data_async(struct domain domain, double ** data,
-                            enum location data_location);
-
-/**
- * blocks until a previously initiated asynchronous halo update operation with the same
- * data location is completed
- * @param[in] domain
- * @param[in] data_location indicates whether a halo update for corners, cells, or edges is supposed to be completed
- */
-void update_halo_data_sync(struct domain domain, enum location data_location);
 
 /**
  * gets the extents of a subdomain

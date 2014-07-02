@@ -612,21 +612,25 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
 
    } else {
 
-      for (i = 0; i < 100; ++i) {
+      if (local_comm->num_unique_tags > 0) {
 
-         tag = rand();
+        for (i = 0; i < 100; ++i) {
 
-         for (j = 0; j < local_comm->num_unique_tags; ++j)
-            if (local_comm->unique_tags[j].tag == tag)
-               break;
+           tag = rand();
 
-         if (j > 0 && j == local_comm->num_unique_tags) break;
-      }
+           for (j = 0; j < local_comm->num_unique_tags; ++j)
+              if (local_comm->unique_tags[j].tag == tag)
+                 break;
 
-      if (i == 100) {
-         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
-         return -1;
-      }
+           if (j > 0 && j == local_comm->num_unique_tags) break;
+        }
+
+        if (i == 100) {
+           abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+           return -1;
+        }
+      } else
+        tag = rand();
    }
 
    ENSURE_ARRAY_SIZE(local_comm->unique_tags, local_comm->unique_tags_array_size,

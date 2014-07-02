@@ -1716,17 +1716,20 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        } // loop over j -> num_overlapping_src_cells
     } // loop over src_subdomain_idx
 
-    if (method_patch->extend_source_patch) {
+    if (method_patch->extend_source_patch && num_temp_overlaps > 0) {
 
       yac_mergesort(temp_overlaps, num_temp_overlaps, sizeof(*temp_overlaps),
                     compare_temp_overlaps);
 
       // remove duplicated overlaps
-      unsigned i, j;
-      for (i = 0, j = 0; i < num_temp_overlaps; ++i)
-         if ((temp_overlaps[i].global_cell_id !=
-              temp_overlaps[j].global_cell_id) && (i != j))
-           temp_overlaps[++j] = temp_overlaps[i];
+      unsigned j = 0;
+      for (unsigned i = 1; i < num_temp_overlaps; ++i) {
+
+        if (temp_overlaps[i].global_cell_id == temp_overlaps[j].global_cell_id)
+          continue;
+
+        if (i != ++j) temp_overlaps[j] = temp_overlaps[i];
+      }
 
       num_temp_overlaps = j + 1;
     }

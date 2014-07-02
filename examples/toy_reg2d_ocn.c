@@ -330,8 +330,6 @@ int main () {
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
 
-  double *point_set_data[1];
-  double **domain_data[1] = {point_set_data};
   int err;
   int info;
 
@@ -402,17 +400,30 @@ int main () {
     
     tic=MPI_Wtime();
 
-    point_set_data[0] = cell_out_conserv_data;
-    yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
-    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
-    point_set_data[0] = cell_out_patch_data;
-    yac_cput(field_ids[3], 1, 1, domain_data, &info, &err);
-    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+    {
+      double *point_set_data[1];
+      double **domain_data[1] = {point_set_data};
+      double ***collection_data[1] = {domain_data};
 
-    yac_cget(field_ids[0], 1, 1, &cell_in_conserv_data, &info, &err);
-    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
-    yac_cget(field_ids[1], 1, 1, &cell_in_patch_data, &info, &err);
-    if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      point_set_data[0] = cell_out_conserv_data;
+      yac_cput(field_ids[2], 1, collection_data, &info, &err);
+      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      point_set_data[0] = cell_out_patch_data;
+      yac_cput(field_ids[3], 1, collection_data, &info, &err);
+      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+    }
+
+    {
+      double *domain_data[1];
+      double **collection_data[1] = {domain_data};
+
+      domain_data[0] = cell_in_conserv_data;
+      yac_cget(field_ids[0], 1, collection_data, &info, &err);
+      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      domain_data[0] = cell_in_patch_data;
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
+      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+    }
 
     toc=MPI_Wtime();
     time = toc-tic;

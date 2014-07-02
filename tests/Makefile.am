@@ -8,9 +8,6 @@ test_PROGRAMS_ =                                    \
         test_communicator_local.x                   \
         test_communicator_mpi.x                     \
         test_config_xml.x                           \
-        test_data_exchange.x                        \
-        test_data_exchange_direct.x                 \
-        test_data_exchange_direct_coll.x            \
         test_def_elements.x                         \
         test_def_grid.x                             \
         test_def_points.x                           \
@@ -58,8 +55,9 @@ test_SCRIPTS_ =                                        \
         test_field_interpolation_parallel2.sh          \
         test_field_interpolation_parallel3.sh          \
         test_field_interpolation_parallel4.sh          \
+        test_dummy_coupling.sh                         \
+        test_dummy_coupling_c.sh                       \
         test_mpi_communicator.sh                       \
-        test_mpi_direct_data_exchange_coll.sh          \
         test_interpolation_method_conserv_parallel.sh  \
         test_interpolation_method_patch_parallel.sh    \
         test_interpolation_method_nnn_parallel.sh      \
@@ -74,7 +72,10 @@ noinst_PROGRAMS = $(test_PROGRAMS_)                    \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x
+        test_couple_config.x                           \
+        test_dummy_coupling.x                          \
+        test_dummy_coupling_c.x
+        
 
 test_area_x_SOURCES = test_area.c tests.c
 
@@ -134,11 +135,9 @@ test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
 
 test_domain_x_SOURCES = test_domain.c tests.c
 
-test_data_exchange_x_SOURCES = test_data_exchange.c tests.c
+test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c
 
-test_data_exchange_direct_x_SOURCES = test_data_exchange_direct.c tests.c
-
-test_data_exchange_direct_coll_x_SOURCES = test_data_exchange_direct_coll.c tests.c
+test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 tests.c
 
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 
@@ -205,10 +204,6 @@ LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAP
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
-if ! use_iso_c_fortran
-AM_FCFLAGS += $(FPP_DEFOPT)__WITHOUT_ISO_C_BINDING
-endif
-
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
@@ -228,6 +223,9 @@ test_def_points_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_init_final.$(OBJEXT): utest.$(OBJEXT)
 test_init_final_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
+
+test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
+test_dummy_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_patch_recovery_x_LDADD = $(LDADD)
 

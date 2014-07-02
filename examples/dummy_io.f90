@@ -19,8 +19,8 @@ PROGRAM dummy_io
   CHARACTER(LEN=max_char_length) :: xsd_filename
   CHARACTER(LEN=max_char_length) :: comp_name
 
-  INTEGER :: i, info, ierror
-  INTEGER :: comp_id
+  INTEGER :: i, ierror
+  INTEGER :: comp_ids(1), field_ids(1)
 
   INTEGER :: local_comm, npes, rank
 
@@ -33,9 +33,9 @@ PROGRAM dummy_io
 
   ! Inform the coupler about what we are
   comp_name = "dummy_io"
-  CALL yac_fdef_comp ( comp_name, comp_id )
+  CALL yac_fdef_comp ( comp_name, comp_ids(1) )
 
-  CALL yac_fget_localcomm ( local_comm, comp_id )
+  CALL yac_fget_localcomm ( local_comm, comp_ids(1) )
 
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
@@ -45,7 +45,9 @@ PROGRAM dummy_io
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
-  CALL yac_fsearch ( 1, comp_id, 0, 0, ierror )
+  comp_ids(1) = 0
+
+  CALL yac_fsearch ( 1, comp_ids, 0, field_ids, ierror )
 
   CALL yac_ffinalize
 

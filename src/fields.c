@@ -68,7 +68,7 @@ struct coupling_field {
         int event_id;
         struct field_interpolation * interpolation;
         int time_accumulation_count;
-        double *** send_field_acc;
+        double **** send_field_acc;
       } * puts;
       unsigned num_puts;
     } put;
@@ -180,7 +180,7 @@ get_coupling_field_exchange_type(struct coupling_field * field) {
   return field->exchange_type;
 }
 
-double ***
+double ****
 get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                          unsigned put_idx) {
 
@@ -195,18 +195,24 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 
   int num_subdomains = get_num_subdomains(field->domain);
   int num_pointsets = field->num_pointsets;
-  double *** send_field_acc;
+  int collection_size = field->collection_size;
+  double **** send_field_acc;
 
   /* Allocate memory for the accumulation */
 
-  send_field_acc = malloc(num_subdomains * sizeof(*send_field_acc));
+  send_field_acc = malloc(collection_size * sizeof(*send_field_acc));
 
-  for (int i = 0; i < num_subdomains; i++) {
-    send_field_acc[i] = malloc(num_pointsets * sizeof(**send_field_acc));
+  for (int h = 0; h < collection_size; ++h) {
 
-    for (int j = 0; j < num_pointsets; j++ ) {
-      send_field_acc[i][j] = malloc(get_data_size(*(field->points[i][j])) *
-                                    sizeof(***send_field_acc));
+    send_field_acc[h] = malloc(num_subdomains * sizeof(**send_field_acc));
+
+    for (int i = 0; i < num_subdomains; i++) {
+      send_field_acc[h][i] = malloc(num_pointsets * sizeof(***send_field_acc));
+
+      for (int j = 0; j < num_pointsets; j++ ) {
+        send_field_acc[h][i][j] = malloc(get_data_size(*(field->points[i][j])) *
+                                      sizeof(****send_field_acc));
+      }
     }
   }
 
@@ -220,7 +226,7 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
   return send_field_acc;
 }
 
-double ***
+double ****
 init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                           unsigned put_idx,
                                           double init_value) {
@@ -238,14 +244,17 @@ init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 
   int num_subdomains = get_num_subdomains(field->domain);
   int num_pointsets = field->num_pointsets;
-  double *** send_field_acc =
+  int collection_size = field->collection_size;
+  double **** send_field_acc =
     field->exchange_data.put.puts[put_idx].send_field_acc;
 
-  for (int i = 0; i < num_subdomains; i++) {
-    for (int j = 0; j < num_pointsets; j++) {
-      int num_points = get_data_size(*(field->points[i][j]));
-      for (int m = 0; m < num_points; m++ ) {
-        send_field_acc[i][j][m] = 0.0;
+  for (int h = 0; h < collection_size; ++h) {
+    for (int i = 0; i < num_subdomains; i++) {
+      for (int j = 0; j < num_pointsets; j++) {
+        int num_points = get_data_size(*(field->points[i][j]));
+        for (int m = 0; m < num_points; m++ ) {
+          send_field_acc[h][i][j][m] = init_value;
+        }
       }
     }
   }
@@ -370,6 +379,7 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
 
   unsigned num_subdomains = get_num_subdomains(cpl_field->domain);
   unsigned num_pointsets = cpl_field->num_pointsets;
+  int collection_size = cpl_field->collection_size;
 
   if (cpl_field->exchange_type == SOURCE) {
 
@@ -379,16 +389,18 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
       int event_id = cpl_field->exchange_data.put.puts[put_idx].event_id;
       struct field_interpolation * interpolation =
         cpl_field->exchange_data.put.puts[put_idx].interpolation;
-      double ***send_field_acc =
+      double ****send_field_acc =
         cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
 
       if (send_field_acc != NULL) {
-        for (unsigned i = 0; i < num_subdomains; ++i) {
-
-          for (unsigned j = 0; j < num_pointsets; ++j)
-            free(send_field_acc[i][j]);
-
-          free(send_field_acc[i]);
+        for (int h = 0; h < collection_size; ++h) {
+          for (unsigned i = 0; i < num_subdomains; ++i) {
+            for (unsigned j = 0; j < num_pointsets; ++j) {
+              free(send_field_acc[h][i][j]);
+            }
+            free(send_field_acc[h][i]);
+          }
+          free(send_field_acc[h]);
         }
         free(send_field_acc);
       }

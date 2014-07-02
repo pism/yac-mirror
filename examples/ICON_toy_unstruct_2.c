@@ -235,8 +235,7 @@ int main () {
   double * corner_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*corner_in_reg2d_point_data));
   double * corner_in_unstruct_point_data = malloc(nbr_vertices * sizeof(*corner_in_unstruct_point_data));
   double * corner_out_point_data = malloc(nbr_vertices * sizeof(*corner_out_point_data));
-  double *point_set_data[1];
-  double **domain_data[1] = {point_set_data};
+
   int err;
   int info;
 
@@ -292,18 +291,34 @@ int main () {
 
   tic=MPI_Wtime();
 
-  point_set_data[0] = cell_out_point_data;
-  yac_cput(field_ids[2], 1, 1, domain_data, &info, &err);
-  point_set_data[0] = corner_out_point_data;
-  yac_cput(field_ids[5], 1, 1, domain_data, &info, &err);
-  point_set_data[0] = cell_out_point_data;
-  yac_cput(field_ids[7], 1, 1, domain_data, &info, &err);
+  {
+    double *point_set_data[1];
+    double **domain_data[1] = {point_set_data};
+    double ***collection_data[1] = {domain_data};
 
-  yac_cget(field_ids[0], 1, 1, &cell_in_reg2d_point_data, &info, &err);
-  yac_cget(field_ids[1], 1, 1, &cell_in_unstruct_point_data, &info, &err);
-  yac_cget(field_ids[3], 1, 1, &corner_in_reg2d_point_data, &info, &err);
-  yac_cget(field_ids[4], 1, 1, &corner_in_unstruct_point_data, &info, &err);
-  yac_cget(field_ids[6], 1, 1, &patch_in_unstruct_point_data, &info, &err);
+    point_set_data[0] = cell_out_point_data;
+    yac_cput(field_ids[2], 1, collection_data, &info, &err);
+    point_set_data[0] = corner_out_point_data;
+    yac_cput(field_ids[5], 1, collection_data, &info, &err);
+    point_set_data[0] = cell_out_point_data;
+    yac_cput(field_ids[7], 1, collection_data, &info, &err);
+  }
+
+  {
+    double *domain_data[1];
+    double **collection_data[1] = {domain_data};
+
+    domain_data[0] = cell_in_reg2d_point_data;
+    yac_cget(field_ids[0], 1, collection_data, &info, &err);
+    domain_data[0] = cell_in_unstruct_point_data;
+    yac_cget(field_ids[1], 1, collection_data, &info, &err);
+    domain_data[0] = corner_in_reg2d_point_data;
+    yac_cget(field_ids[3], 1, collection_data, &info, &err);
+    domain_data[0] = corner_in_unstruct_point_data;
+    yac_cget(field_ids[4], 1, collection_data, &info, &err);
+    domain_data[0] = patch_in_unstruct_point_data;
+    yac_cget(field_ids[6], 1, collection_data, &info, &err);
+  }
 
   toc=MPI_Wtime();
   time = toc-tic;
