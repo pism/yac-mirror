@@ -419,14 +419,21 @@ void generate_transient(struct domain_pair_couple * domain_pair,
     abort_message("ERROR: could not find field for current transient\n",
                   __FILE__, __LINE__);
   }
+  int local_comp_id;
+  int transient_grid_ref_id;
 
-  unsigned collection_size = 1;
+  if ( type == SRC ) {
+     local_comp_id = yac_xml_get_source_component_id(couple_idx, transient_idx);
+     transient_grid_ref_id = yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
+  }
+  else if ( type == TGT ) {
+     local_comp_id = yac_xml_get_target_component_id(couple_idx, transient_idx);
+     transient_grid_ref_id = yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
+  }
+  else
+     abort_message ( "ERROR in xml configuration file: unsupported transient unit", __FILE__, __LINE__ );
 
-  /*
-   *  \todo
-   *   - unsigned collection_size = yac_xml_get_transient_collection_size ( couple_idx, transient_idx );
-   *
-   */
+  unsigned collection_size = yac_xml_get_transient_collection_size ( local_comp_id, transient_grid_ref_id );
 
   set_coupling_field_collection_size ( curr_transient->field , collection_size );
 
