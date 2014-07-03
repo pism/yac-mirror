@@ -1582,7 +1582,7 @@ int yac_xml_enforce_write_restart(const int couple_index,
    return 0; // false
 }
 
-int yac_xml_get_transient_collections_size(const int component_id, const int transient_grid_ref_id) {
+int yac_xml_get_transient_collection_size(const int component_id, const int transient_grid_ref_id) {
 
 	check_init(__LINE__);
 
