@@ -260,6 +260,14 @@ int main(void) {
 #endif
    if ( grid_ref_by_component_id != 2 ) PUT_ERR ("ERROR: ERROR: unexpected grid_ref_by_component_id.\n");
 
+   int collection_size = yac_xml_get_transient_collections_size(SECOND_ID, FIRST_ID);
+
+#ifdef VERBOSE
+   printf("Get collectioin size by transient_grid_ref with ID %d in component with ID %d: %d \n",
+                     FIRST_ID, SECOND_ID, collection_size);
+#endif
+   if ( collection_size != 3 ) PUT_ERR ("ERROR: ERROR: unexpected collection_size.\n");
+
    //* transients *************************************************************/
 
 #ifdef VERBOSE

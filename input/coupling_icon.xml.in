@@ -12,14 +12,14 @@
                         <model>some_model...</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" />
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" />
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="1" />
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="1" />
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="1" />
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="1" />
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="6" transient_ref="6" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="7" transient_ref="7" grid_ref="1" collection_size="5"/>
+                                <transient_grid_ref id="8" transient_ref="8" grid_ref="1" collection_size="5"/>
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -27,14 +27,14 @@
                         <model>...</model>
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" />
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" />
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" />
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="2" />
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="2" />
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="2" />
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="6" transient_ref="6" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="7" transient_ref="7" grid_ref="2" collection_size="5"/>
+                                <transient_grid_ref id="8" transient_ref="8" grid_ref="2" collection_size="5"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
@@ -42,14 +42,14 @@
                         <model>...</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="3" />
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="3" />
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="3" />
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="3" />
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="3" />
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="3" />
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="3" />
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="3" />
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="3" transient_ref="3" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="4" transient_ref="4" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="5" transient_ref="5" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="6" transient_ref="6" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="7" transient_ref="7" grid_ref="3" collection_size="5"/>
+                                <transient_grid_ref id="8" transient_ref="8" grid_ref="3" collection_size="5"/>
                         </transient_grid_refs>
                 </component>
         </components>
