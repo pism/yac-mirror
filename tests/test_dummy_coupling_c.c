@@ -1,4 +1,4 @@
-//#define send_bundles
+#define send_bundles
 
 /**
  * @file test_dep_list.c
