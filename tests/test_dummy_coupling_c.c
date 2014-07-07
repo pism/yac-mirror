@@ -307,9 +307,15 @@ void dummy_atmosphere () {
   // --------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // meridional wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
@@ -376,8 +382,13 @@ void dummy_atmosphere () {
   // -------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
 
@@ -587,9 +598,15 @@ void dummy_ocean () {
   // ------------------------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
@@ -626,8 +643,13 @@ void dummy_ocean () {
   // ------------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // zonal wind stress
 #ifdef send_bundles
