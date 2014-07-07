@@ -1,5 +1,5 @@
 PROGRAM dummy_ocean
-!rr #define send_bundles
+
   USE mpi
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
@@ -247,19 +247,14 @@ PROGRAM dummy_ocean
   buffer(:,3) = 140.3_wp
   buffer(:,4) = 140.4_wp
   buffer(:,5) = 140.5_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
-#else
-  CALL yac_fput ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
   IF ( info > 0 ) THEN
      WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-#ifdef send_bundles
      WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
      WRITE ( 6 , * ) "ocean CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
      WRITE ( 6 , * ) "ocean CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
      WRITE ( 6 , * ) "ocean CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
-#endif
   ENDIF
 
   !
@@ -267,42 +262,27 @@ PROGRAM dummy_ocean
   ! ------------------------------
 
   ! zonal wind stress
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(1), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! meridional wind stress
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(2), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! freshwater flux
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(3), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! surface air temperature
   CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
 
   ! total heat flux - 4 parts - record 5
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(5), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! ice parameter
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(6), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
