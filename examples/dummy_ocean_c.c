@@ -217,9 +217,15 @@ int main () {
   // ------------------------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
@@ -249,19 +255,14 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 140.4;
     for ( i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
     point_set_data[0] = buffer;
-#ifdef send_bundles
+
     yac_cput ( field_id[9], 5, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[9], 1, collection_data, &info, &ierror );
-#endif
     if ( info > 0 ) {
       if ( info > 0 ) printf ( "ocean CPL ice 1 %f \n", buffer[0*nbr_cells+0]);
-#ifdef send_bundles
       if ( info > 0 ) printf ( "ocean CPL ice 2 %f \n", buffer[1*nbr_cells+0]);
       if ( info > 0 ) printf ( "ocean CPL ice 3 %f \n", buffer[2*nbr_cells+0]);
       if ( info > 0 ) printf ( "ocean CPL ice 4 %f \n", buffer[3*nbr_cells+0]);
       if ( info > 0 ) printf ( "ocean CPL ice 5 %f \n", buffer[4*nbr_cells+0]);
-#endif
     }
   }
 
@@ -269,46 +270,36 @@ int main () {
   // ------------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // zonal wind stress
-#ifdef send_bundles
+
     yac_cget ( field_id[0], 2, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[0], 1, collection_data, &info, &ierror );
-#endif
 
     // meridional wind stress
-#ifdef send_bundles
+
     yac_cget ( field_id[1], 2, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
-#endif
 
     // freshwater flux
-#ifdef send_bundles
+
     yac_cget ( field_id[2], 3, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[2], 1, collection_data, &info, &ierror );
-#endif
 
     // surface air temperature
     yac_cget ( field_id[3], 1, collection_data, &info, &ierror );
 
     // total heat flux - 4 parts - record 5
-#ifdef send_bundles
+
     yac_cget ( field_id[4], 4, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[4], 1, collection_data, &info, &ierror );
-#endif
 
     // ice parameter
-#ifdef send_bundles
+
     yac_cget ( field_id[5], 4, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[5], 1, collection_data, &info, &ierror );
-#endif
   }
 
   free (buffer);

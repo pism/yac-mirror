@@ -1,5 +1,3 @@
-//#define send_bundles
-
 /**
  * @file test_dep_list.c
  *
@@ -307,37 +305,34 @@ void dummy_atmosphere () {
   // --------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // meridional wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
-#ifdef send_bundles
+
     yac_cput ( field_id[0], 2, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[0], 1, collection_data, &info, &ierror );
-#endif
 
     // zonal  wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
-#ifdef send_bundles
+
     yac_cput ( field_id[1], 2, collection_data, &info, &ierror );
- #else
-    yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
- #endif
 
     // surface fresh water flux
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
-#ifdef send_bundles
+
     yac_cput ( field_id[2], 3, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[2], 1, collection_data, &info, &ierror );
-#endif
 
     // surface temperature
 
@@ -352,11 +347,7 @@ void dummy_atmosphere () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
 
-#ifdef send_bundles
     yac_cput ( field_id[4], 4, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[4], 1, collection_data, &info, &ierror );
-#endif
 
     // ice temperatures and melt potential
 
@@ -364,11 +355,8 @@ void dummy_atmosphere () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
-#ifdef send_bundles
+
     yac_cput ( field_id[5], 4, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[5], 1, collection_data, &info, &ierror );
-#endif
   }
 
   //
@@ -376,8 +364,13 @@ void dummy_atmosphere () {
   // -------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
 
@@ -395,19 +388,22 @@ void dummy_atmosphere () {
     if (info > 0 && buffer[0] != 130.1 ) PUT_ERR ( "wrong atmosphere CPL OCEANV\n");
 
     // Ice thickness, concentration, T1 and T2
-#ifdef send_bundles
+
     yac_cget ( field_id[9], 5, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[9], 1, collection_data, &info, &ierror );
-#endif
-    if ( info > 0 ) {
-      if (info > 0 && buffer[0] != 140.1 ) PUT_ERR ( "wrong atmosphere CPL ice 1\n");
-#ifdef send_bundles
-      if (info > 0 && buffer[1] != 110.2 ) PUT_ERR ( "wrong atmosphere CPL ice 2\n");
-      if (info > 0 && buffer[2] != 110.3 ) PUT_ERR ( "wrong atmosphere CPL ice 3\n");
-      if (info > 0 && buffer[3] != 110.4 ) PUT_ERR ( "wrong atmosphere CPL ice 4\n");
-      if (info > 0 && buffer[4] != 110.5 ) PUT_ERR ( "wrong atmosphere CPL ice 5\n");
-#endif
+
+    for (int i = 0; i < nbr_cells; ++i) {
+      if ( info > 0 ) {
+        if (info > 0 && buffer[0*nbr_cells + i] != 140.1 )
+          PUT_ERR ( "wrong atmosphere CPL ice 1\n");
+        if (info > 0 && buffer[1*nbr_cells + i] != 140.2 )
+          PUT_ERR ( "wrong atmosphere CPL ice 2\n");
+        if (info > 0 && buffer[2*nbr_cells + i] != 140.3 )
+          PUT_ERR ( "wrong atmosphere CPL ice 3\n");
+        if (info > 0 && buffer[3*nbr_cells + i] != 140.4 )
+          PUT_ERR ( "wrong atmosphere CPL ice 4\n");
+        if (info > 0 && buffer[4*nbr_cells + i] != 140.5 )
+          PUT_ERR ( "wrong atmosphere CPL ice 5\n");
+      }
     }
   }
 
@@ -580,9 +576,15 @@ void dummy_ocean () {
   // ------------------------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
@@ -608,57 +610,45 @@ void dummy_ocean () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 140.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 140.4;
     for ( i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
-#ifdef send_bundles
+
     yac_cput ( field_id[9], 5, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[9], 1, collection_data, &info, &ierror );
-#endif
   }
 
   // Receive fields from atmosphere
   // ------------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // zonal wind stress
-#ifdef send_bundles
+
     yac_cget ( field_id[0], 2, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[0], 1, collection_data, &info, &ierror );
-#endif
 
     // meridional wind stress
-#ifdef send_bundles
+
     yac_cget ( field_id[1], 2, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
-#endif
 
     // freshwater flux
-#ifdef send_bundles
+
     yac_cget ( field_id[2], 3, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[2], 1, collection_data, &info, &ierror );
-#endif
 
     // surface air temperature
     yac_cget ( field_id[3], 1, collection_data, &info, &ierror );
 
     // total heat flux - 4 parts - record 5
-#ifdef send_bundles
+
     yac_cget ( field_id[4], 4, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[4], 1, collection_data, &info, &ierror );
-#endif
 
     // ice parameter
-#ifdef send_bundles
+
     yac_cget ( field_id[5], 4, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[5], 1, collection_data, &info, &ierror );
-#endif
+
   }
 
   free (buffer);

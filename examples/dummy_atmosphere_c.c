@@ -11,8 +11,6 @@
 
 int main () {
 
-  //#define send_bundles
-
   const char * fieldName[] = { "TAUX",    // bundled field containing two components
                                "TAUY",    // bundled field containing two components
                                "SFWFLX",  // bundled field containing three components
@@ -232,43 +230,38 @@ int main () {
   // --------------------
 
   {
-    double *point_set_data[1] = {buffer};
-    double **domain_data[1] = {point_set_data};
-    double ***collection_data[1] = {domain_data};
+    double *point_set_data[5];
+    double **domain_data[5];
+    double ***collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      point_set_data[i] = buffer + i * nbr_cells;
+      domain_data[i] = &(point_set_data[i]);
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // meridional wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
-#ifdef send_bundles
+
     yac_cput ( field_id[0], 2, collection_data, &info, &ierror );
     if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
     if ( info > 0 ) printf ( "atmosphere CPL TAUX 2 %f \n", buffer[1*nbr_cells+0]);
-#else
-    yac_cput ( field_id[0], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUX 1 %f \n", buffer[0*nbr_cells+0]);
-#endif
 
     // zonal  wind stress
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
-#ifdef send_bundles
+
     yac_cput ( field_id[1], 2, collection_data, &info, &ierror );
     if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
     if ( info > 0 ) printf ( "atmosphere CPL TAUY 2 %f \n", buffer[1*nbr_cells+0]);
-#else
-    yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
-    if ( info > 0 ) printf ( "atmosphere CPL TAUY 1 %f \n", buffer[0*nbr_cells+0]);
-#endif
 
     // surface fresh water flux
     for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
-#ifdef send_bundles
+
     yac_cput ( field_id[2], 3, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[2], 1, collection_data, &info, &ierror );
-#endif
 
     // surface temperature
 
@@ -283,11 +276,8 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
 
-#ifdef send_bundles
+
     yac_cput ( field_id[4], 4, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[4], 1, collection_data, &info, &ierror );
-#endif
 
     // ice temperatures and melt potential
 
@@ -295,11 +285,8 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
-#ifdef send_bundles
+
     yac_cput ( field_id[5], 4, collection_data, &info, &ierror );
-#else
-    yac_cput ( field_id[5], 1, collection_data, &info, &ierror );
-#endif
   }
 
   //
@@ -307,8 +294,13 @@ int main () {
   // -------------------------
 
   {
-    double *domain_data[1] = {buffer};
-    double **collection_data[1] = {domain_data};
+    double *domain_data[5];
+    double **collection_data[5];
+
+    for (int i = 0; i < 5; ++i) {
+      domain_data[i] = buffer + i * nbr_cells;
+      collection_data[i] = &(domain_data[i]);
+    }
 
     // SST
 
@@ -326,19 +318,14 @@ int main () {
     if ( info > 0 ) printf ( "atmosphere CPL OCEANV %f \n", buffer[0] );
 
     // Ice thickness, concentration, T1 and T2
-#ifdef send_bundles
+
     yac_cget ( field_id[9], 5, collection_data, &info, &ierror );
-#else
-    yac_cget ( field_id[9], 1, collection_data, &info, &ierror );
-#endif
     if ( info > 0 ) {
       printf ( "atmosphere CPL ice 1 %f \n", buffer[0*nbr_cells+0] );
-#ifdef send_bundles
       printf ( "atmosphere CPL ice 2 %f \n", buffer[1*nbr_cells+0] );
       printf ( "atmosphere CPL ice 3 %f \n", buffer[2*nbr_cells+0] );
       printf ( "atmosphere CPL ice 4 %f \n", buffer[3*nbr_cells+0] );
       printf ( "atmosphere CPL ice 5 %f \n", buffer[4*nbr_cells+0] );
-#endif
     }
   }
 

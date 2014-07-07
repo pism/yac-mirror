@@ -1,5 +1,3 @@
-!rr #define send_bundles
-
 MODULE mo_dummy_coupling
 
   IMPLICIT NONE
@@ -347,37 +345,29 @@ SUBROUTINE dummy_atmosphere ( )
   ! meridional wind stress
   buffer(:,1) = 10.1_wp
   buffer(:,2) = 10.2_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUX 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
-#else
-  CALL yac_fput ( field_id(1), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
+
 
   ! zonal  wind stress
   buffer(:,1) = 20.1_wp
   buffer(:,2) = 20.2_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUY 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUY 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
-#else
-  CALL yac_fput ( field_id(2), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
 
   ! surface fresh water flux
   buffer(:,1) = 30.1_wp
   buffer(:,2) = 30.2_wp
   buffer(:,3) = 30.3_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(3), nbr_cells, 3, 1, 1, buffer(1:nbr_cells,1:3), info, ierror )
-#else
-  CALL yac_fput ( field_id(3), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
 
   ! surface temperature
   buffer(:,1) = 40.1_wp
@@ -388,22 +378,16 @@ SUBROUTINE dummy_atmosphere ( )
   buffer(:,2) = 50.2_wp
   buffer(:,3) = 50.3_wp
   buffer(:,4) = 50.4_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(5), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
-#else
-  CALL yac_fput ( field_id(5), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
 
   ! ice temperatures and melt potential
   buffer(:,1) = 60.1_wp
   buffer(:,2) = 60.2_wp
   buffer(:,3) = 60.3_wp
   buffer(:,4) = 60.4_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(6), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
-#else
-  CALL yac_fput ( field_id(6), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
 
   !
   ! Receive fields from ocean
@@ -431,17 +415,15 @@ SUBROUTINE dummy_atmosphere ( )
   ENDIF
 
   ! Ice thickness, concentration, T1 and T2
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
-#else
-  CALL yac_fget ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
+
   IF ( info > 0 ) THEN
      IF ( buffer(1,1) /= 140.1_wp ) THEN
         WRITE ( 6 , * ) "atmosphere CPL ice 1 ", buffer(1,1)
         CALL test (.FALSE. )
      ENDIF
-#ifdef send_bundles
+
      IF ( buffer(1,2) /= 140.2_wp ) THEN
         WRITE ( 6 , * ) "atmosphere CPL ice 2 ", buffer(1,1)
         CALL test (.FALSE. )
@@ -458,7 +440,6 @@ SUBROUTINE dummy_atmosphere ( )
         WRITE ( 6 , * ) "atmosphere CPL ice 5 ", buffer(1,1)
         CALL test (.FALSE. )
      ENDIF
-#endif
   ENDIF
 
   DEALLOCATE(buffer)
@@ -671,53 +652,35 @@ SUBROUTINE dummy_ocean ( )
   buffer(:,3) = 140.3_wp
   buffer(:,4) = 140.4_wp
   buffer(:,5) = 140.5_wp
-#ifdef send_bundles
+
   CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
-#else
-  CALL yac_fput ( field_id(10), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-#endif
 
   !
   ! Receive fields from atmosphere
   ! ------------------------------
 
   ! zonal wind stress
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(1), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! meridional wind stress
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(2), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! freshwater flux
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(3), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! surface air temperature
   CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
 
   ! total heat flux - 4 parts - record 5
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(5), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   ! ice parameter
-#ifdef send_bundles
+
   CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
-#else
-  CALL yac_fget ( field_id(6), nbr_cells, 1, 1, 1, buffer, info, ierror )
-#endif
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
