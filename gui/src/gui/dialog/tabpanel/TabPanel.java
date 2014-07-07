@@ -43,7 +43,7 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		this.grid1 = grid1;
 		this.grid2 = grid2;
 		this.grids = grid1 + " --> " + grid2;
-		this.collection = collection;
+		this.collection = collection; //TODO come up with more sensible name
 	}
 	
 	@Override
@@ -74,11 +74,9 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	
 	protected JPanel createHeadlinePanel(String title) {
 		JPanel headlinePanel = new JPanel();
-		headlinePanel.setLayout(new BoxLayout(headlinePanel,
-				BoxLayout.PAGE_AXIS));
+		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
 		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-		JLabel label = new JLabel(title + " for transient \n'"
-				+ transientStandardName + "'");
+		JLabel label = new JLabel(title + " for transient \n'" + transientStandardName + "'");
 		JLabel gridsLabel = new JLabel("with grids " + grids);
 		headlinePanel.add(label);
 		headlinePanel.add(gridsLabel);

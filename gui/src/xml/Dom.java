@@ -50,6 +50,7 @@ public class Dom {
 		public static final String ID = "id";
 		public static final String TRANSIENT_REF = "transient_ref";
 		public static final String GRID_REF = "grid_ref";
+		public static final String COLLECTION_SIZE = "collection_size";
 		public static final String TRANSIENT_STANDARD_NAME = "transient_standard_name";
 		public static final String ALIAS_NAME = "alias_name";
 		public static final String COMPONENT_ID = "component_id";
@@ -58,11 +59,15 @@ public class Dom {
 		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 		public static final String OPERATION = "operation";
 		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
+		public static final String USE_SOURCE_MASK = "use_source_mask";
 		public static final String METHOD = "method";
 		public static final String MASK_HANDLING = "mask_handling";
 		public static final String N = "n";
+		
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
+		public static final String NORMALISATION = "normalisation";
+		
 		public static final String POLYNOMIAL_ORDER = "polynomial_order";
 		public static final String GAUSS_ORDER = "gauss_order";
 		public static final String USER_VALUE = "user_value";		
@@ -78,10 +83,9 @@ public class Dom {
 		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";
 		public static final String NONE = "none";
 		public static final String PARTIAL_AVERAGE = "partial_average";
-		// TODO the following 3 are dummies for partial_coverage
-		public static final String A = "a";
-		public static final String B = "b";
-		public static final String C = "c";
+		
+		public static final String FRACAREA = "FRACAREA";
+		public static final String DESTAREA = "DESTAREA";
 	}
 	
 //	public class Default {

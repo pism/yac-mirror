@@ -41,18 +41,22 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 				collector, connection, this, transientStandardName,
 				gridNameLeft, gridNameRight, componentNameLeft,
 				componentNameRight, collection);
+		
 		TimestepTabPanel timestepTab = new TimestepTabPanel(collector,
 				connection, this, transientStandardName, gridNameLeft,
 				gridNameRight, timestepUnit, collection);
+		
 		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this,
 				transientStandardName, gridNameLeft, gridNameRight, collection);
 		
+		//TODO: deal only with one variable, don't need three
 		TabPanelCollectEventListener interpolationTabListener = 
 				new TabPanelCollectEventListener(interpolationTab);
 		TabPanelCollectEventListener timestepTabListener = 
 				new TabPanelCollectEventListener(timestepTab);
 		TabPanelCollectEventListener moreTabListener =
 				new TabPanelCollectEventListener(moreTab);
+		
 		collector.addCollectEventListener(interpolationTabListener);
 		collector.addCollectEventListener(timestepTabListener);
 		collector.addCollectEventListener(moreTabListener);

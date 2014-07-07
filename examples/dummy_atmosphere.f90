@@ -14,7 +14,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout, yac_abort_message
+       &                       yac_redirstdout, yac_abort_message, CELL
 
   IMPLICIT NONE
 
@@ -28,8 +28,6 @@ PROGRAM dummy_atmosphere
   INTEGER, PARAMETER :: max_char_length = 132
 
   INTEGER, PARAMETER :: nbr_subdomain_ids = 1
-  INTEGER, PARAMETER :: CELL = 0 ! one point per cell
-  ! (see definition of enum location in points.h)
 
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4

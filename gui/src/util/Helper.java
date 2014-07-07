@@ -26,11 +26,10 @@ import xml.TransientGridRef;
  * 
  * @author teresa
  */
-public class LittleHelper {
+public class Helper {
 
 	public static String createCoupleId(int component1Id, int component2Id) {
-		return String.valueOf(component1Id) + "-"
-				+ String.valueOf(component2Id);
+		return String.valueOf(component1Id) + "-" + String.valueOf(component2Id);
 	}
 
 	/**
@@ -55,8 +54,7 @@ public class LittleHelper {
 	 *            index of the element that should be returned
 	 * @return key int at position, numerically sorted
 	 */
-	public static int getKeyAtSortedPosition(
-			Map<Integer, Component> components, int position) {
+	public static int getKeyAtSortedPosition(Map<Integer, Component> components, int position) {
 		List<Integer> keys = new ArrayList<Integer>(components.keySet());
 		Collections.sort(keys);
 		return keys.get(position);
@@ -70,23 +68,19 @@ public class LittleHelper {
 	 * @param transientGridRefs
 	 * @return new list of given TransientGridRef, sorted by their transientRef
 	 */
-	public static List<TransientGridRef> sortByTransientRef(
-			List<TransientGridRef> transientGridRefs) {
-		List<TransientGridRef> sorted = 
-				new ArrayList<TransientGridRef>(transientGridRefs);
+	public static List<TransientGridRef> sortByTransientRef(List<TransientGridRef> transientGridRefs) {
+		List<TransientGridRef> sorted = new ArrayList<TransientGridRef>(transientGridRefs);
 		Collections.sort(sorted, TransientGridRef.transientRefComparator);
 		return sorted;
 	}
 	
-	public static List<Component> sortByComponentId(
-			List<Component> components) {
+	public static List<Component> sortByComponentId(List<Component> components) {
 		List<Component> sorted = new ArrayList<Component>(components);
 		Collections.sort(sorted, Component.idComparator);
 		return sorted;
 	}
 	
-	public static List<String> getTransientStandardNames(
-			Map<Integer, Transient> transients) {
+	public static List<String> getTransientStandardNames(Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();
 		for (Transient t : transients.values()) {
 			transientStandardNames.add(t.getTransientStandardName());
@@ -102,7 +96,7 @@ public class LittleHelper {
 		return aliasNames;
 	}
 	
-	public static boolean transientsContain(Map<Integer, Transient> transients, 
+	public static boolean transientsContain(Map<Integer, Transient> transients,
 			String transientStandardName) {
 		for (Transient t : transients.values()) {
 			if (t.getTransientStandardName().equals(transientStandardName))
@@ -111,8 +105,7 @@ public class LittleHelper {
 		return false;
 	}
 	
-	public static boolean gridsContain(Map<Integer, Grid> grids, 
-			String aliasName) {
+	public static boolean gridsContain(Map<Integer, Grid> grids, String aliasName) {
 		for (Grid g : grids.values()) {
 			if (g.getAliasName().equals(aliasName))
 				return true;
@@ -120,8 +113,7 @@ public class LittleHelper {
 		return false;
 	}
 	
-	public static boolean transientsContainAll(
-			Map<Integer, Transient> transients, 
+	public static boolean transientsContainAll(Map<Integer, Transient> transients, 
 			Collection<String> transientStandardNames) {
 		Set<String> names = new HashSet<String>(transientStandardNames);
 		for (Transient t : transients.values()) {
@@ -130,8 +122,7 @@ public class LittleHelper {
 		return names.isEmpty();
 	}
 	
-	public static boolean gridsContainAll(Map<Integer, Grid> grids, 
-			Collection<String> aliasNames) {
+	public static boolean gridsContainAll(Map<Integer, Grid> grids, Collection<String> aliasNames) {
 		Set<String> names = new HashSet<String>(aliasNames);
 		for (Grid g : grids.values()) {
 			names.remove(g.getAliasName());

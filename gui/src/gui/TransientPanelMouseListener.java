@@ -17,8 +17,7 @@ public class TransientPanelMouseListener implements MouseListener {
 
 	@Override
 	public void mouseClicked(MouseEvent arg0) {
-		controller.reactToClickEvent(parent, parent.getAlign(),
-				parent.getIndex());
+		controller.reactToClickEvent(parent, parent.getAlign(), parent.getIndex());
 	}
 
 	@Override

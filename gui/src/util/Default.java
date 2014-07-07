@@ -28,9 +28,8 @@ public class Default {
 	public static final int COUPLING_PERIOD = 60;
 	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.NONE;
 	public static final int LAG = 60;
-	public static final Timestep TIMESTEP = new Timestep(TIMESTEP_SOURCE,
-			TIMESTEP_TARGET, COUPLING_PERIOD, COUPLING_OPERATION.toString(),
-			LAG);
+	public static final Timestep TIMESTEP = new Timestep(TIMESTEP_SOURCE, TIMESTEP_TARGET,
+			COUPLING_PERIOD, COUPLING_OPERATION.toString(), LAG);
 
 	public static final int INTERPOLATION_DONE_BY = 1;
 
@@ -39,17 +38,19 @@ public class Default {
 	public static final boolean AT_SOURCE_BEFORE_INTERPOLATION = false;
 	public static final boolean AT_SOURCE_AFTER_INTERPOLATION = false;
 	public static final boolean AT_TARGET = false;
-	public static final DebugMode DEBUG_MODE = new DebugMode(
-			AT_SOURCE_BEFORE_INTERPOLATION, AT_SOURCE_AFTER_INTERPOLATION,
-			AT_TARGET);
+	public static final DebugMode DEBUG_MODE = new DebugMode(AT_SOURCE_BEFORE_INTERPOLATION,
+			AT_SOURCE_AFTER_INTERPOLATION, AT_TARGET);
 
 	public static final boolean ENFORCE_WRITE_RESTART = false;
 
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
+	
+	// TODO: to check default values of Conservative interpolation
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
-	// TODO: this is only a dummy value
-	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "a";
+	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
+	public static final String INTERPOLATION_ATTR_NORMALISATION = "FRACAREA";
+	
 	public static final String INTERPOLATION_ATTR_POLYNOMIAL_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_GAUSS_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
@@ -60,27 +61,26 @@ public class Default {
 	 * 
 	 * @param method	String representation of {@link InterpolationMethod}
 	 * @return AbstractInterpolation with default values as parameters.
+	 * 
+	 * TODO: to think about moving  this method to another place
 	 */
 	public static AbstractInterpolation defaultInterpolation(String method) {
 		if (!InterpolationMethod.isValidName(method)) {
-			throw new IllegalArgumentException("'" + method
-					+ "' is not a valid method");
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
-		InterpolationMethod interpolationMethod = InterpolationMethod
-				.objectFromString(method);
+		InterpolationMethod interpolationMethod = InterpolationMethod.objectFromString(method);
 
 		String[] attribute1 = null;
 		String[] attribute2 = null;
 		List<String[]> attributes = null;
 
-		switch (interpolationMethod) {
+		switch (interpolationMethod) {		//TODO: refactor method: remove variables attr1 and attr2
 		case BILINEAR:
 			break;
 		case BICUBIC:
 			break;
 		case AVERAGE:
-			attribute1 = new String[] { Dom.Attribute.MASK_HANDLING,
-					INTERPOLATION_ATTR_MASK_HANDLING };
+			attribute1 = new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE};
 			attributes = new ArrayList<String[]>();
 			attributes.add(attribute1);
 			break;
@@ -90,28 +90,22 @@ public class Default {
 			attributes.add(attribute1);
 			break;
 		case CONSERVATIVE:
-			attribute1 = new String[] { Dom.Attribute.ENFORCED_CONSERVATION,
-					INTERPOLATION_ATTR_ENFORCED_CONSERVATION };
-			attribute2 = new String[] { Dom.Attribute.PARTIAL_COVERAGE,
-					INTERPOLATION_ATTR_PARTIAL_COVERAGE };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
-			attributes.add(attribute2);
+			attributes.add(new String[] {Dom.Attribute.ENFORCED_CONSERVATION, INTERPOLATION_ATTR_ENFORCED_CONSERVATION});
+			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
+			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
 		case INDEX_BASED:
 			break;
 		case PATCH_RECOVERY:
-			attribute1 = new String[] { Dom.Attribute.POLYNOMIAL_ORDER,
-					INTERPOLATION_ATTR_POLYNOMIAL_ORDER };
-			attribute2 = new String[] { Dom.Attribute.GAUSS_ORDER,
-					INTERPOLATION_ATTR_GAUSS_ORDER };
+			attribute1 = new String[] { Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER };
+			attribute2 = new String[] { Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER };
 			attributes = new ArrayList<String[]>();
 			attributes.add(attribute1);
 			attributes.add(attribute2);
 			break;
 		case FIXED_VALUE:
-			attribute1 = new String[] { Dom.Attribute.USER_VALUE,
-					INTERPOLATION_ATTR_USER_VALUE };
+			attribute1 = new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE };
 			attributes = new ArrayList<String[]>();
 			attributes.add(attribute1);
 			break;
@@ -120,8 +114,7 @@ public class Default {
 		case CHECK:
 			break;
 		default:
-			throw new IllegalArgumentException("'" + method
-					+ "' is not a valid method");
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
 
 		return InterpolationFactory.createInterpolation(method, attributes);

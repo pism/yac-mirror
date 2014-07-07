@@ -197,8 +197,7 @@ public class CouplingGui extends JFrame {
 		// custom button text
 		Object[] options = { "Yes", "Cancel" };
 		int n = JOptionPane.showOptionDialog(this,
-				"Do you want to change your current setup to a different " +
-				"coupling?",
+				"Do you want to change your current setup to a different coupling?",
 				"Change to other coupling?", JOptionPane.YES_NO_OPTION,
 				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
 		return DialogOption.fromInt(n);

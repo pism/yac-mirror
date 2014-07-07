@@ -18,6 +18,9 @@ public class TransientGridRef {
 	/** ID of references Grid */
 	private int gridRef;
 	
+	/** Collection size */
+	private int collectionSize;
+	
 	/**
 	 * Creates a TransientGridRef object with id, transientRef and usersGrid.
 	 * 
@@ -25,10 +28,11 @@ public class TransientGridRef {
 	 * @param transientRef	ID of referenced Transient 
 	 * @param gridRef		ID of referenced Grid
 	 */
-	public TransientGridRef(int id, int transientRef, int gridRef) {
+	public TransientGridRef(int id, int transientRef, int gridRef, int collectionSize) {
 		this.id = id;
 		this.transientRef = transientRef;
 		this.gridRef = gridRef;
+		this.collectionSize = collectionSize;
 	}
 	
 	/**
@@ -51,6 +55,13 @@ public class TransientGridRef {
 	public int getGridRef() {
 		return gridRef;
 	}
+	
+	/**
+	 * @return collectionSize
+	 */
+	public int getCollectionSize() {
+		return collectionSize;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
@@ -62,6 +73,7 @@ public class TransientGridRef {
 		result = prime * result + gridRef;
 		result = prime * result + id;
 		result = prime * result + transientRef;
+		result = prime * result + collectionSize;
 		return result;
 	}
 
@@ -89,6 +101,9 @@ public class TransientGridRef {
 		if (transientRef != other.transientRef) {
 			return false;
 		}
+		if (collectionSize != other.collectionSize) {
+			return false;
+		}
 		return true;
 	}
 	
@@ -97,11 +112,10 @@ public class TransientGridRef {
 	 */
 	public static Comparator<TransientGridRef> transientRefComparator = 
 			new Comparator<TransientGridRef>() {
+		
 		@Override
-		public int compare(TransientGridRef transientGridRef1,
-				TransientGridRef transientGridRef2) {
-			return (transientGridRef1.transientRef 
-					- transientGridRef2.transientRef);
+		public int compare(TransientGridRef transientGridRef1, TransientGridRef transientGridRef2) {
+			return (transientGridRef1.transientRef - transientGridRef2.transientRef);
 		}
 	};
 }
