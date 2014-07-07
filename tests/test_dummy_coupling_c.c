@@ -400,14 +400,21 @@ void dummy_atmosphere () {
 #else
     yac_cget ( field_id[9], 1, collection_data, &info, &ierror );
 #endif
-    if ( info > 0 ) {
-      if (info > 0 && buffer[0] != 140.1 ) PUT_ERR ( "wrong atmosphere CPL ice 1\n");
+    for (int i = 0; i < nbr_cells; ++i) {
+      if ( info > 0 ) {
+        if (info > 0 && buffer[0*nbr_cells + i] != 140.1 )
+          PUT_ERR ( "wrong atmosphere CPL ice 1\n");
 #ifdef send_bundles
-      if (info > 0 && buffer[1] != 110.2 ) PUT_ERR ( "wrong atmosphere CPL ice 2\n");
-      if (info > 0 && buffer[2] != 110.3 ) PUT_ERR ( "wrong atmosphere CPL ice 3\n");
-      if (info > 0 && buffer[3] != 110.4 ) PUT_ERR ( "wrong atmosphere CPL ice 4\n");
-      if (info > 0 && buffer[4] != 110.5 ) PUT_ERR ( "wrong atmosphere CPL ice 5\n");
+        if (info > 0 && buffer[1*nbr_cells + i] != 140.2 )
+          PUT_ERR ( "wrong atmosphere CPL ice 2\n");
+        if (info > 0 && buffer[2*nbr_cells + i] != 140.3 )
+          PUT_ERR ( "wrong atmosphere CPL ice 3\n");
+        if (info > 0 && buffer[3*nbr_cells + i] != 140.4 )
+          PUT_ERR ( "wrong atmosphere CPL ice 4\n");
+        if (info > 0 && buffer[4*nbr_cells + i] != 140.5 )
+          PUT_ERR ( "wrong atmosphere CPL ice 5\n");
 #endif
+      }
     }
   }
 
