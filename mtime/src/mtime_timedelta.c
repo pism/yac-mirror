@@ -620,8 +620,8 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
 	    }
 
 	  /* Fast-Fwd >= 400 */
-	  int numberOf400YearPeriods = td->year / -400;
-	  int64_t i =  base_dt->date.year + numberOf400YearPeriods * -400;
+	  int numberOf400YearPeriods = td->year / 400;
+	  int64_t i =  base_dt->date.year - numberOf400YearPeriods * 400;
 	  jd_return->day = jd_return->day - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
 
 
