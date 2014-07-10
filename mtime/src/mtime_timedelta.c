@@ -802,9 +802,9 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->year = 0;
 
 	  /* Fast-Fwd >= 400 */
-	  int numberOf400YearPeriods;
-	  if (numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS)
+	  if (days >= NO_OF_DAYS_IN_400_YEARS)
 	  {
+	    int numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
 	    td_return->year = td_return->year + numberOf400YearPeriods * 400;
 	    j = j + numberOf400YearPeriods * 400;
 	    days = days - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
@@ -902,9 +902,9 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
           td_return->year = 0;
 
 	  /* Fast-Fwd >= 400 */
-          int numberOf400YearPeriods;
-	  if(numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS)
-	  { 
+	  if(days >= NO_OF_DAYS_IN_400_YEARS)
+	  {
+	    int numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS; 
             td_return->year = td_return->year + numberOf400YearPeriods * 400;
             j = j - numberOf400YearPeriods * 400;
             days = days - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
