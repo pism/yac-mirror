@@ -907,12 +907,26 @@ generate_interpolations() {
 
             curr_transient->interpolation_method_stack = NULL;
 
+            int use_target_mask = 0;
+
+            // use_target_mask is currently required. If the xml validates
+            // against the xsd this check is not required.
+
+            //if (yac_xml_use_target_mask_is_set(couple_idx, transient_idx))
+            //  use_target_mask = yac_xml_get_use_target_mask(couple_idx, transient_idx);
+
+            enum field_interpolation_tgt_mask_handling mask_handling;
+
+            if ( use_target_mask ) mask_handling = TGT_NO_INTERP;
+            else mask_handling = TGT_IGNORE_MASK;
+
             curr_transient->interpolation =
-              new_field_interpolation_tgt(curr_transient->field,
-                                          curr_domain_pair->search,
-                                          get_coupling_field_name(
-                                            curr_transient->field),
-                                          curr_transient->points_idx);
+              new_field_interpolation_tgt_mask(curr_transient->field,
+                                               curr_domain_pair->search,
+                                               get_coupling_field_name(
+                                                 curr_transient->field),
+                                               curr_transient->points_idx,
+                                               mask_handling);
           }
         }
       }
