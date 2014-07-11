@@ -81,7 +81,7 @@ for the configuration management.</p>
 
 <p>YAC is programmed in C, user interfaces to Fortran (prefix <em>yac_f</em>) and
 C (prefix <em>yac_c</em>) are available. The Fortran interface is provided using
-the <em>cfortran.h</em> or, as an option, via the ISO-C standard.</p>
+the ISO-C standard.</p>
 
 <dl>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
