@@ -325,6 +325,8 @@ public class XmlDomHandler {
 						.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
 				boolean useSourceMask = Boolean.parseBoolean(interpolationRequirementsElement
 						.getAttribute(Dom.Attribute.USE_SOURCE_MASK));
+				boolean useTargetMask = Boolean.parseBoolean(interpolationRequirementsElement
+						.getAttribute(Dom.Attribute.USE_TARGET_MASK));
 
 				// <interpolation>
 				List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
@@ -388,7 +390,7 @@ public class XmlDomHandler {
 				TransientCouple transientCouple = new TransientCouple(
 						transientId, sourceComponentRef,
 						sourceTransientGridRef, targetTransientGridRef,
-						timestep, interpolationDoneBy, useSourceMask, interpolations,
+						timestep, interpolationDoneBy, useSourceMask, useTargetMask, interpolations,
 						maskValue, debugMode, enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
@@ -623,9 +625,10 @@ public class XmlDomHandler {
 							String.valueOf(interpolationDoneBy));
 					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_SOURCE_MASK,
 							String.valueOf(transientCouple.getUseSourceMask()));
+					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_TARGET_MASK,
+							String.valueOf(transientCouple.getUseTargetMask()));
 					
-					List<AbstractInterpolation> interpolations = transientCouple
-							.getInterpolations();
+					List<AbstractInterpolation> interpolations = transientCouple.getInterpolations();
 					
 					for (AbstractInterpolation interpolation : interpolations) {
 						

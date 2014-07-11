@@ -31,6 +31,9 @@ public class TransientCouple {
 	/** use source mask: {true, false} */
 	private boolean useSourceMask;
 	
+	/** use target mask: {true, false} */
+	private boolean useTargetMask;
+	
 	/** Interpolation sequence */
 	private List<AbstractInterpolation> interpolations;
 	
@@ -60,7 +63,7 @@ public class TransientCouple {
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,
 			Timestep timestep, int interpolationDoneBy, boolean useSourceMask,
-			List<AbstractInterpolation> interpolations, Double maskValue,
+			boolean useTargetMask, List<AbstractInterpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
 		this.transientId = transientId;
@@ -82,6 +85,7 @@ public class TransientCouple {
 			throw new IllegalArgumentException("interpolationDoneBy must be 1 or 2");
 		}		
 		this.useSourceMask = useSourceMask;
+		this.useTargetMask = useTargetMask;
 		this.interpolations = interpolations;
 		this.maskValue = maskValue;
 		this.debugMode = debugMode;
@@ -124,8 +128,16 @@ public class TransientCouple {
 		return useSourceMask;
 	}
 	
+	public boolean getUseTargetMask() {
+		return useTargetMask;
+	}
+	
 	public void setUseSourceMask(boolean useSourceMask) {
 		this.useSourceMask = useSourceMask;
+	}
+	
+	public void setUseTargetMask(boolean useTargetMask) {
+		this.useTargetMask = useTargetMask;
 	}
 
 	public List<AbstractInterpolation> getInterpolations() {

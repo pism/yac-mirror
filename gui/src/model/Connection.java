@@ -40,8 +40,7 @@ public class Connection {
 	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex) {
 		this.sourceAlign = sourceAlign;
 		if (targetAlign != sourceAlign.getOther()) {
-			throw new IllegalArgumentException(
-					"Parameter Align targetAlign has to be other than sourceAlign.");
+			throw new IllegalArgumentException("Parameter Align targetAlign has to be other than sourceAlign.");
 		}
 		this.targetAlign = targetAlign;
 		this.sourceIndex = sourceIndex;

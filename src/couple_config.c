@@ -204,7 +204,34 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (AVERAGE):
       {
-        interp_method = new_interpolation_method_avg(search, field, points_idx);
+		unsigned partial_cov = 0;
+
+		if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+											  i, "partial_coverage")) {
+
+			const char * partial_cov_str =
+			  yac_xml_get_interpolation_parameter_value_string(couple_idx,
+															   transient_idx,
+															   i,
+															   "partial_coverage");
+
+			if (!strcmp(partial_cov_str, "true") ||
+				!strcmp(partial_cov_str, "True") ||
+				!strcmp(partial_cov_str, "TRUE")) {
+
+			  partial_cov = 1;
+			} else if (!(!strcmp(partial_cov_str, "false") ||
+						 !strcmp(partial_cov_str, "False") ||
+						 !strcmp(partial_cov_str, "FALSE"))) {
+
+			  abort_message("ERROR: invalid value for average remapping "
+							"XML parameter partial_coverage", __FILE__, __LINE__);
+			}
+
+			yac_xml_free_xml_string(partial_cov_str);
+		}
+
+        interp_method = new_interpolation_method_avg(search, field, points_idx, partial_cov);
         break;
       }
       case (N_NEAREST_NEIGHBOR):

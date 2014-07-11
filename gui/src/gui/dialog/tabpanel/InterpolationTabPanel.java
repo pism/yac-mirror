@@ -31,6 +31,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 
 	private static final String TITLE_INTERPOLATION = "Interpolation";
 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
+	private static final String LABEL_USE_TARGET_MASK = "Use target mask: ";
 
 	private JPanel interpolationOptionsPanel;
 	//TODO: change similar names to more sensible
@@ -43,6 +44,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 	private int interpolations = 0;
 
 	private JCheckBox useSourceMaskCheckBox;
+	private JCheckBox useTargetMaskCheckBox;
 
 	public InterpolationTabPanel(Collector collector, Connection connection,
 			WindowSizeListener listener, String transientStandardName, String gridNameLeft,
@@ -61,7 +63,9 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		List<AbstractInterpolation> interpolations = getInterpolations();
 		
 		boolean useSourceMaskParameter = useSourceMaskCheckBox.isSelected();
-		GuiController.getInstance().setCouplingData(connection, useSourceMaskParameter, interpolations);
+		boolean useTargetMastParameter = useTargetMaskCheckBox.isSelected();
+		GuiController.getInstance().setCouplingData(connection, useSourceMaskParameter, 
+				useTargetMastParameter, interpolations);
 		
 		//TODO fix updating values of all components of panel (interpolationDoneBy is not updated for sure)
 	}
@@ -158,6 +162,16 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		useSourceMaskCheckBox.setSelected(collection.useSourceMask);
 		useSourceMaskPanel.add(useSourceMaskCheckBox);
 		intermediatePanel.add(useSourceMaskPanel);
+		
+		// use target mask parameter
+		JPanel useTargetMaskPanel = new JPanel();
+		useTargetMaskPanel.add(new JLabel(LABEL_USE_TARGET_MASK));
+		
+		this.useTargetMaskCheckBox = new JCheckBox();
+		useTargetMaskCheckBox.setSelected(collection.useTargetMask);
+		useTargetMaskPanel.add(useTargetMaskCheckBox);
+		intermediatePanel.add(useTargetMaskPanel);
+		
 		
 		// the interpolation options panel and its layout
 		interpolationOptionsPanel = new JPanel();
