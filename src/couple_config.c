@@ -911,9 +911,10 @@ generate_interpolations() {
 
             // use_target_mask is currently required. If the xml validates
             // against the xsd this check is not required.
-
-            //if (yac_xml_use_target_mask_is_set(couple_idx, transient_idx))
-            //  use_target_mask = yac_xml_get_use_target_mask(couple_idx, transient_idx);
+            if (yac_xml_use_target_mask_is_set(curr_transient->couple_idx,
+            		                           curr_transient->transient_idx))
+              use_target_mask = yac_xml_get_use_target_mask(curr_transient->couple_idx,
+            		                                        curr_transient->transient_idx);
 
             enum field_interpolation_tgt_mask_handling mask_handling;
 
