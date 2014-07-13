@@ -31,15 +31,16 @@ import xml.Dates;
 import xml.DebugMode;
 import xml.Dom.Schema;
 import xml.Grid;
-import xml.Interpolation;
-import xml.Interpolation.AbstractInterpolation;
-import xml.Interpolation.Average;
-import xml.Interpolation.Conservative;
-import xml.Interpolation.NNearestNeighbor;
 import xml.TimestepUnit;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
+import xml.interpolation.AverageInterpolation;
+import xml.interpolation.BicubicInterpolation;
+import xml.interpolation.BilinearInterpolation;
+import xml.interpolation.ConservativeInterpolation;
+import xml.interpolation.Interpolation;
+import xml.interpolation.NNearestNeighborInterpolation;
 
 /**
  * @author teresa
@@ -336,11 +337,10 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 					CouplingOperation.ACCUMULATE);
 			assertTrue(tc1.getTimestep().getLag() == 60);
 			assertTrue(tc1.getInterpolationDoneBy() == 1);
-			List<AbstractInterpolation> interpolations = tc1
-					.getInterpolations();
+			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
-			assertTrue(interpolations.get(0) instanceof Interpolation.Bilinear);
-			assertTrue(interpolations.get(1) instanceof Interpolation.Bicubic);
+			assertTrue(interpolations.get(0) instanceof BilinearInterpolation);
+			assertTrue(interpolations.get(1) instanceof BicubicInterpolation);
 			assertEquals(tc1.getMaskValue(), new Double(999.0));
 			DebugMode debugMode = tc1.getDebugMode();
 			assertTrue(debugMode.isAtSourceBeforeInterpolation());
@@ -357,29 +357,26 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc2.getTimestep().getSource() == 10);
 			assertTrue(tc2.getTimestep().getTarget() == 20);
 			assertTrue(tc2.getTimestep().getCouplingPeriod() == 60);
-			assertSame(tc2.getTimestep().getCouplingOperation(),
-					CouplingOperation.ACCUMULATE);
+			assertSame(tc2.getTimestep().getCouplingOperation(), CouplingOperation.ACCUMULATE);
 			assertTrue(tc2.getTimestep().getLag() == 30);
 			assertTrue(tc2.getInterpolationDoneBy() == 2);
 			interpolations = tc2.getInterpolations();
 			assertTrue(interpolations.size() == 3);
-			assertTrue(interpolations.get(0) instanceof Interpolation.Average);
-			Average average = (Average) interpolations.get(0);
-			assertTrue(average.getNrOfAttributes() == 1);
+			assertTrue(interpolations.get(0) instanceof AverageInterpolation);
+			AverageInterpolation average = (AverageInterpolation) interpolations.get(0);
+			assertTrue(average.getAttributesNumber() == 1);
 			assertEquals(average.getAttributeName(0), "mask_handling");
 			assertEquals(average.getAttributeValue(0), "partial_average");
-			assertTrue(interpolations.get(1) 
-					instanceof Interpolation.NNearestNeighbor);
-			NNearestNeighbor nNearestNeighbor = (NNearestNeighbor) interpolations
-					.get(1);
-			assertTrue(nNearestNeighbor.getNrOfAttributes() == 1);
+			assertTrue(interpolations.get(1) instanceof NNearestNeighborInterpolation);
+			NNearestNeighborInterpolation nNearestNeighbor = 
+					(NNearestNeighborInterpolation) interpolations.get(1);
+			assertTrue(nNearestNeighbor.getAttributesNumber() == 1);
 			assertEquals(nNearestNeighbor.getAttributeName(0), "n");
 			assertEquals(nNearestNeighbor.getAttributeValue(0), "2");
-			assertTrue(interpolations.get(2) instanceof Interpolation.Conservative);
-			Conservative conservative = (Conservative) interpolations.get(2);
-			assertTrue(conservative.getNrOfAttributes() == 2);
-			assertEquals(conservative.getAttributeName(0),
-					"enforced_conservation");
+			assertTrue(interpolations.get(2) instanceof ConservativeInterpolation);
+			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolations.get(2);
+			assertTrue(conservative.getAttributesNumber() == 2);
+			assertEquals(conservative.getAttributeName(0), "enforced_conservation");
 			assertEquals(conservative.getAttributeValue(0), "true");
 			assertEquals(conservative.getAttributeName(1), "partial_coverage");
 			assertEquals(conservative.getAttributeValue(1), "a");

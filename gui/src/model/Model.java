@@ -17,7 +17,7 @@ import xml.TimestepUnit;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
-import xml.Interpolation.AbstractInterpolation;
+import xml.interpolation.Interpolation;
 
 public class Model {
 
@@ -49,7 +49,7 @@ public class Model {
 	protected int defaultInterpolationDoneBy = 1;
 	protected boolean defaultUseSourceMask = true;
 	protected boolean defaultUseTargetMask = true;
-	protected List<AbstractInterpolation> defaultInterpolations = new ArrayList<AbstractInterpolation>();
+	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
 	protected Double defaultMaskValue = null;
 	protected DebugMode defaultDebugMode = DebugMode.getDefault();
 	protected boolean defaultEnforceWriteRestart = false;
@@ -555,7 +555,7 @@ public class Model {
 	}
 
 	public void setCouplingData(Connection connection, boolean useSourceMask,
-			boolean useTargetMask, List<AbstractInterpolation> interpolations) {
+			boolean useTargetMask, List<Interpolation> interpolations) {
 		updateTransientCouple(connection, useSourceMask, useTargetMask, interpolations);
 	}
 	
@@ -571,7 +571,7 @@ public class Model {
 	public class DataCollection {
 		public boolean useSourceMask;
 		public boolean useTargetMask;
-		public List<AbstractInterpolation> interpolations;
+		public List<Interpolation> interpolations;
 		public int interpolationDoneBy;
 		public Timestep timestep;
 		public Double maskValue;
@@ -729,7 +729,7 @@ public class Model {
 	}
 			//TODO: awful copy-past, good refactoring is needed
 	private void updateTransientCouple(Connection connection, boolean useSourceMask,
-			Boolean useTargetMask, List<AbstractInterpolation> interpolations) {
+			Boolean useTargetMask, List<Interpolation> interpolations) {
 		// TODO check if activeCoupleId != null
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();

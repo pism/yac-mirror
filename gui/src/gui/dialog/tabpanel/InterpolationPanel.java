@@ -18,16 +18,16 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import util.Default;
-import xml.Interpolation.AbstractInterpolation;
-import xml.Interpolation.Average;
-import xml.Interpolation.Conservative;
-import xml.Interpolation.FixedValue;
-import xml.Interpolation.NNearestNeighbor;
-import xml.Interpolation.Normalisation;
-import xml.Interpolation.PatchRecovery;
-import xml.InterpolationMethod;
+import xml.interpolation.Interpolation;
+import xml.interpolation.InterpolationMethod;
+import xml.interpolation.AverageInterpolation;
+import xml.interpolation.ConservativeInterpolation;
+import xml.interpolation.FixedValueInterpolation;
+import xml.interpolation.NNearestNeighborInterpolation;
+import xml.interpolation.ConservativeInterpolation.Normalisation;
+import xml.interpolation.PatchRecoveryInterpolation;
 
-public class InterpolationOptionPanel extends JPanel {
+public class InterpolationPanel extends JPanel {
 
 	private static final long serialVersionUID = 4936278751187365696L;
 
@@ -57,7 +57,7 @@ public class InterpolationOptionPanel extends JPanel {
 
 	private int index;
 
-	private AbstractInterpolation[] interpolations;
+	private Interpolation[] interpolations;
 
 	private static String[] comboBoxValues;
 
@@ -77,7 +77,7 @@ public class InterpolationOptionPanel extends JPanel {
 	 * @param index
 	 *            of this panel, expected to be zero-based
 	 */
-	public InterpolationOptionPanel(InterpolationOptionListener listener, int index) {
+	public InterpolationPanel(InterpolationOptionListener listener, int index) {
 		this.index = index;
 		this.listener = listener;
 		loadComboBoxValues();
@@ -85,8 +85,8 @@ public class InterpolationOptionPanel extends JPanel {
 		createLayout();
 	}
 
-	public InterpolationOptionPanel(InterpolationOptionListener listener, int index, 
-			AbstractInterpolation interpolation) {
+	public InterpolationPanel(InterpolationOptionListener listener, int index, 
+			Interpolation interpolation) {
 		this.index = index;
 		this.listener = listener;
 		loadComboBoxValues();
@@ -95,7 +95,7 @@ public class InterpolationOptionPanel extends JPanel {
 		setPreselectedInterpolation(interpolation);
 	}
 
-	public AbstractInterpolation getActiveInterpolation() {
+	public Interpolation getActiveInterpolation() {
 		int index = comboBox.getSelectedIndex();
 		updateInterpolationWithParameters(index);
 		return interpolations[index];
@@ -109,7 +109,7 @@ public class InterpolationOptionPanel extends JPanel {
 	}
 
 	private void loadInterpolations() {
-		interpolations = new AbstractInterpolation[comboBoxValues.length];
+		interpolations = new Interpolation[comboBoxValues.length];
 		for (int i = 0; i < comboBoxValues.length; i++) {
 			if (i == 0) {
 				interpolations[i] = null;
@@ -120,17 +120,17 @@ public class InterpolationOptionPanel extends JPanel {
 		}
 	}
 	
-	private void loadInterpolations(AbstractInterpolation interpolation) {
+	private void loadInterpolations(Interpolation interpolation) {
 		loadInterpolations(); //TODO is this call necessary?
 		
-		interpolations = new AbstractInterpolation[comboBoxValues.length];
+		interpolations = new Interpolation[comboBoxValues.length];
 		for (int i = 0; i < comboBoxValues.length; i++) {
 			if (i == 0) {
 				interpolations[i] = null;
 				continue;
 			}
 			String method = comboBoxValues[i];
-			AbstractInterpolation tmp = Default.defaultInterpolation(method);
+			Interpolation tmp = Default.defaultInterpolation(method);
 			if (tmp.getInterpolationMethod().equals(interpolation.getInterpolationMethod())) {
 				interpolations[i] = interpolation;
 			} else {
@@ -328,13 +328,13 @@ public class InterpolationOptionPanel extends JPanel {
 		case AVERAGE:
 			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
 			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
-			Average average = new Average(averagePartialCoverage);
+			AverageInterpolation average = new AverageInterpolation(averagePartialCoverage);
 			interpolations[index] = average;			
 			break;
 		case N_NEAREST_NEIGHBOR:
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			String nValue = nInputField.getText();
-			NNearestNeighbor nNearestNeighbor = new NNearestNeighbor(Integer.valueOf(nValue));
+			NNearestNeighborInterpolation nNearestNeighbor = new NNearestNeighborInterpolation(Integer.valueOf(nValue));
 			interpolations[index] = nNearestNeighbor;
 			break;
 		case CONSERVATIVE:
@@ -349,7 +349,8 @@ public class InterpolationOptionPanel extends JPanel {
 			String normalisationValue = (String) normalisationComboBox.getSelectedItem();
 			
 			Normalisation normalisation = Normalisation.objectFromString(normalisationValue);
-			Conservative conservative = new Conservative(enforcedConservation, partialCoverage, normalisation);
+			ConservativeInterpolation conservative = new ConservativeInterpolation(enforcedConservation, 
+					partialCoverage, normalisation);
 			
 			interpolations[index] = conservative;
 			break;
@@ -358,13 +359,14 @@ public class InterpolationOptionPanel extends JPanel {
 			String pOValue = pOInputField.getText();
 			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
 			String gOValue = gOInputField.getText();
-			PatchRecovery patchRecovery = new PatchRecovery(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
+			PatchRecoveryInterpolation patchRecovery = 
+					new PatchRecoveryInterpolation(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
 			interpolations[index] = patchRecovery;
 			break;
 		case FIXED_VALUE:
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			String userValue = userValueInputField.getText();
-			FixedValue fixedValue = new FixedValue(Double.valueOf(userValue));
+			FixedValueInterpolation fixedValue = new FixedValueInterpolation(Double.valueOf(userValue));
 			interpolations[index] = fixedValue;
 			break;
 		default:
@@ -372,7 +374,7 @@ public class InterpolationOptionPanel extends JPanel {
 		}
 	}
 	
-	private void updateParametersWithInterpolation(int index, AbstractInterpolation interpolation) {
+	private void updateParametersWithInterpolation(int index, Interpolation interpolation) {
 		InterpolationMethod method = interpolation.getInterpolationMethod();
 		
 		// index 0 means, no interpolation is selected: return
@@ -388,17 +390,17 @@ public class InterpolationOptionPanel extends JPanel {
 		// according to the method, set the parameter values
 		switch (method) {
 		case AVERAGE:
-			Average average = (Average) interpolation;
+			AverageInterpolation average = (AverageInterpolation) interpolation;
 			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
 			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
 			break;
 		case N_NEAREST_NEIGHBOR:
-			NNearestNeighbor nnearestNeighbor = (NNearestNeighbor) interpolation;
+			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
 			break;
 		case CONSERVATIVE:
-			Conservative conservative = (Conservative) interpolation;
+			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
 			
 			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
 			enforcedConsrvnCheckBox.setSelected(conservative.getEnforcedConservation()); 
@@ -411,14 +413,14 @@ public class InterpolationOptionPanel extends JPanel {
 			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
 			break;
 		case PATCH_RECOVERY:
-			PatchRecovery patchRecovery = (PatchRecovery) interpolation;
+			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
 			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
 			pOInputField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
 			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
 			gOInputField.setText(String.valueOf(patchRecovery.getGaussOrder()));
 			break;
 		case FIXED_VALUE:
-			FixedValue fixedValue = (FixedValue) interpolation;
+			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
 			break;
@@ -427,7 +429,7 @@ public class InterpolationOptionPanel extends JPanel {
 		}
 	}
 	
-	private void setPreselectedInterpolation(AbstractInterpolation interpolation) {
+	private void setPreselectedInterpolation(Interpolation interpolation) {
 		int interpolationIndex = getInterpolationIndexForMethod(interpolation.getInterpolationMethod());
 		interpolations[interpolationIndex] = interpolation;
 		selectMethod(interpolation.getInterpolationMethod());

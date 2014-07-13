@@ -1,7 +1,7 @@
 /**
  * 
  */
-package xml;
+package xml.interpolation;
 
 import java.util.Arrays;
 import java.util.Collection;

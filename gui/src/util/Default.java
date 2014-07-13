@@ -8,11 +8,11 @@ import xml.CouplingOperation;
 import xml.Dates;
 import xml.DebugMode;
 import xml.Dom;
-import xml.InterpolationFactory;
-import xml.InterpolationMethod;
-import xml.Interpolation.AbstractInterpolation;
 import xml.Timestep;
 import xml.TimestepUnit;
+import xml.interpolation.Interpolation;
+import xml.interpolation.InterpolationFactory;
+import xml.interpolation.InterpolationMethod;
 
 public class Default {
 
@@ -56,15 +56,15 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
 
 	/**
-	 * Creates an implementation of {@link AbstractInterpolation} according to 
+	 * Creates an implementation of {@link Interpolation} according to 
 	 * given method, and uses default values as parameters.
 	 * 
 	 * @param method	String representation of {@link InterpolationMethod}
-	 * @return AbstractInterpolation with default values as parameters.
+	 * @return Interpolation with default values as parameters.
 	 * 
 	 * TODO: to think about moving  this method to another place
 	 */
-	public static AbstractInterpolation defaultInterpolation(String method) {
+	public static Interpolation defaultInterpolation(String method) {
 		if (!InterpolationMethod.isValidName(method)) {
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}

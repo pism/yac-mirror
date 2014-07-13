@@ -1,19 +1,9 @@
-package xml;
+package xml.interpolation;
 
 import java.util.List;
 
-import xml.Interpolation.AbstractInterpolation;
-import xml.Interpolation.Average;
-import xml.Interpolation.Bicubic;
-import xml.Interpolation.Bilinear;
-import xml.Interpolation.Check;
-import xml.Interpolation.Conservative;
-import xml.Interpolation.FixedValue;
-import xml.Interpolation.IndexBased;
-import xml.Interpolation.NNearestNeighbor;
-import xml.Interpolation.Normalisation;
-import xml.Interpolation.PatchRecovery;
-import xml.Interpolation.UserDefined;
+import xml.Dom;
+import xml.interpolation.ConservativeInterpolation.Normalisation;
 
 public class InterpolationFactory {
 	
@@ -21,7 +11,7 @@ public class InterpolationFactory {
 	//TODO: refactor not sufficient methods
 	//TODO: why do we throw Errors not Exceptions?
 	
-	public static AbstractInterpolation createInterpolation(String method, List<String[]> attributes) {
+	public static Interpolation createInterpolation(String method, List<String[]> attributes) {
 		if (!InterpolationMethod.isValidName(method)) {
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
@@ -53,15 +43,15 @@ public class InterpolationFactory {
 		}
 	}
 
-	private static Bilinear createBilinear() {
-		return new Bilinear();
+	private static BilinearInterpolation createBilinear() {
+		return new BilinearInterpolation();
 	}
 	
-	private static Bicubic createBicubic() {
-		return new Bicubic();
+	private static BicubicInterpolation createBicubic() {
+		return new BicubicInterpolation();
 	}
 	
-	private static Average createAverage(List<String[]> attributes) {
+	private static AverageInterpolation createAverage(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
 			String[] attribute = attributes.get(0);
@@ -69,13 +59,13 @@ public class InterpolationFactory {
 			checkAttributeName(attribute, Dom.Attribute.PARTIAL_COVERAGE);
 			boolean partialCoverage = Boolean.parseBoolean(attribute[1]);
 			
-			return new Average(partialCoverage);
+			return new AverageInterpolation(partialCoverage);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
 	}
 	
-	private static NNearestNeighbor createNNearestNeighbor(List<String[]> attributes) {
+	private static NNearestNeighborInterpolation createNNearestNeighbor(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
 			String[] attribute = attributes.get(0);
@@ -85,7 +75,7 @@ public class InterpolationFactory {
 			if (n < 1) {
 				throw new IllegalArgumentException("n must be bigger than 0");
 			}
-			return new NNearestNeighbor(n);
+			return new NNearestNeighborInterpolation(n);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
@@ -96,7 +86,7 @@ public class InterpolationFactory {
 	// HUGE refactoring of all methods is needed
 	
 	//FIXME hot fix was made to check them in proper order, fix it later
-	private static Conservative createConservative(List<String[]> attributes) {
+	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 3);
 			
@@ -119,22 +109,22 @@ public class InterpolationFactory {
 				throw new IllegalArgumentException("Normalisation String invalid");
 			}
 			Normalisation normalisation = Normalisation.objectFromString(attribute3[1]);
-			return new Conservative(enforcedConservation, partialCoverage, normalisation);
+			return new ConservativeInterpolation(enforcedConservation, partialCoverage, normalisation);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
 	}
 	
-	private static IndexBased createIndexBased() {
-		return new IndexBased();
+	private static IndexBasedInterpolation createIndexBased() {
+		return new IndexBasedInterpolation();
 	}
 	
-	private static PatchRecovery createPatchRecovery(
-			List<String[]> attributes) {
+	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 2);
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
+			
 			checkAttributeName(attribute1, Dom.Attribute.POLYNOMIAL_ORDER);
 			checkPositiveInteger(attribute1[1]);
 			String[] attribute2 = attributes.get(1);
@@ -143,31 +133,31 @@ public class InterpolationFactory {
 			checkPositiveInteger(attribute2[1]);
 			int polynomialOrder = Integer.parseInt(attribute1[1]);
 			int gaussOrder = Integer.parseInt(attribute2[1]);
-			return new PatchRecovery(polynomialOrder, gaussOrder);
+			return new PatchRecoveryInterpolation(polynomialOrder, gaussOrder);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
 	}
 	
-	private static FixedValue createFixedValue(List<String[]> attributes) {
+	private static FixedValueInterpolation createFixedValue(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
 			String[] attribute = attributes.get(0);
 			checkAttributeLength(attribute);
 			checkAttributeName(attribute, Dom.Attribute.USER_VALUE);
 			double userValue = Double.parseDouble(attribute[1]);
-			return new FixedValue(userValue);
+			return new FixedValueInterpolation(userValue);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
 	}
 	
-	private static UserDefined createUserDefined() {
-		return new UserDefined();
+	private static UserDefinedInterpolation createUserDefined() {
+		return new UserDefinedInterpolation();
 	}
 	
-	private static Check createCheck() {
-		return new Check();
+	private static CheckInterpolation createCheck() {
+		return new CheckInterpolation();
 	}
 	
 	private static void checkAttributesSize(List<String[]> attributes, int expectation) 

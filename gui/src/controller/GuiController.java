@@ -28,8 +28,8 @@ import xml.Component;
 import xml.Coupling;
 import xml.DebugMode;
 import xml.TimestepUnit;
-import xml.Interpolation.AbstractInterpolation;
 import xml.Timestep;
+import xml.interpolation.Interpolation;
 
 /**
  * @author teresa
@@ -410,7 +410,7 @@ public class GuiController {
 	}
 	
 	public void setCouplingData(Connection connection, boolean useSourceMask,
-			boolean useTargetMask, List<AbstractInterpolation> interpolations) {
+			boolean useTargetMask, List<Interpolation> interpolations) {
 		fileStatus.edit();
 		model.setCouplingData(connection, useSourceMask, useTargetMask, interpolations);
 	}
@@ -676,7 +676,6 @@ public class GuiController {
 		DataCollection collection = model.getCouplingData(connection);
 		CouplingDialog dialog = new CouplingDialog(connection, transientStandardName, gridNameLeft,
 				gridNameRight, componentNameLeft, componentNameRight, timestepUnit, collection);
-		dialog.pack();
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
 	}

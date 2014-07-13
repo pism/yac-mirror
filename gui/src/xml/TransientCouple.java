@@ -2,7 +2,7 @@ package xml;
 
 import java.util.List;
 
-import xml.Interpolation.AbstractInterpolation;
+import xml.interpolation.Interpolation;
 
 
 public class TransientCouple {
@@ -35,7 +35,7 @@ public class TransientCouple {
 	private boolean useTargetMask;
 	
 	/** Interpolation sequence */
-	private List<AbstractInterpolation> interpolations;
+	private List<Interpolation> interpolations;
 	
 	/** mask value (optional, can be null) */
 	private Double maskValue;
@@ -63,7 +63,7 @@ public class TransientCouple {
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,
 			Timestep timestep, int interpolationDoneBy, boolean useSourceMask,
-			boolean useTargetMask, List<AbstractInterpolation> interpolations, Double maskValue,
+			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
 		this.transientId = transientId;
@@ -140,11 +140,11 @@ public class TransientCouple {
 		this.useTargetMask = useTargetMask;
 	}
 
-	public List<AbstractInterpolation> getInterpolations() {
+	public List<Interpolation> getInterpolations() {
 		return interpolations;
 	}
 	
-	public void setInterpolations(List<AbstractInterpolation> interpolations) {
+	public void setInterpolations(List<Interpolation> interpolations) {
 		this.interpolations = interpolations;
 	}
 
@@ -179,20 +179,16 @@ public class TransientCouple {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result
-				+ ((debugMode == null) ? 0 : debugMode.hashCode());
+		result = prime * result + ((debugMode == null) ? 0 : debugMode.hashCode());
 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
 		result = prime * result + interpolationDoneBy;
-		result = prime * result
-				+ ((interpolations == null) ? 0 : interpolations.hashCode());
-		result = prime * result
-				+ ((maskValue == null) ? 0 : maskValue.hashCode());
+		result = prime * result + ((interpolations == null) ? 0 : interpolations.hashCode());
+		result = prime * result + ((maskValue == null) ? 0 : maskValue.hashCode());
 		result = prime * result + sourceComponentRef;
 		result = prime * result + sourceTransientGridRefId;
 		result = prime * result + targetComponentRef;
 		result = prime * result + targetTransientGridRefId;
-		result = prime * result
-				+ ((timestep == null) ? 0 : timestep.hashCode());
+		result = prime * result + ((timestep == null) ? 0 : timestep.hashCode());
 		result = prime * result + transientId;
 		return result;
 	}

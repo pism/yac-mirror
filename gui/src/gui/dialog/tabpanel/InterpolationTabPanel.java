@@ -1,7 +1,7 @@
 package gui.dialog.tabpanel;
 
 import gui.dialog.collector.Collector;
-import gui.dialog.tabpanel.InterpolationOptionPanel.InterpolationOptionListener;
+import gui.dialog.tabpanel.InterpolationPanel.InterpolationOptionListener;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -22,7 +22,7 @@ import javax.swing.border.EmptyBorder;
 import model.Connection;
 import model.Model.DataCollection;
 import util.Align;
-import xml.Interpolation.AbstractInterpolation;
+import xml.interpolation.Interpolation;
 import controller.GuiController;
 
 public class InterpolationTabPanel extends TabPanel implements InterpolationOptionListener {
@@ -33,10 +33,8 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
 	private static final String LABEL_USE_TARGET_MASK = "Use target mask: ";
 
-	private JPanel interpolationOptionsPanel;
-	//TODO: change similar names to more sensible
-	private List<InterpolationOptionPanel> interpolationOptionPanels = 
-			new ArrayList<InterpolationOptionPanel>();
+	private JPanel interpltnsContainerPanel;
+	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
 	
 	private String componentNameLeft;
 	private String componentNameRight;
@@ -60,7 +58,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 	@Override
 	protected void collect() {
 		// list of all interpolations with their parameters
-		List<AbstractInterpolation> interpolations = getInterpolations();
+		List<Interpolation> interpolations = getInterpolations();
 		
 		boolean useSourceMaskParameter = useSourceMaskCheckBox.isSelected();
 		boolean useTargetMastParameter = useTargetMaskCheckBox.isSelected();
@@ -174,22 +172,22 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		
 		
 		// the interpolation options panel and its layout
-		interpolationOptionsPanel = new JPanel();
-		interpolationOptionsPanel.setLayout(new BoxLayout(interpolationOptionsPanel, BoxLayout.PAGE_AXIS));
+		interpltnsContainerPanel = new JPanel();
+		interpltnsContainerPanel.setLayout(new BoxLayout(interpltnsContainerPanel, BoxLayout.PAGE_AXIS));
 		
 		if (collection.interpolations != null && collection.interpolations.size() > 0) {
-			for (AbstractInterpolation interpolation : collection.interpolations) {
-				addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++, interpolation));
+			for (Interpolation interpolation : collection.interpolations) {
+				addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++, interpolation));
 			}
 		} else {
 			// provide 3 options
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
-			addInterpolationOptionPanel(new InterpolationOptionPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
 		}
 		
 		// add them to the intermediate panel
-		intermediatePanel.add(interpolationOptionsPanel);
+		intermediatePanel.add(interpltnsContainerPanel);
 
 		// button for adding more options
 		JButton newButton = new JButton("Add more interpolations");
@@ -197,7 +195,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		newButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				addInterpolationOptionPanel(new InterpolationOptionPanel(
+				addInterpolationOptionPanel(new InterpolationPanel(
 						InterpolationTabPanel.this, interpolations++));
 				update();
 			}
@@ -207,9 +205,9 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		return intermediatePanel;
 	}
 
-	private void addInterpolationOptionPanel(InterpolationOptionPanel panel) {
-		interpolationOptionsPanel.add(panel);
-		interpolationOptionPanels.add(panel);
+	private void addInterpolationOptionPanel(InterpolationPanel panel) {
+		interpltnsContainerPanel.add(panel);
+		interpolationPanelsList.add(panel);
 	}
 
 	@Override
@@ -217,9 +215,9 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		listener.updateWindowSize();
 	}
 
-	private List<AbstractInterpolation> getInterpolations() {
-		List<AbstractInterpolation> interpolations = new ArrayList<AbstractInterpolation>();
-		for (InterpolationOptionPanel panel : interpolationOptionPanels) {
+	private List<Interpolation> getInterpolations() {
+		List<Interpolation> interpolations = new ArrayList<Interpolation>();
+		for (InterpolationPanel panel : interpolationPanelsList) {
 			interpolations.add(panel.getActiveInterpolation());
 		}
 		return interpolations;
