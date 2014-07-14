@@ -1,15 +1,5 @@
-/**
- * 
- */
 package xml.interpolation;
 
-import java.util.Arrays;
-import java.util.Collection;
-
-/**
- * @author teresa
- *
- */
 public enum InterpolationMethod {
 	
 	BILINEAR("bilinear"),
@@ -27,6 +17,10 @@ public enum InterpolationMethod {
 	
 	private InterpolationMethod(String s) {
 		name = s;
+	}
+	
+	public String getName() {
+		return name;
 	}
 
 	public boolean equalsName(String otherName) {
@@ -49,7 +43,7 @@ public enum InterpolationMethod {
 		return false;
 	}
 	
-	public static InterpolationMethod objectFromString(String name) {
+	public static InterpolationMethod fromName(String name) {
 		if (name == null) return null;
 		if (BILINEAR.equalsName(name)) return BILINEAR;
 		else if (BICUBIC.equalsName(name)) return BICUBIC;
@@ -64,19 +58,8 @@ public enum InterpolationMethod {
 		return null;
 	}
 	
-	/**
-	 * @return a Collection of all enum String representations, e.g. "bilinear",
-	 *         "average" etc.
-	 */
-	public static Collection<String> asCollection() {
-		return Arrays.asList(BILINEAR.name, BICUBIC.name, AVERAGE.name,
-				N_NEAREST_NEIGHBOR.name, CONSERVATIVE.name, INDEX_BASED.name,
-				PATCH_RECOVERY.name, FIXED_VALUE.name, USER_DEFINED.name,
-				CHECK.name);
-	}
-	
 	@Override
 	public String toString() {
-		return name;
+		return getName();
 	}
 }

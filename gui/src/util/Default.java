@@ -68,7 +68,7 @@ public class Default {
 		if (!InterpolationMethod.isValidName(method)) {
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
-		InterpolationMethod interpolationMethod = InterpolationMethod.objectFromString(method);
+		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
 
 		String[] attribute1 = null;
 		String[] attribute2 = null;

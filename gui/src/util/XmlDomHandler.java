@@ -638,7 +638,7 @@ public class XmlDomHandler {
 						
 						Element interpolationElement = doc.createElement(Dom.INTERPOLATION);
 						interpolationRequirementsElement.appendChild(interpolationElement);
-						String method = interpolation.getInterpolationMethod().toString();
+						String method = interpolation.getMethod().getName();
 						interpolationElement.setAttribute(Dom.Attribute.METHOD, method);
 						
 						for (int i = 0; i < interpolation.getAttributesNumber(); i++) {

@@ -15,7 +15,7 @@ public class InterpolationFactory {
 		if (!InterpolationMethod.isValidName(method)) {
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
-		InterpolationMethod interpolationMethod = InterpolationMethod.objectFromString(method);
+		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
 		
 		switch (interpolationMethod) {
 		case BILINEAR:

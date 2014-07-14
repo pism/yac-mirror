@@ -12,7 +12,7 @@ public abstract class Interpolation {
 
 	protected int attributesNumber;
 	
-	public InterpolationMethod getInterpolationMethod() {
+	public InterpolationMethod getMethod() {
 		return method;
 	}
 

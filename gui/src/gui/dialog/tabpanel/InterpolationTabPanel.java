@@ -1,7 +1,7 @@
 package gui.dialog.tabpanel;
 
 import gui.dialog.collector.Collector;
-import gui.dialog.tabpanel.InterpolationPanel.InterpolationOptionListener;
+import gui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
 
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -25,7 +25,7 @@ import util.Align;
 import xml.interpolation.Interpolation;
 import controller.GuiController;
 
-public class InterpolationTabPanel extends TabPanel implements InterpolationOptionListener {
+public class InterpolationTabPanel extends TabPanel implements InterpolationUpdateListener {
 
 	private static final long serialVersionUID = -7108123285574614990L;
 
@@ -83,7 +83,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		center.add(interpolationDoneBy);
 
 		// center: interpolation methods
-		JPanel interpolationMethods = createInterpolationMethodOptionsPanel();
+		JPanel interpolationMethods = createInterpolationPanels();
 		center.add(interpolationMethods);
 
 		// bottom
@@ -141,7 +141,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		return interpolationDoneByPanel;
 	}
 
-	private JPanel createInterpolationMethodOptionsPanel() {
+	private JPanel createInterpolationPanels() {
 		// intermediate JPanel to hold the label and "more" Button
 		JPanel intermediatePanel = new JPanel();
 		intermediatePanel.setLayout(new BoxLayout(intermediatePanel, BoxLayout.PAGE_AXIS));
@@ -155,7 +155,6 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		// use source mask parameter
 		JPanel useSourceMaskPanel = new JPanel();
 		useSourceMaskPanel.add(new JLabel(LABEL_USE_SOURCE_MASK));
-		
 		this.useSourceMaskCheckBox = new JCheckBox();
 		useSourceMaskCheckBox.setSelected(collection.useSourceMask);
 		useSourceMaskPanel.add(useSourceMaskCheckBox);
@@ -164,7 +163,6 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		// use target mask parameter
 		JPanel useTargetMaskPanel = new JPanel();
 		useTargetMaskPanel.add(new JLabel(LABEL_USE_TARGET_MASK));
-		
 		this.useTargetMaskCheckBox = new JCheckBox();
 		useTargetMaskCheckBox.setSelected(collection.useTargetMask);
 		useTargetMaskPanel.add(useTargetMaskCheckBox);
@@ -179,10 +177,9 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 			for (Interpolation interpolation : collection.interpolations) {
 				addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++, interpolation));
 			}
-		} else {
-			// provide 3 options
-			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
-			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
+		} 
+		
+		while (interpolationPanelsList.size() < 3) { //by default three interpolation to be shown
 			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
 		}
 		
@@ -195,9 +192,8 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 		newButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				addInterpolationOptionPanel(new InterpolationPanel(
-						InterpolationTabPanel.this, interpolations++));
-				update();
+				addInterpolationOptionPanel(new InterpolationPanel(InterpolationTabPanel.this, interpolations++));
+				onInterpolationUpdate();
 			}
 		});
 		intermediatePanel.add(newButton);
@@ -211,14 +207,17 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationOpti
 	}
 
 	@Override
-	public void update() {
-		listener.updateWindowSize();
+	public void onInterpolationUpdate() {
+		windowSizeListener.updateWindowSize();
 	}
 
 	private List<Interpolation> getInterpolations() {
 		List<Interpolation> interpolations = new ArrayList<Interpolation>();
 		for (InterpolationPanel panel : interpolationPanelsList) {
-			interpolations.add(panel.getActiveInterpolation());
+			Interpolation interpolation = panel.getInterpolation();
+			if (interpolation != null) {
+				interpolations.add(panel.getInterpolation());
+			}
 		}
 		return interpolations;
 	}
