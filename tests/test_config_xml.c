@@ -779,6 +779,16 @@ int main(void) {
      if (use_source_mask) PUT_ERR ("ERROR: unexpected source mask.\n");
    }
 
+   if (yac_xml_use_target_mask_is_set(FIRST, FIRST)) {
+     int use_target_mask = yac_xml_get_use_target_mask(FIRST, FIRST);
+     if (use_target_mask) PUT_ERR ("ERROR: unexpected target mask.\n");
+   }
+
+   if (yac_xml_use_target_mask_is_set(FIRST, SECOND)) {
+     int use_target_mask = yac_xml_get_use_target_mask(FIRST, SECOND);
+     if (!use_target_mask) PUT_ERR ("ERROR: unexpected target mask.\n");
+   }
+
    double mask_value = yac_xml_get_mask_value(FIRST, FIRST);
 #ifdef VERBOSE
    printf("Get mask value of transient couple %d in couple %d: %f \n", FIRST,
