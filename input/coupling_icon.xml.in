@@ -94,7 +94,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -117,7 +118,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -139,7 +141,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -161,7 +164,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -189,7 +193,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -212,7 +217,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -234,7 +240,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -256,7 +263,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
@@ -277,7 +285,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
@@ -301,7 +310,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
@@ -332,7 +342,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -355,7 +366,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false" />
@@ -377,7 +389,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true">
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
@@ -399,7 +412,8 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true">
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>

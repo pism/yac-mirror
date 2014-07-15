@@ -88,7 +88,7 @@
 					<lag>60</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true">
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="bilinear"/>
 					<interpolation method="bicubic"/>
 				</interpolation_requirements>
@@ -109,7 +109,7 @@
 					<lag>30</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="2" use_source_mask="false">
+					interpolation_done_by="2" use_source_mask="false" use_target_mask="true">
 					<interpolation method="average"
 						mask_handling="partial_average"/>
 					<interpolation method="n-nearest_neighbor" 
