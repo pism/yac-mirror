@@ -5,6 +5,12 @@ import java.util.List;
 import xml.interpolation.Interpolation;
 
 
+/**
+ * Java representation of {@code<transient_couple>} xml element.
+ * 
+ * @author Maxim Yastremsky, Teresa Holfeld
+ *
+ */
 public class TransientCouple {
 	
 	/** ID referencing same Transient on both sides */

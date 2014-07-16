@@ -7,9 +7,9 @@ import util.Default;
 import util.Helper;
 
 /**
- * Java representation of &lt;coupling&gt; element.
+ * Java representation of main element - {@code <coupling>} xml element.
  * 
- * @author Teresa Holfeld, teresa.holfeld@zmaw.de
+ * @author Teresa Holfeld, Maxim Yastremsky
  */
 public class Coupling {
 

@@ -309,9 +309,8 @@ public class GuiController {
 			try {
 				// As a last check: 
 				// gather all coupling information from the model.
-				model.loadCouple();
-				XmlDomHandler.writeCouplingToFile(saveDestination,
-						model.getCoupling());
+//				model.loadCouple();
+				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
 				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
 				ConsoleErrorHandler.error(e.getMessage());
