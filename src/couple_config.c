@@ -250,9 +250,33 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (CONSERVATIVE):
       {
+    	int enforced_conserv = 0;
+        int partial_cov = 0;
         enum interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
-        int partial_cov = 0;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+        										i, "enforced_conservation")) {
+          const char * enforced_conserv_str =
+            yac_xml_get_interpolation_parameter_value_string(couple_idx,
+														   transient_idx,
+														   i,
+														   "enforced_conservation");
+          if (!strcmp(enforced_conserv_str, "true") ||
+			  !strcmp(enforced_conserv_str, "True") ||
+			  !strcmp(enforced_conserv_str, "TRUE")) {
+
+        	  enforced_conserv = 1;
+          } else if (!(!strcmp(enforced_conserv_str, "false") ||
+        		  	   !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "FALSE"))) {
+
+        	abort_message("ERROR: invalid value for conservative remapping "
+						"XML parameter enforced_conservation", __FILE__, __LINE__);
+          }
+
+          yac_xml_free_xml_string(enforced_conserv_str);
+        }
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
                                                 i, "partial_coverage")) {
@@ -303,6 +327,7 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           yac_xml_free_xml_string(normalisation_str);
         }
 
+        //TODO: add "enforced_conserv" parameter to new_interpolation_method_conserv() method
         interp_method = new_interpolation_method_conserv(search, field,
                                                          points_idx,
                                                          partial_cov,
