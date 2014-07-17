@@ -207,7 +207,7 @@ int main (void) {
 
       struct interpolation_method * method_conserv;
 
-      method_conserv = new_interpolation_method_conserv(search[0], field_src, 0,
+      method_conserv = new_interpolation_method_conserv(search[0], field_src, 0, 0,
                                                         0, CONSERV_DESTAREA);
 
       //----------
@@ -459,9 +459,9 @@ int main (void) {
 
       struct interpolation_method * method_conserv[2];
 
-      method_conserv[0] = new_interpolation_method_conserv(search[0], field_src[0], 0,
+      method_conserv[0] = new_interpolation_method_conserv(search[0], field_src[0], 0, 0,
                                                            0, CONSERV_DESTAREA);
-      method_conserv[1] = new_interpolation_method_conserv(search[1], field_src[1], 0,
+      method_conserv[1] = new_interpolation_method_conserv(search[1], field_src[1], 0, 0,
                                                            0, CONSERV_DESTAREA);
 
       //----------
@@ -781,7 +781,7 @@ int main (void) {
       struct interpolation_method * method_conserv[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         method_conserv[i] = new_interpolation_method_conserv(search[i], field_src[i], 0,
+         method_conserv[i] = new_interpolation_method_conserv(search[i], field_src[i], 0, 0,
                                                               0, CONSERV_DESTAREA);
 
       //----------
@@ -1164,7 +1164,7 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          for (int j = 0; j < 4; ++j)
             method_conserv[i][j] =
-               new_interpolation_method_conserv(search[i], field_src[i], 0,
+               new_interpolation_method_conserv(search[i], field_src[i], 0, 0,
                                                 j&1, normalisation[j>>1]);
 
       //----------

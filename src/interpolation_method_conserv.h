@@ -77,6 +77,7 @@ enum interpolation_method_conserv_normalisation {
  *                             interpolation
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
+ * @param[in] enforced_conserv enforce conservation by correcting truncation errors
  * @param[in] partial_coverage if == 0, target cells that are not completely
  *                             covered by non-masked source cells will not be
  *                             interpolated (this is the default option)\n
@@ -90,6 +91,7 @@ struct interpolation_method *
 new_interpolation_method_conserv(struct global_search * search,
                                  struct coupling_field * field,
                                  unsigned points_idx,
+                                 int enforced_conserv,
                                  int partial_coverage,
                                  enum interpolation_method_conserv_normalisation normalisation);
 
@@ -101,6 +103,7 @@ new_interpolation_method_conserv(struct global_search * search,
  *                             interpolation
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
+ * @param[in] enforced_conserv enforce conservation by correcting truncation errors
  * @param[in] partial_coverage if == 0, target cells that are not completely
  *                             covered by non-masked source cells will not be
  *                             interpolated (this is the default option)\n
@@ -117,6 +120,7 @@ struct interpolation_method *
 new_interpolation_method_conserv_mask ( struct global_search * search,
                                         struct coupling_field * field,
                                         unsigned points_idx,
+                                        int enforced_conserv,
                                         int partial_coverage,
                                         enum interpolation_method_conserv_normalisation normalisation,
                                         unsigned use_source_mask );

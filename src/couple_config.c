@@ -327,9 +327,9 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           yac_xml_free_xml_string(normalisation_str);
         }
 
-        //TODO: add "enforced_conserv" parameter to new_interpolation_method_conserv() method
         interp_method = new_interpolation_method_conserv(search, field,
                                                          points_idx,
+                                                         enforced_conserv,
                                                          partial_cov,
                                                          normalisation);
         break;
