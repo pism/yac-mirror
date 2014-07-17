@@ -85,7 +85,7 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
-  double tic, toc, time;
+  double tic, toc, time, time_min, time_max, time_ave;
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -130,7 +130,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  char * filename = "iconR2B03-grid.nc";
+  char * filename = "iconR2B04-grid.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
 
   int num_vertices;
@@ -234,7 +234,15 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-icon-atmosphere: Time for initialisation %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= size;
+
+  if ( rank == 0 )
+    printf ("toy-icon-atmosphere: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -250,7 +258,15 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-icon-atmosphere: Time for search %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= size;
+
+  if ( rank == 0 )
+    printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
@@ -354,7 +370,15 @@ int main () {
 
     toc=MPI_Wtime();
     time = toc-tic;
-    printf ("toy-icon-atmosphere: Time for ping-pong %f\n", time );
+
+    MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+    MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+    MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+    time_ave /= size;
+
+    if ( rank == 0 )
+      printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min, time_max, time_ave );
 
     //----------------------------------------------------------
     // compute error
