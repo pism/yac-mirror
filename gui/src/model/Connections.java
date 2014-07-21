@@ -34,8 +34,7 @@ public class Connections {
 	 * @throws IllegalConnectionException
 	 *             if unwanted combination or duplication occurs
 	 */
-	public void addConnection(Connection connection)
-			throws IllegalConnectionException {
+	public void addConnection(Connection connection) throws IllegalConnectionException {
 
 		// unwanted case: connection already exists
 		if (contains(connection)) {
@@ -80,10 +79,9 @@ public class Connections {
 	 * @throws IllegalConnectionException
 	 *             if unwanted combination or duplication occurs
 	 */
-	public void addConnection(Align sourceAlign, int sourceIndex,
-			int targetIndex) throws IllegalConnectionException {
-		Connection connection = new Connection(sourceAlign, sourceIndex,
-				targetIndex);
+	public void addConnection(Align sourceAlign, int sourceIndex, int targetIndex)
+			throws IllegalConnectionException {
+		Connection connection = new Connection(sourceAlign, sourceIndex, targetIndex);
 		addConnection(connection);
 	}
 

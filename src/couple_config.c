@@ -204,7 +204,34 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (AVERAGE):
       {
-        interp_method = new_interpolation_method_avg(search, field, points_idx);
+		unsigned partial_cov = 0;
+
+		if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+											  i, "partial_coverage")) {
+
+			const char * partial_cov_str =
+			  yac_xml_get_interpolation_parameter_value_string(couple_idx,
+															   transient_idx,
+															   i,
+															   "partial_coverage");
+
+			if (!strcmp(partial_cov_str, "true") ||
+				!strcmp(partial_cov_str, "True") ||
+				!strcmp(partial_cov_str, "TRUE")) {
+
+			  partial_cov = 1;
+			} else if (!(!strcmp(partial_cov_str, "false") ||
+						 !strcmp(partial_cov_str, "False") ||
+						 !strcmp(partial_cov_str, "FALSE"))) {
+
+			  abort_message("ERROR: invalid value for average remapping "
+							"XML parameter partial_coverage", __FILE__, __LINE__);
+			}
+
+			yac_xml_free_xml_string(partial_cov_str);
+		}
+
+        interp_method = new_interpolation_method_avg(search, field, points_idx, partial_cov);
         break;
       }
       case (N_NEAREST_NEIGHBOR):
@@ -223,9 +250,33 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (CONSERVATIVE):
       {
+    	int enforced_conserv = 0;
+        int partial_cov = 0;
         enum interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
-        int partial_cov = 0;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+        										i, "enforced_conservation")) {
+          const char * enforced_conserv_str =
+            yac_xml_get_interpolation_parameter_value_string(couple_idx,
+														   transient_idx,
+														   i,
+														   "enforced_conservation");
+          if (!strcmp(enforced_conserv_str, "true") ||
+			  !strcmp(enforced_conserv_str, "True") ||
+			  !strcmp(enforced_conserv_str, "TRUE")) {
+
+        	  enforced_conserv = 1;
+          } else if (!(!strcmp(enforced_conserv_str, "false") ||
+        		  	   !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "FALSE"))) {
+
+        	abort_message("ERROR: invalid value for conservative remapping "
+						"XML parameter enforced_conservation", __FILE__, __LINE__);
+          }
+
+          yac_xml_free_xml_string(enforced_conserv_str);
+        }
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
                                                 i, "partial_coverage")) {
@@ -278,6 +329,7 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
         interp_method = new_interpolation_method_conserv(search, field,
                                                          points_idx,
+                                                         enforced_conserv,
                                                          partial_cov,
                                                          normalisation);
         break;
@@ -907,12 +959,27 @@ generate_interpolations() {
 
             curr_transient->interpolation_method_stack = NULL;
 
+            int use_target_mask = 0;
+
+            // use_target_mask is currently required. If the xml validates
+            // against the xsd this check is not required.
+            if (yac_xml_use_target_mask_is_set(curr_transient->couple_idx,
+            		                           curr_transient->transient_idx))
+              use_target_mask = yac_xml_get_use_target_mask(curr_transient->couple_idx,
+            		                                        curr_transient->transient_idx);
+
+            enum field_interpolation_tgt_mask_handling mask_handling;
+
+            if ( use_target_mask ) mask_handling = TGT_NO_INTERP;
+            else mask_handling = TGT_IGNORE_MASK;
+
             curr_transient->interpolation =
-              new_field_interpolation_tgt(curr_transient->field,
-                                          curr_domain_pair->search,
-                                          get_coupling_field_name(
-                                            curr_transient->field),
-                                          curr_transient->points_idx);
+              new_field_interpolation_tgt_mask(curr_transient->field,
+                                               curr_domain_pair->search,
+                                               get_coupling_field_name(
+                                                 curr_transient->field),
+                                               curr_transient->points_idx,
+                                               mask_handling);
           }
         }
       }

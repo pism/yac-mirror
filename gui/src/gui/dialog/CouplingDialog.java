@@ -29,7 +29,7 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 			String gridNameLeft, String gridNameRight,
 			String componentNameLeft, String componentNameRight, 
 			TimestepUnit timestepUnit, DataCollection collection) {
-		super();
+		super((JDialog) null, true);
 		
 		this.connection = connection;
 		
@@ -37,29 +37,20 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 		
 		Collector collector = new Collector();
 		
-		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(
-				collector, connection, this, transientStandardName,
-				gridNameLeft, gridNameRight, componentNameLeft,
+		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(collector, connection,
+				this, transientStandardName, gridNameLeft, gridNameRight, componentNameLeft,
 				componentNameRight, collection);
 		
-		TimestepTabPanel timestepTab = new TimestepTabPanel(collector,
-				connection, this, transientStandardName, gridNameLeft,
-				gridNameRight, timestepUnit, collection);
+		TimestepTabPanel timestepTab = new TimestepTabPanel(collector, connection, this, 
+				transientStandardName, gridNameLeft, gridNameRight, timestepUnit, collection);
 		
-		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this,
-				transientStandardName, gridNameLeft, gridNameRight, collection);
+		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this, transientStandardName,
+				gridNameLeft, gridNameRight, collection);
 		
-		//TODO: deal only with one variable, don't need three
-		TabPanelCollectEventListener interpolationTabListener = 
-				new TabPanelCollectEventListener(interpolationTab);
-		TabPanelCollectEventListener timestepTabListener = 
-				new TabPanelCollectEventListener(timestepTab);
-		TabPanelCollectEventListener moreTabListener =
-				new TabPanelCollectEventListener(moreTab);
+		collector.addCollectEventListener(new TabPanelCollectEventListener(interpolationTab));
+		collector.addCollectEventListener(new TabPanelCollectEventListener(timestepTab));
+		collector.addCollectEventListener(new TabPanelCollectEventListener(moreTab));
 		
-		collector.addCollectEventListener(interpolationTabListener);
-		collector.addCollectEventListener(timestepTabListener);
-		collector.addCollectEventListener(moreTabListener);
 		
 		JTabbedPane tabbedPane = new JTabbedPane();
 		tabbedPane.addTab(INTERPOLATION, interpolationTab);

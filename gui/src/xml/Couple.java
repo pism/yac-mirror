@@ -2,6 +2,12 @@ package xml;
 
 import java.util.List;
 
+/**
+ * Java representation of {@code <couple>} xml element.
+ * 
+ * @author Maxim Yastremsky, Teresa Holfeld
+ *
+ */
 public class Couple {
 	
 	/** ID referencing first component */

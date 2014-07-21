@@ -49,13 +49,15 @@ unsigned AVG_ALLOW_PARTIAL_ELEMENT;  //!< if masked source information shall be 
  * constructor for a interpolation method of type interpolation_method_avg
  * @param[in] search     global search object that is to be used for the interpolation
  * @param[in] field      sourcefield that is to be used for the interpolation
- * @param[in] points_idx which points set of the domain is to be used for the
- *                       interpolation
+ * @param[in] points_idx which points set of the domain is to be used for the interpolation
+ * @param[in] partial_coverage specifies how to handle masked source points
+ *
  */
 struct interpolation_method *
 new_interpolation_method_avg(struct global_search * search,
                              struct coupling_field * field,
-                             unsigned points_idx);
+                             unsigned points_idx,
+                             unsigned partial_coverage);
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
@@ -64,13 +66,13 @@ new_interpolation_method_avg(struct global_search * search,
  * @param[in] points_idx            which points set of the domain is to be used for the
  *                                  interpolation
  * @param[in] use_source_mask       specifies how to handle masked source points
- * @param[in] allow_partial_element specifies how to handle masked source points
+ * @param[in] partial_coverage		specifies how to handle masked source points
  */
 struct interpolation_method *
 new_interpolation_method_avg_mask(struct global_search * search,
                                   struct coupling_field * field,
                                   unsigned points_idx,
                                   unsigned use_source_mask,
-                                  unsigned allow_partial_element);
+                                  unsigned partial_coverage);
 
 #endif // INTERPOLATION_METHOD_AVG_H

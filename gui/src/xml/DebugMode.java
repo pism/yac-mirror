@@ -8,7 +8,7 @@ import util.Default;
 /**
  * Class representing &lt;debug_mode&gt; element.
  * 
- * @author teresa
+ * @author Teresa Holfeld
  */
 public class DebugMode {
 

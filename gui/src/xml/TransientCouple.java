@@ -2,9 +2,15 @@ package xml;
 
 import java.util.List;
 
-import xml.Interpolation.AbstractInterpolation;
+import xml.interpolation.Interpolation;
 
 
+/**
+ * Java representation of {@code<transient_couple>} xml element.
+ * 
+ * @author Maxim Yastremsky, Teresa Holfeld
+ *
+ */
 public class TransientCouple {
 	
 	/** ID referencing same Transient on both sides */
@@ -31,8 +37,11 @@ public class TransientCouple {
 	/** use source mask: {true, false} */
 	private boolean useSourceMask;
 	
+	/** use target mask: {true, false} */
+	private boolean useTargetMask;
+	
 	/** Interpolation sequence */
-	private List<AbstractInterpolation> interpolations;
+	private List<Interpolation> interpolations;
 	
 	/** mask value (optional, can be null) */
 	private Double maskValue;
@@ -60,7 +69,7 @@ public class TransientCouple {
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,
 			Timestep timestep, int interpolationDoneBy, boolean useSourceMask,
-			List<AbstractInterpolation> interpolations, Double maskValue,
+			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
 		this.transientId = transientId;
@@ -82,6 +91,7 @@ public class TransientCouple {
 			throw new IllegalArgumentException("interpolationDoneBy must be 1 or 2");
 		}		
 		this.useSourceMask = useSourceMask;
+		this.useTargetMask = useTargetMask;
 		this.interpolations = interpolations;
 		this.maskValue = maskValue;
 		this.debugMode = debugMode;
@@ -124,15 +134,23 @@ public class TransientCouple {
 		return useSourceMask;
 	}
 	
+	public boolean getUseTargetMask() {
+		return useTargetMask;
+	}
+	
 	public void setUseSourceMask(boolean useSourceMask) {
 		this.useSourceMask = useSourceMask;
 	}
+	
+	public void setUseTargetMask(boolean useTargetMask) {
+		this.useTargetMask = useTargetMask;
+	}
 
-	public List<AbstractInterpolation> getInterpolations() {
+	public List<Interpolation> getInterpolations() {
 		return interpolations;
 	}
 	
-	public void setInterpolations(List<AbstractInterpolation> interpolations) {
+	public void setInterpolations(List<Interpolation> interpolations) {
 		this.interpolations = interpolations;
 	}
 
@@ -167,20 +185,16 @@ public class TransientCouple {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result
-				+ ((debugMode == null) ? 0 : debugMode.hashCode());
+		result = prime * result + ((debugMode == null) ? 0 : debugMode.hashCode());
 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
 		result = prime * result + interpolationDoneBy;
-		result = prime * result
-				+ ((interpolations == null) ? 0 : interpolations.hashCode());
-		result = prime * result
-				+ ((maskValue == null) ? 0 : maskValue.hashCode());
+		result = prime * result + ((interpolations == null) ? 0 : interpolations.hashCode());
+		result = prime * result + ((maskValue == null) ? 0 : maskValue.hashCode());
 		result = prime * result + sourceComponentRef;
 		result = prime * result + sourceTransientGridRefId;
 		result = prime * result + targetComponentRef;
 		result = prime * result + targetTransientGridRefId;
-		result = prime * result
-				+ ((timestep == null) ? 0 : timestep.hashCode());
+		result = prime * result + ((timestep == null) ? 0 : timestep.hashCode());
 		result = prime * result + transientId;
 		return result;
 	}

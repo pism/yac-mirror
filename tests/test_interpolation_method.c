@@ -370,7 +370,7 @@ int main (void) {
 
       method_fixed = new_interpolation_method_fixed(fixed_value, search_src,
                                                     comm_named_src);
-      method_avg = new_interpolation_method_avg(search_src, field_src, 0);
+      method_avg = new_interpolation_method_avg(search_src, field_src, 0, 0);
 
       //----------------
       // do the search
@@ -932,8 +932,8 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0);
-      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0);
+      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0, 0);
 
       //----------
       // do search
@@ -1260,8 +1260,8 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0);
-      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0);
+      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0, 0);
 
       //----------
       // do search

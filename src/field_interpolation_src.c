@@ -282,9 +282,12 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
 
    for (i = 0; i < search_data->num_target_requests; ++i) {
       search_data->total_num_points += search_data->target_requests[i].num_points;
+      if ( search_data->target_requests[i].num_points > 0 )
       point_coordinates_are_available &= search_data->target_requests[i].x_coordinates !=
                                          NULL;
    }
+
+   if ( search_data->total_num_points == 0 ) point_coordinates_are_available = 0;
 
    search_data->collected_global_ids = malloc(search_data->total_num_points *
       sizeof(*(search_data->collected_global_ids)));
@@ -378,10 +381,12 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    int_buffer  = malloc(num_points * sizeof(*int_buffer));
 
    // receive point coordinates and global ids
+   if ( num_points > 0 ) {
    comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
              interp_src->tags.point_data_recv, comm);
    comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
              interp_src->tags.point_data_recv, comm);
+   }
 
    // unpack coordinate data into x_coordinates and y_coordinates
    double * x_coordinates, * y_coordinates;

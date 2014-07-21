@@ -17,7 +17,7 @@ import xml.TimestepUnit;
 import xml.Transient;
 import xml.TransientCouple;
 import xml.TransientGridRef;
-import xml.Interpolation.AbstractInterpolation;
+import xml.interpolation.Interpolation;
 
 public class Model {
 
@@ -48,7 +48,8 @@ public class Model {
 	protected Timestep defaultTimestep = Timestep.getDefault();
 	protected int defaultInterpolationDoneBy = 1;
 	protected boolean defaultUseSourceMask = true;
-	protected List<AbstractInterpolation> defaultInterpolations = new ArrayList<AbstractInterpolation>();
+	protected boolean defaultUseTargetMask = true;
+	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
 	protected Double defaultMaskValue = null;
 	protected DebugMode defaultDebugMode = DebugMode.getDefault();
 	protected boolean defaultEnforceWriteRestart = false;
@@ -554,8 +555,8 @@ public class Model {
 	}
 
 	public void setCouplingData(Connection connection, boolean useSourceMask,
-			List<AbstractInterpolation> interpolations) {
-		updateTransientCouple(connection, useSourceMask, interpolations);
+			boolean useTargetMask, List<Interpolation> interpolations) {
+		updateTransientCouple(connection, useSourceMask, useTargetMask, interpolations);
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {
@@ -569,7 +570,8 @@ public class Model {
 	
 	public class DataCollection {
 		public boolean useSourceMask;
-		public List<AbstractInterpolation> interpolations;
+		public boolean useTargetMask;
+		public List<Interpolation> interpolations;
 		public int interpolationDoneBy;
 		public Timestep timestep;
 		public Double maskValue;
@@ -585,6 +587,7 @@ public class Model {
 		
 		DataCollection collection = new DataCollection();
 		collection.useSourceMask = transientCouple.getUseSourceMask();
+		collection.useTargetMask = transientCouple.getUseTargetMask();
 		collection.interpolations = transientCouple.getInterpolations();
 		collection.interpolationDoneBy = transientCouple.getInterpolationDoneBy();
 		collection.timestep = transientCouple.getTimestep();
@@ -726,7 +729,7 @@ public class Model {
 	}
 			//TODO: awful copy-past, good refactoring is needed
 	private void updateTransientCouple(Connection connection, boolean useSourceMask,
-			List<AbstractInterpolation> interpolations) {
+			Boolean useTargetMask, List<Interpolation> interpolations) {
 		// TODO check if activeCoupleId != null
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
@@ -734,6 +737,7 @@ public class Model {
 		TransientCouple couple = transientCouples.get(index); 
 		couple.setInterpolations(interpolations);
 		couple.setUseSourceMask(useSourceMask);
+		couple.setUseTargetMask(useTargetMask);
 //		coupling.getCouples().put(activeCoupleId, activeCouple);
 	}
 	
@@ -806,8 +810,9 @@ public class Model {
 		int targetTransienGridtRefId = targetTgr.getId();
 		TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef,
 				sourceTransientGridRefId, targetTransienGridtRefId, defaultTimestep,
-				defaultInterpolationDoneBy, defaultUseSourceMask, defaultInterpolations,
-				defaultMaskValue, defaultDebugMode, defaultEnforceWriteRestart);
+				defaultInterpolationDoneBy, defaultUseSourceMask, defaultUseTargetMask,
+				defaultInterpolations, defaultMaskValue, defaultDebugMode,
+				defaultEnforceWriteRestart);
 		transientCouples.add(transientCouple);
 
 		return transientCouples;

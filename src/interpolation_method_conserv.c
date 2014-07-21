@@ -129,6 +129,7 @@ struct interpolation_method_conserv {
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
   struct interpolation_method_conserv_tags tags;
+  int enforced_conserv;
   int partial_coverage;
   enum interpolation_method_conserv_normalisation normalisation;
   unsigned use_source_mask;
@@ -198,15 +199,17 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * field_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
+                                  int enforced_conserv,
+								  int partial_coverage,
                                   enum interpolation_method_conserv_normalisation normalisation,
                                   unsigned use_source_mask,
                                   char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
                        source_domain_name, target_domain_name, field_name,
-                       points_idx, unique_interpolation_method_id, normalisation,
-                       use_source_mask, tag_str);
+                       points_idx, unique_interpolation_method_id, enforced_conserv,
+                       partial_coverage, normalisation, use_source_mask, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
     abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
@@ -254,6 +257,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                      strlen(target_domain_name) +
                      strlen(field_name) + 10 // for points_idx
                                         + 10 // for unique_method_id
+                                        + 1  // for enforced_conserv (boolean)
+                                        + 1  // for partial_cov (boolean)
                                         + 10 // for normalisation
                                         + 10 // for use_source_mask
                                         + 1; //  for '\0'
@@ -264,6 +269,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->enforced_conserv,
+                         method->partial_coverage,
                          method->normalisation,
                          method->use_source_mask,
                          str_header1_exchange );
@@ -273,7 +280,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->normalisation,
+                         method->enforced_conserv,
+						 method->partial_coverage,
+						 method->normalisation,
                          method->use_source_mask,
                          str_header2_exchange );
 
@@ -282,7 +291,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->normalisation,
+                         method->enforced_conserv,
+					     method->partial_coverage,
+					     method->normalisation,
                          method->use_source_mask,
                          str_global_id_exchange );
 
@@ -291,7 +302,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->normalisation,
+                         method->enforced_conserv,
+					     method->partial_coverage,
+					     method->normalisation,
                          method->use_source_mask,
                          str_partial_areas_exchange );
 
@@ -300,7 +313,9 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, field_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->normalisation,
+                         method->enforced_conserv,
+						 method->partial_coverage,
+						 method->normalisation,
                          method->use_source_mask,
                          str_accepts_exchange );
 
@@ -315,6 +330,7 @@ struct interpolation_method *
 new_interpolation_method_conserv_mask (struct global_search * search,
                                        struct coupling_field * field,
                                        unsigned points_idx,
+                                       int enforced_conserv,
                                        int partial_coverage,
                                        enum interpolation_method_conserv_normalisation normalisation,
                                        unsigned use_source_mask) {
@@ -336,6 +352,7 @@ new_interpolation_method_conserv_mask (struct global_search * search,
   method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
+  method->enforced_conserv = enforced_conserv;
   method->partial_coverage = partial_coverage;
   method->normalisation = normalisation;
   method->points_idx = points_idx;
@@ -352,12 +369,13 @@ struct interpolation_method *
 new_interpolation_method_conserv ( struct global_search * search,
                                    struct coupling_field * field,
                                    unsigned points_idx,
+                                   int enforced_conserv,
                                    int partial_coverage,
                                    enum interpolation_method_conserv_normalisation normalisation ) {
 	unsigned use_source_mask = 1;
 
 	return new_interpolation_method_conserv_mask ( search, field,
-			                                       points_idx, partial_coverage,
+			                                       points_idx, enforced_conserv, partial_coverage,
 			                                       normalisation, use_source_mask );
 }
 // -----------------------------------------------------------------------------

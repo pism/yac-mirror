@@ -28,8 +28,8 @@ import xml.Component;
 import xml.Coupling;
 import xml.DebugMode;
 import xml.TimestepUnit;
-import xml.Interpolation.AbstractInterpolation;
 import xml.Timestep;
+import xml.interpolation.Interpolation;
 
 /**
  * @author teresa
@@ -309,9 +309,8 @@ public class GuiController {
 			try {
 				// As a last check: 
 				// gather all coupling information from the model.
-				model.loadCouple();
-				XmlDomHandler.writeCouplingToFile(saveDestination,
-						model.getCoupling());
+//				model.loadCouple();
+				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
 				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
 				ConsoleErrorHandler.error(e.getMessage());
@@ -403,15 +402,16 @@ public class GuiController {
 			String componentNameRight = model.getComponentName(Align.RIGHT);
 			Connection connection = connections.get(0);
 			TimestepUnit timestepUnit = model.getTimestepUnit();
-			showCouplingDialog(parent, align, index, connection,
-					componentNameLeft, componentNameRight, timestepUnit);
+			
+			showCouplingDialog(parent, align, index, connection, componentNameLeft,
+					componentNameRight, timestepUnit);
 		}
 	}
 	
-	public void setCouplingData(Connection connection, boolean useSourceMask, 
-			List<AbstractInterpolation> interpolations) {
+	public void setCouplingData(Connection connection, boolean useSourceMask,
+			boolean useTargetMask, List<Interpolation> interpolations) {
 		fileStatus.edit();
-		model.setCouplingData(connection, useSourceMask, interpolations);
+		model.setCouplingData(connection, useSourceMask, useTargetMask, interpolations);
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {
@@ -658,9 +658,9 @@ public class GuiController {
 		glassPane.removeArrowsAt(position.x, position.y);
 	}
 
-	private void showCouplingDialog(JPanel parent, Align align, int index,
-			Connection connection, String componentNameLeft,
-			String componentNameRight, TimestepUnit timestepUnit) {
+	private void showCouplingDialog(JPanel parent, Align align, int index, Connection connection,
+			String componentNameLeft, String componentNameRight, TimestepUnit timestepUnit) {
+		
 		int otherIndex = connection.getIndexAt(align.getOther());
 		String gridNameLeft = null, gridNameRight = null;
 		if (align.isLeft()) {
@@ -673,11 +673,8 @@ public class GuiController {
 		String transientStandardName = model.getTransientStandardName(align,
 				index);
 		DataCollection collection = model.getCouplingData(connection);
-		CouplingDialog dialog = new CouplingDialog(connection,
-				transientStandardName, gridNameLeft, gridNameRight,
-				componentNameLeft, componentNameRight, timestepUnit, 
-				collection);
-		dialog.pack();
+		CouplingDialog dialog = new CouplingDialog(connection, transientStandardName, gridNameLeft,
+				gridNameRight, componentNameLeft, componentNameRight, timestepUnit, collection);
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
 	}

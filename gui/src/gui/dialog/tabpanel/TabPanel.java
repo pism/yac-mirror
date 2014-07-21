@@ -31,14 +31,13 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		public void updateWindowSize();
 	}
 	
-	protected WindowSizeListener listener;
+	protected WindowSizeListener windowSizeListener;
 
-	public TabPanel(Collector collector, Connection connection,
-			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2, DataCollection collection) {
+	public TabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
+			String transientStandardName, String grid1, String grid2, DataCollection collection) {
 		this.collector = collector;
 		this.connection = connection;
-		this.listener = listener;
+		this.windowSizeListener = listener;
 		this.transientStandardName = transientStandardName;
 		this.grid1 = grid1;
 		this.grid2 = grid2;
@@ -91,6 +90,6 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	}
 	
 	protected void pack() {
-		listener.updateWindowSize();
+		windowSizeListener.updateWindowSize();
 	}
 }

@@ -79,7 +79,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -105,7 +106,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -131,7 +133,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -157,7 +160,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -183,7 +187,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -209,7 +214,8 @@
 					<coupling_period operation="accumulate">60</coupling_period>
 					<lag>60</lag>
 				</timestep>
-				<interpolation_requirements interpolation_done_by="1" use_source_mask="true">
+				<interpolation_requirements 
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
