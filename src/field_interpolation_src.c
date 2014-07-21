@@ -287,8 +287,6 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
                                          NULL;
    }
 
-   if ( search_data->total_num_points == 0 ) point_coordinates_are_available = 0;
-
    search_data->collected_global_ids = malloc(search_data->total_num_points *
       sizeof(*(search_data->collected_global_ids)));
    if (point_coordinates_are_available) {
