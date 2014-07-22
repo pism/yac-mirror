@@ -34,7 +34,10 @@
  *
  */
 
+#ifdef USE_MPI
 #include <mpi.h>
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -99,6 +102,7 @@ int main (void) {
 
   int size, rank;
 
+#ifdef USE_MPI
   MPI_Init (0, NULL);
 
   MPI_Comm_rank ( MPI_COMM_WORLD, &rank );
@@ -124,11 +128,14 @@ int main (void) {
   }
 
   MPI_Finalize ();
+#endif
 
   return TEST_EXIT_CODE;
 }
 
 /* -------------------------------------------------------------------- */
+
+#ifdef USE_MPI
 
 void dummy_atmosphere () {
 
@@ -695,6 +702,6 @@ void dummy_io () {
 
 }
 
-
+#endif
 
 

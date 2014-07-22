@@ -22,6 +22,11 @@ AM_CONDITIONAL([use_iso_c_fortran],
   [test x"$acx_cv_fortran_have_module_ISO_C_BINDING" = xyes])
 AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
   [AC_MSG_FAILURE([ISO_C_BINDING is not supported by the chosen Fortran compiler!])])
+# the following AR substitutions are needed to use extended archiver
+# features for IBM XL, Mac OS X multi-arch and Intel ipo builds
+AR="${AR:-ar}"
+ARFLAGS="${ARFLAGS:-cru}"
+AC_SUBST([AR])
 AC_PROG_RANLIB
 
 # MPI check
@@ -56,6 +61,7 @@ AS_IF([test x"$enable_MPI" = xyes],
    AC_SUBST([HAVE_MPI],[0])])
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
+AC_SUBST([USE_MPI],[$enable_MPI])
 
 dnl ######################################################################
 dnl Checks for NETCDF.

@@ -8,27 +8,35 @@ noinst_PROGRAMS =         \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
 	toy_mpiom_ocn.x       \
-	dummy_atmosphere.x    \
-	dummy_io.x            \
-	dummy_ocean.x         \
-	dummy_atmosphere_c.x  \
-	dummy_io_c.x          \
-	dummy_ocean_c.x       \
 	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
+AM_FCFLAGS = -I../src
 
 if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
+AM_FCFLAGS +=  $(MPI_FC_INCLUDE) $(FPP_DEFOPT)USE_MPI
+
+noinst_PROGRAMS +=		\
+	dummy_atmosphere.x	\
+	dummy_atmosphere_c.x	\
+	dummy_io.x		\
+	dummy_io_c.x		\
+	dummy_ocean.x		\
+	dummy_ocean_c.x
 endif
 
-AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
-
-if USE_MPI
-AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
-endif
+# sources of conditionally compiled programs must be added here to
+# ensure that they go into distribution archives
+EXTRA_DIST=			\
+	dummy_atmosphere.f90	\
+	dummy_atmosphere_c.c	\
+	dummy_io.f90		\
+	dummy_io_c.c		\
+	dummy_ocean.f90		\
+	dummy_ocean_c.c
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
@@ -50,17 +58,17 @@ toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_L
 
 toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 
-dummy_atmosphere_x_LDADD = $(LDADD) 
+dummy_atmosphere_x_LDADD = $(LDADD) $(MPI_FC_LIB)
 
-dummy_io_x_LDADD = $(LDADD) 
+dummy_io_x_LDADD = $(LDADD) $(MPI_FC_LIB)
 
-dummy_ocean_x_LDADD = $(LDADD) 
+dummy_ocean_x_LDADD = $(LDADD) $(MPI_FC_LIB)
 
-dummy_atmosphere_c_x_LDADD = $(LDADD) 
+dummy_atmosphere_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-dummy_io_c_x_LDADD = $(LDADD) 
+dummy_io_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-dummy_ocean_c_x_LDADD = $(LDADD) 
+dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
@@ -84,11 +92,11 @@ toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
 
 toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
 
-dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
+dummy_atmosphere_x_SOURCES = dummy_atmosphere.F90
 
-dummy_ocean_x_SOURCES = dummy_ocean.f90
+dummy_ocean_x_SOURCES = dummy_ocean.F90
 
-dummy_io_x_SOURCES = dummy_io.f90
+dummy_io_x_SOURCES = dummy_io.F90
 
 dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
 

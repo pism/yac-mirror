@@ -1,6 +1,8 @@
 PROGRAM dummy_io
 
+#ifdef USE_MPI
   USE mpi
+#endif
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fget_localcomm, &
        &                       yac_ffinalize, yac_redirstdout
@@ -24,7 +26,9 @@ PROGRAM dummy_io
 
   INTEGER :: local_comm, npes, rank
 
+#ifdef USE_MPI
   CALL mpi_init (ierror)
+#endif
 
   ! Initialise the coupler
   xml_filename = "coupling_aquaplanet.xml"
@@ -37,8 +41,13 @@ PROGRAM dummy_io
 
   CALL yac_fget_localcomm ( local_comm, comp_ids(1) )
 
+#ifdef USE_MPI
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
+#else
+  rank = 0
+  npes = 1
+#endif
 
   i = LEN_TRIM(comp_name)
   CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
@@ -51,6 +60,8 @@ PROGRAM dummy_io
 
   CALL yac_ffinalize
 
+#ifdef USE_MPI
   CALL mpi_finalize (ierror)
+#endif
 
 END PROGRAM dummy_io

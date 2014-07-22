@@ -1,6 +1,8 @@
-PROGRAM dummy_atmosphere
+PROGRAM dummy_ocean
 
+#ifdef USE_MPI
   USE mpi
+#endif
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
        &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
@@ -8,12 +10,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_fget_model_timestep,                     &
-       &                       yac_fget_coupling_timestep,                  &
-       &                       yac_fget_role_of_field,                      &
-       &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout, yac_abort_message, CELL
+       &                       yac_redirstdout, CELL
 
   IMPLICIT NONE
 
@@ -31,15 +28,12 @@ PROGRAM dummy_atmosphere
   INTEGER, PARAMETER :: nbr_cells = 2
   INTEGER, PARAMETER :: nbr_vertices = 4
 
-  CHARACTER(LEN=max_char_length) :: dummy_name
   CHARACTER(LEN=max_char_length) :: field_name(no_of_fields)
   CHARACTER(LEN=max_char_length) :: xml_filename
   CHARACTER(LEN=max_char_length) :: xsd_filename
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
-  CHARACTER(LEN=max_char_length) :: timestep_string
 
-  INTEGER :: id, role
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)
@@ -64,7 +58,9 @@ PROGRAM dummy_atmosphere
 
   INTEGER :: local_comm, npes, rank
 
+#ifdef USE_MPI
   CALL mpi_init (ierror)
+#endif
 
   ! Initialise the coupler
   xml_filename = "coupling_aquaplanet.xml"
@@ -72,14 +68,19 @@ PROGRAM dummy_atmosphere
   CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
-  comp_name = "dummy_atmosphere"
+  comp_name = "dummy_ocean"
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 
   CALL yac_fget_localcomm ( local_comm, comp_id )
 
+#ifdef USE_MPI
   CALL mpi_comm_rank ( local_comm, rank, ierror )
   CALL mpi_comm_size ( local_comm, npes, ierror )
+#else
+  npes = 1
+  rank = 0
+#endif
 
   i = LEN_TRIM(comp_name)
   CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
@@ -87,7 +88,7 @@ PROGRAM dummy_atmosphere
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   ! Announce one subdomain (patch) to the coupler
-  grid_name = "dummy_atmosphere_grid"
+  grid_name = "dummy_ocean_grid"
   CALL yac_fdef_subdomain ( comp_id, grid_name, subdomain_id )
 
   subdomain_ids(1) = subdomain_id
@@ -224,126 +225,81 @@ PROGRAM dummy_atmosphere
   !   field_id(9) represents "OCEANV" v component of ocean surface current
   !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
   !
-  !   Get some info back from the xml files
-  !
   CALL yac_fget_nbr_fields ( nbr_fields )
   ALLOCATE(field_id(nbr_fields))
   CALL yac_fget_field_ids ( nbr_fields, field_id )
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_model_timestep ( field_id(i), &
-                                   timestep_string )
-    WRITE ( 6 , * ) "Field ID ", field_id(i), TRIM(timestep_string)
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_coupling_timestep ( field_name(i), timestep_string )
-    WRITE ( 6 , * ) "Field Name ", TRIM(field_name(i)), " ", TRIM(timestep_string)
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    IF ( id .NE. field_id(i) ) &
-      CALL yac_abort_message ( "field IDs do not match", __FILE__ , __LINE__ )
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_id(i), role )
-    CALL yac_fget_field_name_from_id ( field_id(i), dummy_name )
-    WRITE ( 6 , * ) "Requested role for ", TRIM(dummy_name) , " is ", role
-  ENDDO
-
-  DO i = 1, nbr_fields
-    CALL yac_fget_role_of_field ( field_name(i), role )
-    CALL yac_fget_field_id_from_name ( field_name(i), id )
-    WRITE ( 6 , * ) "Requested role for ID ", id , " is ", role
-  ENDDO
-
   !
-  ! Send fields to oceanid
-  ! --------------------
-
-  ! meridional wind stress
-  buffer(:,1) = 10.1_wp
-  buffer(:,2) = 10.2_wp
-
-  CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUX 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
-
-  ! zonal  wind stress
-  buffer(:,1) = 20.1_wp
-  buffer(:,2) = 20.2_wp
-
-  CALL yac_fput ( field_id(2), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUY 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) &
-       WRITE ( 6 , * ) "atmosphere CPL TAUY 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
-
-  ! surface fresh water flux
-  buffer(:,1) = 30.1_wp
-  buffer(:,2) = 30.2_wp
-  buffer(:,3) = 30.3_wp
-
-  CALL yac_fput ( field_id(3), nbr_cells, 3, 1, 1, buffer(1:nbr_cells,1:3), info, ierror )
-
-  ! surface temperature
-  buffer(:,1) = 40.1_wp
-  CALL yac_fput ( field_id(4), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
-
-  ! total heat flux
-  buffer(:,1) = 50.1_wp
-  buffer(:,2) = 50.2_wp
-  buffer(:,3) = 50.3_wp
-  buffer(:,4) = 50.4_wp
-
-  CALL yac_fput ( field_id(5), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
-
-  ! ice temperatures and melt potential
-  buffer(:,1) = 60.1_wp
-  buffer(:,2) = 60.2_wp
-  buffer(:,3) = 60.3_wp
-  buffer(:,4) = 60.4_wp
-
-  CALL yac_fput ( field_id(6), nbr_cells, 4, 1, 1, buffer(1:nbr_cells,1:4), info, ierror )
-
+  ! Send fields from ocean to atmosphere
+  ! ------------------------------------
   !
-  ! Receive fields from ocean
-  ! -------------------------
-
   ! SST
-  CALL yac_fget ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  buffer(:,1) = 110.0_wp
+  CALL yac_fput ( field_id(7), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+       WRITE ( 6 , * ) "ocean CPL SST", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! zonal velocity
-  CALL yac_fget ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  buffer(:,1) = 120.0_wp
+  CALL yac_fput ( field_id(8), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL OCEANU", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+       WRITE ( 6 , * ) "ocean CPL U", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! meridional velocity
-  CALL yac_fget ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
+  buffer(:,1) = 130.0_wp
+  CALL yac_fput ( field_id(9), nbr_cells, 1, 1, 1, buffer(1:nbr_cells,1:1), info, ierror )
   IF ( info > 0 ) &
-     WRITE ( 6 , * ) "atmosphere CPL OCEANV", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+       WRITE ( 6 , * ) "ocean CPL V", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
 
   ! Ice thickness, concentration, T1 and T2
+  buffer(:,1) = 140.1_wp
+  buffer(:,2) = 140.2_wp
+  buffer(:,3) = 140.3_wp
+  buffer(:,4) = 140.4_wp
+  buffer(:,5) = 140.5_wp
 
-  CALL yac_fget ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
+  CALL yac_fput ( field_id(10), nbr_cells, 5, 1, 1, buffer(1:nbr_cells,1:5), info, ierror )
   IF ( info > 0 ) THEN
-     WRITE ( 6 , * ) "atmosphere CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
-     WRITE ( 6 , * ) "atmosphere CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
-     WRITE ( 6 , * ) "atmosphere CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
-     WRITE ( 6 , * ) "atmosphere CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
-     WRITE ( 6 , * ) "atmosphere CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
+     WRITE ( 6 , * ) "ocean CPL ice 1", minval(buffer(1:nbr_cells,1:1)), maxval(buffer(1:nbr_cells,1:1))
+     WRITE ( 6 , * ) "ocean CPL ice 2", minval(buffer(1:nbr_cells,2:2)), maxval(buffer(1:nbr_cells,2:2))
+     WRITE ( 6 , * ) "ocean CPL ice 3", minval(buffer(1:nbr_cells,3:3)), maxval(buffer(1:nbr_cells,3:3))
+     WRITE ( 6 , * ) "ocean CPL ice 4", minval(buffer(1:nbr_cells,4:4)), maxval(buffer(1:nbr_cells,4:4))
+     WRITE ( 6 , * ) "ocean CPL ice 5", minval(buffer(1:nbr_cells,5:5)), maxval(buffer(1:nbr_cells,5:5))
   ENDIF
+
+  !
+  ! Receive fields from atmosphere
+  ! ------------------------------
+
+  ! zonal wind stress
+
+  CALL yac_fget ( field_id(1), nbr_cells, 2, 1, 1, buffer, info, ierror )
+
+  ! meridional wind stress
+
+  CALL yac_fget ( field_id(2), nbr_cells, 2, 1, 1, buffer, info, ierror )
+
+  ! freshwater flux
+
+  CALL yac_fget ( field_id(3), nbr_cells, 3, 1, 1, buffer, info, ierror )
+
+  ! surface air temperature
+  CALL yac_fget ( field_id(4), nbr_cells, 1, 1, 1, buffer, info, ierror )
+
+  ! total heat flux - 4 parts - record 5
+
+  CALL yac_fget ( field_id(5), nbr_cells, 4, 1, 1, buffer, info, ierror )
+
+  ! ice parameter
+
+  CALL yac_fget ( field_id(6), nbr_cells, 4, 1, 1, buffer, info, ierror )
 
   DEALLOCATE(buffer)
   DEALLOCATE(field_id)
 
   CALL yac_ffinalize
 
+#ifdef USE_MPI
   CALL mpi_finalize (ierror)
+#endif
 
-END PROGRAM dummy_atmosphere
+END PROGRAM dummy_ocean

@@ -1,4 +1,7 @@
+#ifdef USE_MPI
 #include <mpi.h>
+#endif
+
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,12 +24,17 @@ int main () {
   int no_fields = 0;
   int field_id[1] = {0};
 
-
-
+#ifdef USE_MPI
   MPI_Comm local_comm;
+#else
+  int local_comm;
+#endif
+
   int size, rank;
 
+#ifdef USE_MPI
   MPI_Init (0, NULL);
+#endif
 
   // Initialise the coupler
   yac_cinit ( xml_filename, xsd_filename );
@@ -36,8 +44,13 @@ int main () {
 
   yac_cget_localcomm ( &local_comm, comp_id );
 
+#ifdef USE_MPI
   MPI_Comm_rank ( local_comm, &rank );
   MPI_Comm_size ( local_comm, &size );
+#else
+  rank = 0;
+  size = 1;
+#endif
 
   int lenstr = (int) strlen(comp_name);
   yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
@@ -50,7 +63,9 @@ int main () {
 
   yac_cfinalize ();
 
+#ifdef USE_MPI
   MPI_Finalize ();
+#endif
 
   return 0;
 }
