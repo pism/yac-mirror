@@ -1566,7 +1566,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        unsigned * num_interpolated_cells,
                                        struct interpolation_method_data_request ** data_request ) {
 
-  if (x_coordinates == NULL || y_coordinates == NULL)
+  if ( ( x_coordinates == NULL || y_coordinates == NULL ) && num_cells > 0 )
     abort_message("ERROR: missing target point coordinates "
                   "(x_coordinates == NULL || y_coordinates == NULL)",
                   __FILE__, __LINE__);
