@@ -31,11 +31,11 @@ endif
 # sources of conditionally compiled programs must be added here to
 # ensure that they go into distribution archives
 EXTRA_DIST=			\
-	dummy_atmosphere.f90	\
+	dummy_atmosphere.F90	\
 	dummy_atmosphere_c.c	\
-	dummy_io.f90		\
+	dummy_io.F90		\
 	dummy_io_c.c		\
-	dummy_ocean.f90		\
+	dummy_ocean.F90		\
 	dummy_ocean_c.c
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)

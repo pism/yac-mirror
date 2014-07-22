@@ -81,7 +81,7 @@ noinst_PROGRAMS +=					\
 endif
 # the following is needed for conditionally compiled programs
 EXTRA_DIST = \
-	test_dummy_coupling.f90				\
+	test_dummy_coupling.F90				\
 	test_dummy_coupling_c.c
 
 test_area_x_SOURCES = test_area.c tests.c
