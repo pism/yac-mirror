@@ -72,10 +72,17 @@ noinst_PROGRAMS = $(test_PROGRAMS_)                    \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x                           \
-        test_dummy_coupling.x                          \
+        test_couple_config.x
+
+if USE_MPI
+noinst_PROGRAMS +=					\
+	test_dummy_coupling.x				\
         test_dummy_coupling_c.x
-        
+endif
+# the following is needed for conditionally compiled programs
+EXTRA_DIST = \
+	test_dummy_coupling.f90				\
+	test_dummy_coupling_c.c
 
 test_area_x_SOURCES = test_area.c tests.c
 

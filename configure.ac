@@ -61,6 +61,7 @@ AS_IF([test x"$enable_MPI" = xyes],
    AC_SUBST([HAVE_MPI],[0])])
 AM_CONDITIONAL([USE_MPI],
   [test x"$enable_MPI" = xyes])
+AC_SUBST([USE_MPI],[$enable_MPI])
 
 dnl ######################################################################
 dnl Checks for NETCDF.
