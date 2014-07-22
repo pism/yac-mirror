@@ -57,8 +57,11 @@ END MODULE mo_dummy_coupling
 
 PROGRAM dummy_coupling
 
-  USE mpi
   USE utest
+
+#ifdef USE_MPI
+
+  USE mpi
 
   IMPLICIT NONE
 
@@ -93,12 +96,16 @@ PROGRAM dummy_coupling
 
   CALL mpi_finalize (ierror)
 
+#endif
+
   CALL stop_test
   CALL exit_tests
 
 END PROGRAM dummy_coupling
 
 ! ------------------------------------------------------------------------
+
+#ifdef USE_MPI
 
 SUBROUTINE dummy_atmosphere ( )
 
@@ -349,7 +356,8 @@ SUBROUTINE dummy_atmosphere ( )
   CALL yac_fput ( field_id(1), nbr_cells, 2, 1, 1, buffer(1:nbr_cells,1:2), info, ierror )
   IF ( info > 0 ) &
        WRITE ( 6 , * ) "atmosphere CPL TAUX 1", MINVAL(buffer(1:nbr_cells,1:1)), MAXVAL(buffer(1:nbr_cells,1:1))
-  IF ( info > 0 ) WRITE ( 6 , * ) "atmosphere CPL TAUX 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
+  IF ( info > 0 ) WRITE ( 6 , * ) &
+                       "atmosphere CPL TAUX 2", MINVAL(buffer(1:nbr_cells,2:2)), MAXVAL(buffer(1:nbr_cells,2:2))
 
 
   ! zonal  wind stress
@@ -730,3 +738,5 @@ SUBROUTINE dummy_io ( )
   CALL yac_ffinalize
 
 END SUBROUTINE dummy_io
+
+#endif

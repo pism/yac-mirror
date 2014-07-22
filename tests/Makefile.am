@@ -137,7 +137,7 @@ test_domain_x_SOURCES = test_domain.c tests.c
 
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c
 
-test_dummy_coupling_x_SOURCES = test_dummy_coupling.f90 tests.c
+test_dummy_coupling_x_SOURCES = test_dummy_coupling.F90 tests.c
 
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 

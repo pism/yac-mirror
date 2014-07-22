@@ -84,11 +84,11 @@ toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
 
 toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
 
-dummy_atmosphere_x_SOURCES = dummy_atmosphere.f90
+dummy_atmosphere_x_SOURCES = dummy_atmosphere.F90
 
-dummy_ocean_x_SOURCES = dummy_ocean.f90
+dummy_ocean_x_SOURCES = dummy_ocean.F90
 
-dummy_io_x_SOURCES = dummy_io.f90
+dummy_io_x_SOURCES = dummy_io.F90
 
 dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
 
