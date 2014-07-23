@@ -204,32 +204,32 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (AVERAGE):
       {
-		unsigned partial_cov = 0;
+        unsigned partial_cov = 0;
 
-		if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
-											  i, "partial_coverage")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+                                                i, "partial_coverage")) {
 
-			const char * partial_cov_str =
-			  yac_xml_get_interpolation_parameter_value_string(couple_idx,
-															   transient_idx,
-															   i,
-															   "partial_coverage");
+        const char * partial_cov_str =
+          yac_xml_get_interpolation_parameter_value_string(couple_idx,
+                                                           transient_idx,
+                                                           i,
+                                                           "partial_coverage");
 
-			if (!strcmp(partial_cov_str, "true") ||
-				!strcmp(partial_cov_str, "True") ||
-				!strcmp(partial_cov_str, "TRUE")) {
+        if (!strcmp(partial_cov_str, "true") ||
+            !strcmp(partial_cov_str, "True") ||
+            !strcmp(partial_cov_str, "TRUE")) {
 
-			  partial_cov = 1;
-			} else if (!(!strcmp(partial_cov_str, "false") ||
-						 !strcmp(partial_cov_str, "False") ||
-						 !strcmp(partial_cov_str, "FALSE"))) {
+          partial_cov = 1;
+        } else if (!(!strcmp(partial_cov_str, "false") ||
+                     !strcmp(partial_cov_str, "False") ||
+                     !strcmp(partial_cov_str, "FALSE"))) {
 
-			  abort_message("ERROR: invalid value for average remapping "
-							"XML parameter partial_coverage", __FILE__, __LINE__);
-			}
+          abort_message("ERROR: invalid value for average remapping "
+                        "XML parameter partial_coverage", __FILE__, __LINE__);
+        }
 
-			yac_xml_free_xml_string(partial_cov_str);
-		}
+        yac_xml_free_xml_string(partial_cov_str);
+      }
 
         interp_method = new_interpolation_method_avg(search, field, points_idx, partial_cov);
         break;
@@ -250,29 +250,28 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (CONSERVATIVE):
       {
-    	int enforced_conserv = 0;
+        int enforced_conserv = 0;
         int partial_cov = 0;
         enum interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
-        										i, "enforced_conservation")) {
+                                                i, "enforced_conservation")) {
           const char * enforced_conserv_str =
             yac_xml_get_interpolation_parameter_value_string(couple_idx,
-														   transient_idx,
-														   i,
-														   "enforced_conservation");
+                                                             transient_idx, i,
+                                                             "enforced_conservation");
           if (!strcmp(enforced_conserv_str, "true") ||
-			  !strcmp(enforced_conserv_str, "True") ||
-			  !strcmp(enforced_conserv_str, "TRUE")) {
+              !strcmp(enforced_conserv_str, "True") ||
+              !strcmp(enforced_conserv_str, "TRUE")) {
 
-        	  enforced_conserv = 1;
+            enforced_conserv = 1;
           } else if (!(!strcmp(enforced_conserv_str, "false") ||
-        		  	   !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "False") ||
                        !strcmp(enforced_conserv_str, "FALSE"))) {
 
-        	abort_message("ERROR: invalid value for conservative remapping "
-						"XML parameter enforced_conservation", __FILE__, __LINE__);
+            abort_message("ERROR: invalid value for conservative remapping "
+            "XML parameter enforced_conservation", __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(enforced_conserv_str);
@@ -625,18 +624,18 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       exit(EXIT_FAILURE);
     }
 
-	int source_transient_grid_ref_id = 
-	  yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
-	int source_grid_id = 
-	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
-	  source_transient_grid_ref_id);
+    int source_transient_grid_ref_id = 
+      yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
+    int source_grid_id = 
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
+      source_transient_grid_ref_id);
     const char * source_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(source_grid_id);
     int target_transient_grid_ref_id = 
-	  yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
-	int target_grid_id = 
-	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
-	  target_transient_grid_ref_id);
+      yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
+    int target_grid_id = 
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
+      target_transient_grid_ref_id);
     const char * target_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
 
@@ -964,9 +963,9 @@ generate_interpolations() {
             // use_target_mask is currently required. If the xml validates
             // against the xsd this check is not required.
             if (yac_xml_use_target_mask_is_set(curr_transient->couple_idx,
-            		                           curr_transient->transient_idx))
+                                               curr_transient->transient_idx))
               use_target_mask = yac_xml_get_use_target_mask(curr_transient->couple_idx,
-            		                                        curr_transient->transient_idx);
+                                                            curr_transient->transient_idx);
 
             enum field_interpolation_tgt_mask_handling mask_handling;
 
