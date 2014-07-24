@@ -240,7 +240,6 @@ void source_main(struct communicator * global_comm,
 
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0],points_per_subdomain[1]};
-   unsigned component_id = pointer_to_unique_id(NULL);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
