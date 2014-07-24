@@ -120,7 +120,10 @@ struct interpolation_method_patch {
   void (*finish_callback)(void * user_data);
   void * finish_user_data;
   struct global_search * search;
-  struct coupling_field * field;
+  struct domain * domain;
+  struct points *** points;
+  struct mask *** masks;
+  unsigned num_pointsets;
   int polynom_order;
   int gauss_order;
   unsigned extend_source_patch;
@@ -201,7 +204,7 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * tag_base_str,
                                   char const * source_domain_name,
                                   char const * target_domain_name,
-                                  char const * field_name,
+                                  char const * stack_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
                                   int polynom_order,
@@ -213,7 +216,7 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
-                       source_domain_name, target_domain_name, field_name,
+                       source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id,
                        polynom_order, gauss_order, extend_source_patch,
                        allow_extrapolation, use_source_mask, tag_str );
@@ -225,7 +228,8 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 // -----------------------------------------------------------------------------
 
 static void
-generate_interpolation_method_patch_tag ( struct interpolation_method_patch * method ) {
+generate_interpolation_method_patch_tag ( struct interpolation_method_patch * method,
+                                          char const * stack_name ) {
 
   char const * str_base_str               = "interpolation method patch";
   char const * str_header1_exchange       = "header1 exchange";
@@ -248,10 +252,6 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   source_domain_name = get_local_domain_name(search);
   target_domain_name = get_remote_domain_name(search);
 
-  char const * field_name;
-
-  field_name = get_coupling_field_name(method->field);
-
   unsigned max_tag_strlen;
 
   max_tag_strlen = strlen(str_global_id_exchange);
@@ -261,7 +261,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
     strlen(source_domain_name) +
     strlen(target_domain_name) +
-    strlen(field_name) + 10      // for points_idx
+    strlen(stack_name) + 10      // for points_idx
                        + 10      // for unique_method_id
                        + 20      // for polynom and gauss order
                        + 20      // for extend and extrapolation
@@ -273,7 +273,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -283,7 +283,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -293,7 +293,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -303,7 +303,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -313,7 +313,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.patch_cells_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -329,7 +329,11 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
 struct interpolation_method *
 new_interpolation_method_patch_mask ( struct global_search * search,
-                                      struct coupling_field * field,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
                                       unsigned polynom_order,
                                       unsigned gauss_order,
                                       unsigned extend_source_patch,
@@ -337,13 +341,23 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       unsigned points_idx,
                                       unsigned use_source_mask ) {
 
-  // ensure that field has the right cell data
+   // ensure that the right point data is available
 
-  if (get_coupling_field_num_pointsets(field) == 0)
-    abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
-  if (get_coupling_field_pointsets(field)[0][points_idx]->location != CELL)
-    abort_message ("ERROR: data of field have wrong location type"
-                   "(needs to be CELL).", __FILE__, __LINE__);
+   if (num_pointsets == 0)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): missing "
+                     "data points.", __FILE__, __LINE__);
+
+   if ((points_idx >= num_pointsets) || (points_idx < 0))
+      abort_message ("ERROR(new_interpolation_method_patch_mask): invalid "
+                     "points_idx.", __FILE__, __LINE__);
+
+   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): no point set "
+                     "data available", __FILE__, __LINE__);
+   if (points[0][points_idx]->location != CELL)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): data points "
+                     "have wrong location type (needs to be CELL).",
+                     __FILE__, __LINE__);
 
   struct interpolation_method_patch * method;
 
@@ -351,7 +365,6 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 
   method->vtable = &interpolation_method_patch_vtable;
   method->search = search;
-  method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
   method->use_source_mask = use_source_mask;
@@ -360,10 +373,14 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->gauss_order = gauss_order;
   method->extend_source_patch = extend_source_patch;
   method->allow_extrapolation = allow_extrapolation;
+  method->domain = domain;
+  method->points = points;
+  method->masks = masks;
+  method->num_pointsets = num_pointsets;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
-  generate_interpolation_method_patch_tag(method);
+  generate_interpolation_method_patch_tag(method, stack_name);
 
   return (struct interpolation_method *)method;
 }
@@ -372,7 +389,11 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 
 struct interpolation_method *
 new_interpolation_method_patch ( struct global_search * search,
-                                 struct coupling_field * field,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
                                  unsigned polynom_order,
                                  unsigned gauss_order,
                                  unsigned extend_source_patch,
@@ -381,7 +402,8 @@ new_interpolation_method_patch ( struct global_search * search,
 
    unsigned use_source_mask = 1;
 
-   return new_interpolation_method_patch_mask ( search, field,
+   return new_interpolation_method_patch_mask ( search, domain, stack_name, points,
+                                                masks, num_pointsets,
                                                 polynom_order, gauss_order,
                                                 extend_source_patch, allow_extrapolation,
                                                 points_idx, use_source_mask );
@@ -813,9 +835,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
      }
   }
 
-  unsigned num_pointsets;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_patch->field);
+  unsigned num_pointsets = method_patch->num_pointsets;
 
   unsigned * num_remote_cells_;
 
@@ -853,7 +873,7 @@ static void detect_local_points(struct search_data_patch * data) {
 
    struct interpolation_method_patch * method_patch;
    method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-   struct domain * domain = get_coupling_field_domain(method_patch->field);
+   struct domain * domain = method_patch->domain;
    struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
    int comm_rank = get_comm_rank(comm);
 
@@ -1280,8 +1300,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned points_idx;
 
   points_idx = method_patch->points_idx;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_patch->field);
+  num_pointsets = method_patch->num_pointsets;
 
   // structure of data_request is given and cannot be modified
 
@@ -1577,7 +1596,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   method_patch = (struct interpolation_method_patch*)(method[0]);
   method_patch->data_request = data_request;
 
-  struct domain * domain = get_coupling_field_domain(method_patch->field);
+  struct domain * domain = method_patch->domain;
   unsigned num_subdomains = get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
@@ -1655,7 +1674,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        const unsigned * overlapping_src_cells =
              source_target_relation->overlapping_src_cells[src_subdomain_idx];
 
-       struct mask *** masks = get_coupling_field_masks(method_patch->field);
+       struct mask *** masks = method_patch->masks;
 
        unsigned points_idx = method_patch->points_idx;
 

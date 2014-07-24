@@ -398,9 +398,16 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         else
            extrapolation = 0;
 
-        interp_method = new_interpolation_method_patch_mask(
-          search, field, p_order, g_order, extension, extrapolation, points_idx,
-          use_source_mask);
+        interp_method =
+          new_interpolation_method_patch_mask(search,
+                                              get_coupling_field_domain(field),
+                                              get_coupling_field_name(field),
+                                              get_coupling_field_pointsets(field),
+                                              get_coupling_field_masks(field),
+                                              get_coupling_field_num_pointsets(field),
+                                              p_order, g_order, extension,
+                                              extrapolation, points_idx,
+                                              use_source_mask);
         break;
       }
       case (FIXED_VALUE):
