@@ -50,7 +50,6 @@
 #include "domain.h"
 #include "global_search.h"
 #include "interpolation_method_conserv.h"
-#include "fields.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
@@ -112,8 +111,6 @@ void source_main(struct communicator * global_comm,
                  struct communicator * source_comm) {
 
    unsigned i;
-
-   unsigned component_id = pointer_to_unique_id(NULL);
 
    // corner and cell ids for a 6 x 5 grid (x == target point position)
    //
@@ -232,23 +229,20 @@ void source_main(struct communicator * global_comm,
    init_points(&cell_points, grid, CELL, NULL, NULL);
 
    //-------------------------------------
-   // set up coupling field on source side
+   // set up point sets
    //-------------------------------------
-
-   struct coupling_field * field;
    struct points * points_per_subdomain = &cell_points;
    struct points ** point_sets = &points_per_subdomain;
-
-   field = coupling_field_new("field name", component_id,
-                              &l_domain, &point_sets, NULL, 1);
 
    //----------------------------------------
    // test generation of interpolation method
    //----------------------------------------
 
    struct interpolation_method * method_conserv;
-   method_conserv = new_interpolation_method_conserv(search, field, 0, 0, 0,
-                                                     CONSERV_DESTAREA);
+   method_conserv =
+    new_interpolation_method_conserv(search, &l_domain, "conserv stack",
+                                     &point_sets, NULL, 1, 0, 0, 0,
+                                     CONSERV_DESTAREA);
 
    //----------
    // do search
@@ -347,7 +341,6 @@ void source_main(struct communicator * global_comm,
    }
    delete_interpolation_method_data_request_stack(data_request, 1);
 
-   coupling_field_delete(field);
    free_points(&cell_points);
    global_search_delete(search);
    free_domain(&l_domain);

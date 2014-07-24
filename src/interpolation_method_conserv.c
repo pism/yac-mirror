@@ -125,7 +125,10 @@ struct interpolation_method_conserv {
   void (*finish_callback)(void * user_data);
   void * finish_user_data;
   struct global_search * search;
-  struct coupling_field * field;
+  struct domain * domain;
+  struct points *** points;
+  struct mask *** masks;
+  unsigned num_pointsets;
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
   struct interpolation_method_conserv_tags tags;
@@ -196,18 +199,18 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * tag_base_str,
                                   char const * source_domain_name,
                                   char const * target_domain_name,
-                                  char const * field_name,
+                                  char const * stack_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
                                   int enforced_conserv,
-								  int partial_coverage,
+                                  int partial_coverage,
                                   enum interpolation_method_conserv_normalisation normalisation,
                                   unsigned use_source_mask,
                                   char const * tag_str) {
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
-                       source_domain_name, target_domain_name, field_name,
+                       source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id, enforced_conserv,
                        partial_coverage, normalisation, use_source_mask, tag_str);
 
@@ -218,7 +221,8 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 // -----------------------------------------------------------------------------
 
 static void
-generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv * method ) {
+generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv * method,
+                                            char const * stack_name ) {
 
   char const * str_base_str               = "interpolation method conserv";
   char const * str_header1_exchange       = "header1 exchange";
@@ -241,10 +245,6 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   source_domain_name = get_local_domain_name(search);
   target_domain_name = get_remote_domain_name(search);
 
-  char const * field_name;
-
-  field_name = get_coupling_field_name(method->field);
-
   unsigned max_tag_strlen;
 
   max_tag_strlen = strlen(str_global_id_exchange);
@@ -252,10 +252,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   unsigned max_str_buf_size;
 
   max_str_buf_size = max_tag_strlen +
-		             strlen(str_base_str) +
+                     strlen(str_base_str) +
                      strlen(source_domain_name) +
                      strlen(target_domain_name) +
-                     strlen(field_name) + 10 // for points_idx
+                     strlen(stack_name) + 10 // for points_idx
                                         + 10 // for unique_method_id
                                         + 1  // for enforced_conserv (boolean)
                                         + 1  // for partial_cov (boolean)
@@ -267,7 +267,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -278,44 +278,44 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
-						 method->partial_coverage,
-						 method->normalisation,
+                         method->partial_coverage,
+                         method->normalisation,
                          method->use_source_mask,
                          str_header2_exchange );
 
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
-					     method->partial_coverage,
-					     method->normalisation,
+                         method->partial_coverage,
+                         method->normalisation,
                          method->use_source_mask,
                          str_global_id_exchange );
 
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
-					     method->partial_coverage,
-					     method->normalisation,
+                         method->partial_coverage,
+                         method->normalisation,
                          method->use_source_mask,
                          str_partial_areas_exchange );
 
    method->tags.partial_areas_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
-						 method->partial_coverage,
-						 method->normalisation,
+                         method->partial_coverage,
+                         method->normalisation,
                          method->use_source_mask,
                          str_accepts_exchange );
 
@@ -328,20 +328,31 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
 struct interpolation_method *
 new_interpolation_method_conserv_mask (struct global_search * search,
-                                       struct coupling_field * field,
+                                       struct domain * domain,
+                                       char const * stack_name,
+                                       struct points *** points,
+                                       struct mask *** masks,
+                                       unsigned num_pointsets,
                                        unsigned points_idx,
                                        int enforced_conserv,
                                        int partial_coverage,
                                        enum interpolation_method_conserv_normalisation normalisation,
                                        unsigned use_source_mask) {
 
-  // ensure that field has the right cell data
+  // ensure that the right point data is available
 
-  if (get_coupling_field_num_pointsets(field) == 0)
-    abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
-  if (get_coupling_field_pointsets(field)[0][points_idx]->location != CELL)
-    abort_message ("ERROR: data of field have wrong location type"
-                   "(needs to be CELL).", __FILE__, __LINE__);
+  if (num_pointsets == 0)
+    abort_message ("ERROR: missing data points.", __FILE__, __LINE__);
+  if ((points_idx >= num_pointsets) || (points_idx < 0))
+    abort_message ("ERROR(new_interpolation_method_conserv_mask): invalid "
+                  "points_idx.", __FILE__, __LINE__);
+  if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+    abort_message ("ERROR(new_interpolation_method_conserv_mask): no point set "
+                   "data available", __FILE__, __LINE__);
+  if (points[0][points_idx]->location != CELL)
+    abort_message ("ERROR(new_interpolation_method_conserv_mask): data points "
+                   "have wrong location type (needs to be CELL).",
+                   __FILE__, __LINE__);
 
   struct interpolation_method_conserv * method;
 
@@ -349,7 +360,6 @@ new_interpolation_method_conserv_mask (struct global_search * search,
 
   method->vtable = &interpolation_method_conserv_vtable;
   method->search = search;
-  method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
   method->enforced_conserv = enforced_conserv;
@@ -357,26 +367,34 @@ new_interpolation_method_conserv_mask (struct global_search * search,
   method->normalisation = normalisation;
   method->points_idx = points_idx;
   method->use_source_mask = use_source_mask;
+  method->domain = domain;
+  method->points = points;
+  method->masks = masks;
+  method->num_pointsets = num_pointsets;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
-  generate_interpolation_method_conserv_tag(method);
+  generate_interpolation_method_conserv_tag(method, stack_name);
 
   return (struct interpolation_method *)method;
 }
 
 struct interpolation_method *
 new_interpolation_method_conserv ( struct global_search * search,
-                                   struct coupling_field * field,
+                                   struct domain * domain,
+                                   char const * stack_name,
+                                   struct points *** points,
+                                   struct mask *** masks,
+                                   unsigned num_pointsets,
                                    unsigned points_idx,
                                    int enforced_conserv,
                                    int partial_coverage,
                                    enum interpolation_method_conserv_normalisation normalisation ) {
-	unsigned use_source_mask = 1;
+  unsigned use_source_mask = 1;
 
-	return new_interpolation_method_conserv_mask ( search, field,
-			                                       points_idx, enforced_conserv, partial_coverage,
-			                                       normalisation, use_source_mask );
+  return new_interpolation_method_conserv_mask ( search, domain, stack_name, points, masks, num_pointsets,
+                                                 points_idx, enforced_conserv, partial_coverage,
+                                                 normalisation, use_source_mask );
 }
 // -----------------------------------------------------------------------------
 
@@ -732,9 +750,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
     }
   }
 
-  unsigned num_pointsets;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_conserv->field);
+  unsigned num_pointsets = method_conserv->num_pointsets;
 
   unsigned * num_remote_cells_;
 
@@ -854,12 +870,8 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
   if (data->plan_stack[0] != NULL) data->plan_stack++;
 
-  unsigned num_pointsets;
-  unsigned points_idx;
-
-  points_idx = method_conserv->points_idx;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_conserv->field);
+  unsigned num_pointsets = method_conserv->num_pointsets;
+  unsigned points_idx = method_conserv->points_idx;
 
   // structure of data_request is given and cannot be modified
 
@@ -1104,8 +1116,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
                 if (weight_provenance[n].overlaps[i].subdomain_id != -1) {
 
-                  get_grid_cell(get_subdomain_grid(
-                    *get_coupling_field_domain(method_conserv->field),
+                  get_grid_cell(get_subdomain_grid(method_conserv->domain,
                     weight_provenance[n].overlaps[i].subdomain_id),
                     weight_provenance[n].overlaps[i].local_cell_id, &src_cell);
                   print_grid_cell(stderr, src_cell, "source cell");
@@ -1197,7 +1208,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
   method_conserv->data_request = data_request;
 
-  struct domain * domain = get_coupling_field_domain(method_conserv->field);
+  struct domain * domain = method_conserv->domain;
   unsigned num_subdomains = get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
@@ -1305,7 +1316,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
       const unsigned * overlapping_src_cells =
         source_target_relation->overlapping_src_cells[src_subdomain_idx];
-      struct mask *** masks = get_coupling_field_masks(method_conserv->field);
+      struct mask *** masks = method_conserv->masks;
       unsigned points_idx = method_conserv->points_idx;
 
       int use_mask = method_conserv->use_source_mask &&

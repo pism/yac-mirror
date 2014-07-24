@@ -73,8 +73,11 @@ enum interpolation_method_conserv_normalisation {
  * constructor for a interpolation method of type interpolation_method_conserv
  * @param[in] search           global search object that is to be used for the
  *                             interpolation
- * @param[in] field            source field that is to be used for the
- *                             interpolation
+ * @param[in] domain           %domain of the local process
+ * @param[in] stack_name       name of the interpolation stack
+ * @param[in] points           points to be used for the weight generation
+ * @param[in] masks            mask to be used for the weight generation
+ * @param[in] num_pointsets    number of point sets
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
  * @param[in] enforced_conserv enforce conservation by correcting truncation errors
@@ -88,19 +91,26 @@ enum interpolation_method_conserv_normalisation {
  * @param[in] normalisation    specifies how to do the normalisation
  */
 struct interpolation_method *
-new_interpolation_method_conserv(struct global_search * search,
-                                 struct coupling_field * field,
-                                 unsigned points_idx,
-                                 int enforced_conserv,
-                                 int partial_coverage,
-                                 enum interpolation_method_conserv_normalisation normalisation);
+new_interpolation_method_conserv ( struct global_search * search,
+                                   struct domain * domain,
+                                   char const * stack_name,
+                                   struct points *** points,
+                                   struct mask *** masks,
+                                   unsigned num_pointsets,
+                                   unsigned points_idx,
+                                   int enforced_conserv,
+                                   int partial_coverage,
+                                   enum interpolation_method_conserv_normalisation normalisation );
 
 /**
  * constructor for a interpolation method of type interpolation_method_conserv
  * @param[in] search           global search object that is to be used for the
  *                             interpolation
- * @param[in] field            source field that is to be used for the
- *                             interpolation
+ * @param[in] domain           %domain of the local process
+ * @param[in] stack_name       name of the interpolation stack
+ * @param[in] points           points to be used for the weight generation
+ * @param[in] masks            mask to be used for the weight generation
+ * @param[in] num_pointsets    number of point sets
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
  * @param[in] enforced_conserv enforce conservation by correcting truncation errors
@@ -117,12 +127,16 @@ new_interpolation_method_conserv(struct global_search * search,
  *
  */
 struct interpolation_method *
-new_interpolation_method_conserv_mask ( struct global_search * search,
-                                        struct coupling_field * field,
-                                        unsigned points_idx,
-                                        int enforced_conserv,
-                                        int partial_coverage,
-                                        enum interpolation_method_conserv_normalisation normalisation,
-                                        unsigned use_source_mask );
+new_interpolation_method_conserv_mask (struct global_search * search,
+                                       struct domain * domain,
+                                       char const * stack_name,
+                                       struct points *** points,
+                                       struct mask *** masks,
+                                       unsigned num_pointsets,
+                                       unsigned points_idx,
+                                       int enforced_conserv,
+                                       int partial_coverage,
+                                       enum interpolation_method_conserv_normalisation normalisation,
+                                       unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_CONSERV_H

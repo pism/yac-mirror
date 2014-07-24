@@ -332,11 +332,15 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           yac_xml_free_xml_string(normalisation_str);
         }
 
-        interp_method = new_interpolation_method_conserv(search, field,
-                                                         points_idx,
-                                                         enforced_conserv,
-                                                         partial_cov,
-                                                         normalisation);
+        interp_method =
+          new_interpolation_method_conserv(search,
+                                           get_coupling_field_domain(field),
+                                           get_coupling_field_name(field),
+                                           get_coupling_field_pointsets(field),
+                                           get_coupling_field_masks(field),
+                                           get_coupling_field_num_pointsets(field),
+                                           points_idx, enforced_conserv,
+                                           partial_cov, normalisation);
         break;
       }
       case (INDEX_BASED):

@@ -46,7 +46,6 @@
 #include "global_search.h"
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
-#include "fields.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
