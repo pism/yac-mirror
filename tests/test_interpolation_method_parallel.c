@@ -238,19 +238,17 @@ void source_main(struct communicator * global_comm,
       init_points(points+0, grid[0], CORNER,
                   coordinates_x_p1, coordinates_y_p1);
 
-   struct coupling_field * field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0],points_per_subdomain[1]};
    unsigned component_id = pointer_to_unique_id(NULL);
-
-   field = coupling_field_new("source field", component_id, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
    method_fixed = new_interpolation_method_fixed(fixed_value, search,
                                                  source_comm);
-   method_avg = new_interpolation_method_avg(search, field, 0, 0);
+   method_avg = new_interpolation_method_avg(search, &domain, "avg stack",
+                                             points_set, NULL, 1, 0, 0);
 
    struct interpolation_method * method_stack[] = {method_avg, method_fixed, NULL};
    struct interpolation_plan_element * plan_stack[] = {NULL, NULL, NULL};
@@ -339,7 +337,6 @@ void source_main(struct communicator * global_comm,
    delete_interpolation_method_data_request_stack(data_request, 1);
    delete_interpolation_method(method_avg);
    delete_interpolation_method(method_fixed);
-   coupling_field_delete(field);
    global_search_delete(search);
    free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
