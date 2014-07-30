@@ -44,32 +44,31 @@
  * initialisation routines for target and source processes
  */
 struct field_interpolation *
-new_field_interpolation_mask(struct coupling_field * field,
+new_field_interpolation_mask(struct points *** points,
+                             struct mask *** masks,
+                             unsigned num_pointsets,
+                             char const * field_config_name,
                              struct global_search * search,
-                             const char * other_field_name,
+                             const char * other_field_config_name,
                              unsigned is_source, unsigned is_target,
                              struct interpolation_method ** methods,
                              unsigned points_idx,
-                             enum field_interpolation_tgt_mask_handling mask_handling) {
+                             enum field_interpolation_tgt_mask_handling
+                               mask_handling) {
 
 
    if (is_source && is_target)
       return new_field_interpolation_src_tgt_mask(
-        get_coupling_field_pointsets(field), get_coupling_field_masks(field),
-        get_coupling_field_num_pointsets(field), get_coupling_field_name(field),
-        search, other_field_name, methods, points_idx, mask_handling);
+        points, masks, num_pointsets, field_config_name, search,
+        other_field_config_name, methods, points_idx, mask_handling);
    else if (is_source)
-      return new_field_interpolation_src(get_coupling_field_pointsets(field),
-                                         get_coupling_field_num_pointsets(field),
-                                         get_coupling_field_name(field), search,
-                                         other_field_name, methods);
+      return new_field_interpolation_src(
+        points, num_pointsets, field_config_name, search,
+        other_field_config_name, methods);
    else if (is_target)
-      return new_field_interpolation_tgt_mask(get_coupling_field_pointsets(field),
-                                              get_coupling_field_masks(field),
-                                              get_coupling_field_num_pointsets(field),
-                                              get_coupling_field_name(field),
-                                              search, other_field_name,
-                                              points_idx, mask_handling);
+      return new_field_interpolation_tgt_mask(
+        points, masks, num_pointsets, field_config_name, search,
+        other_field_config_name, points_idx, mask_handling);
    else
       return NULL;
 }
@@ -78,30 +77,29 @@ new_field_interpolation_mask(struct coupling_field * field,
  * initialisation routines for target and source processes
  */
 struct field_interpolation *
-new_field_interpolation(struct coupling_field * field,
+new_field_interpolation(struct points *** points,
+                        unsigned num_pointsets,
+                        char const * field_config_name,
                         struct global_search * search,
-                        const char * other_field_name,
+                        const char * other_field_config_name,
                         unsigned is_source, unsigned is_target,
                         struct interpolation_method ** methods,
                         unsigned points_idx) {
 
 
    if (is_source && is_target)
-      return new_field_interpolation_src_tgt(
-        get_coupling_field_pointsets(field),
-        get_coupling_field_num_pointsets(field),
-        get_coupling_field_name(field), search, other_field_name, methods,
-        points_idx);
+      return new_field_interpolation_src_tgt(points, num_pointsets,
+                                             field_config_name, search,
+                                             other_field_config_name, methods,
+                                             points_idx);
    else if (is_source)
-      return new_field_interpolation_src(get_coupling_field_pointsets(field),
-                                         get_coupling_field_num_pointsets(field),
-                                         get_coupling_field_name(field), search,
-                                         other_field_name, methods);
+      return new_field_interpolation_src(points, num_pointsets,
+                                         field_config_name, search,
+                                         other_field_config_name, methods);
    else if (is_target)
-      return new_field_interpolation_tgt(get_coupling_field_pointsets(field),
-                                         get_coupling_field_num_pointsets(field),
-                                         get_coupling_field_name(field),
-                                         search, other_field_name, points_idx);
+      return new_field_interpolation_tgt(points, num_pointsets,
+                                         field_config_name, search,
+                                         other_field_config_name, points_idx);
    else
       return NULL;
 }
