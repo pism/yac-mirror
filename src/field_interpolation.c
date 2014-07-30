@@ -54,8 +54,10 @@ new_field_interpolation_mask(struct coupling_field * field,
 
 
    if (is_source && is_target)
-      return new_field_interpolation_src_tgt_mask(field, search, other_field_name,
-                                                  methods, points_idx, mask_handling);
+      return new_field_interpolation_src_tgt_mask(
+        get_coupling_field_pointsets(field), get_coupling_field_masks(field),
+        get_coupling_field_num_pointsets(field), get_coupling_field_name(field),
+        search, other_field_name, methods, points_idx, mask_handling);
    else if (is_source)
       return new_field_interpolation_src(get_coupling_field_pointsets(field),
                                          get_coupling_field_num_pointsets(field),
@@ -85,8 +87,11 @@ new_field_interpolation(struct coupling_field * field,
 
 
    if (is_source && is_target)
-      return new_field_interpolation_src_tgt(field, search, other_field_name,
-                                             methods, points_idx);
+      return new_field_interpolation_src_tgt(
+        get_coupling_field_pointsets(field),
+        get_coupling_field_num_pointsets(field),
+        get_coupling_field_name(field), search, other_field_name, methods,
+        points_idx);
    else if (is_source)
       return new_field_interpolation_src(get_coupling_field_pointsets(field),
                                          get_coupling_field_num_pointsets(field),

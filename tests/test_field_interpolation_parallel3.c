@@ -322,9 +322,11 @@ void submain_2(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 1",
-                                                           interpolation_method_stack, 1,
-                                                           TGT_NO_INTERP);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 3, "field 2",
+                                             search, "field 1",
+                                             interpolation_method_stack, 1,
+                                             TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
 
@@ -402,9 +404,11 @@ void submain_2(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 1",
-                                                           interpolation_method_stack, 2,
-                                                           TGT_IGNORE_MASK);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 3, "field 2",
+                                             search, "field 1",
+                                             interpolation_method_stack, 2,
+                                             TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
 
@@ -475,9 +479,11 @@ void submain_2(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 1",
-                                                           interpolation_method_stack, 0,
-                                                           TGT_IGNORE_MASK);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 3, "field 2",
+                                             search, "field 1",
+                                             interpolation_method_stack, 0,
+                                             TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
 
@@ -547,9 +553,11 @@ void submain_2(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 1",
-                                                           interpolation_method_stack, 0,
-                                                           TGT_NO_INTERP);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 3, "field 2",
+                                             search, "field 1",
+                                             interpolation_method_stack, 0,
+                                             TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
 
@@ -814,9 +822,11 @@ void submain_1(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 2",
-                                                           interpolation_method_stack, 0,
-                                                           TGT_NO_INTERP);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 2, "field 1",
+                                             search, "field 2",
+                                             interpolation_method_stack, 0,
+                                             TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
 
@@ -890,9 +900,11 @@ void submain_1(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 2",
-                                                           interpolation_method_stack, 1,
-                                                           TGT_IGNORE_MASK);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 2, "field 1",
+                                             search, "field 2",
+                                             interpolation_method_stack, 1,
+                                             TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
 
@@ -963,9 +975,11 @@ void submain_1(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 2",
-                                                           interpolation_method_stack, 1,
-                                                           TGT_IGNORE_MASK);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 2, "field 1",
+                                             search, "field 2",
+                                             interpolation_method_stack, 1,
+                                             TGT_IGNORE_MASK);
 
       enddef_field_interpolation(interpolation);
 
@@ -1036,9 +1050,11 @@ void submain_1(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src_tgt_mask(field, search, "field 2",
-                                                           interpolation_method_stack, 1,
-                                                           TGT_NO_INTERP);
+      interpolation =
+        new_field_interpolation_src_tgt_mask(points_set, mask_set, 2, "field 1",
+                                             search, "field 2",
+                                             interpolation_method_stack, 1,
+                                             TGT_NO_INTERP);
 
       enddef_field_interpolation(interpolation);
 
