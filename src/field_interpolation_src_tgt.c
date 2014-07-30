@@ -73,8 +73,11 @@ new_field_interpolation_src_tgt_mask(struct coupling_field * field,
    inter_src_tgt = malloc(1 * sizeof(*inter_src_tgt));
 
    inter_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
-   inter_src_tgt->inter_src = new_field_interpolation_src(field, search,
-                                                          other_field_name, methods);
+   inter_src_tgt->inter_src =
+    new_field_interpolation_src(get_coupling_field_pointsets(field),
+                                get_coupling_field_num_pointsets(field),
+                                get_coupling_field_name(field), search,
+                                other_field_name, methods);
    inter_src_tgt->inter_tgt = new_field_interpolation_tgt_mask(field, search,
                                                                other_field_name,
                                                                points_idx,
@@ -95,8 +98,11 @@ new_field_interpolation_src_tgt(struct coupling_field * field,
    inter_src_tgt = malloc(1 * sizeof(*inter_src_tgt));
 
    inter_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
-   inter_src_tgt->inter_src = new_field_interpolation_src(field, search,
-                                                          other_field_name, methods);
+   inter_src_tgt->inter_src =
+    new_field_interpolation_src(get_coupling_field_pointsets(field),
+                                get_coupling_field_num_pointsets(field),
+                                get_coupling_field_name(field), search,
+                                other_field_name, methods);
    inter_src_tgt->inter_tgt = new_field_interpolation_tgt(field, search,
                                                           other_field_name, points_idx);
 

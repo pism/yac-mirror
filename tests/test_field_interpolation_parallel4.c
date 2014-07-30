@@ -685,7 +685,8 @@ void submain_src(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(field, search, "field 2",
+      interpolation = new_field_interpolation_src(points_set, 2, "field 1",
+                                                  search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -736,7 +737,8 @@ void submain_src(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(field, search, "field 2",
+      interpolation = new_field_interpolation_src(points_set, 2, "field 1",
+                                                  search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -787,7 +789,8 @@ void submain_src(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(field, search, "field 2",
+      interpolation = new_field_interpolation_src(points_set, 2, "field 1",
+                                                  search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);
@@ -838,7 +841,8 @@ void submain_src(struct communicator * global_comm,
                                                                     method_fixed,
                                                                     NULL};
 
-      interpolation = new_field_interpolation_src(field, search, "field 2",
+      interpolation = new_field_interpolation_src(points_set, 2, "field 1",
+                                                  search, "field 2",
                                                   interpolation_method_stack);
 
       enddef_field_interpolation(interpolation);

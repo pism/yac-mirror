@@ -972,7 +972,12 @@ generate_interpolations() {
 
             // generate field_interpolation
             curr_transient->interpolation =
-              new_field_interpolation_src(curr_transient->field,
+              new_field_interpolation_src(get_coupling_field_pointsets(
+                                            curr_transient->field),
+                                          get_coupling_field_num_pointsets(
+                                            curr_transient->field),
+                                          get_coupling_field_name(
+                                            curr_transient->field),
                                           curr_domain_pair->search,
                                           get_coupling_field_name(
                                             curr_transient->field),

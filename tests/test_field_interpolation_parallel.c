@@ -261,7 +261,8 @@ void source_main(struct communicator * global_comm,
                                                                  method_fixed,
                                                                  NULL};
 
-   interpolation = new_field_interpolation_src(field, search, "target field",
+   interpolation = new_field_interpolation_src(points_set, 1, "source field",
+                                               search, "target field",
                                                interpolation_method_stack);
 
    enddef_field_interpolation(interpolation);

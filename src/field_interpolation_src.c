@@ -855,10 +855,15 @@ static void tgt_point_location_recv_callback_dummy(struct communicator * comm,
 }
 
 struct field_interpolation *
-new_field_interpolation_src(struct coupling_field * field,
+new_field_interpolation_src(struct points *** points,
+                            unsigned num_pointsets,
+                            char const * field_config_name,
                             struct global_search * search,
-                            const char * other_field_name,
+                            const char * other_field_config_name,
                             struct interpolation_method ** methods) {
+
+   if (points == NULL)
+      abort_message("ERROR: no point set defined", __FILE__, __LINE__);
 
    struct field_interpolation_src * interp_src;
 
@@ -867,12 +872,12 @@ new_field_interpolation_src(struct coupling_field * field,
    interp_src->vtable = &field_interpolation_src_vtable;
    interp_src->search = search;
    interp_src->comm = get_communicator(search);
-   interp_src->num_subdomains = get_num_subdomains(get_local_domain(interp_src->search));
-   interp_src->num_pointsets = get_coupling_field_num_pointsets(field);
-   interp_src->halo_comm = get_domain_comm(get_coupling_field_domain(field));
+   interp_src->num_subdomains = get_num_subdomains(get_local_domain(search));
+   interp_src->num_pointsets = num_pointsets;
+   interp_src->halo_comm = get_domain_comm(get_local_domain(search));
    interp_src->methods = methods;
-   generate_field_interpolation_tag(interp_src, get_coupling_field_name(field),
-                                    other_field_name);
+   generate_field_interpolation_tag(interp_src, field_config_name,
+                                    other_field_config_name);
    interp_src->total_num_interpolated_points = 0;
    init_dep_list(&interp_src->send_list);
    interp_src->send_ranks = NULL;
@@ -979,8 +984,7 @@ new_field_interpolation_src(struct coupling_field * field,
          halo_search_data->locations = malloc(interp_src->num_pointsets *
                                               sizeof(*(halo_search_data->locations)));
          for (j = 0; j < interp_src->num_pointsets; ++j)
-            halo_search_data->locations[j] =
-              get_coupling_field_pointset_location(field, j);
+            halo_search_data->locations[j] = points[0][j]->location;
          halo_search_data->local_domain = get_local_domain(interp_src->search);
          halo_search_data->interp_src = interp_src;
 
