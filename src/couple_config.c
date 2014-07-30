@@ -1001,7 +1001,14 @@ generate_interpolations() {
             else mask_handling = TGT_IGNORE_MASK;
 
             curr_transient->interpolation =
-              new_field_interpolation_tgt_mask(curr_transient->field,
+              new_field_interpolation_tgt_mask(get_coupling_field_pointsets(
+                                                 curr_transient->field),
+                                               get_coupling_field_masks(
+                                                 curr_transient->field),
+                                               get_coupling_field_num_pointsets(
+                                                 curr_transient->field),
+                                               get_coupling_field_name(
+                                                 curr_transient->field),
                                                curr_domain_pair->search,
                                                get_coupling_field_name(
                                                  curr_transient->field),

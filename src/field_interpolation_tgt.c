@@ -122,8 +122,8 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
 static void
 generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
                                  struct global_search * search,
-                                 struct coupling_field * field,
-                                 char const * other_field_name) {
+                                 char const * field_config_name,
+                                 char const * other_field_config_name) {
 
    char const * str_base_str                = "field interpolation";
    char const * str_results                 = "results";
@@ -145,8 +145,8 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    char const * local_field_name;
    char const * remote_field_name;
 
-   local_field_name  = get_coupling_field_name(field);
-   remote_field_name = other_field_name;
+   local_field_name  = field_config_name;
+   remote_field_name = other_field_config_name;
 
    unsigned max_tag_strlen;
 
@@ -551,28 +551,22 @@ pack_point_data(double ** point_coords, int ** global_ids,
  */
 static void
 send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned rank,
-                        struct global_search * search, struct coupling_field * field,
-                        unsigned points_idx,
+                        struct global_search * search, struct points *** points,
+                        struct mask *** masks, unsigned points_idx,
                         enum field_interpolation_tgt_mask_handling mask_handling) {
 
-   enum location point_location;
+   enum location point_location = points[0][points_idx]->location;
 
-   point_location = get_coupling_field_pointset_location(field, points_idx);
-
-   double * points;
+   double * points_data;
    int * global_ids;
    unsigned num_points_to_send;
-   struct mask *** masks;
 
-   if (mask_handling == TGT_NO_INTERP)
-      masks = get_coupling_field_masks(field);
-   else
+   if (mask_handling != TGT_NO_INTERP)
       masks = NULL;
 
    // generate list of cells/points might be interpolated by the other process
-   pack_point_data(&points, &global_ids, &num_points_to_send,
-                   search, point_location, get_coupling_field_pointsets(field),
-                   masks, points_idx, rank);
+   pack_point_data(&points_data, &global_ids, &num_points_to_send, search,
+                   point_location, points, masks, points_idx, rank);
 
    struct temp_search_data * search_data;
 
@@ -594,8 +588,8 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    // send point data
    if (num_points_to_send > 0) {
       // send packed data
-      if (points != NULL)
-         comm_bsend(points, 2 * num_points_to_send, COMM_DBLE, rank,
+      if (points_data != NULL)
+         comm_bsend(points_data, 2 * num_points_to_send, COMM_DBLE, rank,
                     interp_tgt->tags.point_data_send, interp_tgt->comm);
       else
          comm_bsend(NULL, 0, COMM_DBLE, rank,
@@ -604,7 +598,7 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
                  interp_tgt->tags.point_data_send, interp_tgt->comm);
    }
 
-   free(points);
+   free(points_data);
    free(global_ids);
 
    unsigned header[2];
@@ -710,13 +704,16 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 #endif
 
 struct field_interpolation *
-new_field_interpolation_tgt_mask(struct coupling_field * field,
+new_field_interpolation_tgt_mask(struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 char const * field_config_name,
                                  struct global_search * search,
-                                 const char * other_field_name,
+                                 const char * other_field_config_name,
                                  unsigned points_idx,
                                  enum field_interpolation_tgt_mask_handling mask_handling) {
 
-   if (get_coupling_field_num_pointsets(field) == 0)
+   if (num_pointsets == 0 || points == NULL)
       abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
 
    struct field_interpolation_tgt * interp_tgt;
@@ -728,9 +725,10 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    interp_tgt->comm = get_communicator(search);
 #ifdef DEBUG
    interp_tgt->domain = get_local_domain(search);
-   interp_tgt->point_location = field->points[0][points_idx]->location;
+   interp_tgt->point_location = points[0][points_idx]->location;
 #endif
-   generate_field_interpolation_tag(interp_tgt, search, field, other_field_name);
+   generate_field_interpolation_tag(interp_tgt, search, field_config_name,
+                                    other_field_config_name);
 
    unsigned i, comm_size, comm_rank;
 
@@ -742,8 +740,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
 
       unsigned remote_domain_size = get_num_remote_domain_ranks(search);
       unsigned const * remote_domain_ranks = get_remote_domain_ranks(search);
-      int tgt_location = get_coupling_field_pointset_location(field,
-                                                              points_idx);
+      int tgt_location = points[0][points_idx]->location;
 
       // send the target location to all source processes, because source
       // processes that have no overlap with any target process have no
@@ -775,7 +772,7 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
    for (i = 0; i < comm_size; ++i)
       if (has_overlap[i])
          // send points to be interpolated to the source processes
-         send_interpolation_data(interp_tgt, i, search, field,
+         send_interpolation_data(interp_tgt, i, search, points, masks,
                                  points_idx, mask_handling);
 
    free(has_overlap);
@@ -788,13 +785,17 @@ new_field_interpolation_tgt_mask(struct coupling_field * field,
 }
 
 struct field_interpolation *
-new_field_interpolation_tgt(struct coupling_field * field,
+new_field_interpolation_tgt(struct points *** points,
+                            unsigned num_pointsets,
+                            char const * field_config_name,
                             struct global_search * search,
-                            const char * other_field_name,
+                            const char * other_field_config_name,
                             unsigned points_idx) {
 
-   return new_field_interpolation_tgt_mask(field, search, other_field_name,
-                                           points_idx, TGT_IGNORE_MASK);
+   return new_field_interpolation_tgt_mask(points, NULL, num_pointsets,
+                                           field_config_name, search,
+                                           other_field_config_name, points_idx,
+                                           TGT_IGNORE_MASK);
 }
 
 #ifdef DEBUG
