@@ -44,7 +44,7 @@
 #include "ensure_array_size.h"
 #include "event.h"
 #include "fields.h"
-#include "field_interpolation.h"
+#include "field_interpolation_gen.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
@@ -831,11 +831,11 @@ void yac_cget ( int const field_id,
     return;
   }
 
-  struct field_interpolation * interpolation =
+  struct field_interpolation_gen * interpolation_gen =
     get_coupling_field_get_op_interpolation(cpl_field);
 
   for (int i = 0; i < collection_size; ++i)
-    get_field(interpolation, recv_field[i]);
+    get_field(interpolation_gen, recv_field[i]);
 
   *info = 1;
   *ierr = 0;
@@ -1061,7 +1061,7 @@ void yac_cput ( int const field_id,
       }
     }
 
-    struct field_interpolation * interpolation =
+    struct field_interpolation_gen * interpolation_gen =
       get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
     /* ------------------------------------------------------------------
@@ -1073,7 +1073,7 @@ void yac_cput ( int const field_id,
       // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
       for (unsigned i = 0; i < collection_size; ++i)
-        put_field ( interpolation, send_field[i] );
+        put_field ( interpolation_gen, send_field[i] );
 
       *info = MAX (*info, COUPLING);
       *ierr = 0;
@@ -1141,7 +1141,7 @@ void yac_cput ( int const field_id,
      -------------------------------------------------------------------- */
 
     for (unsigned i = 0; i < collection_size; ++i)
-      put_field ( interpolation, send_field_acc[i] );
+      put_field ( interpolation_gen, send_field_acc[i] );
 
     *info = MAX (*info, COUPLING);
 

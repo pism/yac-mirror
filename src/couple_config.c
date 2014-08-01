@@ -51,9 +51,9 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
-#include "field_interpolation.h"
-#include "field_interpolation_src.h"
-#include "field_interpolation_tgt.h"
+#include "field_interpolation_gen.h"
+#include "field_interpolation_gen_src.h"
+#include "field_interpolation_gen_tgt.h"
 
 #ifdef USE_XML2
 
@@ -78,7 +78,7 @@ struct transient {
   enum transient_type type;
   unsigned points_idx;
 
-  struct field_interpolation * interpolation;
+  struct field_interpolation_gen * interpolation_gen;
 
   int couple_idx;    //!< couple index for XML access
   int transient_idx; //!< transient index for XML access
@@ -516,7 +516,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->type = type;
   curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
   curr_transient->interpolation_method_stack = NULL;
-  curr_transient->interpolation = NULL;
+  curr_transient->interpolation_gen = NULL;
 
   enum reduction_type reduction_operation;
 
@@ -970,18 +970,18 @@ generate_interpolations() {
                                                   curr_transient->field,
                                                   curr_transient->points_idx);
 
-            // generate field_interpolation
-            curr_transient->interpolation =
-              new_field_interpolation_src(get_coupling_field_pointsets(
-                                            curr_transient->field),
-                                          get_coupling_field_num_pointsets(
-                                            curr_transient->field),
-                                          get_coupling_field_name(
-                                            curr_transient->field),
-                                          curr_domain_pair->search,
-                                          get_coupling_field_name(
-                                            curr_transient->field),
-                                          curr_transient->interpolation_method_stack);
+            // generate field_interpolation_gen
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_src(get_coupling_field_pointsets(
+                                                curr_transient->field),
+                                              get_coupling_field_num_pointsets(
+                                                curr_transient->field),
+                                              get_coupling_field_name(
+                                                curr_transient->field),
+                                              curr_domain_pair->search,
+                                              get_coupling_field_name(
+                                                curr_transient->field),
+                                              curr_transient->interpolation_method_stack);
           } else {
 
             curr_transient->interpolation_method_stack = NULL;
@@ -1000,20 +1000,20 @@ generate_interpolations() {
             if ( use_target_mask ) mask_handling = TGT_NO_INTERP;
             else mask_handling = TGT_IGNORE_MASK;
 
-            curr_transient->interpolation =
-              new_field_interpolation_tgt_mask(get_coupling_field_pointsets(
-                                                 curr_transient->field),
-                                               get_coupling_field_masks(
-                                                 curr_transient->field),
-                                               get_coupling_field_num_pointsets(
-                                                 curr_transient->field),
-                                               get_coupling_field_name(
-                                                 curr_transient->field),
-                                               curr_domain_pair->search,
-                                               get_coupling_field_name(
-                                                 curr_transient->field),
-                                               curr_transient->points_idx,
-                                               mask_handling);
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_tgt_mask(get_coupling_field_pointsets(
+                                                     curr_transient->field),
+                                                   get_coupling_field_masks(
+                                                     curr_transient->field),
+                                                   get_coupling_field_num_pointsets(
+                                                     curr_transient->field),
+                                                   get_coupling_field_name(
+                                                     curr_transient->field),
+                                                   curr_domain_pair->search,
+                                                   get_coupling_field_name(
+                                                     curr_transient->field),
+                                                   curr_transient->points_idx,
+                                                   mask_handling);
           }
         }
       }
@@ -1042,13 +1042,13 @@ finalise_interpolations() {
         struct transient * curr_transient =
           curr_domain_pair->transients + k;
 
-        enddef_field_interpolation(curr_transient->interpolation);
+        enddef_field_interpolation_gen(curr_transient->interpolation_gen);
 
         if (curr_transient->type == SRC) {
 
           set_coupling_field_put_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation);
+                                    curr_transient->interpolation_gen);
 
           for (int i = 0; curr_transient->interpolation_method_stack[i] != NULL; ++i)
             delete_interpolation_method(
@@ -1060,10 +1060,10 @@ finalise_interpolations() {
         } else
           set_coupling_field_get_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation);
+                                    curr_transient->interpolation_gen);
                                  
         curr_transient->event_id = -1;
-        curr_transient->interpolation = NULL;
+        curr_transient->interpolation_gen = NULL;
       }
     }
   }

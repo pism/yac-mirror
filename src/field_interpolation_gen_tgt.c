@@ -1,5 +1,5 @@
 /**
- * @file field_interpolation_tgt.c
+ * @file field_interpolation_gen_tgt.c
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -36,30 +36,30 @@
 #include <stdio.h>
 #endif
 
-#include "field_interpolation.h"
-#include "field_interpolation_tgt.h"
+#include "field_interpolation_gen.h"
+#include "field_interpolation_gen_tgt.h"
 #include "utils.h"
 #include "ensure_array_size.h"
 #include "global_search.h"
 
 static void
-field_interpolation_tgt_enddef(struct field_interpolation * interpolation);
+field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolation_gen);
 static void
-field_interpolation_tgt_put(struct field_interpolation * interpolation,
-                            double *** data);
+field_interpolation_gen_tgt_put(struct field_interpolation_gen * interpolation_gen,
+                                double *** data);
 static void
-field_interpolation_tgt_get(struct field_interpolation * interpolation,
-                            double ** data);
+field_interpolation_gen_tgt_get(struct field_interpolation_gen * interpolation_gen,
+                                double ** data);
 static void
-field_interpolation_tgt_delete(struct field_interpolation * interpolation);
+field_interpolation_gen_tgt_delete(struct field_interpolation_gen * interpolation_gen);
 
-static struct field_interpolation_vtable field_interpolation_tgt_vtable = {
-                                       field_interpolation_tgt_enddef,
-                                       field_interpolation_tgt_put,
-                                       field_interpolation_tgt_get,
-                                       field_interpolation_tgt_delete};
+static struct field_interpolation_gen_vtable field_interpolation_gen_tgt_vtable = {
+                                       field_interpolation_gen_tgt_enddef,
+                                       field_interpolation_gen_tgt_put,
+                                       field_interpolation_gen_tgt_get,
+                                       field_interpolation_gen_tgt_delete};
 
-struct field_interpolation_tags {
+struct field_interpolation_gen_tags {
 
    unsigned results_recv;
    unsigned point_data_send;
@@ -68,13 +68,13 @@ struct field_interpolation_tags {
    unsigned get;
 };
 
-struct field_interpolation_tgt {
+struct field_interpolation_gen_tgt {
 
-   struct field_interpolation_vtable * vtable;
+   struct field_interpolation_gen_vtable * vtable;
 
    struct communicator * comm;
 
-   struct field_interpolation_tags tags;
+   struct field_interpolation_gen_tags tags;
 
    unsigned num_subdomains;
    struct dep_list * recv_list_from; //!< contains for each source process that interpolates
@@ -101,7 +101,7 @@ struct temp_search_data {
 
    struct domain * local_domain;
    enum location point_location;
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 };
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
@@ -120,12 +120,12 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
 }
 
 static void
-generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
-                                 struct global_search * search,
-                                 char const * field_config_name,
-                                 char const * other_field_config_name) {
+generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp_tgt,
+                                     struct global_search * search,
+                                     char const * field_config_name,
+                                     char const * other_field_config_name) {
 
-   char const * str_base_str                = "field interpolation";
+   char const * str_base_str                = "field interpolation gen";
    char const * str_results                 = "results";
    char const * str_point_data_header       = "point data header";
    char const * str_point_data              = "point data";
@@ -202,7 +202,7 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    search_data = (struct temp_search_data*)user_data;
                                        
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 
    interp_tgt = search_data->interp_tgt;
 
@@ -316,7 +316,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
       subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
 
       if (subdomain_global_ids == NULL)
-         abort_message("ERROR(field_interpolation_tgt):global cell ids "
+         abort_message("ERROR(field_interpolation_gen_tgt):global cell ids "
                        "are undefined\n", __FILE__, __LINE__);
 
       struct grid * point_grid = NULL;
@@ -492,7 +492,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       subdomain_global_ids = get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
-         abort_message("ERROR(field_interpolation_tgt):global corner or edge ids "
+         abort_message("ERROR(field_interpolation_gen_tgt):global corner or edge ids "
                        "are undefined\n", __FILE__, __LINE__);
 
       // pack the corners into the buffers
@@ -550,7 +550,7 @@ pack_point_data(double ** point_coords, int ** global_ids,
  * specified source process and sets up a comm_recv_callback for the results
  */
 static void
-send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned rank,
+send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigned rank,
                         struct global_search * search, struct points *** points,
                         struct mask *** masks, unsigned points_idx,
                         enum field_interpolation_tgt_mask_handling mask_handling) {
@@ -577,7 +577,7 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    search_data->interp_tgt = interp_tgt;
 
    // set up receive for results
-   // the matching send can be found in the field_interpolation_src routine
+   // the matching send can be found in the field_interpolation_gen_src routine
    // return_interpolation_points
    comm_recv_callback(num_points_to_send, COMM_INT, rank,
                       interp_tgt->tags.results_recv,
@@ -607,14 +607,14 @@ send_interpolation_data(struct field_interpolation_tgt * interp_tgt, unsigned ra
    header[1] = point_location;
 
    // send header (buffer size, point_location)
-   // the matching receive can be found in the field_interpolation_src constructor
-   // (new_field_interpolation_src)
+   // the matching receive can be found in the field_interpolation_gen_src constructor
+   // (new_field_interpolation_gen_src)
    comm_bsend(header, 2, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
               interp_tgt->comm);
 }
 
 #ifdef DEBUG
-void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
+void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt,
                                  struct global_search * search,
                                  struct domain * domain) {
 
@@ -703,31 +703,31 @@ void print_non_overlapping_cells(struct field_interpolation_tgt * interp_tgt,
 }
 #endif
 
-struct field_interpolation *
-new_field_interpolation_tgt_mask(struct points *** points,
-                                 struct mask *** masks,
-                                 unsigned num_pointsets,
-                                 char const * field_config_name,
-                                 struct global_search * search,
-                                 const char * other_field_config_name,
-                                 unsigned points_idx,
-                                 enum field_interpolation_tgt_mask_handling mask_handling) {
+struct field_interpolation_gen *
+new_field_interpolation_gen_tgt_mask(struct points *** points,
+                                     struct mask *** masks,
+                                     unsigned num_pointsets,
+                                     char const * field_config_name,
+                                     struct global_search * search,
+                                     const char * other_field_config_name,
+                                     unsigned points_idx,
+                                     enum field_interpolation_tgt_mask_handling mask_handling) {
 
    if (num_pointsets == 0 || points == NULL)
       abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
 
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 
    interp_tgt = malloc(1 * sizeof(*interp_tgt));
 
-   interp_tgt->vtable = &field_interpolation_tgt_vtable;
+   interp_tgt->vtable = &field_interpolation_gen_tgt_vtable;
    interp_tgt->num_subdomains = get_num_subdomains(get_local_domain(search));
    interp_tgt->comm = get_communicator(search);
 #ifdef DEBUG
    interp_tgt->domain = get_local_domain(search);
    interp_tgt->point_location = points[0][points_idx]->location;
 #endif
-   generate_field_interpolation_tag(interp_tgt, search, field_config_name,
+   generate_field_interpolation_gen_tag(interp_tgt, search, field_config_name,
                                     other_field_config_name);
 
    unsigned i, comm_size, comm_rank;
@@ -781,25 +781,25 @@ new_field_interpolation_tgt_mask(struct points *** points,
    print_non_overlapping_cells(interp_tgt, search, field->domain);
 #endif
 
-   return (struct field_interpolation*)interp_tgt;
+   return (struct field_interpolation_gen*)interp_tgt;
 }
 
-struct field_interpolation *
-new_field_interpolation_tgt(struct points *** points,
-                            unsigned num_pointsets,
-                            char const * field_config_name,
-                            struct global_search * search,
-                            const char * other_field_config_name,
-                            unsigned points_idx) {
+struct field_interpolation_gen *
+new_field_interpolation_gen_tgt(struct points *** points,
+                                unsigned num_pointsets,
+                                char const * field_config_name,
+                                struct global_search * search,
+                                const char * other_field_config_name,
+                                unsigned points_idx) {
 
-   return new_field_interpolation_tgt_mask(points, NULL, num_pointsets,
-                                           field_config_name, search,
-                                           other_field_config_name, points_idx,
-                                           TGT_IGNORE_MASK);
+   return new_field_interpolation_gen_tgt_mask(points, NULL, num_pointsets,
+                                               field_config_name, search,
+                                               other_field_config_name, points_idx,
+                                               TGT_IGNORE_MASK);
 }
 
 #ifdef DEBUG
-void print_non_interpolated_points(struct field_interpolation_tgt * interp_tgt) {
+void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_tgt) {
 
    unsigned i, j, k;
 
@@ -882,11 +882,11 @@ void print_non_interpolated_points(struct field_interpolation_tgt * interp_tgt) 
 #endif
 
 static void
-field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
+field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolation_gen) {
 
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 
-   interp_tgt = (struct field_interpolation_tgt*)interpolation;
+   interp_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
 
    comm_wait(interp_tgt->comm, interp_tgt->tags.tgt_point_location_send);
    comm_wait(interp_tgt->comm, interp_tgt->tags.results_recv);
@@ -907,20 +907,20 @@ field_interpolation_tgt_enddef(struct field_interpolation * interpolation) {
 }
 
 static void
-field_interpolation_tgt_put(struct field_interpolation * interpolation,
-                            double *** data) {
+field_interpolation_gen_tgt_put(struct field_interpolation_gen * interpolation_gen,
+                                double *** data) {
 
    abort_message("ERROR: put operation is not defined for a target field interpolation\n",
                  __FILE__, __LINE__);
 }
 
 static void
-field_interpolation_tgt_get(struct field_interpolation * interpolation,
-                            double ** data) {
+field_interpolation_gen_tgt_get(struct field_interpolation_gen * interpolation_gen,
+                                double ** data) {
 
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 
-   interp_tgt = (struct field_interpolation_tgt*)interpolation;
+   interp_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
 
    double * recv_buffer;
 
@@ -966,11 +966,11 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 }
 
 static void
-field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
+field_interpolation_gen_tgt_delete(struct field_interpolation_gen * interpolation_gen) {
 
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_gen_tgt * interp_tgt;
 
-   interp_tgt = (struct field_interpolation_tgt*)interpolation;
+   interp_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
 
    unsigned i;
 
@@ -982,5 +982,5 @@ field_interpolation_tgt_delete(struct field_interpolation * interpolation) {
    free(interp_tgt->recv_list_to);
    free(interp_tgt->recv_ranks);
 
-   free(interpolation);
+   free(interpolation_gen);
 }

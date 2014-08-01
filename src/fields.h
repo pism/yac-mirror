@@ -54,7 +54,7 @@ enum field_exchange_type {
 // forward declaration
 
 struct coupling_field;
-struct field_interpolation;
+struct field_interpolation_gen;
 
 // generation of a field
 
@@ -173,7 +173,7 @@ int get_coupling_field_put_op_event_id(struct coupling_field * field,
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-struct field_interpolation *
+struct field_interpolation_gen *
 get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                         unsigned put_idx);
 
@@ -257,7 +257,7 @@ int get_coupling_field_get_op_event_id(struct coupling_field * field);
  *          has a different exchange type than TARGET yields
  *          undefined results
  */
-struct field_interpolation *
+struct field_interpolation_gen *
 get_coupling_field_get_op_interpolation(struct coupling_field * field);
 
 /**
@@ -269,7 +269,7 @@ get_coupling_field_get_op_interpolation(struct coupling_field * field);
  *          free/deleted by the coupling field
  */
 void set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation);
+                               struct field_interpolation_gen * interpolation_gen);
 
 /**
  * set the get operation for the coupling field
@@ -280,7 +280,7 @@ void set_coupling_field_put_op(struct coupling_field * field, int event_id,
  *          free/deleted by the coupling field
  */
 void set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation);
+                               struct field_interpolation_gen * interpolation_gen);
 
 // destruction of fields
 

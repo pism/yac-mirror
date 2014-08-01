@@ -1,5 +1,5 @@
 /**
- * @file field_interpolation_src.c
+ * @file field_interpolation_gen_src.c
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -33,8 +33,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "field_interpolation.h"
-#include "field_interpolation_src.h"
+#include "field_interpolation_gen.h"
+#include "field_interpolation_gen_src.h"
 #include "interpolation_method.h"
 #include "interpolation_plan.h"
 #include "utils.h"
@@ -42,23 +42,23 @@
 #include "global_search.h"
 
 static void
-field_interpolation_src_enddef(struct field_interpolation * interpolation);
+field_interpolation_gen_src_enddef(struct field_interpolation_gen * interpolation_gen);
 static void
-field_interpolation_src_put(struct field_interpolation * interpolation,
-                            double *** data);
+field_interpolation_gen_src_put(struct field_interpolation_gen * interpolation_gen,
+                                double *** data);
 static void
-field_interpolation_src_get(struct field_interpolation * interpolation,
-                            double ** data);
+field_interpolation_gen_src_get(struct field_interpolation_gen * interpolation_gen,
+                                double ** data);
 static void
-field_interpolation_src_delete(struct field_interpolation * interpolation);
+field_interpolation_gen_src_delete(struct field_interpolation_gen * interpolation_gen);
 
-static struct field_interpolation_vtable field_interpolation_src_vtable = {
-                                       field_interpolation_src_enddef,
-                                       field_interpolation_src_put,
-                                       field_interpolation_src_get,
-                                       field_interpolation_src_delete};
+static struct field_interpolation_gen_vtable field_interpolation_gen_src_vtable = {
+                                       field_interpolation_gen_src_enddef,
+                                       field_interpolation_gen_src_put,
+                                       field_interpolation_gen_src_get,
+                                       field_interpolation_gen_src_delete};
 
-struct field_interpolation_src_tags {
+struct field_interpolation_gen_src_tags {
 
    unsigned results_send;
    unsigned point_data_recv;
@@ -76,7 +76,7 @@ struct field_interpolation_src_tags {
 /**
  * request from target processes for data that needs to be interpolated
  */
-struct field_interpolation_request {
+struct field_interpolation_gen_request {
 
    double * x_coordinates;
    double * y_coordinates;
@@ -88,14 +88,14 @@ struct field_interpolation_request {
    unsigned rank;
 };
 
-struct field_interpolation_src {
+struct field_interpolation_gen_src {
 
-   struct field_interpolation_vtable * vtable;
+   struct field_interpolation_gen_vtable * vtable;
    struct communicator * comm;
    struct global_search * search;
    struct interpolation_method ** methods;
 
-   struct field_interpolation_src_tags tags;
+   struct field_interpolation_gen_src_tags tags;
 
    struct interpolation_plan_element ** plans;
    unsigned total_num_interpolated_points;
@@ -135,17 +135,17 @@ struct temp_halo_search_data {
 
    enum location * locations; //!< point locations (dimension [point set idx])
    struct domain * local_domain;
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 };
 
 struct temp_point_search_data {
 
    struct interpolation_method ** methods;
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
    unsigned num_interpolation_methods;
    unsigned * num_interpolated_points_per_method;
 
-   struct field_interpolation_request * target_requests;
+   struct field_interpolation_gen_request * target_requests;
    unsigned num_target_requests;
    unsigned num_open_target_requests;
 
@@ -175,11 +175,11 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
 }
 
 static void
-generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
-                                 char const * local_field_name,
-                                 char const * other_field_name) {
+generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp_src,
+                                     char const * local_field_name,
+                                     char const * other_field_name) {
 
-   char const * str_base_str                   = "field interpolation";
+   char const * str_base_str                   = "field interpolation gen";
    char const * str_results                    = "results";
    char const * str_point_data_header          = "point data header";
    char const * str_halo                       = "halo init header";
@@ -272,7 +272,7 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
  * applies the interpolation method stack to this information
  */
 static void
-process_collected_target_requests(struct field_interpolation_src * interp_src,
+process_collected_target_requests(struct field_interpolation_gen_src * interp_src,
                                   struct temp_point_search_data * search_data) {
 
    unsigned i;
@@ -348,8 +348,8 @@ process_collected_target_requests(struct field_interpolation_src * interp_src,
  * once all points are collected an interpolation method stack
  * is applied to the collected data
  *
- * the matching comm_recv_callback can be found in the field_interpolation_src
- * constructor (\ref new_field_interpolation_src)
+ * the matching comm_recv_callback can be found in the
+ * field_interpolation_gen_src constructor (\ref new_field_interpolation_gen_src)
  */
 static void
 receive_interpolation_init_header_callback(struct communicator * comm,
@@ -360,7 +360,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
 
    search_data = (struct temp_point_search_data *) user_data;
 
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
    interp_src = search_data->interp_src;
 
@@ -413,7 +413,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    }
 
    // set up target request
-   struct field_interpolation_request * request;
+   struct field_interpolation_gen_request * request;
    request = search_data->target_requests + search_data->num_target_requests++;
    request->x_coordinates = x_coordinates;
    request->y_coordinates = y_coordinates;
@@ -440,11 +440,11 @@ static int compare_int(const void * a, const void * b) {
  * in addition the send_list for the put operation is generated
  */
 static void
-return_interpolation_points(struct field_interpolation_src * interp_src,
+return_interpolation_points(struct field_interpolation_gen_src * interp_src,
                             unsigned num_interpolation_methods,
                             unsigned * num_interpolated_points_per_method,
                             unsigned num_target_requests,
-                            struct field_interpolation_request * target_requests,
+                            struct field_interpolation_gen_request * target_requests,
                             int * collected_global_ids) {
 
    unsigned i, j, k;
@@ -515,8 +515,8 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
       }
 
       // return global ids of interpolation points to targets
-      // the matching receive can be found in the field_interpolation_tgt routine
-      // \ref send_interpolation_data
+      // the matching receive can be found in the field_interpolation_gen_tgt
+      // routine \ref send_interpolation_data
       comm_bsend(interpolated_points, curr_num_interpolated_points, COMM_INT,
                  target_requests[i].rank, interp_src->tags.results_send,
                  interp_src->comm);
@@ -550,7 +550,7 @@ return_interpolation_points(struct field_interpolation_src * interp_src,
  * send halo requests to other source processes and set up local halo receive list
  */
 static void
-send_halo_requests(struct field_interpolation_src * interp_src,
+send_halo_requests(struct field_interpolation_gen_src * interp_src,
                    struct interpolation_method ** methods) {
 
    unsigned i, j, k;
@@ -634,8 +634,8 @@ send_halo_requests(struct field_interpolation_src * interp_src,
          comm_bsend(send_buffer, num_points_to_send, COMM_INT, i,
                     interp_src->tags.halo_data_send, interp_src->halo_comm);
 
-      // the matching receive can be found in the field_interpolation_src constructor
-      // (new_field_interpolation_src)
+      // the matching receive can be found in the field_interpolation_gen_src
+      // constructor (new_field_interpolation_gen_src)
       comm_bsend(num_points_to_send_per_point_set, interp_src->num_pointsets,
                  COMM_UINT, i, interp_src->tags.halo_send, interp_src->halo_comm);
    }
@@ -652,8 +652,8 @@ send_halo_requests(struct field_interpolation_src * interp_src,
  *
  * (this routine is called on the source side)
  *
- * the callback is set in the field_interpolation_src constructor
- *(\ref new_field_interpolation_src)via the interpolation method
+ * the callback is set in the field_interpolation_gen_src constructor
+ *(\ref new_field_interpolation_gen_src)via the interpolation method
  * routine \ref set_finish_callback_interpolation_method
  */
 static void method_finish_callback(void * data) {
@@ -698,8 +698,8 @@ static void method_finish_callback(void * data) {
  * then used in the halo exchange before the interpolation in a put
  * operation
  *
- * the matching comm_recv_callback can be found in the field_interpolation_src
- * constructor (\ref new_field_interpolation_src)
+ * the matching comm_recv_callback can be found in the
+ * field_interpolation_gen_src constructor (\ref new_field_interpolation_gen_src)
  */
 static void
 receive_interpolation_halo_callback(struct communicator * comm,
@@ -709,7 +709,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    halo_search_data = (struct temp_halo_search_data *)user_data;
                                     
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
    interp_src = halo_search_data->interp_src;
 
@@ -830,7 +830,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 // the target point location from a target process. This is required for calling
 // the interpolation method stack.
 // (the matching recv_callback call for this routine can be found in
-//  \ref new_field_interpolation_src)
+//  \ref new_field_interpolation_gen_src)
 // (the matching send can be found in \ref recv_target_point_location_request_callback)
 static void tgt_point_location_recv_callback(struct communicator * comm,
                                              struct comm_message msg, void * user_data) {
@@ -854,30 +854,30 @@ static void tgt_point_location_recv_callback_dummy(struct communicator * comm,
    return;
 }
 
-struct field_interpolation *
-new_field_interpolation_src(struct points *** points,
-                            unsigned num_pointsets,
-                            char const * field_config_name,
-                            struct global_search * search,
-                            const char * other_field_config_name,
-                            struct interpolation_method ** methods) {
+struct field_interpolation_gen *
+new_field_interpolation_gen_src(struct points *** points,
+                                unsigned num_pointsets,
+                                char const * field_config_name,
+                                struct global_search * search,
+                                const char * other_field_config_name,
+                                struct interpolation_method ** methods) {
 
    if (points == NULL)
       abort_message("ERROR: no point set defined", __FILE__, __LINE__);
 
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
    interp_src = malloc(1 * sizeof(*interp_src));
 
-   interp_src->vtable = &field_interpolation_src_vtable;
+   interp_src->vtable = &field_interpolation_gen_src_vtable;
    interp_src->search = search;
    interp_src->comm = get_communicator(search);
    interp_src->num_subdomains = get_num_subdomains(get_local_domain(search));
    interp_src->num_pointsets = num_pointsets;
    interp_src->halo_comm = get_domain_comm(get_local_domain(search));
    interp_src->methods = methods;
-   generate_field_interpolation_tag(interp_src, field_config_name,
-                                    other_field_config_name);
+   generate_field_interpolation_gen_tag(interp_src, field_config_name,
+                                        other_field_config_name);
    interp_src->total_num_interpolated_points = 0;
    init_dep_list(&interp_src->send_list);
    interp_src->send_ranks = NULL;
@@ -957,8 +957,8 @@ new_field_interpolation_src(struct points *** points,
 
       for (i = 0; i < comm_size; ++i)
          if (source_process_has_overlap_with(interp_src->search, i))
-            // the matching send can be found in field_interpolation_tgt routine
-            // send_interpolation_data
+            // the matching send can be found in field_interpolation_gen_tgt
+            // routine send_interpolation_data
             comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                interp_src->comm, search_data,
                                receive_interpolation_init_header_callback, NULL,
@@ -995,15 +995,16 @@ new_field_interpolation_src(struct points *** points,
                             MSG_PRIO_HIGH);
       }
 
-   return (struct field_interpolation*)interp_src;
+   return (struct field_interpolation_gen*)interp_src;
 }
 
 static void
-field_interpolation_src_enddef(struct field_interpolation * interpolation) {
+field_interpolation_gen_src_enddef(
+   struct field_interpolation_gen * interpolation_gen) {
 
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
-   interp_src = (struct field_interpolation_src *)interpolation;
+   interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    comm_wait(interp_src->comm, interp_src->tags.tgt_point_location_recv);
    comm_wait(interp_src->comm, interp_src->tags.point_data_header_recv);
@@ -1015,7 +1016,7 @@ field_interpolation_src_enddef(struct field_interpolation * interpolation) {
 /**
  * exchanges required halo data between source processes in the put operation
  */
-void exchange_halo_data(struct field_interpolation_src * interp_src,
+void exchange_halo_data(struct field_interpolation_gen_src * interp_src,
                         double *** extended_data) {
 
    unsigned i, j;
@@ -1090,12 +1091,12 @@ void exchange_halo_data(struct field_interpolation_src * interp_src,
 }
 
 static void
-field_interpolation_src_put(struct field_interpolation * interpolation,
-                            double *** data) {
+field_interpolation_gen_src_put(struct field_interpolation_gen * interpolation_gen,
+                                double *** data) {
 
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
-   interp_src = (struct field_interpolation_src *)interpolation;
+   interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    double * interpolated_data;
 
@@ -1160,19 +1161,19 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
 }
 
 static void
-field_interpolation_src_get(struct field_interpolation * interpolation,
-                            double ** data) {
+field_interpolation_gen_src_get(struct field_interpolation_gen * interpolation_gen,
+                                double ** data) {
 
    abort_message("ERROR: get operation is not defined for a source field interpolation\n",
                  __FILE__, __LINE__);
 }
 
 static void
-field_interpolation_src_delete(struct field_interpolation * interpolation) {
+field_interpolation_gen_src_delete(struct field_interpolation_gen * interpolation_gen) {
 
-   struct field_interpolation_src * interp_src;
+   struct field_interpolation_gen_src * interp_src;
 
-   interp_src = (struct field_interpolation_src *)interpolation;
+   interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    struct interpolation_plan_element ** plan;
    plan = interp_src->plans;
@@ -1193,5 +1194,5 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
    free(interp_src->halo_recv_ranks);
    free(interp_src->num_halo_recv_points_per_points_set);
 
-   free(interpolation);
+   free(interpolation_gen);
 }
