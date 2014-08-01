@@ -65,7 +65,7 @@ struct coupling_field {
     struct {
       struct {
         int event_id;
-        struct field_interpolation_gen * interpolation_gen;
+        struct field_interpolation * interpolation;
         int time_accumulation_count;
         double **** send_field_acc;
       } * puts;
@@ -73,7 +73,7 @@ struct coupling_field {
     } put;
     struct {
       int event_id;
-      struct field_interpolation_gen * interpolation_gen;
+      struct field_interpolation * interpolation;
     } get;
   } exchange_data;
 };
@@ -273,7 +273,7 @@ int get_coupling_field_put_op_event_id(struct coupling_field * field,
   return field->exchange_data.put.puts[put_idx].event_id;
 }
 
-struct field_interpolation_gen *
+struct field_interpolation *
 get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                         unsigned put_idx) {
 
@@ -283,7 +283,7 @@ get_coupling_field_put_op_interpolation(struct coupling_field * field,
   if (put_idx >= field->exchange_data.put.num_puts)
     abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
-  return field->exchange_data.put.puts[put_idx].interpolation_gen;
+  return field->exchange_data.put.puts[put_idx].interpolation;
 }
 
 int
@@ -328,17 +328,17 @@ int get_coupling_field_get_op_event_id(struct coupling_field * field) {
   return field->exchange_data.get.event_id;
 }
 
-struct field_interpolation_gen *
+struct field_interpolation *
 get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
-  return field->exchange_data.get.interpolation_gen;
+  return field->exchange_data.get.interpolation;
 }
 
 void set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation_gen * interpolation_gen) {
+                               struct field_interpolation * interpolation) {
 
    if (field->exchange_type == TARGET)
       abort_message("ERROR: a get operation has already been set\n",
@@ -358,20 +358,20 @@ void set_coupling_field_put_op(struct coupling_field * field, int event_id,
               sizeof(*(field->exchange_data.put.puts)));
 
    field->exchange_data.put.puts[num_puts].event_id = event_id;
-   field->exchange_data.put.puts[num_puts].interpolation_gen = interpolation_gen;
+   field->exchange_data.put.puts[num_puts].interpolation = interpolation;
    field->exchange_data.put.puts[num_puts].time_accumulation_count = 0;
    field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
 }
 
 void set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation_gen * interpolation_gen) {
+                               struct field_interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
       abort_message("ERROR: a put or get operation has already been set\n",
                     __FILE__, __LINE__);
    field->exchange_type = TARGET;
    field->exchange_data.get.event_id = event_id;
-   field->exchange_data.get.interpolation_gen = interpolation_gen;
+   field->exchange_data.get.interpolation = interpolation;
 }
 
 void coupling_field_delete(struct coupling_field * cpl_field) {
@@ -386,8 +386,8 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
          ++put_idx) {
 
       int event_id = cpl_field->exchange_data.put.puts[put_idx].event_id;
-      struct field_interpolation_gen * interpolation_gen =
-        cpl_field->exchange_data.put.puts[put_idx].interpolation_gen;
+      struct field_interpolation * interpolation =
+        cpl_field->exchange_data.put.puts[put_idx].interpolation;
       double ****send_field_acc =
         cpl_field->exchange_data.put.puts[put_idx].send_field_acc;
 
@@ -405,7 +405,7 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
       }
 
       event_free(event_id);
-      delete_field_interpolation_gen(interpolation_gen);
+      delete_field_interpolation(interpolation);
     }
 
     free(cpl_field->exchange_data.put.puts);
@@ -413,7 +413,7 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
   } else if (cpl_field->exchange_type == TARGET) {
 
     event_free(cpl_field->exchange_data.get.event_id);
-    delete_field_interpolation_gen(cpl_field->exchange_data.get.interpolation_gen);
+    delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
   }
 
   free(cpl_field);

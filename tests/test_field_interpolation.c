@@ -198,6 +198,15 @@ int main(void) {
       enddef_field_interpolation_gen(interpolation_gen[0]);
       enddef_field_interpolation_gen(interpolation_gen[1]);
 
+      struct field_interpolation * interpolation[2];
+
+      interpolation[0] =
+        get_field_interpolation(interpolation_gen[0], "source field",
+                                "target field");
+      interpolation[1] =
+        get_field_interpolation(interpolation_gen[1], "target field",
+                                "source field");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -209,8 +218,8 @@ int main(void) {
       double ** source_data[1] = {source_field_};
       double * target_data[1] = {target_field};
 
-      put_field(interpolation_gen[0], source_data);
-      get_field(interpolation_gen[1], target_data);
+      put_field(interpolation[0], source_data);
+      get_field(interpolation[1], target_data);
 
       //---------------------------------
       // testing results of interpolation
@@ -226,6 +235,9 @@ int main(void) {
 
       delete_field_interpolation_gen(interpolation_gen[0]);
       delete_field_interpolation_gen(interpolation_gen[1]);
+
+      delete_field_interpolation(interpolation[0]);
+      delete_field_interpolation(interpolation[1]);
 
       delete_interpolation_method(method_fixed);
 
@@ -402,6 +414,15 @@ int main(void) {
       enddef_field_interpolation_gen(interpolation_gen[0]);
       enddef_field_interpolation_gen(interpolation_gen[1]);
 
+      struct field_interpolation * interpolation[2];
+
+      interpolation[0] =
+        get_field_interpolation(interpolation_gen[0], "source field",
+                                "target field");
+      interpolation[1] =
+        get_field_interpolation(interpolation_gen[1], "target field",
+                                "source field");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -413,8 +434,8 @@ int main(void) {
       double ** source_data[1] = {source_field_};
       double * target_data[1] = {target_field};
 
-      put_field(interpolation_gen[0], source_data);
-      get_field(interpolation_gen[1], target_data);
+      put_field(interpolation[0], source_data);
+      get_field(interpolation[1], target_data);
 
       //---------------------------------
       // testing results of interpolation
@@ -427,6 +448,9 @@ int main(void) {
       //---------------
       // cleanup
       //---------------
+
+      delete_field_interpolation(interpolation[0]);
+      delete_field_interpolation(interpolation[1]);
 
       delete_field_interpolation_gen(interpolation_gen[0]);
       delete_field_interpolation_gen(interpolation_gen[1]);

@@ -1048,7 +1048,12 @@ finalise_interpolations() {
 
           set_coupling_field_put_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation_gen);
+                                    get_field_interpolation(
+                                      curr_transient->interpolation_gen,
+                                      get_coupling_field_name(
+                                        curr_transient->field),
+                                      get_coupling_field_name(
+                                        curr_transient->field)));
 
           for (int i = 0; curr_transient->interpolation_method_stack[i] != NULL; ++i)
             delete_interpolation_method(
@@ -1057,10 +1062,19 @@ finalise_interpolations() {
           free(curr_transient->interpolation_method_stack);
           curr_transient->interpolation_method_stack = NULL;
 
-        } else
+          delete_field_interpolation_gen(curr_transient->interpolation_gen);
+
+        } else {
           set_coupling_field_get_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation_gen);
+                                    get_field_interpolation(
+                                      curr_transient->interpolation_gen,
+                                      get_coupling_field_name(
+                                        curr_transient->field),
+                                      get_coupling_field_name(
+                                        curr_transient->field)));
+          delete_field_interpolation_gen(curr_transient->interpolation_gen);
+        }
                                  
         curr_transient->event_id = -1;
         curr_transient->interpolation_gen = NULL;

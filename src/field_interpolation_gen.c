@@ -108,22 +108,40 @@ new_field_interpolation_gen(struct points *** points,
 /**
  * enddef routine for source an target processes
  */
-void enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen) {
+void enddef_field_interpolation_gen
+  (struct field_interpolation_gen * interpolation_gen) {
 
    interpolation_gen->vtable->enddef(interpolation_gen);
 }
 
-void put_field(struct field_interpolation_gen * interpolation_gen, double *** data) {
+struct field_interpolation *
+get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
+                        char const * local_field_name,
+                        char const * remote_field_name) {
 
-   interpolation_gen->vtable->put(interpolation_gen, data);
+  return
+    interpolation_gen->vtable->get_field_interpolation(interpolation_gen,
+                                                       local_field_name,
+                                                       remote_field_name);
 }
 
-void get_field(struct field_interpolation_gen * interpolation_gen, double ** data) {
-
-   interpolation_gen->vtable->get(interpolation_gen, data);
-}
-
-void delete_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen) {
+void delete_field_interpolation_gen
+  (struct field_interpolation_gen * interpolation_gen) {
 
    interpolation_gen->vtable->delete(interpolation_gen);
+}
+
+void put_field(struct field_interpolation * interpolation, double *** data) {
+
+   interpolation->vtable->put(interpolation, data);
+}
+
+void get_field(struct field_interpolation * interpolation, double ** data) {
+
+   interpolation->vtable->get(interpolation, data);
+}
+
+void delete_field_interpolation(struct field_interpolation * interpolation) {
+
+   interpolation->vtable->delete(interpolation);
 }

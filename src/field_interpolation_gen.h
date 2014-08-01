@@ -55,18 +55,31 @@
  */
  
 typedef struct field_interpolation_gen * field_interpolation_gen;
+typedef struct field_interpolation * field_interpolation;
 
 struct field_interpolation_gen_vtable {
 
    void (*enddef)(field_interpolation_gen interpolation_gen);
-   void (*put)(field_interpolation_gen interpolation_gen, double *** data);
-   void (*get)(field_interpolation_gen interpolation_gen, double ** data);
+   field_interpolation (*get_field_interpolation)
+     (field_interpolation_gen interpolation_gen, char const * local_field_name,
+      char const * remote_field_name);
    void (*delete)(field_interpolation_gen interpolation_gen);
+};
+
+struct field_interpolation_vtable {
+   void (*put)(field_interpolation interpolation, double *** data);
+   void (*get)(field_interpolation interpolation, double ** data);
+   void (*delete)(field_interpolation interpolation);
 };
 
 struct field_interpolation_gen {
 
    struct field_interpolation_gen_vtable * vtable;
+};
+
+struct field_interpolation {
+
+   struct field_interpolation_vtable * vtable;
 };
 
 /**
@@ -137,10 +150,17 @@ new_field_interpolation_gen_mask(struct points *** points,
 
 void enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 
-// dimensions of data: [subdomain idx][points set idx]
-void put_field(struct field_interpolation_gen * interpolation_gen, double *** data);
-void get_field(struct field_interpolation_gen * interpolation_gen, double ** data);
+struct field_interpolation *
+get_field_interpolation(field_interpolation_gen interpolation_gen,
+                        char const * local_field_name,
+                        char const * remote_field_name);
 
 void delete_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
+
+// dimensions of data: [subdomain idx][points set idx]
+void put_field(struct field_interpolation * interpolation, double *** data);
+void get_field(struct field_interpolation * interpolation, double ** data);
+
+void delete_field_interpolation(struct field_interpolation * interpolation);
 
 #endif // FIELD_INTERPOLATION_GEN_H

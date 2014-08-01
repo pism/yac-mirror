@@ -281,6 +281,11 @@ void submain_tgt(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+                                              "field 1");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -289,7 +294,7 @@ void submain_tgt(struct communicator * global_comm,
                                    {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation_gen, target_data);
+      get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -319,6 +324,7 @@ void submain_tgt(struct communicator * global_comm,
       //--------
 
       delete_field_interpolation_gen(interpolation_gen);
+      delete_field_interpolation(interpolation);
 
       reset_interpolation_method();
    }
@@ -340,6 +346,11 @@ void submain_tgt(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+                                              "field 1");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -348,7 +359,7 @@ void submain_tgt(struct communicator * global_comm,
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation_gen, target_data);
+      get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -370,6 +381,7 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
+      delete_field_interpolation(interpolation);
       delete_field_interpolation_gen(interpolation_gen);
 
       reset_interpolation_method();
@@ -392,6 +404,11 @@ void submain_tgt(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+                                              "field 1");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -399,7 +416,7 @@ void submain_tgt(struct communicator * global_comm,
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation_gen, target_data);
+      get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -422,6 +439,7 @@ void submain_tgt(struct communicator * global_comm,
       //--------
 
       delete_field_interpolation_gen(interpolation_gen);
+      delete_field_interpolation(interpolation);
 
       reset_interpolation_method();
    }
@@ -443,6 +461,11 @@ void submain_tgt(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+                                              "field 1");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -450,7 +473,7 @@ void submain_tgt(struct communicator * global_comm,
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation_gen, target_data);
+      get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -472,6 +495,7 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
+      delete_field_interpolation(interpolation);
       delete_field_interpolation_gen(interpolation_gen);
 
       reset_interpolation_method();
@@ -699,6 +723,11 @@ void submain_src(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+                                              "field 2");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -711,13 +740,14 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation_gen, source_data);
+      put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
       delete_field_interpolation_gen(interpolation_gen);
+      delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
 
@@ -751,6 +781,11 @@ void submain_src(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+                                              "field 2");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -763,12 +798,13 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation_gen, source_data);
+      put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
+      delete_field_interpolation(interpolation);
       delete_field_interpolation_gen(interpolation_gen);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
@@ -803,6 +839,11 @@ void submain_src(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+                                              "field 2");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -815,13 +856,14 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation_gen, source_data);
+      put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
       delete_field_interpolation_gen(interpolation_gen);
+      delete_field_interpolation(interpolation);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
 
@@ -855,6 +897,11 @@ void submain_src(struct communicator * global_comm,
 
       enddef_field_interpolation_gen(interpolation_gen);
 
+      struct field_interpolation * interpolation;
+
+      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+                                              "field 2");
+
       //---------------------
       // do the interpolation
       //---------------------
@@ -867,12 +914,13 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation_gen, source_data);
+      put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
+      delete_field_interpolation(interpolation);
       delete_field_interpolation_gen(interpolation_gen);
       delete_interpolation_method(method_avg);
       delete_interpolation_method(method_fixed);
