@@ -201,7 +201,7 @@ static void recv_global_ids_callback(struct communicator * comm,
 
       free(data->interpolated.global_ids);
       free(data->not_interpolated.global_ids);
-      for (unsigned i = 1; i < comm_size; ++i)
+      for (unsigned i = 0; i < comm_size; ++i)
          free(data->global_ids_to_remove[i]);
       free(data->global_ids_to_remove);
       free(data->global_ids_to_remove_array_size);

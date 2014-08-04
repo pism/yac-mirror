@@ -556,7 +556,7 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
 	    }
 
 	  /* Fast-Fwd >= 400 */
-	  int numberOf400YearPeriods = td->year / 400;
+	  int64_t numberOf400YearPeriods = td->year / 400;
 	  int64_t i =  base_dt->date.year + numberOf400YearPeriods * 400;
 	  jd_return->day = jd_return->day + numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
 
@@ -620,7 +620,7 @@ localTimeDeltaToJulianDelta_StandardTimeDelta_CalTypeGREGORIAN(struct _timedelta
 	    }
 
 	  /* Fast-Fwd >= 400 */
-	  int numberOf400YearPeriods = td->year / 400;
+	  int64_t numberOf400YearPeriods = td->year / 400;
 	  int64_t i =  base_dt->date.year - numberOf400YearPeriods * 400;
 	  jd_return->day = jd_return->day - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
 
@@ -804,7 +804,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 	  /* Fast-Fwd >= 400 */
 	  if (days >= NO_OF_DAYS_IN_400_YEARS)
 	  {
-	    int numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
+	    int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS;
 	    td_return->year = td_return->year + numberOf400YearPeriods * 400;
 	    j = j + numberOf400YearPeriods * 400;
 	    days = days - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
@@ -904,7 +904,7 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
 	  /* Fast-Fwd >= 400 */
 	  if(days >= NO_OF_DAYS_IN_400_YEARS)
 	  {
-	    int numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS; 
+	    int64_t numberOf400YearPeriods = days / NO_OF_DAYS_IN_400_YEARS; 
             td_return->year = td_return->year + numberOf400YearPeriods * 400;
             j = j - numberOf400YearPeriods * 400;
             days = days - numberOf400YearPeriods * NO_OF_DAYS_IN_400_YEARS;
@@ -1766,7 +1766,7 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
        /* ERROR: Conversion greater than 23:59:59:999 not supported. */
        return NULL;
      }
-   else if (_ms > 0)
+   else if (_ms >= 0)
      jd = newJulianDelta('+', 0, _ms); 
    else
      jd = newJulianDelta('-', 0, _ms);

@@ -63,7 +63,52 @@ test_SCRIPTS_ =                                        \
         test_interpolation_method_nnn_parallel.sh      \
         test_couple_config_parallel.sh
 
-noinst_PROGRAMS = $(test_PROGRAMS_)                    \
+noinst_PROGRAMS =                                      \
+        test_area.x                                    \
+        test_bsend.x                                   \
+        test_bisection.x                               \
+        test_cell_bnd_circle.x                         \
+        test_cell_search.x                             \
+        test_clipping.x                                \
+        test_communicator_local.x                      \
+        test_communicator_mpi.x                        \
+        test_config_xml.x                              \
+        test_def_elements.x                            \
+        test_def_grid.x                                \
+        test_def_points.x                              \
+        test_dep_list.x                                \
+        test_domain.x                                  \
+        test_events.x                                  \
+        test_field_interpolation.x                     \
+        test_find_overlap.x                            \
+        test_gcxgc.x                                   \
+        test_gcxlatc.x                                 \
+        test_loncxlatc.x                               \
+        test_latcxlatc.x                               \
+        test_loncxlonc.x                               \
+        test_geometry.x                                \
+        test_global_search.x                           \
+        test_grid.x                                    \
+        test_grid_bnd_circle.x                         \
+        test_init_final.x                              \
+        test_interpolation_method.x                    \
+        test_interpolation_method_avg.x                \
+        test_interpolation_method_conserv.x            \
+        test_interpolation_method_patch.x              \
+        test_interpolation_method_nnn.x                \
+        test_interpolation_plan.x                      \
+        test_interval_tree.x                           \
+        test_mask.x                                    \
+        test_check_overlap.x                           \
+        test_patch_recovery.x                          \
+        test_partial_areas.x                           \
+        test_point_in_cell.x                           \
+        test_point_search.x                            \
+        test_points.x                                  \
+        test_polecover.x                               \
+        test_quicksort.x                               \
+        test_sphere_part.x                             \
+        test_mergesort.x                               \
         test_interpolation_method_parallel.x           \
         test_field_interpolation_parallel.x            \
         test_field_interpolation_parallel2.x           \
@@ -79,9 +124,14 @@ noinst_PROGRAMS +=					\
 	test_dummy_coupling.x				\
         test_dummy_coupling_c.x
 endif
+
+if USE_C_NETCDF
+noinst_PROGRAMS += test_read_icon.x test_read_mpiom.x
+endif
+
 # the following is needed for conditionally compiled programs
 EXTRA_DIST = \
-	test_dummy_coupling.f90				\
+	test_dummy_coupling.F90				\
 	test_dummy_coupling_c.c
 
 test_area_x_SOURCES = test_area.c tests.c
