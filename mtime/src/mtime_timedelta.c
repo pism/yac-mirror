@@ -1766,7 +1766,7 @@ getPTStringFromMS(int64_t _ms, char* PTstr)
        /* ERROR: Conversion greater than 23:59:59:999 not supported. */
        return NULL;
      }
-   else if (_ms > 0)
+   else if (_ms >= 0)
      jd = newJulianDelta('+', 0, _ms); 
    else
      jd = newJulianDelta('-', 0, _ms);
