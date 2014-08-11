@@ -187,7 +187,7 @@ int main () {
 
   yac_cdef_elements_reg2d ( subdomain_id, nbr_cells, cyclic, x_vertices, y_vertices);
 
-  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id );
+  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id );
 
   int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
   int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
