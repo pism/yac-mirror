@@ -841,7 +841,7 @@ int main(void) {
 #ifdef VERBOSE
    printf("Example test does not work. Compile with --with-xml2-include and --with-xml-lib.\n");
 #endif
-   return EXIT_SKIP_TEST
+   return EXIT_SKIP_TEST;
 
 #endif
 
