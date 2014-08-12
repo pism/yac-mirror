@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+        xmlns="http://www.w3schools.com"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+        
+        <components>
+                <component id="1"> 
+                        <name>dummy_compA</name>
+                        <model>compA</model>
+                        <simulated>comp</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="2"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="2"/>
+                        </transient_grid_refs>
+                </component>
+                <component id="2">
+                        <name>dummy_compB</name>
+                        <model>compB</model>
+                        <simulated>compB</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="2"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="2"/>
+                        </transient_grid_refs>
+                </component>
+        </components>
+        
+        <transients>
+                <transient id="1"  transient_standard_name="AtoB" />
+                <transient id="2"  transient_standard_name="BtoA" />
+        </transients>
+        
+        <grids>
+                <grid id="1" alias_name="dummy_compB_grid" />
+                <grid id="2" alias_name="dummy_compA_grid" />
+        </grids>
+        
+        <dates>
+                <start_date>1850-01-01T00:00:00</start_date>
+                <end_date>1850-01-03T00:00:00</end_date>
+                <calendar>proleptic-gregorian</calendar>
+        </dates>
+        <timestep_unit>second</timestep_unit>
+        
+        <couples>
+                <couple>
+                        <component1 component_id="1" />
+                        <component2 component_id="2" />
+                        
+                        <!-- compA to compB ( 1 to 2 ) -->
+
+                        <!-- AtoB -->
+
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
+                                <timestep>
+                                        <source>600</source>
+                                        <target>3600</target>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false"
+                                                normalisation="FRACAREA" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+
+                        <!-- compB to compA to atmosphere ( 2 to 1 ) -->
+
+                        <!-- BtoA -->
+
+                        <transient_couple transient_id="2">
+                                <source component_ref="2" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
+                                <timestep>
+                                        <source>3600</source>
+                                        <target>600</target>
+                                        <coupling_period operation="accumulate">3600</coupling_period>
+                                        <lag>0</lag>
+                                </timestep>
+                                <interpolation_requirements
+                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false"
+                                                normalisation="FRACAREA" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                 </couple>
+
+        </couples>
+</coupling>

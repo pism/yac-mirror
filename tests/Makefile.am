@@ -55,6 +55,7 @@ test_SCRIPTS_ =                                        \
         test_field_interpolation_parallel2.sh          \
         test_field_interpolation_parallel3.sh          \
         test_field_interpolation_parallel4.sh          \
+        test_grid_coupling.sh                          \
         test_dummy_coupling.sh                         \
         test_dummy_coupling_c.sh                       \
         test_mpi_communicator.sh                       \
@@ -120,9 +121,10 @@ noinst_PROGRAMS =                                      \
         test_couple_config.x
 
 if USE_MPI
-noinst_PROGRAMS +=					\
-	test_dummy_coupling.x				\
-        test_dummy_coupling_c.x
+noinst_PROGRAMS +=                          \
+        test_dummy_coupling.x               \
+        test_dummy_coupling_c.x             \
+        test_grid_coupling.x
 endif
 
 if USE_C_NETCDF
@@ -131,8 +133,9 @@ endif
 
 # the following is needed for conditionally compiled programs
 EXTRA_DIST = \
-	test_dummy_coupling.F90				\
-	test_dummy_coupling_c.c
+    test_dummy_coupling.F90				\
+    test_dummy_coupling_c.c             \
+    test_grid_coupling.c
 
 test_area_x_SOURCES = test_area.c tests.c
 
@@ -195,6 +198,8 @@ test_domain_x_SOURCES = test_domain.c tests.c
 test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c
 
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.F90 tests.c
+
+test_grid_coupling_x_SOURCES = test_grid_coupling.c tests.c
 
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 
@@ -283,6 +288,8 @@ test_init_final_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
 test_dummy_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
+
+test_grid_coupling.$(OBJEXT): utest.$(OBJEXT)
 
 test_patch_recovery_x_LDADD = $(LDADD)
 

@@ -189,6 +189,7 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_couple_config_parallel.sh                 \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
+        tests/test_grid_coupling.sh                          \
         examples/ICON_toy.sh                                 \
         util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml                          \
@@ -201,6 +202,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_toy.xml                               \
         input/coupling_aquaplanet.xml                        \
         input/coupling_dummy.xml                             \
+        input/coupling_grid.xml                              \
         input/coupling_icon.xml],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
