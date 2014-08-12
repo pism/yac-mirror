@@ -34,6 +34,8 @@
  *
  */
 
+#define EXACT
+
 #ifdef USE_MPI
 #include <mpi.h>
 #endif
@@ -44,6 +46,8 @@
 #include "tests.h"
 #include "interface.h"
 #include "points.h"
+#include "geometry.h"
+#include "vtk_output.h"
 
 const char * fieldName[] = { "AtoB",
                              "BtoA"};
@@ -52,7 +56,6 @@ char * xml_filename = "coupling_grid.xml";
 char * xsd_filename = "coupling.xsd";
 
 const int no_of_fields = 2;
-
 
 int i, j, info, ierror;
 int comp_id;
@@ -68,6 +71,12 @@ int subdomain_id;
 int nbr_fields;
 
 double * send_buffer;
+
+double * buffer;
+
+double * buffer_lon;
+double * buffer_lat;
+
 double * buffer_lonv;
 double * buffer_latv;
 
@@ -80,6 +89,8 @@ int * field_id;
 
 void dummy_compA ();
 void dummy_compB ();
+
+/* -------------------------------------------------------------------- */
 
 int main (void) {
 
@@ -146,7 +157,11 @@ void dummy_compA () {
   subdomain_ids[0] = subdomain_id;
 
   int nbr_cells = 20;
+#ifdef EXACT
   int nbr_vertices_per_cell = 12;
+#else
+  int nbr_vertices_per_cell = 7;
+#endif
   int *num_vertices_per_cell;
   int nbr_vertices = nbr_vertices_per_cell * nbr_cells;
 
@@ -164,40 +179,54 @@ void dummy_compA () {
   // Read in grid data
 
   FILE *inData;
+
+#ifdef EXACT
   char * inputFile = "mesh_compA_exact.txt";
+#else
+  char * inputFile = "mesh_compA_convex.txt";
+#endif
 
   char* inFormat0 = "%s %*s %*s";
   char* inFormat1 = "%*10c %lf";
+#ifdef EXACT
   char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf";
+#else
+  char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf";
+#endif
 
   if ((inData=fopen(inputFile, "r")) == NULL) {
       printf("Cannot open file.\n");
       exit(1);
   }
 
-  double buffer_lon[20];
-  double buffer_lat[20];
+  buffer_lon = malloc ( nbr_cells * sizeof(*buffer_lon) );
+  buffer_lat = malloc ( nbr_cells * sizeof(*buffer_lat) );
 
-  double buffer[4];
-
-  int ieof = !EOF;
+  buffer = malloc ( nbr_vertices_per_cell * sizeof(*buffer) );
 
   char dummy_string[32];
 
   //skip first three lines
   for ( i = 0; i < 3; ++i )
-    ieof = fscanf (inData, inFormat0, dummy_string);
+    fscanf (inData, inFormat0, dummy_string);
 
   for ( i = 0; i < nbr_cells; ++i ) {
-    ieof = fscanf ( inData, inFormat1, &buffer_lon[i] );
+    fscanf ( inData, inFormat1, &buffer_lon[i] );
     printf ("point buffer_lat %i : %lf \n", i, buffer_lon[i]);
    }
 
+#ifdef EXACT
   for ( i = 0; i < nbr_cells; ++i ) {
-    ieof = fscanf ( inData, inFormat2,
+    fscanf ( inData, inFormat2,
                     &buffer[0], &buffer[1], &buffer[2], &buffer[3],
                     &buffer[4], &buffer[5], &buffer[6], &buffer[7],
                     &buffer[8], &buffer[9], &buffer[10], &buffer[11] );
+#else
+  for ( i = 0; i < nbr_cells; ++i ) {
+    fscanf ( inData, inFormat2,
+                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
+                    &buffer[4], &buffer[5], &buffer[6] );
+#endif
 
     for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
       buffer_lonv[i*nbr_vertices_per_cell+j] = buffer[j];
@@ -206,15 +235,22 @@ void dummy_compA () {
   }
 
   for ( i = 0; i < nbr_cells; ++i ) {
-    ieof = fscanf ( inData, inFormat1, &buffer_lat[i] );
+    fscanf ( inData, inFormat1, &buffer_lat[i] );
     printf ("point buffer_lat %i : %lf \n", i, buffer_lat[i]);
   }
 
+#ifdef EXACT
   for ( i = 0; i < nbr_cells; ++i ) {
-    ieof = fscanf ( inData, inFormat2,
+    fscanf ( inData, inFormat2,
                     &buffer[0], &buffer[1], &buffer[2], &buffer[3],
                     &buffer[4], &buffer[5], &buffer[6], &buffer[7],
                     &buffer[8], &buffer[9], &buffer[10], &buffer[11] );
+#else
+  for ( i = 0; i < nbr_cells; ++i ) {
+    fscanf ( inData, inFormat2,
+                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
+                    &buffer[4], &buffer[5], &buffer[6] );
+#endif
 
     for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
       buffer_latv[i*nbr_vertices_per_cell+j] = buffer[j];
@@ -236,12 +272,6 @@ void dummy_compA () {
                                buffer_lonv,
                                buffer_latv,
                                cell_to_vertex );
-
-  free (cell_to_vertex);
-  free (num_vertices_per_cell);
-
-  free ( buffer_lonv );
-  free ( buffer_latv );
 
   // Center points in cells
 
@@ -268,9 +298,6 @@ void dummy_compA () {
                             CELL,
                             global_index,
                             owner_local );
-
-  free( global_index );
-  free( owner_local );
 
   // Connect subdomains
 
@@ -300,6 +327,8 @@ void dummy_compA () {
 
   send_buffer = malloc (nbr_cells * sizeof (*buffer) );
 
+  for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = (double) i;
+
   // Send fields to compB
   // --------------------
 
@@ -314,8 +343,6 @@ void dummy_compA () {
 
     // AtoB
 
-    for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = 10.1;
-
     yac_cput ( field_id[0], 1, collection_data, &info, &ierror );
 
   }
@@ -324,6 +351,7 @@ void dummy_compA () {
   // Receive fields from compB
   // -------------------------
 
+/*
   {
     double *domain_data[1];
     double **collection_data[1];
@@ -333,9 +361,53 @@ void dummy_compA () {
 
     // BtoA
 
-    // yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
+    yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
 
   }
+*/
+
+  //----------------------------------------------------------
+  // write field to vtk output file
+  //----------------------------------------------------------
+
+  char vtk_filename[32];
+
+  sprintf(vtk_filename, "compA_out_%d.vtk", rank);
+
+  double point_data[nbr_vertices][3];
+  for (int i = 0; i < nbr_vertices; ++i) {
+   LLtoXYZ_deg(buffer_lonv[i], buffer_latv[i], point_data[i]);
+  }
+
+  VTK_FILE *vtk_file = vtk_open(vtk_filename, "compA_out");
+
+  vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
+
+  vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
+                      (unsigned*)num_vertices_per_cell, nbr_cells);
+
+  vtk_write_cell_scalars_int(vtk_file, global_index, nbr_cells,
+                             "global_cell_id");
+
+  // vtk_write_cell_scalars_double(vtk_file, send_buffer, nbr_cells, "cell_in");
+
+  vtk_close(vtk_file);
+
+  /* Free memory and finalise */
+
+  free (cell_to_vertex);
+  free (num_vertices_per_cell);
+
+  free ( buffer );
+
+  free ( buffer_lon );
+  free ( buffer_lat );
+
+  free ( buffer_lonv );
+  free ( buffer_latv );
+
+  free( global_index );
+  free( owner_local );
 
   free (send_buffer);
   free (field_id);
@@ -378,13 +450,13 @@ void dummy_compB () {
   /* Define compB grid */
 
   int nbr_vertices[2];
-  int nbr_points[2] = {200, 320};
+  int nbr_cells[2] = {200, 320};
   int cyclic[2] = {0,0};
 
   double dx = 0.01;
 
-  nbr_vertices[0] = nbr_points[0] + 1;
-  nbr_vertices[1] = nbr_points[1] + 1;
+  nbr_vertices[0] = nbr_cells[0] + 1;
+  nbr_vertices[1] = nbr_cells[1] + 1;
 
   buffer_lonv = malloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
   buffer_latv = malloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
@@ -401,54 +473,51 @@ void dummy_compB () {
     buffer_latv[i] = buffer_latv[i-1] + dx;
 
   yac_cdef_elements_reg2d ( subdomain_id,
-                            nbr_points,
+                            nbr_cells,
                             cyclic,
                             buffer_lonv,
                             buffer_latv );
 
   // Center points in cells
 
-  buffer_lonv[0] = 265.6;
-  buffer_latv[0] =  58.5;
+  buffer_lon = malloc ( nbr_cells[0] * sizeof(*buffer_lon) );
+  buffer_lat = malloc ( nbr_cells[1] * sizeof(*buffer_lat) );
 
-  for ( i = 1; i < nbr_points[0]; ++i ) 
-    buffer_lonv[i] = buffer_lonv[i-1] + dx;
+  buffer_lon[0] = 265.6;
+  buffer_lat[0] =  58.5;
 
-  for ( i = 1; i < nbr_points[1]; ++i ) 
-    buffer_latv[i] = buffer_latv[i-1] + dx;
+  for ( i = 1; i < nbr_cells[0]; ++i )
+    buffer_lon[i] = buffer_lonv[i-1] + dx;
+
+  for ( i = 1; i < nbr_cells[1]; ++i )
+    buffer_lat[i] = buffer_latv[i-1] + dx;
 
   yac_cdef_points_reg2d ( subdomain_id,
-                          nbr_points,
+                          nbr_cells,
                           CELL,
-                          buffer_lonv,
-                          buffer_latv,
+                          buffer_lon,
+                          buffer_lat,
                           &cell_point_id );
-
-  free ( buffer_lonv );
-  free ( buffer_latv );
 
   // Decomposition information
 
-  int nbr_cells =  nbr_points[0] * nbr_points[1];
+  int total_nbr_cells =  nbr_cells[0] * nbr_cells[1];
 
-  global_index = malloc ( nbr_cells * sizeof(*global_index) ) ;
-  owner_local  = malloc ( nbr_cells * sizeof(*owner_local) );
+  global_index = malloc ( total_nbr_cells * sizeof(*global_index) ) ;
+  owner_local  = malloc ( total_nbr_cells * sizeof(*owner_local) );
 
-  for ( j = 0; j < nbr_points[1]; ++j ) {
-     for ( i = 0; i < nbr_points[0]; ++i ) {
-       global_index[j*nbr_points[0]+i] = j*nbr_points[0]+i;
-       owner_local[j*nbr_points[0]+i] = -1;
+  for ( j = 0; j < nbr_cells[1]; ++j ) {
+     for ( i = 0; i < nbr_cells[0]; ++i ) {
+       global_index[j*nbr_cells[0]+i] = j*nbr_cells[0]+i;
+       owner_local[j*nbr_cells[0]+i] = -1;
      }
   }
 
   yac_cdef_index_location ( subdomain_id,
-                            nbr_cells,
+                            total_nbr_cells,
                             CELL,
                             global_index,
                             owner_local );
-
-  free( global_index );
-  free( owner_local );
 
   // Connect subdomains
 
@@ -476,11 +545,14 @@ void dummy_compB () {
 
  // Data exchange
 
-  send_buffer = malloc ( nbr_cells * sizeof (*send_buffer) );
+  send_buffer = malloc ( total_nbr_cells * sizeof (*send_buffer) );
+
+  for ( i = 0; i < total_nbr_cells; ++i ) send_buffer[i] = 20;
 
   // Send fields from compB to compA
   // ------------------------------------
 
+/*
   {
     double *point_set_data[1];
     double **domain_data[1];
@@ -492,11 +564,12 @@ void dummy_compB () {
 
     // BtoA
 
-    for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = 110.1;
+    for ( i = 0; i < total_nbr_cells; ++i ) send_buffer[i] = 20;
 
-    // yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
+    yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
 
   }
+*/
 
   // Receive fields from compA
   // ------------------------------
@@ -513,6 +586,69 @@ void dummy_compB () {
     yac_cget ( field_id[0], 1, collection_data, &info, &ierror );
 
   }
+
+  //----------------------------------------------------------
+  // write field to vtk output file
+  //----------------------------------------------------------
+
+  double * point_data = malloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
+  for (int i = 0; i < nbr_vertices[1]; ++i) {
+    for (int j = 0; j < nbr_vertices[0]; ++j) {
+      LLtoXYZ_deg(buffer_lonv[j], buffer_latv[i], &point_data[3*(i * nbr_vertices[0] + j)]);
+    }
+  }
+
+  unsigned * cell_corners = malloc(total_nbr_cells * 4 * sizeof(*cell_corners));
+  unsigned * num_points_per_cell = malloc(total_nbr_cells * sizeof(*num_points_per_cell));
+
+  for (int i = 0; i < total_nbr_cells; ++i) {
+
+    unsigned x_index, y_index;
+
+    y_index = i / nbr_cells[0];
+    x_index = i - y_index * nbr_cells[0];
+
+    cell_corners[i*4+0] =  y_index      * (nbr_cells[0] + 1) + x_index;
+    cell_corners[i*4+1] =  y_index      * (nbr_cells[0] + 1) + x_index + 1;
+    cell_corners[i*4+2] = (y_index + 1) * (nbr_cells[0] + 1) + x_index + 1;
+    cell_corners[i*4+3] = (y_index + 1) * (nbr_cells[0] + 1) + x_index;
+
+    num_points_per_cell[i] = 4;
+  }
+
+  char vtk_filename[32];
+
+  sprintf(vtk_filename, "compB_out_%d.vtk", rank);
+
+  VTK_FILE *vtk_file = vtk_open(vtk_filename, "compB_out");
+
+  vtk_write_point_data(vtk_file, point_data, nbr_vertices[0]*nbr_vertices[1]);
+
+  vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, total_nbr_cells);
+
+  vtk_write_cell_scalars_int(vtk_file, global_index, total_nbr_cells,
+                             "global_cell_id");
+
+  vtk_write_cell_scalars_double(vtk_file, send_buffer, total_nbr_cells, "cell_in");
+
+  vtk_close(vtk_file);
+
+  /* Free memory */
+
+  free( global_index );
+  free( owner_local );
+
+  free(num_points_per_cell);
+  free(cell_corners);
+  free(point_data);
+
+  free ( buffer );
+
+  free ( buffer_lon );
+  free ( buffer_lat );
+
+  free ( buffer_lonv );
+  free ( buffer_latv );
 
   free (send_buffer);
   free (field_id);

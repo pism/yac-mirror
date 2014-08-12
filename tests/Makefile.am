@@ -273,6 +273,7 @@ endif
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
 FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB)
+vtk_LDADD = ../contrib/libgridio.a
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
@@ -290,6 +291,7 @@ test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
 test_dummy_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_grid_coupling.$(OBJEXT): utest.$(OBJEXT)
+test_grid_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD) $(vtk_LDADD)
 
 test_patch_recovery_x_LDADD = $(LDADD)
 
