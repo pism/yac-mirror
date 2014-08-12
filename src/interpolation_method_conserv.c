@@ -1359,8 +1359,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     ENSURE_ARRAY_SIZE ( areas, nmaxAreas, nSourceCells );
 
+    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, areas);
+
+/*
     compute_concave_overlap_areas ( nSourceCells, SourceCell, TargetCell,
                                     &x_coordinates[n], &y_coordinates[n], areas);
+*/
 
     double target_cell_area = huiliers_area(TargetCell);
 
