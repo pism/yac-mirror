@@ -314,7 +314,7 @@ void dummy_compA () {
 
     // AtoB
 
-    for ( i = 0; i < nbr_cells; ++i ) send_buffer[0*nbr_cells+i] = 10.1;
+    for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = 10.1;
 
     yac_cput ( field_id[0], 1, collection_data, &info, &ierror );
 
@@ -328,12 +328,12 @@ void dummy_compA () {
     double *domain_data[1];
     double **collection_data[1];
 
-    domain_data[i] = send_buffer + i * nbr_cells;
+    domain_data[i] = send_buffer;
     collection_data[i] = &(domain_data[i]);
 
     // BtoA
 
-    yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
+    // yac_cget ( field_id[1], 1, collection_data, &info, &ierror );
 
   }
 
@@ -492,9 +492,9 @@ void dummy_compB () {
 
     // BtoA
 
-    for ( i = 0; i < nbr_cells; ++i ) send_buffer[0*nbr_cells+i] = 110.1;
+    for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = 110.1;
 
-    yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
+    // yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
 
   }
 
@@ -510,7 +510,7 @@ void dummy_compB () {
 
     // AtoB
 
-    yac_cget ( field_id[0], 2, collection_data, &info, &ierror );
+    yac_cget ( field_id[0], 1, collection_data, &info, &ierror );
 
   }
 
