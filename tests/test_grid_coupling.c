@@ -1,5 +1,5 @@
 /**
- * @file test_dep_list.c
+ * @file test_grid_coupling.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -378,10 +378,10 @@ void dummy_compB () {
   /* Define compB grid */
 
   int nbr_vertices[2];
-  int nbr_points[2] = {20, 32};
+  int nbr_points[2] = {200, 320};
   int cyclic[2] = {0,0};
 
-  double dx = 0.1;
+  double dx = 0.01;
 
   nbr_vertices[0] = nbr_points[0] + 1;
   nbr_vertices[1] = nbr_points[1] + 1;
@@ -452,14 +452,10 @@ void dummy_compB () {
 
   // Connect subdomains
 
-  printf ("compB connect subdomains: %i %i %i \n", comp_id, nbr_subdomain_ids, subdomain_ids[0]);
-  fflush(stdout);
   yac_cconnect_subdomains ( comp_id,
                             nbr_subdomain_ids,
                             subdomain_ids,
                             &domain_id );
-  printf ("compB connected subdomains\n");
-  fflush(stdout);
 
   // Define fields
 
