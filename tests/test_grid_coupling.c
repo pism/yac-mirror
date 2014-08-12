@@ -437,7 +437,7 @@ void dummy_compB () {
   for ( j = 0; j < nbr_points[1]; ++j ) {
      for ( i = 0; i < nbr_points[0]; ++i ) {
        global_index[j*nbr_points[0]+i] = j*nbr_points[0]+i;
-       owner_local[i] = -1;
+       owner_local[j*nbr_points[0]+i] = -1;
      }
   }
 
