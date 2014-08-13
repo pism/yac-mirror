@@ -193,7 +193,22 @@ void compute_concave_overlap_areas (unsigned N,
     unsigned corner_a = num_corners;
     unsigned corner_b = (num_corners+1)%target_cell.num_corners;
 
-    // skip clipping and area calculation  degenerated triangles
+    // skip clipping and area calculation for degenerated triangles
+    //
+    // If this is not sufficient, instead we can try something like:
+    //
+    //     struct point_list target_list
+    //     init_point_list(&target_list);
+    //     generate_point_list(&target_list, target_cell);
+    //     struct grid_cell temp_target_cell;
+    //     generate_overlap_cell(target_list, temp_target_cell);
+    //     free_point_list(&target_list);
+    //
+    // and use temp_target_cell for triangulation.
+    //
+    // Compared to the if statement below the alternative seems
+    // to be quite costly.
+
     if ( ( ( fabs(target_cell.coordinates_x[corner_a]-target_cell.coordinates_x[corner_b]) < tol ) &&
            ( fabs(target_cell.coordinates_y[corner_a]-target_cell.coordinates_y[corner_b]) < tol ) ) ||
          ( ( fabs(target_cell.coordinates_x[corner_a]-*target_node_x) < tol ) &&
