@@ -200,6 +200,7 @@ test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.F90 tests.c
 
 test_grid_coupling_x_SOURCES = test_grid_coupling.c tests.c
+test_grid_coupling_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c
 
@@ -273,7 +274,6 @@ endif
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
 FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB)
-vtk_LDADD = ../contrib/libgridio.a
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
@@ -289,9 +289,6 @@ test_init_final_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
 test_dummy_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
-
-test_grid_coupling.$(OBJEXT): utest.$(OBJEXT)
-test_grid_coupling_x_LDADD = utest.$(OBJEXT) $(FCLDADD) $(vtk_LDADD)
 
 test_patch_recovery_x_LDADD = $(LDADD)
 
