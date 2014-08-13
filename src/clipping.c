@@ -209,12 +209,15 @@ void compute_concave_overlap_areas (unsigned N,
     // Compared to the if statement below the alternative seems
     // to be quite costly.
 
-    if ( ( ( fabs(target_cell.coordinates_x[corner_a]-target_cell.coordinates_x[corner_b]) < tol ) &&
-           ( fabs(target_cell.coordinates_y[corner_a]-target_cell.coordinates_y[corner_b]) < tol ) ) ||
-         ( ( fabs(target_cell.coordinates_x[corner_a]-*target_node_x) < tol ) &&
-           ( fabs(target_cell.coordinates_y[corner_a]-*target_node_y) < tol ) ) ||
-         ( ( fabs(target_cell.coordinates_x[corner_b]-*target_node_x) < tol ) &&
-           ( fabs(target_cell.coordinates_y[corner_b]-*target_node_y) < tol ) ) )
+    if ( ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a]-target_cell.coordinates_xyz[0+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a]-target_cell.coordinates_xyz[1+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a]-target_cell.coordinates_xyz[2+3*corner_b]) < tol ) ) ||
+    	 ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a]-target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a]-target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a]-target_partial_cell.coordinates_xyz[2]) < tol    ) ) ||
+         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_b]-target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_b]-target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_b]-target_partial_cell.coordinates_xyz[2]) < tol    ) ) )
        continue;
 
     target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
