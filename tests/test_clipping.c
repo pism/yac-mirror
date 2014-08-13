@@ -54,11 +54,6 @@ int compare_cells(struct grid_cell a, struct grid_cell b);
 int main (void) {
 
   enum edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
                                GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
   enum edge_type latlon_edges[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
@@ -5651,86 +5646,6 @@ int main (void) {
                             .num_corners = 3}},
       // number of reference cells
       2);
-  }
-
-#ifdef VERBOSE
-  printf ("\n 17.1) FESOM-ECHAM example \n\n");
-#endif
-  {
-    test_clipping(
-
-      // input cells
-      (struct grid_cell[2]){{.coordinates_x = (double[]){4.6564511778582531,
-                                                         4.6566257107834526,
-                                                         4.6566257107834526,
-                                                         4.6564511778582531},
-                             .coordinates_y = (double[]){1.0492046798363854,
-                                                         1.0492046798363854,
-                                                         1.0493792127615849,
-                                                         1.0493792127615849},
-                             .coordinates_xyz = (double[4*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LON_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LON_CIRCLE},
-                             .num_corners = 4},
-                            {.coordinates_x = (double[]){-1.6282626012292973,
-                                                         -1.6259891955729162,
-                                                         -1.6279282953960372,
-                                                         -1.6281964880120710,
-                                                         -1.6316023570649101,
-                                                         -1.6349570720578848,
-                                                         -1.6380435920678902,
-                                                         -1.6407089263496593,
-                                                         -1.6402258867302650,
-                                                         -1.6385129037676089,
-                                                         -1.6347792174759015,
-                                                         -1.6305586669299073},
-                             .coordinates_y = (double[]){1.0480636602087035,
-                                                         1.0493755497612287,
-                                                         1.0514671575927572,
-                                                         1.0534722445633213,
-                                                         1.0542046385483603,
-                                                         1.0547164721773521,
-                                                         1.0533273692294689,
-                                                         1.0520024848712857,
-                                                         1.0501407684855848,
-                                                         1.0482056448969534,
-                                                         1.0476275868846483,
-                                                         1.0468219154126883},
-                             .coordinates_xyz = (double[12*3]){-1},
-                             .edge_type = gc_edges,
-                             .num_corners = 12}},
-      // reference cells
-      (struct grid_cell[]){{.coordinates_x = (double[]){-1.6282626012292973,
-                                                        -1.6259891955729162,
-                                                        -1.6279282953960372,
-                                                        -1.6281964880120710,
-                                                        -1.6316023570649101,
-                                                        -1.6349570720578848,
-                                                        -1.6380435920678902,
-                                                        -1.6407089263496593,
-                                                        -1.6402258867302650,
-                                                        -1.6385129037676089,
-                                                        -1.6347792174759015,
-                                                        -1.6305586669299073},
-                            .coordinates_y = (double[]){1.0480636602087035,
-                                                        1.0493755497612287,
-                                                        1.0514671575927572,
-                                                        1.0534722445633213,
-                                                        1.0542046385483603,
-                                                        1.0547164721773521,
-                                                        1.0533273692294689,
-                                                        1.0520024848712857,
-                                                        1.0501407684855848,
-                                                        1.0482056448969534,
-                                                        1.0476275868846483,
-                                                        1.0468219154126883},
-                            .coordinates_xyz = (double[12*3]){-1},
-                            .edge_type = gc_edges,
-                            .num_corners = 12}},
-      // number of reference cells
-      1);
   }
 
   free_grid_cell(overlap_cell);
