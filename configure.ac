@@ -189,7 +189,7 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_couple_config_parallel.sh                 \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
-        tests/test_grid_coupling.sh                          \
+        examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
         util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml                          \

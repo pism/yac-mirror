@@ -1,7 +1,7 @@
 #! @SHELL@
 USE_MPI=@USE_MPI@
 if [ "x$USE_MPI" = xyes ]; then
-  @MPI_LAUNCH@ -n 2 ./test_grid_coupling.x
+  @MPI_LAUNCH@ -n 2 ./toy_coupling.x
 else
   exit 77
 fi

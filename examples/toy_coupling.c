@@ -43,7 +43,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "tests.h"
+
 #include "interface.h"
 #include "points.h"
 #include "geometry.h"
@@ -113,14 +113,13 @@ int main (void) {
     break;
 
   default:
-    PUT_ERR("Too many processes have been launched\n");
-    return TEST_EXIT_CODE;
+    abort_message ("Too many processes have been launched", __FILE__, __LINE__ );
+
   }
 
   MPI_Finalize ();
 #endif
 
-  return TEST_EXIT_CODE;
 }
 
 /* -------------------------------------------------------------------- */
