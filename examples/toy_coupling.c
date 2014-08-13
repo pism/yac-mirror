@@ -70,6 +70,7 @@ int subdomain_id;
 
 int nbr_fields;
 
+double * recv_buffer;
 double * send_buffer;
 
 double * buffer;
@@ -211,7 +212,7 @@ void dummy_compA () {
 
   for ( i = 0; i < nbr_cells; ++i ) {
     fscanf ( inData, inFormat1, &buffer_lon[i] );
-    printf ("point buffer_lat %i : %lf \n", i, buffer_lon[i]);
+    // printf ("point buffer_lat %i : %lf \n", i, buffer_lon[i]);
    }
 
 #ifdef EXACT
@@ -229,13 +230,13 @@ void dummy_compA () {
 
     for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
       buffer_lonv[i*nbr_vertices_per_cell+j] = buffer[j];
-      printf ("vertex buffer_lonv %i : %lf \n", i*nbr_vertices_per_cell+j, buffer[j]);
+      // printf ("vertex buffer_lonv %i : %lf \n", i*nbr_vertices_per_cell+j, buffer[j]);
     }
   }
 
   for ( i = 0; i < nbr_cells; ++i ) {
     fscanf ( inData, inFormat1, &buffer_lat[i] );
-    printf ("point buffer_lat %i : %lf \n", i, buffer_lat[i]);
+    // printf ("point buffer_lat %i : %lf \n", i, buffer_lat[i]);
   }
 
 #ifdef EXACT
@@ -253,7 +254,7 @@ void dummy_compA () {
 
     for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
       buffer_latv[i*nbr_vertices_per_cell+j] = buffer[j];
-      printf ("vertex buffer_latv %i : %f \n", i*nbr_vertices_per_cell+j, buffer[j]);
+      // printf ("vertex buffer_latv %i : %f \n", i*nbr_vertices_per_cell+j, buffer[j]);
     }
 
   }
@@ -324,8 +325,10 @@ void dummy_compA () {
 
   // Data exchange
 
-  send_buffer = malloc (nbr_cells * sizeof (*buffer) );
+  recv_buffer = malloc (nbr_cells * sizeof (*recv_buffer) );
+  send_buffer = malloc (nbr_cells * sizeof (*send_buffer) );
 
+  for ( i = 0; i < nbr_cells; ++i ) recv_buffer[i] = 20.0;
   for ( i = 0; i < nbr_cells; ++i ) send_buffer[i] = (double) i;
 
   // Send fields to compB
@@ -346,17 +349,17 @@ void dummy_compA () {
 
   }
 
+/*
   //
   // Receive fields from compB
   // -------------------------
 
-/*
   {
     double *domain_data[1];
     double **collection_data[1];
 
-    domain_data[i] = send_buffer;
-    collection_data[i] = &(domain_data[i]);
+    domain_data[0] = recv_buffer;
+    collection_data[0] = &(domain_data[0]);
 
     // BtoA
 
@@ -388,7 +391,7 @@ void dummy_compA () {
   vtk_write_cell_scalars_int(vtk_file, global_index, nbr_cells,
                              "global_cell_id");
 
-  // vtk_write_cell_scalars_double(vtk_file, send_buffer, nbr_cells, "cell_in");
+  vtk_write_cell_scalars_double(vtk_file, recv_buffer, nbr_cells, "cell_in");
 
   vtk_close(vtk_file);
 
@@ -408,7 +411,9 @@ void dummy_compA () {
   free( global_index );
   free( owner_local );
 
+  free (recv_buffer);
   free (send_buffer);
+
   free (field_id);
 
   yac_cfinalize ();
@@ -544,14 +549,21 @@ void dummy_compB () {
 
  // Data exchange
 
+  recv_buffer = malloc ( total_nbr_cells * sizeof (*recv_buffer) );
   send_buffer = malloc ( total_nbr_cells * sizeof (*send_buffer) );
 
-  for ( i = 0; i < total_nbr_cells; ++i ) send_buffer[i] = 20;
+  for ( j = 0; j < nbr_cells[1]; ++j ) {
+     for ( i = 0; i < nbr_cells[0]; ++i ) {
+    	 send_buffer[j*nbr_cells[0]+i] = (float) j;
+    }
+  }
 
+  for ( i = 0; i < total_nbr_cells; ++i ) recv_buffer[i] = 20;
+
+/*
   // Send fields from compB to compA
   // ------------------------------------
 
-/*
   {
     double *point_set_data[1];
     double **domain_data[1];
@@ -562,8 +574,6 @@ void dummy_compB () {
     collection_data[0] = &(domain_data[0]);
 
     // BtoA
-
-    for ( i = 0; i < total_nbr_cells; ++i ) send_buffer[i] = 20;
 
     yac_cput ( field_id[1], 1, collection_data, &info, &ierror );
 
@@ -577,7 +587,7 @@ void dummy_compB () {
     double *domain_data[1];
     double **collection_data[1];
 
-    domain_data[0] = send_buffer;
+    domain_data[0] = recv_buffer;
     collection_data[0] = &(domain_data[0]);
 
     // AtoB
@@ -628,7 +638,7 @@ void dummy_compB () {
   vtk_write_cell_scalars_int(vtk_file, global_index, total_nbr_cells,
                              "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, send_buffer, total_nbr_cells, "cell_in");
+  vtk_write_cell_scalars_double(vtk_file, recv_buffer, total_nbr_cells, "cell_in");
 
   vtk_close(vtk_file);
 
@@ -650,6 +660,7 @@ void dummy_compB () {
   free ( buffer_latv );
 
   free (send_buffer);
+  free (recv_buffer);
   free (field_id);
 
   yac_cfinalize ();
