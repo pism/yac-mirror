@@ -46,7 +46,6 @@
 #include "global_search.h"
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
-#include "fields.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
@@ -61,8 +60,6 @@ delete_interpolation_method_data_request_stack(
 int main (void) {
 
    unsigned i, j;
-
-   unsigned component_id = pointer_to_unique_id(NULL);
 
    { // linear point interpolation (fixed is backup) with two source processes and a
      // single target process the source fields have two struct points per subdomain
@@ -226,17 +223,13 @@ int main (void) {
                   cell_coordinates_x_src[1], cell_coordinates_y_src[1]);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets
       //-------------------------------------
 
-      struct coupling_field * field_src[2];
       struct points * points_per_subdomain[2][2] = {{corner_points_src+0, cell_points_src+0},
                                                     {corner_points_src+1, cell_points_src+1}};
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
-
-      field_src[0] = coupling_field_new("field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 2);
-      field_src[1] = coupling_field_new("field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 2);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -245,8 +238,8 @@ int main (void) {
       struct interpolation_method * method_avg[2];
       struct interpolation_method * method_fixed[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0, 0);
-      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0, 0);
+      method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src, "avg stack", point_sets[0], NULL, 2, 0, 0);
+      method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src, "avg stack", point_sets[1], NULL, 2, 0, 0);
       method_fixed[0] = new_interpolation_method_fixed(1337, search[0], comm_named_p1_src);
       method_fixed[1] = new_interpolation_method_fixed(1337, search[1], comm_named_p2_src);
 
@@ -348,9 +341,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 2);
       }
-
-      coupling_field_delete(field_src[0]);
-      coupling_field_delete(field_src[1]);
 
       free_points(corner_points_src+0);
       free_points(corner_points_src+1);
@@ -552,16 +542,12 @@ int main (void) {
                   coordinates_x_src[1], coordinates_y_src[1]);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets
       //-------------------------------------
 
-      struct coupling_field * field_src[2];
       struct points * points_per_subdomain[2][1] = {{points_src+0},{points_src+1}};
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
-
-      field_src[0] = coupling_field_new("field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 1);
-      field_src[1] = coupling_field_new("field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -569,8 +555,8 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0],field_src[0], 0, 1);
-      method_avg[1] = new_interpolation_method_avg(search[1],field_src[1], 0, 1);
+      method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src, "avg stack", point_sets[0], NULL, 1, 0, 1);
+      method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src, "avg stack", point_sets[1], NULL, 1, 0, 1);
 
       //----------
       // do search
@@ -663,9 +649,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j][0], 1);
       }
-
-      coupling_field_delete(field_src[0]);
-      coupling_field_delete(field_src[1]);
 
       free_points(points_src+0);
       free_points(points_src+1);

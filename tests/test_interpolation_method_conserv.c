@@ -46,7 +46,6 @@
 #include "domain.h"
 #include "global_search.h"
 #include "interpolation_method_conserv.h"
-#include "fields.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
@@ -63,8 +62,6 @@ int main (void) {
    static double tol = 1.0e-10;
 
    unsigned i, j;
-
-   unsigned component_id = pointer_to_unique_id(NULL);
 
    { // conservative remapping with one source and one target process
 
@@ -192,14 +189,11 @@ int main (void) {
       init_points(&cell_points_src, grid_src, CELL, NULL, NULL);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets
       //-------------------------------------
 
-      struct coupling_field * field_src;
       struct points * points_per_subdomain = &cell_points_src;
       struct points ** point_sets = &points_per_subdomain;
-
-      field_src = coupling_field_new("field name", component_id, &l_domain_src, &point_sets, NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -207,8 +201,10 @@ int main (void) {
 
       struct interpolation_method * method_conserv;
 
-      method_conserv = new_interpolation_method_conserv(search[0], field_src, 0, 0,
-                                                        0, CONSERV_DESTAREA);
+      method_conserv =
+        new_interpolation_method_conserv(search[0], &l_domain_src,
+                                         "conserv stack", &point_sets, NULL, 1,
+                                         0, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -277,8 +273,6 @@ int main (void) {
          free(interpolation_plan_element_stack[i]);
       }
       delete_interpolation_method_data_request_stack(data_request, 1);
-
-      coupling_field_delete(field_src);
 
       free_points(&cell_points_src);
 
@@ -443,15 +437,11 @@ int main (void) {
       init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point set
       //-------------------------------------
 
-      struct coupling_field * field_src[2];
       struct points * points_per_subdomain[2] = {&cell_points_src[0],&cell_points_src[1]};
       struct points ** point_sets[2] = {&points_per_subdomain[0],&points_per_subdomain[1]};
-
-      field_src[0] = coupling_field_new("field name", component_id, &l_domain_src[0], &point_sets[0], NULL, 1);
-      field_src[1] = coupling_field_new("field name", component_id, &l_domain_src[1], &point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -459,10 +449,14 @@ int main (void) {
 
       struct interpolation_method * method_conserv[2];
 
-      method_conserv[0] = new_interpolation_method_conserv(search[0], field_src[0], 0, 0,
-                                                           0, CONSERV_DESTAREA);
-      method_conserv[1] = new_interpolation_method_conserv(search[1], field_src[1], 0, 0,
-                                                           0, CONSERV_DESTAREA);
+      method_conserv[0] =
+        new_interpolation_method_conserv(search[0], &l_domain_src[0],
+                                         "conserv stack", &point_sets[0], NULL,
+                                         1, 0, 0, 0, CONSERV_DESTAREA);
+      method_conserv[1] =
+        new_interpolation_method_conserv(search[1], &l_domain_src[1],
+                                         "conserv stack", &point_sets[1], NULL,
+                                         1, 0, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -552,9 +546,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
-
-      coupling_field_delete(field_src[0]);
-      coupling_field_delete(field_src[1]);
 
       free_points(&cell_points_src[0]);
       free_points(&cell_points_src[1]);
@@ -759,20 +750,15 @@ int main (void) {
          init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets
       //-------------------------------------
 
-      struct coupling_field * field_src[NUM_SRC];
       struct points * points_per_subdomain[NUM_SRC] = {&cell_points_src[0],
                                                        &cell_points_src[1],
                                                        &cell_points_src[2]};
       struct points ** point_sets[NUM_SRC] = {&points_per_subdomain[0],
                                               &points_per_subdomain[1],
                                               &points_per_subdomain[2]};
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         field_src[i] = coupling_field_new("field name", component_id,
-                             &l_domain_src[i], &point_sets[i], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -781,8 +767,10 @@ int main (void) {
       struct interpolation_method * method_conserv[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         method_conserv[i] = new_interpolation_method_conserv(search[i], field_src[i], 0, 0,
-                                                              0, CONSERV_DESTAREA);
+         method_conserv[i] =
+          new_interpolation_method_conserv(search[i], &l_domain_src[i],
+                                           "conserv stack", &point_sets[i],
+                                           NULL, 1, 0, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -881,9 +869,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         coupling_field_delete(field_src[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_points(&cell_points_src[i]);
@@ -1119,7 +1104,7 @@ int main (void) {
          init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // initialise masks on source side
       //-------------------------------------
 
       struct mask masks[NUM_SRC];
@@ -1131,10 +1116,9 @@ int main (void) {
          init_mask(masks+i, mask_values[i], cell_points_src+i);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets and masks
       //-------------------------------------
 
-      struct coupling_field * field_src[NUM_SRC];
       struct points * points_per_subdomain[NUM_SRC] = {&cell_points_src[0],
                                                        &cell_points_src[1],
                                                        &cell_points_src[2]};
@@ -1148,11 +1132,6 @@ int main (void) {
                                            masks_per_subdomain[1],
                                            masks_per_subdomain[2]};
 
-      for (int i = 0; i < NUM_SRC; ++i)
-         field_src[i] = coupling_field_new("field name", component_id,
-                             &l_domain_src[i], &point_sets[i],
-                             &mask_sets[i], 1);
-
       //----------------------------------------
       // test generation of interpolation method
       //----------------------------------------
@@ -1164,8 +1143,10 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          for (int j = 0; j < 4; ++j)
             method_conserv[i][j] =
-               new_interpolation_method_conserv(search[i], field_src[i], 0, 0,
-                                                j&1, normalisation[j>>1]);
+               new_interpolation_method_conserv(search[i], &l_domain_src[i],
+                                                "conserv stack", &point_sets[i],
+                                                &mask_sets[i], 1, 0, 0, j&1,
+                                                normalisation[j>>1]);
 
       //----------
       // do search
@@ -1321,9 +1302,6 @@ int main (void) {
             delete_interpolation_method_data_request_stack(data_request[j][k], 1);
          }
       }
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         coupling_field_delete(field_src[i]);
 
       for (i = 0; i < NUM_SRC; ++i)
          free_mask(&masks[i]);
@@ -1572,7 +1550,7 @@ int main (void) {
          init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL);
 
       //-------------------------------------
-      // set up coupling field on source side
+      //initialise masks on source side
       //-------------------------------------
 
       struct mask masks[NUM_SRC];
@@ -1584,10 +1562,9 @@ int main (void) {
          init_mask(masks+i, mask_values[i], cell_points_src+i);
 
       //-------------------------------------
-      // set up coupling field on source side
+      // set up point sets and masks
       //-------------------------------------
 
-      struct coupling_field * field_src[NUM_SRC];
       struct points * points_per_subdomain[NUM_SRC] = {&cell_points_src[0],
                                                        &cell_points_src[1],
                                                        &cell_points_src[2]};
@@ -1601,11 +1578,6 @@ int main (void) {
                                            masks_per_subdomain[1],
                                            masks_per_subdomain[2]};
 
-      for (int i = 0; i < NUM_SRC; ++i)
-         field_src[i] = coupling_field_new("field name", component_id,
-                             &l_domain_src[i], &point_sets[i],
-                             &mask_sets[i], 1);
-
       //----------------------------------------
       // test generation of interpolation method
       //----------------------------------------
@@ -1617,8 +1589,10 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          for (int j = 0; j < 4; ++j)
             method_conserv[i][j] =
-               new_interpolation_method_conserv(search[i], field_src[i], 0,
-                                                0, j&1, normalisation[j>>1]);
+               new_interpolation_method_conserv(search[i], &l_domain_src[i],
+                                                "conserv stack", &point_sets[i],
+                                                &mask_sets[i], 1, 0, 0, j&1,
+                                                normalisation[j>>1]);
 
       //----------
       // do search
@@ -1774,9 +1748,6 @@ int main (void) {
             delete_interpolation_method_data_request_stack(data_request[j][k], 1);
          }
       }
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         coupling_field_delete(field_src[i]);
 
       for (i = 0; i < NUM_SRC; ++i)
          free_mask(&masks[i]);

@@ -56,7 +56,11 @@
 /**
  * constructor for a interpolation method of type interpolation_method_patch
  * @param[in] search              global search object that is to be used for the interpolation
- * @param[in] field               source field that is to be used for the interpolation
+ * @param[in] domain              %domain of the local process
+ * @param[in] stack_name          name of the interpolation stack
+ * @param[in] points              points to be used for the weight generation
+ * @param[in] masks               mask to be used for the weight generation
+ * @param[in] num_pointsets       number of point sets
  * @param[in] polynom_order       order of the polynomial to be fitted
  * @param[in] gauss_order         gauss_order, is transferred into the number of gauss points per cell
  * @param[in] extent_source_patch allow extension of the overlapping patch by one row of neighbouring cells
@@ -66,7 +70,11 @@
  */
 struct interpolation_method *
 new_interpolation_method_patch ( struct global_search * search,
-                                 struct coupling_field * field,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
                                  unsigned polynom_order,
                                  unsigned gauss_order,
                                  unsigned extent_source_patch,
@@ -76,7 +84,11 @@ new_interpolation_method_patch ( struct global_search * search,
 /**
  * constructor for a interpolation method of type interpolation_method_patch
  * @param[in] search              global search object that is to be used for the interpolation
- * @param[in] field               source field that is to be used for the interpolation
+ * @param[in] domain              %domain of the local process
+ * @param[in] stack_name          name of the interpolation stack
+ * @param[in] points              points to be used for the weight generation
+ * @param[in] masks               mask to be used for the weight generation
+ * @param[in] num_pointsets       number of point sets
  * @param[in] polynom_order       order of the polynomial to be fitted
  * @param[in] gauss_order         gauss_order, is transferred into the number of gauss points per cell
  * @param[in] extent_source_patch allow extension of the overlapping patch by one row of neighbouring cells
@@ -87,7 +99,11 @@ new_interpolation_method_patch ( struct global_search * search,
  */
 struct interpolation_method *
 new_interpolation_method_patch_mask ( struct global_search * search,
-                                      struct coupling_field * field,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
                                       unsigned polynom_order,
                                       unsigned gauss_order,
                                       unsigned extent_source_patch,

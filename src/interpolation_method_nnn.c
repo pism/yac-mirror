@@ -80,7 +80,6 @@
 #include "utils.h"
 #include "geometry.h"
 #include "grid.h"
-#include "fields.h"
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
@@ -132,7 +131,10 @@ struct interpolation_method_nnn {
    void (*finish_callback)(void * user_data); //!< callback routine that is called once the interpolation is finished
    void * finish_user_data;                   //!< user data that is passed to finish_callback
    struct global_search * search;             //!< global search object used a the basis for the interpolation
-   struct coupling_field * field;             //!< field to be used for the interpolation
+   struct domain * domain;
+   struct points *** points;
+   struct mask *** masks;
+   unsigned num_pointsets;
    unsigned n;                                //!< number of nearest neighbours per target point
    unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
@@ -246,7 +248,7 @@ static void generate_tag_string(char * buf,  size_t buffer_size,
                                 char const * tag_base_str,
                                 char const * source_domain_name,
                                 char const * target_domain_name,
-                                char const * field_name,
+                                char const * stack_name,
                                 unsigned points_idx,
                                 unsigned n,
                                 unsigned use_source_mask,
@@ -255,7 +257,7 @@ static void generate_tag_string(char * buf,  size_t buffer_size,
 
    int ret_val;
    ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
-                      source_domain_name, target_domain_name, field_name,
+                      source_domain_name, target_domain_name, stack_name,
                       points_idx, n, use_source_mask,
                       unique_interpolation_method_id, tag_str);
 
@@ -264,7 +266,8 @@ static void generate_tag_string(char * buf,  size_t buffer_size,
 }
 
 static void
-generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) {
+generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
+                                      char const * stack_name) {
 
    char const * str_base_str                         = "interpolation method nnn";
    char const * str_results_or_search_request_header = "results or search request header";
@@ -278,19 +281,13 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
 
    search = get_global_search((struct interpolation_method *)method);
 
-   struct communicator * comm;
-
-   comm = get_domain_comm(get_coupling_field_domain(method->field));
+   struct communicator * comm = get_domain_comm(method->domain);
 
    char const * source_domain_name;
    char const * target_domain_name;
 
    source_domain_name = get_local_domain_name(search);
    target_domain_name = get_remote_domain_name(search);
-
-   char const * field_name;
-
-   field_name = get_coupling_field_name(method->field);
 
    unsigned max_tag_strlen;
 
@@ -301,7 +298,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
                       strlen(source_domain_name) +
                       strlen(target_domain_name) +
-                      strlen(field_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                      strlen(stack_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
                                                                  // (+ 10) for n
                                                                  // (+ 2)  for mask handling
                                                                  // (+ 10) for unique_method_id
@@ -312,42 +309,42 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method) 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results_or_search_request_header);
    method->tags.results_or_search_request_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_search_request);
    method->tags.search_request = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results);
    method->tags.results = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1);
    method->tags.global_id_exchange_1 = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2);
    method->tags.global_id_exchange_2 = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, field_name, method->points_idx, method->n,
+                       target_domain_name, stack_name, method->points_idx, method->n,
                        method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_finished);
@@ -641,15 +638,13 @@ static void add_src_point_to_results(struct tgt_point_results src_point,
  * target cell, to list of cells being checked in the next iteration
  */
 static void add_neighbours(struct tgt_point_search_data * search_data,
-                           struct coupling_field * field) {
+                           struct domain * domain) {
 
    unsigned i, j, k;
    unsigned num_neigh = 0;
    unsigned num_cells;
 
    num_cells = search_data->num_cells_to_be_processed + search_data->num_processed_cells;
-
-   struct domain * domain = get_coupling_field_domain(field);
 
    // for all cells that have been processed in the last iteration
    for (i = search_data->num_cells_to_be_processed; i < num_cells; ++i) {
@@ -742,7 +737,8 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
 //! searches in the local data for source points
 static void
 nnn_search_local(struct search_data * search_data, unsigned points_idx,
-                 struct coupling_field * field, unsigned num_src_per_tgt,
+                 struct domain * domain, struct points *** points,
+                 struct mask *** masks, unsigned num_src_per_tgt,
                  unsigned use_source_mask) {
 
    unsigned i, j, k, l;
@@ -750,15 +746,13 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
    init_grid_cell(&cell);
 
-   struct domain * domain = get_coupling_field_domain(field);
    unsigned num_subdomains = get_num_subdomains(domain);
 
    unsigned * local_cell_ids = NULL;
    unsigned local_cell_ids_array_size = 0;
    unsigned num_cell_ids = 0;
 
-   enum location location =
-      get_coupling_field_pointsets(field)[0][points_idx]->location;
+   enum location location = points[0][points_idx]->location;
 
    int comm_rank = get_comm_rank(get_domain_comm(domain));
 
@@ -843,9 +837,8 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
                double lonlat[2], xyz[3];
 
-               get_point_coordinates(
-                  get_coupling_field_pointsets(field)[subdomain_id][points_idx],
-                                               local_point_idx[k], lonlat);
+               get_point_coordinates(points[subdomain_id][points_idx],
+                                     local_point_idx[k], lonlat);
 
                LLtoXYZ(lonlat[0], lonlat[1], xyz);
 
@@ -854,7 +847,6 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
                src_point.distance = get_vector_angle(xyz, curr_tgt_point_data->circle.base_vector);
                src_point.global_id = global_ids[local_point_idx[k]];
 
-               struct mask *** masks = get_coupling_field_masks(field);
                struct mask * mask;
 
                if (masks != NULL)
@@ -926,7 +918,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
          } else {
 
             // add neighbour cells of all cells that have just been processes
-            add_neighbours(curr_tgt_point_data, field);
+            add_neighbours(curr_tgt_point_data, domain);
          }
 
       } while (curr_tgt_point_data->num_cells_to_be_processed > 0);
@@ -1178,8 +1170,7 @@ static void detect_local_points(struct intermediate_method_data * data) {
    search_data = &(data->search_data);
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
 
-   struct domain * domain =
-      get_coupling_field_domain(method->field);
+   struct domain * domain = method->domain;
 
    int comm_rank;
 
@@ -1208,8 +1199,7 @@ static void detect_local_points(struct intermediate_method_data * data) {
    // if some points were found
    if (num_global_ids > 0) {
 
-      enum location location =
-        get_coupling_field_pointsets(method->field)[0][method->points_idx]->location;
+      enum location location = method->points[0][method->points_idx]->location;
 
       int * matched_global_ids;
       unsigned * local_ids;
@@ -1292,7 +1282,7 @@ static void generate_data_request(struct intermediate_method_data * data) {
    search_data = &(data->search_data);
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    points_idx = method->points_idx;
-   num_pointsets = get_coupling_field_num_pointsets(method->field);
+   num_pointsets = method->num_pointsets;
    method->data_request[0] = malloc(num_pointsets *
                                     sizeof(*(method->data_request[0])));
    data_request = method->data_request[0];
@@ -1397,7 +1387,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
    data_request = ((struct interpolation_method_nnn*)(data->method_stack[0]))->data_request[0];
-   num_pointsets = get_coupling_field_num_pointsets(((struct interpolation_method_nnn*)(data->method_stack[0]))->field);
+   num_pointsets = ((struct interpolation_method_nnn*)(data->method_stack[0]))->num_pointsets;
 
    unsigned * src_indices;
 
@@ -1513,7 +1503,7 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
    unsigned i;
 
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
-   comm = get_domain_comm(get_coupling_field_domain(method->field));
+   comm = get_domain_comm(method->domain);
    comm_size = get_comm_size(comm);
 
    // search for target points for which the number of found source
@@ -1568,7 +1558,7 @@ set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn *
 
    comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
                       method->tags.results_or_search_request_header,
-                      get_domain_comm(get_coupling_field_domain(method->field)),
+                      get_domain_comm(method->domain),
                       user_data, recv_results_or_search_request_callback,
                       NULL, MSG_PRIO_HIGH);
 }
@@ -1642,7 +1632,8 @@ static void recv_results_callback(struct communicator * comm, struct comm_messag
    }
 
    // local search
-   nnn_search_local(search_data, method->points_idx, method->field, method->n,
+   nnn_search_local(search_data, method->points_idx, method->domain,
+                    method->points, method->masks, method->n,
                     method->use_source_mask);
 
    int request_flag;
@@ -1686,7 +1677,7 @@ nnn_search_remote(struct intermediate_method_data * data,
    struct communicator * comm;
 
    method = (struct interpolation_method_nnn*)(data->method_stack[0]);
-   comm = get_domain_comm(get_coupling_field_domain(method->field));
+   comm = get_domain_comm(method->domain);
 
    unsigned comm_size, comm_rank;
 
@@ -1833,11 +1824,11 @@ static void receive_search_request_callback(struct communicator * comm,
    search_data = malloc(1 * sizeof(*search_data));
    search_data->orig_rank = msg.src_rank;
    unpack_tgt_search_request(buffer, buffer_size, &position, num_tgt_points,
-                             get_coupling_field_domain(method->field),
-                             method->n, search_data, comm);
+                             method->domain, method->n, search_data, comm);
 
    // local search
-   nnn_search_local(search_data, method->points_idx, method->field, method->n,
+   nnn_search_local(search_data, method->points_idx, method->domain,
+                    method->points, method->masks, method->n,
                     method->use_source_mask);
 
    int request_flag;
@@ -1908,7 +1899,11 @@ recv_results_or_search_request_callback(struct communicator * comm,
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
 new_interpolation_method_nnn_mask(struct global_search * search,
-                                  struct coupling_field * field,
+                                  struct domain * domain,
+                                  char const * stack_name,
+                                  struct points *** points,
+                                  struct mask *** masks,
+                                  unsigned num_pointsets,
                                   unsigned n, unsigned points_idx,
                                   unsigned use_source_mask) {
 
@@ -1918,7 +1913,10 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 
    method->vtable = &interpolation_method_nnn_vtable;
    method->search = search;
-   method->field = field;
+   method->domain = domain;
+   method->points = points;
+   method->masks = masks;
+   method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
    method->n = n;
@@ -1927,18 +1925,21 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 
    init_interpolation_method((struct interpolation_method *)method, search);
 
-   generate_interpolation_method_nnn_tag(method);
+   generate_interpolation_method_nnn_tag(method, stack_name);
 
-   // ensure that field has the right point data
-
-   unsigned num_pointsets = get_coupling_field_num_pointsets(field);
+   // ensure that the right point data is available
 
    if (num_pointsets == 0)
-      abort_message ("ERROR(new_interpolation_method_nnn): field does have "
-                     "data points\n", __FILE__, __LINE__);
-   if (num_pointsets <= points_idx)
-      abort_message ("ERROR(new_interpolation_method_nnn): invalid points "
-                     "index\n", __FILE__, __LINE__);
+      abort_message ("ERROR(new_interpolation_method_nnn): missing "
+                     "data points.", __FILE__, __LINE__);
+
+   if ((points_idx >= num_pointsets) || (points_idx < 0))
+      abort_message ("ERROR(new_interpolation_method_nnn): invalid "
+                     "points_idx.", __FILE__, __LINE__);
+
+   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_nnn): no point set "
+                     "data available", __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
@@ -1946,13 +1947,18 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
 new_interpolation_method_nnn(struct global_search * search,
-                             struct coupling_field * field,
+                             struct domain * domain,
+                             char const * stack_name,
+                             struct points *** points,
+                             struct mask *** masks,
+                             unsigned num_pointsets,
                              unsigned n, unsigned points_idx) {
 
    unsigned use_source_mask = 1;
 
    return (struct interpolation_method *)new_interpolation_method_nnn_mask(
-      search, field, n, points_idx, use_source_mask);
+      search, domain, stack_name, points, masks, num_pointsets, n, points_idx,
+      use_source_mask);
 }
 
 /**
@@ -2021,7 +2027,7 @@ remove_points(unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
  * searches for a source cell that is relatively close using brute force 
  */
 static void check_initial_cells(struct search_data * search_data,
-                                struct coupling_field * field) {
+                                struct domain * domain) {
 
    unsigned i, j, k;
    unsigned num_missing_cells = 0;
@@ -2055,8 +2061,6 @@ static void check_initial_cells(struct search_data * search_data,
    for (i = 0; i < search_data->num_tgt_points; ++i)
       ENSURE_ARRAY_SIZE(search_data->tgt_point_data[i].local_cells,
                         search_data->tgt_point_data[i].local_cells_array_size, 1);
-
-   struct domain * domain = get_coupling_field_domain(field);
 
    unsigned num_subdomains;
 
@@ -2137,10 +2141,12 @@ static void do_search_continue_nnn_2(void * user_data,
       //---------------------------------------------------------
       // ensure that every target point has a initial source cell
       //---------------------------------------------------------
-      check_initial_cells(&(data->search_data), method_nnn->field);
+      check_initial_cells(&(data->search_data), method_nnn->domain);
 
-      nnn_search_local(&(data->search_data), method_nnn->points_idx, method_nnn->field,
-                       method_nnn->n, method_nnn->use_source_mask);
+      nnn_search_local(&(data->search_data), method_nnn->points_idx,
+                       method_nnn->domain, method_nnn->points,
+                       method_nnn->masks, method_nnn->n,
+                       method_nnn->use_source_mask);
 
       request_flag = nnn_search_remote(data, &(data->search_data));
    }
@@ -2149,8 +2155,7 @@ static void do_search_continue_nnn_2(void * user_data,
    if (!request_flag)
       finish_nnn_interpolation(data);
 
-   struct communicator * domain_comm =
-      get_domain_comm(get_coupling_field_domain(method_nnn->field));
+   struct communicator * domain_comm = get_domain_comm(method_nnn->domain);
 
    if (get_comm_size(domain_comm) > 1) {
 
@@ -2202,7 +2207,7 @@ static void do_search_continue_nnn(void * user_data,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          method_nnn->tags.global_id_exchange_2,
-                         get_domain_comm(get_coupling_field_domain(method_nnn->field)),
+                         get_domain_comm(method_nnn->domain),
                          do_search_continue_nnn_2, data);
 }
 
@@ -2260,7 +2265,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    struct intermediate_method_data * data;
    struct search_data * search_data;
 
-   struct domain * domain = get_coupling_field_domain(method_nnn->field);
+   struct domain * domain = method_nnn->domain;
 
    struct communicator * domain_comm = get_domain_comm(domain);
    unsigned comm_size;
@@ -2349,8 +2354,7 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   struct communicator * domain_comm =
-      get_domain_comm(get_coupling_field_domain(method_nnn->field));
+   struct communicator * domain_comm = get_domain_comm(method_nnn->domain);
 
    exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
                            domain_comm);

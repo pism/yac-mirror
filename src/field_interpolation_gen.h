@@ -1,0 +1,166 @@
+/**
+ * @file field_interpolation_gen.h
+ *
+ * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
+
+#ifndef FIELD_INTERPOLATION_GEN_H
+#define FIELD_INTERPOLATION_GEN_H
+
+#include "fields.h"
+#include "communicator.h"
+#include "interpolation_method.h"
+#include "interpolation_plan.h"
+#include "global_search.h"
+#include "field_interpolation_gen_tgt.h"
+
+/** \example test_field_interpolation.c
+ * This shows how to use the field interpolation routines.
+ */
+
+/** \example test_field_interpolation_parallel.c
+ * This contains a parallel example for the usage of field interpolation. The
+ * example uses two source and two target processes.
+ */
+
+/**
+ * \example test_field_interpolation_parallel2.c
+ * This contains a parallel example for the usage of field interpolation. The
+ * example uses two source and two target processes. In addition to
+ * \ref test_field_interpolation_parallel.c the data distribution is more
+ * complex and it makes use of masks.
+ */
+ 
+typedef struct field_interpolation_gen * field_interpolation_gen;
+typedef struct field_interpolation * field_interpolation;
+
+struct field_interpolation_gen_vtable {
+
+   void (*enddef)(field_interpolation_gen interpolation_gen);
+   field_interpolation (*get_field_interpolation)
+     (field_interpolation_gen interpolation_gen, char const * local_field_name,
+      char const * remote_field_name);
+   void (*delete)(field_interpolation_gen interpolation_gen);
+};
+
+struct field_interpolation_vtable {
+   void (*put)(field_interpolation interpolation, double *** data);
+   void (*get)(field_interpolation interpolation, double ** data);
+   void (*delete)(field_interpolation interpolation);
+};
+
+struct field_interpolation_gen {
+
+   struct field_interpolation_gen_vtable * vtable;
+};
+
+struct field_interpolation {
+
+   struct field_interpolation_vtable * vtable;
+};
+
+/**
+ * generates a field interpolation generator
+ * @param[in] points                  point sets
+ * @param[in] num_pointsets           number of point sets in points
+ * @param[in] field_config_name       name if the target field configuration
+ * @param[in] search                  global search data that is to be used for
+ *                                    the interpolation
+ * @param[in] other_field_config_name name of partner field
+ * @param[in] is_source               is the local process the source for the
+ *                                    interpolation
+ * @param[in] is_target               is the local process the target for the
+ *                                    interpolation
+ * @param[in] methods                 interpolation methods that are to be used
+ *                                    for the interpolation
+ * @param[in] points_idx              which points set of the domain is to be
+ *                                     interpolated
+ * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
+ *
+ * \remarks - a process can be source and target
+ * \remarks - methods argument is ignored on processes that are no source
+ * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
+ */
+struct field_interpolation_gen *
+new_field_interpolation_gen(struct points *** points,
+                            unsigned num_pointsets,
+                            char const * field_config_name,
+                            struct global_search * search,
+                            const char * other_field_config_name,
+                            unsigned is_source, unsigned is_target,
+                            struct interpolation_method ** methods,
+                            unsigned points_idx);
+
+/**
+ * generates a field interpolation generator
+ * @param[in] points                  point sets
+ * @param[in] masks                   masks
+ * @param[in] num_pointsets           number of point sets in points
+ * @param[in] field_config_name       name if the target field configuration
+ * @param[in] search                  global search data that is to be used for
+ *                                    the interpolation
+ * @param[in] other_field_config_name name of partner field
+ * @param[in] is_source               is the local process the source for the interpolation
+ * @param[in] is_target               is the local process the target for the interpolation
+ * @param[in] methods                 interpolation methods that are to be used for the
+ *                                    interpolation
+ * @param[in] points_idx              which points set is to of the domain is to interpolated
+ * @param[in] mask_handling           how to handle masked target points
+ * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
+ *
+ * \remarks - a process can be source and target
+ * \remarks - methods argument is ignored on processes that are no source
+ * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
+ */
+struct field_interpolation_gen *
+new_field_interpolation_gen_mask(struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 char const * field_config_name,
+                                 struct global_search * search,
+                                 const char * other_field_config_name,
+                                 unsigned is_source, unsigned is_target,
+                                 struct interpolation_method ** methods,
+                                 unsigned points_idx,
+                                 enum field_interpolation_tgt_mask_handling
+                                   mask_handling);
+
+void enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
+
+struct field_interpolation *
+get_field_interpolation(field_interpolation_gen interpolation_gen,
+                        char const * local_field_name,
+                        char const * remote_field_name);
+
+void delete_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
+
+// dimensions of data: [subdomain idx][points set idx]
+void put_field(struct field_interpolation * interpolation, double *** data);
+void get_field(struct field_interpolation * interpolation, double ** data);
+
+void delete_field_interpolation(struct field_interpolation * interpolation);
+
+#endif // FIELD_INTERPOLATION_GEN_H

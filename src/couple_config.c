@@ -51,9 +51,9 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
-#include "field_interpolation.h"
-#include "field_interpolation_src.h"
-#include "field_interpolation_tgt.h"
+#include "field_interpolation_gen.h"
+#include "field_interpolation_gen_src.h"
+#include "field_interpolation_gen_tgt.h"
 
 #ifdef USE_XML2
 
@@ -78,7 +78,7 @@ struct transient {
   enum transient_type type;
   unsigned points_idx;
 
-  struct field_interpolation * interpolation;
+  struct field_interpolation_gen * interpolation_gen;
 
   int couple_idx;    //!< couple index for XML access
   int transient_idx; //!< transient index for XML access
@@ -204,34 +204,40 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (AVERAGE):
       {
-		unsigned partial_cov = 0;
+        unsigned partial_cov = 0;
 
-		if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
-											  i, "partial_coverage")) {
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+                                                i, "partial_coverage")) {
 
-			const char * partial_cov_str =
-			  yac_xml_get_interpolation_parameter_value_string(couple_idx,
-															   transient_idx,
-															   i,
-															   "partial_coverage");
+        const char * partial_cov_str =
+          yac_xml_get_interpolation_parameter_value_string(couple_idx,
+                                                           transient_idx,
+                                                           i,
+                                                           "partial_coverage");
 
-			if (!strcmp(partial_cov_str, "true") ||
-				!strcmp(partial_cov_str, "True") ||
-				!strcmp(partial_cov_str, "TRUE")) {
+        if (!strcmp(partial_cov_str, "true") ||
+            !strcmp(partial_cov_str, "True") ||
+            !strcmp(partial_cov_str, "TRUE")) {
 
-			  partial_cov = 1;
-			} else if (!(!strcmp(partial_cov_str, "false") ||
-						 !strcmp(partial_cov_str, "False") ||
-						 !strcmp(partial_cov_str, "FALSE"))) {
+          partial_cov = 1;
+        } else if (!(!strcmp(partial_cov_str, "false") ||
+                     !strcmp(partial_cov_str, "False") ||
+                     !strcmp(partial_cov_str, "FALSE"))) {
 
-			  abort_message("ERROR: invalid value for average remapping "
-							"XML parameter partial_coverage", __FILE__, __LINE__);
-			}
+          abort_message("ERROR: invalid value for average remapping "
+                        "XML parameter partial_coverage", __FILE__, __LINE__);
+        }
 
-			yac_xml_free_xml_string(partial_cov_str);
-		}
+        yac_xml_free_xml_string(partial_cov_str);
+      }
 
-        interp_method = new_interpolation_method_avg(search, field, points_idx, partial_cov);
+        interp_method =
+          new_interpolation_method_avg(search, get_coupling_field_domain(field),
+                                       get_coupling_field_name(field),
+                                       get_coupling_field_pointsets(field),
+                                       get_coupling_field_masks(field),
+                                       get_coupling_field_num_pointsets(field),
+                                       points_idx, partial_cov);
         break;
       }
       case (N_NEAREST_NEIGHBOR):
@@ -244,35 +250,40 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
         nn = yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                    i, "n" );
-        interp_method = new_interpolation_method_nnn_mask(
-          search, field, nn, points_idx, use_source_mask);
+        interp_method =
+          new_interpolation_method_nnn_mask(search, 
+                                            get_coupling_field_domain(field),
+                                            get_coupling_field_name(field),
+                                            get_coupling_field_pointsets(field),
+                                            get_coupling_field_masks(field),
+                                            get_coupling_field_num_pointsets(field),
+                                            nn, points_idx, use_source_mask);
         break;
       }
       case (CONSERVATIVE):
       {
-    	int enforced_conserv = 0;
+        int enforced_conserv = 0;
         int partial_cov = 0;
         enum interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
 
         if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
-        										i, "enforced_conservation")) {
+                                                i, "enforced_conservation")) {
           const char * enforced_conserv_str =
             yac_xml_get_interpolation_parameter_value_string(couple_idx,
-														   transient_idx,
-														   i,
-														   "enforced_conservation");
+                                                             transient_idx, i,
+                                                             "enforced_conservation");
           if (!strcmp(enforced_conserv_str, "true") ||
-			  !strcmp(enforced_conserv_str, "True") ||
-			  !strcmp(enforced_conserv_str, "TRUE")) {
+              !strcmp(enforced_conserv_str, "True") ||
+              !strcmp(enforced_conserv_str, "TRUE")) {
 
-        	  enforced_conserv = 1;
+            enforced_conserv = 1;
           } else if (!(!strcmp(enforced_conserv_str, "false") ||
-        		  	   !strcmp(enforced_conserv_str, "False") ||
+                       !strcmp(enforced_conserv_str, "False") ||
                        !strcmp(enforced_conserv_str, "FALSE"))) {
 
-        	abort_message("ERROR: invalid value for conservative remapping "
-						"XML parameter enforced_conservation", __FILE__, __LINE__);
+            abort_message("ERROR: invalid value for conservative remapping "
+            "XML parameter enforced_conservation", __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(enforced_conserv_str);
@@ -327,11 +338,15 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
           yac_xml_free_xml_string(normalisation_str);
         }
 
-        interp_method = new_interpolation_method_conserv(search, field,
-                                                         points_idx,
-                                                         enforced_conserv,
-                                                         partial_cov,
-                                                         normalisation);
+        interp_method =
+          new_interpolation_method_conserv(search,
+                                           get_coupling_field_domain(field),
+                                           get_coupling_field_name(field),
+                                           get_coupling_field_pointsets(field),
+                                           get_coupling_field_masks(field),
+                                           get_coupling_field_num_pointsets(field),
+                                           points_idx, enforced_conserv,
+                                           partial_cov, normalisation);
         break;
       }
       case (INDEX_BASED):
@@ -383,9 +398,16 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
         else
            extrapolation = 0;
 
-        interp_method = new_interpolation_method_patch_mask(
-          search, field, p_order, g_order, extension, extrapolation, points_idx,
-          use_source_mask);
+        interp_method =
+          new_interpolation_method_patch_mask(search,
+                                              get_coupling_field_domain(field),
+                                              get_coupling_field_name(field),
+                                              get_coupling_field_pointsets(field),
+                                              get_coupling_field_masks(field),
+                                              get_coupling_field_num_pointsets(field),
+                                              p_order, g_order, extension,
+                                              extrapolation, points_idx,
+                                              use_source_mask);
         break;
       }
       case (FIXED_VALUE):
@@ -494,7 +516,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->type = type;
   curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
   curr_transient->interpolation_method_stack = NULL;
-  curr_transient->interpolation = NULL;
+  curr_transient->interpolation_gen = NULL;
 
   enum reduction_type reduction_operation;
 
@@ -625,18 +647,18 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       exit(EXIT_FAILURE);
     }
 
-	int source_transient_grid_ref_id = 
-	  yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
-	int source_grid_id = 
-	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
-	  source_transient_grid_ref_id);
+    int source_transient_grid_ref_id = 
+      yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
+    int source_grid_id = 
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
+      source_transient_grid_ref_id);
     const char * source_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(source_grid_id);
     int target_transient_grid_ref_id = 
-	  yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
-	int target_grid_id = 
-	  yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
-	  target_transient_grid_ref_id);
+      yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
+    int target_grid_id = 
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
+      target_transient_grid_ref_id);
     const char * target_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
 
@@ -948,13 +970,18 @@ generate_interpolations() {
                                                   curr_transient->field,
                                                   curr_transient->points_idx);
 
-            // generate field_interpolation
-            curr_transient->interpolation =
-              new_field_interpolation_src(curr_transient->field,
-                                          curr_domain_pair->search,
-                                          get_coupling_field_name(
-                                            curr_transient->field),
-                                          curr_transient->interpolation_method_stack);
+            // generate field_interpolation_gen
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_src(get_coupling_field_pointsets(
+                                                curr_transient->field),
+                                              get_coupling_field_num_pointsets(
+                                                curr_transient->field),
+                                              get_coupling_field_name(
+                                                curr_transient->field),
+                                              curr_domain_pair->search,
+                                              get_coupling_field_name(
+                                                curr_transient->field),
+                                              curr_transient->interpolation_method_stack);
           } else {
 
             curr_transient->interpolation_method_stack = NULL;
@@ -964,22 +991,29 @@ generate_interpolations() {
             // use_target_mask is currently required. If the xml validates
             // against the xsd this check is not required.
             if (yac_xml_use_target_mask_is_set(curr_transient->couple_idx,
-            		                           curr_transient->transient_idx))
+                                               curr_transient->transient_idx))
               use_target_mask = yac_xml_get_use_target_mask(curr_transient->couple_idx,
-            		                                        curr_transient->transient_idx);
+                                                            curr_transient->transient_idx);
 
             enum field_interpolation_tgt_mask_handling mask_handling;
 
             if ( use_target_mask ) mask_handling = TGT_NO_INTERP;
             else mask_handling = TGT_IGNORE_MASK;
 
-            curr_transient->interpolation =
-              new_field_interpolation_tgt_mask(curr_transient->field,
-                                               curr_domain_pair->search,
-                                               get_coupling_field_name(
-                                                 curr_transient->field),
-                                               curr_transient->points_idx,
-                                               mask_handling);
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_tgt_mask(get_coupling_field_pointsets(
+                                                     curr_transient->field),
+                                                   get_coupling_field_masks(
+                                                     curr_transient->field),
+                                                   get_coupling_field_num_pointsets(
+                                                     curr_transient->field),
+                                                   get_coupling_field_name(
+                                                     curr_transient->field),
+                                                   curr_domain_pair->search,
+                                                   get_coupling_field_name(
+                                                     curr_transient->field),
+                                                   curr_transient->points_idx,
+                                                   mask_handling);
           }
         }
       }
@@ -1008,13 +1042,18 @@ finalise_interpolations() {
         struct transient * curr_transient =
           curr_domain_pair->transients + k;
 
-        enddef_field_interpolation(curr_transient->interpolation);
+        enddef_field_interpolation_gen(curr_transient->interpolation_gen);
 
         if (curr_transient->type == SRC) {
 
           set_coupling_field_put_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation);
+                                    get_field_interpolation(
+                                      curr_transient->interpolation_gen,
+                                      get_coupling_field_name(
+                                        curr_transient->field),
+                                      get_coupling_field_name(
+                                        curr_transient->field)));
 
           for (int i = 0; curr_transient->interpolation_method_stack[i] != NULL; ++i)
             delete_interpolation_method(
@@ -1023,13 +1062,22 @@ finalise_interpolations() {
           free(curr_transient->interpolation_method_stack);
           curr_transient->interpolation_method_stack = NULL;
 
-        } else
+          delete_field_interpolation_gen(curr_transient->interpolation_gen);
+
+        } else {
           set_coupling_field_get_op(curr_transient->field,
                                     curr_transient->event_id,
-                                    curr_transient->interpolation);
+                                    get_field_interpolation(
+                                      curr_transient->interpolation_gen,
+                                      get_coupling_field_name(
+                                        curr_transient->field),
+                                      get_coupling_field_name(
+                                        curr_transient->field)));
+          delete_field_interpolation_gen(curr_transient->interpolation_gen);
+        }
                                  
         curr_transient->event_id = -1;
-        curr_transient->interpolation = NULL;
+        curr_transient->interpolation_gen = NULL;
       }
     }
   }
