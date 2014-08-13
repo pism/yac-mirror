@@ -73,15 +73,7 @@ int nbr_fields;
 double * recv_buffer;
 double * send_buffer;
 
-double * buffer;
-
-double * buffer_lon;
-double * buffer_lat;
-
-double * buffer_lonv;
-double * buffer_latv;
-
-int * cell_to_vertex;
+double * buffer = NULL;
 
 int * global_index;
 int * owner_local;
@@ -127,6 +119,229 @@ int main (void) {
 
 #ifdef USE_MPI
 
+struct point_with_index {
+
+  struct point p;
+  int i;
+};
+
+int compare_point_with_index(const void * a,const void * b) {
+
+   const struct point_with_index * a_ = (struct point_with_index*)a;
+   const struct point_with_index * b_ = (struct point_with_index*)b;
+
+  int lon_diff = fabs(a_->p.lon - b_->p.lon) > 1e-9;
+  int lat_diff = fabs(a_->p.lat - b_->p.lat) > 1e-9;
+
+  if (lon_diff) {
+
+    if (a_->p.lon > b_->p.lon) return -1;
+    else return 1;
+
+  } else if (lat_diff) {
+
+    if (a_->p.lat > b_->p.lat) return -1;
+    else return 1;
+  } else
+    return 0;
+}
+
+void remove_duplicated_vertices(double * temp_vertex_lon,
+                                double * temp_vertex_lat,
+                                int * temp_nbr_vertices,
+                                int * old_to_new_id) {
+
+   struct point_with_index * sort_array =
+      malloc(*temp_nbr_vertices * sizeof(*sort_array));
+
+   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+
+      double curr_lon, curr_lat;
+
+      curr_lon = temp_vertex_lon[i];
+      curr_lat = temp_vertex_lat[i];
+
+      while (curr_lon < 0.0) curr_lon += 2.0 * M_PI;
+      while (curr_lon >= 2.0 * M_PI) curr_lon -= 2.0 * M_PI;
+
+      sort_array[i].p.lon = curr_lon;
+      sort_array[i].p.lat = curr_lat;
+
+      sort_array[i].i = i;
+   }
+
+   yac_mergesort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
+                 compare_point_with_index);
+
+   old_to_new_id[sort_array[0].i] = 1;
+
+   int last_unique_idx = sort_array[0].i;
+
+   for (int i = 1; i < *temp_nbr_vertices; ++i) {
+
+      if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
+
+         old_to_new_id[sort_array[i].i] = 1;
+         last_unique_idx = sort_array[i].i;
+
+      } else {
+
+         old_to_new_id[sort_array[i].i] = -last_unique_idx;
+      }
+   }
+
+   free(sort_array);
+
+   size_t new_nbr_vertices = 0;
+
+   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+
+      if (old_to_new_id[i] == 1) {
+
+         temp_vertex_lon[new_nbr_vertices] = temp_vertex_lon[i];
+         temp_vertex_lat[new_nbr_vertices] = temp_vertex_lat[i];
+
+         old_to_new_id[i] = new_nbr_vertices;
+
+         new_nbr_vertices++;
+      }
+   }
+
+   for (int i = 0; i < *temp_nbr_vertices; ++i)
+      if (old_to_new_id[i] <= 0)
+         old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
+
+   *temp_nbr_vertices = new_nbr_vertices;
+}
+
+void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
+                          int ** num_vertices_per_cell, int ** cell_to_vertex,
+                          double ** buffer_lonv, double ** buffer_latv,
+                          double ** buffer_lon, double ** buffer_lat) {
+
+  *nbr_cells = 20;
+#ifdef EXACT
+  int nbr_vertices_per_cell = 12;
+#else
+  int nbr_vertices_per_cell = 7;
+#endif
+
+  // Read in grid data
+
+  FILE *inData;
+
+#ifdef EXACT
+  char * inputFile = "mesh_compA_exact.txt";
+#else
+  char * inputFile = "mesh_compA_convex.txt";
+#endif
+
+  char* inFormat0 = "%s %*s %*s";
+  char* inFormat1 = "%*10c %lf";
+#ifdef EXACT
+  char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf";
+#else
+  char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf";
+#endif
+
+  if ((inData=fopen(inputFile, "r")) == NULL) {
+      printf("Cannot open file.\n");
+      exit(1);
+  }
+
+  char dummy_string[32];
+
+  //skip first three lines
+
+  for ( i = 0; i < 3; ++i )
+    fscanf (inData, inFormat0, dummy_string);
+
+  *nbr_vertices = nbr_vertices_per_cell * (*nbr_cells);
+
+  *buffer_lon = malloc ( *nbr_cells * sizeof(*buffer_lon) );
+  *buffer_lat = malloc ( *nbr_cells * sizeof(*buffer_lat) );
+  *buffer_lonv = malloc ( (*nbr_vertices) * sizeof(*buffer_lonv) );
+  *buffer_latv = malloc ( (*nbr_vertices) * sizeof(*buffer_latv) );
+
+  for ( i = 0; i < *nbr_cells; ++i ) {
+    fscanf ( inData, inFormat1, &((*buffer_lon)[i]) );
+    printf ("point buffer_lat %i : %lf \n", i, (*buffer_lon)[i]);
+  }
+
+  for ( i = 0; i < *nbr_cells; ++i ) {
+    fscanf ( inData, inFormat2,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  0,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  1,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  2,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  3,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  4,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  5,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  6,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  7,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  8,
+             (*buffer_lonv) + i*nbr_vertices_per_cell +  9,
+             (*buffer_lonv) + i*nbr_vertices_per_cell + 10,
+             (*buffer_lonv) + i*nbr_vertices_per_cell + 11);
+  }
+
+  for ( i = 0; i < *nbr_cells; ++i ) {
+    fscanf ( inData, inFormat1, &((*buffer_lat)[i]) );
+    printf ("point buffer_lat %i : %lf \n", i, (*buffer_lat)[i]);
+  }
+
+  for ( i = 0; i < *nbr_cells; ++i ) {
+    fscanf ( inData, inFormat2,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  0,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  1,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  2,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  3,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  4,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  5,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  6,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  7,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  8,
+             (*buffer_latv) + i*nbr_vertices_per_cell +  9,
+             (*buffer_latv) + i*nbr_vertices_per_cell + 10,
+             (*buffer_latv) + i*nbr_vertices_per_cell + 11);
+  }
+
+  for ( i = 0; i < *nbr_vertices; ++i )
+    printf ("%i vertex buffer_lonv : %lf   buffer_latv : %lf \n", i,
+            (*buffer_lonv)[i], (*buffer_latv)[i]);
+
+  // Connectivity
+
+  (*cell_to_vertex) = malloc ( (*nbr_cells) * nbr_vertices_per_cell *
+                                sizeof(**cell_to_vertex) );
+  (*num_vertices_per_cell) = malloc ( *nbr_cells * sizeof(**num_vertices_per_cell) );
+
+  int * old_to_new_id = malloc((*nbr_vertices) * sizeof(*old_to_new_id));
+  remove_duplicated_vertices(*buffer_lonv, *buffer_latv, nbr_vertices,
+                             old_to_new_id);
+
+  int count = 0;
+
+  for (int i = 0; i < *nbr_cells; ++i) {
+
+    (*cell_to_vertex)[count++] = old_to_new_id[i * nbr_vertices_per_cell];
+    (*num_vertices_per_cell)[i] = 1;
+
+    for (int j = 1; j < nbr_vertices_per_cell; ++j) {
+
+      if (old_to_new_id[i * nbr_vertices_per_cell + j - 1] !=
+          old_to_new_id[i * nbr_vertices_per_cell + j]) {
+
+        (*cell_to_vertex)[count++] = old_to_new_id[i * nbr_vertices_per_cell + j];
+        (*num_vertices_per_cell)[i]++;
+      }
+    }
+  }
+
+  fclose (inData);
+
+  free(old_to_new_id);
+}
+
 void dummy_compA () {
 
   int size, rank;
@@ -156,114 +371,15 @@ void dummy_compA () {
 
   subdomain_ids[0] = subdomain_id;
 
-  int nbr_cells = 20;
-#ifdef EXACT
-  int nbr_vertices_per_cell = 12;
-#else
-  int nbr_vertices_per_cell = 7;
-#endif
-  int *num_vertices_per_cell;
-  int nbr_vertices = nbr_vertices_per_cell * nbr_cells;
+  int nbr_vertices, nbr_cells, * num_vertices_per_cell, * cell_to_vertex;
+  double * buffer_lonv, * buffer_latv, * buffer_lon, * buffer_lat;
 
-  // Connectivity
 
-  cell_to_vertex = malloc ( nbr_vertices * sizeof(*cell_to_vertex) );
-  num_vertices_per_cell = malloc ( nbr_cells * sizeof(*num_vertices_per_cell) );
-
-  for ( i = 0; i < nbr_vertices; ++ i )
-    cell_to_vertex[i] = i;
-
-  buffer_lonv = malloc ( nbr_vertices * sizeof(*buffer_lonv) );
-  buffer_latv = malloc ( nbr_vertices * sizeof(*buffer_latv) );
-
-  // Read in grid data
-
-  FILE *inData;
-
-#ifdef EXACT
-  char * inputFile = "mesh_compA_exact.txt";
-#else
-  char * inputFile = "mesh_compA_convex.txt";
-#endif
-
-  char* inFormat0 = "%s %*s %*s";
-  char* inFormat1 = "%*10c %lf";
-#ifdef EXACT
-  char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf %lf";
-#else
-  char* inFormat2 = "%*10c %lf %lf %lf %lf %lf %lf %lf";
-#endif
-
-  if ((inData=fopen(inputFile, "r")) == NULL) {
-      printf("Cannot open file.\n");
-      exit(1);
-  }
-
-  buffer_lon = malloc ( nbr_cells * sizeof(*buffer_lon) );
-  buffer_lat = malloc ( nbr_cells * sizeof(*buffer_lat) );
-
-  buffer = malloc ( nbr_vertices_per_cell * sizeof(*buffer) );
-
-  char dummy_string[32];
-
-  //skip first three lines
-  for ( i = 0; i < 3; ++i )
-    fscanf (inData, inFormat0, dummy_string);
-
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat1, &buffer_lon[i] );
-    // printf ("point buffer_lat %i : %lf \n", i, buffer_lon[i]);
-   }
-
-#ifdef EXACT
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
-                    &buffer[4], &buffer[5], &buffer[6], &buffer[7],
-                    &buffer[8], &buffer[9], &buffer[10], &buffer[11] );
-#else
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
-                    &buffer[4], &buffer[5], &buffer[6] );
-#endif
-
-    for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
-      buffer_lonv[i*nbr_vertices_per_cell+j] = buffer[j];
-      // printf ("vertex buffer_lonv %i : %lf \n", i*nbr_vertices_per_cell+j, buffer[j]);
-    }
-  }
-
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat1, &buffer_lat[i] );
-    // printf ("point buffer_lat %i : %lf \n", i, buffer_lat[i]);
-  }
-
-#ifdef EXACT
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
-                    &buffer[4], &buffer[5], &buffer[6], &buffer[7],
-                    &buffer[8], &buffer[9], &buffer[10], &buffer[11] );
-#else
-  for ( i = 0; i < nbr_cells; ++i ) {
-    fscanf ( inData, inFormat2,
-                    &buffer[0], &buffer[1], &buffer[2], &buffer[3],
-                    &buffer[4], &buffer[5], &buffer[6] );
-#endif
-
-    for ( j = 0; j < nbr_vertices_per_cell; ++j ) {
-      buffer_latv[i*nbr_vertices_per_cell+j] = buffer[j];
-      // printf ("vertex buffer_latv %i : %f \n", i*nbr_vertices_per_cell+j, buffer[j]);
-    }
-
-  }
-
-  fclose (inData);
+  read_compA_grid_data(&nbr_vertices, &nbr_cells, &num_vertices_per_cell,
+                       &cell_to_vertex, &buffer_lonv, &buffer_latv,
+                       &buffer_lon, &buffer_lat);
 
   // Description of elements
-
-  for ( i = 0; i < nbr_cells; ++i ) num_vertices_per_cell[i] = nbr_vertices_per_cell;
 
   yac_cdef_elements_unstruct ( subdomain_id,
                                nbr_vertices,
@@ -462,8 +578,8 @@ void dummy_compB () {
   nbr_vertices[0] = nbr_cells[0] + 1;
   nbr_vertices[1] = nbr_cells[1] + 1;
 
-  buffer_lonv = malloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
-  buffer_latv = malloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
+  double * buffer_lonv = malloc ( nbr_vertices[0] * sizeof(*buffer_lonv) );
+  double * buffer_latv = malloc ( nbr_vertices[1] * sizeof(*buffer_latv) );
 
   // Description of reg2d elements
 
@@ -484,8 +600,8 @@ void dummy_compB () {
 
   // Center points in cells
 
-  buffer_lon = malloc ( nbr_cells[0] * sizeof(*buffer_lon) );
-  buffer_lat = malloc ( nbr_cells[1] * sizeof(*buffer_lat) );
+  double * buffer_lon = malloc ( nbr_cells[0] * sizeof(*buffer_lon) );
+  double * buffer_lat = malloc ( nbr_cells[1] * sizeof(*buffer_lat) );
 
   buffer_lon[0] = 265.6;
   buffer_lat[0] =  58.5;
