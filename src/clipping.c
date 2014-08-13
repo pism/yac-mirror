@@ -193,6 +193,15 @@ void compute_concave_overlap_areas (unsigned N,
     unsigned corner_a = num_corners;
     unsigned corner_b = (num_corners+1)%target_cell.num_corners;
 
+    // skip clipping and area calculation  degenerated triangles
+    if ( ( ( fabs(target_cell.coordinates_x[corner_a]-target_cell.coordinates_x[corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_y[corner_a]-target_cell.coordinates_y[corner_b]) < tol ) ) ||
+         ( ( fabs(target_cell.coordinates_x[corner_a]-*target_node_x) < tol ) &&
+           ( fabs(target_cell.coordinates_y[corner_a]-*target_node_y) < tol ) ) ||
+         ( ( fabs(target_cell.coordinates_x[corner_b]-*target_node_x) < tol ) &&
+           ( fabs(target_cell.coordinates_y[corner_b]-*target_node_y) < tol ) ) )
+       continue;
+
     target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
     target_partial_cell.coordinates_y[1] = target_cell.coordinates_y[corner_a];
     target_partial_cell.coordinates_x[2] = target_cell.coordinates_x[corner_b];
@@ -219,7 +228,7 @@ void compute_concave_overlap_areas (unsigned N,
 
 #ifdef VERBOSE
   for (unsigned n = 0; n < N; n++)
-    printf("overlap area : %lf\n", partial_areas[n]);
+	    printf("overlap area %i: %lf \n", n, partial_areas[n]);
 #endif
 }
 
