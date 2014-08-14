@@ -250,13 +250,16 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
         nn = yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                    i, "n" );
+        unsigned distance_weighted = 0;
+
         interp_method =
-          new_interpolation_method_nnn_mask(search, 
+          new_interpolation_method_nnn_mask(search,
                                             get_coupling_field_domain(field),
                                             get_coupling_field_name(field),
                                             get_coupling_field_pointsets(field),
                                             get_coupling_field_masks(field),
                                             get_coupling_field_num_pointsets(field),
+                                            distance_weighted,
                                             nn, points_idx, use_source_mask);
         break;
       }

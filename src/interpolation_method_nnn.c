@@ -135,6 +135,7 @@ struct interpolation_method_nnn {
    struct points *** points;
    struct mask *** masks;
    unsigned num_pointsets;
+   unsigned distance_weighted;                //!< flag to switch on and off weighting by distance
    unsigned n;                                //!< number of nearest neighbours per target point
    unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
@@ -250,15 +251,16 @@ static void generate_tag_string(char * buf,  size_t buffer_size,
                                 char const * target_domain_name,
                                 char const * stack_name,
                                 unsigned points_idx,
+                                unsigned distance_weighted,
                                 unsigned n,
                                 unsigned use_source_mask,
                                 int unique_interpolation_method_id,
                                 char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%d%s", tag_base_str,
                       source_domain_name, target_domain_name, stack_name,
-                      points_idx, n, use_source_mask,
+                      points_idx, distance_weighted, n, use_source_mask,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
@@ -299,6 +301,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                       strlen(source_domain_name) +
                       strlen(target_domain_name) +
                       strlen(stack_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                                                                 // (+ 10) for distance_weighted
                                                                  // (+ 10) for n
                                                                  // (+ 2)  for mask handling
                                                                  // (+ 10) for unique_method_id
@@ -309,43 +312,43 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results_or_search_request_header);
    method->tags.results_or_search_request_header = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_search_request);
    method->tags.search_request = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results);
    method->tags.results = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1);
    method->tags.global_id_exchange_1 = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2);
    method->tags.global_id_exchange_2 = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx, method->n,
-                       method->use_source_mask,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->distance_weighted, method->n, method->use_source_mask,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_finished);
    method->tags.finished = get_unique_comm_tag(comm, str_buf);
@@ -1376,6 +1379,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    if (*(data->num_interpolated_points) == 0) return NULL;
 
    unsigned points_idx;
+   unsigned distance_weighted;
    unsigned num_src_per_tgt;
    unsigned num_interpolated_points;
    struct tgt_point_search_data * tgt_results;
@@ -1383,6 +1387,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    unsigned num_pointsets;
 
    points_idx = ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
+   distance_weighted = ((struct interpolation_method_nnn*)(data->method_stack[0]))->distance_weighted;
    num_src_per_tgt = ((struct interpolation_method_nnn*)(data->method_stack[0]))->n;
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
@@ -1433,8 +1438,30 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
                                   sizeof(*num_src_per_tgt_array));
    num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
 
-   for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
-      weights[i] = 1.0 / (double)num_src_per_tgt;
+   if ( distance_weighted ) {
+     for (i = 0; i < num_interpolated_points; ++i) {
+
+       if (tgt_results[i].num_found_points > 0 ) {
+
+         double distance_sum = 0.0;
+
+         for (j = 0; j < tgt_results[i].num_found_points; ++j)
+            distance_sum += tgt_results[i].results[j].distance;
+
+         distance_sum = 1.0 / distance_sum;
+
+         for (j = 0; j < tgt_results[i].num_found_points; ++j)
+            weights[i*num_src_per_tgt+j] = tgt_results[i].results[j].distance * distance_sum;
+       }
+       for (j = tgt_results[i].num_found_points; j < num_src_per_tgt; ++j)
+         weights[i*num_src_per_tgt+j] = 0.0;
+     }
+   }
+   else {
+     for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
+        weights[i] = 1.0 / (double)num_src_per_tgt;
+   }
+
    for (i = 0; i < num_interpolated_points; ++i)
       num_src_per_tgt_array[i] = num_src_per_tgt;
    num_remote_points[points_idx] = data_request->num_values;
@@ -1904,6 +1931,7 @@ new_interpolation_method_nnn_mask(struct global_search * search,
                                   struct points *** points,
                                   struct mask *** masks,
                                   unsigned num_pointsets,
+                                  unsigned distance_weighted,
                                   unsigned n, unsigned points_idx,
                                   unsigned use_source_mask) {
 
@@ -1919,6 +1947,7 @@ new_interpolation_method_nnn_mask(struct global_search * search,
    method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
+   method->distance_weighted = distance_weighted;
    method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
@@ -1952,13 +1981,14 @@ new_interpolation_method_nnn(struct global_search * search,
                              struct points *** points,
                              struct mask *** masks,
                              unsigned num_pointsets,
+                             unsigned distance_weighted,
                              unsigned n, unsigned points_idx) {
 
    unsigned use_source_mask = 1;
 
    return (struct interpolation_method *)new_interpolation_method_nnn_mask(
-      search, domain, stack_name, points, masks, num_pointsets, n, points_idx,
-      use_source_mask);
+      search, domain, stack_name, points, masks, num_pointsets, distance_weighted,
+      n, points_idx, use_source_mask);
 }
 
 /**
