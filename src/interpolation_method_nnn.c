@@ -1553,7 +1553,7 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
    double * x_coordinates                          = data->x_coordinates;
    double * y_coordinates                          = data->y_coordinates;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
-   unsigned num_tgt_points                         = data->search_data.num_tgt_points;
+   unsigned num_tgt_points                         = data->search_data.num_tgt_points - *(data->num_interpolated_points);
 
    if (x_coordinates != NULL)
       x_coordinates += *(data->num_interpolated_points);
