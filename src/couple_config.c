@@ -250,13 +250,40 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
 
         nn = yac_xml_get_interpolation_parameter_value_int(couple_idx, transient_idx,
                                                    i, "n" );
+
+        unsigned distance_weighted = 0;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+                                                i, "distance_weighted")) {
+
+            const char * distance_weighted_str =
+               yac_xml_get_interpolation_parameter_value_string(couple_idx,
+                                                                transient_idx, i,
+                                                                "distance_weighted");
+            if (!strcmp(distance_weighted_str, "true") ||
+                !strcmp(distance_weighted_str, "True") ||
+                !strcmp(distance_weighted_str, "TRUE")) {
+
+                distance_weighted = 1;
+            } else if (!(!strcmp(distance_weighted_str, "false") ||
+                         !strcmp(distance_weighted_str, "False") ||
+                         !strcmp(distance_weighted_str, "FALSE"))) {
+
+              abort_message("ERROR: invalid value for n-nearest neighbour "
+              "XML parameter distance_weighted", __FILE__, __LINE__);
+            }
+
+            yac_xml_free_xml_string(distance_weighted_str);
+        }
+
         interp_method =
-          new_interpolation_method_nnn_mask(search, 
+          new_interpolation_method_nnn_mask(search,
                                             get_coupling_field_domain(field),
                                             get_coupling_field_name(field),
                                             get_coupling_field_pointsets(field),
                                             get_coupling_field_masks(field),
                                             get_coupling_field_num_pointsets(field),
+                                            distance_weighted,
                                             nn, points_idx, use_source_mask);
         break;
       }

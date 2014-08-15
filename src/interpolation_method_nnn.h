@@ -48,16 +48,17 @@
  
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
- * @param[in] search        global search object that is to be used for the
- *                          interpolation
- * @param[in] domain        %domain of the local process
- * @param[in] stack_name    name of the interpolation stack
- * @param[in] points        points to be used for the weight generation
- * @param[in] masks         mask to be used for the weight generation
- * @param[in] num_pointsets number of point sets
- * @param[in] n             number of nearest neighbours per target point
- * @param[in] points_idx    which points set of the domain is to be used for the
- *                          interpolation
+ * @param[in] search             global search object that is to be used for the
+ *                               interpolation
+ * @param[in] domain             %domain of the local process
+ * @param[in] stack_name         name of the interpolation stack
+ * @param[in] points             points to be used for the weight generation
+ * @param[in] masks              mask to be used for the weight generation
+ * @param[in] num_pointsets      number of point sets
+ * @param[in] distance_weighted  flag to switch on and off weighting by distance
+ * @param[in] n                  number of nearest neighbours per target point
+ * @param[in] points_idx         which points set of the domain is to be used for the
+ *                               interpolation
  *
  * \remarks all subdomains need to have a halo of at least one cell in order to
  *          be able to do interpolation across process boundaries
@@ -69,20 +70,22 @@ new_interpolation_method_nnn(struct global_search * search,
                              struct points *** points,
                              struct mask *** masks,
                              unsigned num_pointsets,
-                             unsigned n, unsigned points_idx);
+                             unsigned distance_weighted, unsigned n,
+                             unsigned points_idx);
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
- * @param[in] search          global search object that is to be used for the interpolation
- * @param[in] domain          %domain of the local process
- * @param[in] stack_name      name of the interpolation stack
- * @param[in] points          points to be used for the weight generation
- * @param[in] masks           mask to be used for the weight generation
- * @param[in] num_pointsets   number of point sets
- * @param[in] n               number of nearest neighbours per target point
- * @param[in] points_idx      which points set of the domain is to be used for the
- *                            interpolation
- * @param[in] use_source_mask specifies how to handle masked source points
+ * @param[in] search            global search object that is to be used for the interpolation
+ * @param[in] domain            %domain of the local process
+ * @param[in] stack_name        name of the interpolation stack
+ * @param[in] points            points to be used for the weight generation
+ * @param[in] masks             mask to be used for the weight generation
+ * @param[in] num_pointsets     number of point sets
+ * @param[in] distance_weighted flag to switch on and off weighting by distance
+ * @param[in] n                 number of nearest neighbours per target point
+ * @param[in] points_idx        which points set of the domain is to be used for the
+ *                              interpolation
+ * @param[in] use_source_mask   specifies how to handle masked source points
  *
  * \remarks all subdomains need to have a halo of at least one cell in order to
  *          be able to do interpolation across process boundaries
@@ -95,7 +98,8 @@ new_interpolation_method_nnn_mask(struct global_search * search,
                                   struct points *** points,
                                   struct mask *** masks,
                                   unsigned num_pointsets,
-                                  unsigned n, unsigned points_idx,
+                                  unsigned distance_weighted, unsigned n,
+                                  unsigned points_idx,
                                   unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H
