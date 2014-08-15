@@ -236,6 +236,7 @@
           </xs:simpleType>
         </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="distance_weighted" type="xs:boolean" use="optional" />
         <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
         <xs:attribute name="partial_coverage" type="xs:boolean" use="optional" />
         <xs:attribute name="normalisation" use="optional">
