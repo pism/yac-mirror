@@ -2321,7 +2321,15 @@ int main (void) {
       // generation of interpolation method
       //----------------------------------------
 
-      struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
+      struct interpolation_method * method_1nn[2], * method_3nn[2], * method_21nn[2];
+      struct interpolation_method * method_fixed[3][2];
+
+      for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 2; ++j) {
+          method_fixed[i][j] =
+            new_interpolation_method_fixed(1337, search[j], comm_named_src[j]);
+        }
+      }
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
@@ -2330,21 +2338,25 @@ int main (void) {
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
                                        points_set[i], NULL, 1, 0, 3, 0);
-         method_4nn[i] =
+         method_21nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 4, 0);
+                                       points_set[i], NULL, 1, 0, 21, 0);
       }
 
       //----------
       // do search
       //----------
 
-      struct interpolation_method * interpolation_method_stack[2][3][2] =
-         {{{method_1nn[0], NULL}, {method_3nn[0], NULL}, {method_4nn[0], NULL}},
-          {{method_1nn[1], NULL}, {method_3nn[1], NULL}, {method_4nn[1], NULL}}};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2][3][2] =
-         {{{NULL, NULL}, {NULL, NULL}, {NULL, NULL}},
-          {{NULL, NULL}, {NULL, NULL}, {NULL, NULL}}};
+      struct interpolation_method * interpolation_method_stack[2][3][3] =
+         {{{method_1nn[0], method_fixed[0][0], NULL},
+           {method_3nn[0], method_fixed[1][0], NULL},
+           {method_21nn[0], method_fixed[2][0], NULL}},
+          {{method_1nn[1], method_fixed[0][1], NULL},
+           {method_3nn[1], method_fixed[1][1], NULL},
+           {method_21nn[1], method_fixed[2][1], NULL}}};
+      struct interpolation_plan_element * interpolation_plan_element_stack[2][3][3] =
+         {{{NULL, NULL, NULL}, {NULL, NULL, NULL}, {NULL, NULL, NULL}},
+          {{NULL, NULL, NULL}, {NULL, NULL, NULL}, {NULL, NULL, NULL}}};
       int global_ids[2][3][11] = {{{0,1,2,3,4,5,6,7,8,9,10},
                                    {0,1,2,3,4,5,6,7,8,9,10},
                                    {0,1,2,3,4,5,6,7,8,9,10}},
@@ -2352,7 +2364,7 @@ int main (void) {
                                    {0,1,2,3,4,5,6,7,8,9,10},
                                    {0,1,2,3,4,5,6,7,8,9,10}}};
       unsigned num_points = 11;
-      unsigned num_interpolated_points[2][3];
+      unsigned num_interpolated_points[2][3][2];
       double coordinates_x_tgt[2][3][11] = {{{1.753, 2.253, 1.753, 4.253, 2.253,
                                               3.753, 4.253, 2.753, 1.753, 2.253, 2.753},
                                              {1.753, 2.253, 1.753, 4.253, 2.253,
@@ -2392,7 +2404,7 @@ int main (void) {
             do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordinates_x_tgt[i][j], coordinates_y_tgt[i][j], CELL, num_points,
-               num_interpolated_points[i]+j, 0);
+               num_interpolated_points[i][j], 0);
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             enddef_interpolation_method(interpolation_method_stack[i][j]);
@@ -2460,36 +2472,44 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
-      unsigned ref_num_interpolated_points[2][3] = {{0,0,0},{11,11,11}};
+      unsigned ref_num_interpolated_points[2][3][2] = {{{0, 0},
+                                                        {0, 0},
+                                                        {0, 0}},
+                                                       {{11, 0},
+                                                        {11, 0},
+                                                        {0, 11}}};
       int ref_interpolated_global_ids[2][3][11] = {{{-1}, {-1}, {-1}},
-                                                  {{2,4,5,7,1,0,6,3,8,9,10},
-                                                   {2,4,5,7,1,0,6,3,8,9,10},
-                                                   {2,4,5,7,1,0,6,3,8,9,10}}};
-      double ref_output[2][3][11] = {{{-1},{-1}, {-1}},
+                                                   {{2,4,5,7,1,0,6,3,8,9,10},
+                                                    {2,4,5,7,1,0,6,3,8,9,10},
+                                                    {2,4,5,7,1,0,6,3,8,9,10}}};
+      double ref_output[2][3][11] = {{{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
+                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}},
                                     {{7,12,14,13,2,2,14,9,17,17,18},
                                      {(6+7+12)/3.0,(7+12+13)/3.0,(9+13+14)/3.0,
                                       (12+13+18)/3.0,(2+3+7)/3.0,(1+2+3)/3.0,
                                       (9+14+19)/3.0,(4+9+14)/3.0,(16+17+18)/3.0,
                                       (12+17+18)/3.0,(17+18+19)/3.0},
-                                     {(6+7+11+12)/4.0,(7+8+12+13)/4.0,(8+9+13+14)/4.0,
-                                      (12+13+17+18)/4.0,(1+2+3+7)/4.0,(1+2+3+7)/4.0,
-                                      (9+13+14+19)/4.0,(4+8+9+14)/4.0,(12+16+17+18)/4.0,
-                                      (12+16+17+18)/4.0,(13+17+18+19)/4.0}}};
+                                     {1337, 1337, 1337, 1337, 1337, 1337, 1337,
+                                      1337, 1337, 1337, 1337}}};
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
-               PUT_ERR("wrong num of interpolated points\n");
+            for (k = 0; k < 2; ++k)
+               if (ref_num_interpolated_points[i][j][k] !=
+                   num_interpolated_points[i][j][k])
+                  PUT_ERR("wrong num of interpolated points\n");
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+            for (k = 0; k < num_interpolated_points[i][j][0] +
+                 num_interpolated_points[i][j][1]; ++k)
                if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
                   PUT_ERR("wrong global ids interpolated by a process\n");
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+            for (k = 0; k < num_points; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer\n");
 
@@ -2500,7 +2520,9 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          delete_interpolation_method(method_1nn[i]);
          delete_interpolation_method(method_3nn[i]);
-         delete_interpolation_method(method_4nn[i]);
+         delete_interpolation_method(method_21nn[i]);
+         for (int j = 0; j < 3; ++j)
+          delete_interpolation_method(method_fixed[j][i]);
       }
 
       for (k = 0; k < 2; ++k) {
