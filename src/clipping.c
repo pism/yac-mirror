@@ -753,8 +753,6 @@ void cell_clipping(unsigned N,
 
   double * norm_vec; /* norm vector for temporary target edge plane */
 
-  nct = target_cell.num_corners;
-
   enum cell_type tgt_cell_type = get_cell_type(target_cell);
 
   if (tgt_cell_type == MIXED_CELL)
@@ -779,6 +777,12 @@ void cell_clipping(unsigned N,
 
   struct point_list_element * prev_tgt_point = target_list.first;
   struct point_list_element * curr_tgt_point = target_list.first->next;
+
+  nct = 0;
+  do {
+    nct++;
+    prev_tgt_point = prev_tgt_point->next;
+  } while (prev_tgt_point != target_list.first);
 
   norm_vec = malloc(3 * nct * sizeof(*norm_vec));
 
@@ -821,13 +825,21 @@ void cell_clipping(unsigned N,
                     "of great circles and circles of latitude)\n", __FILE__,
                     __LINE__);
 
-    ncs = source_cell[n].num_corners;
-
-    if (ncs < 2)
+    if (source_cell[n].num_corners < 2)
       continue;
 
     // generate point list for current source list
     generate_point_list(&source_list, source_cell[n]);
+
+    {
+      struct point_list_element * src_point = source_list.first;
+
+      ncs = 0;
+      do {
+        ncs++;
+        src_point = src_point->next;
+      } while (src_point != source_list.first);
+    }
 
     // compute source direction
     source_ordering = get_cell_points_ordering(&source_list);
