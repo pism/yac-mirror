@@ -354,10 +354,10 @@ void source_main(struct communicator * global_comm,
 
    method_1nn =
     new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
-                                      masks_set, 1, 1, 0, 1);
+                                      masks_set, 1, 0, 1, 0, 1);
    method_5nn =
     new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
-                                      masks_set, 1, 5, 0, 1);
+                                      masks_set, 1, 0, 5, 0, 1);
 
    //----------
    // do search

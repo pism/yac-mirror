@@ -177,13 +177,13 @@ int main (void) {
 
       method_1nn =
         new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 1, 0);
+                                     points_set, NULL, 1, 0, 1, 0);
       method_3nn =
         new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 3, 0);
+                                     points_set, NULL, 1, 0, 3, 0);
       method_4nn =
         new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 4, 0);
+                                     points_set, NULL, 1, 0, 4, 0);
 
       //----------
       // do search
@@ -465,13 +465,13 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 0);
+                                       points_set[i], NULL, 1, 0, 1, 0);
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 3, 0);
+                                       points_set[i], NULL, 1, 0, 3, 0);
          method_4nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 4, 0);
+                                       points_set[i], NULL, 1, 0, 4, 0);
       }
 
       //----------
@@ -874,13 +874,13 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 0);
+                                       points_set[i], NULL, 1, 0, 1, 0);
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 3, 0);
+                                       points_set[i], NULL, 1, 0, 3, 0);
          method_4nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 4, 0);
+                                       points_set[i], NULL, 1, 0, 4, 0);
       }
 
       //----------
@@ -1241,13 +1241,13 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 0);
+                                       points_set[i], NULL, 1, 0, 1, 0);
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 3, 0);
+                                       points_set[i], NULL, 1, 0, 3, 0);
          method_4nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 4, 0);
+                                       points_set[i], NULL, 1, 0, 4, 0);
       }
 
       //----------
@@ -1560,7 +1560,7 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
            new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                        points_set[i], NULL, 1, 1, 0);
+                                        points_set[i], NULL, 1, 0, 1, 0);
          method_fixed[i] =
            new_interpolation_method_fixed(1337, search[i], comm_named_src[i]);
       }
@@ -1902,13 +1902,13 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 0);
+                                       points_set[i], NULL, 1, 0, 1, 0);
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 3, 0);
+                                       points_set[i], NULL, 1, 0, 3, 0);
          method_4nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 4, 0);
+                                       points_set[i], NULL, 1, 0, 4, 0);
       }
 
       //----------
@@ -2326,13 +2326,13 @@ int main (void) {
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 0);
+                                       points_set[i], NULL, 1, 0, 1, 0);
          method_3nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 3, 0);
+                                       points_set[i], NULL, 1, 0, 3, 0);
          method_4nn[i] =
           new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 4, 0);
+                                       points_set[i], NULL, 1, 0, 4, 0);
       }
 
       //----------
