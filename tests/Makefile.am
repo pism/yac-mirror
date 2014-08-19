@@ -32,6 +32,7 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method_conserv.x         \
         test_interpolation_method_patch.x           \
         test_interpolation_method_nnn.x             \
+        test_interpolation_method_check.x           \
         test_interpolation_plan.x                   \
         test_interval_tree.x                        \
         test_mask.x                                 \
@@ -98,6 +99,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_conserv.x            \
         test_interpolation_method_patch.x              \
         test_interpolation_method_nnn.x                \
+        test_interpolation_method_check.x              \
         test_interpolation_plan.x                      \
         test_interval_tree.x                           \
         test_mask.x                                    \
@@ -242,6 +244,8 @@ test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_p
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.c
 
 test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c tests.c
+
+test_interpolation_method_check_x_SOURCES = test_interpolation_method_check.c tests.c
 
 test_geometry_x_SOURCES = test_geometry.c tests.c
 

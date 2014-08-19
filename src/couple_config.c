@@ -51,6 +51,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_check.h"
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
@@ -467,10 +468,45 @@ generate_interpolation_method_stack(int couple_idx, int transient_idx,
       }
       case (CHECK):
       {
-        abort_message("ERROR: start_search: interpolation check not "
-                      "yet implemented!", __FILE__, __LINE__);
-        // interp_method = new_interpolation_method_check(search, field,
-        //                                                points_idx);
+        func_constructor constructor_callback = NULL;
+        void * constructor_user_data = NULL;
+        func_do_search do_search_callback = NULL;
+        void * do_search_user_data = NULL;
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+                                                i, "constructor_key") != 0) {
+
+          char const * constructor_key = NULL;
+          constructor_key =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i, "constructor_key");
+          interpolation_method_get_constructor_callback(constructor_key,
+                                                        &constructor_callback,
+                                                        &constructor_user_data);
+          yac_xml_free_xml_string(constructor_key);
+        }
+
+        if (yac_xml_interpolation_has_parameter(couple_idx, transient_idx,
+                                                i, "do_search_key") != 0) {
+
+          char const * do_search_key = NULL;
+          do_search_key =
+            yac_xml_get_interpolation_parameter_value_string(
+              couple_idx, transient_idx, i, "do_search_key");
+          interpolation_method_get_do_search_callback(do_search_key,
+                                                      &do_search_callback,
+                                                      &do_search_user_data);
+          yac_xml_free_xml_string(do_search_key);
+        }
+
+
+
+        interp_method =
+          new_interpolation_method_check(constructor_callback,
+                                         constructor_user_data,
+                                         do_search_callback,
+                                         do_search_user_data, search);
+
         break;
       }
 
