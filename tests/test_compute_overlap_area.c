@@ -64,7 +64,7 @@ int main (void) {
 
   double ref_area, area;
 
-  static double const area_tolerance = 1.0e-11;
+  static double const area_tolerance = 1.0e-10;
 
 #ifdef VERBOSE
   puts ("----- calculating area -----\n");
@@ -136,12 +136,12 @@ int main (void) {
     // this should give a bit identical results as we do not perform any triangulation
     compute_concave_overlap_areas ( N, &Pentagon, Triangle, &Triangle_node_x, &Triangle_node_y, &area );
     if ( ref_area != area )
-      PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n")
+      PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the pentagon the result should not differ that much
     compute_concave_overlap_areas ( N, &Triangle, Pentagon, &Pentagon_node_x, &Pentagon_node_y, &area );
     if ( fabs(ref_area-area) > area_tolerance )
-      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n")
+      PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 
   }
   return TEST_EXIT_CODE;
