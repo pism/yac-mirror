@@ -51,19 +51,20 @@ if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
 endif
 
-test_SCRIPTS_ =                                        \
-        test_interpolation_method_parallel.sh          \
-        test_field_interpolation_parallel.sh           \
-        test_field_interpolation_parallel2.sh          \
-        test_field_interpolation_parallel3.sh          \
-        test_field_interpolation_parallel4.sh          \
-        test_dummy_coupling.sh                         \
-        test_dummy_coupling_c.sh                       \
-        test_mpi_communicator.sh                       \
-        test_interpolation_method_conserv_parallel.sh  \
-        test_interpolation_method_patch_parallel.sh    \
-        test_interpolation_method_nnn_parallel.sh      \
-        test_couple_config_parallel.sh
+test_SCRIPTS_ =						\
+        test_interpolation_method_parallel.sh		\
+        test_field_interpolation_parallel.sh		\
+        test_field_interpolation_parallel2.sh		\
+        test_field_interpolation_parallel3.sh		\
+        test_field_interpolation_parallel4.sh		\
+        test_dummy_coupling.sh				\
+        test_dummy_coupling_c.sh			\
+        test_mpi_communicator.sh			\
+        test_interpolation_method_conserv_parallel.sh	\
+        test_interpolation_method_patch_parallel.sh	\
+        test_interpolation_method_nnn_parallel.sh	\
+        test_couple_config_parallel.sh			\
+        test_couple_config_2_parallel.sh
 
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
@@ -121,7 +122,8 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x
+        test_couple_config.x				\
+        test_couple_config_2.x
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
@@ -252,6 +254,8 @@ test_geometry_x_SOURCES = test_geometry.c tests.c
 test_interval_tree_x_SOURCES = test_interval_tree.c tests.c
 
 test_couple_config_x_SOURCES = test_couple_config.c tests.c
+
+test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c
 
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c
 

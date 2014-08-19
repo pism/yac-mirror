@@ -37,7 +37,6 @@
 #include "interpolation_method.h"
 #include "interpolation_plan.h"
 #include "utils.h"
-#include "ensure_array_size.h"
 #include "global_search.h"
 
 /**
