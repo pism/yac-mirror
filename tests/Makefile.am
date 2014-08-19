@@ -7,6 +7,7 @@ test_PROGRAMS_ =                                    \
         test_clipping.x                             \
         test_communicator_local.x                   \
         test_communicator_mpi.x                     \
+        test_compute_overlap_area.x                 \
         test_config_xml.x                           \
         test_def_elements.x                         \
         test_def_grid.x                             \
@@ -72,6 +73,7 @@ noinst_PROGRAMS =                                      \
         test_clipping.x                                \
         test_communicator_local.x                      \
         test_communicator_mpi.x                        \
+        test_compute_overlap_area.x                    \
         test_config_xml.x                              \
         test_def_elements.x                            \
         test_def_grid.x                                \
@@ -189,6 +191,8 @@ test_quicksort_x_SOURCES = test_quicksort.c tests.c
 test_communicator_local_x_SOURCES = test_communicator_local.c tests.c
 
 test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
+
+test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c
 
 test_domain_x_SOURCES = test_domain.c tests.c
 
