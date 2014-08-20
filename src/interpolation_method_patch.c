@@ -1919,9 +1919,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      send_msg = calloc ( num_sends, sizeof(*send_msg) );
 
      for ( unsigned index = 0; index < num_sends; ++index ) {
-	 send_msg[index].buffer_size = 0;
-	 send_msg[index].buffer_array_size = 0;
-	 send_msg[index].position = 0;
+         send_msg[index].buffer_size = 0;
+         send_msg[index].buffer_array_size = 0;
+         send_msg[index].position = 0;
      }
 
      for ( unsigned n = 0; n < num_cells; ++n ) {
@@ -2168,9 +2168,15 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      for ( i = 0; i < patch_info[2*n+1]; ++i ) {
 
-	comm_unpack(packed_buffer, packed_buffer_size, &position, &(data->weight_provenance[m].overlaps[offset+i].rank), 1, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position, &(data->weight_provenance[m].overlaps[offset+i].global_cell_id), 1, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position, &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners), 1, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].rank),
+                    1, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
+                    1, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
+                    1, COMM_INT, comm);
 
         unsigned num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
 
@@ -2188,14 +2194,20 @@ recv_callback_patch_cells ( struct communicator * comm,
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
           malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
-        comm_unpack(packed_buffer, packed_buffer_size, &position, data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type, num_corners, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position, data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x, num_corners, COMM_DBLE, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position, data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y, num_corners, COMM_DBLE, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
+                    num_corners, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
+                    num_corners, COMM_DBLE, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
+                    num_corners, COMM_DBLE, comm);
 
-        for ( unsigned nv = 0; nv < num_corners; ++nv)
-           LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nv],
-                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nv],
-                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nv);
+        for ( unsigned nc = 0; nc < num_corners; ++nc)
+           LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
+                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
+                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nc);
      }
   }
 
