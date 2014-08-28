@@ -90,9 +90,9 @@ toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
 
 toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c toy_common.c
 
-toy_icon_atm_x_SOURCES = toy_icon_atm.c toy_common.c
+toy_icon_atm_x_SOURCES = toy_icon_atm.c
 
-toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
+toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
 
 toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
 

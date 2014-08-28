@@ -35,6 +35,8 @@
  *
  */
 
+#undef TOY_SETTING
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -58,10 +60,7 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
-extern const int num_steps;
+#include "toy_common.h"
 
 void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int * num_cells, int ** num_vertices_per_cell,
@@ -130,7 +129,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  char * filename = "iconR2B03-grid.nc";
+  char * filename = "iconR2B04-grid.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
 
   int num_vertices;
