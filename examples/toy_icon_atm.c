@@ -337,6 +337,8 @@ int main () {
     LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
+#ifdef TOY_SETTING
+
   for (int step = 0; step < num_steps; ++step) {
 
     MPI_Barrier(MPI_COMM_WORLD);
@@ -441,6 +443,8 @@ int main () {
       }
     }
   }
+
+#endif
 
   yac_cfinalize();
 

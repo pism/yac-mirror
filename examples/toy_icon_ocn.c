@@ -272,6 +272,8 @@ int main () {
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
+#ifdef   TOY_SETTING
+
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
@@ -425,14 +427,16 @@ int main () {
     }
   }
 
-  yac_cfinalize();
-
-  MPI_Finalize();
-
   free(cell_in_conserv_data);
   free(cell_in_patch_data);
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
+
+#endif
+
+  yac_cfinalize();
+
+  MPI_Finalize();
 
   return EXIT_SUCCESS;
 
