@@ -168,13 +168,7 @@ struct weight_provenance {
 
 struct send_buffer {
   unsigned patch_info_buffer_size;  //!< size of patch_info
-  unsigned source_info_buffer_size; //!< size of source_info
-  unsigned s_buffer_size;           //!< size of source cell vertices array
-  unsigned scet_buffer_size;        //!< size of source cell edge type array
   unsigned num_target_cells;        //!< number of target cells to be sent
-  unsigned total_num_patch_cells;   //!< total number of all patch cells
-  unsigned total_num_vertex_coords; //!< total number of all vertex coordinates
-  unsigned total_num_edges;         //!< total number of all edges
   int * patch_info;                 //!< target cell IDs and number of source cells
   unsigned buffer_array_size;       //!< size of buffer
   int buffer_size;                  //!< size of buffer
@@ -1972,7 +1966,6 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            }
 
            send_msg[index].num_target_cells++;
-           send_msg[index].total_num_patch_cells += weight_provenance[n].num_overlaps;
 
            ENSURE_ARRAY_SIZE ( send_msg[index].patch_info,
                                send_msg[index].patch_info_buffer_size,
