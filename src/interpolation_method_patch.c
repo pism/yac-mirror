@@ -1952,7 +1952,12 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                          send_msg[index].buffer, send_msg[index].buffer_size,
                          &send_msg[index].position, domain_comm);
 
-               comm_pack(weight_provenance[n].overlaps[i].SourceCell.edge_type, num_corners, COMM_INT,
+               int edge_type[num_corners];
+
+               for ( int inum = 0; inum < num_corners; ++inum )
+        	 edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
+
+               comm_pack(edge_type, num_corners, COMM_INT,
                          send_msg[index].buffer, send_msg[index].buffer_size,
                          &send_msg[index].position, domain_comm);
 
