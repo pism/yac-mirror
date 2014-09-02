@@ -180,11 +180,6 @@ struct component_pair_couple {
   unsigned num_transients;
 };
 
-struct idx_send_data {
-  int idx, couple_idx, transient_idx, field_interpolation_config_idx;
-  enum transient_type type;
-};
-
 /**
  * global coupling information
  */
@@ -860,13 +855,18 @@ int compare_transients_by_config(const void * a, const void * b) {
   if (t_a->type != t_b->type)
     return (t_a->type == TGT)?-1:1;
 
-  if (get_coupling_field_domain(t_a->field) !=
-      get_coupling_field_domain(t_b->field))
-    return get_coupling_field_domain(t_a->field) -
-           get_coupling_field_domain(t_b->field);
+  unsigned num_subdomains;
 
-  unsigned num_subdomains =
-    get_num_subdomains(get_coupling_field_domain(t_a->field));
+  {
+    unsigned num_subdomains_a =
+      get_num_subdomains(get_coupling_field_domain(t_a->field));
+    unsigned num_subdomains_b =
+      get_num_subdomains(get_coupling_field_domain(t_b->field));
+    if (num_subdomains_a != num_subdomains_b)
+      return num_subdomains_a - num_subdomains_b;
+
+    num_subdomains = num_subdomains_a;
+  }
 
   if (t_a->num_pointsets != t_b->num_pointsets)
     return (int)t_a->num_pointsets - (int)t_b->num_pointsets;
@@ -935,6 +935,21 @@ int compare_transients_by_config(const void * a, const void * b) {
     default:
       abort_message("ERROR: ", __FILE__, __LINE__);
   };
+
+  return 0;
+}
+
+int compare_transients_by_index(const void * a, const void * b) {
+
+  struct transient * t_a = (struct transient *)a,
+                   * t_b = (struct transient *)b;
+
+  if (t_a->couple_idx != t_b->couple_idx)
+    return t_a->couple_idx - t_b->couple_idx;
+  if (t_a->transient_idx != t_b->transient_idx)
+    return t_a->transient_idx - t_b->transient_idx;
+  if (t_a->type != t_b->type)
+    return t_a->type - t_b->type;
 
   return 0;
 }
@@ -1256,32 +1271,6 @@ void generate_global_search_information() {
   }
 }
 
-int compare_idx_send_data(const void * a, const void * b) {
-
-  struct idx_send_data * s_a, * s_b;
-
-  s_a = (struct idx_send_data *)a;
-  s_b = (struct idx_send_data *)b;
-
-  if (s_a->couple_idx != s_b->couple_idx)
-    return s_a->couple_idx - s_b->couple_idx;
-  if (s_a->transient_idx != s_b->transient_idx)
-    return s_a->transient_idx - s_b->transient_idx;
-  if (s_a->type != s_b->type)
-    return s_a->type - s_b->type;
-
-  abort_message("ERROR(compare_transients_by_config): same interpolation "
-                "defined multiple times", __FILE__, __LINE__);
-
-  return 0;
-}
-
-struct config_user_data {
-
-  struct idx_send_data * send_data;
-  struct component_pair_couple * comp_pair;
-};
-
 struct local_remote_index {
 
   int local_field_interpolation_config_idx;
@@ -1309,33 +1298,21 @@ recv_field_interpolation_config_idx_callback (struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
 
-  struct idx_send_data * send_data =
-    ((struct config_user_data*)user_data)->send_data;
   struct component_pair_couple * comp_pair =
-    ((struct config_user_data*)user_data)->comp_pair;
+    (struct component_pair_couple*)user_data;
+  struct transient * transients = comp_pair->transients;
+  unsigned num_transients = comp_pair->num_transients;
 
   int * recv_buffer = (int *)(msg.buffer);
 
-  if (comp_pair->num_transients > 0) {
-
-    // if local component is source and target of a transient, we have to swap
-    // the respective entries in the send data
-    for (unsigned i = 1; i < comp_pair->num_transients; ++i) {
-      if ((send_data[i-1].couple_idx == send_data[i].couple_idx) &&
-          (send_data[i-1].transient_idx == send_data[i].transient_idx)) {
-        struct idx_send_data temp = send_data[i-1];
-        send_data[i-1] = send_data[i];
-        send_data[i] = temp;
-        i++;
-      }
-    }
+  if (num_transients > 0) {
 
     // consistency check
-    for (unsigned j = 0; j < comp_pair->num_transients; ++j) {
+    for (unsigned j = 0; j < num_transients; ++j) {
 
-      if ((recv_buffer[4*j+0] != send_data[j].couple_idx) ||
-          (recv_buffer[4*j+1] != send_data[j].transient_idx) ||
-          (recv_buffer[4*j+2] == send_data[j].type)) {
+      if ((recv_buffer[4*j+0] != transients[j].couple_idx) ||
+          (recv_buffer[4*j+1] != transients[j].transient_idx) ||
+          (recv_buffer[4*j+2] == transients[j].type)) {
 
         abort_message("ERROR(recv_field_interpolation_config_idx_callback): "
                       "remote component does not have the same setup of "
@@ -1347,43 +1324,65 @@ recv_field_interpolation_config_idx_callback (struct communicator * comm,
       // global results
       struct local_remote_index * local_remote_index;
 
-      local_remote_index = malloc(comp_pair->num_transients *
-                                  sizeof(*local_remote_index));
+      local_remote_index = malloc(num_transients * sizeof(*local_remote_index));
 
-      for (unsigned i = 0; i < comp_pair->num_transients; ++i) {
+      for (unsigned i = 0; i < num_transients; ++i) {
 
         local_remote_index[i].local_field_interpolation_config_idx =
-          send_data[i].field_interpolation_config_idx;
+          transients[i].field_interpolation_config_idx;
         local_remote_index[i].remote_field_interpolation_config_idx =
           recv_buffer[4*i+3];
-        local_remote_index[i].idx = send_data[i].idx;
+        local_remote_index[i].idx = i;
       }
 
-      qsort(local_remote_index, comp_pair->num_transients,
-            sizeof(*local_remote_index), compare_local_remote_index);
+      qsort(local_remote_index, num_transients, sizeof(*local_remote_index),
+            compare_local_remote_index);
 
       {
-        int field_interpolation_config_idx = 0;
+        int idx = 0;
 
-        comp_pair->transients[local_remote_index[0].idx]
-          .field_interpolation_config_idx = field_interpolation_config_idx;
+        transients[local_remote_index[0].idx].field_interpolation_config_idx =
+          idx;
 
-        for (unsigned i = 1; i < comp_pair->num_transients; ++i) {
+        for (unsigned i = 1; i < num_transients; ++i) {
 
           if (compare_local_remote_index(local_remote_index + i,
-                                         local_remote_index + i - 1))
-            field_interpolation_config_idx++;
+                                         local_remote_index + i - 1)) idx++;
 
-          comp_pair->transients[local_remote_index[i].idx]
-            .field_interpolation_config_idx = field_interpolation_config_idx;
+          transients[local_remote_index[i].idx].field_interpolation_config_idx =
+            idx;
         }
       }
       free(local_remote_index);
     }
   }
+}
 
-  free(send_data);
-  free(user_data);
+struct transient_field_interpolation_config_idx {
+  unsigned orig_pos;
+  unsigned num_field_interpolation_config_idxs;
+  int * field_interpolation_config_idxs;
+};
+
+int compare_field_interpolation_config_idxs(const void * a, const void * b) {
+
+  struct transient_field_interpolation_config_idx
+    * t_a = (struct transient_field_interpolation_config_idx *)a,
+    * t_b = (struct transient_field_interpolation_config_idx *)b;
+
+  if (t_a->num_field_interpolation_config_idxs !=
+      t_a->num_field_interpolation_config_idxs)
+    abort_message("ERROR: internal error in "
+                  "compare_field_interpolation_config_idxs\n",
+                  __FILE__, __LINE__);
+
+  for (unsigned i = 0; i < t_a->num_field_interpolation_config_idxs; ++i)
+    if (t_a->field_interpolation_config_idxs[i] !=
+        t_b->field_interpolation_config_idxs[i])
+      return t_a->field_interpolation_config_idxs[i] -
+             t_b->field_interpolation_config_idxs[i];
+
+  return 0;
 }
 
 static void determine_unique_field_interpolation_configs() {
@@ -1449,9 +1448,6 @@ static void determine_unique_field_interpolation_configs() {
       component_get_communicator(curr_comp_pair->local_component);
     unsigned comp_size = get_comm_size(comp_comm);
 
-    struct idx_send_data * send_data =
-      malloc(curr_comp_pair->num_transients * sizeof(*send_data));
-
     // sort transients -> transients with identical configuration are next to
     // each other
     qsort(curr_comp_pair->transients, curr_comp_pair->num_transients,
@@ -1475,18 +1471,9 @@ static void determine_unique_field_interpolation_configs() {
           curr_comp_pair->transients[i-1].field_interpolation_config_idx;
     }
 
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
-
-      send_data[i].idx = i;
-      send_data[i].couple_idx = curr_comp_pair->transients[i].couple_idx;
-      send_data[i].transient_idx = curr_comp_pair->transients[i].transient_idx;
-      send_data[i].field_interpolation_config_idx =
-        curr_comp_pair->transients[i].field_interpolation_config_idx;
-      send_data[i].type = curr_comp_pair->transients[i].type;
-    }
-
-    qsort(send_data, curr_comp_pair->num_transients, sizeof(*send_data),
-          compare_idx_send_data);
+    // sort transients (all processes now have the same order)
+    qsort(curr_comp_pair->transients, curr_comp_pair->num_transients,
+          sizeof(*(curr_comp_pair->transients)), compare_transients_by_index);
 
     ENSURE_ARRAY_SIZE(send_buffer, send_buffer_array_size,
                       4 * curr_comp_pair->num_transients);
@@ -1495,10 +1482,11 @@ static void determine_unique_field_interpolation_configs() {
 
     // pack data for exchange
     for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
-      send_buffer[4*i+0] = send_data[i].couple_idx;
-      send_buffer[4*i+1] = send_data[i].transient_idx;
-      send_buffer[4*i+2] = send_data[i].type;
-      send_buffer[4*i+3] = send_data[i].field_interpolation_config_idx;
+      send_buffer[4*i+0] = curr_comp_pair->transients[i].couple_idx;
+      send_buffer[4*i+1] = curr_comp_pair->transients[i].transient_idx;
+      send_buffer[4*i+2] = curr_comp_pair->transients[i].type;
+      send_buffer[4*i+3] = 
+        curr_comp_pair->transients[i].field_interpolation_config_idx;
     }
 
     // collect all field_interpolation_config_idx from all processes of the same
@@ -1529,43 +1517,63 @@ static void determine_unique_field_interpolation_configs() {
     if (curr_comp_pair->num_transients > 0) {
 
       struct global_search * search =
-        curr_comp_pair->transients[send_data[0].idx].search;
+        curr_comp_pair->transients[0].search;
       struct communicator * comm = get_communicator(search);
       unsigned remote_comp_root_rank = get_lowest_remote_domain_rank(search);
       unsigned local_comp_root_rank = get_lowest_local_domain_rank(search);
 
-      // determine field_interpolation_config_idx for the local component
-      int mapping[curr_comp_pair->num_transients];
+      struct transient_field_interpolation_config_idx *
+        field_interpolation_config_idxs =
+          malloc((comp_size + 1) * curr_comp_pair->num_transients *
+                 sizeof(*field_interpolation_config_idxs));
+      int * field_interpolation_config_idx_buffer = 
+          malloc(comp_size * curr_comp_pair->num_transients *
+                 sizeof(*field_interpolation_config_idx_buffer));
 
-      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-        mapping[send_data[i].idx] = i;
+      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
 
-      unsigned num_transients = curr_comp_pair->num_transients;
-
-      int idx = 0;
-      send_buffer[4*mapping[0]+3] = 0;
-
-      for (unsigned i = 1; i < curr_comp_pair->num_transients; ++i) {
-
-        int differs = 0;
-
-        int * prev_field_interpolation_config_idx =
-          recv_buffer + 4 * mapping[i - 1] + 3;
-        int * curr_field_interpolation_config_idx =
-          recv_buffer + 4 * mapping[i] + 3;
+        field_interpolation_config_idxs[i].orig_pos = i;
+        field_interpolation_config_idxs[i].num_field_interpolation_config_idxs =
+          comp_size;
+        field_interpolation_config_idxs[i].field_interpolation_config_idxs =
+          field_interpolation_config_idx_buffer + i * comp_size;
 
         for (unsigned j = 0; j < comp_size; ++j)
-          if (prev_field_interpolation_config_idx[j * 4 * num_transients] !=
-              curr_field_interpolation_config_idx[j * 4 * num_transients])
-            differs = 1;
-
-        send_data[mapping[i]].field_interpolation_config_idx =
-          send_buffer[4*mapping[i]+3] = (idx += differs);
+          field_interpolation_config_idxs[i].field_interpolation_config_idxs[j]=
+            recv_buffer[4 * i + 3 + j * 4 * curr_comp_pair->num_transients];
       }
 
+      qsort(field_interpolation_config_idxs, curr_comp_pair->num_transients,
+            sizeof(*field_interpolation_config_idxs),
+            compare_field_interpolation_config_idxs);
+
       {
+        int idx = 0;
+
+        curr_comp_pair->transients[field_interpolation_config_idxs[0].orig_pos]
+          .field_interpolation_config_idx = idx;
+
+        for (unsigned i = 1; i < curr_comp_pair->num_transients; ++i) {
+
+          if (compare_field_interpolation_config_idxs(
+                field_interpolation_config_idxs + i - 1,
+                field_interpolation_config_idxs + i)) ++idx;
+
+          curr_comp_pair->transients[field_interpolation_config_idxs[i].orig_pos]
+            .field_interpolation_config_idx = idx;
+        }
+      }
+
+      free(field_interpolation_config_idxs);
+      free(field_interpolation_config_idx_buffer);
+
+      {
+        for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
+          send_buffer[4*i+3] =
+            curr_comp_pair->transients[i].field_interpolation_config_idx;
+
         struct global_search * search =
-          curr_comp_pair->transients[send_data[0].idx].search;
+          curr_comp_pair->transients[0].search;
 
         comm = get_communicator(search);
         comp_pair_comm[i] = comm;
@@ -1597,16 +1605,11 @@ static void determine_unique_field_interpolation_configs() {
                      remote_ranks[j], comp_pair_tags[i], comm);
       }
 
-      struct config_user_data * user_data = malloc(1 * sizeof(*user_data));
-
-      user_data->send_data = send_data;
-      user_data->comp_pair = curr_comp_pair;
-
       // set up receive_callback for field_interpolation_config_idx's from
       // the other component (source is root of other component)
       comm_recv_callback(4 * curr_comp_pair->num_transients, COMM_INT,
                          remote_comp_root_rank, comp_pair_tags[i], comm,
-                         user_data,
+                         curr_comp_pair,
                          recv_field_interpolation_config_idx_callback, NULL,
                          MSG_PRIO_HIGH);
     }
