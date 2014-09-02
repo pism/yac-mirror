@@ -860,11 +860,27 @@ int compare_transients_by_config(const void * a, const void * b) {
   if (t_a->type != t_b->type)
     return (t_a->type == TGT)?-1:1;
 
+  if (get_coupling_field_domain(t_a->field) !=
+      get_coupling_field_domain(t_b->field))
+    return get_coupling_field_domain(t_a->field) -
+           get_coupling_field_domain(t_b->field);
+
+  unsigned num_subdomains =
+    get_num_subdomains(get_coupling_field_domain(t_a->field));
+
   if (t_a->num_pointsets != t_b->num_pointsets)
     return (int)t_a->num_pointsets - (int)t_b->num_pointsets;
 
-  if (t_a->points != t_b->points)
+  unsigned num_pointsets = t_a->num_pointsets;
+
+  if ((t_a->points != NULL) ^ (t_b->points != NULL))
     return t_a->points - t_b->points;
+
+  if ((t_a->points != NULL) && (t_b->points != NULL))
+    for (unsigned i = 0; i < num_subdomains; ++i)
+      for (unsigned j = 0; j < num_pointsets; ++j)
+        if (t_a->points[i][j] != t_b->points[i][j])
+          return t_a->points[i][j] - t_b->points[i][j];
 
   switch(t_a->type) {
 
@@ -902,8 +918,17 @@ int compare_transients_by_config(const void * a, const void * b) {
                (int)t_b->data.tgt.mask_handling;
 
       if ((t_a->data.tgt.mask_handling == TGT_NO_INTERP) &&
-          (t_a->masks != t_b->masks))
-        return t_a->masks - t_b->masks;
+          ((t_a->masks != NULL) || (t_b->masks != NULL))) {
+
+        
+        if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
+          for (unsigned i = 0; i < num_subdomains; ++i)
+            for (unsigned j = 0; j < num_pointsets; ++j)
+              if (t_a->masks[i][j] != t_b->masks[i][j])
+                return t_a->masks[i][j] - t_b->masks[i][j];
+        } else
+          return t_a->masks - t_b->masks;
+      }
 
       break;
 
