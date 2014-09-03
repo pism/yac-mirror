@@ -36,7 +36,7 @@
 
 #undef TOY_SETTING
 
-#define two_fields
+//#define two_fields
 
 #if defined one_field
 
