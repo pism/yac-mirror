@@ -19,24 +19,26 @@ if USE_MPI
 AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 AM_FCFLAGS +=  $(MPI_FC_INCLUDE) $(FPP_DEFOPT)USE_MPI
 
-noinst_PROGRAMS +=		\
-	dummy_atmosphere.x	\
-	dummy_atmosphere_c.x	\
-	dummy_io.x		\
-	dummy_io_c.x		\
-	dummy_ocean.x		\
-	dummy_ocean_c.x
+noinst_PROGRAMS +=       \
+	dummy_atmosphere.x   \
+	dummy_atmosphere_c.x \
+	dummy_io.x           \
+	dummy_io_c.x         \
+	dummy_ocean.x        \
+	dummy_ocean_c.x      \
+	toy_coupling.x
 endif
 
 # sources of conditionally compiled programs must be added here to
 # ensure that they go into distribution archives
-EXTRA_DIST=			\
-	dummy_atmosphere.F90	\
-	dummy_atmosphere_c.c	\
-	dummy_io.F90		\
-	dummy_io_c.c		\
-	dummy_ocean.F90		\
-	dummy_ocean_c.c
+EXTRA_DIST=               \
+	dummy_atmosphere.F90  \
+	dummy_atmosphere_c.c  \
+	dummy_io.F90          \
+	dummy_io_c.c          \
+	dummy_ocean.F90       \
+	dummy_ocean_c.c       \
+	toy_coupling.c
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
 
@@ -57,6 +59,8 @@ toy_icon_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_L
 toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 
 toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+
+toy_coupling_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 dummy_atmosphere_x_LDADD = $(LDADD) $(MPI_FC_LIB)
 
@@ -86,11 +90,13 @@ toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
 
 toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c toy_common.c
 
-toy_icon_atm_x_SOURCES = toy_icon_atm.c toy_common.c
+toy_icon_atm_x_SOURCES = toy_icon_atm.c
 
-toy_icon_ocn_x_SOURCES = toy_icon_ocn.c toy_common.c
+toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
 
 toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
+
+toy_coupling_x_SOURCES = toy_coupling.c
 
 dummy_atmosphere_x_SOURCES = dummy_atmosphere.F90
 

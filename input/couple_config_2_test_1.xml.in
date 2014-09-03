@@ -1,0 +1,708 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+
+	<components>
+		<component id="1">
+			<name>comp_1</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1"  transient_ref="1"  grid_ref="5" collection_size="1"/>
+				<transient_grid_ref id="2"  transient_ref="2"  grid_ref="6" collection_size="1"/>
+				<transient_grid_ref id="3"  transient_ref="3"  grid_ref="7" collection_size="1"/>
+				<transient_grid_ref id="4"  transient_ref="4"  grid_ref="8" collection_size="1"/>
+				<transient_grid_ref id="5"  transient_ref="5"  grid_ref="5" collection_size="1"/>
+				<transient_grid_ref id="6"  transient_ref="6"  grid_ref="6" collection_size="1"/>
+				<transient_grid_ref id="7"  transient_ref="7"  grid_ref="7" collection_size="1"/>
+				<transient_grid_ref id="8"  transient_ref="8"  grid_ref="8" collection_size="1"/>
+				<transient_grid_ref id="9"  transient_ref="9"  grid_ref="1" collection_size="1"/>
+				<transient_grid_ref id="10" transient_ref="10" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="11" transient_ref="11" grid_ref="3" collection_size="1"/>
+				<transient_grid_ref id="12" transient_ref="12" grid_ref="4" collection_size="1"/>
+				<transient_grid_ref id="13" transient_ref="17" grid_ref="1" collection_size="1"/>
+				<transient_grid_ref id="14" transient_ref="18" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="15" transient_ref="19" grid_ref="3" collection_size="1"/>
+				<transient_grid_ref id="16" transient_ref="20" grid_ref="4" collection_size="1"/>
+			</transient_grid_refs>
+		</component>
+		<component id="2">
+			<name>comp_2</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1"  transient_ref="9"  grid_ref="13" collection_size="1"/>
+				<transient_grid_ref id="2"  transient_ref="10" grid_ref="14" collection_size="1"/>
+				<transient_grid_ref id="3"  transient_ref="11" grid_ref="15" collection_size="1"/>
+				<transient_grid_ref id="4"  transient_ref="12" grid_ref="16" collection_size="1"/>
+				<transient_grid_ref id="5"  transient_ref="13" grid_ref="13" collection_size="1"/>
+				<transient_grid_ref id="6"  transient_ref="14" grid_ref="14" collection_size="1"/>
+				<transient_grid_ref id="7"  transient_ref="15" grid_ref="15" collection_size="1"/>
+				<transient_grid_ref id="8"  transient_ref="16" grid_ref="16" collection_size="1"/>
+				<transient_grid_ref id="9"  transient_ref="1"  grid_ref="9"  collection_size="1"/>
+				<transient_grid_ref id="10" transient_ref="2"  grid_ref="10" collection_size="1"/>
+				<transient_grid_ref id="11" transient_ref="3"  grid_ref="11" collection_size="1"/>
+				<transient_grid_ref id="12" transient_ref="4"  grid_ref="12" collection_size="1"/>
+				<transient_grid_ref id="13" transient_ref="21" grid_ref="9"  collection_size="1"/>
+				<transient_grid_ref id="14" transient_ref="22" grid_ref="10" collection_size="1"/>
+				<transient_grid_ref id="15" transient_ref="23" grid_ref="11" collection_size="1"/>
+				<transient_grid_ref id="16" transient_ref="24" grid_ref="12" collection_size="1"/>
+			</transient_grid_refs>
+		</component>
+		<component id="3">
+			<name>comp_3</name>
+			<model>some_model...</model>
+			<simulated>ocean</simulated>
+			<transient_grid_refs>
+				<transient_grid_ref id="1"  transient_ref="17" grid_ref="21" collection_size="1"/>
+				<transient_grid_ref id="2"  transient_ref="18" grid_ref="22" collection_size="1"/>
+				<transient_grid_ref id="3"  transient_ref="19" grid_ref="23" collection_size="1"/>
+				<transient_grid_ref id="4"  transient_ref="20" grid_ref="24" collection_size="1"/>
+				<transient_grid_ref id="5"  transient_ref="21" grid_ref="21" collection_size="1"/>
+				<transient_grid_ref id="6"  transient_ref="22" grid_ref="22" collection_size="1"/>
+				<transient_grid_ref id="7"  transient_ref="23" grid_ref="23" collection_size="1"/>
+				<transient_grid_ref id="8"  transient_ref="24" grid_ref="24" collection_size="1"/>
+				<transient_grid_ref id="9"  transient_ref="5"  grid_ref="17" collection_size="1"/>
+				<transient_grid_ref id="10" transient_ref="6"  grid_ref="18" collection_size="1"/>
+				<transient_grid_ref id="11" transient_ref="7"  grid_ref="19" collection_size="1"/>
+				<transient_grid_ref id="12" transient_ref="8"  grid_ref="20" collection_size="1"/>
+				<transient_grid_ref id="13" transient_ref="13" grid_ref="17" collection_size="1"/>
+				<transient_grid_ref id="14" transient_ref="14" grid_ref="18" collection_size="1"/>
+				<transient_grid_ref id="15" transient_ref="15" grid_ref="19" collection_size="1"/>
+				<transient_grid_ref id="16" transient_ref="16" grid_ref="20" collection_size="1"/>
+			</transient_grid_refs>
+		</component>
+	</components>
+
+	<transients>
+		<transient id="1"  transient_standard_name="transient_from_1_to_2_1" />
+		<transient id="2"  transient_standard_name="transient_from_1_to_2_2" />
+		<transient id="3"  transient_standard_name="transient_from_1_to_2_3" />
+		<transient id="4"  transient_standard_name="transient_from_1_to_2_4" />
+		<transient id="5"  transient_standard_name="transient_from_1_to_3_1" />
+		<transient id="6"  transient_standard_name="transient_from_1_to_3_2" />
+		<transient id="7"  transient_standard_name="transient_from_1_to_3_3" />
+		<transient id="8"  transient_standard_name="transient_from_1_to_3_4" />
+		<transient id="9"  transient_standard_name="transient_from_2_to_1_1" />
+		<transient id="10" transient_standard_name="transient_from_2_to_1_2" />
+		<transient id="11" transient_standard_name="transient_from_2_to_1_3" />
+		<transient id="12" transient_standard_name="transient_from_2_to_1_4" />
+		<transient id="13" transient_standard_name="transient_from_2_to_3_1" />
+		<transient id="14" transient_standard_name="transient_from_2_to_3_2" />
+		<transient id="15" transient_standard_name="transient_from_2_to_3_3" />
+		<transient id="16" transient_standard_name="transient_from_2_to_3_4" />
+		<transient id="17" transient_standard_name="transient_from_3_to_1_1" />
+		<transient id="18" transient_standard_name="transient_from_3_to_1_2" />
+		<transient id="19" transient_standard_name="transient_from_3_to_1_3" />
+		<transient id="20" transient_standard_name="transient_from_3_to_1_4" />
+		<transient id="21" transient_standard_name="transient_from_3_to_2_1" />
+		<transient id="22" transient_standard_name="transient_from_3_to_2_2" />
+		<transient id="23" transient_standard_name="transient_from_3_to_2_3" />
+		<transient id="24" transient_standard_name="transient_from_3_to_2_4" />
+	</transients>
+
+	<grids>
+		<grid id="1"  alias_name="grid_1_in" />
+		<grid id="2"  alias_name="grid_2_in" />
+		<grid id="3"  alias_name="grid_3_in" />
+		<grid id="4"  alias_name="grid_4_in" />
+		<grid id="5"  alias_name="grid_1_out" />
+		<grid id="6"  alias_name="grid_2_out" />
+		<grid id="7"  alias_name="grid_3_out" />
+		<grid id="8"  alias_name="grid_4_out" />
+		<grid id="9"  alias_name="grid_1_in" />
+		<grid id="10" alias_name="grid_2_in" />
+		<grid id="11" alias_name="grid_3_in" />
+		<grid id="12" alias_name="grid_4_in" />
+		<grid id="13" alias_name="grid_1_out" />
+		<grid id="14" alias_name="grid_2_out" />
+		<grid id="15" alias_name="grid_3_out" />
+		<grid id="16" alias_name="grid_4_out" />
+		<grid id="17" alias_name="grid_1_in" />
+		<grid id="18" alias_name="grid_2_in" />
+		<grid id="19" alias_name="grid_3_in" />
+		<grid id="20" alias_name="grid_4_in" />
+		<grid id="21" alias_name="grid_1_out" />
+		<grid id="22" alias_name="grid_2_out" />
+		<grid id="23" alias_name="grid_3_out" />
+		<grid id="24" alias_name="grid_4_out" />
+	</grids>
+
+	<dates>
+		<start_date>2008-03-09T16:05:07</start_date>
+		<end_date>2008-03-10T16:05:07</end_date>
+		<calendar>proleptic-gregorian</calendar>
+	</dates>
+	<timestep_unit>second</timestep_unit>
+
+	<couples>
+		<couple>
+			<component1 component_id="1" />
+			<component2 component_id="2" />
+			<transient_couple transient_id="1">
+				<source component_ref="1" transient_grid_ref="1" />
+				<target                   transient_grid_ref="9" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_2"
+						do_search_key="check_do_search_1_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="2">
+				<source component_ref="1" transient_grid_ref="2" />
+				<target                   transient_grid_ref="10" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_2"
+						do_search_key="check_do_search_1_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="3">
+				<source component_ref="1" transient_grid_ref="3" />
+				<target                   transient_grid_ref="11" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_2"
+						do_search_key="check_do_search_1_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="4">
+				<source component_ref="1" transient_grid_ref="4" />
+				<target                   transient_grid_ref="12" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_2"
+						do_search_key="check_do_search_1_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="9">
+				<source component_ref="2" transient_grid_ref="1" />
+				<target                   transient_grid_ref="9" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_1"
+						do_search_key="check_do_search_2_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="10">
+				<source component_ref="2" transient_grid_ref="2" />
+				<target                   transient_grid_ref="10" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_1"
+						do_search_key="check_do_search_2_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="11">
+				<source component_ref="2" transient_grid_ref="3" />
+				<target                   transient_grid_ref="11" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_1"
+						do_search_key="check_do_search_2_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="12">
+				<source component_ref="2" transient_grid_ref="4" />
+				<target                   transient_grid_ref="12" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_1"
+						do_search_key="check_do_search_2_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+		</couple>
+		<couple>
+			<component1 component_id="1" />
+			<component2 component_id="3" />
+			<transient_couple transient_id="5">
+				<source component_ref="1" transient_grid_ref="5" />
+				<target                   transient_grid_ref="9" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_3"
+						do_search_key="check_do_search_1_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="6">
+				<source component_ref="1" transient_grid_ref="6" />
+				<target                   transient_grid_ref="10" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_3"
+						do_search_key="check_do_search_1_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="7">
+				<source component_ref="1" transient_grid_ref="7" />
+				<target                   transient_grid_ref="11" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_3"
+						do_search_key="check_do_search_1_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="8">
+				<source component_ref="1" transient_grid_ref="8" />
+				<target                   transient_grid_ref="12" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_1_to_3"
+						do_search_key="check_do_search_1_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="17">
+				<source component_ref="2" transient_grid_ref="13" />
+				<target                   transient_grid_ref="1" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_1"
+						do_search_key="check_do_search_3_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="18">
+				<source component_ref="2" transient_grid_ref="14" />
+				<target                   transient_grid_ref="2" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_1"
+						do_search_key="check_do_search_3_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="19">
+				<source component_ref="2" transient_grid_ref="15" />
+				<target                   transient_grid_ref="3" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_1"
+						do_search_key="check_do_search_3_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="20">
+				<source component_ref="2" transient_grid_ref="16" />
+				<target                   transient_grid_ref="4" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_1"
+						do_search_key="check_do_search_3_to_1"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+		</couple>
+		<couple>
+			<component1 component_id="2" />
+			<component2 component_id="3" />
+			<transient_couple transient_id="13">
+				<source component_ref="1" transient_grid_ref="5" />
+				<target                   transient_grid_ref="13" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_3"
+						do_search_key="check_do_search_2_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="14">
+				<source component_ref="1" transient_grid_ref="6" />
+				<target                   transient_grid_ref="14" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_3"
+						do_search_key="check_do_search_2_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="15">
+				<source component_ref="1" transient_grid_ref="7" />
+				<target                   transient_grid_ref="15" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_3"
+						do_search_key="check_do_search_2_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="16">
+				<source component_ref="1" transient_grid_ref="8" />
+				<target                   transient_grid_ref="16" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_2_to_3"
+						do_search_key="check_do_search_2_to_3"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="21">
+				<source component_ref="2" transient_grid_ref="13" />
+				<target                   transient_grid_ref="5" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_2"
+						do_search_key="check_do_search_3_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="22">
+				<source component_ref="2" transient_grid_ref="14" />
+				<target                   transient_grid_ref="6" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_2"
+						do_search_key="check_do_search_3_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="23">
+				<source component_ref="2" transient_grid_ref="15" />
+				<target                   transient_grid_ref="7" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_2"
+						do_search_key="check_do_search_3_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+			<transient_couple transient_id="24">
+				<source component_ref="2" transient_grid_ref="16" />
+				<target                   transient_grid_ref="8" />
+				<timestep>
+					<source>10</source>
+					<target>20</target>
+					<coupling_period operation="accumulate">60</coupling_period>
+					<lag>60</lag>
+				</timestep>
+				<interpolation_requirements
+					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					<interpolation method="check"
+						constructor_key="check_constructor_3_to_2"
+						do_search_key="check_do_search_3_to_2"/>
+					<interpolation method="fixed_value" user_value="-1.0"/>
+				</interpolation_requirements>
+				<mask_value>999.0</mask_value>
+				<debug_mode
+					at_source_before_interpolation="true"
+					at_source_after_interpolation="false"
+					at_target="false" />
+				<enforce_write_restart>false</enforce_write_restart>
+			</transient_couple>
+		</couple>
+	</couples>
+</coupling>

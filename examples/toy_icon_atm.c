@@ -35,6 +35,8 @@
  *
  */
 
+#undef TOY_SETTING
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -58,10 +60,7 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
-extern const int num_steps;
+#include "toy_common.h"
 
 void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int * num_cells, int ** num_vertices_per_cell,
@@ -122,7 +121,7 @@ int main () {
   int point_id;
   int mask_id;
 
-  int field_ids[4];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
@@ -337,6 +336,8 @@ int main () {
     LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
+#ifdef TOY_SETTING
+
   for (int step = 0; step < num_steps; ++step) {
 
     MPI_Barrier(MPI_COMM_WORLD);
@@ -441,6 +442,8 @@ int main () {
       }
     }
   }
+
+#endif
 
   yac_cfinalize();
 
