@@ -121,7 +121,7 @@ int main () {
   int point_id;
   int mask_id;
 
-  int field_ids[4];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
