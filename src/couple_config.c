@@ -890,8 +890,17 @@ int compare_transients_by_config(const void * a, const void * b) {
         return (int)t_a->data.src.use_source_mask -
                (int)t_b->data.src.use_source_mask;
 
-      if (t_a->data.src.use_source_mask && (t_a->masks != t_b->masks))
-        return t_a->masks - t_b->masks;
+      if (t_a->data.src.use_source_mask &&
+          ((t_a->masks != NULL) || (t_b->masks != NULL))) {
+
+        if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
+          for (unsigned i = 0; i < num_subdomains; ++i)
+            for (unsigned j = 0; j < num_pointsets; ++j)
+              if (t_a->masks[i][j] != t_b->masks[i][j])
+                return t_a->masks[i][j] - t_b->masks[i][j];
+        } else
+          return t_a->masks - t_b->masks;
+      }
 
       if (t_a->data.src.num_interpolations != t_b->data.src.num_interpolations)
         return (int)t_a->data.src.num_interpolations -
