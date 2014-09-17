@@ -650,7 +650,7 @@ static void add_neighbours(struct tgt_point_search_data * search_data,
    num_cells = search_data->num_cells_to_be_processed + search_data->num_processed_cells;
 
    // for all cells that have been processed in the last iteration
-   for (i = search_data->num_cells_to_be_processed; i < num_cells; ++i) {
+   for (i = search_data->num_processed_cells; i < num_cells; ++i) {
 
       struct dep_list cell_neigh_dep_list;
       int const * global_ids;
