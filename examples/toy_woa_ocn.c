@@ -244,9 +244,9 @@ int main () {
       temperature[iii] = (double) tbuffer[ii];
 
       if ( temperature[iii] > 100.0 ) {
-	  cell_mask[iii] = 1;
-	  temperature[iii] = 999.0;
-	  salinity[iii] = 999.0;
+        cell_mask[iii] = 1;
+        temperature[iii] = 999.0;
+        salinity[iii] = 999.0;
       }
       else cell_mask[iii] = 0;
       ++iii;
@@ -366,8 +366,6 @@ int main () {
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
   yac_cdef_mask ( cell_mask, point_id, &mask_id );
-
-  free(cell_mask);
 
   /* Field definition for the second component (ocean) */
 
@@ -509,11 +507,14 @@ int main () {
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, local_global_cell_id, num_cells,
                              "global_cell_id");
+  vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "cell_mask");
 
   vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
   vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
   vtk_write_cell_scalars_double(vtk_file, salinity, num_cells, "salinity");
   vtk_write_cell_scalars_double(vtk_file, temperature, num_cells, "temperature");
+
+  free(cell_mask);
 
   vtk_close(vtk_file);
 
