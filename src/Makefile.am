@@ -66,14 +66,14 @@ libyac_a_SOURCES =                              \
         event.h                                 \
         fields.c                                \
         fields.h                                \
-        field_interpolation.c                   \
-        field_interpolation.h                   \
-        field_interpolation_src.c               \
-        field_interpolation_src.h               \
-        field_interpolation_src_tgt.c           \
-        field_interpolation_src_tgt.h           \
-        field_interpolation_tgt.c               \
-        field_interpolation_tgt.h               \
+        field_interpolation_gen.c               \
+        field_interpolation_gen.h               \
+        field_interpolation_gen_src.c           \
+        field_interpolation_gen_src.h           \
+        field_interpolation_gen_src_tgt.c       \
+        field_interpolation_gen_src_tgt.h       \
+        field_interpolation_gen_tgt.c           \
+        field_interpolation_gen_tgt.h           \
         find_overlapping_cells.c                \
         geometry_tools.c                        \
         global_search.c                         \
@@ -107,6 +107,8 @@ libyac_a_SOURCES =                              \
         interpolation_method_nnn.h              \
         interpolation_method_patch.c            \
         interpolation_method_patch.h            \
+        interpolation_method_check.c            \
+        interpolation_method_check.h            \
         interpolation_plan.c                    \
         interpolation_plan.h                    \
         intersection.c                          \

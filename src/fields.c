@@ -35,8 +35,7 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
-#include "field_interpolation.h"
-
+#include "field_interpolation_gen.h"
 
 struct coupling_field {
 

@@ -120,7 +120,10 @@ struct interpolation_method_patch {
   void (*finish_callback)(void * user_data);
   void * finish_user_data;
   struct global_search * search;
-  struct coupling_field * field;
+  struct domain * domain;
+  struct points *** points;
+  struct mask *** masks;
+  unsigned num_pointsets;
   int polynom_order;
   int gauss_order;
   unsigned extend_source_patch;
@@ -164,18 +167,17 @@ struct weight_provenance {
 };
 
 struct send_buffer {
-  unsigned patch_info_buffer_size;  //!< size of patch_info
-  unsigned source_info_buffer_size; //!< size of source_info
-  unsigned s_buffer_size;           //!< size of source cell vertices array
-  unsigned scet_buffer_size;        //!< size of source cell edge type array
   unsigned num_target_cells;        //!< number of target cells to be sent
-  unsigned total_num_patch_cells;   //!< total number of all patch cells
-  unsigned total_num_vertex_coords; //!< total number of all vertex coordinates
-  unsigned total_num_edges;         //!< total number of all edges
-  int * patch_info;                 //!< target cell IDs and number of source cells
-  int * source_info;                //!< source cell ids, its owners and number of vertices
-  int * source_cell_edge_type;      //!< source cell edge types
-  double * source_cell_vertices;    //!< source cell coordinates
+  unsigned buffer_array_size;       //!< size of buffer
+  int buffer_size;                  //!< size of buffer
+  int position;                     //!< position of packed buffer
+  int * ibuffer;                    //!< int buffer
+  char * cbuffer;                   //!< buffer for packing
+                                    //!< - source cell ids, its owners and number of vertices
+                                    //!< - source cell edge types
+                                    //!< - source cell coordinates
+                                    //!< - target cell IDs
+                                    //!< - number of source cells
 };
 
 struct local_point {
@@ -201,7 +203,7 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
                                   char const * tag_base_str,
                                   char const * source_domain_name,
                                   char const * target_domain_name,
-                                  char const * field_name,
+                                  char const * stack_name,
                                   int points_idx,
                                   int unique_interpolation_method_id,
                                   int polynom_order,
@@ -213,7 +215,7 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
-                       source_domain_name, target_domain_name, field_name,
+                       source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id,
                        polynom_order, gauss_order, extend_source_patch,
                        allow_extrapolation, use_source_mask, tag_str );
@@ -225,7 +227,8 @@ static void generate_tag_string ( char * buf, size_t buffer_size,
 // -----------------------------------------------------------------------------
 
 static void
-generate_interpolation_method_patch_tag ( struct interpolation_method_patch * method ) {
+generate_interpolation_method_patch_tag ( struct interpolation_method_patch * method,
+                                          char const * stack_name ) {
 
   char const * str_base_str               = "interpolation method patch";
   char const * str_header1_exchange       = "header1 exchange";
@@ -248,10 +251,6 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   source_domain_name = get_local_domain_name(search);
   target_domain_name = get_remote_domain_name(search);
 
-  char const * field_name;
-
-  field_name = get_coupling_field_name(method->field);
-
   unsigned max_tag_strlen;
 
   max_tag_strlen = strlen(str_global_id_exchange);
@@ -261,7 +260,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
     strlen(source_domain_name) +
     strlen(target_domain_name) +
-    strlen(field_name) + 10      // for points_idx
+    strlen(stack_name) + 10      // for points_idx
                        + 10      // for unique_method_id
                        + 20      // for polynom and gauss order
                        + 20      // for extend and extrapolation
@@ -273,7 +272,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -283,7 +282,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -293,7 +292,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -303,7 +302,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -313,7 +312,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
    method->tags.patch_cells_exchange = get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, field_name, method->points_idx,
+                         target_domain_name, stack_name, method->points_idx,
                          get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -329,7 +328,11 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
 struct interpolation_method *
 new_interpolation_method_patch_mask ( struct global_search * search,
-                                      struct coupling_field * field,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
                                       unsigned polynom_order,
                                       unsigned gauss_order,
                                       unsigned extend_source_patch,
@@ -337,13 +340,23 @@ new_interpolation_method_patch_mask ( struct global_search * search,
                                       unsigned points_idx,
                                       unsigned use_source_mask ) {
 
-  // ensure that field has the right cell data
+   // ensure that the right point data is available
 
-  if (get_coupling_field_num_pointsets(field) == 0)
-    abort_message ("ERROR: field does have data.", __FILE__, __LINE__);
-  if (get_coupling_field_pointsets(field)[0][points_idx]->location != CELL)
-    abort_message ("ERROR: data of field have wrong location type"
-                   "(needs to be CELL).", __FILE__, __LINE__);
+   if (num_pointsets == 0)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): missing "
+                     "data points.", __FILE__, __LINE__);
+
+   if ((points_idx >= num_pointsets) || (points_idx < 0))
+      abort_message ("ERROR(new_interpolation_method_patch_mask): invalid "
+                     "points_idx.", __FILE__, __LINE__);
+
+   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): no point set "
+                     "data available", __FILE__, __LINE__);
+   if (points[0][points_idx]->location != CELL)
+      abort_message ("ERROR(new_interpolation_method_patch_mask): data points "
+                     "have wrong location type (needs to be CELL).",
+                     __FILE__, __LINE__);
 
   struct interpolation_method_patch * method;
 
@@ -351,7 +364,6 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 
   method->vtable = &interpolation_method_patch_vtable;
   method->search = search;
-  method->field = field;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
   method->use_source_mask = use_source_mask;
@@ -360,10 +372,14 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->gauss_order = gauss_order;
   method->extend_source_patch = extend_source_patch;
   method->allow_extrapolation = allow_extrapolation;
+  method->domain = domain;
+  method->points = points;
+  method->masks = masks;
+  method->num_pointsets = num_pointsets;
 
   init_interpolation_method((struct interpolation_method *)method, search);
 
-  generate_interpolation_method_patch_tag(method);
+  generate_interpolation_method_patch_tag(method, stack_name);
 
   return (struct interpolation_method *)method;
 }
@@ -372,7 +388,11 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 
 struct interpolation_method *
 new_interpolation_method_patch ( struct global_search * search,
-                                 struct coupling_field * field,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
                                  unsigned polynom_order,
                                  unsigned gauss_order,
                                  unsigned extend_source_patch,
@@ -381,7 +401,8 @@ new_interpolation_method_patch ( struct global_search * search,
 
    unsigned use_source_mask = 1;
 
-   return new_interpolation_method_patch_mask ( search, field,
+   return new_interpolation_method_patch_mask ( search, domain, stack_name, points,
+                                                masks, num_pointsets,
                                                 polynom_order, gauss_order,
                                                 extend_source_patch, allow_extrapolation,
                                                 points_idx, use_source_mask );
@@ -813,9 +834,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
      }
   }
 
-  unsigned num_pointsets;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_patch->field);
+  unsigned num_pointsets = method_patch->num_pointsets;
 
   unsigned * num_remote_cells_;
 
@@ -853,7 +872,7 @@ static void detect_local_points(struct search_data_patch * data) {
 
    struct interpolation_method_patch * method_patch;
    method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-   struct domain * domain = get_coupling_field_domain(method_patch->field);
+   struct domain * domain = method_patch->domain;
    struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
    int comm_rank = get_comm_rank(comm);
 
@@ -1280,8 +1299,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
   unsigned points_idx;
 
   points_idx = method_patch->points_idx;
-
-  num_pointsets = get_coupling_field_num_pointsets(method_patch->field);
+  num_pointsets = method_patch->num_pointsets;
 
   // structure of data_request is given and cannot be modified
 
@@ -1402,9 +1420,9 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   send_msg = malloc(num_sends * sizeof(*send_msg));
 
   for ( i = 0; i < num_sends; ++i ) {
-    send_msg[i].patch_info              = NULL;
-    send_msg[i].patch_info_buffer_size  = 0;
-    send_msg[i].num_target_cells        = 0;
+    send_msg[i].ibuffer          = NULL;
+    send_msg[i].buffer_size      = 0;
+    send_msg[i].num_target_cells = 0;
   }
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -1471,13 +1489,13 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
                                                  sends_rank_list,
                                                  weight_provenance[n].servant_ranks[m] );
 
-              ENSURE_ARRAY_SIZE ( send_msg[index].patch_info,
-                                  send_msg[index].patch_info_buffer_size,
+              ENSURE_ARRAY_SIZE ( send_msg[index].ibuffer,
+                                  send_msg[index].buffer_size,
                                   send_msg[index].num_target_cells + 1 );
 
               // store target cell IDs which can be erased on the servant side in send buffer
 
-              send_msg[index].patch_info[send_msg[index].num_target_cells++] =
+              send_msg[index].ibuffer[send_msg[index].num_target_cells++] =
                     weight_provenance[n].target_cell_id;
 
            }
@@ -1525,10 +1543,10 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      comm_bsend ( send_msg[i].patch_info, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+      comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
                    method_patch->tags.accepts_exchange, comm );
 
-      free(send_msg[i].patch_info);
+      free(send_msg[i].ibuffer);
 
     }
 
@@ -1577,7 +1595,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   method_patch = (struct interpolation_method_patch*)(method[0]);
   method_patch->data_request = data_request;
 
-  struct domain * domain = get_coupling_field_domain(method_patch->field);
+  struct domain * domain = method_patch->domain;
   unsigned num_subdomains = get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
@@ -1655,7 +1673,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        const unsigned * overlapping_src_cells =
              source_target_relation->overlapping_src_cells[src_subdomain_idx];
 
-       struct mask *** masks = get_coupling_field_masks(method_patch->field);
+       struct mask *** masks = method_patch->masks;
 
        unsigned points_idx = method_patch->points_idx;
 
@@ -1895,6 +1913,14 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      send_msg = calloc ( num_sends, sizeof(*send_msg) );
 
+     for ( unsigned index = 0; index < num_sends; ++index ) {
+         send_msg[index].buffer_size = 0;
+         send_msg[index].buffer_array_size = 0;
+         send_msg[index].position = 0;
+     }
+
+     // find the correct size
+
      for ( unsigned n = 0; n < num_cells; ++n ) {
 
         if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
@@ -1903,70 +1929,76 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            int index = index_location_patch ( num_sends, sends_rank_list,
                  weight_provenance[n].master_rank );
 
-           int offset1 = send_msg[index].total_num_patch_cells * 3;
-           int offset2 = send_msg[index].total_num_vertex_coords;
-           int offset3 = send_msg[index].total_num_edges;
+           send_msg[index].buffer_size += comm_pack_size(3*weight_provenance[n].num_overlaps + 2, COMM_INT, domain_comm);
 
-           send_msg[index].num_target_cells++;
-           send_msg[index].total_num_patch_cells +=
-            weight_provenance[n].num_overlaps;
+           for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
+              unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
+              send_msg[index].buffer_size += comm_pack_size(num_corners, COMM_INT, domain_comm);
+              send_msg[index].buffer_size += comm_pack_size(2*num_corners, COMM_DBLE, domain_comm);
+           }
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].patch_info,
-                               send_msg[index].patch_info_buffer_size,
-                               send_msg[index].num_target_cells * 2 );
+        }
+     }
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_info,
-                               send_msg[index].source_info_buffer_size,
-                               send_msg[index].total_num_patch_cells * 3 );
+     // allocate sufficient memory
 
-           for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i )
-              send_msg[index].total_num_vertex_coords +=
-                2*weight_provenance[n].overlaps[i].SourceCell.num_corners;
+     for ( unsigned index = 0; index < num_sends; ++index )
+        ENSURE_ARRAY_SIZE(send_msg[index].cbuffer, send_msg[index].buffer_array_size, send_msg[index].buffer_size);
 
-           for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i )
-              send_msg[index].total_num_edges +=
-                weight_provenance[n].overlaps[i].SourceCell.num_corners;
+     // incrementally fill send buffer
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_vertices,
-                               send_msg[index].s_buffer_size,
-                               send_msg[index].total_num_vertex_coords );
+     for ( unsigned n = 0; n < num_cells; ++n ) {
 
-           ENSURE_ARRAY_SIZE ( send_msg[index].source_cell_edge_type,
-                               send_msg[index].scet_buffer_size,
-                               send_msg[index].total_num_edges );
+        if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
+             ( weight_provenance[n].num_other_src_ranks != 0    ) ) {
 
-           // store data in send buffer
+           int index = index_location_patch ( num_sends, sends_rank_list,
+                       weight_provenance[n].master_rank );
 
-           send_msg[index].patch_info[2*send_msg[index].num_target_cells-2] =
-                 weight_provenance[n].target_cell_id;
+           comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
+                     send_msg[index].cbuffer, send_msg[index].buffer_size,
+                     &send_msg[index].position, domain_comm);
 
-           send_msg[index].patch_info[2*send_msg[index].num_target_cells-1] =
-                 weight_provenance[n].num_overlaps;
+           comm_pack(&(weight_provenance[n].num_overlaps), 1, COMM_INT,
+                     send_msg[index].cbuffer, send_msg[index].buffer_size,
+                     &send_msg[index].position, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
-              send_msg[index].source_info[offset1+3*i] =
-                    weight_provenance[n].overlaps[i].rank;
+               unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
-              send_msg[index].source_info[offset1+3*i+1] =
-                    weight_provenance[n].overlaps[i].global_cell_id;
+               comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &(send_msg[index].position), domain_comm);
 
-              send_msg[index].source_info[offset1+3*i+2] =
-                    weight_provenance[n].overlaps[i].SourceCell.num_corners;
+               comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
 
-              for (int nv = 0;
-                   nv < weight_provenance[n].overlaps[i].SourceCell.num_corners;
-                   ++nv ) {
-                 send_msg[index].source_cell_vertices[offset2+nv*2] =
-                       weight_provenance[n].overlaps[i].SourceCell.coordinates_x[nv];
-                 send_msg[index].source_cell_vertices[offset2+nv*2+1] =
-                       weight_provenance[n].overlaps[i].SourceCell.coordinates_y[nv];
-                 send_msg[index].source_cell_edge_type[offset3+nv] =
-                       weight_provenance[n].overlaps[i].SourceCell.edge_type[nv];
-              }
-              offset2 += 2 * weight_provenance[n].overlaps[i].SourceCell.num_corners;
-              offset3 += weight_provenance[n].overlaps[i].SourceCell.num_corners;
+               comm_pack(&(weight_provenance[n].overlaps[i].SourceCell.num_corners), 1, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
+
+               int edge_type[num_corners];
+
+               for ( int inum = 0; inum < num_corners; ++inum )
+        	 edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
+
+               comm_pack(edge_type, num_corners, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
+
+               comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, num_corners, COMM_DBLE,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
+
+               comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, num_corners, COMM_DBLE,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
            }
+
+           send_msg[index].num_target_cells++;
+
         }
      }
 
@@ -1983,43 +2015,22 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      // send data before sending header, this does not give a
      // conflict as messages are identified by their tag.
 
-     // for safety we treat num_target_cells and total_num_patch_cells separately
+     if ( send_msg[i].buffer_size > 0 ) {
 
-     if ( send_msg[i].num_target_cells > 0 ) {
+        // send data
+        comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
+                   method_patch->tags.patch_cells_exchange, domain_comm);
 
-        comm_bsend ( send_msg[i].patch_info, 2*send_msg[i].num_target_cells,
-                     COMM_INT, sends_rank_list[i],
-                     method_patch->tags.global_id_exchange, domain_comm );
-
-        free(send_msg[i].patch_info);
-     }
-
-     if ( send_msg[i].total_num_patch_cells > 0 ) {
-
-        comm_bsend ( send_msg[i].source_info, 3*send_msg[i].total_num_patch_cells,
-              COMM_INT, sends_rank_list[i],
-              method_patch->tags.patch_cells_exchange, domain_comm );
-
-        comm_bsend ( send_msg[i].source_cell_edge_type, send_msg[i].total_num_edges,
-                     COMM_INT, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, domain_comm );
-
-        comm_bsend ( send_msg[i].source_cell_vertices, send_msg[i].total_num_vertex_coords,
-                     COMM_DBLE, sends_rank_list[i],
-                     method_patch->tags.patch_cells_exchange, domain_comm );
-
-        free(send_msg[i].source_info);
-        free(send_msg[i].source_cell_vertices);
-        free(send_msg[i].source_cell_edge_type);
+        free(send_msg[i].cbuffer);
      }
 
      // send header
 
      {
-        unsigned num_items[2] = {send_msg[i].num_target_cells,
-              send_msg[i].total_num_patch_cells};
-        comm_bsend ( num_items, 2, COMM_UINT, sends_rank_list[i],
-              method_patch->tags.header1_exchange, domain_comm );
+       unsigned header[2] = {send_msg[i].num_target_cells,
+                             send_msg[i].buffer_size};
+       comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
+                  method_patch->tags.header1_exchange, domain_comm );
      }
   }
 
@@ -2102,14 +2113,10 @@ recv_callback_patch_cells ( struct communicator * comm,
                             struct comm_message message,
                             void * user_data ) {
 
-  int * patch_info            = NULL;
-  int * source_info           = NULL;
+  char * packed_buffer        = NULL;
 
-  double * patch_cells        = NULL;
-  int * patch_edges           = NULL;
-
-  unsigned patch_info_size    = 2*((unsigned *)(message.buffer))[0];
-  unsigned source_info_size   = 3*((unsigned *)(message.buffer))[1];
+  unsigned num_target_cells   = ((unsigned *)(message.buffer))[0];
+  unsigned packed_buffer_size = ((unsigned *)(message.buffer))[1];
   unsigned src_rank           = (unsigned)(message.src_rank);
 
   struct search_data_patch * data;
@@ -2120,80 +2127,33 @@ recv_callback_patch_cells ( struct communicator * comm,
   data = (struct search_data_patch*) user_data;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
-  if ( patch_info_size > 0 ) {
+  if ( packed_buffer_size > 0 ) {
 
-    patch_info = malloc(patch_info_size * sizeof(*patch_info));
-
-    // receive list of target cell IDs number of patch_cells per target cell
-    comm_recv ( patch_info, &patch_info_size, COMM_INT, src_rank,
-                method_patch->tags.global_id_exchange, comm );
-  }
-
-  if ( source_info_size > 0 ) {
-
-    source_info = malloc(source_info_size * sizeof(*source_info));
+    packed_buffer = malloc(packed_buffer_size * sizeof(*packed_buffer));
 
     // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
-    comm_recv ( source_info, &source_info_size, COMM_INT, src_rank,
+    comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
 
-    unsigned total_num_vertex_coords = 0;
-    unsigned total_num_edges = 0;
-
-    for ( n = 0; n < source_info_size/3; ++n )
-       total_num_vertex_coords += 2*source_info[3*n+2];
-
-    for ( n = 0; n < source_info_size/3; ++n )
-       total_num_edges += source_info[3*n+2];
-
-    patch_cells = malloc(total_num_vertex_coords * sizeof(*patch_cells));
-    patch_edges = malloc(total_num_edges * sizeof(*patch_edges));
-
-    // receive source cells for the patch
-
-    comm_recv ( patch_edges, &total_num_edges, COMM_INT, src_rank,
-                method_patch->tags.patch_cells_exchange, comm );
-    comm_recv ( patch_cells, &total_num_vertex_coords, COMM_DBLE, src_rank,
-                method_patch->tags.patch_cells_exchange, comm );
   }
-
-  /* sorted list of global target cell ids is slower than the simple
-     n-squared search which is used
-
-  int *target_cell_ids;
-  int *target_cell_idx;
-  target_cell_ids = malloc(data->num_cells * sizeof(*target_cell_ids));
-  target_cell_idx = malloc(data->num_cells * sizeof(*target_cell_idx));
-
-  for ( m = 0; m < data->num_cells; ++m ) {
-    target_cell_ids[m] = data->weight_provenance[m].target_cell_id;
-    target_cell_idx[m] = m;
-  }
-
-  quicksort_index ( target_cell_ids, data->num_cells, target_cell_idx );
-
-     int index = index_location_patch ( data->num_cells, target_cell_ids,
-                 patch_info[2*n] );
-
-     m = target_cell_idx[index];
-
-     if ( m < 0 || m > data->num_cells ) continue;
-
-     ...
-
-  */
 
   unsigned offset = 0;
-  unsigned list_offset1 = 0;
-  unsigned list_offset2 = 0;
-  unsigned list_offset3 = 0;
+  int position = 0;
 
-  for ( n = 0; n < patch_info_size/2; ++n ) {
+  for ( n = 0; n < num_target_cells; ++n ) {
 
      unsigned m;
+     int target_cell_id;
+     int num_overlaps;
+
+     comm_unpack(packed_buffer, packed_buffer_size, &position,
+                 &target_cell_id, 1, COMM_INT, comm);
+
+     comm_unpack(packed_buffer, packed_buffer_size, &position,
+                 &num_overlaps, 1, COMM_INT, comm);
 
      for ( m = 0; m < data->num_cells; ++m )
-       if ( patch_info[2*n] == data->weight_provenance[m].target_cell_id ) break;
+       if ( target_cell_id == data->weight_provenance[m].target_cell_id ) break;
 
      if ( m == data->num_cells ) continue;
 
@@ -2201,48 +2161,58 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      data->weight_provenance[m].overlaps =
         realloc ( data->weight_provenance[m].overlaps,
-                ( data->weight_provenance[m].num_overlaps + patch_info[2*n+1] ) *
+                ( data->weight_provenance[m].num_overlaps + num_overlaps ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
      offset = data->weight_provenance[m].num_overlaps;
-     data->weight_provenance[m].num_overlaps += patch_info[2*n+1];
+     data->weight_provenance[m].num_overlaps += num_overlaps;
 
-     for ( i = 0; i < patch_info[2*n+1]; ++i ) {
-        data->weight_provenance[m].overlaps[offset+i].rank                     = source_info[list_offset1+3*i];
+     for ( i = 0; i < num_overlaps; ++i ) {
+
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].rank),
+                    1, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
+                    1, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
+                    1, COMM_INT, comm);
+
+        unsigned num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
+
+        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = num_corners;
         data->weight_provenance[m].overlaps[offset+i].local_cell_id            = -2;
-        data->weight_provenance[m].overlaps[offset+i].global_cell_id           = source_info[list_offset1+3*i+1];
-        data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners   = source_info[list_offset1+3*i+2];
-        data->weight_provenance[m].overlaps[offset+i].SourceCell.array_size    = source_info[list_offset1+3*i+2];
+
         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type     =
-              malloc ( source_info[list_offset1+3*i+2] *
-                    sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );
+          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type)) );
+
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x =
-              malloc ( source_info[list_offset1+3*i+2] *
-                    sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
+          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x)) );
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y =
-              malloc ( source_info[list_offset1+3*i+2] *
-                    sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
+          malloc ( num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y)) );
+
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
-              malloc ( 3 * source_info[list_offset1+3*i+2] *
-                    sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
-        for ( int nv = 0; nv < source_info[list_offset1+3*i+2]; ++nv ) {
-           data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nv] = patch_cells[list_offset2+nv*2];
-           data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nv] = patch_cells[list_offset2+nv*2+1];
-           LLtoXYZ(patch_cells[list_offset2+nv*2], patch_cells[list_offset2+nv*2+1],
-                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nv);
-           data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type[nv]     = patch_edges[list_offset3+nv] ;
-        }
-        list_offset2 += 2*source_info[list_offset1+3*i+2];
-        list_offset3 +=   source_info[list_offset1+3*i+2];
+          malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
+
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
+                    num_corners, COMM_INT, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
+                    num_corners, COMM_DBLE, comm);
+        comm_unpack(packed_buffer, packed_buffer_size, &position,
+                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
+                    num_corners, COMM_DBLE, comm);
+
+        for ( unsigned nc = 0; nc < num_corners; ++nc)
+           LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],
+                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y[nc],
+                   data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nc);
      }
-     list_offset1 += 3*patch_info[2*n+1];
   }
 
-  free(patch_info);
-  free(source_info);
-
-  free(patch_cells);
-  free(patch_edges);
+  free(packed_buffer);
 
   // send the next header message
 

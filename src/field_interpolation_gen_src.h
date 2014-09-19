@@ -1,5 +1,5 @@
 /**
- * @file field_interpolation_src.h
+ * @file field_interpolation_gen_src.h
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *
@@ -27,18 +27,23 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
-#ifndef FIELD_INTERPOLATION_SRC_H
-#define FIELD_INTERPOLATION_SRC_H
+#ifndef FIELD_INTERPOLATION_GEN_SRC_H
+#define FIELD_INTERPOLATION_GEN_SRC_H
 
-#include "field_interpolation.h"
+#include "field_interpolation_gen.h"
 
 /**
- * constructor for a field_interpolation on the source side
- * @param[in] field            field to be used in the interpolation
- * @param[in] search           global search used as the basis for the interpolation
- * @param[in] other_field_name name of the source field
- * @param[in] methods          interpolation method stack that is to be used for the interpolation
- * @return field interpolation object
+ * constructor for a field_interpolation_gen on the source side
+ * @param[in] points                  point sets
+ * @param[in] num_pointsets           number of point sets in points
+ * @param[in] field_config_name       name of the local field configuration
+ * @param[in] search                  global search used as the basis for the
+ *                                    interpolation
+ * @param[in] other_field_config_name name of the target field configuration
+ *                                    field
+ * @param[in] methods                 interpolation method stack that is to be
+ *                                    used for the interpolation
+ * @return field interpolation generator
  *
  * @remarks The interpolation starts by applying the first entry in methods to the points
  *          that are to be interpolated. All points that could not be interpolated are
@@ -46,10 +51,12 @@
  *          until the last entry in methods is reached.
  * @remarks the last entry in methods has to be NULL
  */
-struct field_interpolation *
-new_field_interpolation_src(struct coupling_field * field,
-                            struct global_search * search,
-                            const char * other_field_name,
-                            struct interpolation_method ** methods);
+struct field_interpolation_gen *
+new_field_interpolation_gen_src(struct points *** points,
+                                unsigned num_pointsets,
+                                char const * field_config_name,
+                                struct global_search * search,
+                                const char * other_field_config_name,
+                                struct interpolation_method ** methods);
 
-#endif // FIELD_INTERPOLATION_SRC_H
+#endif // FIELD_INTERPOLATION_GEN_SRC_H

@@ -259,6 +259,37 @@ int main (void) {
                      ret_val[(i&1)==(i>>1)]); // reference return value
    }
 
+   {
+
+      double a[3] = {-0.01728256081754178,
+                     -0.0024289055230921597,
+                      0.99984769515639127};
+      double b[3] = {-0.034559857199638548,
+                     -0.0048570711780326408,
+                      0.99939082701909576};
+      double c[3] = {-0.017298289573378096,
+                     -0.0023142316840916847,
+                      0.99984769515639127};
+      double d[3] = { 0.01732231884620395,
+                      0.0021269133133512588,
+                      0.99984769515639127};
+
+      double a_lon, a_lat, b_lon, b_lat, c_lon, c_lat, d_lon, d_lat;
+
+      XYZtoLL(a, &a_lon, &a_lat);
+      XYZtoLL(b, &b_lon, &b_lat);
+      XYZtoLL(c, &c_lon, &c_lat);
+      XYZtoLL(d, &d_lon, &d_lat);
+
+      test_loncxlatc(a_lon*deg, a_lat*deg, // point a
+                     b_lon*deg, b_lat*deg, // point b
+                     c_lon*deg, c_lat*deg, // point c
+                     d_lon*deg, d_lat*deg, // point d
+                     a_lon*deg, c_lat*deg, // reference point p
+                     a_lon*deg+180.0, c_lat*deg, // reference point q
+                     p_between_ab + p_between_cd); // reference return value
+   }
+
    return TEST_EXIT_CODE;
 }
 

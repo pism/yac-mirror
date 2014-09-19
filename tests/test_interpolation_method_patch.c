@@ -46,7 +46,6 @@
 #include "domain.h"
 #include "global_search.h"
 #include "interpolation_method_patch.h"
-#include "fields.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
@@ -63,8 +62,6 @@ int main (void) {
    static double tol = 1.0e-8;
 
    unsigned i, j;
-
-   unsigned component_id = pointer_to_unique_id(NULL);
 
    { // patch recovery with one source and one target process
 
@@ -189,15 +186,12 @@ int main (void) {
       struct points cell_points_src;
       init_points(&cell_points_src, grid_src, CELL, NULL, NULL);
 
-      //-------------------------------------
-      // set up coupling field on source side
-      //-------------------------------------
+      //------------------------------------------
+      // set up coupling point sets on source side
+      //------------------------------------------
 
-      struct coupling_field * field_src;
       struct points * points_per_subdomain = &cell_points_src;
       struct points ** point_sets = &points_per_subdomain;
-
-      field_src = coupling_field_new("field name", component_id, &l_domain_src, &point_sets, NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -211,10 +205,12 @@ int main (void) {
       for ( unsigned polynom_order = 0; polynom_order < 4; ++polynom_order ) {
         for ( unsigned gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-          method_patch = new_interpolation_method_patch ( search[0], field_src,
-                                                          polynom_order, gauss_order,
-                                                          extend_source_patch, allow_extrapolation,
-                                                          0 );
+          method_patch =
+            new_interpolation_method_patch(search[0], &l_domain_src,
+                                           "patch stack", &point_sets, NULL, 1,
+                                           polynom_order, gauss_order,
+                                           extend_source_patch,
+                                           allow_extrapolation, 0);
 
           //----------
           // do search
@@ -290,8 +286,6 @@ int main (void) {
 
         } // gauss_order
       } // polynom_order
-
-      coupling_field_delete(field_src);
 
       free_points(&cell_points_src);
 
@@ -457,16 +451,14 @@ int main (void) {
       init_points(&cell_points_src[0], grid_src[0], CELL, NULL, NULL);
       init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
 
-      //-------------------------------------
-      // set up coupling field on source side
-      //-------------------------------------
+      //------------------------------------------
+      // set up coupling point sets on source side
+      //------------------------------------------
 
-      struct coupling_field * field_src[2];
-      struct points * points_per_subdomain[2] = {&cell_points_src[0],&cell_points_src[1]};
-      struct points ** point_sets[2] = {&points_per_subdomain[0],&points_per_subdomain[1]};
-
-      field_src[0] = coupling_field_new("field name", component_id, &l_domain_src[0], &point_sets[0], NULL, 1);
-      field_src[1] = coupling_field_new("field name", component_id, &l_domain_src[1], &point_sets[1], NULL, 1);
+      struct points * points_per_subdomain[2] = {&cell_points_src[0],
+                                                 &cell_points_src[1]};
+      struct points ** point_sets[2] = {&points_per_subdomain[0],
+                                        &points_per_subdomain[1]};
 
       //----------------------------------------
       // test generation of interpolation method
@@ -479,12 +471,13 @@ int main (void) {
       unsigned extend_source_patch = 1;
       unsigned allow_extrapolation = 1;
 
-      method_patch[0] = new_interpolation_method_patch ( search[0], field_src[0],
-                                                         polynom_order, gauss_order,
-                                                         extend_source_patch, allow_extrapolation, 0 );
-      method_patch[1] = new_interpolation_method_patch ( search[1], field_src[1],
-                                                         polynom_order, gauss_order,
-                                                         extend_source_patch, allow_extrapolation, 0 );
+      for (int i = 0; i < 2; ++i)
+        method_patch[i] =
+          new_interpolation_method_patch(search[i], &l_domain_src[i],
+                                         "patch stack", &point_sets[i], NULL, 1,
+                                         polynom_order, gauss_order,
+                                         extend_source_patch,
+                                         allow_extrapolation, 0 );
 
       //----------
       // do search
@@ -574,9 +567,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
-
-      coupling_field_delete(field_src[0]);
-      coupling_field_delete(field_src[1]);
 
       free_points(&cell_points_src[0]);
       free_points(&cell_points_src[1]);
@@ -798,21 +788,16 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
 
-      //-------------------------------------
-      // set up coupling field on source side
-      //-------------------------------------
+      //------------------------------------------
+      // set up coupling point sets on source side
+      //------------------------------------------
 
-      struct coupling_field * field_src[NUM_SRC];
       struct points * points_per_subdomain[NUM_SRC] = {&cell_points_src[0],
                                                        &cell_points_src[1],
                                                        &cell_points_src[2]};
       struct points ** point_sets[NUM_SRC] = {&points_per_subdomain[0],
                                               &points_per_subdomain[1],
                                               &points_per_subdomain[2]};
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         field_src[i] = coupling_field_new("field name", component_id,
-                             &l_domain_src[i], &point_sets[i], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -826,9 +811,12 @@ int main (void) {
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < NUM_SRC; ++i)
-         method_patch[i] = new_interpolation_method_patch ( search[i], field_src[i],
-                                                            polynom_order, gauss_order,
-                                                            extend_source_patch, allow_extrapolation, 0 );
+        method_patch[i] =
+          new_interpolation_method_patch(search[i], &l_domain_src[i],
+                                         "patch stack", &point_sets[i], NULL, 1,
+                                         polynom_order, gauss_order,
+                                         extend_source_patch,
+                                         allow_extrapolation, 0 );
 
       //----------
       // do search
@@ -939,9 +927,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         coupling_field_delete(field_src[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_points(&cell_points_src[i]);
@@ -1171,11 +1156,10 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
 
-      //-------------------------------------
-      // set up coupling field on source side
-      //-------------------------------------
+      //------------------------------------------
+      // set up coupling point sets on source side
+      //------------------------------------------
 
-      struct coupling_field * field_src[NUM_SRC];
       struct points * points_per_subdomain[NUM_SRC];
       struct points ** point_sets[NUM_SRC];
 
@@ -1184,10 +1168,6 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         point_sets[i] = &points_per_subdomain[i];
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         field_src[i] = coupling_field_new("field name", component_id,
-                             &l_domain_src[i], &point_sets[i], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -1201,9 +1181,12 @@ int main (void) {
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < NUM_SRC; ++i)
-         method_patch[i] = new_interpolation_method_patch ( search[i], field_src[i],
-                                                            polynom_order, gauss_order,
-                                                            extend_source_patch, allow_extrapolation, 0 );
+        method_patch[i] =
+          new_interpolation_method_patch(search[i], &l_domain_src[i],
+                                         "patch stack", &point_sets[i], NULL, 1,
+                                         polynom_order, gauss_order,
+                                         extend_source_patch,
+                                         allow_extrapolation, 0);
 
       //----------
       // do search
@@ -1319,9 +1302,6 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
-
-      for (int i = 0; i < NUM_SRC; ++i)
-         coupling_field_delete(field_src[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_points(&cell_points_src[i]);

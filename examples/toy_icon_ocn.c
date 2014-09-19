@@ -34,6 +34,7 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
+#undef TOY_SETTING
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -58,10 +59,7 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
-extern const int num_steps;
+#include "toy_common.h"
 
 void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int * num_cells, int ** num_vertices_per_cell,
@@ -122,7 +120,7 @@ int main () {
   int point_id;
   int mask_id;
 
-  int field_ids[4];
+  int field_ids[8];
   int domain_id;
   int subdomain_id;
 
@@ -130,7 +128,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  //char * filename = "iconR2B04-grid.nc";
+  //char * filename = "iconR2B03-grid.nc";
   char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
 
@@ -271,6 +269,8 @@ int main () {
 
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
+
+#ifdef TOY_SETTING
 
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
@@ -425,14 +425,16 @@ int main () {
     }
   }
 
-  yac_cfinalize();
-
-  MPI_Finalize();
-
   free(cell_in_conserv_data);
   free(cell_in_patch_data);
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
+
+#endif
+
+  yac_cfinalize();
+
+  MPI_Finalize();
 
   return EXIT_SUCCESS;
 
