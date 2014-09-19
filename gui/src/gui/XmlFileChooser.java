@@ -31,8 +31,7 @@ public class XmlFileChooser {
 	 */
 	public static File chooseFileOpen(JPanel parentPanel) {
 		JFileChooser fileChooser = new JFileChooser();
-		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION,
-				FILTER_FILE_EXTENSION);
+		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, FILTER_FILE_EXTENSION);
 		fileChooser.addChoosableFileFilter(filter);
 		int status = fileChooser.showOpenDialog(parentPanel);
 		File file = null;

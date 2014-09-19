@@ -18,8 +18,7 @@ public class Couple {
 	
 	private List<TransientCouple> transientCouples;
 
-	public Couple(int component1Id, int component2Id,
-			List<TransientCouple> transientCouples) {
+	public Couple(int component1Id, int component2Id, List<TransientCouple> transientCouples) {
 		this.component1Id = component1Id;
 		this.component2Id = component2Id;
 		this.transientCouples = transientCouples;

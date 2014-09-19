@@ -26,8 +26,7 @@ public class Component {
 	/**
 	 * Compares two Component by their id value.
 	 */
-	public static Comparator<Component> idComparator = 
-			new Comparator<Component>() {
+	public static Comparator<Component> idComparator = new Comparator<Component>() {
 		@Override
 		public int compare(Component component1, Component component2) {
 			return (component1.id - component2.id);

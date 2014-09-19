@@ -6,6 +6,7 @@ package controller;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
 import gui.CouplingGui;
+import gui.SettingsPanel;
 import gui.CouplingGui.DialogOption;
 import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
@@ -32,8 +33,7 @@ import xml.Timestep;
 import xml.interpolation.Interpolation;
 
 /**
- * @author teresa
- * 
+ * @author Teresa Holfeld, Maxim Yastremsky
  */
 public class GuiController {
 
@@ -55,10 +55,6 @@ public class GuiController {
 		EMPTY, LEFT_LOADED, RIGHT_LOADED, FULLY_LOADED
 	}
 
-	/**
-	 * Private constructor: hide from outside to prevent creation of several
-	 * instances.
-	 */
 	protected GuiController() {
 		model = new Model();
 		state = GuiState.EMPTY;
@@ -277,6 +273,7 @@ public class GuiController {
 	}
 
 	/**
+	 * TODO: to think about refactoring of this similar two methods
 	 * Save coupling as new file.
 	 */
 	public void saveCouplingAs() {
@@ -287,10 +284,12 @@ public class GuiController {
 		saveFileInfo(destination);
 		fileStatus = new FileStatus(gui);
 		try {
-			// As a last check: 
-			// gather all coupling information from the model. TODO
-//			model.loadCouple();
+			
+			model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
+			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+			
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
+			
 			fileStatus.save();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -307,10 +306,11 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
-				// As a last check: 
-				// gather all coupling information from the model.
-//				model.loadCouple();
+				model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
+				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+
 				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
+				
 				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
 				ConsoleErrorHandler.error(e.getMessage());
@@ -468,7 +468,6 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
 		gui.setMenuFileSaveAsEnabled(true);
-		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
 		gui.setSettingsPanelVisible(true);
@@ -492,16 +491,23 @@ public class GuiController {
 		// set up component panels, transient panels
 		ComponentPanel componentPanelLeft = gui.getComponentPanel(Align.LEFT);
 		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
+		
 		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
 		componentPanelRight.setButtonTitle(model.getComponentName(Align.RIGHT));
+		
 		componentPanelLeft.loadTransientPanels(model.getTransientStandardNames(Align.LEFT),
 				model.getGridNames(Align.LEFT), model.getCollectionSizeArray(Align.LEFT));
 		componentPanelRight.loadTransientPanels(model.getTransientStandardNames(Align.RIGHT),
 				model.getGridNames(Align.RIGHT), model.getCollectionSizeArray(Align.RIGHT));
+		
 		componentPanelLeft.doLayout();
 		componentPanelRight.doLayout();
+		
 		componentPanelLeft.repaint();
 		componentPanelRight.repaint();
+		
+		SettingsPanel settingsPanel = gui.getSettingsPanel();
+		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit());
 	}
 
 	private void updateGlassPaneWithConnections() {

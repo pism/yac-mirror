@@ -3,10 +3,6 @@
  */
 package xml;
 
-/**
- * @author teresa
- *
- */
 public enum TimestepUnit {
 
 	SECOND("second"),
@@ -37,10 +33,6 @@ public enum TimestepUnit {
 		else if (name.equals(YEAR.name)) return YEAR;
 		else if (name.equals(MILLISECOND.name)) return MILLISECOND;
 		return null;
-	}
-	
-	public static TimestepUnit[] toArray() {
-		return new TimestepUnit[] { SECOND, MINUTE, HOUR, DAY, MONTH, YEAR, MILLISECOND };
 	}
 	
 	/**

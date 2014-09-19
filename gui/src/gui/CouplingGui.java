@@ -7,6 +7,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -52,8 +53,8 @@ public class CouplingGui extends JFrame {
 	private MenuPanel menuPanel;
 	private JPanel contentPanel;
 	private SettingsPanel settingsPanel;
-	private ComponentPanel componentPanelLeft;
-	private ComponentPanel componentPanelRight;
+	private ComponentPanel leftComponentPanel;
+	private ComponentPanel rightComponentPanel;
 	private ConnectionsGlassPane glassPane;
 	private GuiController guiController;
 	
@@ -95,15 +96,14 @@ public class CouplingGui extends JFrame {
 		// init content panel
 		contentPanel = new JPanel();
 		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
-		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN,
-				MARGIN, MARGIN, MARGIN));
+		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN, MARGIN, MARGIN, MARGIN));
 		base.add(contentPanel, BorderLayout.CENTER);
 		
 		// init component panels
-		componentPanelLeft = new ComponentPanel(Align.LEFT);
-		componentPanelRight = new ComponentPanel(Align.RIGHT);
-		contentPanel.add(componentPanelLeft);
-		contentPanel.add(componentPanelRight);
+		leftComponentPanel = new ComponentPanel(Align.LEFT);
+		rightComponentPanel = new ComponentPanel(Align.RIGHT);
+		contentPanel.add(leftComponentPanel);
+		contentPanel.add(rightComponentPanel);
 		
 		// init settings panel
 		settingsPanel = new SettingsPanel();
@@ -128,10 +128,10 @@ public class CouplingGui extends JFrame {
 	 */
 	public void resetComponentPanels() {
 		contentPanel.removeAll();
-		componentPanelLeft = new ComponentPanel(Align.LEFT);
-		componentPanelRight = new ComponentPanel(Align.RIGHT);		
-		contentPanel.add(componentPanelLeft);
-		contentPanel.add(componentPanelRight);
+		leftComponentPanel = new ComponentPanel(Align.LEFT);
+		rightComponentPanel = new ComponentPanel(Align.RIGHT);		
+		contentPanel.add(leftComponentPanel);
+		contentPanel.add(rightComponentPanel);
 	}
 	
 	/**
@@ -141,9 +141,9 @@ public class CouplingGui extends JFrame {
 	 */
 	public void resetComponentPanel(Align align) {
 		if (align.isLeft()) {
-			componentPanelLeft = new ComponentPanel(Align.LEFT);
+			leftComponentPanel = new ComponentPanel(Align.LEFT);
 		} else {
-			componentPanelRight = new ComponentPanel(Align.RIGHT);
+			rightComponentPanel = new ComponentPanel(Align.RIGHT);
 		}
 	}
 	
@@ -216,9 +216,13 @@ public class CouplingGui extends JFrame {
 	
 	public ComponentPanel getComponentPanel(Align align) {
 		if (align.isLeft()) {
-			return componentPanelLeft;
+			return leftComponentPanel;
 		}
-		return componentPanelRight;
+		return rightComponentPanel;
+	}
+	
+	public SettingsPanel getSettingsPanel() {
+		return settingsPanel;
 	}
 	
 	/**
@@ -227,8 +231,7 @@ public class CouplingGui extends JFrame {
 	 * @param enabled	true: enabled, false: disabled
 	 */
 	public void setMenuFileSaveEnabled(boolean enabled) {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX)
-				.setEnabled(enabled);
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).setEnabled(enabled);
 	}
 	
 	/**
@@ -237,8 +240,7 @@ public class CouplingGui extends JFrame {
 	 * @param enabled	true: enabled, false: disabled
 	 */
 	public void setMenuFileSaveAsEnabled(boolean enabled) {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX)
-				.setEnabled(enabled);
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).setEnabled(enabled);
 	}
 	
 	/**
@@ -247,8 +249,7 @@ public class CouplingGui extends JFrame {
 	 * @return	true if it is enabled
 	 */
 	public boolean isMenuFileSaveEnabled() {
-		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX)
-				.isEnabled();
+		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).isEnabled();
 	}
 	
 	/**
@@ -257,15 +258,7 @@ public class CouplingGui extends JFrame {
 	 * @return	true if it is enabled
 	 */
 	public boolean isMenuFileSaveAsEnabled() {
-		return getJMenuBar().getMenu(MENU_FILE_INDEX)
-				.getItem(MENU_SAVE_AS_INDEX).isEnabled();
-	}
-	
-	/**
-	 * Shows hidden settings panel.
-	 */
-	public void showSettings() {
-		settingsPanel.setVisible(true);
+		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).isEnabled();
 	}
 	
 	public void setTitleSaved() {
@@ -311,8 +304,7 @@ public class CouplingGui extends JFrame {
 		JMenuItem fileOpen = new JMenuItem(MENU_OPEN);
 		fileOpen.setToolTipText(MENU_OPEN_TOOLTIP);
 		fileOpen.setMnemonic(KeyEvent.VK_O);
-		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O,
-				ActionEvent.CTRL_MASK));
+		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
 		fileOpen.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -324,8 +316,7 @@ public class CouplingGui extends JFrame {
 		JMenuItem fileSave = new JMenuItem(MENU_SAVE);
 		fileSave.setToolTipText(MENU_SAVE_TOOLTIP);
 		fileSave.setMnemonic(KeyEvent.VK_S);
-		fileSave.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S,
-				ActionEvent.CTRL_MASK));
+		fileSave.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
 		fileSave.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -349,8 +340,7 @@ public class CouplingGui extends JFrame {
 		JMenuItem fileExit = new JMenuItem(MENU_EXIT);
 		fileExit.setMnemonic(KeyEvent.VK_C);
 		fileExit.setToolTipText(MENU_EXIT_TOOLTIP);
-		fileExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W,
-				ActionEvent.CTRL_MASK));
+		fileExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, ActionEvent.CTRL_MASK));
 		fileExit.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
