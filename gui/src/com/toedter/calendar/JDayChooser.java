@@ -37,6 +37,7 @@ import java.text.DateFormatSymbols;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -516,7 +517,13 @@ public class JDayChooser extends JPanel implements ActionListener, KeyListener,
 	 *            the new year
 	 */
 	public void setYear(int year) {
-		calendar.set(Calendar.YEAR, year);
+		if (year > 0) {
+			calendar.set(Calendar.ERA, GregorianCalendar.AD);
+			calendar.set(Calendar.YEAR, year);
+		} else {
+			calendar.set(Calendar.ERA, GregorianCalendar.BC);
+			calendar.set(Calendar.YEAR, -year);
+		}
 		drawDays();
 	}
 

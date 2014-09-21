@@ -27,10 +27,12 @@ import java.awt.event.ActionListener;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.text.DateFormat;
+import java.text.DateFormatSymbols;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.Locale;
 
 import javax.swing.JComponent;
@@ -59,34 +61,24 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 	private static final long serialVersionUID = -8901842591101625304L;
 
 	protected Date date;
-
 	protected SimpleDateFormat dateFormatter;
-
 	protected MaskFormatter maskFormatter;
-
 	protected String datePattern;
-
 	protected String maskPattern;
-
 	protected char placeholder;
-
 	protected Color darkGreen;
-
 	protected DateUtil dateUtil;
 
 	private boolean isMaskVisible;
-
 	private boolean ignoreDatePatternChange;
 
 	private int hours;
-
 	private int minutes;
-
 	private int seconds;
-
 	private int millis;
 
 	private Calendar calendar;
+	private xml.Calendar yacCalendar = util.Default.CALENDAR;
 
 	public JTextFieldDateEditor() {
 		this(false, null, null, ' ');
@@ -127,11 +119,6 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		dateUtil = new DateUtil();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#getDate()
-	 */
 	public Date getDate() {
 		try {
 			calendar.setTime(dateFormatter.parse(getText()));
@@ -146,11 +133,6 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		return date;
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#setDate(java.util.Date)
-	 */
 	public void setDate(Date date) {
 		setDate(date, true);
 	}
@@ -193,17 +175,19 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		}
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#setDateFormatString(java.lang.String)
-	 */
 	public void setDateFormatString(String dateFormatString) {
 		if (ignoreDatePatternChange) {
 			return;
 		}
 
 		try {
+			// YAC specific code begins
+			DateFormatSymbols dfs = dateFormatter.getDateFormatSymbols();
+		    String era[] = { "-", "+" };
+		    dfs.setEras(era);
+		    dateFormatter.setDateFormatSymbols(dfs);
+		    // YAC specific code ends
+		    
 			dateFormatter.applyPattern(dateFormatString);
 		} catch (RuntimeException e) {
 			dateFormatter = (SimpleDateFormat) DateFormat.getDateInstance(DateFormat.MEDIUM);
@@ -214,20 +198,10 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		setDate(date, false);
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#getDateFormatString()
-	 */
 	public String getDateFormatString() {
 		return datePattern;
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#getUiComponent()
-	 */
 	public JComponent getUiComponent() {
 		return this;
 	}
@@ -250,21 +224,57 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 
 		try {
 			Date date = dateFormatter.parse(getText());
-			if (dateUtil.checkDate(date)) {
-				setForeground(darkGreen);
-			} else {
-				setForeground(Color.RED);
+
+			switch (yacCalendar) {
+			case PROLEPTIC_GREGORIAN:
+				if (dateUtil.checkDate(date)) {
+					setForeground(darkGreen);
+				} else {
+					setForeground(Color.RED);
+				}
+				break;
+			case REGULAR_365D:
+				GregorianCalendar c = (GregorianCalendar) dateFormatter.getCalendar();
+				if (dateUtil.checkDate(date) && !isFebruary29th(c)) {
+					setForeground(darkGreen);
+				} else {
+					setForeground(Color.RED);
+				}
+				break;
+			case REGULAR_360D:
+				String t = getText();
+				int firstDashPos, secondDashPos, tPos;
+				int year, month, day;
+				
+				if (t.startsWith("-")) {
+					firstDashPos = t.indexOf("-", 1);
+					year = Integer.parseInt(t.substring(1, firstDashPos));
+					secondDashPos = t.indexOf("-", firstDashPos + 1);
+					month = Integer.parseInt(t.substring(firstDashPos + 1, secondDashPos));
+					tPos = t.indexOf("T", secondDashPos);
+					day = Integer.parseInt(t.substring(secondDashPos + 1, tPos));
+				} else {
+					firstDashPos = t.indexOf("-");
+					year = Integer.parseInt(t.substring(0, firstDashPos));
+					secondDashPos = t.indexOf("-", firstDashPos + 1);
+					month = Integer.parseInt(t.substring(firstDashPos + 1, secondDashPos));
+					tPos = t.indexOf("T", secondDashPos);
+					day = Integer.parseInt(t.substring(secondDashPos + 1, tPos));
+				}
+				if (year >= -9999 && year <= 9999 && year != 0
+						&& month >= 1 && month <= 12
+						&& day >= 1 && day <= 30) {
+					setForeground(darkGreen);
+				} else {
+					setForeground(Color.RED);
+				}
+				break;
 			}
 		} catch (Exception e) {
 			setForeground(Color.RED);
 		}
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.awt.event.FocusListener#focusLost(java.awt.event.FocusEvent)
-	 */
 	public void focusLost(FocusEvent focusEvent) {
 		checkText();
 	}
@@ -272,25 +282,54 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 	private void checkText() {
 		try {
 			Date date = dateFormatter.parse(getText());
-			setDate(date, true);
+			switch (yacCalendar) {
+			case PROLEPTIC_GREGORIAN:
+				setDate(date, true);
+				break;
+			case REGULAR_365D:
+				//ignore 29th February
+				GregorianCalendar c = (GregorianCalendar) dateFormatter.getCalendar();
+				if (!isFebruary29th(c)) {
+					setDate(date, true);
+				}
+				break;
+			case REGULAR_360D:
+				//do not set date at all
+				break;
+			}
 		} catch (Exception e) {
 			// ignore
 		}
 	}
-
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.awt.event.FocusListener#focusGained(java.awt.event.FocusEvent)
+	
+	private boolean isFebruary29th(GregorianCalendar c) {
+		return c.isLeapYear(c.get(Calendar.YEAR)) && c.get(Calendar.MONTH) == Calendar.FEBRUARY
+				&& c.get(Calendar.DAY_OF_MONTH) == 29;
+	}
+	
+	// YAC specific code begins
+	// Workaround to allow in the view using date without "+"
+	/* (non-Javadoc)
+	 * @see javax.swing.text.JTextComponent#getText()
 	 */
+	public String getText() {
+		String curText = super.getText();
+		
+		if (curText == null || curText.isEmpty()) {
+			return curText;
+		}
+		
+		if (!curText.startsWith("+") && !curText.startsWith("-")) {
+			curText = "+" + curText;
+		}
+		
+		return curText;
+	}
+	// YAC specific code ends
+
 	public void focusGained(FocusEvent e) {
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see java.awt.Component#setLocale(java.util.Locale)
-	 */
 	public void setLocale(Locale locale) {
 		if (locale == getLocale() || ignoreDatePatternChange) {
 			return;
@@ -334,21 +373,10 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		return mask;
 	}
 
-	/**
-	 * Returns true, if the mask is visible.
-	 * 
-	 * @return true, if the mask is visible
-	 */
 	public boolean isMaskVisible() {
 		return isMaskVisible;
 	}
 
-	/**
-	 * Sets the mask visible.
-	 * 
-	 * @param isMaskVisible
-	 *            true, if the mask should be visible
-	 */
 	public void setMaskVisible(boolean isMaskVisible) {
 		this.isMaskVisible = isMaskVisible;
 		if (isMaskVisible) {
@@ -394,67 +422,44 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 		}
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#getMaxSelectableDate()
-	 */
 	public Date getMaxSelectableDate() {
 		return dateUtil.getMaxSelectableDate();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#getMinSelectableDate()
-	 */
 	public Date getMinSelectableDate() {
 		return dateUtil.getMinSelectableDate();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#setMaxSelectableDate(java.util.Date)
-	 */
 	public void setMaxSelectableDate(Date max) {
 		dateUtil.setMaxSelectableDate(max);
 		checkText();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#setMinSelectableDate(java.util.Date)
-	 */
 	public void setMinSelectableDate(Date min) {
 		dateUtil.setMinSelectableDate(min);
 		checkText();
 	}
 
-	/*
-	 * (non-Javadoc)
-	 * 
-	 * @see com.toedter.calendar.IDateEditor#setSelectableDateRange(java.util.Date,
-	 *      java.util.Date)
-	 */
 	public void setSelectableDateRange(Date min, Date max) {
 		dateUtil.setSelectableDateRange(min, max);
 		checkText();
 	}
 
-	/**
-	 * Creates a JFrame with a JCalendar inside and can be used for testing.
-	 * 
-	 * @param s
-	 *            The command line arguments
-	 */
-	public static void main(String[] s) {
-		JFrame frame = new JFrame("JTextFieldDateEditor");
-		JTextFieldDateEditor jTextFieldDateEditor = new JTextFieldDateEditor();
-		jTextFieldDateEditor.setDate(new Date());
-		frame.getContentPane().add(jTextFieldDateEditor);
-		frame.pack();
-		frame.setVisible(true);
+	// YAC specific code begins
+	public void setYACCalendar(xml.Calendar cal) {
+		yacCalendar = cal;
+		
+		switch (cal) {
+		case PROLEPTIC_GREGORIAN:
+		case REGULAR_365D:
+			dateFormatter.setLenient(false);
+			break;
+		case REGULAR_360D:
+			dateFormatter.setLenient(true);
+		default:
+			break;
+		}
+		checkText();
 	}
+	// YAC specific code ends
 }

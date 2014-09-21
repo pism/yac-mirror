@@ -20,11 +20,11 @@
  */
 package com.toedter.calendar;
 
-import com.toedter.components.JSpinField;
-
 import java.util.Calendar;
 
 import javax.swing.JFrame;
+
+import com.toedter.components.JSpinField;
 
 
 /**

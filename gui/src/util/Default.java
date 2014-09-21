@@ -16,18 +16,18 @@ import xml.interpolation.InterpolationMethod;
 
 public class Default {
 
-	public static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss.SSS";
+	public static final String DATE_FORMAT = "Gyyyy-MM-dd'T'HH:mm:ss.SSS";
 	
 	/**
 	 * Start date for coupling, should be written according {@link Default#DATE_FORMAT}
 	 */
-	public static final String START_DATE = "1850-01-01T00:00:00.000";
+	public static final String START_DATE = "1800-01-01T00:00:00.000";
 	/**
 	 * End date for coupling, should be written according {@link Default#DATE_FORMAT}
 	 */
 	public static final String END_DATE = "2100-01-01T00:00:00.000";
 	
-	private static final Calendar CALENDAR = Calendar.PROLEPTIC_GREGORIAN;
+	public static final Calendar CALENDAR = Calendar.PROLEPTIC_GREGORIAN;
 	public static final Dates DATES = new Dates(START_DATE, END_DATE, CALENDAR);
 
 	public static final TimestepUnit TIMESTEP_UNIT = TimestepUnit.SECOND;

@@ -31,6 +31,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -340,7 +341,14 @@ public class JCalendar extends JPanel implements PropertyChangeListener {
 				c.set(Calendar.MONTH, ((Integer) evt.getNewValue()).intValue());
 				setCalendar(c, false);
 			} else if (evt.getPropertyName().equals("year")) {
-				c.set(Calendar.YEAR, ((Integer) evt.getNewValue()).intValue());
+				int year = ((Integer) evt.getNewValue()).intValue();
+				if (year > 0) {
+					c.set(Calendar.ERA, GregorianCalendar.AD);
+					c.set(Calendar.YEAR, year);
+				} else {
+					c.set(Calendar.ERA, GregorianCalendar.BC);
+					c.set(Calendar.YEAR, -year);
+				}
 				setCalendar(c, false);
 			} else if (evt.getPropertyName().equals("date")) {
 				c.setTime((Date) evt.getNewValue());
@@ -395,7 +403,13 @@ public class JCalendar extends JPanel implements PropertyChangeListener {
 
 		if (update) {
 			// Thanks to Jeff Ulmer for correcting a bug in the sequence :)
-			yearChooser.setYear(c.get(Calendar.YEAR));
+			
+			// YAC specific code begins
+			int year = c.get(Calendar.YEAR);
+			yearChooser.setYear(c.get(Calendar.ERA) == GregorianCalendar.AD ? year : -year);
+			//yearChooser.setMonth(c.get(Calendar.YEAR));
+			// YAC specific code ends
+			
 			monthChooser.setMonth(c.get(Calendar.MONTH));
 			dayChooser.setDay(c.get(Calendar.DATE));
 		}

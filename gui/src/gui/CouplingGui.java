@@ -273,8 +273,9 @@ public class CouplingGui extends JFrame {
 		menuPanel.setHint(fileName);
 	}
 	
-	public void setSettingsPanelVisible(boolean visible) {
-		settingsPanel.setVisible(visible);
+	//TODO: do we need that functionality? 
+	public void setSettingsPanelEnabled(boolean enabled) {
+//		settingsPanel.setEnabled(enabled);
 	}
 	
 	/**

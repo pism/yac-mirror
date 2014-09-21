@@ -113,6 +113,28 @@ public class JSpinField extends JPanel implements ChangeListener, CaretListener,
 		spinner.setEditor(textField);
 		spinner.addChangeListener(this);
 		// spinner.setSize(spinner.getWidth(), textField.getHeight());
+
+        //set spinner model to ignore 0-year between BC and AD eras
+        spinner.setModel(new SpinnerNumberModel() {
+			private static final long serialVersionUID = -5534617128148846273L;
+
+			@Override
+        	public Object getPreviousValue() {
+        		if (getValue().equals(1)) {
+        			return Integer.valueOf(-1);
+        		}
+        		return super.getPreviousValue();
+        	}
+        	
+        	@Override
+        	public Object getNextValue() {
+        		if (getValue().equals(-1)) {
+        			return Integer.valueOf(1);
+        		}
+        		return super.getNextValue();
+        	}
+        });
+        
 		add(spinner, BorderLayout.CENTER);
 	}
 
@@ -273,7 +295,9 @@ public class JSpinField extends JPanel implements ChangeListener, CaretListener,
 		try {
 			int testValue = Integer.valueOf(textField.getText()).intValue();
 
-			if ((testValue >= min) && (testValue <= max)) {
+			if ((testValue >= min) && (testValue <= max)
+					//additional constraint for 0-year between BC and AD eras
+					&& testValue != 0) {
 				textField.setForeground(darkGreen);
 				setValue(testValue, false, true);
 			} else {

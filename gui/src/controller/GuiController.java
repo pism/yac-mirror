@@ -446,21 +446,21 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
@@ -470,7 +470,7 @@ public class GuiController {
 		gui.setMenuFileSaveAsEnabled(true);
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
-		gui.setSettingsPanelVisible(true);
+		gui.setSettingsPanelEnabled(true);
 		state = GuiState.FULLY_LOADED;
 	}
 	

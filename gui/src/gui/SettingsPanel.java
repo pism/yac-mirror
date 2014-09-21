@@ -48,7 +48,6 @@ public class SettingsPanel extends JPanel {
 
 	public SettingsPanel() {
 		createLayout();
-//		setVisible(false);
 	}
 	
 	private void createLayout() {
@@ -62,7 +61,6 @@ public class SettingsPanel extends JPanel {
 		startDateChooser.setDateFormatString(Default.DATE_FORMAT);
 		startDateChooser.setFormattedDateString(Default.START_DATE);
 		
-		
 		endDateLabel = new JLabel(END_DATE);
 		endDateChooser = new JDateChooser();
 		endDateChooser.setDateFormatString(Default.DATE_FORMAT);
@@ -73,9 +71,10 @@ public class SettingsPanel extends JPanel {
 		calendarComboBox.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				boolean showCalendarButtons = calendarComboBox.getSelectedIndex() == 0; 
-				startDateChooser.setCalendarButtonVisible(showCalendarButtons);
-				endDateChooser.setCalendarButtonVisible(showCalendarButtons);
+				
+				Calendar cal = (Calendar) calendarComboBox.getSelectedItem();
+				startDateChooser.setYACCalendar(cal);
+				endDateChooser.setYACCalendar(cal);
 			}
 		});		
 		
@@ -136,24 +135,12 @@ public class SettingsPanel extends JPanel {
 		setSize(getPreferredSize());
 	}
 	
-	//TODO: do we need this method at all? To think it over
-	
-	@Override
-	public void setVisible(boolean visible) {
-//		startDateLabel.setVisible(visible);
-//		startDatePanel.setVisible(visible);
-//		endDateLabel.setVisible(visible);
-//		endDatePanel.setVisible(visible);
-//		calendarLabel.setVisible(visible);
-//		calendarComboBox.setVisible(visible);
-//		timestepUnitLabel.setVisible(visible);
-//		timestepUnitComboBox.setVisible(visible);
-	}
-
 	public void setSettingsValue(Dates dates, TimestepUnit timestepUnit) {
 		calendarComboBox.setSelectedItem(dates.getCalendar());
 		startDateChooser.setFormattedDateString(dates.getStartDate());
+		startDateChooser.setYACCalendar(dates.getCalendar());
 		endDateChooser.setFormattedDateString(dates.getEndDate());
+		endDateChooser.setYACCalendar(dates.getCalendar());
 		
 		timestepUnitComboBox.setSelectedItem(timestepUnit);
 	}

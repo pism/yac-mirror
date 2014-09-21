@@ -23,6 +23,7 @@ package com.toedter.calendar;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 
 /**
  *  A utility class for some date operations.
@@ -42,10 +43,13 @@ public class DateUtil {
 
 	public DateUtil() {
 		Calendar tmpCalendar = Calendar.getInstance();
-		tmpCalendar.set(1, 0, 1, 1, 1);
+		// YAC specific code begins
+		tmpCalendar.set(Calendar.ERA, GregorianCalendar.BC);
+		tmpCalendar.set(9999, 0, 1, 1, 1);
 		defaultMinSelectableDate = tmpCalendar.getTime();
 		minSelectableDate = defaultMinSelectableDate;
-		tmpCalendar.set(9999, 0, 1, 1, 1);
+		tmpCalendar.set(Calendar.ERA, GregorianCalendar.AD);
+		// YAC specific code ends
 		defaultMaxSelectableDate = tmpCalendar.getTime();
 		maxSelectableDate = defaultMaxSelectableDate;
 	}

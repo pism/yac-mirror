@@ -486,14 +486,6 @@ public class JDateChooser extends JPanel implements ActionListener,
 		return calendarButton;
 	}
 	
-	/**
-	 * Sets visibility of calendar button
-	 * 
-	 * @param visible 
-	 */
-	public void setCalendarButtonVisible(boolean visible) {
-		calendarButton.setVisible(visible);
-	}
 
 	/**
 	 * Returns the date editor.
@@ -598,9 +590,10 @@ public class JDateChooser extends JPanel implements ActionListener,
 		dateChooser.requestFocusInWindow();
 	}
 
-	public void setFormattedDateString(String foramattedDate) {
+	// YAC specific code begins
+	public void setFormattedDateString(String formattedDate) {
 		if (dateEditor instanceof JTextFieldDateEditor) {
-			((JTextFieldDateEditor) dateEditor).setText(foramattedDate);
+			((JTextFieldDateEditor) dateEditor).setText(formattedDate);
 		}
 	}
 
@@ -610,4 +603,15 @@ public class JDateChooser extends JPanel implements ActionListener,
 		}
 		return null;
 	}
+
+	public void setYACCalendar(xml.Calendar cal) {
+		//show calendar button only for Proleptic Gregorian Calendar
+		boolean showCalendarButton = cal.equals(xml.Calendar.PROLEPTIC_GREGORIAN);
+		calendarButton.setVisible(showCalendarButton);
+		
+		if (dateEditor instanceof JTextFieldDateEditor) {
+			((JTextFieldDateEditor) dateEditor).setYACCalendar(cal);
+		}
+	}
+	// YAC specific code ends
 }
