@@ -119,7 +119,11 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="n-nearest_neighbor" n="1"/>
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="999.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
@@ -145,7 +149,11 @@
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="n-nearest_neighbor" n="1"/>
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="999.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
