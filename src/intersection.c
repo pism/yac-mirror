@@ -1537,9 +1537,6 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       s[1] = a[1] - scale * b[1];
    }
 
-   if (fabs(s[0]) < tol && fabs(s[1]) < tol)
-      abort_message("internal error", __FILE__, __LINE__);
-
    {
       // the intersection of the planes of both circles is defined by:
       // x = t + n * s
@@ -1550,6 +1547,9 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       double a_ = s[0] * s[0] + s[1] * s[1];
       double b_ = 2.0 * (t[0] * s[0] + t[1] * s[1]);
       double c_ = t[0] * t[0] + t[1] * t[1] + c[2] * c[2] - 1.0;
+
+      if (a_ == 0.0)
+         abort_message("internal error", __FILE__, __LINE__);
 
       double temp = b_ * b_ - 4.0 * a_ * c_;
 

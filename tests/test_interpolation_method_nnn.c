@@ -293,6 +293,228 @@ int main (void) {
       reset_interpolation_method();
    }
 
+   { // interpolation on a single process (1 src and 1 tgt)
+     // single target cell is completely covered by masked source cells
+
+      //--------------------
+      // set up global search
+      //--------------------
+
+         // one directional global search with two domains on two processes with one subdomain each
+
+         // comm worlds on both processes
+         struct communicator * comm_src, * comm_tgt;
+
+         comm_src = local_comm_new();
+         comm_tgt = local_comm_new();
+         
+         // named comms for the domains on both processes
+         struct communicator * comm_named_src, * comm_named_tgt;
+
+         comm_named_src = named_local_comm_new(comm_src, "SRC");
+         comm_named_tgt = named_local_comm_new(comm_tgt, "TGT");
+
+         // define the src domain
+
+         struct grid * grid_src;
+         unsigned num_cells_src[2] = {4,2};
+         unsigned cyclic[2] = {0,0};
+         double coordinates_x_src[5] = {-3*rad,-2*rad,-1*rad,0,1*rad};
+         double coordinates_y_src[3] = {-1*rad,0,1*rad};
+
+         grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src,
+                                   num_cells_src, cyclic);
+
+         struct subdomain subdomain_src;
+
+         int global_corner_ids_src[15] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14};
+         unsigned corner_is_on_rank_src[15] =
+          {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+         int global_cell_ids_src[8] = {0,1,2,3,4,5,6,7};
+         unsigned cell_is_on_rank_src[8] = {-1,-1,-1,-1,-1,-1,-1,-1};
+         int global_edge_ids_src[22] =
+          {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21};
+         unsigned edge_is_on_rank_src[22] =
+          {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+         init_subdomain_unstruct(&subdomain_src, grid_src, comm_named_src,
+                                 global_corner_ids_src, corner_is_on_rank_src,
+                                 global_cell_ids_src, cell_is_on_rank_src,
+                                 global_edge_ids_src, edge_is_on_rank_src);
+
+         struct domain l_domain_src;
+
+         struct subdomain * blocks_src[1] = {&subdomain_src};
+
+         init_domain(&l_domain_src, comm_named_src, blocks_src, 1, "domain_src");
+
+         // define the tgt domain
+
+         struct grid * grid_tgt;
+         unsigned num_cells_tgt[2] = {1,1};
+         double coordinates_x_tgt[3] = {-0.5*rad,0.5*rad};
+         double coordinates_y_tgt[3] = {-0.5*rad,0.5*rad};
+
+         grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                   num_cells_tgt, cyclic);
+
+         struct subdomain subdomain_tgt;
+
+         int global_corner_ids_tgt[4] = {0,1,2,3};
+         unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
+         int global_cell_ids_tgt[1] = {0};
+         unsigned cell_is_on_rank_tgt[1] = {-1};
+         int global_edge_ids_tgt[4] = {0,1,2,3};
+         unsigned edge_is_on_rank_tgt[4] = {-1,-1,-1,-1};
+
+         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
+                                 global_corner_ids_tgt, corner_is_on_rank_tgt,
+                                 global_cell_ids_tgt, cell_is_on_rank_tgt,
+                                 global_edge_ids_tgt, edge_is_on_rank_tgt);
+
+         struct domain l_domain_tgt;
+
+         struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
+
+         init_domain(&l_domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
+
+         // finish domain definition
+         enddef_domain(&l_domain_src);
+         enddef_domain(&l_domain_tgt);
+
+         // init global search on both processes
+
+         struct global_search * search[2];
+
+         search[0] = global_search_new(&l_domain_src, "domain_tgt", comm_src, 1,0);
+         search[1] = global_search_new(&l_domain_tgt, "domain_src", comm_tgt, 0,1);
+
+         // finish initialisation of global search
+
+         enddef_global_search(search[0]);
+         enddef_global_search(search[1]);
+
+         // points
+
+         struct points points_src;
+         double cell_coordinates_x_src[8] = {-2.5*rad,-1.5*rad,-0.5*rad,0.5*rad,
+                                             -2.5*rad,-1.5*rad,-0.5*rad,0.5*rad};
+         double cell_coordinates_y_src[8] = {-0.5*rad,-0.5*rad,-0.5*rad,-0.5*rad,
+                                              0.5*rad, 0.5*rad, 0.5*rad, 0.5*rad};
+
+         init_points(&points_src, grid_src, CELL,
+                     cell_coordinates_x_src, cell_coordinates_y_src);
+
+         // point set
+
+         struct points * points_per_subdomain[1] = {&points_src};
+         struct points ** points_set[1] = {&(points_per_subdomain[0])};
+
+         // mask
+
+         struct mask mask_src;
+         unsigned mask_values[8] = {0,1,1,1,1,1,1,1};
+
+         init_mask(&mask_src, mask_values, &points_src);
+
+         // mask set
+
+         struct mask * mask_per_subdomain[1] = {&mask_src};
+         struct mask ** mask_set[1] = {&(mask_per_subdomain[0])};
+
+      //----------------------------------------
+      // generation of interpolation method
+      //----------------------------------------
+
+      struct interpolation_method * method_1nn;
+
+      method_1nn =
+        new_interpolation_method_nnn_mask(search[0], &l_domain_src, "nnn stack",
+                                          points_set, mask_set, 1, 0, 1, 0, 1);
+
+      //----------
+      // do search
+      //----------
+
+      struct interpolation_method * interpolation_method_stack[2] =
+         {method_1nn, NULL};
+      struct interpolation_plan_element * interpolation_plan_element_stack[2] =
+         {NULL, NULL};
+      int global_ids[1] = {0};
+      unsigned num_points = 1;
+      unsigned num_interpolated_points[1];
+      double cell_coordinates_x_tgt[1] = {0.0};
+      double cell_coordinates_y_tgt[1] = {0.0};
+
+      do_search_interpolation_method(interpolation_method_stack,
+        interpolation_plan_element_stack, global_ids, cell_coordinates_x_tgt,
+        cell_coordinates_y_tgt, CELL, num_points, num_interpolated_points, 0);
+      enddef_interpolation_method(interpolation_method_stack);
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double input_per_subdomain_raw[8] = {0,1,2,3,4,5,6,7};
+      double * input_per_subdomain[1] = {input_per_subdomain_raw};
+      double ** input[1 + 1] = {NULL, input_per_subdomain};
+      double output = -1;
+
+      execute_interpolation_plan_element(interpolation_plan_element_stack,
+                                         input, &output);
+
+      //---------------------------------
+      // testing results of interpolation
+      //---------------------------------
+
+      struct interpolation_method_data_request data_request_[1];
+      struct interpolation_method_data_request * data_request[1] =
+        {data_request_};
+
+      get_source_exchange_data_interpolation_method(
+        interpolation_method_stack, data_request, 1);
+
+      double ref_output = 0;
+
+      if (num_interpolated_points[0] != 1) {
+        PUT_ERR("wrong number of result in output buffer\n");
+      } else if (output != ref_output)
+        PUT_ERR("wrong result output buffer\n");
+
+      //---------------
+      // cleanup
+      //---------------
+
+      delete_interpolation_method(method_1nn);
+
+      for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+                      sizeof(interpolation_plan_element_stack[0]); ++i) {
+         free_interpolation_plan_element(interpolation_plan_element_stack[i]);
+         free(interpolation_plan_element_stack[i]);
+         delete_interpolation_method_data_request_stack(data_request_, 1);
+      }
+
+      global_search_delete(search[0]);
+      global_search_delete(search[1]);
+
+      free_domain(&l_domain_src);
+      free_domain(&l_domain_tgt);
+
+      free_points(&points_src);
+      free_mask(&mask_src);
+
+      delete_grid(grid_src);
+      delete_grid(grid_tgt);
+
+      free_communicator(comm_src);
+      free_communicator(comm_tgt);
+
+      free_communicator(comm_named_src);
+      free_communicator(comm_named_tgt);
+      
+      reset_interpolation_method();
+   }
+
    { // interpolation on a two processes (2 src and 1 tgt), each source processes
      // has one subdomain
      // 1, 3 and 4 nearest neighbours per target point
