@@ -99,8 +99,8 @@ subroutine yac_finit ( xml_filename, schema_filename )
   use, intrinsic :: iso_c_binding, only : c_null_char
   use mo_yac_finterface, dummy => yac_finit
 
-  character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename
-  character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename
+  character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename    !< [IN] name of xml configuration file
+  character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename !< [IN] corresponding xsd file
 
   call yac_cinit ( TRIM(xml_filename)    // c_null_char, &
                    TRIM(schema_filename) // c_null_char )
@@ -178,14 +178,14 @@ subroutine yac_fdef_points_reg2d_r4 ( subdomain_id,  &
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_r4
 
-  integer, intent(in)  :: subdomain_id
-  integer, intent(in)  :: nbr_points(2)
-  integer, intent(in)  :: location
+  integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_points(2)                !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
 
-  real, intent(in)     :: x_points_real(nbr_points(1))
-  real, intent(in)     :: y_points_real(nbr_points(2))
+  real, intent(in)     :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
+  real, intent(in)     :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
 
-  integer, intent(out) :: point_id
+  integer, intent(out) :: point_id                     !< [OUT] point identifier
 
   double precision    ::  x_points(nbr_points(1))
   double precision    ::  y_points(nbr_points(2))
@@ -211,14 +211,14 @@ subroutine yac_fdef_points_reg2d_r8 ( subdomain_id, &
 
   use mo_yac_finterface, dummy => yac_fdef_points_reg2d_r8
 
-  integer, intent(in)           :: subdomain_id
-  integer, intent(in)           :: nbr_points(2)
-  integer, intent(in)           :: location
+  integer, intent(in)  :: subdomain_id                    !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points in x and y
+  integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
 
-  double precision, intent(in)  :: x_points(nbr_points(1))
-  double precision, intent(in)  :: y_points(nbr_points(2))
+  double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points
+  double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points
 
-  integer, intent(out)          :: point_id
+  integer, intent(out) :: point_id                        !< [OUT] point identifier
 
   call yac_cdef_points_reg2d ( subdomain_id, &
                                 nbr_points,  &
@@ -239,14 +239,14 @@ subroutine yac_fdef_points_unstruct_r4 ( subdomain_id,  &
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_r4
 
-  integer, intent(in)  :: subdomain_id
-  integer, intent(in)  :: nbr_points
-  integer, intent(in)  :: location
+  integer, intent(in)  :: subdomain_id              !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_points                !< [IN]  number of points
+  integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
 
-  real, intent(in)     :: x_points_real(nbr_points)
-  real, intent(in)     :: y_points_real(nbr_points)
+  real, intent(in)     :: x_points_real(nbr_points) !< [IN]  longitudes of points
+  real, intent(in)     :: y_points_real(nbr_points) !< [IN]  latitudes of points
 
-  integer, intent(out) :: point_id
+  integer, intent(out) :: point_id                  !< [OUT] point identifier
 
   double precision    ::  x_points(nbr_points)
   double precision    ::  y_points(nbr_points)
@@ -272,14 +272,14 @@ subroutine yac_fdef_points_unstruct_r8 ( subdomain_id, &
 
   use mo_yac_finterface, dummy => yac_fdef_points_unstruct_r8
 
-  integer, intent(in)           :: subdomain_id
-  integer, intent(in)           :: nbr_points
-  integer, intent(in)           :: location
+  integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_points                   !< [IN]  number of points
+  integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
 
-  double precision, intent(in)  :: x_points(nbr_points)
-  double precision, intent(in)  :: y_points(nbr_points)
+  double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points
+  double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points
 
-  integer, intent(out)          :: point_id
+  integer, intent(out) :: point_id                     !< [OUT] point identifier
 
   call yac_cdef_points_unstruct  ( subdomain_id, &
                                    nbr_points,   &
@@ -303,16 +303,16 @@ subroutine yac_fdef_elements_nonuniform_r4 ( subdomain_id,          &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_nonuniform_r4
 
-  integer, intent(in)    :: subdomain_id
-  integer, intent(in)    :: nbr_vertices
-  integer, intent(in)    :: nbr_cells
-  integer, intent(in)    :: nbr_connections
-  integer, intent(in)    :: nbr_vertices_per_cell(nbr_cells)
+  integer, intent(in)  :: subdomain_id                     !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_vertices                     !< [IN]  number of vertices
+  integer, intent(in)  :: nbr_cells                        !< [IN]  number of cells
+  integer, intent(in)  :: nbr_connections                  !< [IN]  total size of cell_to_vertex
+  integer, intent(in)  :: nbr_vertices_per_cell(nbr_cells) !< [IN]  number of vertices for each cell
 
-  real, intent(in)       :: x_vertices_real(nbr_vertices)
-  real, intent(in)       :: y_vertices_real(nbr_vertices)
+  real, intent(in)     :: x_vertices_real(nbr_vertices)    !< [IN]  longitudes of vertices
+  real, intent(in)     :: y_vertices_real(nbr_vertices)    !< [IN]  latitudes of vertices
 
-  integer, intent(in)    :: cell_to_vertex_in(nbr_connections)
+  integer, intent(in)  :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -345,16 +345,16 @@ subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_nonuniform_r8
 
-  integer, intent(in)          :: subdomain_id
-  integer, intent(in)          :: nbr_vertices
-  integer, intent(in)          :: nbr_cells
-  integer, intent(in)          :: nbr_connections
-  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)
+  integer, intent(in)          :: subdomain_id                       !< [IN]  subdomain identifier
+  integer, intent(in)          :: nbr_vertices                       !< [IN]  number of vertices
+  integer, intent(in)          :: nbr_cells                          !< [IN]  number of cells
+  integer, intent(in)          :: nbr_connections                    !< [IN]  total size of cell_to_vertex
+  integer, intent(in)          :: nbr_vertices_per_cell(nbr_cells)   !< [IN]  number of vertices for each cell
 
-  double precision, intent(in) :: x_vertices(nbr_vertices)
-  double precision, intent(in) :: y_vertices(nbr_vertices)
+  double precision, intent(in) :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
 
-  integer, intent(in)          :: cell_to_vertex_in(nbr_connections)
+  integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells
 
   integer                      :: cell_to_vertex(nbr_connections)
 
@@ -380,15 +380,15 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_unstruct_r4
 
-  integer, intent(in)    :: subdomain_id
-  integer, intent(in)    :: nbr_vertices
-  integer, intent(in)    :: nbr_cells
-  integer, intent(in)    :: nbr_vertices_per_cell_in
+  integer, intent(in)  :: subdomain_id                      !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_vertices                      !< [IN]  number of vertices
+  integer, intent(in)  :: nbr_cells                         !< [IN]  number of cells
+  integer, intent(in)  :: nbr_vertices_per_cell_in          !< [IN]  number of vertices for each cell
 
-  real, intent(in)       :: x_vertices_real(nbr_vertices)
-  real, intent(in)       :: y_vertices_real(nbr_vertices)
+  real, intent(in)     :: x_vertices_real(nbr_vertices)     !< [IN]  longitudes of vertices
+  real, intent(in)     :: y_vertices_real(nbr_vertices)     !< [IN]  latitudes of vertices
 
-  integer, intent(in)    :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells)
+  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -423,15 +423,15 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_unstruct_r8
 
-  integer, intent(in)          :: subdomain_id
-  integer, intent(in)          :: nbr_vertices
-  integer, intent(in)          :: nbr_cells
-  integer, intent(in)          :: nbr_vertices_per_cell_in
+  integer, intent(in)          :: subdomain_id                 !< [IN]  subdomain identifier
+  integer, intent(in)          :: nbr_vertices                 !< [IN]  number of vertices
+  integer, intent(in)          :: nbr_cells                    !< [IN]  number of cells
+  integer, intent(in)          :: nbr_vertices_per_cell_in     !< [IN]  number of vertices for each cell
 
-  double precision, intent(in) :: x_vertices(nbr_vertices)
-  double precision, intent(in) :: y_vertices(nbr_vertices)
+  double precision, intent(in) :: x_vertices(nbr_vertices)     !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices)     !< [IN]  latitudes of vertices
 
-  integer, intent(in)          :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells)
+  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells
 
   integer                      :: nbr_vertices_per_cell(nbr_cells)
   integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
@@ -458,12 +458,12 @@ subroutine yac_fdef_elements_reg2d_r4 ( subdomain_id,       &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_reg2d_r4
 
-  integer, intent(in)  :: subdomain_id
-  integer, intent(in)  :: nbr_vertices(2)
-  integer, intent(in)  :: cyclic(2)
+  integer, intent(in)  :: subdomain_id                     !< [IN]  subdomain identifier
+  integer, intent(in)  :: nbr_vertices(2)                  !< [IN]  number of cells in each dimension
+  integer, intent(in)  :: cyclic(2)                        !< [IN]  cyclic behavior of cells in each dimension
 
-  real, intent(in)     :: x_vertices_real(nbr_vertices(1))
-  real, intent(in)     :: y_vertices_real(nbr_vertices(2))
+  real, intent(in)     :: x_vertices_real(nbr_vertices(1)) !< [IN]  longitudes of vertices
+  real, intent(in)     :: y_vertices_real(nbr_vertices(2)) !< [IN]  latitudes of vertices
 
   double precision     ::  x_vertices(nbr_vertices(1))
   double precision     ::  y_vertices(nbr_vertices(2))
@@ -487,12 +487,12 @@ subroutine yac_fdef_elements_reg2d_r8 ( subdomain_id, &
 
   use mo_yac_finterface, dummy => yac_fdef_elements_reg2d_r8
 
-  integer, intent(in)          :: subdomain_id
-  integer, intent(in)          :: nbr_vertices(2)
-  integer, intent(in)          :: cyclic(2)
+  integer, intent(in)          :: subdomain_id                !< [IN]  subdomain identifier
+  integer, intent(in)          :: nbr_vertices(2)             !< [IN]  number of cells in each dimension
+  integer, intent(in)          :: cyclic(2)                   !< [IN]  cyclic behavior of cells in each dimension
 
-  double precision, intent(in) :: x_vertices(nbr_vertices(1))
-  double precision, intent(in) :: y_vertices(nbr_vertices(2))
+  double precision, intent(in) :: x_vertices(nbr_vertices(1)) !< [IN]  longitudes of vertices
+  double precision, intent(in) :: y_vertices(nbr_vertices(2)) !< [IN]  latitudes of vertices
 
   call yac_cdef_elements_reg2d ( subdomain_id, &
                                  nbr_vertices, &
@@ -511,10 +511,12 @@ subroutine yac_fdef_lmask ( mask_size, &
 
   use mo_yac_finterface, dummy => yac_fdef_lmask
 
-  integer, intent(in)  :: mask_size
-  logical, intent(in)  :: lmask(mask_size)
-  integer, intent(in)  :: points_id
-  integer, intent(out) :: mask_id
+  integer, intent(in)  :: mask_size        !< [IN] size of mask
+  logical, intent(in)  :: lmask(mask_size) !< [IN] logical mask
+                                           !< false, mask is not set
+                                           !< true, mask is set
+  integer, intent(in)  :: points_id        !< [IN] point set indentifier
+  integer, intent(out) :: mask_id          !< [OUT] handle to mask
 
   integer :: i
   integer :: imask(mask_size)
@@ -595,11 +597,11 @@ subroutine yac_fdef_index_location ( subdomain_id,        &
 
   use mo_yac_finterface, dummy => yac_fdef_index_location
 
-  integer, intent (in) :: subdomain_id
-  integer, intent (in) :: nbr_entries
-  integer, intent (in) :: location
-  integer, intent (in) :: global_index(nbr_entries)
-  integer, intent (in) :: global_index_rank(nbr_entries)
+  integer, intent (in) :: subdomain_id                   !< [IN] subdomain identifier
+  integer, intent (in) :: nbr_entries                    !< [IN] number of indices
+  integer, intent (in) :: location                       !< [IN] one of CELL/EDGE/POINT
+  integer, intent (in) :: global_index(nbr_entries)      !< [IN] global unique number of data point
+  integer, intent (in) :: global_index_rank(nbr_entries) !< [IN] rank of data point
 
   call yac_cdef_index_location ( subdomain_id,        &
                                  nbr_entries,         &
