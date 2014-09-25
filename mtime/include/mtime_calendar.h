@@ -33,6 +33,10 @@
 #define _MTIME_CALENDAR_H
 
 
+#define NO_OF_SEC_IN_A_DAY               86400
+#define NO_OF_SEC_IN_A_HOUR              3600
+#define NO_OF_SEC_IN_A_MINUTE            60
+
 #define NO_OF_MS_IN_A_DAY 		86400000
 #define NO_OF_MS_IN_HALF_DAY 		43200000
 #define NO_OF_MS_IN_A_HOUR 		3600000
