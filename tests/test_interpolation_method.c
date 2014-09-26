@@ -177,8 +177,7 @@ int main (void) {
       struct interpolation_method * method_fixed;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search[0],
-                                                    comm_named_p1);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
 
       //----------
       // do search
@@ -365,8 +364,7 @@ int main (void) {
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search_src,
-                                                    comm_named_src);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search_src);
       method_avg =
         new_interpolation_method_avg(search_src, &domain_src, "avg stack",
                                      points_set_src, NULL, 1, 0, 0);
@@ -642,10 +640,8 @@ int main (void) {
       struct interpolation_method * method_fixed[2];
       double fixed_value = 1337;
 
-      method_fixed[0] = new_interpolation_method_fixed(fixed_value, search[0],
-                                                       comm_named_p1_src);
-      method_fixed[1] = new_interpolation_method_fixed(2*fixed_value, search[1],
-                                                       comm_named_p2_src);
+      method_fixed[0] = new_interpolation_method_fixed(fixed_value, search[0]);
+      method_fixed[1] = new_interpolation_method_fixed(2*fixed_value, search[1]);
       //----------
       // do search
       //----------
@@ -1517,8 +1513,7 @@ int main (void) {
       double fixed_value = 1337;
 
       for (i = 0; i < 4; ++i)
-         method_fixed[i] = new_interpolation_method_fixed(fixed_value, search_src[i],
-                                                          comm_named_src[i]);
+         method_fixed[i] = new_interpolation_method_fixed(fixed_value, search_src[i]);
 
       //----------
       // do search

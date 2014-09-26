@@ -145,8 +145,7 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
 struct interpolation_method *
 new_interpolation_method_fixed(double fixed_value,
-                               struct global_search * search,
-                               struct communicator * comm) {
+                               struct global_search * search) {
 
    struct interpolation_method_fixed * method;
 
@@ -154,7 +153,7 @@ new_interpolation_method_fixed(double fixed_value,
 
    method->fixed_value = fixed_value;
    method->search = search;
-   method->comm = comm;
+   method->comm = get_domain_comm(get_local_domain(search));;
    method->vtable = &interpolation_method_fixed_vtable;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;

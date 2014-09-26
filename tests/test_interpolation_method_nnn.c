@@ -1788,7 +1788,7 @@ int main (void) {
            new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
                                         points_set[i], NULL, 1, 0, 1, 0);
          method_fixed[i] =
-           new_interpolation_method_fixed(1337, search[i], comm_named_src[i]);
+           new_interpolation_method_fixed(1337, search[i]);
       }
 
       //----------
@@ -2553,7 +2553,7 @@ int main (void) {
       for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 2; ++j) {
           method_fixed[i][j] =
-            new_interpolation_method_fixed(1337, search[j], comm_named_src[j]);
+            new_interpolation_method_fixed(1337, search[j]);
         }
       }
 
