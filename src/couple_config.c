@@ -299,8 +299,7 @@ generate_interpolation_method_stack(
       case (FIXED_VALUE):
       {
         interp_method = new_interpolation_method_fixed(
-          transient->data.src.interpolation_methods[i].fixed.value, search,
-          get_domain_comm(get_coupling_field_domain(transient->field)));
+          transient->data.src.interpolation_methods[i].fixed.value, search);
         break;
       }
       case (CHECK):

@@ -479,18 +479,18 @@ module mo_yac_finterface
      subroutine yac_fdef_points_reg2d_r8 ( subdomain_id,  &
                                            nbr_points,    &
                                            location,      &
-                                           x_points_real, &
-                                           y_points_real, &
+                                           x_points,      &
+                                           y_points,      &
                                            point_id )
 
-       integer, intent(in)  :: subdomain_id                         !< [IN]  subdomain identifier
-       integer, intent(in)  :: nbr_points(2)                        !< [IN]  number of points
-       integer, intent(in)  :: location                             !< [IN]  location, one of center/edge/vertex
+       integer, intent(in)  :: subdomain_id                    !< [IN]  subdomain identifier
+       integer, intent(in)  :: nbr_points(2)                   !< [IN]  number of points
+       integer, intent(in)  :: location                        !< [IN]  location, one of center/edge/vertex
 
-       double precision, intent(in) :: x_points_real(nbr_points(1)) !< [IN]  longitudes of points
-       double precision, intent(in) :: y_points_real(nbr_points(2)) !< [IN]  latitudes of points
+       double precision, intent(in) :: x_points(nbr_points(1)) !< [IN]  longitudes of points
+       double precision, intent(in) :: y_points(nbr_points(2)) !< [IN]  latitudes of points
 
-       integer, intent(out) :: point_id                             !< [OUT] point identifier
+       integer, intent(out) :: point_id                        !< [OUT] point identifier
 
      end subroutine yac_fdef_points_reg2d_r8
 
@@ -515,18 +515,18 @@ module mo_yac_finterface
      subroutine yac_fdef_points_unstruct_r8 ( subdomain_id,  &
                                               nbr_points,    &
                                               location,      &
-                                              x_points_real, &
-                                              y_points_real, &
+                                              x_points,      &
+                                              y_points,      &
                                               point_id )
 
-       integer, intent(in)  :: subdomain_id              !< [IN]  subdomain identifier
-       integer, intent(in)  :: nbr_points                !< [IN]  number of points
-       integer, intent(in)  :: location                  !< [IN]  location, one of center/edge/vertex
+       integer, intent(in)  :: subdomain_id                 !< [IN]  subdomain identifier
+       integer, intent(in)  :: nbr_points                   !< [IN]  number of points
+       integer, intent(in)  :: location                     !< [IN]  location, one of center/edge/vertex
 
-       double precision, intent(in) :: x_points_real(nbr_points) !< [IN]  longitudes of points
-       double precision, intent(in) :: y_points_real(nbr_points) !< [IN]  latitudes of points
+       double precision, intent(in) :: x_points(nbr_points) !< [IN]  longitudes of points
+       double precision, intent(in) :: y_points(nbr_points) !< [IN]  latitudes of points
 
-       integer, intent(out) :: point_id                  !< [OUT] point identifier
+       integer, intent(out) :: point_id                     !< [OUT] point identifier
 
      end subroutine yac_fdef_points_unstruct_r8
 

@@ -702,8 +702,7 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    domain_comm);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search);
       method_avg =
         new_interpolation_method_avg_mask(search, &domain, "avg stack",
                                           points_set, mask_set, 2, 0, 1, 1);
@@ -760,8 +759,7 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    domain_comm);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search);
       method_avg =
         new_interpolation_method_avg_mask(search, &domain, "avg stack",
                                           points_set, mask_set, 2, 0, 0, 1);
@@ -818,8 +816,7 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    domain_comm);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search);
       method_avg =
         new_interpolation_method_avg_mask(search, &domain, "avg stack",
                                           points_set, mask_set, 2, 0, 0, 1);
@@ -876,8 +873,7 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                    domain_comm);
+      method_fixed = new_interpolation_method_fixed(fixed_value, search);
       method_avg =
         new_interpolation_method_avg_mask(search, &domain, "avg stack",
                                           points_set, mask_set, 2, 0, 1, 1);

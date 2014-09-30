@@ -177,8 +177,7 @@ int main(void) {
          struct interpolation_method * method_fixed;
          double fixed_value = 1337;
 
-         method_fixed = new_interpolation_method_fixed(fixed_value, search[0],
-                                                       comm_named_p1);
+         method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
 
       //---------------------------
       // set up field interpolation
@@ -393,8 +392,7 @@ int main(void) {
          struct interpolation_method * method_fixed;
          double fixed_value = 1337;
 
-         method_fixed = new_interpolation_method_fixed(fixed_value, search[0],
-                                                       comm_named_p1);
+         method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
 
       //---------------------------
       // set up field interpolation

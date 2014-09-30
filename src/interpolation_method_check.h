@@ -1,11 +1,9 @@
 /**
  * @file interpolation_method_check.h
- * @brief interpolation method that assigns a fixed value
+ * @brief interpolation method used for debugging the interpolation method
+ *        stack
  *
- * Interpolates each target point by giving it a predefined fixed value that
- * was provided to \ref new_interpolation_method_fixed.
- *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2014 Moritz Hanke <hanke@dkrz.de>
  *
  * @version 1.0
  * @author Moritz Hanke <hanke@dkrz.de>
