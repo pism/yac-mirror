@@ -113,7 +113,7 @@
 					<interpolation method="average"
 						mask_handling="partial_average"/>
 					<interpolation method="n-nearest_neighbor" 
-					    n="2"/>
+					    n="2"  weighted="DISTANCE_WEIGHTED"/>
 					<interpolation method="conservative"
 						enforced_conservation="true"
                                                 partial_coverage="false"
