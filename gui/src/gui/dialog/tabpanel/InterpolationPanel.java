@@ -23,6 +23,7 @@ import xml.interpolation.FixedValueInterpolation;
 import xml.interpolation.Interpolation;
 import xml.interpolation.InterpolationMethod;
 import xml.interpolation.NNearestNeighborInterpolation;
+import xml.interpolation.NNearestNeighborInterpolation.Weighted;
 import xml.interpolation.PatchRecoveryInterpolation;
 
 public class InterpolationPanel extends JPanel {
@@ -38,6 +39,7 @@ public class InterpolationPanel extends JPanel {
 	
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
+	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
 	//for conservative
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation: ";
@@ -183,15 +185,29 @@ public class InterpolationPanel extends JPanel {
 			break;
 		case N_NEAREST_NEIGHBOR:
 			parametersPanel = new JPanel();
-			// n
-			JLabel nLabel = new JLabel(LABEL_N);
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+			
+			// n parameter
+			JPanel nPanel = new JPanel();
+			nPanel.add(new JLabel(LABEL_N));
 			JFormattedTextField nInputField = new JFormattedTextField();
 			nInputField.setColumns(5);
 			nInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_N));
 			nInputField.setHorizontalAlignment(JTextField.RIGHT);
-			parametersPanel.add(nLabel);
-			parametersPanel.add(nInputField);
+			nPanel.add(nInputField);
+			
+			parametersPanel.add(nPanel);
 			parameterComponents.put(LABEL_N, nInputField);
+			
+			// Weighted parameter
+			JPanel weightedPanel = new JPanel();
+			weightedPanel.add(new JLabel(LABEL_WEIGHTED));
+			
+			JComboBox<String> weightedComboBox = new JComboBox<String>(new String[] {
+					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+			weightedPanel.add(weightedComboBox);
+			parameterComponents.put(LABEL_WEIGHTED, weightedComboBox);
+			parametersPanel.add(weightedPanel);
 			break;
 		case CONSERVATIVE:
 			parametersPanel = new JPanel();
@@ -281,14 +297,18 @@ public class InterpolationPanel extends JPanel {
 		case AVERAGE:
 			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
 			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
-			AverageInterpolation average = new AverageInterpolation(averagePartialCoverage);
-			interpolation = average;			
+			interpolation = new AverageInterpolation(averagePartialCoverage);
 			break;
 		case N_NEAREST_NEIGHBOR:
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			String nValue = nInputField.getText();
-			NNearestNeighborInterpolation nNearestNeighbor = new NNearestNeighborInterpolation(Integer.valueOf(nValue));
-			interpolation = nNearestNeighbor;
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			String weightedValue = (String) weightedComboBox.getSelectedItem();
+			
+			interpolation = new NNearestNeighborInterpolation(Integer.valueOf(nValue), 
+					Weighted.objectFromString(weightedValue));
 			break;
 		case CONSERVATIVE:
 			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
@@ -302,25 +322,20 @@ public class InterpolationPanel extends JPanel {
 			String normalisationValue = (String) normalisationComboBox.getSelectedItem();
 			
 			Normalisation normalisation = Normalisation.objectFromString(normalisationValue);
-			ConservativeInterpolation conservative = new ConservativeInterpolation(enforcedConservation, 
+			interpolation = new ConservativeInterpolation(enforcedConservation, 
 					partialCoverage, normalisation);
-			
-			interpolation = conservative;
 			break;
 		case PATCH_RECOVERY:
 			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
 			String pOValue = pOInputField.getText();
 			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
 			String gOValue = gOInputField.getText();
-			PatchRecoveryInterpolation patchRecovery = 
-					new PatchRecoveryInterpolation(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
-			interpolation = patchRecovery;
+			interpolation = new PatchRecoveryInterpolation(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
 			break;
 		case FIXED_VALUE:
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			String userValue = userValueInputField.getText();
-			FixedValueInterpolation fixedValue = new FixedValueInterpolation(Double.valueOf(userValue));
-			interpolation = fixedValue;
+			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
 			break;
 		default:
 			break;
@@ -339,8 +354,12 @@ public class InterpolationPanel extends JPanel {
 			break;
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
+			
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
+			
+			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
 			break;
 		case CONSERVATIVE:
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;

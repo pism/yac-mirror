@@ -54,11 +54,12 @@ public class Default {
 
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
+	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	
 	// TODO: to check default values of Conservative interpolation
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
 	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
-	public static final String INTERPOLATION_ATTR_NORMALISATION = "FRACAREA";
+	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.FRACAREA;
 	
 	public static final String INTERPOLATION_ATTR_POLYNOMIAL_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_GAUSS_ORDER = "1";
@@ -94,9 +95,9 @@ public class Default {
 			attributes.add(attribute1);
 			break;
 		case N_NEAREST_NEIGHBOR:
-			attribute1 = new String[] { Dom.Attribute.N, INTERPOLATION_ATTR_N };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
+			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
