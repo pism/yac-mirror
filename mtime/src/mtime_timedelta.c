@@ -1074,8 +1074,11 @@ divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor
     {
       if ((dividend->year == 0) && (dividend->month == 0) &&  (divisor->year == 0) && (divisor->month == 0))
 	{
-	  int64_t dividend_in_ms = (dividend->day * 86400 + dividend->minute * 60 + dividend->second) * 1000 + dividend->ms;
-	  int64_t divisor_in_ms  = (divisor->day  * 86400 + divisor->minute  * 60 + divisor->second ) * 1000 + divisor->ms;
+	  int64_t dividend_in_ms = (dividend->day * NO_OF_SEC_IN_A_DAY + dividend->hour * NO_OF_SEC_IN_A_HOUR + 
+				   dividend->minute * NO_OF_SEC_IN_A_MINUTE + dividend->second) * NO_OF_MS_IN_A_SECOND + dividend->ms;
+
+	  int64_t divisor_in_ms  = (divisor->day  * NO_OF_SEC_IN_A_DAY + divisor->hour * NO_OF_SEC_IN_A_HOUR  + 
+				   divisor->minute  * NO_OF_SEC_IN_A_MINUTE + divisor->second ) * NO_OF_MS_IN_A_SECOND + divisor->ms;
            
            if(divisor_in_ms == 0) /* Division by zero is illegal. */
              return NULL; 

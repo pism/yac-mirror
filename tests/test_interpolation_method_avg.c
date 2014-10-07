@@ -240,8 +240,8 @@ int main (void) {
 
       method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src, "avg stack", point_sets[0], NULL, 2, 0, 0);
       method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src, "avg stack", point_sets[1], NULL, 2, 0, 0);
-      method_fixed[0] = new_interpolation_method_fixed(1337, search[0], comm_named_p1_src);
-      method_fixed[1] = new_interpolation_method_fixed(1337, search[1], comm_named_p2_src);
+      method_fixed[0] = new_interpolation_method_fixed(1337, search[0]);
+      method_fixed[1] = new_interpolation_method_fixed(1337, search[1]);
 
       //----------
       // do search

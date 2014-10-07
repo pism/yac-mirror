@@ -247,8 +247,7 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
-   method_fixed = new_interpolation_method_fixed(fixed_value, search,
-                                                 source_comm);
+   method_fixed = new_interpolation_method_fixed(fixed_value, search);
    method_avg = new_interpolation_method_avg(search, &domain, "avg stack",
                                              points_set, NULL, 1, 0, 0);
 
