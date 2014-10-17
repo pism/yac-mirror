@@ -216,23 +216,6 @@
 
 /* -------------------------------------------------------------------------------- */
 
-/** Definition of the point connectivity
-
-     \param point_id           - handle to the point struct (returned from yac_cdef_points)
-     \param nbr_points         - number of points
-     \param nbr_connections    - array containing number of connections for each point
-     \param nbr_entries        - size of point_connectivity
-     \param point_connectivity - connectivity of points
-*/
-
-     void yac_cdef_point_connectivity ( int const point_id,
-                                        int const nbr_points,
-                                        int const * nbr_connections,
-                                        int const nbr_entries,
-                                        int const * point_connectivity );
-
-/* -------------------------------------------------------------------------------- */
-
 /** Definition of the logical process number where the inner point or cell is located
 
      Local points are marked with their local rank, halo point are marked with the rank
