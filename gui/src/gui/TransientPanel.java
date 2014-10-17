@@ -157,7 +157,6 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return index;
 	}
 
-	@Deprecated
 	public void expand() {
 		JPanel expandingPanel = new JPanel();
 		expandingPanel.setLayout(new BoxLayout(expandingPanel, BoxLayout.LINE_AXIS));
