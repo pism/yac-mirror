@@ -137,12 +137,14 @@ public class InterpolationFactory {
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
 			
-			checkAttributeName(attribute1, Dom.Attribute.POLYNOMIAL_ORDER);
+			checkAttributeName(attribute1, Dom.Attribute.GAUSS_ORDER);
 			checkPositiveInteger(attribute1[1]);
 			String[] attribute2 = attributes.get(1);
+			
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.GAUSS_ORDER);
+			checkAttributeName(attribute2, Dom.Attribute.POLYNOMIAL_ORDER);
 			checkPositiveInteger(attribute2[1]);
+			
 			int polynomialOrder = Integer.parseInt(attribute1[1]);
 			int gaussOrder = Integer.parseInt(attribute2[1]);
 			return new PatchRecoveryInterpolation(polynomialOrder, gaussOrder);
