@@ -80,7 +80,7 @@
 
 /** Providing the local MPI communicator
 
-     \param comp_id            - local component ID (from yac_def_comp), handle to the component struct 
+     \param comp_id            - local component ID (from yac_def_comp), handle to the component struct
      \param local_communicator - returned local communicator
 
 */
@@ -100,7 +100,7 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id        - local component ID (from yac_def_comp), handle to the component struct 
+     \param comp_id        - local component ID (from yac_def_comp), handle to the component struct
      \param subdomain_name - name of the complete grid
      \param subdomain_id   - returned handle to the subdomain struct
 */
@@ -113,7 +113,7 @@
 
 /** Connect grid elements
 
-     \param comp_id           - local component ID (from yac_def_comp), handle to the component struct 
+     \param comp_id           - local component ID (from yac_def_comp), handle to the component struct
      \param nbr_subdomain_ids - number of subdomains that have to be glued together
      \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
      \param domain_id         -
@@ -240,7 +240,7 @@
      \param field_name               - character string providing the name of the coupling field
      \param component_id             - component ID
      \param domain_id                - domain ID
-     \param point_ids                - point IDs 
+     \param point_ids                - point IDs
      \param mask_ids                 - mask IDs
      \param num_pointsets            - number of pointsets per subdomain
      \param field_id                 - returned field_id which has to be used to identify coupling fields
@@ -259,7 +259,7 @@
 
 /** Receiving of the coupling fields
 
-     \param field_id           - 
+     \param field_id           -
      \param collection_size    -
      \param recv_field_        - receive buffer
      \param info               - returned info argument indicating the action performed
@@ -281,7 +281,7 @@
 
 /** Receiving of the coupling fields
 
-     \param field_id           - 
+     \param field_id           -
      \param collection_size    -
      \param recv_field_        - receive buffer
      \param info               - returned info argument indicating the action performed
@@ -298,7 +298,7 @@
 
 /** Sending of the coupling fields
 
-     \param field_id           - 
+     \param field_id           -
      \param collection_size    -
      \param send_field_        - send buffer
      \param info               - returned info
@@ -321,7 +321,7 @@
 
 /** Sending of the coupling fields
 
-     \param field_id           - 
+     \param field_id           -
      \param collection_size    -
      \param send_field_        - send buffer
      \param info               - returned info
@@ -339,9 +339,9 @@ void yac_cput_ptr_ ( int const field_id,
 /** End of the definition phase, invocation of the search
 
      \param nbr_comps          - number of components defined on the calling process
-     \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp 
+     \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp
      \param nbr_fields         - number of fields defined on the calling process
-     \param field_ids          - list of field IDs as they are returned by yac_cdef_field 
+     \param field_ids          - list of field IDs as they are returned by yac_cdef_field
      \param ierror             - returned error
 */
 
