@@ -550,17 +550,6 @@ void yac_cdef_mask ( int const * mask_data,
 
 /* ---------------------------------------------------------------------- */
 
-void yac_cdef_point_connectivity ( int const point_id,
-                                   int const nbr_points,
-                                   int const * nbr_connections,
-                                   int const nbr_entries,
-                                   int const * point_connectivity ) {
-
-  return;
-}
-
-/* ---------------------------------------------------------------------- */
-
 void yac_cdef_index_location ( int const subdomain_id,
                                int const nbr_entries,
                                int const location,

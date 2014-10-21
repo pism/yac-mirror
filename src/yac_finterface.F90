@@ -33,7 +33,6 @@
 !! - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
 !! - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
 !! - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
-!! - \ref yac_fdef_point_connectivity
 !! - \ref yac_fdef_index_location
 !!
 !! End of definition and search
@@ -554,38 +553,6 @@ subroutine yac_fdef_imask ( mask_size, &
                        mask_id )
 
 end subroutine yac_fdef_imask
-
-! ------------------------- def_point_connectivity ----------------------
-
-subroutine yac_fdef_point_connectivity ( point_id,            &
-                                         nbr_points,          &
-                                         nbr_connections,     &
-                                         nbr_entries,         &
-                                         point_connectivity )
-
-  use mo_yac_finterface, dummy => yac_fdef_point_connectivity
-
-  ! Store the connectivity between points
-  !
-  ! In general, different points can be connected
-  ! to different numbers of neighbouring points
-  ! This will help to construct the OASIS4 method grid in case where
-  ! points are located on points rather than centers of an element.
-
-  integer, intent (in) :: point_id                    !< [IN] point set indentifier
-  integer, intent (in) :: nbr_points                  !< [IN] size of nbr_connections
-  integer, intent (in) :: nbr_connections(nbr_points) !< [IN] number of connections
-                                                      !<      for each point
-  integer, intent (in) :: nbr_entries                 !< [IN] size of point_connectivity
-  integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connectivity for points
-
-  call yac_cdef_point_connectivity ( point_id,            &
-                                     nbr_points,          &
-                                     nbr_connections,     &
-                                     nbr_entries,         &
-                                     point_connectivity )
-
-end subroutine yac_fdef_point_connectivity
 
 ! -------------------------- def_index_location -------------------------
 

@@ -30,8 +30,6 @@
    - \ref yac_cget_model_timestep_name
    - \ref yac_redirstdout
    - \ref yac_abort_message
-\todo
-   - revise \ref yac_cdef_point_connectivity
 
 \section CInit The Initialisation Phase
 
@@ -468,7 +466,6 @@ call to yac_cfinalize.
    - \ref yac_fdef_subdomain
    - \ref yac_fconnect_subdomains
    - \ref mo_yac_yac_finter::yac_fdef_points "yac_fdef_points (*)"
-   - \ref yac_fdef_point_connectivity
    - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
    - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
    - \ref yac_fdef_field
@@ -480,9 +477,6 @@ call to yac_cfinalize.
    - \ref yac_ffinalize
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.F90 for details.
-
-\todo
-   - revise \ref yac_fdef_point_connectivity
 
 \section FortranInit The Initialisation Phase
 
