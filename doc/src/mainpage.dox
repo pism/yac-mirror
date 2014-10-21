@@ -158,6 +158,8 @@ Rather we provide a brief explanation of the vocabulary that we use in the code 
 may also help to understand to basic concept behind YAC and how to implement the user
 interface in the application code.
 
+The GUI come with its <a href="../../gui/doc/index.html">own documentation</a>.
+
 <h2>Glossary</h2>
 
 <dl>
