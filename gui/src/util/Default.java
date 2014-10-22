@@ -80,8 +80,6 @@ public class Default {
 		}
 		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
 
-		String[] attribute1 = null;
-		String[] attribute2 = null;
 		List<String[]> attributes = null;
 
 		switch (interpolationMethod) {		//TODO: refactor method: remove variables attr1 and attr2
@@ -90,9 +88,8 @@ public class Default {
 		case BICUBIC:
 			break;
 		case AVERAGE:
-			attribute1 = new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE};
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
 		case N_NEAREST_NEIGHBOR:
 			attributes = new ArrayList<String[]>();
@@ -108,16 +105,13 @@ public class Default {
 		case INDEX_BASED:
 			break;
 		case PATCH_RECOVERY:
-			attribute1 = new String[] { Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER };
-			attribute2 = new String[] { Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
-			attributes.add(attribute2);
+			attributes.add(new String[] {Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER});
+			attributes.add(new String[] {Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER});
 			break;
 		case FIXED_VALUE:
-			attribute1 = new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE });
 			break;
 		case USER_DEFINED:
 			break;

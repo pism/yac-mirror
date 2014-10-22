@@ -240,20 +240,21 @@ public class InterpolationPanel extends JPanel {
 			break;
 		case PATCH_RECOVERY:
 			parametersPanel = new JPanel();
-			parametersPanel.setLayout(new BoxLayout(parametersPanel,
-					BoxLayout.PAGE_AXIS));
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+			
 			JPanel first = new JPanel(); // TODO: remove all this sequence variables, go for sensible names
 			JPanel second = new JPanel();
+			
 			// polynomial order
 			JLabel pOLabel = new JLabel(LABEL_POLYNOMIAL_ORDER);
 			JFormattedTextField pOInputField = new JFormattedTextField();
 			pOInputField.setColumns(5);
-			pOInputField.setValue(new Integer(
-					Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
+			pOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
 			pOInputField.setHorizontalAlignment(JTextField.RIGHT);
 			first.add(pOLabel);
 			first.add(pOInputField);
 			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, pOInputField);
+			
 			// gauss order
 			JLabel gOLabel = new JLabel(LABEL_GAUSS_ORDER);
 			JFormattedTextField gOInputField = new JFormattedTextField();
