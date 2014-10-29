@@ -27,6 +27,7 @@
 !!
 !! Definition
 !!
+!! - \ref yac_fdef_datetime
 !! - \ref yac_fdef_comp
 !! - \ref yac_fdef_subdomain
 !! - \ref yac_fconnect_subdomains
@@ -115,6 +116,39 @@ subroutine yac_ffinalize ( )
   call yac_cfinalize ( )
 
 end subroutine yac_ffinalize
+
+! -------------------------- init -------------------------------------
+
+subroutine yac_fdef_datetime ( start_datetime, end_datetime )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_datetime
+
+  character(len=YAC_MAX_CHARLEN), intent(in), optional :: start_datetime !< [IN] start datetime of job
+  character(len=YAC_MAX_CHARLEN), intent(in), optional :: end_datetime   !< [IN] end datetime of job
+
+  integer :: index
+
+  index = 0
+
+  if (present(start_datetime)) index = index + 1
+
+  if (present(end_datetime))   index = index + 2
+
+  select case ( index )
+
+    case ( 3 )
+      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
+                               TRIM(end_datetime)   // c_null_char )
+    case ( 2 )
+      call yac_cdef_datetime ( c_null_char, &
+                               TRIM(end_datetime)   // c_null_char )
+    case ( 1 )
+      call yac_cdef_datetime ( TRIM(start_datetime) // c_null_char, &
+                               c_null_char )
+    end select
+
+end subroutine yac_fdef_datetime
 
 ! ------------------------ def_comp ------------------------------------
 

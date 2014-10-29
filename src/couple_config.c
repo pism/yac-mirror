@@ -39,6 +39,7 @@
 #include "communicator.h"
 #include "domain.h"
 #include "config_xml.h"
+#include "interface.h"
 #include "event.h"
 #include "yacpar.h"
 #include "fields.h"
@@ -816,7 +817,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   event_add(curr_transient->event_id, timestep, period, time_unit,
             yac_xml_get_coupling_lag(couple_idx, transient_idx),
             reduction_operation,
-            yac_xml_get_start_date(), yac_xml_get_end_date(), NULL );
+            yac_get_start_datetime(), yac_get_end_datetime(), NULL );
 
   yac_xml_free_xml_string(transient_name);
 

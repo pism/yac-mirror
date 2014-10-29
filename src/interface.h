@@ -67,6 +67,17 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of job start and end datetime
+
+     \param start_datetime   - calendar job start datetime
+     \param end_datetime     - calendar job end datetime
+ */
+
+     void yac_cdef_datetime ( const char * start_datetime,
+                              const char * end_datetime );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Elementary definition of the component.
 
      \param comp_name   - name of the component
@@ -354,6 +365,16 @@ void yac_csearch ( int nbr_comps,
 /* --------------------------------------------------------------------------------
            query routines
    -------------------------------------------------------------------------------- */
+
+/** query routine for the start datetime of the job
+*/
+
+char * yac_get_start_datetime ();
+
+/** query routine for the end datetime of the job
+*/
+
+char * yac_get_end_datetime ();
 
 /** query routine for number of coupling fields defined
 
