@@ -1,0 +1,36 @@
+/**
+ * \page Release info
+
+\section Version 1.0.2
+
+- users are allowed to pass job start/end dates via F90/C API
+- new toy example to read in World Ocean Atlas 2009 data
+- bug fixes
+
+
+
+\section Version 1.0.1 (3 Sep 2014)
+
+SAB 2014 version
+
+- interpolation weights are now calculated only once if
+  the same interpolation stack is applied to more than
+  field, provided that grid- and mask-pairs are
+  identical as well
+
+- some communication is saved for conservative remapping
+  and patch recovery by packing data into a single message
+
+- support for moderately concave cells
+
+- distance-weighted n-nearest-neighbour interpolation
+
+- old simple n-nearest-neighbour weights are now optional
+
+
+
+\section Version 1.0.0 (22 Jul 2014)
+
+- first release
+
+*/
