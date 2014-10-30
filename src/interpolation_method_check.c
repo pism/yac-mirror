@@ -140,9 +140,9 @@ do_search_interpolation_method_check(struct interpolation_method ** method,
 static void
 enddef_interpolation_method_check(struct interpolation_method ** method) {
 
-   struct interpolation_method_check * method_check;
+   // struct interpolation_method_check * method_check;
 
-   method_check = (struct interpolation_method_check *)(method[0]);
+   // method_check = (struct interpolation_method_check *)(method[0]);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
