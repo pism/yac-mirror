@@ -98,7 +98,7 @@ configure FC=mpif90 CC=mpicc \
 
 
 
-\section OSX Apple OSX 10.9.3 (gcc 4.8.2, mpich 3.1.1)
+\section OSX Apple OSX 10.10 (yosemite) (gcc 4.9.1, mpich 3.2a1)
 
 \code
 configure --enable-MPI \
