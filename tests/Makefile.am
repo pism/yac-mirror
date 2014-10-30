@@ -9,6 +9,7 @@ test_PROGRAMS_ =                                    \
         test_communicator_mpi.x                     \
         test_compute_overlap_area.x                 \
         test_config_xml.x                           \
+        test_def_datetime.x                         \
         test_def_elements.x                         \
         test_def_grid.x                             \
         test_def_points.x                           \
@@ -77,6 +78,7 @@ noinst_PROGRAMS =                                      \
         test_communicator_mpi.x                        \
         test_compute_overlap_area.x                    \
         test_config_xml.x                              \
+        test_def_datetime.x                            \
         test_def_elements.x                            \
         test_def_grid.x                                \
         test_def_points.x                              \
@@ -175,6 +177,8 @@ test_grid_x_SOURCES = test_grid.c tests.c
 test_dep_list_x_SOURCES = test_dep_list.c tests.c
 
 test_polecover_x_SOURCES = test_polecover.c tests.c
+
+test_def_datetime_x_SOURCES = test_def_datetime.F90 tests.c
 
 test_def_elements_x_SOURCES = test_def_elements.F90 tests.c
 
@@ -283,6 +287,9 @@ FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPA
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
+
+test_def_datetime.$(OBJEXT): utest.$(OBJEXT)
+test_def_datetime_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
 
 test_def_grid.$(OBJEXT): utest.$(OBJEXT)
 test_def_grid_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
