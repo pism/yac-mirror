@@ -3,6 +3,7 @@
    \tableofcontents
    - \ref yac_cinit
    - \ref yac_cdef_comp
+   - \ref yac_cdef_datetime
    - \ref yac_cget_localcomm
    - \ref yac_cdef_subdomain
    - \ref yac_cconnect_subdomains
@@ -41,6 +42,21 @@
   yac_cinit ( xml_filename, xsd_filename );
 \endcode
 
+After the initialisation we have the possibility to overwrite
+(or reinitialise) the job start- and end date by calling
+yac_fdef_datetime. This reinitialisation has to happen before
+any call to yac_fdef_fields.
+
+Otherwise it will not have any impact!
+
+Both arguments are optional:
+
+\code
+  const char * start_datetime = "01-01-1850T00:00:00";
+  const char * end_datetime   = "31-12-1850T00:00:00";
+
+  yac_cdef_datetime ( start_datetime, end_datetime );
+\endcode
 
 \subsection CDefComp Component Definition
 
@@ -462,6 +478,7 @@ call to yac_cfinalize.
    \tableofcontents
    - \ref yac_finit
    - \ref yac_fdef_comp
+   - \ref yac_fdef_datetime
    - \ref yac_fget_localcomm
    - \ref yac_fdef_subdomain
    - \ref yac_fconnect_subdomains
@@ -490,6 +507,25 @@ call to yac_cfinalize.
   xml_filename = "coupling_aquaplanet.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
+\endcode
+
+After the initialisation we have the possibility to overwrite
+(or reinitialise) the job start- and end date by calling
+yac_fdef_datetime. This reinitialisation has to happen before
+any call to yac_fdef_fields.
+
+Otherwise it will not have any impact!
+
+Both arguments are optional:
+
+\code
+  character(len=YAC_MAX_CHARLEN) :: start_datetime
+  character(len=YAC_MAX_CHARLEN) :: end_datetime
+
+  start_datetime = '01-01-1850T00:00:00'
+  end_datetime = '31-12-1851T00:00:00'
+
+  call yac_fdef_datetime ( start_datetime = start_datetime, end_datetime = end_datetime )
 \endcode
 
 

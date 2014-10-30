@@ -87,6 +87,7 @@ the ISO-C standard.</p>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
    <dd>
         \ref yac_cinit                   <br />
+        \ref yac_cdef_datetime           <br />
         \ref yac_cget_localcomm          <br />
         \ref yac_cdef_subdomain          <br />
         \ref yac_cconnect_subdomains     <br />
@@ -122,6 +123,7 @@ the ISO-C standard.</p>
    <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.F90 and mo_yac_finterface.F90</dt>
    <dd>
         \ref yac_finit                                                         <br />
+        \ref yac_fdef_datetime                                                 <br />
         \ref yac_fget_localcomm                                                <br />
         \ref yac_fdef_subdomain                                                <br />
         \ref yac_fconnect_subdomains                                           <br />
