@@ -62,7 +62,7 @@ int main (void) {
 
   { // tests with couple_config_test_1.xml
     yac_xml_init_config_xml("couple_config_test_1.xml", "coupling.xsd");
-    yac_cdef_datetime ( "", "") ;
+    yac_cdef_datetime ( NULL, NULL) ;
 
     { // no process defines a components
       setup_couple_config(0, NULL, 0, NULL);
@@ -141,7 +141,7 @@ int main (void) {
 
   { // tests with couple_config_test_2.xml
     yac_xml_init_config_xml("couple_config_test_2.xml", "coupling.xsd");
-    yac_cdef_datetime ( "", "") ;
+    yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
@@ -216,7 +216,7 @@ int main (void) {
 
   { // tests with couple_config_test_3.xml
     yac_xml_init_config_xml("couple_config_test_3.xml", "coupling.xsd");
-    yac_cdef_datetime ( "", "") ;
+    yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
@@ -301,7 +301,7 @@ int main (void) {
 
   { // tests with couple_config_test_4.xml
     yac_xml_init_config_xml("couple_config_test_4.xml", "coupling.xsd");
-    yac_cdef_datetime ( "", "") ;
+    yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component
       // process one has one field that is to be sent to both other
@@ -374,7 +374,7 @@ int main (void) {
 
   { // tests with couple_config_test_5.xml
     yac_xml_init_config_xml("couple_config_test_5.xml", "coupling.xsd");
-    yac_cdef_datetime ( "", "") ;
+    yac_cdef_datetime ( NULL, NULL) ;
 
     { // each process has its own component
       // process one has one field that is to be sent to both other

@@ -134,11 +134,11 @@ void yac_cfinalize () {
 
 void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime ) {
 
-  if ( strlen(start_datetime) == 0 )
+  if ( start_datetime == NULL || strlen(start_datetime) == 0 )
       strcpy (job_start_datetime, yac_xml_get_start_date());
   else strcpy (job_start_datetime, start_datetime);
 
-  if ( strlen(end_datetime)   == 0 )
+  if ( end_datetime == NULL || strlen(end_datetime) == 0 )
        strcpy (job_end_datetime, yac_xml_get_end_date());
   else strcpy (job_end_datetime, end_datetime );
 

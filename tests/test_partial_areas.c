@@ -677,7 +677,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
-    if ( fabs(tgt_area) > area_tol ) {
+    if ( fabs(tgt_area) > area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -743,7 +743,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
-    if ( fabs(tgt_area) > area_tol ) {
+    if ( fabs(tgt_area) > area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -809,7 +809,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -896,7 +896,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -976,7 +976,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -1096,7 +1096,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 12.) error in partial area computation\n");
     }
 
@@ -1185,7 +1185,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 13.) error in partial area computation\n");
     }
 
@@ -1266,7 +1266,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 14.) error in partial area computation\n");
     }
 
@@ -1337,7 +1337,7 @@ int main (void) {
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol ) {
+    if ( fabs(ref_area) > area_tol() ) {
       PUT_ERR("test 15.) error in partial area computation\n");
     }
 
@@ -1435,7 +1435,7 @@ int main (void) {
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol )
+    if ( fabs(ref_area) > area_tol() )
       PUT_ERR("test 16.) error in partial area computation\n");
   }
 
@@ -1492,7 +1492,7 @@ int main (void) {
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol )
+    if ( fabs(ref_area) > area_tol() )
       PUT_ERR("test 17.) error in partial area computation\n");
   }
 
@@ -1585,7 +1585,7 @@ int main (void) {
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol )
+    if ( fabs(ref_area) > area_tol() )
       PUT_ERR("test 18.) error in partial area computation\n");
   }
 
