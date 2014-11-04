@@ -1,7 +1,7 @@
 /**
  * \page version_info Condensed release information
 
-\section Version_1.0.2 Version 1.0.2 (30 Oct 2014)
+\section version_102 Version 1.0.2 (30 Oct 2014)
 
 - users are allowed to pass job start/end dates via F90/C API
 - new toy example to read in World Ocean Atlas 2009 data
@@ -9,7 +9,7 @@
 
 
 
-\section Version_1.0.1 Version 1.0.1 (3 Sep 2014)
+\section version_101 Version 1.0.1 (3 Sep 2014)
 
 SAB 2014 version
 
@@ -29,7 +29,7 @@ SAB 2014 version
 
 
 
-\section Version_1.0.0 Version 1.0.0 (22 Jul 2014)
+\section version_100 Version 1.0.0 (22 Jul 2014)
 
 - first release
 
