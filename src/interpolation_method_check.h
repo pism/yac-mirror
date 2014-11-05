@@ -87,6 +87,7 @@ void interpolation_method_get_constructor_callback(
  * sets a do_search_callback that can afterwards be retrieved by
  * \ref interpolation_method_get_do_search_callback
  * @param[in] do_search_callback pointer to a do_search_callback routine
+ * @param[in] user_data            pointer to user data
  * @param[in] key                string that can afterwards be used to retrieve
  *                               the pointer
  */
