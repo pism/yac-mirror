@@ -1,5 +1,5 @@
 !>
-!! @file finterface.F90
+!! @file yac_finterface.F90
 !! @brief Implementation of the YAC Fortran user interface
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
