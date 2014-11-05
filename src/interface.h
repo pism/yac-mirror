@@ -343,7 +343,7 @@ void yac_cput_ptr_ ( int const field_id,
                      int const collection_size,
                      double ** send_field_,
                      int    *info,
-                     int    *ierr );
+                     int    *ierror );
 
 /* -------------------------------------------------------------------------------- */
 

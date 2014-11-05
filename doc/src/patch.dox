@@ -109,7 +109,7 @@ Thus a polynomial representation of f with N coefficients can be written as
 \f$f(x,y,z) = \sum_{i=1}^{N} P_i(x,y,z) \cdot a_i\f$, or in short \f$f = \vec P \cdot \vec a\f$
 
 We can now write down such a polynomial representation for each point in the
-patch and solve for the unknowns $\vec a$. Usually the resulting system of
+patch and solve for the unknowns \f$\vec a\f$. Usually the resulting system of
 equations is over- or underdetermined, which leads us to solve the related least-square problem:
 
 \f{equation}{
