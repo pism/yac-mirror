@@ -34,7 +34,9 @@
     </target>
     <target name="clean">
         <delete dir="bin"/>
+        <delete file="./CouplingGui.jar" />
     </target>
+    
     <target depends="clean" name="cleanall"/>
     <target depends="build-subprojects,build-project" name="build"/>
     <target name="build-subprojects"/>
@@ -52,39 +54,23 @@
             <classpath refid="CouplingGUI.classpath"/>
         </java>
     </target>
+    
+    <target name="create_run_jar" depends="build">
+   		<jar destfile= "./CouplingGui.jar" >
+       		<manifest>
+           		<attribute name="Main-Class" value="gui.CouplingGui"/>
+	        </manifest>
+	        <fileset dir="./bin"/>
+	        <zipfileset dir="./lib"/>
+   		</jar>
+   		<chmod file="./CouplingGui.jar" perm="ugo+rx"/>
+	</target>
+    
     <target name="CouplingGui">
         <java classname="gui.CouplingGui" failonerror="true" fork="yes">
             <jvmarg line="-Dsun.awt.disablegrab=true"/>
             <classpath refid="CouplingGUI.classpath"/>
         </java>
     </target>
-    <target name="CouplingTest">
-        <mkdir dir="${junit.output.dir}"/>
-        <junit fork="yes" printsummary="withOutAndErr">
-            <formatter type="xml"/>
-            <test name="junit.CouplingTest" todir="${junit.output.dir}"/>
-            <classpath refid="CouplingGUI.classpath"/>
-        </junit>
-    </target>
-    <target name="CouplingTest.testEqualsObject">
-        <mkdir dir="${junit.output.dir}"/>
-        <junit fork="yes" printsummary="withOutAndErr">
-            <formatter type="xml"/>
-            <test name="junit.CouplingTest" todir="${junit.output.dir}"/>
-            <classpath refid="CouplingGUI.classpath"/>
-        </junit>
-    </target>
-    <target name="JYearChooser">
-        <java classname="com.toedter.calendar.JYearChooser" failonerror="true" fork="yes">
-            <classpath refid="CouplingGUI.classpath"/>
-        </java>
-    </target>
-    <target name="junitreport">
-        <junitreport todir="${junit.output.dir}">
-            <fileset dir="${junit.output.dir}">
-                <include name="TEST-*.xml"/>
-            </fileset>
-            <report format="frames" todir="${junit.output.dir}"/>
-        </junitreport>
-    </target>
+    
 </project>
