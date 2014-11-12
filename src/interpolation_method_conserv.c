@@ -1118,7 +1118,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
                 if (weight_provenance[n].overlaps[i].subdomain_id != -1) {
 
-                  get_grid_cell(get_subdomain_grid(method_conserv->domain,
+                  get_grid_cell(get_subdomain_grid(*method_conserv->domain,
                     weight_provenance[n].overlaps[i].subdomain_id),
                     weight_provenance[n].overlaps[i].local_cell_id, &src_cell);
                   print_grid_cell(stderr, src_cell, "source cell");

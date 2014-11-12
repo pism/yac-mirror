@@ -48,6 +48,7 @@
 #include "utils.h"
 #include "interpolation_method.h"
 #include "interpolation_method_check.h"
+#include "interface.h"
 
 void check_constructor(void * user_data);
 
@@ -147,6 +148,7 @@ int main (void) {
           num_interpolation_method_stacks[i][j] = 0;
 
       yac_xml_init_config_xml("couple_config_2_test_1.xml", "coupling.xsd");
+      yac_cdef_datetime ( NULL, NULL) ;
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       struct component * component;

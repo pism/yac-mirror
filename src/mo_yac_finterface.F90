@@ -13,11 +13,11 @@
 !!  - yac_ffinalize
 !!  - yac_fsearch
 !!
+!!  - yac_fdef_datetime
 !!  - yac_fdef_subdomain
 !!  - yac_fconnect_subdomains
 !!  - yac_fdef_elements
 !!  - yac_fdef_points
-!!  - yac_fdef_point_connectivity
 !!  - yac_fdef_index_location
 !!  - yac_fdef_mask
 !!
@@ -188,6 +188,39 @@ module mo_yac_finterface
        integer   ( kind=c_int )               :: comp_id
 
      end subroutine yac_cdef_comp
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the definition of start- and end datetime
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fdef_datetime ( start_datetime, end_datetime )
+
+       import :: YAC_MAX_CHARLEN
+
+       character(len=YAC_MAX_CHARLEN), intent(in), optional :: start_datetime !< [IN] start datetime of job
+       character(len=YAC_MAX_CHARLEN), intent(in), optional :: end_datetime   !< [IN] end datetime of job
+
+     end subroutine yac_fdef_datetime
+
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_cdef_datetime ( start_datetime, end_datetime ) bind( c )
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char), dimension(*) :: start_datetime
+       character ( kind=c_char), dimension(*) :: end_datetime
+
+     end subroutine yac_cdef_datetime
 
   end interface
 
@@ -631,52 +664,6 @@ module mo_yac_finterface
        integer ( kind=c_int )        :: mask_id
 
      end subroutine yac_cdef_mask
-
-  end interface
-
-  !-----------------------------------------------------------------------------------
-  !>
-  !!   Fortran interface for the definition of connectivity between vertices and cells
-  !!
-  !-----------------------------------------------------------------------------------
-
-  interface
-
-     subroutine yac_fdef_point_connectivity ( point_id,            &
-                                              nbr_points,          &
-                                              nbr_connections,     &
-                                              nbr_entries,         &
-                                              point_connectivity )
-
-       integer, intent (in) :: point_id                        !< [IN] point identifier
-       integer, intent (in) :: nbr_points                      !< [IN] number of points
-       integer, intent (in) :: nbr_connections(nbr_points)     !< [IN] number of connections for each point
-       integer, intent (in) :: nbr_entries                     !< [IN] sum nbr_points in nbr_connections
-       integer, intent (in) :: point_connectivity(nbr_entries) !< [IN] connetivity between points
-
-     end subroutine yac_fdef_point_connectivity
-
-  end interface
-
-  ! --- ISO_C interface -------------------------------------------------
-
-  interface
-
-     subroutine yac_cdef_point_connectivity ( point_id,        &
-                                              nbr_points,      &
-                                              nbr_connections, &
-                                              nbr_entries,     &
-                                              point_connectivity ) bind(c)
-
-       use, intrinsic :: iso_c_binding, only : c_int
-
-       integer ( kind=c_int ), value :: point_id
-       integer ( kind=c_int ), value :: nbr_points
-       integer ( kind=c_int )        :: nbr_connections(nbr_points)
-       integer ( kind=c_int )        :: nbr_entries
-       integer ( kind=c_int )        :: point_connectivity(nbr_entries)
-
-     end subroutine yac_cdef_point_connectivity
 
   end interface
 

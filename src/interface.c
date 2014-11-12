@@ -54,6 +54,7 @@
 #include "search.h"
 #include "utils.h"
 #include "couple_config.h"
+#include "config_xml.h"
 
 struct pre_subdomain {
 
@@ -76,18 +77,30 @@ struct temp_subdomain {
   unsigned is_final;
 };
 
-int nbr_defined_domains = 0;
-int current_domain_id_size = 0;
-int *list_of_domain_ids;
+static int nbr_defined_domains = 0;
+static int current_domain_id_size = 0;
+static int *list_of_domain_ids;
 
-int nbr_defined_fields = 0;
-int current_field_id_size = 0;
-int *list_of_field_ids;
+static int nbr_defined_fields = 0;
+static int current_field_id_size = 0;
+static int *list_of_field_ids;
+
+static char job_start_datetime[MAX_CALENDAR_STR_LEN];
+static char job_end_datetime[MAX_CALENDAR_STR_LEN];
 
 /* ---------------------------------------------------------------------- */
 
 void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
+
   yac_init ( xml_filename, schema_filename );
+
+  /* initialise start- and end dates with setting from xml.
+   * This can be overwritten by calls to yac_cdef_datetime.
+   */
+
+  strcpy (job_start_datetime, yac_xml_get_start_date());
+  strcpy (job_end_datetime, yac_xml_get_end_date());
+
   return;
 }
 
@@ -115,6 +128,33 @@ void yac_cfinalize () {
   yac_finalize();
 
   return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime ) {
+
+  if ( start_datetime == NULL || strlen(start_datetime) == 0 )
+      strcpy (job_start_datetime, yac_xml_get_start_date());
+  else strcpy (job_start_datetime, start_datetime);
+
+  if ( end_datetime == NULL || strlen(end_datetime) == 0 )
+       strcpy (job_end_datetime, yac_xml_get_end_date());
+  else strcpy (job_end_datetime, end_datetime );
+
+  return;
+}
+
+/* ---------------------------------------------------------------------- */
+
+char * yac_get_start_datetime () {
+  return job_start_datetime;
+}
+
+/* ---------------------------------------------------------------------- */
+
+char * yac_get_end_datetime () {
+  return job_end_datetime;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -544,17 +584,6 @@ void yac_cdef_mask ( int const * mask_data,
   init_mask (mask, (unsigned const *)mask_data, points);
 
   *mask_id = pointer_to_unique_id(mask);
-
-  return;
-}
-
-/* ---------------------------------------------------------------------- */
-
-void yac_cdef_point_connectivity ( int const point_id,
-                                   int const nbr_points,
-                                   int const * nbr_connections,
-                                   int const nbr_entries,
-                                   int const * point_connectivity ) {
 
   return;
 }

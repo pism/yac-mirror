@@ -78,7 +78,7 @@ unsigned get_coupling_field_num_pointsets(struct coupling_field * field);
  * field is selected for coupling in the xml config fiĺe.
  *
  * @param[in] field
- * @param[in] collection size of the field as specified in coupling.xml
+ * @param[in] collection_size of the field as specified in coupling.xml
  */
 void set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size);
 

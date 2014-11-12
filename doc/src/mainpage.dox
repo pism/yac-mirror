@@ -87,12 +87,12 @@ the ISO-C standard.</p>
    <dt style="text-decoration: underline;">C User Interface in interface.h</dt>
    <dd>
         \ref yac_cinit                   <br />
+        \ref yac_cdef_datetime           <br />
         \ref yac_cget_localcomm          <br />
         \ref yac_cdef_subdomain          <br />
         \ref yac_cconnect_subdomains     <br />
         \ref yac_cdef_points_reg2d       <br />
         \ref yac_cdef_points_unstruct    <br />
-        \ref yac_cdef_point_connectivity <br />
         \ref yac_cdef_elements_reg2d     <br />
         \ref yac_cdef_elements_unstruct  <br />
         \ref yac_cdef_mask               <br />
@@ -123,11 +123,11 @@ the ISO-C standard.</p>
    <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.F90 and mo_yac_finterface.F90</dt>
    <dd>
         \ref yac_finit                                                         <br />
+        \ref yac_fdef_datetime                                                 <br />
         \ref yac_fget_localcomm                                                <br />
         \ref yac_fdef_subdomain                                                <br />
         \ref yac_fconnect_subdomains                                           <br />
         \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"          <br />
-        \ref yac_fdef_point_connectivity                                       <br />
         \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"      <br />
         \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"              <br />
         \ref yac_fdef_index_location                                           <br />
@@ -157,6 +157,8 @@ The user interface is detailed in the Doxygen documentation which is not repeate
 Rather we provide a brief explanation of the vocabulary that we use in the code which
 may also help to understand to basic concept behind YAC and how to implement the user
 interface in the application code.
+
+The GUI come with its <a href="../../gui/doc/index.html">own documentation</a>.
 
 <h2>Glossary</h2>
 
