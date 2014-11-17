@@ -7,7 +7,6 @@ import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -20,6 +19,9 @@ import javax.swing.SwingUtilities;
 import util.Align;
 import controller.GuiController;
 
+/**
+ * Main application window.
+ */
 public class CouplingGui extends JFrame {
 
 	private static final long serialVersionUID = -3574101729200493910L;
