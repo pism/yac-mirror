@@ -1304,8 +1304,8 @@ module mo_yac_finterface
 
        import :: YAC_MAX_CHARLEN
 
-       integer, intent (in)                           :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: field_name
+       integer, intent (in)                         :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (out) :: field_name
 
      end subroutine yac_fget_field_name_from_id
 
@@ -1386,8 +1386,8 @@ module mo_yac_finterface
 
        import :: YAC_MAX_CHARLEN
 
-       integer, intent (in)                           :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+       integer, intent (in)                         :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (out) :: string
 
      end subroutine yac_fget_model_timestep_id
 
@@ -1397,8 +1397,8 @@ module mo_yac_finterface
 
        import :: YAC_MAX_CHARLEN
 
-       character(len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+       character(len=YAC_MAX_CHARLEN), intent (in)  :: field_name
+       character(len=YAC_MAX_CHARLEN), intent (out) :: string
 
      end subroutine yac_fget_model_timestep_name
 
@@ -1438,8 +1438,8 @@ module mo_yac_finterface
 
        import :: YAC_MAX_CHARLEN
 
-       integer, intent (in)                           :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+       integer, intent (in)                         :: field_id
+       character(len=YAC_MAX_CHARLEN), intent (out) :: string
 
      end subroutine yac_fget_coupling_timestep_id
 
@@ -1449,8 +1449,8 @@ module mo_yac_finterface
 
        import :: YAC_MAX_CHARLEN
 
-       character(len=YAC_MAX_CHARLEN), intent (in)    :: field_name
-       character(len=YAC_MAX_CHARLEN), intent (inout) :: string
+       character(len=YAC_MAX_CHARLEN), intent (in)  :: field_name
+       character(len=YAC_MAX_CHARLEN), intent (out) :: string
 
      end subroutine yac_fget_coupling_timestep_name
 
