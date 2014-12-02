@@ -19,17 +19,22 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import util.Align;
 import util.ConsoleErrorHandler;
+import xml.TransientGridRef;
 import controller.GuiController;
 
 /**
  * @author teresa
  * 
  */
-public class ComponentPanel extends JPanel {
+public class ComponentPanel extends JPanel implements ChangeListener {
 
 	private static final long serialVersionUID = 616085318672002223L;
 
@@ -89,6 +94,14 @@ public class ComponentPanel extends JPanel {
 			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i), 
 					gridNames.get(i), collectionSizes.get(i));
 			transientPanels.put(i, panel);
+		}
+	}
+	
+	//TODO finish refactoring
+	public void loadTransientGridRefs(List<TransientGridRef> refs) {
+		for (int i = 0; i< refs.size(); i++) {
+			TransientGridRef ref = refs.get(i);
+//			transientPanels.put(i, new TransientPanel(align, i, transientStandardName, gridName, collectionSize));
 		}
 	}
 	
@@ -199,11 +212,26 @@ public class ComponentPanel extends JPanel {
 
 	private void initBody() {
 		bodyPanel = new JPanel();
-//		bodyPanel.setLayout(new BoxLayout(bodyPanel, BoxLayout.PAGE_AXIS));
-//		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
 		bodyPanel.setLayout(new GridBagLayout());
-		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
-		add(bodyPanel, BorderLayout.CENTER);
+
+		JScrollPane listScroller = new JScrollPane(bodyPanel);
+		listScroller.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
+		listScroller.getViewport().addChangeListener(this);
+		
+		add(listScroller, BorderLayout.CENTER);
+	}
+
+	@Override
+	public void stateChanged(ChangeEvent e) {
+//		System.out.println("Change in " + e.getSource());
+		
+		JViewport viewport = (JViewport) e.getSource();
+		viewport.setViewPosition(p);
+		
+		viewport.get
+		if (transientPanels != null && !transientPanels.isEmpty()) {
+			System.out.println("Point of 1st checkbox= " + transientPanels.get(0).getCheckBoxPosition());
+		}
 	}
 
 }

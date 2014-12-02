@@ -358,13 +358,13 @@ public class GuiController {
 		fileStatus.edit();
 
 		// if source has been checked again
-		if (model.isSource(align, index)
-				&& model.hasSeveral(align.getOther(), index)) {
-			String transientStandardName = model.getTransientStandardName(
-					align, index);
+		if (model.isSource(align, index) && model.hasSeveral(align.getOther(), index)) {
+			
+			String transientStandardName = model.getTransientStandardName(align, index);
+			
 			int connectionsAt = model.getConnectionsAt(align, index).size();
-			int transientPanels = getNumberOfTransientPanels(align.getOther(),
-					transientStandardName);
+			int transientPanels = getNumberOfTransientPanels(align.getOther(), transientStandardName);
+			
 			if (connectionsAt < transientPanels) {
 				checkCheckBox(align, index);
 				return;
@@ -642,12 +642,10 @@ public class GuiController {
 	}
 
 	private Point getCheckBoxPosition(Align align, int index) {
-		return gui.getComponentPanel(align).getCheckBoxPosition(index,
-				glassPane);
+		return gui.getComponentPanel(align).getCheckBoxPosition(index, glassPane);
 	}
 
-	private void drawArrow(Align sourceAlign, Align targetAlign,
-			int sourceIndex, int targetIndex) {
+	private void drawArrow(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex) {
 		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
 		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
 		if (sourceAlign.isLeft()) {

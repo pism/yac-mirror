@@ -5,6 +5,12 @@ import java.util.Map;
 
 import xml.Dom.Schema;
 
+/**
+ * Java representation of {@code <component>} xml element.
+ * 
+ * @author Maxim Yastremsky
+ *
+ */
 public class Component {
 	
 	private Schema schema;
