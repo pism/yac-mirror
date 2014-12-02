@@ -133,6 +133,7 @@ int main () {
   //char * filename = "TP04_lsm.nc";
   //char * filename = "TP10_lsm.nc";
   char * filename = "GR30_lsm.nc";
+  //char * filename = "TOY_lsm.nc";
 
   int num_vertices;
   int num_cells;
