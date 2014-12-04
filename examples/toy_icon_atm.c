@@ -84,7 +84,9 @@ int main () {
   printf (". main: calling yac_cinit\n");
 #endif
 
-  double tic, toc, time, time_min, time_max, time_ave;
+  double tic, toc, time;
+  double time_min, time_max, time_ave;
+  double time_min_acc, time_max_acc, time_ave_acc;
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -129,7 +131,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  char * filename = "iconR2B04-grid.nc";
+  char * filename = "iconR2B03-grid.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
 
   int num_vertices;
@@ -238,7 +240,7 @@ int main () {
   MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
   MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-  time_ave /= size;
+  time_ave /= (double) size;
 
   if ( rank == 0 )
     printf ("toy-icon-atmosphere: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
@@ -262,7 +264,7 @@ int main () {
   MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
   MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-  time_ave /= size;
+  time_ave /= (double) size;
 
   if ( rank == 0 )
     printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
@@ -338,6 +340,10 @@ int main () {
 
 #ifdef TOY_SETTING
 
+  time_min_acc = 0.0;
+  time_max_acc = 0.0;
+  time_ave_acc = 0.0;
+
   for (int step = 0; step < num_steps; ++step) {
 
     MPI_Barrier(MPI_COMM_WORLD);
@@ -376,10 +382,13 @@ int main () {
     MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
     MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-    time_ave /= size;
+    time_ave /= (double) size;
 
-    if ( rank == 0 )
-      printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min, time_max, time_ave );
+    if ( rank == 0 ) {
+      time_min_acc += time_min;
+      time_max_acc += time_max;
+      time_ave_acc += time_ave;
+    }
 
     //----------------------------------------------------------
     // compute error
@@ -443,6 +452,12 @@ int main () {
     }
   }
 
+  if ( rank == 0 ) {
+    time_min_acc /= (double) num_steps;
+    time_max_acc /= (double) num_steps;
+    time_ave_acc /= (double) num_steps;
+    printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
+  }
 #endif
 
   yac_cfinalize();

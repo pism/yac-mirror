@@ -86,7 +86,9 @@ int main () {
 #endif
 
   double tic, toc, time;
-
+  double time_min, time_max, time_ave;
+  double time_min_acc, time_max_acc, time_ave_acc;
+  
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
@@ -132,6 +134,7 @@ int main () {
 
   //char * filename = "TP04_lsm.nc";
   //char * filename = "TP10_lsm.nc";
+  //char * filename = "GR15_lsm.nc";
   char * filename = "GR30_lsm.nc";
   //char * filename = "TOY_lsm.nc";
 
@@ -205,7 +208,15 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-mpiom-ocn: Time for initialisation %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 )
+    printf ("toy-mpiom-ocn:       Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -221,7 +232,15 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-mpiom-ocn: Time for search %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= size;
+
+  if ( rank == 0 )
+    printf ("toy-mpiom-ocn:       Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
@@ -319,7 +338,18 @@ int main () {
 
     toc=MPI_Wtime();
     time = toc-tic;
-    printf ("toy-mpiom-ocn: Time for ping-pong %f\n", time );
+
+    MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+    MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+    MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+    time_ave /= (double) size;
+
+    if ( rank == 0 ) {
+      time_min_acc += time_min;
+      time_max_acc += time_max;
+      time_ave_acc += time_ave;
+    }
 
     //----------------------------------------------------------
     // write field to vtk output file
@@ -361,6 +391,13 @@ int main () {
         cell_in_patch_data[i]    = -10;
       }
     }
+  }
+
+  if ( rank == 0 ) {
+    time_min_acc /= (double) num_steps;
+    time_max_acc /= (double) num_steps;
+    time_ave_acc /= (double) num_steps;
+    printf ("toy-mpiom-ocn:       Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
   }
 
   yac_cfinalize();
