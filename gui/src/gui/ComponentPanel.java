@@ -10,6 +10,7 @@ import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.HashMap;
@@ -31,8 +32,9 @@ import xml.TransientGridRef;
 import controller.GuiController;
 
 /**
- * @author teresa
+ * Panel that contains component data and the button above to open new component 
  * 
+ * @author Maxim Yastremsky
  */
 public class ComponentPanel extends JPanel implements ChangeListener {
 
@@ -51,6 +53,8 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 
 	private Align align;
 	private GuiController guiController;
+
+	private JViewport viewPort;
 
 	public ComponentPanel(Align align) {
 		this.align = align;
@@ -143,15 +147,9 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		transientPanels.get(index).setChecked(checked);
 	}
 	
-	public Point getCheckBoxPosition(int index, ConnectionsGlassPane glassPane) {
-		Point positionOnSource = transientPanels.get(index).getCheckBoxPosition();
-		return getPointOnGlassPane(glassPane, transientPanels.get(index), positionOnSource);
-	}
-	
-	private static Point getPointOnGlassPane(ConnectionsGlassPane glassPane, 
-			java.awt.Component source, Point positionOnSource) {
-		return SwingUtilities.convertPoint(source, positionOnSource.x,
-				positionOnSource.y, glassPane);
+	public Point getRelativeCheckBoxArrowPosition(int index, ConnectionsGlassPane glassPane) {
+		Point arrowPos = transientPanels.get(index).getCheckBoxArrowPosition();
+		return SwingUtilities.convertPoint(transientPanels.get(index), arrowPos, glassPane);
 	}
 	
 	public void expandTransientPanel(int index) {
@@ -216,22 +214,32 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 
 		JScrollPane listScroller = new JScrollPane(bodyPanel);
 		listScroller.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
-		listScroller.getViewport().addChangeListener(this);
+		viewPort = listScroller.getViewport();
+		viewPort.addChangeListener(this);
 		
 		add(listScroller, BorderLayout.CENTER);
 	}
 
 	@Override
 	public void stateChanged(ChangeEvent e) {
-//		System.out.println("Change in " + e.getSource());
-		
-		JViewport viewport = (JViewport) e.getSource();
-		viewport.setViewPosition(p);
-		
-		viewport.get
-		if (transientPanels != null && !transientPanels.isEmpty()) {
-			System.out.println("Point of 1st checkbox= " + transientPanels.get(0).getCheckBoxPosition());
+		guiController.repaintGlassPane();
+	}
+	
+	public boolean isCheckBoxVisible(int index) {
+		if (transientPanels.isEmpty()) {
+			return false;
 		}
+		
+		TransientPanel chosenTransientPanel = transientPanels.get(index); 
+		Point checkBoxCenterPos = chosenTransientPanel.getCheckBoxCenterPosition();
+		
+		//get point of checkBox's center position in the main ComponentPanel
+		Point checkBoxPosInPanel = SwingUtilities.convertPoint(chosenTransientPanel, checkBoxCenterPos, bodyPanel);
+		
+		Rectangle visibleRect = viewPort.getVisibleRect();
+		visibleRect.setLocation(viewPort.getViewPosition());
+		
+		return visibleRect.contains(checkBoxPosInPanel);
 	}
 
 }
