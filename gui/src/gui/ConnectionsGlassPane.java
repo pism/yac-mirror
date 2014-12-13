@@ -71,13 +71,15 @@ public class ConnectionsGlassPane extends JComponent {
     				isCheckBoxVisible(a.destIndex);
         	
         	if (arrowVisible) {
-        		a.updateCoordinates();
         		a.paint(graphics);
         	}
         }
 	}
 	
 	protected class Arrow {
+		
+		private static final int BLADE_WIDTH = 12;
+		private static final double BLADES_ANGLE = Math.PI/8;
 		
 		protected Align sourceAlign;
 		protected int sourceIndex;
@@ -88,34 +90,41 @@ public class ConnectionsGlassPane extends JComponent {
 		private Point destPos;
 		
 		// coordinates of left and right blades of arrow's head
-		private int lbX;
-		private int lbY;
-		private int rbX;
-		private int rbY;
-		
+		private Point lbPos;
+		private Point rbPos;
+
 		public Arrow(Align sourceAlign, int sourceIndex, int destIndex) {
 			this.sourceAlign = sourceAlign;
 	        this.sourceIndex = sourceIndex;
 	        this.destIndex = destIndex;
 	    }
 		
-	    public void updateCoordinates() {
-	    	sourcePos = gui.getComponentPanel(sourceAlign).
-	    			getRelativeCheckBoxArrowPosition(sourceIndex, ConnectionsGlassPane.this);
+		public void paint(Graphics g) {
+			
+	    	//drawing the body
+			sourcePos = gui.getComponentPanel(sourceAlign).
+					getRelativeCheckBoxArrowPosition(sourceIndex, ConnectionsGlassPane.this);
 			destPos = gui.getComponentPanel(sourceAlign.getOther()).
 					getRelativeCheckBoxArrowPosition(destIndex, ConnectionsGlassPane.this);
-		}
-
-		public void paint(Graphics g) {
-	    	//drawing the body
 	    	g.drawLine(sourcePos.x, sourcePos.y, destPos.x, destPos.y);
 	    	
+	    	//drawing the blades
+	    	int dx = destPos.x - sourcePos.x;
+	    	int dy = destPos.y - sourcePos.y;
 	    	
+	    	double angle = Math.atan((double)dy/ (sourceAlign == Align.LEFT ? dx : -dx));
 	    	
-	    	//drawing the head
-	    	paintHead(g);
+	    	rbPos = new Point(destPos);
+	    	rbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.cos(angle - BLADES_ANGLE)),
+	    			(int) (-BLADE_WIDTH * Math.sin(angle - BLADES_ANGLE)));
+	    	
+	    	g.drawLine(destPos.x, destPos.y, rbPos.x, rbPos.y);
+	    	
+	    	lbPos = new Point(destPos);
+	    	lbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.sin(Math.PI/2 - BLADES_ANGLE - angle)),
+	    			(int) (-BLADE_WIDTH * Math.cos(Math.PI/2 - BLADES_ANGLE - angle)));
+	    	
+	    	g.drawLine(destPos.x, destPos.y, lbPos.x, lbPos.y);
 	    }
-	    
-	    public void paintHead(Graphics g) {};
 	}
 }
