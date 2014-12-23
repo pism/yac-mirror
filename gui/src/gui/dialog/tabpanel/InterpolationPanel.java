@@ -26,6 +26,12 @@ import xml.interpolation.NNearestNeighborInterpolation;
 import xml.interpolation.NNearestNeighborInterpolation.Weighted;
 import xml.interpolation.PatchRecoveryInterpolation;
 
+/**
+ * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
+ * selected interpolation has any.
+ * 
+ * @author Maxim Yastremsky maxim.yastremsky
+ */
 public class InterpolationPanel extends JPanel {
 
 	private static final long serialVersionUID = 4936278751187365696L;
@@ -33,15 +39,11 @@ public class InterpolationPanel extends JPanel {
 	private static final String NONE_SELECTED = "none selected";
 	private static final String OPTION = "Option ";
 	
-	//for average
-	//TODO: I had to make it this way, cause parameterComponents needs to distinguish it with partial coverage from conservative
-	private static final String LABEL_AVERAGE_PARTIAL_COVERAGE = "partial coverage (average): ";
-	
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
-	//for conservative
+	//for conservative and average
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation: ";
 	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage: ";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
@@ -177,10 +179,10 @@ public class InterpolationPanel extends JPanel {
 			
 			//average partial coverage
 			JPanel averagePartialCoveragePanel = new JPanel();
-			averagePartialCoveragePanel.add(new JLabel(LABEL_AVERAGE_PARTIAL_COVERAGE));
+			averagePartialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
 			JCheckBox averagePartialCoverageCheckBox = new JCheckBox();
 			averagePartialCoveragePanel.add(averagePartialCoverageCheckBox);
-			parameterComponents.put(LABEL_AVERAGE_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
+			parameterComponents.put(LABEL_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
 			parametersPanel.add(averagePartialCoveragePanel);
 			break;
 		case N_NEAREST_NEIGHBOR:
@@ -296,7 +298,7 @@ public class InterpolationPanel extends JPanel {
 		// according to the method, get the parameter values
 		switch (method) {
 		case AVERAGE:
-			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
 			interpolation = new AverageInterpolation(averagePartialCoverage);
 			break;
@@ -350,7 +352,7 @@ public class InterpolationPanel extends JPanel {
 		switch (method) {
 		case AVERAGE:
 			AverageInterpolation average = (AverageInterpolation) interpolation;
-			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
 			break;
 		case N_NEAREST_NEIGHBOR:
@@ -359,6 +361,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
 			
+			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
 			break;

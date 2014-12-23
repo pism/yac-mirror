@@ -216,7 +216,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		for (InterpolationPanel panel : interpolationPanelsList) {
 			Interpolation interpolation = panel.getInterpolation();
 			if (interpolation != null) {
-				interpolations.add(panel.getInterpolation());
+				interpolations.add(interpolation);
 			}
 		}
 		return interpolations;
