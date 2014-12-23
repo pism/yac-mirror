@@ -10,6 +10,7 @@ import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.HashMap;
@@ -19,17 +20,23 @@ import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import util.Align;
 import util.ConsoleErrorHandler;
+import xml.TransientGridRef;
 import controller.GuiController;
 
 /**
- * @author teresa
+ * Panel that contains component data and the button above to open new component 
  * 
+ * @author Maxim Yastremsky
  */
-public class ComponentPanel extends JPanel {
+public class ComponentPanel extends JPanel implements ChangeListener {
 
 	private static final long serialVersionUID = 616085318672002223L;
 
@@ -46,6 +53,8 @@ public class ComponentPanel extends JPanel {
 
 	private Align align;
 	private GuiController guiController;
+
+	private JViewport viewPort;
 
 	public ComponentPanel(Align align) {
 		this.align = align;
@@ -92,6 +101,14 @@ public class ComponentPanel extends JPanel {
 		}
 	}
 	
+	//TODO finish refactoring
+	public void loadTransientGridRefs(List<TransientGridRef> refs) {
+		for (int i = 0; i< refs.size(); i++) {
+			TransientGridRef ref = refs.get(i);
+//			transientPanels.put(i, new TransientPanel(align, i, transientStandardName, gridName, collectionSize));
+		}
+	}
+	
 	public void setAllCheckBoxesEnabled(boolean enabled) {
 		for (TransientPanel panel : transientPanels.values()) {
 			panel.setCheckBoxEnabled(enabled);
@@ -130,15 +147,9 @@ public class ComponentPanel extends JPanel {
 		transientPanels.get(index).setChecked(checked);
 	}
 	
-	public Point getCheckBoxPosition(int index, ConnectionsGlassPane glassPane) {
-		Point positionOnSource = transientPanels.get(index).getCheckBoxPosition();
-		return getPointOnGlassPane(glassPane, transientPanels.get(index), positionOnSource);
-	}
-	
-	private static Point getPointOnGlassPane(ConnectionsGlassPane glassPane, 
-			java.awt.Component source, Point positionOnSource) {
-		return SwingUtilities.convertPoint(source, positionOnSource.x,
-				positionOnSource.y, glassPane);
+	public Point getRelativeCheckBoxArrowPosition(int index, ConnectionsGlassPane glassPane) {
+		Point arrowPos = transientPanels.get(index).getCheckBoxArrowPosition();
+		return SwingUtilities.convertPoint(transientPanels.get(index), arrowPos, glassPane);
 	}
 	
 	public void expandTransientPanel(int index) {
@@ -199,11 +210,36 @@ public class ComponentPanel extends JPanel {
 
 	private void initBody() {
 		bodyPanel = new JPanel();
-//		bodyPanel.setLayout(new BoxLayout(bodyPanel, BoxLayout.PAGE_AXIS));
-//		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
 		bodyPanel.setLayout(new GridBagLayout());
-		bodyPanel.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
-		add(bodyPanel, BorderLayout.CENTER);
+
+		JScrollPane listScroller = new JScrollPane(bodyPanel);
+		listScroller.setBorder(BorderFactory.createTitledBorder(BODY_TITLE));
+		viewPort = listScroller.getViewport();
+		viewPort.addChangeListener(this);
+		
+		add(listScroller, BorderLayout.CENTER);
+	}
+
+	@Override
+	public void stateChanged(ChangeEvent e) {
+		guiController.repaintGlassPane();
+	}
+	
+	public boolean isCheckBoxVisible(int index) {
+		if (transientPanels.isEmpty()) {
+			return false;
+		}
+		
+		TransientPanel chosenTransientPanel = transientPanels.get(index); 
+		Point checkBoxCenterPos = chosenTransientPanel.getCheckBoxCenterPosition();
+		
+		//get point of checkBox's center position in the main ComponentPanel
+		Point checkBoxPosInPanel = SwingUtilities.convertPoint(chosenTransientPanel, checkBoxCenterPos, bodyPanel);
+		
+		Rectangle visibleRect = viewPort.getVisibleRect();
+		visibleRect.setLocation(viewPort.getViewPosition());
+		
+		return visibleRect.contains(checkBoxPosInPanel);
 	}
 
 }

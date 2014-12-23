@@ -4,7 +4,7 @@
  * The folder "gui" contains a Java project for the graphical user interface
  * that lets a user do the coupling configuration with some mouse clicks.
  *
- * The java classes for the GUI are described <a href="../../gui/doc/index.html">in its own set of html files</a>.
+ * The java classes for the GUI are described in the local YAC directory "/gui/doc/index.html" in its own set of html files.
  *
  * To have a look at the current state of the GUI, you can compile and run the
  * Java project. Note that currently it requires to have <a href="http://ant.apache.org/">ant</a> installed on your system.

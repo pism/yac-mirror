@@ -3,9 +3,9 @@ package xml;
 import java.util.Comparator;
 
 /**
- * Java representation of &lt;transient_grid_ref&gt; element.
+ * Java representation of {@code <transient_grid_ref>} xml element.
  * 
- * @author Teresa Holfeld, teresa.holfeld@zmaw.de
+ * @author Teresa Holfeld
  */
 public class TransientGridRef {
 	

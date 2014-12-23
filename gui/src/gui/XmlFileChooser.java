@@ -46,16 +46,14 @@ public class XmlFileChooser {
 	/**
 	 * Creates JFileChooser for saving a File.<br>
 	 * 
-	 * Filters files with '.xml' extension.
-	 * 
 	 * @return File chosen by user
 	 */
 	public static File chooseFileSave(JPanel parentPanel) {
 		File destination = null;
 		JFileChooser fileChooser = new JFileChooser();
-		int status = fileChooser.showOpenDialog(parentPanel);
+		fileChooser.setSelectedFile(new File("coupling.xml"));
+		int status = fileChooser.showSaveDialog(parentPanel);
 		if (status == JFileChooser.APPROVE_OPTION) {
-			// TODO save as .xml
 			destination = fileChooser.getSelectedFile();
 		} else if (status == JFileChooser.CANCEL_OPTION) {
 			ConsoleErrorHandler.verbose(CANCEL_LOG);

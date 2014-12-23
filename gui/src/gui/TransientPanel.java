@@ -22,7 +22,7 @@ import util.Align;
 import controller.GuiController;
 
 /**
- * @author teresa
+ * Panel to show TransientsGridRef content
  * 
  */
 public class TransientPanel extends JPanel implements ActionListener {
@@ -172,8 +172,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 			// checkbox
 			expandingPanel.add(checkBox);
 			// gap
-			expandingPanel.add(Box.createRigidArea(new Dimension(TRANSIENT_GAP,
-					0)));
+			expandingPanel.add(Box.createRigidArea(new Dimension(TRANSIENT_GAP, 0)));
 			// fill space to the right
 			expandingPanel.add(Box.createHorizontalGlue());
 		}
@@ -212,8 +211,19 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return checkBox.isEnabled();
 	}
 
-	public Point getCheckBoxPosition() {
-		return calculateCheckBoxPosition();
+	public Point getCheckBoxArrowPosition() {
+		int x = checkBox.getX();
+		int y = checkBox.getY();
+		y += checkBox.getHeight() / 2;
+		if (align.isLeft()) {
+			x += checkBox.getWidth();
+		}
+		return new Point(x, y);
+	}
+	
+	public Point getCheckBoxCenterPosition() {
+		return new Point(checkBox.getX() + checkBox.getHeight() / 2 ,
+				checkBox.getY() + checkBox.getWidth() / 2);
 	}
 
 	@Override
@@ -232,15 +242,4 @@ public class TransientPanel extends JPanel implements ActionListener {
 			guiController.uncheckCheckBox(align, index);
 		}
 	}
-
-	private Point calculateCheckBoxPosition() {
-		int x = checkBox.getX();
-		int y = checkBox.getY();
-		y += checkBox.getHeight() / 2;
-		if (align.isLeft()) {
-			x += checkBox.getWidth();
-		}
-		return new Point(x, y);
-	}
-
 }
