@@ -48,8 +48,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 			WindowSizeListener listener, String transientStandardName, String gridNameLeft,
 			String gridNameRight, String componentNameLeft, String componentNameRight, 
 			DataCollection collection) {
-		super(collector, connection, listener, transientStandardName, gridNameLeft,
-				gridNameRight, collection);
+		super(collector, connection, listener, transientStandardName, gridNameLeft,	gridNameRight, collection);
 		this.componentNameLeft = componentNameLeft;
 		this.componentNameRight = componentNameRight;
 		createLayout();

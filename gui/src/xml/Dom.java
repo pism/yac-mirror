@@ -71,8 +71,11 @@ public class Dom {
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";
 		
+		public static final String ALLOW_EXTRAPOLATION = "allow_extrapolation";
+		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
 		public static final String POLYNOMIAL_ORDER = "polynomial_order";
 		public static final String GAUSS_ORDER = "gauss_order";
+		
 		public static final String USER_VALUE = "user_value";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";

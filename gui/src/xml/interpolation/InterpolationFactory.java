@@ -55,6 +55,7 @@ public class InterpolationFactory {
 	private static AverageInterpolation createAverage(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
+			
 			String[] attribute = attributes.get(0);
 			checkAttributeLength(attribute);
 			checkAttributeName(attribute, Dom.Attribute.PARTIAL_COVERAGE);
@@ -133,21 +134,33 @@ public class InterpolationFactory {
 	
 	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
+			checkAttributesSize(attributes, 4);
 			
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
-			checkAttributeName(attribute1, Dom.Attribute.GAUSS_ORDER);
-			checkPositiveInteger(attribute1[1]);
+			checkAttributeName(attribute1, Dom.Attribute.ALLOW_EXTRAPOLATION);
 			
 			String[] attribute2 = attributes.get(1);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.POLYNOMIAL_ORDER);
+			checkAttributeName(attribute2, Dom.Attribute.EXTEND_SOURCE_PATCH);
 			checkPositiveInteger(attribute2[1]);
 			
-			int gaussOrder = Integer.parseInt(attribute1[1]);
-			int polynomialOrder = Integer.parseInt(attribute2[1]);
-			return new PatchRecoveryInterpolation(polynomialOrder, gaussOrder);
+			String[] attribute3 = attributes.get(3);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.POLYNOMIAL_ORDER);
+			checkPositiveInteger(attribute3[1]);
+			
+			String[] attribute4 = attributes.get(2);
+			checkAttributeLength(attribute4);
+			checkAttributeName(attribute4, Dom.Attribute.GAUSS_ORDER);
+			checkPositiveInteger(attribute4[1]);
+			
+			boolean allowExtrapolation = Boolean.parseBoolean(attribute1[1]);
+			int extendSourcePatch = Integer.parseInt(attribute2[1]);
+			int gaussOrder = Integer.parseInt(attribute3[1]);
+			int polynomialOrder = Integer.parseInt(attribute4[1]);
+			
+			return new PatchRecoveryInterpolation(allowExtrapolation, extendSourcePatch, polynomialOrder, gaussOrder);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
