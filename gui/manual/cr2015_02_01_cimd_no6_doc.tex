@@ -1,0 +1,90 @@
+%article: \documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrartcl}
+%report:  \documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrreprt}
+%__________________________________________________________________________________________
+%
+\documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{textcomp}
+\usepackage{gensymb}
+
+\usepackage{lmodern}
+
+\usepackage{xcolor}
+\usepackage{scrpage2}
+
+\usepackage{url}
+\usepackage{authblk}
+
+\usepackage{graphicx}
+
+\usepackage{natbib}
+\bibliographystyle{copernicus}
+
+\definecolor{mpggreen}{RGB}{0,119,112}
+\definecolor{mpggrey}{RGB}{209,206,198}
+\definecolor{darkred}{RGB}{184,50,50}
+
+\setlength{\parskip}{2em}
+\setlength{\parindent}{0pt}
+
+\addtolength{\marginparsep}{10pt}
+\addtolength{\marginparwidth}{0.5\marginparwidth}
+
+\addtokomafont{sectioning}{\color{mpggreen}}
+\setkomafont{pageheadfoot}{\sffamily\normalsize}
+\addtokomafont{pageheadfoot}{\color{mpggreen}}
+\addtokomafont{pagenumber}{\color{mpggreen}}
+\addtokomafont{headsepline}{\color{mpggreen}}
+\addtokomafont{footsepline}{\color{mpggreen}}
+
+\renewcommand\Authfont{\sffamily\normalsize}
+\renewcommand\Affilfont{\sffamily\itshape\small}
+
+%article: \automark[subsection]{section}
+\automark[subsection]{section}
+%report:  \automark[section]{chapter}
+\pagestyle{scrheadings}
+\clearscrheadings
+\ohead{\headmark}
+\ofoot{\pagemark}
+
+\titlehead{
+  \rule{\textwidth}{1pt}
+  \textsf{Max-Planck-Institut f\"ur Meteorologie \hfill Compte rendu CIMD No. 6}
+}
+\title{A Graphical User Interface for configuring YAC}
+
+\author[1]{Maxim Yastremsky}
+\author[1]{Ren\'e Redler}
+
+\affil[2]{Max-Planck-Institut für Meteorologie, Hamburg}
+
+\date{
+  \textsf{\today}
+  \rule{\textwidth}{1pt}
+}
+
+\begin{document}
+
+\color{mpggreen}
+\maketitle
+\color{black}
+
+\begin{abstract}
+Abstract not available
+\end{abstract}
+
+\section{}
+
+\section{}
+
+\section{}
+
+\section{}
+
+
+
+\end{document}
