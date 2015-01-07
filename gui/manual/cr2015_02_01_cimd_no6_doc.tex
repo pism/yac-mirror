@@ -27,11 +27,31 @@
 \definecolor{mpggrey}{RGB}{209,206,198}
 \definecolor{darkred}{RGB}{184,50,50}
 
+\usepackage{ifpdf}     % to allow switching between pdf and dvi/ps output
+
+\ifpdf
+\usepackage[pagebackref, % or backref
+            bookmarksopen=false,
+            colorlinks=true,
+            pdfstartview=FitV,
+            linkcolor=mpggreen,
+            citecolor=mpggreen,
+            urlcolor=mpggreen]{hyperref}
+\fi
+
 \setlength{\parskip}{2em}
 \setlength{\parindent}{0pt}
 
 \addtolength{\marginparsep}{10pt}
 \addtolength{\marginparwidth}{0.5\marginparwidth}
+
+\newenvironment{tightcenter}{%
+  \setlength\topsep{3pt}
+  \setlength\parskip{0pt}
+  \begin{center}
+}{%
+  \end{center}
+}
 
 \addtokomafont{sectioning}{\color{mpggreen}}
 \setkomafont{pageheadfoot}{\sffamily\normalsize}
@@ -77,14 +97,362 @@
 Abstract not available
 \end{abstract}
 
-\section{}
+\section{Starting the GUI}
 
-\section{}
+The YAC GUI can be launched via command line
 
-\section{}
+\begin{tightcenter}
+{\tt java -jar CouplingGui.jar}
+\end{tightcenter}
+The start window appears as shown in Fig. \ref{fig1}. To create a new coupling
+from scratch the user needs to load two components represented by xml
+files by clicking on {\tt Component 1} and {\tt Component 2} buttons below
+the file status line. After clicking on any of these buttons the
+standard Open File Dialog will appear. When the user has selected the
+component file and clicked on the {\tt Open} button, the content of the
+component file will be loaded and displayed in the component panel.
+Typically, this will consist of a list of transients (see Fig. \ref{fig2}).
+Likewise, the second component has to be loaded. For each transient
+the GUI displays the name of the field, the name of the numerical grid
+on which the field is defined and its collection size. As YAC
+currently supports a 2-dimensional interpolation in the horizontal (on
+the sphere) only the collection size can either be the number of
+vertical levels of this field or the number of horizontal fields
+hidden behind this particular field name, sometimes also referred to
+as bundles.
 
-\section{}
+\begin{figure}[ht]
+\includegraphics[width=0.8\textwidth]{img/Fig_1_GuiMain.png}
+\caption{YAC xml configuration GUI start window.}
+\label{fig1}
+\end{figure}
+
+\section{New coupling}
+
+To start creating a coupling between any two physical fields
+(transients) of two different components the user needs to click the
+check box representing the source field. In this case all transients,
+which cannot be coupled with this source transient will remain
+inactive. The transient is considered as valid for coupling only if it
+has the same name and collection size. After finding the second
+possible transient for coupling and the checking of its corresponding
+checkbox, the arrow connecting these two transients will be drawn. The
+direction of this arrow is pointing into the direction of the
+coupling, from the source to the target. Both directions of coupling
+are possible: from the left component to the right one and vice versa.
+
+\begin{figure}[ht]
+\includegraphics[width=0.8\textwidth]{img/Fig_2_ExamplesOfCouples.png}
+\caption{Example of a coupling configuration.}
+\label{fig2}
+\end{figure}
+
+\section{Basic settings}
+\label{BasicSettings}
+
+Time settings of coupling can be specified in the Basic settings panel
+of the main window. The parameter {\tt Calender} has 3 options: {\tt
+  Proleptic-gregorian}, {\tt 360d} and {\tt 365d} which activates
+either the proleptic-greogorian
+calendar\footnote{\url{https://en.wikipedia.org/wiki/Proleptic_Julian_calendar}},
+a calendar with an equal length of all months (30 days), and a
+calendar without any leap years. Specific dates of coupling can be
+written manually in the fields {\tt Start date} and {\tt End date}.
+After any user input or other interactions with values of these fields
+the user will be notified by the colour of the strings whether the
+provided date is correct or not according to the specified calendar. A
+green colour of values means that the date is correct for the selected
+calendar while red means it is not. For the Proleptic-gregorian
+calendar also a quick date picker is available as an alternative. It
+helps to select any date with a few clicks. This widget will disappear
+after selecting the day of the chosen year and month or with the
+starting of any user interactions in the date edit field.
+
+The {\tt Timestep} unit parameter indicates which time units are to be used
+in the timestep parameter tab described in Sec. \ref{TimestepParameterTab}.
+
+\section{Subpanels}
+
+\subsection{Setting parameters of specific transients~ coupling}
+
+In case the user has coupled two transients, additional parameters
+have to be provided for the coupling. To open the dialog for setting
+up coupling parameters (Fig. \ref{fig3}) the user has to click on any
+of the coupled transients in the component panel area. The coupling
+parameters dialog will appear after that. This dialog has 3 tabs:
+Interpolation, Timestep and More.
+
+\begin{figure}[ht]
+\includegraphics[width=0.4\textwidth]{img/Fig_3_CouplingInterpolationParameters.png}
+\caption{Coupling interpolation parameters window.}
+\label{fig3}
+\end{figure}
+
+\subsubsection{Interpolation parameters tab}
+
+Among the interpolation parameters that can be specified for the
+coupling are the component which does the interpolation, and the
+sequence of interpolation methods which will be used for the
+interpolation. Additionally the user can indicate whether it is
+necessary to consider a source and/or target mask. The specification
+of interpolation methods is organized in a list. The default number of
+interpolation methods which can be specified is three, but additional
+method options will appear after clicking {\tt Add more interpolations}
+button. The user has to define at least one interpolation method in
+order to activate the coupling. Otherwise, no interpolation weights
+will be calculated and the particular exchange of transients will
+remain inactive.
+
+Most interpolation methods require more specific parameters. These
+will be dynamically added next to the particular interpolation method
+and described in some more detail in Sec \ref{InterpolationSpecificParameters}.
+
+\subsubsection{Timestep parameter tab}
+\label{TimestepParameterTab}
+
+On the timestep tab (Fig. \ref{fig4}) the user can indicate time
+parameters of the coupling. In particular we require the user to
+specify the model time step or in other words, the period with which
+the respective exchange routines are called by the application. Next
+we require the user to specify the coupling period for the transient.
+The units of these parameters are controlled in the main window of the
+application in the Basic settings panel described earlier in Sec \ref{BasicSettings}.
+
+\begin{figure}[ht]
+\includegraphics[width=0.4\textwidth]{img/Fig_4_CouplingTimestepParameter.png}
+\caption{Coupling timestep parameters window.}
+\label{fig4}
+\end{figure}
+
+\subsubsection{Other coupling parameters }
+
+On the last tab (Fig. \ref{fig5}) the user can also specify the
+following parameters: {\tt Debug mode} and its stage, {\tt Enforce write restart}
+and {\tt Mask value} (optional). Note that these are not yet supported by
+the YAC library.
+
+\begin{figure}[ht]
+\includegraphics[width=0.4\textwidth]{img/Fig_5_OtherCouplingParameters.png}
+\caption{Other coupling parameters.}
+\label{fig5}
+\end{figure}
+
+\subsection{Interpolation specific parameters}
+\label{InterpolationSpecificParameters}
+
+\subsubsection{Average interpolation}
+
+\begin{itemize}
+
+\item[]{\it Partial coverage} (Boolean)
+
+  By setting this to {\tt true}, partially covered target cells will
+  receive an interpolated value.
+
+\end{itemize}
+
+\subsubsection{N-nearest Neighbor interpolation}
+
+\begin{itemize}
+
+\item[]{\it N } (Integer value)
+
+  Number of source point values requested for the nearest-neighbour
+  interpolation.
+
+\item[]{\it Weighted} (Enumeration: Distance weighted or Arithmetic
+  average, default Arithmetic average,)
+
+  The n nearest neighbours can be combined to a simple arithmetic
+  average or can contribute weighted by their distances to the source
+  points. In the latter case distances between sources and target
+  location are calculated on the sphere. These distances are then
+  normalised to 1.
+
+\end{itemize}
+
+\subsubsection{Conservative interpolation}
+
+\begin{itemize}
+
+\item[]{\it Enforced conservation} (Boolean, default {\tt false})
+
+  By setting this to {\tt true}, local conservation is achieved by
+  correcting the local weights obtained from the partial area
+  contributions such that they locally add up to 1 as far as numerical
+  precision allows.
+
+\item[]{\it Partial coverage} (Boolean, default {\tt false})
+
+  By setting this to {\tt true}, partially covered source cells will be
+  interpolated.
+
+\item[]{\it Normalization} (Enumeration: FRACAREA or DESTAREA, default DESTAREA)
+
+  In case {\it Partially coverage} is set to {\tt true}, a request for FRACAREA
+  will use the fractional (partially covered) area to normalise the
+  weights. When DESTAREA is selected weights will be normalised with
+  the destination area, the area of the target cell.
+
+\end{itemize}
+
+\subsubsection{Patch recovery interpolation}
+
+\begin{itemize}
+
+\item[]{\it Polynomial order} (Integer value, default 1)
+
+  The order of the polynomial is selected here. Currently we support
+  full 3d 1st, 2nd and 3rd order polynomials. The polynomial fit is
+  applied to the fix points on the sphere in the carthesian x-y-z
+  coordinate system. For example, the 1st order polynomial thus has the form
+  \begin{tightcenter}
+    $P_1 = a_0 + a_1 x + a_2 y + a_3 z$.
+  \end{tightcenter}
+
+\item[]{\it Gauss order} (Integer value, default 1)
+
+  This value defines in an abstract way the number of fix points per
+  source cell over which the polynomials are fitted. The number of fix
+  points is set for a triangle. All other elements (number of edges
+  larger than three) are split into triangles according to the number
+  of edges and the requested number of fix points is applied to each
+  resulting triangle.
+
+  \begin{table*}[h]
+    \begin{center}
+      \begin{tabular}{cp{3cm}p{3.5cm}}
+
+Gauss Order & Number of fix points in triangle & Number of fix points in polygons \\[5mm]
+
+    1       &    1    &  1 $\times \#$ edges  \\
+    2       &    3    &  3 $\times \#$ edges  \\
+    3       &    4    &  4 $\times \#$ edges  \\
+    4       &    6    &  6 $\times \#$ edges  \\
+    5       &    7    &  7 $\times \#$ edges  \\
+    6       &   12    & 12 $\times \#$ edges  \\
+    7       &   13    & 13 $\times \#$ edges  \\
+
+      \end{tabular}
+    \end{center}
+  \end{table*}
 
 
+\item[]{\it Extend source patch} (Integer value, default 1)
+
+  For a particular target cell the original source patch is made up of
+  all source cells which have an overlap with this target cell
+  (exactly those cells that are used for the 1st order conservative
+  remapping). The {\it Extend source patch} value specifies the number
+  of source cell rings by which the patch shall be extended. Currently we
+  only support 0 or 1, where 0 represents the original patch. By
+  selecting 1 we extend the patch by one more ring of cells around the
+  original patch.
+
+\item[]{\it Allow extrapolation} (Boolean, default {\tt false})
+
+    By default we apply the interpolation only if the target location
+    is located inside any of the cells of the source patch. By setting
+    {\it Allow extrapolation} to {\tt true} we use the polynomial to extrapolate
+    to the target location.
+
+\end{itemize}
+
+\subsubsection{Fixed value}
+
+\begin{itemize}
+
+\item[]{\it User value} (Float/Real value)
+
+  A fixed value can be specified by the user which is assigned to
+  target cells or points. If it is selected as first method in the stack all
+  target cells or points will be assigned to this value and all
+  remaining interpolation methods in the stack will have no effect. If
+  selected as 2nd option or later the user value will only be assigned to
+  those target points which could not be considered (interpolated) by
+  any of the previous methods in the stack. The Fixed value
+  interpolation shall thus be set as the final interpolation in the
+  stack. \underline{No warning is thrown if this is not the case.}
+
+\end{itemize}
+
+\subsubsection{Index based interpolation}
+
+This selection is not supported yet and will become available with one of the next releases of YAC.
+
+\subsubsection{User defined interpolation}
+
+This selection is not supported yet and will become available with one of the next releases of YAC.
+
+\subsubsection{Check}
+
+For internal usage only.
+
+\subsubsection{Bilinear interpolation}
+
+This selection will not be supported.
+
+\subsubsection{Bicubic interpolation}
+
+This selection will not be supported.
+
+\section{Saving a new xml file}
+
+To save the coupling that was created in the application the user can
+use the {\tt Save} or {\tt Save as \dots} options of the File menu.
+In case the user did not save the coupling before, for both of these
+menu options firstly the {\tt Saving File} dialog will appear. After
+successful saving the file, the file status string will show the file
+name of the newly created coupling xml file. Subsequent plain save
+operations will overwrite the existing file. The GUI does not provide
+any automated versioning of xml files. This is left to the user with
+the {\tt Save as \dots} option.
+
+\section{Modification of an existing coupling configuration}
+
+The above allows for saving intermediate steps or the final setting.
+In order to continue the work to create or to modify an existing
+setting a valid coupling xml file can be loaded using {\tt open} in the
+File menu. As described in the previous sections all parameters can be
+modified, and connections between any two fields can be activated or
+deactivated.
+
+\newpage
+
+{\large \bf Annex}
+
+{\bf A. Coupling XML dependencies}
+
+A coupling xml file as it was produced by the GUI is shown in Fig. \ref{figA1}.
+
+\begin{figure}[ht]
+\includegraphics[width=0.5\textheight]{img/Fig_A1_coupling_xml.png}
+\caption{Example of a coupling xml file}
+\label{figA1}
+\end{figure}
+
+For each component we have a list of N {\tt transient\_grid\_refs}
+with consecutive IDs from 1 to N, where each {\tt transient\_grid\_ref}
+ID may have a different {\tt collection\_size}, {\tt grid\_ref} and
+{\tt transient\_ref} (Fig. \ref{figA2}).
+
+\begin{figure}[ht]
+\includegraphics[width=0.8\textwidth]{img/Fig_A2_transient.png}
+\caption{List of transient grid reference IDs}
+\label{figA2}
+\end{figure}
+
+In a second list the transient standard names are assigned to each
+transient ID. In the couple (Fig. \ref{figA3}) the two components are listed
+with its component ID. Next a list of transient couples is provided
+which defines the source component identified by its component ID and
+its respective transient grid reference ID and the transient grid
+reference ID of the target.
+
+\begin{figure}[ht]
+\includegraphics[width=0.6\textwidth]{img/Fig_A3_couple_transient.png}
+\caption{Coupling dependencies}
+\label{figA3}
+\end{figure}
 
 \end{document}
