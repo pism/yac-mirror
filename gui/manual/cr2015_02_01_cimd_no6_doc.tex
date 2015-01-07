@@ -41,6 +41,7 @@
 
 \setlength{\parskip}{2em}
 \setlength{\parindent}{0pt}
+\setlength{\textheight}{22cm}
 
 \addtolength{\marginparsep}{10pt}
 \addtolength{\marginparwidth}{0.5\marginparwidth}
@@ -97,8 +98,8 @@
 
 \begin{abstract}
   The coupling configuration with YAC is expressed in an xml
-  file. Here we introduce usage of the graphical user interface to
-  generate such a file. We introduce the necessary steps to define the
+  file. Here we introduce the usage of the graphical user interface to
+  generate such a file. We explain the necessary steps to define the
   coupling between a pair of model components and describe the options
   we offer to configure a particular interpolation method. In the
   appendix we provide an example of the xml files which are required
@@ -108,7 +109,7 @@
 
 \section{Starting the GUI}
 
-In its current version the GUI requires xml description of model
+In its current version (insert version tag) the GUI requires a xml description of model
 components as input to allow for the configuration of the coupling. An
 example of a component xml file is provided in Appendix
 \ref{Appendix:A}. Compared to the coupling xml file (an example is
@@ -116,7 +117,8 @@ provided in Appendix \ref{Appendix:B}) a component xml file has a very
 simple structure an can easily (and probably much faster) be generated
 with a simple text editor.
 
-The YAC GUI can be launched via command line
+To assist users in constructing the coupling xml file
+the YAC GUI can be launched via command line
 
 \begin{tightcenter}
 \texttt{java -jar CouplingGui.jar}
@@ -126,14 +128,14 @@ from scratch the user needs to load two components represented by xml
 files by clicking on \texttt{Component 1} and \texttt{Component 2} buttons below
 the file status line. After clicking on any of these buttons the
 standard Open File Dialog will appear. When the user has selected the
-component file and clicked on the \texttt{Open} button, the content of the
+component xml file and clicked on the \texttt{Open} button, the content of the
 component file will be loaded and displayed in the component panel.
 Typically, this will consist of a list of transients (see Fig. \ref{fig2}).
 Likewise, the second component has to be loaded. For each transient
 the GUI displays the name of the field, the name of the numerical grid
 on which the field is defined and its collection size. As YAC
 currently supports a 2-dimensional interpolation in the horizontal (on
-the sphere) only the collection size can either be the number of
+the sphere) only, the collection size can either be the number of
 vertical levels of this field or the number of horizontal fields
 hidden behind this particular field name, sometimes also referred to
 as bundles.
@@ -148,7 +150,7 @@ as bundles.
 
 To start creating a coupling between any two physical fields
 (transients) of two different components the user needs to click the
-check box representing the source field. In this case all transients,
+check box representing the source field. In this case all transients
 which cannot be coupled with this source transient will remain
 inactive. The transient is considered as valid for coupling only if it
 has the same name and collection size. After finding the second
@@ -172,9 +174,9 @@ of the main window. The parameter \texttt{Calender} has 3 options: \texttt{
   Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
 either the proleptic-greogorian
 calendar\footnote{\url{https://en.wikipedia.org/wiki/Proleptic_Julian_calendar}},
-a calendar with an equal length of all months (30 days), and a
+a calendar with an equal length of all months (30 days), or a
 calendar without any leap years. Specific dates of coupling can be
-written manually in the fields \texttt{Start date} and \texttt{End date}.
+set manually in the fields \texttt{Start date} and \texttt{End date}.
 After any user input or other interactions with values of these fields
 the user will be notified by the colour of the strings whether the
 provided date is correct or not according to the specified calendar. A
@@ -214,7 +216,7 @@ interpolation. Additionally the user can indicate whether it is
 necessary to consider a source and/or target mask. The specification
 of interpolation methods is organized in a list. The default number of
 interpolation methods which can be specified is three, but additional
-method options will appear after clicking \texttt{Add more interpolations}
+method options will appear after clicking on the \texttt{Add more interpolations}
 button. The user has to define at least one interpolation method in
 order to activate the coupling. Otherwise, no interpolation weights
 will be calculated and the particular exchange of transients will
@@ -243,9 +245,9 @@ application in the Basic settings panel described earlier in Sec \ref{BasicSetti
 
 \subsubsection{Other coupling parameters }
 
-On the last tab (Fig. \ref{fig5}) the user can also specify the
+On the last tab (Fig. \ref{fig5}) the user can specify the
 following parameters: \texttt{Debug mode} and its stage, \texttt{Enforce write restart}
-and \texttt{Mask value} (optional). Note that these are not yet supported by
+and \texttt{Mask value} (optional). Note that these are not yet interpreted by
 the YAC library.
 
 \begin{figure}[ht]
@@ -415,11 +417,12 @@ This selection will not be supported.
 
 \section{Saving a new xml file}
 
-To save the coupling that was created in the application the user can
-use the \texttt{Save} or \texttt{Save as \dots} options of the File menu.
+To save the coupling that has been created through the previously
+described actions in the application the \texttt{Save} and
+\texttt{Save as \dots} options are available in the File menu.
 In case the user did not save the coupling before, for both of these
 menu options firstly the \texttt{Saving File} dialog will appear. After
-successful saving the file, the file status string will show the file
+a successful saving of the file, the file status string will show the file
 name of the newly created coupling xml file. Subsequent plain save
 operations will overwrite the existing file. The GUI does not provide
 any automated versioning of xml files. This is left to the user with
@@ -445,29 +448,35 @@ deactivated.
 In order to generate a coupling xml file the GUI requires a xml
 description of two model components which are going to be coupled as
 input. As can be seen in Fig. \ref{figA1} the structure of such a
-component xml file is rather simple and can easily generated with a
+component xml file is rather simple and can easily be generated with a
 simple text editor.
+
+\begin{figure}[ht]
+\includegraphics[height=0.35\textheight]{img/Fig_A1_component_xml.png}
+\caption{Example of a component xml file}
+\label{figA1}
+\end{figure}
 
 The \texttt{id} has to be selected such that it is unique among the
 component xml descriptions, likewise the \texttt{name} of the
 component shall be unique.
 
 A list of \texttt{transients} links standard names with a unique
-local identifier. For each component this ID can run from 1 to N.
+local identifier. For each component these IDs can run from 1 to N.
 
 The list of \texttt{transient\_grid\_refs} provides additional
-information for the transients. While the \texttt{transient\_refs}
-shall again run from 1 to N the  \texttt{grid\_ref} refers to the grid
+information for the transients. The IDs of the \texttt{transient\_grid\_refs}
+shall again run from 1 to N. These references are later used in the
+coupling xml description to access the transient information. The
+number of the \texttt{transient\_ref} refers to the \texttt{transient}
+ID explained above. A  \texttt{transient\_ref} of 3 refers to
+\texttt{transient} ID 3, and thus to \texttt{heat\_flux}. Likewise,
+the \texttt{grid\_ref} of 1 refers to the grid ID 1
 defined below. In this case we have only defined one grid, thus the
-\texttt{grid\_ref} is set to 1 for all transients. Last but not least
+\texttt{grid\_ref} is set to 1 for all transients in the list of
+\texttt{transient\_grid\_refs}. Last but not least
 the collection size (size of bundle or number of vertical levels) has
 to be provided for each transient. 
-
-\begin{figure}[ht]
-\includegraphics[height=0.4\textheight]{img/Fig_A1_component_xml.png}
-\caption{Example of a component xml file}
-\label{figA1}
-\end{figure}
 
 \section{Coupling XML dependencies}
 \label{Appendix:B}
@@ -486,21 +495,32 @@ with consecutive IDs from 1 to N, where each \texttt{transient\_grid\_ref}
 ID may have a different \texttt{collection\_size}, \texttt{grid\_ref} and
 \texttt{transient\_ref} (Fig. \ref{figB2}).
 
-\begin{figure}[ht]
-\includegraphics[width=0.8\textwidth]{img/Fig_B2_transient.png}
+\begin{figure}[h]
+\includegraphics{img/Fig_B2_transient.png}
 \caption{List of transient grid reference IDs}
 \label{figB2}
 \end{figure}
 
-In a second list the transient standard names are assigned to each
-transient ID. In the couple (Fig. \ref{figB3}) the two components are listed
+This list is more or less copied from the componet xml description
+(see Appendix \ref{Appendix:A}) but for the
+\texttt{grid\_ref}. Typically we will have at least two entries in the
+\texttt{grid} element (Fig. \ref{figB2a}), thus \texttt{grid\_ref}
+becomes either 1 or 2 in this case.
+
+\begin{figure}[h]
+\includegraphics{img/Fig_B2_grids.png}
+\caption{List of grids}
+\label{figB2a}
+\end{figure}
+
+In the couple (Fig. \ref{figB3}) the two components are listed
 with its component ID. Next a list of transient couples is provided
 which defines the source component identified by its component ID and
 its respective transient grid reference ID and the transient grid
 reference ID of the target.
 
-\begin{figure}[ht]
-\includegraphics[width=0.6\textwidth]{img/Fig_B3_couple_transient.png}
+\begin{figure}[h]
+\includegraphics{img/Fig_B3_couple_transient.png}
 \caption{Coupling dependencies}
 \label{figB3}
 \end{figure}
