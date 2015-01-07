@@ -171,18 +171,16 @@ public class GuiController {
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
 				DialogOption option = gui.showSaveOverwriteCancelDialog();
-				// YES = "Save"
+
 				if (option == DialogOption.YES) {
 					saveCoupling();
-				}
-				// CANCEL = "Cancel"
-				else if (option == DialogOption.CANCEL) {
+				} else if (option == DialogOption.CANCEL) {
 					return;
 				}
 				// NO = "Overwrite"
 			} else {
 				DialogOption option = gui.showConfirmChangeDialog();
-				// NO = "Cancel"
+
 				if (option == DialogOption.NO) {
 					return;
 				}
@@ -191,9 +189,8 @@ public class GuiController {
 			// reset(align);
 			goToStateEmpty();
 			reset();
-		}
-
-		else if (align.isLeft()) {
+		
+		} else if (align.isLeft()) {
 			// LEFT_LOADED -> LEFT_LOADED
 			if (state == GuiState.LEFT_LOADED) {
 				DialogOption option = gui.showConfirmChangeDialog();

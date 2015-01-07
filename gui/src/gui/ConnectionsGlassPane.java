@@ -37,7 +37,8 @@ public class ConnectionsGlassPane extends JComponent {
 	public void removeArrowForTransient(Align align, int index) {
 		Iterator<Arrow> iterator = arrows.iterator();
 		while (iterator.hasNext()) {
-			if (iterator.next().destIndex == index || iterator.next().sourceIndex == index) {
+			Arrow arrow = iterator.next();
+			if (arrow.destIndex == index || arrow.sourceIndex == index) {
 				iterator.remove();
 				break;
 			}

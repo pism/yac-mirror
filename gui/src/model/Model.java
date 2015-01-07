@@ -75,12 +75,13 @@ public class Model {
 			resetData(align);
 		}
 
+		Component updatedComponent = coupling.addComponent(component);
+
 		// create and set up Half
 		Half half = new Half();
-		half.component = component;
-		loadTransientGridRefs(half, component);
+		half.component = updatedComponent;
+		loadTransientGridRefs(half, updatedComponent);
 		setHalf(align, half);
-		coupling.addComponent(component);
 	}
 
 	/**

@@ -14,6 +14,10 @@ public class Grid {
 		return id;
 	}
 
+	public void setId(int gridId) {
+		this.id = gridId;
+	}
+
 	public String getAliasName() {
 		return aliasName;
 	}
@@ -58,5 +62,6 @@ public class Grid {
 		}
 		return true;
 	}
+
 
 }

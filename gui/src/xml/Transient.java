@@ -1,5 +1,10 @@
 package xml;
 
+/**
+ * Java representation of {@code <transient>}.
+ * 
+ * @author Maxim Yastremsky
+ */
 public class Transient {
 	
 	private int id;
@@ -12,6 +17,10 @@ public class Transient {
 	
 	public int getId() {
 		return id;
+	}
+	
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public String getTransientStandardName() {
