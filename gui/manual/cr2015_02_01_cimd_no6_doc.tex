@@ -119,14 +119,14 @@ with a simple text editor.
 The YAC GUI can be launched via command line
 
 \begin{tightcenter}
-{\tt java -jar CouplingGui.jar}
+\texttt{java -jar CouplingGui.jar}
 \end{tightcenter}
 The start window appears as shown in Fig. \ref{fig1}. To create a new coupling
 from scratch the user needs to load two components represented by xml
-files by clicking on {\tt Component 1} and {\tt Component 2} buttons below
+files by clicking on \texttt{Component 1} and \texttt{Component 2} buttons below
 the file status line. After clicking on any of these buttons the
 standard Open File Dialog will appear. When the user has selected the
-component file and clicked on the {\tt Open} button, the content of the
+component file and clicked on the \texttt{Open} button, the content of the
 component file will be loaded and displayed in the component panel.
 Typically, this will consist of a list of transients (see Fig. \ref{fig2}).
 Likewise, the second component has to be loaded. For each transient
@@ -168,13 +168,13 @@ are possible: from the left component to the right one and vice versa.
 \label{BasicSettings}
 
 Time settings of coupling can be specified in the Basic settings panel
-of the main window. The parameter {\tt Calender} has 3 options: {\tt
-  Proleptic-gregorian}, {\tt 360d} and {\tt 365d} which activates
+of the main window. The parameter \texttt{Calender} has 3 options: \texttt{
+  Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
 either the proleptic-greogorian
 calendar\footnote{\url{https://en.wikipedia.org/wiki/Proleptic_Julian_calendar}},
 a calendar with an equal length of all months (30 days), and a
 calendar without any leap years. Specific dates of coupling can be
-written manually in the fields {\tt Start date} and {\tt End date}.
+written manually in the fields \texttt{Start date} and \texttt{End date}.
 After any user input or other interactions with values of these fields
 the user will be notified by the colour of the strings whether the
 provided date is correct or not according to the specified calendar. A
@@ -185,7 +185,7 @@ helps to select any date with a few clicks. This widget will disappear
 after selecting the day of the chosen year and month or with the
 starting of any user interactions in the date edit field.
 
-The {\tt Timestep} unit parameter indicates which time units are to be used
+The \texttt{Timestep} unit parameter indicates which time units are to be used
 in the timestep parameter tab described in Sec. \ref{TimestepParameterTab}.
 
 \section{Subpanels}
@@ -214,7 +214,7 @@ interpolation. Additionally the user can indicate whether it is
 necessary to consider a source and/or target mask. The specification
 of interpolation methods is organized in a list. The default number of
 interpolation methods which can be specified is three, but additional
-method options will appear after clicking {\tt Add more interpolations}
+method options will appear after clicking \texttt{Add more interpolations}
 button. The user has to define at least one interpolation method in
 order to activate the coupling. Otherwise, no interpolation weights
 will be calculated and the particular exchange of transients will
@@ -244,8 +244,8 @@ application in the Basic settings panel described earlier in Sec \ref{BasicSetti
 \subsubsection{Other coupling parameters }
 
 On the last tab (Fig. \ref{fig5}) the user can also specify the
-following parameters: {\tt Debug mode} and its stage, {\tt Enforce write restart}
-and {\tt Mask value} (optional). Note that these are not yet supported by
+following parameters: \texttt{Debug mode} and its stage, \texttt{Enforce write restart}
+and \texttt{Mask value} (optional). Note that these are not yet supported by
 the YAC library.
 
 \begin{figure}[ht]
@@ -261,9 +261,9 @@ the YAC library.
 
 \begin{itemize}
 
-\item[]{\it Partial coverage} (Boolean)
+\item[]\textit{Partial coverage} (Boolean)
 
-  By setting this to {\tt true}, partially covered target cells will
+  By setting this to \texttt{true}, partially covered target cells will
   receive an interpolated value.
 
 \end{itemize}
@@ -272,12 +272,12 @@ the YAC library.
 
 \begin{itemize}
 
-\item[]{\it N } (Integer value)
+\item[]\textit{N} (Integer value)
 
   Number of source point values requested for the nearest-neighbour
   interpolation.
 
-\item[]{\it Weighted} (Enumeration: Distance weighted or Arithmetic
+\item[]\textit{Weighted} (Enumeration: Distance weighted or Arithmetic
   average, default Arithmetic average,)
 
   The n nearest neighbours can be combined to a simple arithmetic
@@ -292,21 +292,21 @@ the YAC library.
 
 \begin{itemize}
 
-\item[]{\it Enforced conservation} (Boolean, default {\tt false})
+\item[]\textit{Enforced conservation} (Boolean, default \texttt{false})
 
-  By setting this to {\tt true}, local conservation is achieved by
+  By setting this to \texttt{true}, local conservation is achieved by
   correcting the local weights obtained from the partial area
   contributions such that they locally add up to 1 as far as numerical
   precision allows.
 
-\item[]{\it Partial coverage} (Boolean, default {\tt false})
+\item[]\textit{Partial coverage} (Boolean, default \texttt{false})
 
-  By setting this to {\tt true}, partially covered source cells will be
+  By setting this to \texttt{true}, partially covered source cells will be
   interpolated.
 
-\item[]{\it Normalization} (Enumeration: FRACAREA or DESTAREA, default DESTAREA)
+\item[]\textit{Normalization} (Enumeration: FRACAREA or DESTAREA, default DESTAREA)
 
-  In case {\it Partially coverage} is set to {\tt true}, a request for FRACAREA
+  In case \textit{Partially coverage} is set to \texttt{true}, a request for FRACAREA
   will use the fractional (partially covered) area to normalise the
   weights. When DESTAREA is selected weights will be normalised with
   the destination area, the area of the target cell.
@@ -317,7 +317,7 @@ the YAC library.
 
 \begin{itemize}
 
-\item[]{\it Polynomial order} (Integer value, default 1)
+\item[]\textit{Polynomial order} (Integer value, default 1)
 
   The order of the polynomial is selected here. Currently we support
   full 3d 1st, 2nd and 3rd order polynomials. The polynomial fit is
@@ -327,7 +327,7 @@ the YAC library.
     $P_1 = a_0 + a_1 x + a_2 y + a_3 z$.
   \end{tightcenter}
 
-\item[]{\it Gauss order} (Integer value, default 1)
+\item[]\textit{Gauss order} (Integer value, default 1)
 
   This value defines in an abstract way the number of fix points per
   source cell over which the polynomials are fitted. The number of fix
@@ -355,22 +355,22 @@ Gauss Order & Number of fix points in triangle & Number of fix points in polygon
   \end{table*}
 
 
-\item[]{\it Extend source patch} (Integer value, default 1)
+\item[]\textit{Extend source patch} (Integer value, default 1)
 
   For a particular target cell the original source patch is made up of
   all source cells which have an overlap with this target cell
   (exactly those cells that are used for the 1st order conservative
-  remapping). The {\it Extend source patch} value specifies the number
+  remapping). The \textit{Extend source patch} value specifies the number
   of source cell rings by which the patch shall be extended. Currently we
   only support 0 or 1, where 0 represents the original patch. By
   selecting 1 we extend the patch by one more ring of cells around the
   original patch.
 
-\item[]{\it Allow extrapolation} (Boolean, default {\tt false})
+\item[]\textit{Allow extrapolation} (Boolean, default \texttt{false})
 
     By default we apply the interpolation only if the target location
     is located inside any of the cells of the source patch. By setting
-    {\it Allow extrapolation} to {\tt true} we use the polynomial to extrapolate
+    \textit{Allow extrapolation} to \texttt{true} we use the polynomial to extrapolate
     to the target location.
 
 \end{itemize}
@@ -379,7 +379,7 @@ Gauss Order & Number of fix points in triangle & Number of fix points in polygon
 
 \begin{itemize}
 
-\item[]{\it User value} (Float/Real value)
+\item[]\textit{User value} (Float/Real value)
 
   A fixed value can be specified by the user which is assigned to
   target cells or points. If it is selected as first method in the stack all
@@ -416,20 +416,20 @@ This selection will not be supported.
 \section{Saving a new xml file}
 
 To save the coupling that was created in the application the user can
-use the {\tt Save} or {\tt Save as \dots} options of the File menu.
+use the \texttt{Save} or \texttt{Save as \dots} options of the File menu.
 In case the user did not save the coupling before, for both of these
-menu options firstly the {\tt Saving File} dialog will appear. After
+menu options firstly the \texttt{Saving File} dialog will appear. After
 successful saving the file, the file status string will show the file
 name of the newly created coupling xml file. Subsequent plain save
 operations will overwrite the existing file. The GUI does not provide
 any automated versioning of xml files. This is left to the user with
-the {\tt Save as \dots} option.
+the \texttt{Save as \dots} option.
 
 \section{Modification of an existing coupling configuration}
 
 The above allows for saving intermediate steps or the final setting.
 In order to continue the work to create or to modify an existing
-setting a valid coupling xml file can be loaded using {\tt open} in the
+setting a valid coupling xml file can be loaded using \texttt{open} in the
 File menu. As described in the previous sections all parameters can be
 modified, and connections between any two fields can be activated or
 deactivated.
@@ -481,10 +481,10 @@ A coupling xml file as it was produced by the GUI is shown in Fig. \ref{figB1}.
 \label{figB1}
 \end{figure}
 
-For each component we have a list of N {\tt transient\_grid\_refs}
-with consecutive IDs from 1 to N, where each {\tt transient\_grid\_ref}
-ID may have a different {\tt collection\_size}, {\tt grid\_ref} and
-{\tt transient\_ref} (Fig. \ref{figB2}).
+For each component we have a list of N \texttt{transient\_grid\_refs}
+with consecutive IDs from 1 to N, where each \texttt{transient\_grid\_ref}
+ID may have a different \texttt{collection\_size}, \texttt{grid\_ref} and
+\texttt{transient\_ref} (Fig. \ref{figB2}).
 
 \begin{figure}[ht]
 \includegraphics[width=0.8\textwidth]{img/Fig_B2_transient.png}
