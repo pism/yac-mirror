@@ -164,6 +164,10 @@ void yac_xml_destroy_config_xml();
 
 //* interface functions for \<components\> ************************************/
 
+/**
+ * @returns 1 if redirect_stdout is existing and set to true, 0 otherwise.
+ */
+int yac_xml_redirect_stdout();
 
 /**
  * @returns number of \<component\> elements
