@@ -53,9 +53,19 @@
 
 /** Elementary definition of the whole system
 
+     @param[in] xml_filename    - coupling xml configuration
+     @param[in] schema_filename - corresponding ml schema file
 */
-     void yac_init ( const char * xml_filename, const char * schema_filename ) ;
-     void yac_cinit ( const char * xml_filename, const char * schema_filename );
+    void yac_cinit ( const char * xml_filename, const char * schema_filename );
+
+    /** YAC internal elementary definition of the whole system
+
+         @param[in] xml_filename    - coupling xml configuration
+         @param[in] schema_filename - corresponding ml schema file
+         @return 1 if redirect of stdout is request in coupling xml
+    */
+
+    void yac_init ( const char * xml_filename, const char * schema_filename ) ;
 
 /* -------------------------------------------------------------------------------- */
 
@@ -69,8 +79,8 @@
 
 /** Definition of job start and end datetime
 
-     \param start_datetime   - calendar job start datetime
-     \param end_datetime     - calendar job end datetime
+     @param[in] start_datetime   - calendar job start datetime
+     @param[in] end_datetime     - calendar job end datetime
  */
 
      void yac_cdef_datetime ( const char * start_datetime,
@@ -80,8 +90,8 @@
 
 /** Elementary definition of the component.
 
-     \param comp_name   - name of the component
-     \param comp_id     - component Id
+     @param[in] comp_name   - name of the component
+     @param[in] comp_id     - component Id
 */
 
      void yac_cdef_comp ( const char * comp_name,
@@ -91,8 +101,8 @@
 
 /** Providing the local MPI communicator
 
-     \param comp_id            - local component ID (from yac_def_comp), handle to the component struct
-     \param local_communicator - returned local communicator
+     @param[in] comp_id            - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] local_communicator - returned local communicator
 
 */
 #ifdef USE_MPI
@@ -111,9 +121,9 @@
 
 /** Elementary definition of the grid.
 
-     \param comp_id        - local component ID (from yac_def_comp), handle to the component struct
-     \param subdomain_name - name of the complete grid
-     \param subdomain_id   - returned handle to the subdomain struct
+     @param[in] comp_id        - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] subdomain_name - name of the complete grid
+     @param[in] subdomain_id   - returned handle to the subdomain struct
 */
 
      void yac_cdef_subdomain ( int const comp_id,
@@ -124,10 +134,10 @@
 
 /** Connect grid elements
 
-     \param comp_id           - local component ID (from yac_def_comp), handle to the component struct
-     \param nbr_subdomain_ids - number of subdomains that have to be glued together
-     \param subdomain_ids     - array of grid id from def_subdomain that have to be glued together
-     \param domain_id         -
+     @param[in] comp_id           - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] nbr_subdomain_ids - number of subdomains that have to be glued together
+     @param[in] subdomain_ids     - array of grid id from def_subdomain that have to be glued together
+     @param[in] domain_id         -
 */
 
      void yac_cconnect_subdomains ( int const comp_id,
@@ -139,12 +149,12 @@
 
 /** Definition of a set of points for 2D regular grids.
 
-     \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_points   - number of points
-     \param location     - location of points [edge|vertex|center]
-     \param x_points     - array of point longitudes
-     \param y_points     - array of point latitudes
-     \param point_id     - returned handle to the points struct
+     @param[in] subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] nbr_points   - number of points
+     @param[in] location     - location of points [edge|vertex|center]
+     @param[in] x_points     - array of point longitudes
+     @param[in] y_points     - array of point latitudes
+     @param[in] point_id     - returned handle to the points struct
 */
 
      void yac_cdef_points_reg2d ( int const subdomain_id,
@@ -158,12 +168,12 @@
 
 /** Definition of a set of points for 2D unstructured grids.
 
-     \param subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_points   - number of points
-     \param location     - location of points [edge|vertex|center]
-     \param x_points     - array of point longitudes
-     \param y_points     - array of point latitudes
-     \param point_id     - returned handle to the points struct
+     @param[in] subdomain_id - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] nbr_points   - number of points
+     @param[in] location     - location of points [edge|vertex|center]
+     @param[in] x_points     - array of point longitudes
+     @param[in] y_points     - array of point latitudes
+     @param[in] point_id     - returned handle to the points struct
 */
 
      void yac_cdef_points_unstruct ( int const subdomain_id,
@@ -177,13 +187,13 @@
 
 /** Definition of a set of elements for an unstructured grid.
 
-     \param subdomain_id             - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_vertices             - number of vertices
-     \param nbr_cells                - number of cells
-     \param num_vertices_per_cell_in - array containing the number of vertices for each cell
-     \param x_vertices               - array of vertex longitudes
-     \param y_vertices               - array of vertex latitudes
-     \param cell_to_vertex_in        - connectivity of vertices belonging to cells
+     @param[in] subdomain_id             - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] nbr_vertices             - number of vertices
+     @param[in] nbr_cells                - number of cells
+     @param[in] num_vertices_per_cell_in - array containing the number of vertices for each cell
+     @param[in] x_vertices               - array of vertex longitudes
+     @param[in] y_vertices               - array of vertex latitudes
+     @param[in] cell_to_vertex_in        - connectivity of vertices belonging to cells
 
 */
 
@@ -199,11 +209,11 @@
 
 /** Definition of a set of elements for a 2d regular grid.
 
-     \param subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_cells             - 2d array containing the number of cells in each dimension
-     \param cyclic                - 2d array containing information about cyclic behaviour in each dimension
-     \param x_vertices            - array of vertex longitudes
-     \param y_vertices            - array of vertex latitudes
+     @param[in] subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] nbr_cells             - 2d array containing the number of cells in each dimension
+     @param[in] cyclic                - 2d array containing information about cyclic behaviour in each dimension
+     @param[in] x_vertices            - array of vertex longitudes
+     @param[in] y_vertices            - array of vertex latitudes
 
 */
      void yac_cdef_elements_reg2d ( int const subdomain_id,
@@ -216,9 +226,9 @@
 
 /** Definition of the mask
 
-     \param mask         - mask: 0 for invalid, 1 for valid cells
-     \param points_id    - id of points/cells, which the mask is associated to
-     \param mask_id      - returned handle to mask struct
+     @param[in] mask         - mask: 0 for invalid, 1 for valid cells
+     @param[in] points_id    - id of points/cells, which the mask is associated to
+     @param[in] mask_id      - returned handle to mask struct
 */
 
      void yac_cdef_mask ( int const * mask,
@@ -232,11 +242,11 @@
      Local points are marked with their local rank, halo point are marked with the rank
      of the original location.
 
-     \param subdomain_id      - handle to the grid struct (returned from yac_cdef_subdomain)
-     \param nbr_entries       - number of values in index_location
-     \param location          -
-     \param global_index      -
-     \param global_index_rank -
+     @param[in] subdomain_id      - handle to the grid struct (returned from yac_cdef_subdomain)
+     @param[in] nbr_entries       - number of values in index_location
+     @param[in] location          -
+     @param[in] global_index      -
+     @param[in] global_index_rank -
 */
      void yac_cdef_index_location ( int const subdomain_id,
                                     int const nbr_entries,
@@ -248,13 +258,13 @@
 
 /** Definition of the coupling field
 
-     \param field_name               - character string providing the name of the coupling field
-     \param component_id             - component ID
-     \param domain_id                - domain ID
-     \param point_ids                - point IDs
-     \param mask_ids                 - mask IDs
-     \param num_pointsets            - number of pointsets per subdomain
-     \param field_id                 - returned field_id which has to be used to identify coupling fields
+     @param[in] field_name               - character string providing the name of the coupling field
+     @param[in] component_id             - component ID
+     @param[in] domain_id                - domain ID
+     @param[in] point_ids                - point IDs
+     @param[in] mask_ids                 - mask IDs
+     @param[in] num_pointsets            - number of pointsets per subdomain
+     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
                                        in yac_cput and yac_cget.
 */
 
@@ -270,11 +280,11 @@
 
 /** Receiving of the coupling fields
 
-     \param field_id           -
-     \param collection_size    -
-     \param recv_field_        - receive buffer
-     \param info               - returned info argument indicating the action performed
-     \param ierror             - returned error
+     @param[in] field_id           -
+     @param[in] collection_size    -
+     @param[in] recv_field_        - receive buffer
+     @param[in] info               - returned info argument indicating the action performed
+     @param[in] ierror             - returned error
 */
      void yac_cget_ ( int const field_id,
                       int const collection_size,
@@ -292,11 +302,11 @@
 
 /** Receiving of the coupling fields
 
-     \param field_id           -
-     \param collection_size    -
-     \param recv_field_        - receive buffer
-     \param info               - returned info argument indicating the action performed
-     \param ierror             - returned error
+     @param[in] field_id           -
+     @param[in] collection_size    -
+     @param[in] recv_field_        - receive buffer
+     @param[in] info               - returned info argument indicating the action performed
+     @param[in] ierror             - returned error
 */
 
      void yac_cget_ptr_ ( int const field_id,
@@ -309,11 +319,11 @@
 
 /** Sending of the coupling fields
 
-     \param field_id           -
-     \param collection_size    -
-     \param send_field_        - send buffer
-     \param info               - returned info
-     \param ierror             - returned error
+     @param[in] field_id           -
+     @param[in] collection_size    -
+     @param[in] send_field_        - send buffer
+     @param[in] info               - returned info
+     @param[in] ierror             - returned error
 */
 
      void yac_cput_ ( int const field_id,
@@ -332,11 +342,11 @@
 
 /** Sending of the coupling fields
 
-     \param field_id           -
-     \param collection_size    -
-     \param send_field_        - send buffer
-     \param info               - returned info
-     \param ierror             - returned error
+     @param[in] field_id           -
+     @param[in] collection_size    -
+     @param[in] send_field_        - send buffer
+     @param[in] info               - returned info
+     @param[in] ierror             - returned error
 */
 
 void yac_cput_ptr_ ( int const field_id,
@@ -349,11 +359,11 @@ void yac_cput_ptr_ ( int const field_id,
 
 /** End of the definition phase, invocation of the search
 
-     \param nbr_comps          - number of components defined on the calling process
-     \param comp_ids           - list of component IDs as they are returned by yac_cdef_comp
-     \param nbr_fields         - number of fields defined on the calling process
-     \param field_ids          - list of field IDs as they are returned by yac_cdef_field
-     \param ierror             - returned error
+     @param[in] nbr_comps          - number of components defined on the calling process
+     @param[in] comp_ids           - list of component IDs as they are returned by yac_cdef_comp
+     @param[in] nbr_fields         - number of fields defined on the calling process
+     @param[in] field_ids          - list of field IDs as they are returned by yac_cdef_field
+     @param[in] ierror             - returned error
 */
 
 void yac_csearch ( int nbr_comps,
@@ -378,7 +388,7 @@ char * yac_get_end_datetime ();
 
 /** query routine for number of coupling fields defined
 
-     \param nbr_fields         - number of fields defined on the calling process
+     @param[in] nbr_fields         - number of fields defined on the calling process
 
 */
 
@@ -388,8 +398,8 @@ void yac_cget_nbr_fields ( int *nbr_fields );
 
 /** query routine to get the list of field IDs for defined fields
 
-     \param nbr_fields         - number of fields defined on the calling process
-     \param field_ids          - list of delivered field IDs
+     @param[in] nbr_fields         - number of fields defined on the calling process
+     @param[in] field_ids          - list of delivered field IDs
 
 */
 
@@ -399,8 +409,8 @@ void yac_cget_field_ids ( int nbr_fields, int *field_ids );
 
 /** query routine to get the field name for a given ID
 
-     \param field_name         - field name that has been given to yac_cdef_field
-     \param field_id           - ID as it has been provided by yac_cdef_field
+     @param[in] field_name         - field name that has been given to yac_cdef_field
+     @param[in] field_id           - ID as it has been provided by yac_cdef_field
 
 */
 
@@ -410,8 +420,8 @@ void yac_cget_field_id_from_name ( const char *field_name, int *field_id );
 
 /** query routine to get the field name for a given ID
 
-     \param field_id           - ID as provided by yac_cdef_field
-     \param field_name         - field name that has been given to yac_cdef_field
+     @param[in] field_id           - ID as provided by yac_cdef_field
+     @param[in] field_name         - field name that has been given to yac_cdef_field
 
 */
 
@@ -421,8 +431,8 @@ void yac_cget_field_name_from_id ( int field_id, char *field_name );
 
 /** query routine to get the requested send/recv operation for a given field ID
 
-     \param field_name         - field name as provided by yac_cdef_field
-     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] field_name         - field name as provided by yac_cdef_field
+     @param[in] role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
 
 */
 
@@ -432,8 +442,8 @@ void yac_cget_role_of_field_by_name ( char * field_name, int *role );
 
 /** query routine to get the requested send/recv operation for a given field ID
 
-     \param field_id           - ID as provided by yac_cdef_field
-     \param role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
+     @param[in] field_id           - ID as provided by yac_cdef_field
+     @param[in] role               - NOTHING (0) || 1 SOURCE (1) || TARGET (2)
 
 */
 
@@ -443,8 +453,8 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role );
 
 /** query routine to get coupling interval for a given field name
 
-     \param field_name         - field name as set in yac_cdef_field
-     \param timestep_string    - coupling time step as iso8601 string
+     @param[in] field_name         - field name as set in yac_cdef_field
+     @param[in] timestep_string    - coupling time step as iso8601 string
 
 */
 
@@ -455,8 +465,8 @@ void yac_cget_coupling_timestep_name ( const char * field_name,
 
 /** query routine to get coupling interval for a given field id
 
-     \param field_id           - field ID (as representative for a field name)
-     \param timestep_string    - coupling time step as iso8601 string
+     @param[in] field_id           - field ID (as representative for a field name)
+     @param[in] timestep_string    - coupling time step as iso8601 string
 
 */
 
@@ -467,8 +477,8 @@ void yac_cget_coupling_timestep_id ( const int field_id,
 
 /** query routine to get model time step for a given field name
 
-     \param field_name         - field name as set in yac_cdef_field
-     \param timestep_string    - model time step as iso8601 string
+     @param[in] field_name         - field name as set in yac_cdef_field
+     @param[in] timestep_string    - model time step as iso8601 string
 
 */
 
@@ -479,8 +489,8 @@ void yac_cget_model_timestep_name ( const char * field_name,
 
 /** query routine to get model time step for a given field id
 
-     \param field_id           - field ID (as representative for a field name)
-     \param timestep_string    - model time step as iso8601 string
+     @param[in] field_id           - field ID (as representative for a field name)
+     @param[in] timestep_string    - model time step as iso8601 string
 
 */
 
