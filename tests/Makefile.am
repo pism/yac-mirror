@@ -31,6 +31,7 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method.x                 \
         test_interpolation_method_avg.x             \
         test_interpolation_method_conserv.x         \
+        test_interpolation_method_file.x            \
         test_interpolation_method_patch.x           \
         test_interpolation_method_nnn.x             \
         test_interpolation_method_check.x           \
@@ -129,6 +130,7 @@ noinst_PROGRAMS =                                      \
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
+        test_interpolation_method_file.x    \ 
         test_dummy_coupling.x               \
         test_dummy_coupling_c.x
 endif
@@ -240,6 +242,9 @@ test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c
 
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c
+
+test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c tests.c
+test_interpolation_method_file_x_LDADD = $(LDADD) $(NETCDF_C_LIB)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c
 
