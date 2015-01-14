@@ -516,6 +516,6 @@ void yac_cget_model_timestep_id ( int field_id,
                              = 1 : error in malloc
 */
 
-void yac_redirstdout ( char *filestem, int lenstr,
+void yac_redirstdout ( const char *filestem, int lenstr,
                        int parallel, int my_pe,
                        int npes, int *ierror );
