@@ -1,5 +1,5 @@
 !>
-!! @file finterface.F90
+!! @file yac_finterface.F90
 !! @brief Implementation of the YAC Fortran user interface
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -1229,8 +1229,8 @@ subroutine yac_fget_field_name_from_id ( field_id, field_name )
    use mo_yac_finterface, dummy => yac_fget_field_name_from_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id   !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: field_name !< [OUT] field name
+   integer, intent (in)                          :: field_id !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (out) :: field_name !< [OUT] field name
 
    integer :: i
 
@@ -1266,8 +1266,8 @@ subroutine yac_fget_model_timestep_id ( field_id, string )
    use mo_yac_finterface, dummy => yac_fget_model_timestep_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
+   integer, intent (in)                          :: field_id !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (out) :: string   !< [OUT] timestep in iso format
 
    integer :: i
 
@@ -1288,8 +1288,8 @@ subroutine yac_fget_model_timestep_name ( field_name, string )
    use mo_yac_finterface, dummy => yac_fget_model_timestep_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
+   character (len=YAC_MAX_CHARLEN), intent (in)  :: field_name !< [IN] field name
+   character (len=YAC_MAX_CHARLEN), intent (out) :: string       !< [OUT] timestep in iso format
 
    integer :: i
 
@@ -1311,8 +1311,8 @@ subroutine yac_fget_coupling_timestep_id ( field_id, string )
    use mo_yac_finterface, dummy => yac_fget_coupling_timestep_id
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   integer, intent (in)                            :: field_id !< [IN]  field identifier
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string   !< [OUT] timestep in iso format
+   integer, intent (in)                          :: field_id !< [IN]  field identifier
+   character (len=YAC_MAX_CHARLEN), intent (out) :: string   !< [OUT] timestep in iso format
 
    integer :: i
 
@@ -1333,8 +1333,8 @@ subroutine yac_fget_coupling_timestep_name ( field_name, string )
    use mo_yac_finterface, dummy => yac_fget_coupling_timestep_name
    use, intrinsic :: iso_c_binding, only: c_null_char
 
-   character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name !< [IN] field name
-   character (len=YAC_MAX_CHARLEN), intent (inout) :: string     !< [OUT] timestep in iso format
+   character (len=YAC_MAX_CHARLEN), intent (in)  :: field_name !< [IN] field name
+   character (len=YAC_MAX_CHARLEN), intent (out) :: string     !< [OUT] timestep in iso format
 
    integer :: i
 

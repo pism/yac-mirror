@@ -47,6 +47,9 @@
 
 // names of xml elements and attributes
 static const char UTF8[] = "UTF-8";
+static const char REDIRECT[] = "redirect";
+static const char REDIRECT_STDOUT[] = "redirect_stdout";
+static const char REDIRECT_OF_ROOT[] = "redirect_of_root";
 static const char COMPONENTS[] = "components";
 static const char COMPONENT[] = "component";
 static const char TRANSIENTS[] = "transients";
@@ -396,6 +399,31 @@ void yac_xml_destroy_config_xml() {
 int yac_xml_get_number_of_components() {
    check_init(__LINE__);
    return no_of_components;
+}
+
+int yac_xml_redirect_stdout() {
+
+  check_init(__LINE__);
+  xmlNodePtr redirect_node = get_node_by_name(coupling, REDIRECT);
+
+  int redirect = 0;
+
+  if (redirect_node == NULL) return 0;
+
+  char * value;
+
+  value = (char *) xmlGetProp(redirect_node,
+          (const xmlChar *) REDIRECT_STDOUT);
+
+  redirect = !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR);
+
+  value = (char *) xmlGetProp(redirect_node,
+          (const xmlChar *) REDIRECT_OF_ROOT);
+
+  // increment only if redirect of all processes is requested
+  redirect += !xmlStrcmp((const xmlChar *)value, (const xmlChar *) FALSE_STR);
+
+  return redirect;
 }
 
 int yac_xml_component_name_exists_in_xml(const char * component_name) {

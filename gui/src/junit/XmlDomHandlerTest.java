@@ -214,8 +214,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <components>
 			Map<Integer, Component> components = coupling.getComponents();
 			assertNotNull("components map is null", components);
-			assertTrue("components map size is expected to be 3",
-					components.size() == 3);
+			assertTrue("components map size is expected to be 3", components.size() == 3);
 			Component component1 = components.get(1);
 			assertNotNull(component1);
 			Component component2 = components.get(2);

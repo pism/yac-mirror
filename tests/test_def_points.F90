@@ -92,13 +92,13 @@ program test_def_points
                             grid_name,  &
                             subdomain_id )
 
-  ! same element for each subdomain in this test, but who cares
+  ! same element for each subdomain, but who cares
 
   !  1-------2
   !  |       |
   !  |   o   |
   !  |       |
-  !  3-------4   Eq.
+  !  3-------4   Equator
   !  |       |
   !  |   o   |
   !  |       |

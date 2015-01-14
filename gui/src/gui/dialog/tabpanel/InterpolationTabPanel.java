@@ -39,7 +39,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	private String componentNameLeft;
 	private String componentNameRight;
 	
-	private int interpolations = 0;
+	private int interpNumber = 0;
 
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
@@ -175,12 +175,12 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		
 		if (collection.interpolations != null && collection.interpolations.size() > 0) {
 			for (Interpolation interpolation : collection.interpolations) {
-				addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++, interpolation));
+				addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++, interpolation));
 			}
 		} 
 		
 		while (interpolationPanelsList.size() < 3) { //by default three interpolation to be shown
-			addInterpolationOptionPanel(new InterpolationPanel(this, interpolations++));
+			addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++));
 		}
 		
 		// add them to the intermediate panel
@@ -192,7 +192,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		newButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				addInterpolationOptionPanel(new InterpolationPanel(InterpolationTabPanel.this, interpolations++));
+				addInterpolationOptionPanel(new InterpolationPanel(InterpolationTabPanel.this, interpNumber++));
 				onInterpolationUpdate();
 			}
 		});

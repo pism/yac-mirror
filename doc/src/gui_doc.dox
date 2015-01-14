@@ -4,10 +4,10 @@
  * The folder "gui" contains a Java project for the graphical user interface
  * that lets a user do the coupling configuration with some mouse clicks.
  *
- * The java classes for the GUI are described <a href="../../gui/doc/index.html">in its own set of html files</a>.
+ * The java classes for the GUI are described in the local YAC directory "/gui/doc/index.html" in its own set of html files.
  *
  * To have a look at the current state of the GUI, you can compile and run the
- * Java project. Note that currently it requires to have ant installed on your system.
+ * Java project. Note that currently it requires to have <a href="http://ant.apache.org/">ant</a> installed on your system.
  *
  * \li Navigate to the folder "gui"
  * \li Build the Java project:
@@ -16,10 +16,16 @@
  * ant build
  * \endcode
  *
- * \li Run the main class:
+ * \li Create the runnable jar lib:
  *
  * \code
- * ant CouplingGui
+ * ant create_run_jar
+ * \endcode
+ *
+ * \li Run the program by double clicking on the jar file, or optionally run the command:
+ *
+ * \code
+ * java -jar CouplingGui.jar
  * \endcode
  *
  * These commands should build and run the project without errors. If everything

@@ -458,25 +458,51 @@ static void get_mpiom_cell_mask ( int ncid,
 
   /* Allocate memory to read in coordinates */
 
-  if (mask_ndims != 3) {
+  if (mask_ndims < 3 || mask_ndims > 4) {
      printf ("ERROR in reading MPIOM mask dimension.\n");
      exit(EXIT_FAILURE);
   }
 
   /* get size of arrays */
 
-  size_t dimlen_mask[3]; // dimension size for mask
+  size_t * start;
+  size_t * dimlen_mask;
 
-  for (int i = 0; i < 3; ++i) {
-    status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
-    if (status != NC_NOERR) handle_error(status);
+  dimlen_mask = malloc ( mask_ndims * sizeof(*dimlen_mask)) ; // dimension size for mask
+
+  start = (size_t * ) malloc ( mask_ndims * sizeof(size_t) ) ;
+  for ( unsigned i = 0; i < mask_ndims; ++ i ) start[i] = 0;
+
+
+  switch(mask_ndims) {
+
+  float * temp_cell_mask;
+
+
+  case 3:
+
+    for (int i = 0; i < mask_ndims; ++i) {
+      status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
+      if (status != NC_NOERR) handle_error(status);
+    }
+
+    *nbr_cells = dimlen_mask[1] * dimlen_mask[2];
+
+    break;
+
+  case 4:
+
+    for (int i = 0; i < mask_ndims; ++i) {
+      status = nc_inq_dimlen(ncid, mask_dimids[i], dimlen_mask + i);
+      if (status != NC_NOERR) handle_error(status);
+    }
+
+    *nbr_cells = dimlen_mask[2] * dimlen_mask[3];
+
+    break;
   }
 
-  *nbr_cells = dimlen_mask[1] * dimlen_mask[2];
-
   /* read mask */
-
-  size_t start[3] = {0,0,0};
 
   switch(this_mask_type) {
 
@@ -488,6 +514,13 @@ static void get_mpiom_cell_mask ( int ncid,
 
     status = nc_get_vara (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
     if (status != NC_NOERR) handle_error(status);
+
+    if ( mask_ndims == 4 ) {
+      for ( int i = 0; i < *nbr_cells; ++i ) {
+         if (temp_cell_mask[i] == 1) temp_cell_mask[i] = 0;
+         else temp_cell_mask[i] = 1;
+      }
+    }
 
     *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
 
@@ -501,6 +534,9 @@ static void get_mpiom_cell_mask ( int ncid,
     exit(EXIT_FAILURE);
 
   }
+
+  free(start);
+  free(dimlen_mask);
 
   *mask_type = this_mask_type;
 }

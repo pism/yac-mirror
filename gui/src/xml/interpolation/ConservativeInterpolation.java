@@ -24,9 +24,11 @@ public class ConservativeInterpolation extends Interpolation {
 		
 		@Override
 		public String toString() {
-			if (this == FRACAREA) return "FRACAREA";
-			else if (this == DESTAREA) return "DESTAREA";
-			//FIXME: find out whether we can return null (Maxim Yastremsky)
+			if (this == FRACAREA) {
+				return Dom.Value.FRACAREA;
+			} else if (this == DESTAREA) {
+				return Dom.Value.DESTAREA;
+			}
 			return null;
 		}
 	}

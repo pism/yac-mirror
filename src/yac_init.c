@@ -52,4 +52,5 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
   yac_world_comm = local_comm_new();
 #endif
 
+  return;
 }

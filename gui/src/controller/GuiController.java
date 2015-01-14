@@ -6,6 +6,7 @@ package controller;
 import gui.ComponentPanel;
 import gui.ConnectionsGlassPane;
 import gui.CouplingGui;
+import gui.SettingsPanel;
 import gui.CouplingGui.DialogOption;
 import gui.XmlFileChooser;
 import gui.dialog.CouplingDialog;
@@ -32,8 +33,7 @@ import xml.Timestep;
 import xml.interpolation.Interpolation;
 
 /**
- * @author teresa
- * 
+ * @author Teresa Holfeld, Maxim Yastremsky
  */
 public class GuiController {
 
@@ -55,10 +55,6 @@ public class GuiController {
 		EMPTY, LEFT_LOADED, RIGHT_LOADED, FULLY_LOADED
 	}
 
-	/**
-	 * Private constructor: hide from outside to prevent creation of several
-	 * instances.
-	 */
 	protected GuiController() {
 		model = new Model();
 		state = GuiState.EMPTY;
@@ -277,6 +273,7 @@ public class GuiController {
 	}
 
 	/**
+	 * TODO: to think about refactoring of this similar two methods
 	 * Save coupling as new file.
 	 */
 	public void saveCouplingAs() {
@@ -287,10 +284,12 @@ public class GuiController {
 		saveFileInfo(destination);
 		fileStatus = new FileStatus(gui);
 		try {
-			// As a last check: 
-			// gather all coupling information from the model. TODO
-//			model.loadCouple();
+			
+			model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
+			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+			
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
+			
 			fileStatus.save();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -307,10 +306,11 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
-				// As a last check: 
-				// gather all coupling information from the model.
-//				model.loadCouple();
+				model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
+				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+
 				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
+				
 				fileStatus.save();
 			} catch (XmlDomHandlerException e) {
 				ConsoleErrorHandler.error(e.getMessage());
@@ -337,7 +337,7 @@ public class GuiController {
 			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			model.setConnection(sourceAlign, sourceIndex, index);
-			drawArrow(sourceAlign, align, sourceIndex, index);
+			glassPane.drawArrow(sourceAlign, align, sourceIndex, index);
 			resetLastSelectedTransientPanelIndices();
 			enableAllCheckBoxes();
 		}
@@ -358,13 +358,13 @@ public class GuiController {
 		fileStatus.edit();
 
 		// if source has been checked again
-		if (model.isSource(align, index)
-				&& model.hasSeveral(align.getOther(), index)) {
-			String transientStandardName = model.getTransientStandardName(
-					align, index);
+		if (model.isSource(align, index) && model.hasSeveral(align.getOther(), index)) {
+			
+			String transientStandardName = model.getTransientStandardName(align, index);
+			
 			int connectionsAt = model.getConnectionsAt(align, index).size();
-			int transientPanels = getNumberOfTransientPanels(align.getOther(),
-					transientStandardName);
+			int transientPanels = getNumberOfTransientPanels(align.getOther(), transientStandardName);
+			
 			if (connectionsAt < transientPanels) {
 				checkCheckBox(align, index);
 				return;
@@ -374,7 +374,7 @@ public class GuiController {
 		// if unchecked
 		resetLastSelectedTransientPanelIndices();
 		model.removeConnection(align, index);
-		removeArrows(align, index);
+		glassPane.removeArrowForTransient(align, index);
 
 		uncheckUnconnectedTransientCheckBoxes(align);
 		uncheckUnconnectedTransientCheckBoxes(align.getOther());
@@ -446,21 +446,21 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelVisible(false);
+		gui.setSettingsPanelEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
@@ -468,10 +468,9 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
 		gui.setMenuFileSaveAsEnabled(true);
-		gui.showSettings();
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
-		gui.setSettingsPanelVisible(true);
+		gui.setSettingsPanelEnabled(true);
 		state = GuiState.FULLY_LOADED;
 	}
 	
@@ -492,16 +491,23 @@ public class GuiController {
 		// set up component panels, transient panels
 		ComponentPanel componentPanelLeft = gui.getComponentPanel(Align.LEFT);
 		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
+		
 		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
 		componentPanelRight.setButtonTitle(model.getComponentName(Align.RIGHT));
+		
 		componentPanelLeft.loadTransientPanels(model.getTransientStandardNames(Align.LEFT),
 				model.getGridNames(Align.LEFT), model.getCollectionSizeArray(Align.LEFT));
 		componentPanelRight.loadTransientPanels(model.getTransientStandardNames(Align.RIGHT),
 				model.getGridNames(Align.RIGHT), model.getCollectionSizeArray(Align.RIGHT));
+		
 		componentPanelLeft.doLayout();
 		componentPanelRight.doLayout();
+		
 		componentPanelLeft.repaint();
 		componentPanelRight.repaint();
+		
+		SettingsPanel settingsPanel = gui.getSettingsPanel();
+		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit());
 	}
 
 	private void updateGlassPaneWithConnections() {
@@ -518,7 +524,7 @@ public class GuiController {
 				for (Connection c : model.getConnections()) {
 					check(c.getSourceAlign(), c.getSourceIndex());
 					check(c.getTargetAlign(), c.getTargetIndex());
-					drawArrow(c.getSourceAlign(), c.getTargetAlign(),
+					glassPane.drawArrow(c.getSourceAlign(), c.getTargetAlign(),
 							c.getSourceIndex(), c.getTargetIndex());
 				}
 			}
@@ -623,8 +629,7 @@ public class GuiController {
 	 *            to count
 	 * @return number of items with transientStandardName at align
 	 */
-	private int getNumberOfTransientPanels(Align align,
-			String transientStandardName) {
+	private int getNumberOfTransientPanels(Align align, String transientStandardName) {
 		int number = 0;
 		for (int i = 0; i < model.getSize(align); i++) {
 			if (model.getTransientStandardName(align, i).equals(
@@ -633,29 +638,6 @@ public class GuiController {
 			}
 		}
 		return number;
-	}
-
-	private Point getCheckBoxPosition(Align align, int index) {
-		return gui.getComponentPanel(align).getCheckBoxPosition(index,
-				glassPane);
-	}
-
-	private void drawArrow(Align sourceAlign, Align targetAlign,
-			int sourceIndex, int targetIndex) {
-		Point sourcePosition = getCheckBoxPosition(sourceAlign, sourceIndex);
-		Point targetPosition = getCheckBoxPosition(targetAlign, targetIndex);
-		if (sourceAlign.isLeft()) {
-			glassPane.addArrowLeft(sourcePosition.x, sourcePosition.y,
-					targetPosition.x, targetPosition.y);
-		} else {
-			glassPane.addArrowRight(targetPosition.x, targetPosition.y,
-					sourcePosition.x, sourcePosition.y);
-		}
-	}
-
-	private void removeArrows(Align align, int index) {
-		Point position = getCheckBoxPosition(align, index);
-		glassPane.removeArrowsAt(position.x, position.y);
 	}
 
 	private void showCouplingDialog(JPanel parent, Align align, int index, Connection connection,
@@ -677,6 +659,10 @@ public class GuiController {
 				gridNameRight, componentNameLeft, componentNameRight, timestepUnit, collection);
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
+	}
+
+	public void repaintGlassPane() {
+		glassPane.repaint();
 	}
 	
 }

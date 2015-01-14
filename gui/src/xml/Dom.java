@@ -63,7 +63,9 @@ public class Dom {
 		public static final String USE_TARGET_MASK = "use_target_mask";
 		public static final String METHOD = "method";
 		public static final String MASK_HANDLING = "mask_handling";
+		
 		public static final String N = "n";
+		public static final String WEIGHTED = "weighted";
 		
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
@@ -87,6 +89,9 @@ public class Dom {
 		
 		public static final String FRACAREA = "FRACAREA";
 		public static final String DESTAREA = "DESTAREA";
+		
+		public static final String DISTANCE_WEIGHTED = "DISTANCE_WEIGHTED";
+		public static final String ARITHMETIC_AVERAGE = "ARITHMETIC_AVERAGE";
 	}
 	
 //	public class Default {

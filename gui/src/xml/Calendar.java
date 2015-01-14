@@ -17,15 +17,19 @@ public enum Calendar {
 	}
 	
 	public static Calendar objectFromString(String name) {
-		if (name == null) return null;
-		if (name.equals(PROLEPTIC_GREGORIAN.name)) return PROLEPTIC_GREGORIAN;
-		else if (name.equals(REGULAR_360D.name)) return REGULAR_360D;
-		else if (name.equals(REGULAR_365D.name)) return REGULAR_365D;
-		else return PROLEPTIC_GREGORIAN;
-	}
-	
-	public static Calendar[] toArray() {
-		return new Calendar[] { PROLEPTIC_GREGORIAN, REGULAR_360D, REGULAR_365D };
+		if (name == null) {
+			return null;
+		}
+		
+		if (name.equals(PROLEPTIC_GREGORIAN.name)) {
+			return PROLEPTIC_GREGORIAN;
+		} else if (name.equals(REGULAR_360D.name)) {
+			return REGULAR_360D;
+		} else if (name.equals(REGULAR_365D.name)) {
+			return REGULAR_365D;
+		} else {
+			return PROLEPTIC_GREGORIAN;
+		}
 	}
 	
 	/**

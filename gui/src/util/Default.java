@@ -16,10 +16,19 @@ import xml.interpolation.InterpolationMethod;
 
 public class Default {
 
-	public static final String DATE_START = "1850-01-01T00:00:00.000";
-	public static final String DATE_END = "2100-01-01T00:00:00.000";
-	private static final Calendar CALENDAR = Calendar.PROLEPTIC_GREGORIAN;
-	public static final Dates DATES = new Dates(DATE_START, DATE_END, CALENDAR);
+	public static final String DATE_FORMAT = "Gyyyy-MM-dd'T'HH:mm:ss.SSS";
+	
+	/**
+	 * Start date for coupling, should be written according {@link Default#DATE_FORMAT}
+	 */
+	public static final String START_DATE = "1800-01-01T00:00:00.000";
+	/**
+	 * End date for coupling, should be written according {@link Default#DATE_FORMAT}
+	 */
+	public static final String END_DATE = "2100-01-01T00:00:00.000";
+	
+	public static final Calendar CALENDAR = Calendar.PROLEPTIC_GREGORIAN;
+	public static final Dates DATES = new Dates(START_DATE, END_DATE, CALENDAR);
 
 	public static final TimestepUnit TIMESTEP_UNIT = TimestepUnit.SECOND;
 
@@ -45,11 +54,12 @@ public class Default {
 
 	public static final String INTERPOLATION_ATTR_MASK_HANDLING = "none";
 	public static final String INTERPOLATION_ATTR_N = "1";
+	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	
 	// TODO: to check default values of Conservative interpolation
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
 	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
-	public static final String INTERPOLATION_ATTR_NORMALISATION = "FRACAREA";
+	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.FRACAREA;
 	
 	public static final String INTERPOLATION_ATTR_POLYNOMIAL_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_GAUSS_ORDER = "1";
@@ -70,8 +80,6 @@ public class Default {
 		}
 		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
 
-		String[] attribute1 = null;
-		String[] attribute2 = null;
 		List<String[]> attributes = null;
 
 		switch (interpolationMethod) {		//TODO: refactor method: remove variables attr1 and attr2
@@ -80,14 +88,13 @@ public class Default {
 		case BICUBIC:
 			break;
 		case AVERAGE:
-			attribute1 = new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE};
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
 		case N_NEAREST_NEIGHBOR:
-			attribute1 = new String[] { Dom.Attribute.N, INTERPOLATION_ATTR_N };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] {Dom.Attribute.N, INTERPOLATION_ATTR_N});
+			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
@@ -98,16 +105,13 @@ public class Default {
 		case INDEX_BASED:
 			break;
 		case PATCH_RECOVERY:
-			attribute1 = new String[] { Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER };
-			attribute2 = new String[] { Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
-			attributes.add(attribute2);
+			attributes.add(new String[] {Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER});
+			attributes.add(new String[] {Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER});
 			break;
 		case FIXED_VALUE:
-			attribute1 = new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE };
 			attributes = new ArrayList<String[]>();
-			attributes.add(attribute1);
+			attributes.add(new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE });
 			break;
 		case USER_DEFINED:
 			break;

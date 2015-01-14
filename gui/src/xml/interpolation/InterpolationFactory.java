@@ -4,6 +4,7 @@ import java.util.List;
 
 import xml.Dom;
 import xml.interpolation.ConservativeInterpolation.Normalisation;
+import xml.interpolation.NNearestNeighborInterpolation.Weighted;
 
 public class InterpolationFactory {
 	
@@ -67,15 +68,26 @@ public class InterpolationFactory {
 	
 	private static NNearestNeighborInterpolation createNNearestNeighbor(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 1);
-			String[] attribute = attributes.get(0);
-			checkAttributeLength(attribute);
-			checkAttributeName(attribute, Dom.Attribute.N);
-			int n = Integer.parseInt(attribute[1]);
+			checkAttributesSize(attributes, 2);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.N);
+			
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			
+			int n = Integer.parseInt(attribute1[1]);
 			if (n < 1) {
 				throw new IllegalArgumentException("n must be bigger than 0");
 			}
-			return new NNearestNeighborInterpolation(n);
+			if (!Weighted.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("Weighted String invalid");
+			}
+			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			
+			return new NNearestNeighborInterpolation(n, weighted);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
@@ -122,17 +134,19 @@ public class InterpolationFactory {
 	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 2);
+			
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
-			
-			checkAttributeName(attribute1, Dom.Attribute.POLYNOMIAL_ORDER);
+			checkAttributeName(attribute1, Dom.Attribute.GAUSS_ORDER);
 			checkPositiveInteger(attribute1[1]);
+			
 			String[] attribute2 = attributes.get(1);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.GAUSS_ORDER);
+			checkAttributeName(attribute2, Dom.Attribute.POLYNOMIAL_ORDER);
 			checkPositiveInteger(attribute2[1]);
-			int polynomialOrder = Integer.parseInt(attribute1[1]);
-			int gaussOrder = Integer.parseInt(attribute2[1]);
+			
+			int gaussOrder = Integer.parseInt(attribute1[1]);
+			int polynomialOrder = Integer.parseInt(attribute2[1]);
 			return new PatchRecoveryInterpolation(polynomialOrder, gaussOrder);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);

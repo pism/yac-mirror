@@ -5,6 +5,12 @@ import java.util.Map;
 
 import xml.Dom.Schema;
 
+/**
+ * Java representation of {@code <component>} xml element.
+ * 
+ * @author Maxim Yastremsky
+ *
+ */
 public class Component {
 	
 	private Schema schema;
@@ -26,8 +32,7 @@ public class Component {
 	/**
 	 * Compares two Component by their id value.
 	 */
-	public static Comparator<Component> idComparator = 
-			new Comparator<Component>() {
+	public static Comparator<Component> idComparator = new Comparator<Component>() {
 		@Override
 		public int compare(Component component1, Component component2) {
 			return (component1.id - component2.id);

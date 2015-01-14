@@ -482,7 +482,7 @@ call to yac_cfinalize.
    - \ref yac_fget_localcomm
    - \ref yac_fdef_subdomain
    - \ref yac_fconnect_subdomains
-   - \ref mo_yac_yac_finter::yac_fdef_points "yac_fdef_points (*)"
+   - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
    - \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"
    - \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"
    - \ref yac_fdef_field

@@ -93,8 +93,8 @@ int main () {
   size = 1;
 #endif
 
-  int lenstr = (int) strlen(comp_name);
-  yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
+  //int lenstr = (int) strlen(comp_name);
+  //yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 

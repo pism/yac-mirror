@@ -97,9 +97,9 @@ struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
  * -# Compute great circle L with base plane collinear to |c p| and orthogonal to v
  * -# Partition data
  *    -# Set I to subset of S intersecting L
- *    -# Set T to subset of S\I with positive scalar product to normal vector of L
+ *    -# Set T to subset of S/I with positive scalar product to normal vector of L
  *       - Ti = recurspart(T, norm(L)) if |T| > threshold t else Ti = list(T)
- *    -# Set U to subset of S\I with negative scalar product to normal vector of L
+ *    -# Set U to subset of S/I with negative scalar product to normal vector of L
  *       - Ui = recurspart(U, norm(L)) if |U| > threshold t else Ui = list(U)
  * -# return node(list(I), Ti, Ui, L, alpha=angle over L containing I)
  *

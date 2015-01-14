@@ -191,8 +191,6 @@ program test_def_elements
                            y_vertices,               &
                            cell_to_vertex_nu )
 
-  ! perform another reasonable test for def_elements
-
   ! Finally, connect the subdomains
 
   domain_id = 0
@@ -200,7 +198,7 @@ program test_def_elements
   call yac_fconnect_subdomains ( comp_id, nbr_subdomains, subdomain_id, domain_id )  
  
 #ifdef VERBOSE
-  print *, ' yac_fconnect_subdomains worked with domain_id ', domain_id
+  print *, " yac_fconnect_subdomains worked with domain_id ", domain_id
 #endif
 
   result = ( domain_id /= -99 )

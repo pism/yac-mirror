@@ -402,27 +402,20 @@ void generate_transient_src(struct transient * transient) {
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx,
-                                                i, "distance_weighted")) {
+                                                i, "weighted")) {
 
-            const char * distance_weighted_str =
+            const char * weighted_str =
               yac_xml_get_interpolation_parameter_value_string(
                 transient->couple_idx, transient->transient_idx, i,
-                "distance_weighted");
+                "weighted");
 
-            if (!strcmp(distance_weighted_str, "true") ||
-                !strcmp(distance_weighted_str, "True") ||
-                !strcmp(distance_weighted_str, "TRUE")) {
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
 
                 distance_weighted = 1;
-            } else if (!(!strcmp(distance_weighted_str, "false") ||
-                         !strcmp(distance_weighted_str, "False") ||
-                         !strcmp(distance_weighted_str, "FALSE"))) {
-
-              abort_message("ERROR: invalid value for n-nearest neighbour "
-              "XML parameter distance_weighted", __FILE__, __LINE__);
             }
 
-            yac_xml_free_xml_string(distance_weighted_str);
+            yac_xml_free_xml_string(weighted_str);
         }
 
         transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;

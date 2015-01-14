@@ -213,6 +213,25 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
   struct component * component = component_new(comp_name);
 
   *comp_id = pointer_to_unique_id(component);
+
+  int redirect = yac_xml_redirect_stdout();
+
+  if ( redirect ) {
+      int ierr;
+      int lenstr = (int) strlen(comp_name);
+#ifdef USE_MPI
+      struct communicator * comm =
+        component_get_communicator(unique_id_to_pointer(*comp_id));
+      int rank = get_comm_rank (comm);
+      int size = get_comm_size (comm);
+      if ( redirect == 1 )
+        yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // only root
+      else
+	yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierr ); // all redirect
+#else
+      yac_redirstdout ( comp_name, lenstr, 1, 0, 1, &ierr );
+#endif
+  }
 }
 
 /* ---------------------------------------------------------------------- */
