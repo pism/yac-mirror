@@ -120,7 +120,7 @@ void compute_overlap_areas(unsigned N,
   /* Get the partial areas for the overlapping regions */
 
   for (unsigned n = 0; n < N; n++) {
-    partial_areas[n] = huiliers_area (overlap_buffer[n]);
+    partial_areas[n] = yac_huiliers_area (overlap_buffer[n]);
     // we cannot use pole_area because it is rather inaccurate for great circle
     // edges that are nearly circles of longitude
     //partial_areas[n] = pole_area (overlap_buffer[n]);
@@ -237,7 +237,7 @@ void compute_concave_overlap_areas (unsigned N,
     /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
 
     for (unsigned n = 0; n < N; n++) {
-      partial_areas[n] += huiliers_area (overlap_buffer[n]);
+      partial_areas[n] += yac_huiliers_area (overlap_buffer[n]);
       // we cannot use pole_area because it is rather inaccurate for great circle
       // edges that are nearly circles of longitude
       //partial_areas[n] = pole_area (overlap_buffer[n]);
@@ -450,7 +450,7 @@ static void get_edge_middle_point(double a[3], double b[3],
 }
 
 /**
- * cell clipping using Sutherland–Hodgman algorithm;
+ * cell clipping using Sutherland-Hodgman algorithm;
  */
 void point_list_clipping(struct point_list * source_list, int source_ordering,
                          struct point_list target_list, int target_ordering,

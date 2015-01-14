@@ -183,7 +183,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -288,7 +288,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -362,7 +362,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -416,7 +416,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -508,7 +508,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -581,7 +581,7 @@ int main (void) {
 
   compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-  tgt_area = huiliers_area(TargetCell);
+  tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
@@ -673,11 +673,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    tgt_area = pole_area(TargetCell);
+    tgt_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
-    if ( fabs(tgt_area) > area_tol() ) {
+    if ( fabs(tgt_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -739,11 +739,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    tgt_area = pole_area(TargetCell);
+    tgt_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
-    if ( fabs(tgt_area) > area_tol() ) {
+    if ( fabs(tgt_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -805,11 +805,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(SourceCell[0]);
+    ref_area = yac_pole_area(SourceCell[0]);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -892,11 +892,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -972,11 +972,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
@@ -1092,11 +1092,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 12.) error in partial area computation\n");
     }
 
@@ -1181,11 +1181,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 13.) error in partial area computation\n");
     }
 
@@ -1262,11 +1262,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 14.) error in partial area computation\n");
     }
 
@@ -1333,11 +1333,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    ref_area = pole_area(TargetCell);
+    ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() ) {
+    if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 15.) error in partial area computation\n");
     }
 
@@ -1431,11 +1431,11 @@ int main (void) {
 
     compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
 
-    double ref_area = pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() )
+    if ( fabs(ref_area) > yac_area_tol() )
       PUT_ERR("test 16.) error in partial area computation\n");
   }
 
@@ -1488,11 +1488,11 @@ int main (void) {
 
     compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area);
 
-    double ref_area = pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() )
+    if ( fabs(ref_area) > yac_area_tol() )
       PUT_ERR("test 17.) error in partial area computation\n");
   }
 
@@ -1581,11 +1581,11 @@ int main (void) {
 
     compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area);
 
-    double ref_area = pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
-    if ( fabs(ref_area) > area_tol() )
+    if ( fabs(ref_area) > yac_area_tol() )
       PUT_ERR("test 18.) error in partial area computation\n");
   }
 

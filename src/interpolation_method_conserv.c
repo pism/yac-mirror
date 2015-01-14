@@ -1366,7 +1366,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     compute_concave_overlap_areas ( nSourceCells, SourceCell, TargetCell,
                                     &x_coordinates[n], &y_coordinates[n], areas);
 
-    double target_cell_area = huiliers_area(TargetCell);
+    double target_cell_area = yac_huiliers_area(TargetCell);
 
     //! \todo how to we handle the case when the area of the target cell is
     //!       around the area tolerance of the computation
