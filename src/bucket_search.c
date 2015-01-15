@@ -200,15 +200,15 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    position_x = malloc (num_x_coords * sizeof(*position_x));
    position_y = malloc (num_y_coords * sizeof(*position_y));
 
-   bisection_search(x_coords, num_x_coords, 
-            bucket_search->bucket_grid_x_coords, 
-            bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 2*M_PI);
+   yac_bisection_search(x_coords, num_x_coords, 
+                        bucket_search->bucket_grid_x_coords,
+                        bucket_search->num_buckets[0]+1,
+                        position_x, found_x, 2*M_PI);
 
-   bisection_search(y_coords, num_y_coords, 
-            bucket_search->bucket_grid_y_coords, 
-            bucket_search->num_buckets[1]+1, 
-            position_y, found_y, 0);
+   yac_bisection_search(y_coords, num_y_coords, 
+                        bucket_search->bucket_grid_y_coords,
+                        bucket_search->num_buckets[1]+1,
+                        position_y, found_y, 0);
 
    //----------------------------------------------
    // generate initial cell->bucket dependency list
@@ -379,15 +379,15 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    int found_y[grid_cell.num_corners];
    int position_y[grid_cell.num_corners];
 
-   bisection_search(grid_cell.coordinates_x, grid_cell.num_corners, 
-                    bucket_search->bucket_grid_x_coords, 
-                    bucket_search->num_buckets[0]+1, 
-                    position_x, found_x, 2*M_PI);
+   yac_bisection_search(grid_cell.coordinates_x, grid_cell.num_corners, 
+                        bucket_search->bucket_grid_x_coords,
+                        bucket_search->num_buckets[0]+1,
+                        position_x, found_x, 2*M_PI);
 
-   bisection_search(grid_cell.coordinates_y, grid_cell.num_corners, 
-                    bucket_search->bucket_grid_y_coords, 
-                    bucket_search->num_buckets[1]+1, 
-                    position_y, found_y, 0);
+   yac_bisection_search(grid_cell.coordinates_y, grid_cell.num_corners, 
+                        bucket_search->bucket_grid_y_coords,
+                        bucket_search->num_buckets[1]+1,
+                        position_y, found_y, 0);
 
    //----------------------------------------------
    // generate initial cell->bucket dependency list
@@ -771,15 +771,15 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    position_x = malloc (num_x_coords * sizeof(*position_x));
    position_y = malloc (num_y_coords * sizeof(*position_y));
 
-   bisection_search(x_coords, num_x_coords, 
-            bucket_search->bucket_grid_x_coords, 
-            bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 2*M_PI);
+   yac_bisection_search(x_coords, num_x_coords, 
+                        bucket_search->bucket_grid_x_coords,
+                        bucket_search->num_buckets[0]+1,
+                        position_x, found_x, 2*M_PI);
 
-   bisection_search(y_coords, num_y_coords, 
-            bucket_search->bucket_grid_y_coords, 
-            bucket_search->num_buckets[1]+1, 
-            position_y, found_y, 0);
+   yac_bisection_search(y_coords, num_y_coords, 
+                        bucket_search->bucket_grid_y_coords,
+                        bucket_search->num_buckets[1]+1,
+                        position_y, found_y, 0);
 
    //----------------------------------------------------------
    // use inital cell-to-bucket-results to find the find the
@@ -879,15 +879,15 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    position_x = malloc (num_points * sizeof(*position_x));
    position_y = malloc (num_points * sizeof(*position_y));
 
-   bisection_search(x_coordinates, num_points, 
-            bucket_search->bucket_grid_x_coords, 
-            bucket_search->num_buckets[0]+1, 
-            position_x, found_x, 2*M_PI);
+   yac_bisection_search(x_coordinates, num_points, 
+                        bucket_search->bucket_grid_x_coords,
+                        bucket_search->num_buckets[0]+1,
+                        position_x, found_x, 2*M_PI);
 
-   bisection_search(y_coordinates, num_points, 
-            bucket_search->bucket_grid_y_coords, 
-            bucket_search->num_buckets[1]+1, 
-            position_y, found_y, 0);
+   yac_bisection_search(y_coordinates, num_points, 
+                        bucket_search->bucket_grid_y_coords,
+                        bucket_search->num_buckets[1]+1,
+                        position_y, found_y, 0);
 
    //----------------------------------------------------------
    // use initial cell-to-bucket-results to find the find the
