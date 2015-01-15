@@ -759,12 +759,12 @@ static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
 
    get_grid_cell_unstruct(grid, cell_index, cell);
    if (cell->num_corners == 3) {
-      get_cell_bounding_circle_unstruct_triangle(cell->coordinates_xyz + 0*3,
-                                                 cell->coordinates_xyz + 1*3,
-                                                 cell->coordinates_xyz + 2*3,
-                                                 bnd_circle);
+      yac_get_cell_bounding_circle_unstruct_triangle(cell->coordinates_xyz + 0*3,
+                                                     cell->coordinates_xyz + 1*3,
+                                                     cell->coordinates_xyz + 2*3,
+                                                     bnd_circle);
    } else
-      get_cell_bounding_circle(*cell, bnd_circle);
+      yac_get_cell_bounding_circle(*cell, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index) {
@@ -890,7 +890,7 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
    double const tol = 1.0e-12;
    struct bounding_circle circle;
 
-   get_grid_bounding_circle(grid, &circle);
+   yac_get_grid_bounding_circle(grid, &circle);
 
    // check if the grid covers the whole sphere
    if (circle.inc_angle - tol >= M_PI) {

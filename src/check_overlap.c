@@ -82,7 +82,7 @@ int point_in_cell (struct point point, double point_coords[3],
                    struct grid_cell cell) {
 
    struct bounding_circle bnd_circle;
-   get_cell_bounding_circle(cell, &bnd_circle);
+   yac_get_cell_bounding_circle(cell, &bnd_circle);
 
    return point_in_cell2(point, point_coords, cell, bnd_circle);
 }
@@ -93,7 +93,7 @@ int point_in_cell2 (struct point point, double point_coords[3],
 
    // check whether the point is within the bounding circle of the cell;
 
-   if (!point_in_bounding_circle_vec(point_coords, &bnd_circle))
+   if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
       return 1 == 0;
 
    double second_point[3];
@@ -296,8 +296,8 @@ int check_overlap_cells (struct grid_cell const cell_a,
    struct bounding_circle circle_a, circle_b;
 
    // get the bounding circles of both cells
-   get_cell_bounding_circle(cell_a, &circle_a);
-   get_cell_bounding_circle(cell_b, &circle_b);
+   yac_get_cell_bounding_circle(cell_a, &circle_a);
+   yac_get_cell_bounding_circle(cell_b, &circle_b);
 
    return check_overlap_cells2(cell_a, circle_a, cell_b, circle_b);
 }
@@ -316,7 +316,7 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
    unsigned i, j;
 
    // check whether the cells have the potential to overlap
-   if (!extents_overlap(&circle_a, &circle_b)) return 0;
+   if (!yac_extents_overlap(&circle_a, &circle_b)) return 0;
 
    // Test for exact matches
    if (exact (cell_a, cell_b)) return 1;

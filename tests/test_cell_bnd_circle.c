@@ -244,10 +244,10 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
          struct bounding_circle bnd_circle[3];
 
-         get_cell_bounding_circle(cell, bnd_circle+0);
-         get_cell_bounding_circle_unstruct_triangle(
+         yac_get_cell_bounding_circle(cell, bnd_circle+0);
+         yac_get_cell_bounding_circle_unstruct_triangle(
             coords[0], coords[1], coords[2], bnd_circle+1);
-         get_cell_circumscribe_circle_unstruct_triangle(
+         yac_get_cell_circumscribe_circle_unstruct_triangle(
             coords[0], coords[1], coords[2], bnd_circle+2);
 
          if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
@@ -291,7 +291,7 @@ void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
          struct bounding_circle bnd_circle;
 
-         get_cell_bounding_circle(cell, &bnd_circle);
+         yac_get_cell_bounding_circle(cell, &bnd_circle);
 
          test_circle(cell, bnd_circle);
       }
@@ -338,13 +338,13 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          struct bounding_circle bnd_circle[3];
 
-         get_cell_bounding_circle(cell, bnd_circle+0);
-         get_cell_bounding_circle_reg_quad(coords[0], coords[1],
-                                           coords[2], coords[3],
-                                           bnd_circle+1);
-         get_cell_circumscribe_circle_reg_quad(coords[0], coords[1],
+         yac_get_cell_bounding_circle(cell, bnd_circle+0);
+         yac_get_cell_bounding_circle_reg_quad(coords[0], coords[1],
                                                coords[2], coords[3],
-                                               bnd_circle+2);
+                                               bnd_circle+1);
+         yac_get_cell_circumscribe_circle_reg_quad(coords[0], coords[1],
+                                                   coords[2], coords[3],
+                                                   bnd_circle+2);
 
          if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
             PUT_ERR("get_cell_bounding_circle_reg_quad did not "

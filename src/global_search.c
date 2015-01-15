@@ -1102,7 +1102,7 @@ void get_matching_local_data(struct global_search * search,
    for (i = 0; i < num_extents; ++i) {
 
       for (j = 0; j < search->local_domain->num_subdomains; ++j)
-         if (extents_overlap(search->local_extents+j, extents+i)) break;
+         if (yac_extents_overlap(search->local_extents+j, extents+i)) break;
 
       if (j != search->local_domain->num_subdomains) {
 

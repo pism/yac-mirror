@@ -719,7 +719,7 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
          cell);
 
-      get_cell_bounding_circle(*cell, &cell_bnd_circle);
+      yac_get_cell_bounding_circle(*cell, &cell_bnd_circle);
 
       double curr_angle;
 
@@ -789,9 +789,9 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             grid = get_subdomain_grid(*domain, j);
             global_ids = get_global_ids(domain, j, CELL);
 
-            get_matching_grid_cells(grid, curr_tgt_point_data->circle, NULL,
-                                    0, &local_cell_ids, &local_cell_ids_array_size,
-                                    &num_cell_ids, 0);
+            yac_get_matching_grid_cells(grid, curr_tgt_point_data->circle, NULL,
+                                        0, &local_cell_ids, &local_cell_ids_array_size,
+                                        &num_cell_ids, 0);
 
             for (k = 0; k < num_cell_ids; ++k) {
 
@@ -2116,7 +2116,7 @@ static void check_initial_cells(struct search_data * search_data,
 
          struct bounding_circle cell_circle;
 
-         get_cell_bounding_circle(cell, &cell_circle);
+         yac_get_cell_bounding_circle(cell, &cell_circle);
 
          for (k = 0; k < num_missing_cells; ++k) {
 

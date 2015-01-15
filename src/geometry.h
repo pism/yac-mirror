@@ -451,8 +451,8 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
  * @param[in] cell grid cell (coordinates have to be in radian)
  * @param[out] bnd_circle bounding circle of the grid cell
  */
-void get_cell_bounding_circle(struct grid_cell cell,
-                              struct bounding_circle * bnd_circle);
+void yac_get_cell_bounding_circle(struct grid_cell cell,
+                                  struct bounding_circle * bnd_circle);
 
 /**
  * computes the circumscribe circle for a triangle on the sphere
@@ -462,7 +462,7 @@ void get_cell_bounding_circle(struct grid_cell cell,
  * @param[out] bnd_circle circumscribe circle
  * @remark it is assumed that all three edges of the triangle are great circles
  */
-void get_cell_circumscribe_circle_unstruct_triangle(
+void yac_get_cell_circumscribe_circle_unstruct_triangle(
    double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
 
 /**
@@ -473,7 +473,7 @@ void get_cell_circumscribe_circle_unstruct_triangle(
  * @param[out] bnd_circle bounding circle
  * @remark it is assumed that all three edges of the triangle are great circles
  */
-void get_cell_bounding_circle_unstruct_triangle(
+void yac_get_cell_bounding_circle_unstruct_triangle(
    double a[3], double b[3], double c[3], struct bounding_circle * bnd_circle);
 
 /**
@@ -486,7 +486,7 @@ void get_cell_bounding_circle_unstruct_triangle(
  * @remark it is assumed that all edges of the quad are either circles of
  *         longitude or latitude
  */
-void get_cell_circumscribe_circle_reg_quad(
+void yac_get_cell_circumscribe_circle_reg_quad(
    double a[3], double b[3], double c[3], double d[3],
    struct bounding_circle * bnd_circle);
 
@@ -500,7 +500,7 @@ void get_cell_circumscribe_circle_reg_quad(
  * @remark it is assumed that all edges of the quad are either circles of
  *         longitude or latitude
  */
-void get_cell_bounding_circle_reg_quad(
+void yac_get_cell_bounding_circle_reg_quad(
    double a[3], double b[3], double c[3], double d[3],
    struct bounding_circle * bnd_circle);
 
@@ -513,7 +513,7 @@ void get_cell_bounding_circle_reg_quad(
  * @param[in] grid
  * @param[out] bnd_circle bounding circle of the grid
  */
-void get_grid_bounding_circle(struct grid * grid,
+void yac_get_grid_bounding_circle(struct grid * grid,
                               struct bounding_circle * bnd_circle);
 
 /**
@@ -531,11 +531,11 @@ void get_grid_bounding_circle(struct grid * grid,
  * \remark *local_ids == NULL and *curr_local_ids_array_size == 0 are valid input values
  * \remark if matching_cells == NULL or local_ids == NULL the respective data is not returned by this routine
  */
-void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
-                             struct grid_cell ** matching_cells,
-                             unsigned * curr_matching_cells_array_size,
-                             unsigned ** local_ids, unsigned * curr_local_ids_array_size,
-                             unsigned * num_matching_cells, unsigned offset);
+void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
+                                 struct grid_cell ** matching_cells,
+                                 unsigned * curr_matching_cells_array_size,
+                                 unsigned ** local_ids, unsigned * curr_local_ids_array_size,
+                                 unsigned * num_matching_cells, unsigned offset);
 
 /**
  * checks whether two extents overlap
@@ -543,8 +543,8 @@ void get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
  * @param[in] extent_b bounding circle
  * @return 0 if the bounding circles do not overlap
  */
-unsigned extents_overlap(struct bounding_circle * extent_a,
-                         struct bounding_circle * extent_b);
+unsigned yac_extents_overlap(struct bounding_circle * extent_a,
+                             struct bounding_circle * extent_b);
 
 /**
  * checks whether a point is within a bounding circle
@@ -552,8 +552,8 @@ unsigned extents_overlap(struct bounding_circle * extent_a,
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
-unsigned point_in_bounding_circle(struct point point,
-                                  struct bounding_circle * bnd_circle);
+unsigned yac_point_in_bounding_circle(struct point point,
+                                      struct bounding_circle * bnd_circle);
 
 /**
  * checks whether a point is within a bounding circle
@@ -561,8 +561,8 @@ unsigned point_in_bounding_circle(struct point point,
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
-unsigned point_in_bounding_circle_vec(double point_vector[3],
-                                      struct bounding_circle * bnd_circle);
+unsigned yac_point_in_bounding_circle_vec(double point_vector[3],
+                                          struct bounding_circle * bnd_circle);
 
 /**
  * converts lon-lat coordinates into xyz ones
@@ -713,7 +713,7 @@ static inline int points_are_identically(double * a, double * b) {
  * @param[in] b point coordinates of point b (in rad)
  * @return great circle distance in rad between both points
  */
-double get_point_angle(struct point * a, struct point * b);
+double yac_get_point_angle(struct point * a, struct point * b);
 
 /**
  * determines whether two edges intersect

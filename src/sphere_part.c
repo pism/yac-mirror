@@ -583,7 +583,7 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
 
    struct bounding_circle circle_a;
 
-   get_cell_bounding_circle(cell, &circle_a);
+   yac_get_cell_bounding_circle(cell, &circle_a);
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 

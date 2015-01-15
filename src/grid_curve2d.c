@@ -764,7 +764,7 @@ static void get_grid_cell2_curve2d(struct grid * grid, unsigned cell_index,
                                    struct bounding_circle * bnd_circle) {
 
   get_grid_cell_curve2d(grid, cell_index, cell);
-  get_cell_bounding_circle(*cell, bnd_circle);
+  yac_get_cell_bounding_circle(*cell, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_curve2d(struct grid * grid, unsigned corner_index) {

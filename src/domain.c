@@ -622,7 +622,7 @@ void get_subdomain_extents(struct domain domain,
 
    for (i = 0; i < domain.num_subdomains; ++i) {
 
-      get_grid_bounding_circle(domain.subdomains[i]->grid, extents+i);
+      yac_get_grid_bounding_circle(domain.subdomains[i]->grid, extents+i);
    }
 }
 
@@ -680,10 +680,10 @@ void get_matching_domain_cells(struct domain domain,
 
       unsigned curr_num_matching_cells;
 
-      get_matching_grid_cells(domain.subdomains[i]->grid, extent, matching_cells,
-                              curr_matching_cells_array_size, (unsigned**)global_ids,
-                              curr_global_ids_array_size, &curr_num_matching_cells,
-                              offset);
+      yac_get_matching_grid_cells(domain.subdomains[i]->grid, extent, matching_cells,
+                                  curr_matching_cells_array_size, (unsigned**)global_ids,
+                                  curr_global_ids_array_size, &curr_num_matching_cells,
+                                  offset);
 
       if (global_ids != NULL) {
          // translate the local ids returned by get_matching_grid_cells into global ones

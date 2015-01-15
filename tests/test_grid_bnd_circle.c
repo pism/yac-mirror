@@ -68,7 +68,7 @@ int main (void) {
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 
@@ -105,7 +105,7 @@ int main (void) {
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 
@@ -143,7 +143,7 @@ int main (void) {
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 

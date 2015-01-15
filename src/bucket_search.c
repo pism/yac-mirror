@@ -496,7 +496,7 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
 
    struct bounding_circle bnd_circle;
 
-   get_cell_bounding_circle(grid_cell, &bnd_circle);
+   yac_get_cell_bounding_circle(grid_cell, &bnd_circle);
    find_overlapping_cells_s (grid_cell, bnd_circle, bucket_search->bucket_grid,
                              buckets, num_buckets, deps, deps_size, num_deps,
                              src_index, tgts_already_touched, stack, stack_size);
@@ -725,7 +725,7 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
 
    struct bounding_circle bnd_circle;
 
-   get_cell_bounding_circle(cell, &bnd_circle);
+   yac_get_cell_bounding_circle(cell, &bnd_circle);
    find_overlapping_cells_s (cell, bnd_circle, bucket_search->grid_data,
                              initial_tgt_to_src_cells, initial_num_cells,
                              cells, cells_size, n_cells, 3, helper_array,
