@@ -837,7 +837,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
          LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
 
          // if the target point is within the current source cell
-         if (point_in_cell(tgt_point, tgt_coords, src_cell)) {
+         if (yac_point_in_cell(tgt_point, tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];
@@ -938,7 +938,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
          LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
 
          // if the target point is within the current source cell
-         if (point_in_cell(tgt_point, tgt_coords, src_cell)) {
+         if (yac_point_in_cell(tgt_point, tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];

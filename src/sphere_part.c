@@ -551,7 +551,7 @@ static void sphere_part_do_cell_search(struct grid_search * search,
          get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                         &cell_b, &circle_b);
 
-         if (check_overlap_cells2(cell_a, circle_a, cell_b, circle_b)) {
+         if (yac_check_overlap_cells2(cell_a, circle_a, cell_b, circle_b)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];
@@ -606,7 +606,7 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
       get_grid_cell2(sp_search->grid_data, (*cells)[j],
                      &cell_b, &circle_b);
 
-      if (check_overlap_cells2(cell, circle_a, cell_b, circle_b))
+      if (yac_check_overlap_cells2(cell, circle_a, cell_b, circle_b))
          (*cells)[n_cells_final++] = (*cells)[j];
    }
 
@@ -667,7 +667,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
          get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                         &cell, &bnd_circle);
 
-         if (point_in_cell2(point, point_3d, cell, bnd_circle)) {
+         if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];
@@ -738,7 +738,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
          get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                         &cell, &bnd_circle);
 
-         if (point_in_cell2(point, point_3d, cell, bnd_circle)) {
+         if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];

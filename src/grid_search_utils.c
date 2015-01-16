@@ -200,7 +200,7 @@ static int check_point_grid_cells_(struct point point, double point_coords[3],
 
       get_grid_cell2(point_grid, cell_indices[i], &cell, &bnd_circle);
 
-      if (point_in_cell2(point, point_coords, cell, bnd_circle)) {
+      if (yac_point_in_cell2(point, point_coords, cell, bnd_circle)) {
 
          *matching_point_cell_index = cell_indices[i];
 

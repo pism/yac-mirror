@@ -83,8 +83,8 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
       // TODO: this check needs to be revisited because it has problems at the
       //       poles and does not take different properties of regular and
       //       unstructured grids into account
-      if (check_overlap_cells2(src_cell, src_bnd_circle,
-                               tgt_grid_cell, tgt_bnd_circle)) {
+      if (yac_check_overlap_cells2(src_cell, src_bnd_circle,
+                                   tgt_grid_cell, tgt_bnd_circle)) {
 
          //check whether the current dependency list can hold another dependency
          ENSURE_ARRAY_SIZE(*deps, *deps_size, *num_deps+1);

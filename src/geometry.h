@@ -85,8 +85,8 @@ struct bounding_circle {
  * @return 0 if both cells do not overlap
  * @see check_overlap_cells
  */
-int check_overlap_cells (struct grid_cell const cell_a, 
-                         struct grid_cell const cell_b);
+int yac_check_overlap_cells (struct grid_cell const cell_a, 
+                             struct grid_cell const cell_b);
 
 /**
  * checks whether two cells overlap \n
@@ -97,10 +97,10 @@ int check_overlap_cells (struct grid_cell const cell_a,
  * @return 0 if both cells do not overlap
  * @see check_overlap_cells
  */
-int check_overlap_cells2 (struct grid_cell const cell_a,
-                          struct bounding_circle circle_a,
-                          struct grid_cell const cell_b,
-                          struct bounding_circle circle_b);
+int yac_check_overlap_cells2 (struct grid_cell const cell_a,
+                              struct bounding_circle circle_a,
+                              struct grid_cell const cell_b,
+                              struct bounding_circle circle_b);
 
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
@@ -113,8 +113,8 @@ int check_overlap_cells2 (struct grid_cell const cell_a,
  * @param[in] cell
  * @return 0 if the point is not in the cell
  */
-int point_in_cell (struct point point, double point_coords[3],
-                   struct grid_cell cell);
+int yac_point_in_cell (struct point point, double point_coords[3],
+                       struct grid_cell cell);
 
 /** \example test_point_in_cell.c
  * This contains examples on how to use point_in_cell.
@@ -128,8 +128,8 @@ int point_in_cell (struct point point, double point_coords[3],
  * @param[in] bnd_circle
  * @return 0 if the point is not in the cell
  */
-int point_in_cell2 (struct point point,  double point_coords[3],
-                    struct grid_cell cell, struct bounding_circle bnd_circle);
+int yac_point_in_cell2 (struct point point,  double point_coords[3],
+                        struct grid_cell cell, struct bounding_circle bnd_circle);
 
 /**
  * computes the angle between two longitude coordinates (in rad) \n

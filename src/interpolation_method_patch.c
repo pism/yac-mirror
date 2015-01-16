@@ -1442,8 +1442,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
 
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
-              if ( point_in_cell(tgt_point, tgt_coords,
-                                 weight_provenance[n].overlaps[i].SourceCell) )
+              if ( yac_point_in_cell(tgt_point, tgt_coords,
+                                     weight_provenance[n].overlaps[i].SourceCell) )
                  break;
         }
 
@@ -1468,7 +1468,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
             print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
             printf("MoHa: %d: %d %d\n", i,
                    weight_provenance[n].overlaps[i].global_cell_id,
-                   point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
+                   yac_point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
           }
         }
 #endif

@@ -67,7 +67,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
    }
 
@@ -95,7 +95,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
    }
 
@@ -123,7 +123,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
    }
 
@@ -151,7 +151,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
    }
 
@@ -179,7 +179,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
    }
 
@@ -207,7 +207,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
    }
 
@@ -235,7 +235,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
    }
 
@@ -263,13 +263,13 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
 
       point.lon = 0.5*rad, point.lat = 0;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on edge of lon-lat cell)\n")
    }
 
@@ -297,25 +297,25 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
       point.lon = 0, point.lat = 2*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
       point.lon = 0, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
 
       point.lon = 0, point.lat = 3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
    }
 
@@ -343,7 +343,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell\n")
    }
 
@@ -377,7 +377,7 @@ int main (void) {
               LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                       cell.coordinates_xyz + 3 * i);
 
-            if (!point_in_cell(point, point_3d, cell))
+            if (!yac_point_in_cell(point, point_3d, cell))
                PUT_ERR("error in point_in_cell\n")
          }
       }
@@ -409,7 +409,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -441,7 +441,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -473,7 +473,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (point_in_cell(point, point_3d, cell))
+         if (yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -505,7 +505,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -538,7 +538,7 @@ int main (void) {
 
          point.lon = x_coords[i], point.lat = y_coords[i];
          LLtoXYZ(point.lon, point.lat, point_3d);
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -566,7 +566,7 @@ int main (void) {
 
       point.lon = -2.5132741229357842, point.lat = -0.8511807007280388;
       LLtoXYZ(point.lon, point.lat, point_3d);
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n");
    }
 
