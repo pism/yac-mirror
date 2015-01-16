@@ -964,7 +964,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
   int num_transients = yac_xml_get_number_of_transient_couples(couple_idx);
 
   const char * local_component_name =
-    component_get_name(comp_pair->local_component);
+    yac_component_get_name(comp_pair->local_component);
   const char * remote_component_name =
     comp_pair->remote_component_name;
 
@@ -1123,7 +1123,7 @@ get_local_component(int global_comp_id, unsigned num_components,
                     struct component * components[num_components]) {
 
   for (unsigned i = 0; i < num_components; ++i)
-    if (component_get_global_id(components[i]) == global_comp_id)
+    if (yac_component_get_global_id(components[i]) == global_comp_id)
       return components[i];
 
   return NULL;
@@ -1447,7 +1447,7 @@ static void determine_unique_field_interpolation_configs() {
     struct component_pair_couple * curr_comp_pair =
       couple_config.component_pairs + i;
     struct communicator * comp_comm =
-      component_get_communicator(curr_comp_pair->local_component);
+      yac_component_get_communicator(curr_comp_pair->local_component);
     unsigned comp_size = get_comm_size(comp_comm);
 
     // sort transients -> transients with identical configuration are next to
@@ -1584,12 +1584,12 @@ static void determine_unique_field_interpolation_configs() {
 
         if (send_buffer[4*0+2] == SRC) {
           sprintf(tag_str, "couple config %s%s",
-                  component_get_name(curr_comp_pair->local_component),
+                  yac_component_get_name(curr_comp_pair->local_component),
                   curr_comp_pair->remote_component_name);
         } else {
           sprintf(tag_str, "couple config %s%s",
                   curr_comp_pair->remote_component_name,
-                  component_get_name(curr_comp_pair->local_component));
+                  yac_component_get_name(curr_comp_pair->local_component));
         }
 
         comp_pair_tags[i] = get_unique_comm_tag(comm, tag_str);

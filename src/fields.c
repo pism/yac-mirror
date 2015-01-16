@@ -88,7 +88,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
    component = unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
-       cpl_field->global_comp_id  = component_get_global_id(component);
+       cpl_field->global_comp_id  = yac_component_get_global_id(component);
    else
        cpl_field->global_comp_id = -1;
 

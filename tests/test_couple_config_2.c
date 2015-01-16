@@ -156,9 +156,9 @@ int main (void) {
       struct communicator * component_comm;
       int comp_rank;
 
-      component = component_new(component_names[rank % num_components]);
+      component = yac_component_new(component_names[rank % num_components]);
       component_id = pointer_to_unique_id(component);
-      component_comm = component_get_communicator(component);
+      component_comm = yac_component_get_communicator(component);
       comp_rank = get_comm_rank(component_comm);
 
       struct grid * grid[4];
@@ -293,7 +293,7 @@ int main (void) {
       for (unsigned i = 0; i < 4; ++i)
         delete_grid(grid[i]);
 
-      component_delete(component);
+      yac_component_delete(component);
 
       free_couple_config();
       yac_xml_destroy_config_xml();

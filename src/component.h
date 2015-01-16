@@ -48,12 +48,12 @@
 
 struct component;
 
-struct component * component_new(char const * name);
+struct component * yac_component_new(char const * name);
 
-const char * component_get_name(struct component * component);
-unsigned int component_get_global_id(struct component * comp);
-struct communicator * component_get_communicator(struct component * comp);
+const char * yac_component_get_name(struct component * component);
+unsigned int yac_component_get_global_id(struct component * comp);
+struct communicator * yac_component_get_communicator(struct component * comp);
 
-void component_delete(struct component * component);
+void yac_component_delete(struct component * component);
 
 #endif

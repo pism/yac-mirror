@@ -204,7 +204,7 @@ int main () {
   /* Field definition for the first component (ICON-ocean) */
 
   component = unique_id_to_pointer(comp_ids[0]);
-  global_comp_ids[0] = component_get_global_id(component);
+  global_comp_ids[0] = yac_component_get_global_id(component);
  
   nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_ids[0]);
 #ifdef VERBOSE

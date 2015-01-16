@@ -49,7 +49,7 @@ struct component {
   struct communicator * communicator;
 };
 
-struct component * component_new(char const * name) {
+struct component * yac_component_new(char const * name) {
 
    struct component * comp;
 
@@ -84,22 +84,22 @@ struct component * component_new(char const * name) {
    return comp;
 }
 
-const char * component_get_name(struct component * comp) {
+const char * yac_component_get_name(struct component * comp) {
 
   return comp->name;
 }
 
-unsigned int component_get_global_id(struct component * comp) {
+unsigned int yac_component_get_global_id(struct component * comp) {
 
    return comp->global_comp_id;
 }
 
-struct communicator * component_get_communicator(struct component * comp) {
+struct communicator * yac_component_get_communicator(struct component * comp) {
 
    return comp->communicator;
 }
 
-void component_delete(struct component * comp) {
+void yac_component_delete(struct component * comp) {
 
   free(comp->name);
   free_communicator(comp->communicator);

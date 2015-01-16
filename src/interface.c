@@ -170,7 +170,7 @@ void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   /* replace with communicator generated within init_comp */
 
-  MPI_Comm_dup(yac_get_comm_mpi(component_get_communicator(comp)), &comp_comm);
+  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), &comp_comm);
   *comm = MPI_Comm_c2f(comp_comm);
 }
 
@@ -180,7 +180,7 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
   struct component * comp = unique_id_to_pointer(comp_id);
 
-  MPI_Comm_dup(yac_get_comm_mpi(component_get_communicator(comp)), comm);
+  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), comm);
 }
 
 
@@ -210,7 +210,7 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
-  struct component * component = component_new(comp_name);
+  struct component * component = yac_component_new(comp_name);
 
   *comp_id = pointer_to_unique_id(component);
 
@@ -221,7 +221,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       int lenstr = (int) strlen(comp_name);
 #ifdef USE_MPI
       struct communicator * comm =
-        component_get_communicator(unique_id_to_pointer(*comp_id));
+        yac_component_get_communicator(unique_id_to_pointer(*comp_id));
       int rank = get_comm_rank (comm);
       int size = get_comm_size (comm);
       if ( redirect == 1 )
@@ -249,11 +249,11 @@ void yac_cdef_subdomain ( int const comp_id,
 
   subdomain->is_final = 1 == 0;
   subdomain->data.pre.name = malloc((strlen(subdomain_name) +
-                                     strlen(component_get_name(component))+1) *
+                                     strlen(yac_component_get_name(component))+1) *
                                     sizeof(*(subdomain->data.pre.name)));
 
-  strcpy(subdomain->data.pre.name, component_get_name(component));
-  strcpy(subdomain->data.pre.name+strlen(component_get_name(component)),
+  strcpy(subdomain->data.pre.name, yac_component_get_name(component));
+  strcpy(subdomain->data.pre.name+strlen(yac_component_get_name(component)),
                                          subdomain_name);
 
   subdomain->data.pre.grid = NULL;
@@ -294,7 +294,7 @@ void yac_cconnect_subdomains ( int const comp_id,
   domain_name = curr_subdomain->data.pre.name;
 
   struct communicator * component_comm =
-    component_get_communicator(unique_id_to_pointer(comp_id));
+    yac_component_get_communicator(unique_id_to_pointer(comp_id));
 
   for (i = 0; i < nbr_subdomain_ids; i++ ) {
 

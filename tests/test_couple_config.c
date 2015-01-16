@@ -79,9 +79,9 @@ int main (void) {
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank >> 1]);
+      components[0] = yac_component_new(component_names[rank >> 1]);
       component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -131,7 +131,7 @@ int main (void) {
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
-      component_delete(components[0]);
+      yac_component_delete(components[0]);
 
       free_couple_config();
     }
@@ -153,9 +153,9 @@ int main (void) {
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
+      components[0] = yac_component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -206,7 +206,7 @@ int main (void) {
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
-      component_delete(components[0]);
+      yac_component_delete(components[0]);
 
       free_couple_config();
     }
@@ -228,9 +228,9 @@ int main (void) {
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
+      components[0] = yac_component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -291,7 +291,7 @@ int main (void) {
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
-      component_delete(components[0]);
+      yac_component_delete(components[0]);
 
       free_couple_config();
     }
@@ -314,9 +314,9 @@ int main (void) {
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
+      components[0] = yac_component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -364,7 +364,7 @@ int main (void) {
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
-      component_delete(components[0]);
+      yac_component_delete(components[0]);
 
       free_couple_config();
     }
@@ -387,9 +387,9 @@ int main (void) {
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
+      components[0] = yac_component_new(component_names[rank]);
       component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -437,7 +437,7 @@ int main (void) {
       free_points(&points);
       free_domain(&domain);
       delete_grid(grid);
-      component_delete(components[0]);
+      yac_component_delete(components[0]);
 
       free_couple_config();
     }
