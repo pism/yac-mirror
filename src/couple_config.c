@@ -1787,10 +1787,10 @@ finalise_interpolations() {
   }
 }
 
-void setup_couple_config(unsigned num_components,
-                         struct component * components[num_components],
-                         unsigned num_fields,
-                         struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(unsigned num_components,
+                             struct component * components[num_components],
+                             unsigned num_fields,
+                             struct coupling_field * coupling_fields[num_fields]) {
 
   check_status(FREED);
 
@@ -1803,7 +1803,7 @@ void setup_couple_config(unsigned num_components,
   couple_config.status = INITIALISED;
 }
 
-void enddef_couple_config() {
+void yac_enddef_couple_config() {
 
   check_status(INITIALISED);
 
@@ -1847,7 +1847,7 @@ free_component_pair(struct component_pair_couple * comp_pair) {
   yac_free_communicator(comp_pair->comm);
 }
 
-void free_couple_config() {
+void yac_free_couple_config() {
 
   check_status_or(FINALIZED, FREED);
 
@@ -1866,15 +1866,15 @@ void free_couple_config() {
 
 #else // USE_XML2
 
-void setup_couple_config(unsigned num_components,
-                         struct component * components[num_components],
-                         unsigned num_fields,
-                         struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(unsigned num_components,
+                             struct component * components[num_components],
+                             unsigned num_fields,
+                             struct coupling_field * coupling_fields[num_fields]) {
 #ifdef VERBOSE
   fprintf (stderr, "WARNING: Compiled without xml support!\n");
 #endif
 }
-void enddef_couple_config() {return;}
-void free_couple_config() {return;}
+void yac_enddef_couple_config() {return;}
+void yac_free_couple_config() {return;}
 
 #endif // USE_XML2

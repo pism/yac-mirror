@@ -121,7 +121,7 @@ void yac_cfinalize () {
     free_domain ( domain );
   }
 
-  free_couple_config();
+  yac_free_couple_config();
 
   /* close MPI */
 
@@ -1222,8 +1222,8 @@ void yac_csearch ( int nbr_comps,
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = unique_id_to_pointer(field_ids[i]);
 
-  setup_couple_config(nbr_comps, components, nbr_fields, fields);
-  enddef_couple_config();
+  yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
+  yac_enddef_couple_config();
 
   free(components);
   free(fields);

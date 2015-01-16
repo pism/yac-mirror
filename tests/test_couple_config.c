@@ -65,9 +65,9 @@ int main (void) {
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // no process defines a components
-      setup_couple_config(0, NULL, 0, NULL);
-      enddef_couple_config();
-      free_couple_config();
+      yac_setup_couple_config(0, NULL, 0, NULL);
+      yac_enddef_couple_config();
+      yac_free_couple_config();
     }
 
     { // first two process define component comp_1 and last defines comp_2
@@ -124,8 +124,8 @@ int main (void) {
       coupling_fields[0] = coupling_field_new(field_name, component_id,
                                               &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
@@ -133,7 +133,7 @@ int main (void) {
       delete_grid(grid);
       yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -198,8 +198,8 @@ int main (void) {
       coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3], component_id,
                                               &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 2, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 2, coupling_fields);
+      yac_enddef_couple_config();
 
       coupling_field_delete(coupling_fields[0]);
       coupling_field_delete(coupling_fields[1]);
@@ -208,7 +208,7 @@ int main (void) {
       delete_grid(grid);
       yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -281,8 +281,8 @@ int main (void) {
                                               component_id, &domain, point_sets,
                                               NULL, 1);
 
-      setup_couple_config(1, components, 4, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 4, coupling_fields);
+      yac_enddef_couple_config();
 
       coupling_field_delete(coupling_fields[0]);
       coupling_field_delete(coupling_fields[1]);
@@ -293,7 +293,7 @@ int main (void) {
       delete_grid(grid);
       yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -357,8 +357,8 @@ int main (void) {
       coupling_fields[0] = coupling_field_new(field_name, component_id,
                                               &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
@@ -366,7 +366,7 @@ int main (void) {
       delete_grid(grid);
       yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -430,8 +430,8 @@ int main (void) {
       coupling_fields[0] = coupling_field_new(field_name, component_id,
                                               &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
@@ -439,7 +439,7 @@ int main (void) {
       delete_grid(grid);
       yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();

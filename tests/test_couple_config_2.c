@@ -266,8 +266,8 @@ int main (void) {
                              NULL, 1);
       }
 
-      setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
-      enddef_couple_config();
+      yac_setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
+      yac_enddef_couple_config();
 
       unsigned ref_num_unique_configs =
         get_num_unique_configurations(field_configuration[tgt_config],
@@ -295,7 +295,7 @@ int main (void) {
 
       yac_component_delete(component);
 
-      free_couple_config();
+      yac_free_couple_config();
       yac_xml_destroy_config_xml();
 
       reset_interpolation_method();
