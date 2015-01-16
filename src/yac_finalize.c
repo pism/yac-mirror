@@ -37,6 +37,6 @@
 
 void yac_finalize ( ) {
 
-  comm_finalize();
+  yac_comm_finalize();
   free_pointer_unique_lookup();
 }

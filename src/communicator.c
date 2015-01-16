@@ -44,7 +44,7 @@
 static void (**finalize_callback)(void) = NULL;
 static int num_finalize_callback = 0;
 
-unsigned get_comm_size(struct communicator * comm) {
+unsigned yac_get_comm_size(struct communicator * comm) {
 
    if (comm->vtable->get_size == NULL) {
       abort_message("ERROR: routine get_comm_size not implemented",
@@ -55,7 +55,7 @@ unsigned get_comm_size(struct communicator * comm) {
    return comm->vtable->get_size(comm);
 }
 
-unsigned get_comm_rank(struct communicator * comm) {
+unsigned yac_get_comm_rank(struct communicator * comm) {
 
    if (comm->vtable->get_size == NULL) {
       abort_message("ERROR: routine get_comm_rank not implemented",
@@ -66,8 +66,8 @@ unsigned get_comm_rank(struct communicator * comm) {
    return comm->vtable->get_rank(comm);
 }
 
-void comm_bsend(void const * send_buffer, unsigned count,
-                enum comm_data_type data_type, unsigned dest, unsigned tag,
+void yac_comm_bsend(void const * send_buffer, unsigned count,
+                enum yac_comm_data_type data_type, unsigned dest, unsigned tag,
                 struct communicator * comm) {
 
    if (comm->vtable->bsend == NULL)
@@ -76,18 +76,18 @@ void comm_bsend(void const * send_buffer, unsigned count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_bsend: count %d src %d dest %d, tag %d\n",
-           count, get_comm_rank(comm), dest, tag);
+           count, yac_get_comm_rank(comm), dest, tag);
 #endif
 
    comm->vtable->bsend(send_buffer, count, data_type, dest, tag, comm);
 }
 
-void comm_recv_callback(unsigned count, enum comm_data_type data_type,
-                        unsigned source, unsigned tag,
-                        struct communicator * comm, void * user_data,
-                        func_recv_callback recv_callback,
-                        func_recv_callback_cancel recv_callback_cancel,
-                        enum message_priority priority) {
+void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
+                            unsigned source, unsigned tag,
+                            struct communicator * comm, void * user_data,
+                            func_recv_callback recv_callback,
+                            func_recv_callback_cancel recv_callback_cancel,
+                            enum yac_message_priority priority) {
 
    if (comm->vtable->recv_callback == NULL)
       abort_message("ERROR: routine comm_recv_callback not implemented",
@@ -95,7 +95,7 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, "
-           "tag %d\n", count, source, get_comm_rank(comm), tag);
+           "tag %d\n", count, source, yac_get_comm_rank(comm), tag);
 #endif
 
    if (priority < 0)
@@ -106,9 +106,9 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
                                recv_callback, recv_callback_cancel, priority);
 }
 
-void comm_recv(void * recv_buffer, unsigned * count,
-               enum comm_data_type data_type, unsigned source,
-               unsigned tag, struct communicator * comm) {
+void yac_comm_recv(void * recv_buffer, unsigned * count,
+                   enum yac_comm_data_type data_type, unsigned source,
+                   unsigned tag, struct communicator * comm) {
 
    if (comm->vtable->recv == NULL)
       abort_message("ERROR: routine comm_recv not implemented",
@@ -116,13 +116,13 @@ void comm_recv(void * recv_buffer, unsigned * count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_recv: count %d src %d dest %d, tag %d\n",
-           *count, source, get_comm_rank(comm), tag);
+           *count, source, yac_get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->recv(recv_buffer, count, data_type, source, tag, comm);
 }
 
-void comm_wait(struct communicator * comm, unsigned tag) {
+void yac_comm_wait(struct communicator * comm, unsigned tag) {
 
    if (comm->vtable->wait == NULL)
       abort_message("ERROR: routine comm_wait not implemented",
@@ -130,13 +130,13 @@ void comm_wait(struct communicator * comm, unsigned tag) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
-           get_comm_rank(comm), tag);
+           yac_get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->wait(comm, tag);
 }
 
-void comm_cancel_recv(struct communicator * comm, unsigned tag) {
+void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {
 
    if (comm->vtable->cancel_recv == NULL)
       abort_message("ERROR: routine comm_cancel_recv not implemented",
@@ -144,13 +144,13 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_cancel_recv: src %d, tag %d\n",
-           get_comm_rank(comm), tag);
+           yac_get_comm_rank(comm), tag);
 #endif
 
    comm->vtable->cancel_recv(comm, tag);
 }
 
-unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
+unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
 
    if (comm->vtable->get_unique_tag == NULL)
       abort_message("ERROR: routine get_unique_comm_tag not implemented",
@@ -163,13 +163,13 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
                       "identifier_string %s\n",
-              get_comm_rank(comm), tag,
+              yac_get_comm_rank(comm), tag,
               (identifier_string)?identifier_string:"NULL");
 
    return tag;
 }
 
-void free_communicator(struct communicator * comm) {
+void yac_free_communicator(struct communicator * comm) {
 
    if (comm->vtable->free == NULL)
       abort_message("ERROR: routine free_communicator not implemented",
@@ -177,15 +177,15 @@ void free_communicator(struct communicator * comm) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator free_communicator: rank %d\n",
-           get_comm_rank(comm));
+           yac_get_comm_rank(comm));
 #endif
 
    comm->vtable->free(comm);
 }
 
-void comm_allgather(void * send_buffer, unsigned send_count,
-                    void * recv_buffer, unsigned recv_count, 
-                    enum comm_data_type data_type, struct communicator * comm) {
+void yac_comm_allgather(void * send_buffer, unsigned send_count,
+                        void * recv_buffer, unsigned recv_count,
+                        enum yac_comm_data_type data_type, struct communicator * comm) {
 
    if (comm->vtable->allgather == NULL)
       abort_message("ERROR: routine comm_allgather not implemented",
@@ -193,16 +193,16 @@ void comm_allgather(void * send_buffer, unsigned send_count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgather: src %d\n",
-           get_comm_rank(comm));
+           yac_get_comm_rank(comm));
 #endif
 
    comm->vtable->allgather(send_buffer, send_count, recv_buffer, recv_count,
                            data_type, comm);
 }
 
-void comm_allgatherv(void * send_buffer, unsigned send_count,
-                     void * recv_buffer, unsigned * recv_counts, 
-                     enum comm_data_type data_type, struct communicator * comm){
+void yac_comm_allgatherv(void * send_buffer, unsigned send_count,
+                         void * recv_buffer, unsigned * recv_counts,
+                         enum yac_comm_data_type data_type, struct communicator * comm){
 
    if (comm->vtable->allgatherv == NULL)
       abort_message("ERROR: routine comm_allgatherv not implemented",
@@ -210,14 +210,14 @@ void comm_allgatherv(void * send_buffer, unsigned send_count,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_allgatherv: src %d\n",
-           get_comm_rank(comm));
+           yac_get_comm_rank(comm));
 #endif
 
    comm->vtable->allgatherv(send_buffer, send_count, recv_buffer, recv_counts,
                              data_type, comm);
 }
 
-struct communicator * comm_dup(struct communicator * comm) {
+struct communicator * yac_comm_dup(struct communicator * comm) {
 
    if (comm->vtable->dup == NULL)
       abort_message("ERROR: routine comm_dup not implemented",
@@ -225,14 +225,14 @@ struct communicator * comm_dup(struct communicator * comm) {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_dup: src %d \n",
-           get_comm_rank(comm));
+           yac_get_comm_rank(comm));
 #endif
 
    return comm->vtable->dup(comm);
 }
 
-struct communicator * comm_split(struct communicator * comm,
-                                 int color, int key) {
+struct communicator * yac_comm_split(struct communicator * comm,
+                                     int color, int key) {
 
    if (comm->vtable->split == NULL)
       abort_message("ERROR: routine comm_split not implemented",
@@ -240,16 +240,16 @@ struct communicator * comm_split(struct communicator * comm,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_split: rank %d, color %d, key %d\n",
-           get_comm_rank(comm), color, key);
+           yac_get_comm_rank(comm), color, key);
 #endif
 
    return comm->vtable->split(comm, color, key);
 }
 
-struct communicator * comm_split_intercomm(struct communicator * comm,
-                                           int group,
-                                           unsigned * local_group_ranks,
-                                           unsigned * remote_group_ranks) {
+struct communicator * yac_comm_split_intercomm(struct communicator * comm,
+                                               int group,
+                                               unsigned * local_group_ranks,
+                                               unsigned * remote_group_ranks) {
 
    if (comm->vtable->split_intercomm == NULL)
       abort_message("ERROR: routine comm_split_intercomm not implemented",
@@ -257,14 +257,14 @@ struct communicator * comm_split_intercomm(struct communicator * comm,
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_split_intercomm: rank %d, group %d\n",
-           get_comm_rank(comm), group);
+           yac_get_comm_rank(comm), group);
 #endif
 
    return comm->vtable->split_intercomm(comm, group, local_group_ranks,
                                         remote_group_ranks);
 }
 
-unsigned get_comm_remote_size(struct communicator * comm) {
+unsigned yac_get_comm_remote_size(struct communicator * comm) {
 
    if (comm->vtable->get_remote_size == NULL)
       abort_message("ERROR: routine get_comm_remote_size not implemented",
@@ -273,7 +273,7 @@ unsigned get_comm_remote_size(struct communicator * comm) {
    return comm->vtable->get_remote_size(comm);
 }
 
-void comm_abort(struct communicator * comm) {
+void yac_comm_abort(struct communicator * comm) {
 
    if (comm->vtable->abort == NULL)
       abort_message("ERROR: routine comm_abort not implemented",
@@ -282,8 +282,8 @@ void comm_abort(struct communicator * comm) {
    comm->vtable->abort(comm);
 }
 
-int comm_pack_size(int count, enum comm_data_type type,
-                   struct communicator * comm) {
+int yac_comm_pack_size(int count, enum yac_comm_data_type type,
+                       struct communicator * comm) {
 
    if (comm->vtable->pack_size == NULL)
       abort_message("ERROR: routine comm_pack_size not implemented",
@@ -292,9 +292,9 @@ int comm_pack_size(int count, enum comm_data_type type,
    return comm->vtable->pack_size(count, type, comm);
 }
 
-void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
-               void * out_buffer, int out_buffer_size, int * position,
-               struct communicator * comm) {
+void yac_comm_pack(void * in_buffer, int in_count, enum yac_comm_data_type type,
+                   void * out_buffer, int out_buffer_size, int * position,
+                   struct communicator * comm) {
 
    if (comm->vtable->pack == NULL)
       abort_message("ERROR: routine comm_pack not implemented",
@@ -304,9 +304,9 @@ void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
                       position, comm);
 }
 
-void comm_unpack(void * in_buffer, int in_count, int * position,
-                 void * out_buffer, int out_buffer_size, enum comm_data_type type,
-                 struct communicator * comm) {
+void yac_comm_unpack(void * in_buffer, int in_count, int * position,
+                     void * out_buffer, int out_buffer_size, enum yac_comm_data_type type,
+                     struct communicator * comm) {
 
    if (comm->vtable->unpack == NULL)
       abort_message("ERROR: routine comm_unpack not implemented",
@@ -316,8 +316,8 @@ void comm_unpack(void * in_buffer, int in_count, int * position,
                         out_buffer_size, type, comm);
 }
 
-void comm_translate_ranks(struct communicator * comm_a,
-                          struct communicator * comm_b, unsigned * ranks) {
+void yac_comm_translate_ranks(struct communicator * comm_a,
+                              struct communicator * comm_b, unsigned * ranks) {
 
    if (comm_a->vtable->translate_ranks == NULL)
       abort_message("ERROR: routine comm_translate_ranks not implemented",
@@ -332,7 +332,7 @@ void comm_translate_ranks(struct communicator * comm_a,
 
 
 
-void add_comm_finalize_callback(void (*callback)(void)) {
+void yac_add_comm_finalize_callback(void (*callback)(void)) {
 
    for (int i = 0; i < num_finalize_callback; ++i)
       if (finalize_callback[i] == callback) return;
@@ -343,7 +343,7 @@ void add_comm_finalize_callback(void (*callback)(void)) {
    finalize_callback[num_finalize_callback++] = callback;
 }
 
-void comm_finalize() {
+void yac_comm_finalize() {
 
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_finalize\n");

@@ -79,7 +79,7 @@ struct component * yac_component_new(char const * name) {
    if (yac_is_local_comm(yac_world_comm))
       comp->communicator = named_local_comm_new(yac_world_comm, name);
    else
-      comp->communicator = comm_split (yac_world_comm, comp->global_comp_id, 0);
+      comp->communicator = yac_comm_split (yac_world_comm, comp->global_comp_id, 0);
 
    return comp;
 }
@@ -102,6 +102,6 @@ struct communicator * yac_component_get_communicator(struct component * comp) {
 void yac_component_delete(struct component * comp) {
 
   free(comp->name);
-  free_communicator(comp->communicator);
+  yac_free_communicator(comp->communicator);
   free(comp);
 }

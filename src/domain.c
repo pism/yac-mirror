@@ -135,7 +135,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
-      init_halo_data(corner_is_on_rank, get_comm_size(comm), global_corner_ids,
+      init_halo_data(corner_is_on_rank, yac_get_comm_size(comm), global_corner_ids,
                      get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
       subdomain->corner.global_ranks =
@@ -149,7 +149,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
-      init_halo_data(cell_is_on_rank, get_comm_size(comm), global_cell_ids,
+      init_halo_data(cell_is_on_rank, yac_get_comm_size(comm), global_cell_ids,
                      get_num_grid_cells(grid), &(subdomain->cell.halo_points));
       subdomain->cell.global_ranks =
          malloc(get_num_grid_cells(grid) *
@@ -162,7 +162,7 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
-      init_halo_data(edge_is_on_rank, get_comm_size(comm), global_edge_ids,
+      init_halo_data(edge_is_on_rank, yac_get_comm_size(comm), global_edge_ids,
                      get_num_grid_edges(grid), &(subdomain->edge.halo_points));
       subdomain->edge.global_ranks =
          malloc(get_num_grid_edges(grid) *

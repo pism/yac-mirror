@@ -222,8 +222,8 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 #ifdef USE_MPI
       struct communicator * comm =
         yac_component_get_communicator(unique_id_to_pointer(*comp_id));
-      int rank = get_comm_rank (comm);
-      int size = get_comm_size (comm);
+      int rank = yac_get_comm_rank (comm);
+      int size = yac_get_comm_size (comm);
       if ( redirect == 1 )
         yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // only root
       else

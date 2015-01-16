@@ -279,7 +279,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                          method->use_source_mask,
                          str_header1_exchange );
 
-   method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -289,7 +289,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                          method->use_source_mask,
                          str_header2_exchange );
 
-   method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -299,7 +299,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                          method->use_source_mask,
                          str_global_id_exchange );
 
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -309,7 +309,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                          method->use_source_mask,
                          str_patch_cells_exchange );
 
-   method->tags.patch_cells_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.patch_cells_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -319,7 +319,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
                          method->use_source_mask,
                          str_accepts_exchange );
 
-   method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.accepts_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -697,7 +697,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   unsigned i, j, k;
   int remote_cells_size = 0;
@@ -781,7 +781,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   unsigned num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
      num_src_per_tgt[n] = weight_provenance[n].num_overlaps;
@@ -874,7 +874,7 @@ static void detect_local_points(struct search_data_patch * data) {
    method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
    struct domain * domain = method_patch->domain;
    struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-   int comm_rank = get_comm_rank(comm);
+   int comm_rank = yac_get_comm_rank(comm);
 
    struct local_point * local_points = NULL;
    unsigned local_points_array_size = 0;
@@ -1401,7 +1401,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   struct interpolation_method_patch * method_patch =
     (struct interpolation_method_patch *) (user_data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -1543,8 +1543,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
-                   method_patch->tags.accepts_exchange, comm );
+      yac_comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+                       method_patch->tags.accepts_exchange, comm );
 
       free(send_msg[i].ibuffer);
 
@@ -1552,8 +1552,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
     // send header
 
-    comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
-                 method_patch->tags.header2_exchange, comm );
+    yac_comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
+                     method_patch->tags.header2_exchange, comm );
   }
 
   free(sends_rank_list);
@@ -1602,7 +1602,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
 
   struct communicator * global_comm = get_communicator(method_patch->search);
-  unsigned global_comm_size = get_comm_size(global_comm);
+  unsigned global_comm_size = yac_get_comm_size(global_comm);
   unsigned * global_to_domain_ranks = malloc(global_comm_size *
                                              sizeof(*global_to_domain_ranks));
   for (unsigned i = 0; i < global_comm_size; ++i)
@@ -1610,14 +1610,14 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   struct communicator * domain_comm =
     get_domain_comm(get_local_domain(method_patch->search));
-  unsigned domain_comm_rank = get_comm_rank(domain_comm);
-  unsigned domain_comm_size = get_comm_size(domain_comm);
+  unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
+  unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
   {
     unsigned * domain_to_global_ranks = malloc(domain_comm_size *
                                                sizeof(*domain_to_global_ranks));
 
-    comm_translate_ranks(global_comm, domain_comm, domain_to_global_ranks);
+    yac_comm_translate_ranks(global_comm, domain_comm, domain_to_global_ranks);
     for (unsigned i = 0; i < domain_comm_size; ++i)
       global_to_domain_ranks[domain_to_global_ranks[i]] = i;
     free(domain_to_global_ranks);
@@ -1929,12 +1929,12 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            int index = index_location_patch ( num_sends, sends_rank_list,
                  weight_provenance[n].master_rank );
 
-           send_msg[index].buffer_size += comm_pack_size(3*weight_provenance[n].num_overlaps + 2, COMM_INT, domain_comm);
+           send_msg[index].buffer_size += yac_comm_pack_size(3*weight_provenance[n].num_overlaps + 2, COMM_INT, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
               unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
-              send_msg[index].buffer_size += comm_pack_size(num_corners, COMM_INT, domain_comm);
-              send_msg[index].buffer_size += comm_pack_size(2*num_corners, COMM_DBLE, domain_comm);
+              send_msg[index].buffer_size += yac_comm_pack_size(num_corners, COMM_INT, domain_comm);
+              send_msg[index].buffer_size += yac_comm_pack_size(2*num_corners, COMM_DBLE, domain_comm);
            }
 
         }
@@ -1955,46 +1955,46 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
            int index = index_location_patch ( num_sends, sends_rank_list,
                        weight_provenance[n].master_rank );
 
-           comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
-                     send_msg[index].cbuffer, send_msg[index].buffer_size,
-                     &send_msg[index].position, domain_comm);
+           yac_comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
 
-           comm_pack(&(weight_provenance[n].num_overlaps), 1, COMM_INT,
-                     send_msg[index].cbuffer, send_msg[index].buffer_size,
-                     &send_msg[index].position, domain_comm);
+           yac_comm_pack(&(weight_provenance[n].num_overlaps), 1, COMM_INT,
+                         send_msg[index].cbuffer, send_msg[index].buffer_size,
+                         &send_msg[index].position, domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
 
                unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
-               comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &(send_msg[index].position), domain_comm);
+               yac_comm_pack(&(weight_provenance[n].overlaps[i].rank), 1, COMM_INT,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &(send_msg[index].position), domain_comm);
 
-               comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &send_msg[index].position, domain_comm);
+               yac_comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &send_msg[index].position, domain_comm);
 
-               comm_pack(&(weight_provenance[n].overlaps[i].SourceCell.num_corners), 1, COMM_INT,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &send_msg[index].position, domain_comm);
+               yac_comm_pack(&(weight_provenance[n].overlaps[i].SourceCell.num_corners), 1, COMM_INT,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &send_msg[index].position, domain_comm);
 
                int edge_type[num_corners];
 
                for ( int inum = 0; inum < num_corners; ++inum )
         	 edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
-               comm_pack(edge_type, num_corners, COMM_INT,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &send_msg[index].position, domain_comm);
+               yac_comm_pack(edge_type, num_corners, COMM_INT,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &send_msg[index].position, domain_comm);
 
-               comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, num_corners, COMM_DBLE,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &send_msg[index].position, domain_comm);
+               yac_comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_x, num_corners, COMM_DBLE,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &send_msg[index].position, domain_comm);
 
-               comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, num_corners, COMM_DBLE,
-                         send_msg[index].cbuffer, send_msg[index].buffer_size,
-                         &send_msg[index].position, domain_comm);
+               yac_comm_pack(weight_provenance[n].overlaps[i].SourceCell.coordinates_y, num_corners, COMM_DBLE,
+                             send_msg[index].cbuffer, send_msg[index].buffer_size,
+                             &send_msg[index].position, domain_comm);
            }
 
            send_msg[index].num_target_cells++;
@@ -2004,10 +2004,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      // We expect an answer from the master rank in the second part in any case
 
-     comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                          method_patch->tags.header2_exchange,
-                          domain_comm, user_data, recv_callback_accepts, NULL,
-                          MSG_PRIO_HIGH );
+     yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                              method_patch->tags.header2_exchange,
+                              domain_comm, user_data, recv_callback_accepts, NULL,
+                              MSG_PRIO_HIGH );
   }
 
   for ( unsigned i = 0; i < num_sends; ++i ) {
@@ -2018,8 +2018,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      if ( send_msg[i].buffer_size > 0 ) {
 
         // send data
-        comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
-                   method_patch->tags.patch_cells_exchange, domain_comm);
+        yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
+                       method_patch->tags.patch_cells_exchange, domain_comm);
 
         free(send_msg[i].cbuffer);
      }
@@ -2029,8 +2029,8 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      {
        unsigned header[2] = {send_msg[i].num_target_cells,
                              send_msg[i].buffer_size};
-       comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
-                  method_patch->tags.header1_exchange, domain_comm );
+       yac_comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
+                      method_patch->tags.header1_exchange, domain_comm );
      }
   }
 
@@ -2044,10 +2044,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // that these are currently freed and not available.
 
   if ( num_receives > 0 )
-    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                         method_patch->tags.header1_exchange,
-                         domain_comm, user_data, recv_callback_patch_cells, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                             method_patch->tags.header1_exchange,
+                             domain_comm, user_data, recv_callback_patch_cells, NULL,
+                             MSG_PRIO_HIGH );
 
   // do_search_final_patch and do_search_interpolation_method_patch_continue
   // are called by the callback function in case
@@ -2069,8 +2069,8 @@ enddef_interpolation_method_patch ( struct interpolation_method ** method ) {
   struct communicator * comm =
     get_domain_comm(get_local_domain(method_patch->search));
 
-  comm_wait(comm, method_patch->tags.header1_exchange);
-  comm_wait(comm, method_patch->tags.header2_exchange);
+  yac_comm_wait(comm, method_patch->tags.header1_exchange);
+  yac_comm_wait(comm, method_patch->tags.header2_exchange);
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);
@@ -2132,7 +2132,7 @@ recv_callback_patch_cells ( struct communicator * comm,
     packed_buffer = malloc(packed_buffer_size * sizeof(*packed_buffer));
 
     // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
-    comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
+    yac_comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
                 method_patch->tags.patch_cells_exchange, comm );
 
   }
@@ -2146,10 +2146,10 @@ recv_callback_patch_cells ( struct communicator * comm,
      int target_cell_id;
      int num_overlaps;
 
-     comm_unpack(packed_buffer, packed_buffer_size, &position,
+     yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                  &target_cell_id, 1, COMM_INT, comm);
 
-     comm_unpack(packed_buffer, packed_buffer_size, &position,
+     yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                  &num_overlaps, 1, COMM_INT, comm);
 
      for ( m = 0; m < data->num_cells; ++m )
@@ -2169,13 +2169,13 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      for ( i = 0; i < num_overlaps; ++i ) {
 
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     &(data->weight_provenance[m].overlaps[offset+i].rank),
                     1, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
                     1, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
                     1, COMM_INT, comm);
 
@@ -2195,13 +2195,13 @@ recv_callback_patch_cells ( struct communicator * comm,
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
           malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
                     num_corners, COMM_INT, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
                     num_corners, COMM_DBLE, comm);
-        comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
                     data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
                     num_corners, COMM_DBLE, comm);
 
@@ -2238,10 +2238,10 @@ recv_callback_patch_cells ( struct communicator * comm,
 
     data->num_patch_cells_messages_to_receive--;
 
-    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                         method_patch->tags.header1_exchange,
-                         comm, user_data, recv_callback_patch_cells, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                             method_patch->tags.header1_exchange,
+                             comm, user_data, recv_callback_patch_cells, NULL,
+                             MSG_PRIO_HIGH );
 
   } else {
 
@@ -2286,9 +2286,9 @@ recv_callback_accepts ( struct communicator * comm,
                                               num_target_cells) *
                                               sizeof(*(data->target_cell_ids_to_remove)));
 
-    comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
-                &num_target_cells, COMM_INT, src_rank,
-                method_patch->tags.accepts_exchange, comm );
+    yac_comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
+                    &num_target_cells, COMM_INT, src_rank,
+                    method_patch->tags.accepts_exchange, comm );
 
     data->num_target_cell_ids_to_remove += num_target_cells;
   }
@@ -2317,10 +2317,10 @@ recv_callback_accepts ( struct communicator * comm,
 
   if ( data->num_accepts_messages_to_receive > 0 ) {
 
-    comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                         method_patch->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                             method_patch->tags.header2_exchange,
+                             comm, user_data, recv_callback_accepts, NULL,
+                             MSG_PRIO_HIGH );
 
   } else if ( data->num_patch_cells_messages_to_receive == 0) {
 

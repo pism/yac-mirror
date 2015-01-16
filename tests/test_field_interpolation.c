@@ -255,11 +255,11 @@ int main(void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
 
       reset_interpolation_method();
    }
@@ -470,11 +470,11 @@ int main(void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
 
       reset_interpolation_method();
    }

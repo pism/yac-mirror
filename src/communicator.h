@@ -48,7 +48,7 @@
 
 #define COMM_ANYSOURCE (-1)
 
-enum comm_data_type {
+enum yac_comm_data_type {
 
    COMM_UINT,
    COMM_DBLE,
@@ -65,7 +65,7 @@ struct communicator;
 struct comm_message {
 
    void * buffer;            //!< buffer containing the received message \n allocation and deallocation of this buffer is handled by the %communicator
-   enum comm_data_type type; //!< data type of the elements in buffer
+   enum yac_comm_data_type type; //!< data type of the elements in buffer
    unsigned count;           //!< number of received elements in buffer
    unsigned tag;             //!< tag of the message
    unsigned dst_rank;        //!< rank of the receiver process
@@ -80,7 +80,7 @@ typedef void (*func_recv_callback_cancel) (struct communicator *, void *);
 /**! priorities used by \ref comm_recv_callback\n
  * (highest priority needs to have lowest numerical value)
  */ 
-enum message_priority {
+enum yac_message_priority {
    MSG_PRIO_HIGH = 0,
    MSG_PRIO_MIDDLE = 1,
    MSG_PRIO_LOW = 2,
@@ -92,26 +92,26 @@ struct communicator_vtable {
    unsigned (*get_size)(struct communicator * comm);
    unsigned (*get_rank)(struct communicator * comm);
    void (*bsend)(void const * send_buffer, unsigned count,
-                 enum comm_data_type data_type, unsigned dest,
+                 enum yac_comm_data_type data_type, unsigned dest,
                  unsigned tag, struct communicator * comm);
-   void (*recv_callback)(unsigned count, enum comm_data_type data_type,
+   void (*recv_callback)(unsigned count, enum yac_comm_data_type data_type,
                          unsigned source, unsigned tag,
                          struct communicator * comm, void * user_data,
                          func_recv_callback recv_callback,
                          func_recv_callback_cancel recv_callback_cancel,
-                         enum message_priority priority);
+                         enum yac_message_priority priority);
    void (*recv)(void * recv_buffer, unsigned * count,
-                enum comm_data_type data_type, unsigned source,
+                enum yac_comm_data_type data_type, unsigned source,
                 unsigned tag, struct communicator * comm);
    void (*wait)(struct communicator * comm, unsigned tag);
    void (*cancel_recv)(struct communicator * comm, unsigned tag);
    void (*allgather)(void * send_buffer, unsigned send_count,
                      void * recv_buffer, unsigned recv_count, 
-                     enum comm_data_type data_type,
+                     enum yac_comm_data_type data_type,
                      struct communicator * comm);
    void (*allgatherv)(void * send_buffer, unsigned send_count,
                       void * recv_buffer, unsigned * recv_counts, 
-                      enum comm_data_type data_type,
+                      enum yac_comm_data_type data_type,
                       struct communicator * comm);
    struct communicator * (*dup)(struct communicator * comm);
    struct communicator * (*split)(struct communicator * comm,
@@ -124,14 +124,14 @@ struct communicator_vtable {
    void (*abort)(struct communicator * comm);
    unsigned (*get_unique_tag)(struct communicator * comm,
                               char * identifier_string);
-   int (*pack_size)(int count, enum comm_data_type type,
+   int (*pack_size)(int count, enum yac_comm_data_type type,
                     struct communicator * comm);
-   void (*pack)(void * in_buffer, int in_count, enum comm_data_type type,
+   void (*pack)(void * in_buffer, int in_count, enum yac_comm_data_type type,
                 void * out_buffer, int out_buffer_size, int * position,
                 struct communicator * comm);
    void (*unpack)(void * in_buffer, int in_size, int * position,
                   void * out_buffer, int out_count,
-                  enum comm_data_type type, struct communicator * comm);
+                  enum yac_comm_data_type type, struct communicator * comm);
    void (*translate_ranks)(struct communicator * comm_a,
                            struct communicator * comm_b,
                            unsigned * ranks);
@@ -153,21 +153,21 @@ struct communicator {
  * frees all memory associated to the %communicator
  * @param[in] comm
  */
-void free_communicator(struct communicator * comm);
+void yac_free_communicator(struct communicator * comm);
 
 /**
  * gets the number of processes in the %communicator
  * @param[in] comm
  * @return number of processes in comm
  */
-unsigned get_comm_size(struct communicator * comm);
+unsigned yac_get_comm_size(struct communicator * comm);
 
 /**
  * gets the rank of the local process in the %communicator
  * @param[in] comm
  * @return rank of local process in comm
  */
-unsigned get_comm_rank(struct communicator * comm);
+unsigned yac_get_comm_rank(struct communicator * comm);
 
 /**
  * sends a message to the specified rank in comm\n
@@ -181,8 +181,8 @@ unsigned get_comm_rank(struct communicator * comm);
  * @param[in] tag tag for identifying the message
  * @param[in] comm
  */
-void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type data_type,
-                unsigned dest, unsigned tag, struct communicator * comm);
+void yac_comm_bsend(void const * send_buffer, unsigned count, enum yac_comm_data_type data_type,
+                    unsigned dest, unsigned tag, struct communicator * comm);
 
 /**
  * initiates a asynchronous receive operation, once the message is received, the
@@ -200,12 +200,12 @@ void comm_bsend(void const * send_buffer, unsigned count, enum comm_data_type da
  *
  * \remark NULL is a valid value for user_data, recv_callback, and recv_callback_cancel
  */
-void comm_recv_callback(unsigned count, enum comm_data_type data_type,
-                        unsigned source, unsigned tag,
-                        struct communicator * comm, void * user_data,
-                        func_recv_callback recv_callback,
-                        func_recv_callback_cancel recv_callback_cancel,
-                        enum message_priority priority);
+void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
+                            unsigned source, unsigned tag,
+                            struct communicator * comm, void * user_data,
+                            func_recv_callback recv_callback,
+                            func_recv_callback_cancel recv_callback_cancel,
+                            enum yac_message_priority priority);
 
 /**
  * blocking receive operation similar to MPI_Recv
@@ -216,16 +216,16 @@ void comm_recv_callback(unsigned count, enum comm_data_type data_type,
  * @param[in] tag tag for identifying the message
  * @param[in] comm
  */
-void comm_recv(void * recv_buffer, unsigned * count,
-               enum comm_data_type data_type, unsigned source,
-               unsigned tag, struct communicator * comm);
+void yac_comm_recv(void * recv_buffer, unsigned * count,
+                   enum yac_comm_data_type data_type, unsigned source,
+                   unsigned tag, struct communicator * comm);
 
 /**
  * waits until all requests in the %communicator with a specific tag have been completed
  * @param[in] comm
  * @param[in] tag tag of requests to be completet
  */
-void comm_wait(struct communicator * comm, unsigned tag);
+void yac_comm_wait(struct communicator * comm, unsigned tag);
 
 /**
  * cancels a comm_recv_callback operation
@@ -233,7 +233,7 @@ void comm_wait(struct communicator * comm, unsigned tag);
  * @param[in] tag tag of comm_recv_callback requests that are supposed to be canceled
  * @see comm_recv_callback
  */
-void comm_cancel_recv(struct communicator * comm, unsigned tag);
+void yac_comm_cancel_recv(struct communicator * comm, unsigned tag);
 
 /**
  * gathers data from all process in the %communicator (similar to MPI_Allgather)
@@ -244,9 +244,9 @@ void comm_cancel_recv(struct communicator * comm, unsigned tag);
  * @param[in] data_type data type of the elements to be exchanged
  * @param[in] comm
  */
-void comm_allgather(void * send_buffer, unsigned send_count,
-                    void * recv_buffer, unsigned recv_count, 
-                    enum comm_data_type data_type, struct communicator * comm);
+void yac_comm_allgather(void * send_buffer, unsigned send_count,
+                        void * recv_buffer, unsigned recv_count,
+                        enum yac_comm_data_type data_type, struct communicator * comm);
 
 /**
  * gathers data from all process in the %communicator (similar to MPI_Allgatherv)
@@ -257,16 +257,16 @@ void comm_allgather(void * send_buffer, unsigned send_count,
  * @param[in] data_type data type of the elements to be exchanged
  * @param[in] comm
  */
-void comm_allgatherv(void * send_buffer, unsigned send_count,
-                     void * recv_buffer, unsigned * recv_counts, 
-                     enum comm_data_type data_type, struct communicator * comm);
+void yac_comm_allgatherv(void * send_buffer, unsigned send_count,
+                         void * recv_buffer, unsigned * recv_counts,
+                         enum yac_comm_data_type data_type, struct communicator * comm);
 
 /**
  * duplicates a %communicator (similar to MPI_Comm_dup)
  * @param[in] comm
  * @return duplication of input communicator
  */
-struct communicator * comm_dup(struct communicator * comm);
+struct communicator * yac_comm_dup(struct communicator * comm);
 
 /**
  * splits a %communicator (similar to MPI_Comm_split)
@@ -279,8 +279,8 @@ struct communicator * comm_dup(struct communicator * comm);
  *         Thus, processes calling comm_split with negative colors
  *         will receive the equivalent to MPI_COMM_NULL.
  */
-struct communicator * comm_split(struct communicator * comm,
-                                 int color, int key);
+struct communicator * yac_comm_split(struct communicator * comm,
+                                     int color, int key);
 
 /**
  * splits a %communicator into two intercommunicators (similar to MPI_Comm_split
@@ -293,10 +293,10 @@ struct communicator * comm_split(struct communicator * comm,
  *
  * \remark the user needs to provide either NULL or an array of sufficient size for local_group_ranks and remote_group_rank
  */
-struct communicator * comm_split_intercomm(struct communicator * comm,
-                                           int group,
-                                           unsigned * local_group_ranks,
-                                           unsigned * remote_group_ranks);
+struct communicator * yac_comm_split_intercomm(struct communicator * comm,
+                                               int group,
+                                               unsigned * local_group_ranks,
+                                               unsigned * remote_group_ranks);
 
 /**
  * gets the number of processes in the remote group of a inter-communicator
@@ -306,13 +306,13 @@ struct communicator * comm_split_intercomm(struct communicator * comm,
  *
  * \remark this operation is only valid for inter-communicators
  */
-unsigned get_comm_remote_size(struct communicator * comm);
+unsigned yac_get_comm_remote_size(struct communicator * comm);
 
 /**
  * terminates program all processes in the %communicator (similar to MPI_Abort)
  * @param[in] comm
  */
-void comm_abort(struct communicator * comm);
+void yac_comm_abort(struct communicator * comm);
 
 /**
  * generates a unique id based on the provided string (which also needs to be unique)\n
@@ -322,7 +322,7 @@ void comm_abort(struct communicator * comm);
  * @return identifier_string != NULL => unique tag specific for this string\n
  *         identifier_string == NULL => random unique tag
  */
-unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_string);
+unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_string);
 
 /**
  * determines the number in bytes that are required to pack the given datatype
@@ -331,8 +331,8 @@ unsigned get_unique_comm_tag(struct communicator * comm, char * identifier_strin
  * @param[in] type  datatype of the elements to be packed
  * @param[in] comm
  */
-int comm_pack_size(int count, enum comm_data_type type,
-                   struct communicator * comm);
+int yac_comm_pack_size(int count, enum yac_comm_data_type type,
+                       struct communicator * comm);
 
 /**
  * packs data of given type and count into contiguous memory
@@ -344,9 +344,9 @@ int comm_pack_size(int count, enum comm_data_type type,
  * @param[in,out] position        current write position in the input buffer in byte
  * @param[in]     comm
  */
-void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
-               void * out_buffer, int out_buffer_size, int * position,
-               struct communicator * comm);
+void yac_comm_pack(void * in_buffer, int in_count, enum yac_comm_data_type type,
+                   void * out_buffer, int out_buffer_size, int * position,
+                   struct communicator * comm);
 
 /**
  * unpacks data of given type and count into contiguous memory
@@ -358,9 +358,9 @@ void comm_pack(void * in_buffer, int in_count, enum comm_data_type type,
  * @param[in]     type       datatype of elements to be packed
  * @param[in]     comm
  */
-void comm_unpack(void * in_buffer, int in_size, int * position,
-                 void * out_buffer, int out_count, enum comm_data_type type,
-                 struct communicator * comm);
+void yac_comm_unpack(void * in_buffer, int in_size, int * position,
+                     void * out_buffer, int out_count, enum yac_comm_data_type type,
+                     struct communicator * comm);
 
 /**
  * routine translates ranks of all processes in comm_b to those of comm_a
@@ -373,19 +373,19 @@ void comm_unpack(void * in_buffer, int in_size, int * position,
  *          is undefined
  * @remarks the translated ranks are ordered by the order of ranks in comm_b
  */
-void comm_translate_ranks(struct communicator * comm_a,
-                          struct communicator * comm_b,
-                          unsigned * ranks);
+void yac_comm_translate_ranks(struct communicator * comm_a,
+                              struct communicator * comm_b,
+                              unsigned * ranks);
 
 /**
  * adds routine to a list of routines, that is called when comm_finalize is
  * called
  */
-void add_comm_finalize_callback(void (*callback)(void));
+void yac_add_comm_finalize_callback(void (*callback)(void));
 
 /**
  * terminates the parallel environment
  */
-void comm_finalize();
+void yac_comm_finalize();
 
 #endif // COMMUNICATOR_H

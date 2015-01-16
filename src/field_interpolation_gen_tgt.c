@@ -201,20 +201,20 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_results);
-   interp_tgt->tags.results_recv = get_unique_comm_tag(search_comm, str_buf);
+   interp_tgt->tags.results_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data);
-   interp_tgt->tags.point_data_send = get_unique_comm_tag(search_comm, str_buf);
+   interp_tgt->tags.point_data_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_data_header);
-   interp_tgt->tags.point_data_header_send = get_unique_comm_tag(search_comm, str_buf);
+   interp_tgt->tags.point_data_header_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name,
                        str_tgt_point_location_send);
-   interp_tgt->tags.tgt_point_location_send = get_unique_comm_tag(search_comm, str_buf);
+   interp_tgt->tags.tgt_point_location_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -262,7 +262,7 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_put_get);
-   interp_tgt->tags.get = get_unique_comm_tag(search_comm, str_buf);
+   interp_tgt->tags.get = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -667,26 +667,26 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
    // set up receive for results
    // the matching send can be found in the field_interpolation_gen_src routine
    // return_interpolation_points
-   comm_recv_callback(num_points_to_send, COMM_INT, rank,
-                      interp_tgt->tags.results_recv,
-                      interp_tgt->interp_data->comm, search_data,
-                      receive_interpolation_results_callback, NULL,
-                      MSG_PRIO_HIGH);
+   yac_comm_recv_callback(num_points_to_send, COMM_INT, rank,
+                          interp_tgt->tags.results_recv,
+                          interp_tgt->interp_data->comm, search_data,
+                          receive_interpolation_results_callback, NULL,
+                          MSG_PRIO_HIGH);
 
    // send point data
    if (num_points_to_send > 0) {
       // send packed data
       if (points_data != NULL)
-         comm_bsend(points_data, 2 * num_points_to_send, COMM_DBLE, rank,
-                    interp_tgt->tags.point_data_send,
-                    interp_tgt->interp_data->comm);
+         yac_comm_bsend(points_data, 2 * num_points_to_send, COMM_DBLE, rank,
+                        interp_tgt->tags.point_data_send,
+                        interp_tgt->interp_data->comm);
       else
-         comm_bsend(NULL, 0, COMM_DBLE, rank,
-                    interp_tgt->tags.point_data_send,
-                    interp_tgt->interp_data->comm);
-      comm_bsend(global_ids, num_points_to_send, COMM_INT, rank,
-                 interp_tgt->tags.point_data_send,
-                 interp_tgt->interp_data->comm);
+         yac_comm_bsend(NULL, 0, COMM_DBLE, rank,
+                        interp_tgt->tags.point_data_send,
+                        interp_tgt->interp_data->comm);
+      yac_comm_bsend(global_ids, num_points_to_send, COMM_INT, rank,
+                     interp_tgt->tags.point_data_send,
+                     interp_tgt->interp_data->comm);
    }
 
    free(points_data);
@@ -700,8 +700,8 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
    // send header (buffer size, point_location)
    // the matching receive can be found in the field_interpolation_gen_src constructor
    // (new_field_interpolation_gen_src)
-   comm_bsend(header, 2, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
-              interp_tgt->interp_data->comm);
+   yac_comm_bsend(header, 2, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
+                  interp_tgt->interp_data->comm);
 }
 
 #ifdef DEBUG
@@ -713,8 +713,8 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 
    unsigned comm_rank, comm_size;
 
-   comm_rank = get_comm_rank(get_communicator(search);
-   comm_size = get_comm_size(get_communicator(search);
+   comm_rank = yac_get_comm_rank(get_communicator(search);
+   comm_size = yac_get_comm_size(get_communicator(search);
 
    int **cell_has_overlap;
    unsigned num_subdomains;
@@ -828,8 +828,8 @@ new_field_interpolation_gen_tgt_mask(struct points *** points,
 
    unsigned i, comm_size, comm_rank;
 
-   comm_size = get_comm_size(interp_tgt->interp_data->comm);
-   comm_rank = get_comm_rank(interp_tgt->interp_data->comm);
+   comm_size = yac_get_comm_size(interp_tgt->interp_data->comm);
+   comm_rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
 
    // if this is the target process with the lowest rank
    if (comm_rank == get_lowest_local_domain_rank(search)) {
@@ -842,9 +842,9 @@ new_field_interpolation_gen_tgt_mask(struct points *** points,
       // processes that have no overlap with any target process have no
       // communication partner that could give them this information
       for (unsigned i = 0; i < remote_domain_size; ++i)
-         comm_bsend(&tgt_location, 1, COMM_INT, remote_domain_ranks[i],
-                    interp_tgt->tags.tgt_point_location_send,
-                    interp_tgt->interp_data->comm);
+         yac_comm_bsend(&tgt_location, 1, COMM_INT, remote_domain_ranks[i],
+                        interp_tgt->tags.tgt_point_location_send,
+                        interp_tgt->interp_data->comm);
    }
 
    int * has_overlap;
@@ -950,7 +950,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
 
    unsigned comm_rank;
 
-   comm_rank = get_comm_rank(interp_tgt->interp_data->comm);
+   comm_rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
 
    if (num_missing_points > 0) {
 
@@ -1012,9 +1012,9 @@ field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolatio
 
    interp_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
 
-   comm_wait(interp_tgt->interp_data->comm,
+   yac_comm_wait(interp_tgt->interp_data->comm,
              interp_tgt->tags.tgt_point_location_send);
-   comm_wait(interp_tgt->interp_data->comm,
+   yac_comm_wait(interp_tgt->interp_data->comm,
              interp_tgt->tags.results_recv);
 
    interp_tgt->interp_data->recv_ranks =
@@ -1071,7 +1071,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
       if (num_points_to_recv == 0) continue;
 
-      comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
+      yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
                 interp_tgt->interp_data->recv_ranks[i], interp_tgt->tags.get,
                 interp_tgt->interp_data->comm);
 

@@ -74,12 +74,12 @@ int main (void) {
 
    global_comm = mpi_comm_new();
 
-   if (get_comm_size(global_comm) == 4)
+   if (yac_get_comm_size(global_comm) == 4)
    {
 
       int my_global_rank;
 
-      my_global_rank = get_comm_rank(global_comm);
+      my_global_rank = yac_get_comm_rank(global_comm);
 
       // split processes into source an target
 
@@ -87,17 +87,17 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = comm_split(global_comm, target, 0);
+      comm = yac_comm_split(global_comm, target, 0);
 
       if (target)
          target_main(global_comm, comm);
       else
          source_main(global_comm, comm);
 
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
-   free_communicator(global_comm);
+   yac_free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -154,7 +154,7 @@ void source_main(struct communicator * global_comm,
 
    unsigned i, my_rank;
 
-   my_rank = get_comm_rank(source_comm);
+   my_rank = yac_get_comm_rank(source_comm);
 
    unsigned num_subdomains;
 
@@ -358,7 +358,7 @@ void target_main(struct communicator * global_comm,
 
    int my_rank;
 
-   my_rank = get_comm_rank(target_comm);
+   my_rank = yac_get_comm_rank(target_comm);
 
    struct grid * grid;
    unsigned num_cells[2] = {3,3};

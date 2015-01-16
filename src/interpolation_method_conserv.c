@@ -277,7 +277,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header1_exchange );
 
-   method->tags.header1_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -288,7 +288,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header2_exchange );
 
-   method->tags.header2_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -299,7 +299,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_global_id_exchange );
 
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -310,7 +310,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_partial_areas_exchange );
 
-   method->tags.partial_areas_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.partial_areas_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
@@ -321,7 +321,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_accepts_exchange );
 
-   method->tags.accepts_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.accepts_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -622,7 +622,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   unsigned i, j, k;
   int remote_cells_size = 0;
@@ -706,7 +706,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   int num_total_weights = 0;
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
     num_src_per_tgt[n] = weight_provenance[n].nbr_overlaps;
@@ -958,7 +958,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
-  int comm_rank = get_comm_rank(comm);
+  int comm_rank = yac_get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
 
@@ -1150,8 +1150,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
-                   method_conserv->tags.accepts_exchange, comm );
+      yac_comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+                       method_conserv->tags.accepts_exchange, comm );
 
       free(send_msg[i].ibuffer);
 
@@ -1159,8 +1159,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
     // send header
 
-    comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
-                 method_conserv->tags.header2_exchange, comm );
+    yac_comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
+                     method_conserv->tags.header2_exchange, comm );
   }
 
   free(sends_rank_list);
@@ -1218,11 +1218,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
   struct communicator * comm = get_domain_comm(get_local_domain(method_conserv->search));
 
-  unsigned comm_rank = get_comm_rank(comm);
-  unsigned comm_size = get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned comm_size = yac_get_comm_size(comm);
   unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
 
-  comm_translate_ranks(get_communicator(method_conserv->search), comm,
+  yac_comm_translate_ranks(get_communicator(method_conserv->search), comm,
                        domain_to_global_ranks);
 
   // Loop over all target cells
@@ -1492,9 +1492,9 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         int nbr_overlaps = weight_provenance[n].nbr_overlaps;
 
-        send_msg[index].buffer_size += comm_pack_size(2, COMM_INT, comm);
-        send_msg[index].buffer_size += comm_pack_size(nbr_overlaps, COMM_INT, comm);
-        send_msg[index].buffer_size += comm_pack_size(nbr_overlaps, COMM_DBLE, comm);
+        send_msg[index].buffer_size += yac_comm_pack_size(2, COMM_INT, comm);
+        send_msg[index].buffer_size += yac_comm_pack_size(nbr_overlaps, COMM_INT, comm);
+        send_msg[index].buffer_size += yac_comm_pack_size(nbr_overlaps, COMM_DBLE, comm);
 
       }
     }
@@ -1514,31 +1514,31 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         int index = index_location ( num_sends, sends_rank_list,
                                      weight_provenance[n].master_rank );
 
-        comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
+        yac_comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
                   send_msg[index].cbuffer, send_msg[index].buffer_size,
                   &(send_msg[index].position), comm);
 
-        comm_pack(&(weight_provenance[n].nbr_overlaps), 1, COMM_INT,
+        yac_comm_pack(&(weight_provenance[n].nbr_overlaps), 1, COMM_INT,
                   send_msg[index].cbuffer, send_msg[index].buffer_size,
                   &(send_msg[index].position), comm);
 
         for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
-            comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
-                      send_msg[index].cbuffer, send_msg[index].buffer_size,
-                      &(send_msg[index].position), comm);
-            comm_pack(&(weight_provenance[n].overlaps[i].area), 1, COMM_DBLE,
-                      send_msg[index].cbuffer, send_msg[index].buffer_size,
-                      &(send_msg[index].position), comm);
+            yac_comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
+                          send_msg[index].cbuffer, send_msg[index].buffer_size,
+                          &(send_msg[index].position), comm);
+            yac_comm_pack(&(weight_provenance[n].overlaps[i].area), 1, COMM_DBLE,
+                          send_msg[index].cbuffer, send_msg[index].buffer_size,
+                          &(send_msg[index].position), comm);
         }
       }
     }
 
     // We expect an answer from the master rank in the second part in any case
 
-    comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                             method_conserv->tags.header2_exchange,
+                             comm, user_data, recv_callback_accepts, NULL,
+                             MSG_PRIO_HIGH );
   }
 
   for ( i = 0; i < num_sends; ++i ) {
@@ -1548,8 +1548,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     if ( send_msg[i].buffer_size > 0 ) {
 
-      comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
-                   method_conserv->tags.partial_areas_exchange, comm);
+      yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
+                     method_conserv->tags.partial_areas_exchange, comm);
 
       free(send_msg[i].cbuffer);
     }
@@ -1559,8 +1559,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     {
       unsigned nbr_items[2] = {send_msg[i].num_target_cells,
                                send_msg[i].buffer_size};
-      comm_bsend ( nbr_items, 2, COMM_UINT, sends_rank_list[i],
-                   method_conserv->tags.header1_exchange, comm );
+      yac_comm_bsend ( nbr_items, 2, COMM_UINT, sends_rank_list[i],
+                       method_conserv->tags.header1_exchange, comm );
     }
   }
 
@@ -1575,10 +1575,10 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // that these are currently freed and not available.
 
   if ( num_receives > 0 )
-    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                             method_conserv->tags.header1_exchange,
+                             comm, user_data, recv_callback_partial_areas, NULL,
+                             MSG_PRIO_HIGH );
 
   // do_search_final_conserv and do_search_interpolation_method_conserv_continue
   // are called by the callback function in case
@@ -1600,8 +1600,8 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   struct communicator * comm =
     get_domain_comm(get_local_domain(method_conserv->search));
 
-  comm_wait(comm, method_conserv->tags.header1_exchange);
-  comm_wait(comm, method_conserv->tags.header2_exchange);
+  yac_comm_wait(comm, method_conserv->tags.header1_exchange);
+  yac_comm_wait(comm, method_conserv->tags.header2_exchange);
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);
@@ -1641,8 +1641,8 @@ get_global_search(struct interpolation_method * method) {
 
 static void
 recv_callback_partial_areas ( struct communicator * comm,
-                               struct comm_message message,
-                               void * user_data ) {
+                              struct comm_message message,
+                              void * user_data ) {
 
   char * packed_buffer   = NULL;
 
@@ -1663,7 +1663,7 @@ recv_callback_partial_areas ( struct communicator * comm,
     packed_buffer = malloc(packed_buffer_size * sizeof(*packed_buffer));
 
     // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
-    comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
+    yac_comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
                 method_conserv->tags.partial_areas_exchange, comm );
 
  }
@@ -1679,10 +1679,10 @@ recv_callback_partial_areas ( struct communicator * comm,
     int target_id;
     int nbr_overlaps;
 
-    comm_unpack(packed_buffer, packed_buffer_size, &position,
+    yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
          &(target_id), 1, COMM_INT, comm);
 
-    comm_unpack(packed_buffer, packed_buffer_size, &position,
+    yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
          &(nbr_overlaps), 1, COMM_INT, comm);
 
     unsigned m;
@@ -1707,10 +1707,10 @@ recv_callback_partial_areas ( struct communicator * comm,
       data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
       data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
 
-      comm_unpack(packed_buffer, packed_buffer_size, &position,
+      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
          &(data->weight_provenance[m].overlaps[offset+i].global_cell_id), 1, COMM_INT, comm);
 
-      comm_unpack(packed_buffer, packed_buffer_size, &position,
+      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
          &(data->weight_provenance[m].overlaps[offset+i].area), 1, COMM_DBLE, comm);
     }
   }
@@ -1736,10 +1736,10 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     data->num_partial_areas_messages_to_receive--;
 
-    comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header1_exchange,
-                         comm, user_data, recv_callback_partial_areas, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                             method_conserv->tags.header1_exchange,
+                             comm, user_data, recv_callback_partial_areas, NULL,
+                             MSG_PRIO_HIGH );
 
   } else {
 
@@ -1784,7 +1784,7 @@ recv_callback_accepts ( struct communicator * comm,
                                                num_target_cells) *
                                               sizeof(*(data->target_cell_ids_to_remove)));
 
-    comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
+    yac_comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
                 &num_target_cells, COMM_INT, src_rank,
                 method_conserv->tags.accepts_exchange, comm );
 
@@ -1812,10 +1812,10 @@ recv_callback_accepts ( struct communicator * comm,
 
   if ( data->num_accepts_messages_to_receive > 0 ) {
 
-    comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                         method_conserv->tags.header2_exchange,
-                         comm, user_data, recv_callback_accepts, NULL,
-                         MSG_PRIO_HIGH );
+    yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                             method_conserv->tags.header2_exchange,
+                             comm, user_data, recv_callback_accepts, NULL,
+                             MSG_PRIO_HIGH );
 
   } else if ( data->num_partial_areas_messages_to_receive == 0) {
 

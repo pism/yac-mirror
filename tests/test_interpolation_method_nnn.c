@@ -284,11 +284,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
       
       reset_interpolation_method();
    }
@@ -506,11 +506,11 @@ int main (void) {
       delete_grid(grid_src);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src);
+      yac_free_communicator(comm_named_tgt);
       
       reset_interpolation_method();
    }
@@ -897,13 +897,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1274,13 +1274,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1597,13 +1597,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -1894,13 +1894,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -2342,13 +2342,13 @@ int main (void) {
       delete_grid(grid_src_p1[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -2779,13 +2779,13 @@ int main (void) {
       delete_grid(grid_src_p1[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }
@@ -3214,13 +3214,13 @@ int main (void) {
       delete_grid(grid_src[1]);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_src[0]);
-      free_communicator(comm_src[1]);
-      free_communicator(comm_tgt);
+      yac_free_communicator(comm_src[0]);
+      yac_free_communicator(comm_src[1]);
+      yac_free_communicator(comm_tgt);
 
-      free_communicator(comm_named_src[0]);
-      free_communicator(comm_named_src[1]);
-      free_communicator(comm_named_tgt);
+      yac_free_communicator(comm_named_src[0]);
+      yac_free_communicator(comm_named_src[1]);
+      yac_free_communicator(comm_named_tgt);
 
       reset_interpolation_method();
    }

@@ -138,7 +138,7 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
                        target_domain_name,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange);
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }

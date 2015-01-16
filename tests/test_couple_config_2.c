@@ -64,9 +64,9 @@ int main (void) {
 #ifdef USE_XML2
 
   yac_world_comm = mpi_comm_new();
-  int rank = get_comm_rank(yac_world_comm);
+  int rank = yac_get_comm_rank(yac_world_comm);
 
-  if (get_comm_size(yac_world_comm) != 9) {
+  if (yac_get_comm_size(yac_world_comm) != 9) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -159,7 +159,7 @@ int main (void) {
       component = yac_component_new(component_names[rank % num_components]);
       component_id = pointer_to_unique_id(component);
       component_comm = yac_component_get_communicator(component);
-      comp_rank = get_comm_rank(component_comm);
+      comp_rank = yac_get_comm_rank(component_comm);
 
       struct grid * grid[4];
       unsigned num_cells[2] = {1,1};
@@ -302,9 +302,9 @@ int main (void) {
     }
   }
 
-  free_communicator(yac_world_comm);
+  yac_free_communicator(yac_world_comm);
 
-  comm_finalize();
+  yac_comm_finalize();
 
   return TEST_EXIT_CODE;
 

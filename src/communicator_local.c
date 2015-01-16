@@ -79,17 +79,17 @@ struct local_communicator {
 static unsigned get_comm_size_local(struct communicator * comm);
 static unsigned get_comm_rank_local(struct communicator * comm);
 static void comm_bsend_local(void const * send_buffer, unsigned count,
-                             enum comm_data_type data_type, unsigned dest,
+                             enum yac_comm_data_type data_type, unsigned dest,
                              unsigned tag, struct communicator * comm);
 static void
-comm_recv_callback_local(unsigned count, enum comm_data_type data_type,
+comm_recv_callback_local(unsigned count, enum yac_comm_data_type data_type,
                          unsigned source, unsigned tag,
                          struct communicator * comm, void * user_data,
                          func_recv_callback recv_callback,
                          func_recv_callback_cancel recv_callback_cancel,
-                         enum message_priority priority);
+                         enum yac_message_priority priority);
 static void comm_recv_local(void * recv_buffer, unsigned * count,
-                            enum comm_data_type data_type, unsigned source,
+                            enum yac_comm_data_type data_type, unsigned source,
                             unsigned tag, struct communicator * comm);
 static void comm_wait_local(struct communicator * comm, unsigned tag);
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
@@ -97,15 +97,15 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
                                           char * identifier_string);
 static void comm_abort_local(struct communicator * comm);
 static void free_communicator_local(struct communicator * comm);
-static int comm_pack_size_local(int count, enum comm_data_type type,
+static int comm_pack_size_local(int count, enum yac_comm_data_type type,
                                 struct communicator * comm);
 static void comm_pack_local(void * in_buffer, int in_count,
-                            enum comm_data_type type, void * out_buffer,
+                            enum yac_comm_data_type type, void * out_buffer,
                             int out_buffer_size, int * position,
                             struct communicator * comm);
 static void comm_unpack_local(void * in_buffer, int in_size, int * position,
                               void * out_buffer, int out_count,
-                              enum comm_data_type type,
+                              enum yac_comm_data_type type,
                               struct communicator * comm);
 static void comm_translate_ranks_local(struct communicator * comm_a,
                                        struct communicator * comm_b,
@@ -195,7 +195,7 @@ struct communicator * named_local_comm_new(
    comm->num_unique_tags = 0;
    comm->unique_tags_array_size = 0;
 
-   add_comm_finalize_callback(comm_finalize_local);
+   yac_add_comm_finalize_callback(comm_finalize_local);
 
    return (struct communicator *)comm;
 }
@@ -255,7 +255,7 @@ static struct local_comm_message * get_free_local_comm_message(
 
 static void init_local_comm_message(struct local_comm_message * msg,
                                     void * buffer, unsigned tag, unsigned count,
-                                    enum comm_data_type type, unsigned dst_rank,
+                                    enum yac_comm_data_type type, unsigned dst_rank,
                                     unsigned src_rank, void * user_data,
                                     func_recv_callback recv_callback,
                                     func_recv_callback_cancel recv_callback_cancel) {
@@ -282,7 +282,7 @@ static void free_comm_message_local(struct local_comm_message * msg,
 }
 
 static void comm_bsend_local(void const * send_buffer, unsigned count,
-                             enum comm_data_type data_type, unsigned dest,
+                             enum yac_comm_data_type data_type, unsigned dest,
                              unsigned tag, struct communicator * comm) {
 
    struct local_communicator * local_comm = (struct local_communicator*)comm;
@@ -395,13 +395,13 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
 }
 
 static void comm_recv_callback_local(unsigned count,
-                                     enum comm_data_type data_type,
+                                     enum yac_comm_data_type data_type,
                                      unsigned source, unsigned tag,
                                      struct communicator * comm,
                                      void * user_data,
                                      func_recv_callback recv_callback,
                                      func_recv_callback_cancel recv_callback_cancel,
-                                     enum message_priority priority) {
+                                     enum yac_message_priority priority) {
 
    struct local_communicator * local_comm = (struct local_communicator*)comm;
 
@@ -446,7 +446,7 @@ static void comm_recv_callback_local(unsigned count,
 }
 
 static void comm_recv_local(void * recv_buffer, unsigned * count,
-                            enum comm_data_type data_type, unsigned source,
+                            enum yac_comm_data_type data_type, unsigned source,
                             unsigned tag, struct communicator * comm) {
 
    struct local_communicator * local_comm = (struct local_communicator*)comm;
@@ -656,7 +656,7 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
 static void comm_abort_local(struct communicator * comm) {
 
    fprintf(stderr, "comm_abort_local was called by rank %d\n",
-           get_comm_rank(comm));
+           yac_get_comm_rank(comm));
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 
@@ -702,7 +702,7 @@ static void free_communicator_local(struct communicator * comm) {
    num_local_comms = 0;
 }
 
-static int comm_pack_size_local(int count, enum comm_data_type type,
+static int comm_pack_size_local(int count, enum yac_comm_data_type type,
                                 struct communicator * comm) {
 
    int buffer_size;
@@ -740,7 +740,7 @@ static int comm_pack_size_local(int count, enum comm_data_type type,
 }
 
 static void comm_pack_local(void * in_buffer, int in_count,
-                            enum comm_data_type type, void * out_buffer,
+                            enum yac_comm_data_type type, void * out_buffer,
                             int out_buffer_size, int * position,
                             struct communicator * comm) {
 
@@ -767,7 +767,7 @@ static void comm_pack_local(void * in_buffer, int in_count,
 
 static void comm_unpack_local(void * in_buffer, int in_size, int * position,
                               void * out_buffer, int out_count,
-                              enum comm_data_type type,
+                              enum yac_comm_data_type type,
                               struct communicator * comm) {
 
    int buffer_size;

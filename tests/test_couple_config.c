@@ -54,7 +54,7 @@ int main (void) {
 
   yac_world_comm = mpi_comm_new();
 
-  if (get_comm_size(yac_world_comm) != 3) {
+  if (yac_get_comm_size(yac_world_comm) != 3) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -72,7 +72,7 @@ int main (void) {
 
     { // first two process define component comp_1 and last defines comp_2
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
@@ -146,7 +146,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -221,7 +221,7 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -307,7 +307,7 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -380,7 +380,7 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -445,9 +445,9 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
-  free_communicator(yac_world_comm);
+  yac_free_communicator(yac_world_comm);
 
-  comm_finalize();
+  yac_comm_finalize();
 
   return TEST_EXIT_CODE;
 

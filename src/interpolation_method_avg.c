@@ -163,7 +163,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
                        target_domain_name, stack_name, method->points_idx,
                        get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange);
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -451,7 +451,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    unsigned i, j;
    struct domain * domain = method_avg->domain;
 
-   comm_rank = get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(get_domain_comm(domain));
 
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
@@ -633,7 +633,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
-   comm_rank = get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(get_domain_comm(domain));
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {

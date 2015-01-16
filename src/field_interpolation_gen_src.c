@@ -260,33 +260,33 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_results);
-   interp_src->tags.results_send = get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.results_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data);
-   interp_src->tags.point_data_recv = get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.point_data_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_point_data_header);
-   interp_src->tags.point_data_header_recv = get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.point_data_header_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_send = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_send = yac_get_unique_comm_tag(halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_halo);
-   interp_src->tags.halo_recv = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_send = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_data_send = yac_get_unique_comm_tag(halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_data);
-   interp_src->tags.halo_data_recv = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_data_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_tgt_point_location_recv);
-   interp_src->tags.tgt_point_location_recv = get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.tgt_point_location_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -334,14 +334,14 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_exchange_send = yac_get_unique_comm_tag(halo_comm, str_buf);
    generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
                        remote_field_name, local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = get_unique_comm_tag(halo_comm, str_buf);
+   interp_src->tags.halo_exchange_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_point_put_get);
-   interp_src->tags.put = get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.put = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -460,9 +460,9 @@ receive_interpolation_init_header_callback(struct communicator * comm,
 
    // receive point coordinates and global ids
    if ( num_points > 0 ) {
-   comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
+   yac_comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
              interp_src->tags.point_data_recv, comm);
-   comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
+   yac_comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
              interp_src->tags.point_data_recv, comm);
    }
 
@@ -597,9 +597,9 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
       // return global ids of interpolation points to targets
       // the matching receive can be found in the field_interpolation_gen_tgt
       // routine \ref send_interpolation_data
-      comm_bsend(interpolated_points, curr_num_interpolated_points, COMM_INT,
-                 target_requests[i].rank, interp_src->tags.results_send,
-                 interp_src->interp_data->comm);
+      yac_comm_bsend(interpolated_points, curr_num_interpolated_points, COMM_INT,
+                     target_requests[i].rank, interp_src->tags.results_send,
+                     interp_src->interp_data->comm);
 
       num_send_points_per_target[i] = curr_num_interpolated_points;
    }
@@ -659,8 +659,8 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(interp_src->interp_data->halo_comm);
-   halo_comm_rank = get_comm_rank(interp_src->interp_data->halo_comm);
+   halo_comm_size = yac_get_comm_size(interp_src->interp_data->halo_comm);
+   halo_comm_rank = yac_get_comm_rank(interp_src->interp_data->halo_comm);
 
    int * send_buffer = NULL;
    unsigned send_buffer_array_size = 0;
@@ -720,16 +720,16 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
       interp_src->interp_data->num_halo_recv_messages++;
 
       if (num_points_to_send > 0)
-         comm_bsend(send_buffer, num_points_to_send, COMM_INT, i,
-                    interp_src->tags.halo_data_send,
-                    interp_src->interp_data->halo_comm);
+         yac_comm_bsend(send_buffer, num_points_to_send, COMM_INT, i,
+                        interp_src->tags.halo_data_send,
+                        interp_src->interp_data->halo_comm);
 
       // the matching receive can be found in the field_interpolation_gen_src
       // constructor (new_field_interpolation_gen_src)
-      comm_bsend(num_points_to_send_per_point_set,
-                 interp_src->interp_data->num_pointsets, COMM_UINT, i,
-                 interp_src->tags.halo_send,
-                 interp_src->interp_data->halo_comm);
+      yac_comm_bsend(num_points_to_send_per_point_set,
+                     interp_src->interp_data->num_pointsets, COMM_UINT, i,
+                     interp_src->tags.halo_send,
+                     interp_src->interp_data->halo_comm);
    }
 
    free(num_points_to_send_per_point_set);
@@ -834,7 +834,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
    global_ids = malloc(total_num_points_to_recv * sizeof(*global_ids));
    global_ids_sort_idx = malloc(max_num_points_to_recv * sizeof(*global_ids_sort_idx));
 
-   comm_recv(global_ids, &total_num_points_to_recv, COMM_INT, msg.src_rank,
+   yac_comm_recv(global_ids, &total_num_points_to_recv, COMM_INT, msg.src_rank,
              interp_src->tags.halo_data_recv, comm);
 
    unsigned curr_num_send_points = 0; // number of points already stored
@@ -983,7 +983,7 @@ new_field_interpolation_gen_src(struct points *** points,
 
    unsigned i, j, comm_size;
 
-   comm_size = get_comm_size(interp_src->interp_data->comm);
+   comm_size = yac_get_comm_size(interp_src->interp_data->comm);
 
    unsigned num_interpolation_methods;
    
@@ -1023,8 +1023,8 @@ new_field_interpolation_gen_src(struct points *** points,
 
    unsigned halo_comm_size, halo_comm_rank;
 
-   halo_comm_size = get_comm_size(interp_src->interp_data->halo_comm);
-   halo_comm_rank = get_comm_rank(interp_src->interp_data->halo_comm);
+   halo_comm_size = yac_get_comm_size(interp_src->interp_data->halo_comm);
+   halo_comm_rank = yac_get_comm_rank(interp_src->interp_data->halo_comm);
 
    interp_src->interp_data->halo_send_points = NULL;
    interp_src->interp_data->halo_recv_points = NULL;
@@ -1048,7 +1048,7 @@ new_field_interpolation_gen_src(struct points *** points,
       unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
 
       // get the target point location
-      comm_recv_callback(1, COMM_INT, target_rank,
+      yac_comm_recv_callback(1, COMM_INT, target_rank,
                          interp_src->tags.tgt_point_location_recv,
                          interp_src->interp_data->comm, search_data,
                          tgt_point_location_recv_callback_dummy,
@@ -1058,7 +1058,7 @@ new_field_interpolation_gen_src(struct points *** points,
          if (source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
-            comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
+            yac_comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                interp_src->interp_data->comm, search_data,
                                receive_interpolation_init_header_callback, NULL,
                                MSG_PRIO_HIGH);
@@ -1067,7 +1067,7 @@ new_field_interpolation_gen_src(struct points *** points,
       unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
 
       // get the target point location
-      comm_recv_callback(1, COMM_INT, target_rank,
+      yac_comm_recv_callback(1, COMM_INT, target_rank,
                          interp_src->tags.tgt_point_location_recv,
                          interp_src->interp_data->comm, search_data,
                          tgt_point_location_recv_callback,
@@ -1089,7 +1089,7 @@ new_field_interpolation_gen_src(struct points *** points,
          halo_search_data->interp_src = interp_src;
 
          // the matching send can be found in the routine \ref send_halo_requests
-         comm_recv_callback(interp_src->interp_data->num_pointsets, COMM_UINT,
+         yac_comm_recv_callback(interp_src->interp_data->num_pointsets, COMM_UINT,
                             i, interp_src->tags.halo_recv,
                             interp_src->interp_data->halo_comm,
                             halo_search_data,
@@ -1108,11 +1108,11 @@ field_interpolation_gen_src_enddef(
 
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
-   comm_wait(interp_src->interp_data->comm,
+   yac_comm_wait(interp_src->interp_data->comm,
              interp_src->tags.tgt_point_location_recv);
-   comm_wait(interp_src->interp_data->comm,
+   yac_comm_wait(interp_src->interp_data->comm,
              interp_src->tags.point_data_header_recv);
-   comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
+   yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
    enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;
 }
@@ -1190,12 +1190,12 @@ void exchange_halo_data(struct field_interpolation_src * interp_src,
             send_buffer[j] = extended_data[1 + subdomain_idx][points_set_idx][local_id];
          }
 
-         comm_bsend(send_buffer,
-                    interp_src->interp_data->num_halo_send_points_per_msg[i],
-                    COMM_DBLE,
-                    interp_src->interp_data->halo_send_ranks[i],
-                    interp_src->tags.halo_exchange_send,
-                    interp_src->interp_data->halo_comm);
+         yac_comm_bsend(send_buffer,
+                        interp_src->interp_data->num_halo_send_points_per_msg[i],
+                        COMM_DBLE,
+                        interp_src->interp_data->halo_send_ranks[i],
+                        interp_src->tags.halo_exchange_send,
+                        interp_src->interp_data->halo_comm);
       }
    }
 
@@ -1210,10 +1210,10 @@ void exchange_halo_data(struct field_interpolation_src * interp_src,
 
       if (num_points_to_recv > 0) {
 
-         comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
-                   interp_src->interp_data->halo_recv_ranks[i],
-                   interp_src->tags.halo_exchange_recv,
-                   interp_src->interp_data->halo_comm);
+         yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
+                       interp_src->interp_data->halo_recv_ranks[i],
+                       interp_src->tags.halo_exchange_recv,
+                       interp_src->interp_data->halo_comm);
 
          for (j = 0;
               j < interp_src->interp_data->num_halo_recv_points_per_msg[i];
@@ -1300,9 +1300,9 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       for (j = 0; j < num_points_to_send; ++j)
          send_buffer[j] = interpolated_data[send_points[j]];
 
-      comm_bsend(send_buffer, num_points_to_send, COMM_DBLE,
-                 interp_src->interp_data->send_ranks[i],
-                 interp_src->tags.put, interp_src->interp_data->comm);
+      yac_comm_bsend(send_buffer, num_points_to_send, COMM_DBLE,
+                     interp_src->interp_data->send_ranks[i],
+                     interp_src->tags.put, interp_src->interp_data->comm);
    }
 
    free(send_buffer);

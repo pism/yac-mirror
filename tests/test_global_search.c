@@ -265,11 +265,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
    }
 
    { // one directional global search with two domains on two processes with
@@ -433,11 +433,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
    }
 
    { // one directional global search with two domains on two processes with
@@ -602,11 +602,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
    }
 
    { // bidirectional global search with two domains on two processes with one subdomain each
@@ -817,11 +817,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
    }
 
    { // one directional global search with three domains (2 source and 1 target) on three processes with one subdomain each
@@ -1077,13 +1077,13 @@ int main (void) {
       delete_grid(grid_source_p2);
       delete_grid(grid_target);
 
-      free_communicator(comm_source_p1);
-      free_communicator(comm_source_p2);
-      free_communicator(comm_target);
+      yac_free_communicator(comm_source_p1);
+      yac_free_communicator(comm_source_p2);
+      yac_free_communicator(comm_target);
 
-      free_communicator(comm_named_source_p1);
-      free_communicator(comm_named_source_p2);
-      free_communicator(comm_named_target);
+      yac_free_communicator(comm_named_source_p1);
+      yac_free_communicator(comm_named_source_p2);
+      yac_free_communicator(comm_named_target);
    }
 
    { // bidirectional global search with two domains (each having two subdomains) on two processes
@@ -1319,11 +1319,11 @@ int main (void) {
       delete_grid(grid_p2[0]);
       delete_grid(grid_p2[1]);
 
-      free_communicator(comm[0]);
-      free_communicator(comm[1]);
+      yac_free_communicator(comm[0]);
+      yac_free_communicator(comm[1]);
 
-      free_communicator(comm_named[0]);
-      free_communicator(comm_named[1]);
+      yac_free_communicator(comm_named[0]);
+      yac_free_communicator(comm_named[1]);
    }
 
    { // one directional global search with two domains on two processes with one subdomain each
@@ -1457,11 +1457,11 @@ int main (void) {
       delete_grid(grid_p1);
       delete_grid(grid_p2);
 
-      free_communicator(comm_p1);
-      free_communicator(comm_p2);
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
 
-      free_communicator(comm_named_p1);
-      free_communicator(comm_named_p2);
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
    }
 
    { // bidirectional global search with two domains on two processes each
@@ -1732,12 +1732,12 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_communicator(domain_comm_a[i]);
-         free_communicator(domain_comm_b[i]);
+         yac_free_communicator(domain_comm_a[i]);
+         yac_free_communicator(domain_comm_b[i]);
       }
 
       for (i = 0; i < 3; ++i)
-         free_communicator(global_comm[i]);
+         yac_free_communicator(global_comm[i]);
    }
 
    { // bidirectional global search with two domains on two processes each
@@ -2009,12 +2009,12 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_communicator(domain_comm_a[i]);
-         free_communicator(domain_comm_b[i]);
+         yac_free_communicator(domain_comm_a[i]);
+         yac_free_communicator(domain_comm_b[i]);
       }
 
       for (i = 0; i < 3; ++i)
-         free_communicator(global_comm[i]);
+         yac_free_communicator(global_comm[i]);
    }
 
    {
@@ -2312,14 +2312,14 @@ int main (void) {
          delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(comm_src[i]);
+         yac_free_communicator(comm_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(comm_tgt[i]);
+         yac_free_communicator(comm_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_communicator(comm_named_src[i]);
+         yac_free_communicator(comm_named_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_communicator(comm_named_tgt[i]);
+         yac_free_communicator(comm_named_tgt[i]);
    }
 
    return TEST_EXIT_CODE;

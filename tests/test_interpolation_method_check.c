@@ -386,13 +386,13 @@ int main (void) {
       delete_grid(grid_p2_src);
       delete_grid(grid_tgt);
 
-      free_communicator(comm_p1_src);
-      free_communicator(comm_p2_src);
-      free_communicator(comm_p1_tgt);
+      yac_free_communicator(comm_p1_src);
+      yac_free_communicator(comm_p2_src);
+      yac_free_communicator(comm_p1_tgt);
 
-      free_communicator(comm_named_p1_src);
-      free_communicator(comm_named_p2_src);
-      free_communicator(comm_named_p1_tgt);
+      yac_free_communicator(comm_named_p1_src);
+      yac_free_communicator(comm_named_p2_src);
+      yac_free_communicator(comm_named_p1_tgt);
 
       reset_interpolation_method();
    }

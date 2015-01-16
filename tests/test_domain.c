@@ -240,7 +240,7 @@ int main (void) {
          delete_grid(grid_b);
       }
       
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
    { // test packing and unpacking of domains
@@ -439,7 +439,7 @@ int main (void) {
          delete_grid(grid_b);
       }
 
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
    return TEST_EXIT_CODE;

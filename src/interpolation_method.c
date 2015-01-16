@@ -63,7 +63,7 @@ generate_interpolation_method_tag(struct communicator * comm,
                                   struct interpolation_method_tags * tags) {
 
    tags->results_global_ids_header = tag;
-   tags->results_global_ids_send = get_unique_comm_tag(comm, NULL);
+   tags->results_global_ids_send = yac_get_unique_comm_tag(comm, NULL);
 }
 
 struct global_ids_exchange_data {
@@ -100,8 +100,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(comm);
-   comm_rank = get_comm_rank(comm);
+   comm_size = yac_get_comm_size(comm);
+   comm_rank = yac_get_comm_rank(comm);
 
    struct global_ids_exchange_data * data = user_data;
 
@@ -115,7 +115,7 @@ static void recv_global_ids_callback(struct communicator * comm,
    remote_global_ids = malloc(num_remote_points * sizeof(*remote_global_ids));
 
    if (num_remote_points > 0)
-      comm_recv(remote_global_ids, &num_remote_points, COMM_INT, msg.src_rank,
+      yac_comm_recv(remote_global_ids, &num_remote_points, COMM_INT, msg.src_rank,
                 recv_tag, comm);
 
    // if the remote keeps the points that can be interpolated by the local and
@@ -232,8 +232,8 @@ void exchange_results_init(struct interpolation_method * method,
 
    unsigned comm_size, comm_rank;
 
-   comm_size = get_comm_size(comm);
-   comm_rank = get_comm_rank(comm);
+   comm_size = yac_get_comm_size(comm);
+   comm_rank = yac_get_comm_rank(comm);
 
    if (comm_size == 1) {
       do_search_continue(user_data, NULL, 0);
@@ -270,10 +270,10 @@ void exchange_results_init(struct interpolation_method * method,
          unsigned header[2] = {num_interpolated_values, tags.results_global_ids_send};
 
          if (num_interpolated_values > 0)
-            comm_bsend(exchange_data->interpolated.global_ids,
-                       num_interpolated_values, COMM_INT, i,
-                       tags.results_global_ids_send, comm);
-         comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
+            yac_comm_bsend(exchange_data->interpolated.global_ids,
+                           num_interpolated_values, COMM_INT, i,
+                           tags.results_global_ids_send, comm);
+         yac_comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
       }
 
    exchange_data->not_interpolated.num_values =
@@ -305,17 +305,17 @@ void exchange_results_init(struct interpolation_method * method,
    for (i = 0; i < comm_size; ++i)
       if (i != comm_rank)
          // the matching send can be found a few lines above in this routine
-         comm_recv_callback(2, COMM_UINT, i, tags.results_global_ids_header,
-                            comm, exchange_data, recv_global_ids_callback,
-                            NULL, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(2, COMM_UINT, i, tags.results_global_ids_header,
+                                comm, exchange_data, recv_global_ids_callback,
+                                NULL, MSG_PRIO_HIGH);
 }
 
 void exchange_results_finish(struct interpolation_method * method,
                              unsigned tag,
                              struct communicator * comm) {
 
-   comm_wait(comm, tag);
-   comm_wait(comm, tag);
+   yac_comm_wait(comm, tag);
+   yac_comm_wait(comm, tag);
 }
 
 void reset_interpolation_method(void) {
