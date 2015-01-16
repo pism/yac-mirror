@@ -46,7 +46,7 @@ int main (void) {
    struct grid_search * search;
    struct dep_list deps;
 
-   search = bucket_search_new(grid_data_a);
+   search = yac_bucket_search_new(grid_data_a);
    //search = sphere_part_search_new(grid_data_a);
 
    do_cell_search(search, grid_data_b, &deps);

@@ -56,7 +56,7 @@ int main (void) {
       struct grid_search * search;
       struct dep_list deps;
 
-      search = bucket_search_new(big_grid_a);
+      search = yac_bucket_search_new(big_grid_a);
 
       do_point_search_p(search, big_grid_b, &deps);
 

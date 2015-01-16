@@ -507,7 +507,7 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
 
 // ==============================================================================
 // Generation of the grid_search object
-struct grid_search * bucket_search_new (struct grid * grid_data) {
+struct grid_search * yac_bucket_search_new (struct grid * grid_data) {
 
    struct bucket_search * search;
 
