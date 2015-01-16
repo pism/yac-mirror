@@ -92,10 +92,10 @@ static enum cell_type get_cell_type(struct grid_cell target_cell);
 
 /* ------------------------- */
 
-void compute_overlap_areas(unsigned N,
-                           struct grid_cell * source_cell,
-                           struct grid_cell target_cell,
-                           double * partial_areas) {
+void yac_compute_overlap_areas (unsigned N,
+                                struct grid_cell * source_cell,
+                                struct grid_cell target_cell,
+                                double * partial_areas) {
 
   static struct grid_cell * overlap_buffer = NULL;
   static unsigned overlap_buffer_size = 0;
@@ -115,7 +115,7 @@ void compute_overlap_areas(unsigned N,
 
   /* Do the clipping and get the cell for the overlapping area */
 
-  cell_clipping ( N, source_cell, target_cell, overlap_buffer);
+  yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
 
   /* Get the partial areas for the overlapping regions */
 
@@ -134,19 +134,19 @@ void compute_overlap_areas(unsigned N,
 
 /* ------------------------- */
 
-void compute_concave_overlap_areas (unsigned N,
-                                    struct grid_cell * source_cell,
-                                    struct grid_cell target_cell,
-                                    double * target_node_x,
-                                    double * target_node_y,
-                                    double * partial_areas) {
+void yac_compute_concave_overlap_areas (unsigned N,
+                                        struct grid_cell * source_cell,
+                                        struct grid_cell target_cell,
+                                        double * target_node_x,
+                                        double * target_node_y,
+                                        double * partial_areas) {
   enum cell_type target_cell_type;
 
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
 
   if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
-    compute_overlap_areas (N, source_cell, target_cell, partial_areas);
+    yac_compute_overlap_areas (N, source_cell, target_cell, partial_areas);
     return;
   }
 
@@ -232,7 +232,7 @@ void compute_concave_overlap_areas (unsigned N,
     target_partial_cell.coordinates_xyz[1+3*2] = target_cell.coordinates_xyz[1+3*corner_b];
     target_partial_cell.coordinates_xyz[2+3*2] = target_cell.coordinates_xyz[2+3*corner_b];
 
-    cell_clipping ( N, source_cell, target_partial_cell, overlap_buffer);
+    yac_cell_clipping ( N, source_cell, target_partial_cell, overlap_buffer);
 
     /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
 
@@ -425,8 +425,8 @@ static void get_edge_middle_point_gc(double a[3], double b[3],
   middle[2] *= scale;
 }
 
-static void get_edge_middle_point(double a[3], double b[3],
-                                  enum edge_type edge_type, double middle[3]) {
+static void get_edge_middle_point (double a[3], double b[3],
+                                   enum edge_type edge_type, double middle[3]) {
 
   switch (edge_type) {
 
@@ -452,9 +452,9 @@ static void get_edge_middle_point(double a[3], double b[3],
 /**
  * cell clipping using Sutherland-Hodgman algorithm;
  */
-void point_list_clipping(struct point_list * source_list, int source_ordering,
-                         struct point_list target_list, int target_ordering,
-                         unsigned nct, double * tgt_edge_norm_vec) {
+static void point_list_clipping (struct point_list * source_list, int source_ordering,
+                                 struct point_list target_list, int target_ordering,
+                                 unsigned nct, double * tgt_edge_norm_vec) {
 
   struct {
     double * edge_norm_vec;
@@ -882,10 +882,10 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
   out->last = new;
 }
 
-void cell_clipping(unsigned N,
-                   struct grid_cell * source_cell,
-                   struct grid_cell target_cell,
-                   struct grid_cell * overlap_buffer) {
+void yac_cell_clipping (unsigned N,
+                        struct grid_cell * source_cell,
+                        struct grid_cell target_cell,
+                        struct grid_cell * overlap_buffer) {
 
   unsigned ncs;               /* number of vertices of source cell */
   unsigned nct;               /* number of vertices of target cell */
@@ -1051,7 +1051,7 @@ void cell_clipping(unsigned N,
 
 /* ---------------------------------------------------- */
 
-void correct_weights ( unsigned nSourceCells, double * weight ) {
+void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
 
   static unsigned maxIter = 10; // number of iterations to get better accuracy of the weights
   static double const tol = 1.0e-15;

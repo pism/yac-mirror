@@ -851,7 +851,7 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
          for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
            weight[i] = data->weight_provenance[n].overlaps[i].weight;
 
-         correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
+         yac_correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
 
          for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
             data->weight_provenance[n].overlaps[i].weight = weight[i];
@@ -1363,8 +1363,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
 /*    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, areas);*/
 
-    compute_concave_overlap_areas ( nSourceCells, SourceCell, TargetCell,
-                                    &x_coordinates[n], &y_coordinates[n], areas);
+    yac_compute_concave_overlap_areas ( nSourceCells, SourceCell, TargetCell,
+                                        &x_coordinates[n], &y_coordinates[n], areas);
 
     double target_cell_area = yac_huiliers_area(TargetCell);
 

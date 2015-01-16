@@ -181,7 +181,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -195,7 +195,7 @@ int main (void) {
     PUT_ERR("test 1.) weight deviates from expected value of 1.0!\n");
   }
 
-  correct_weights ( nSourceCells, weight );
+  yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -286,7 +286,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -300,7 +300,7 @@ int main (void) {
     PUT_ERR("test 2.) weight deviates from expected value of 1.0!\n");
   }
 
-  correct_weights ( nSourceCells, weight );
+  yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -360,7 +360,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -374,7 +374,7 @@ int main (void) {
     PUT_ERR("test 3.) weight deviates from expected value of 1.0!\n");
   }
 
-  correct_weights ( nSourceCells, weight );
+  yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -414,7 +414,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -428,7 +428,7 @@ int main (void) {
     PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
   }
 
-  correct_weights ( nSourceCells, weight );
+  yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -506,7 +506,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -520,7 +520,7 @@ int main (void) {
     PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
   }
 
-  correct_weights ( nSourceCells, weight );
+  yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
   for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
@@ -579,7 +579,7 @@ int main (void) {
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
-  compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+  yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
   for (n = 0; n < nSourceCells; ++n)
@@ -671,7 +671,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     tgt_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -737,7 +737,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     tgt_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -803,7 +803,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(SourceCell[0]);
     for (n = 0; n < nSourceCells; ++n)
@@ -890,7 +890,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -970,7 +970,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -1090,7 +1090,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -1179,7 +1179,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -1260,7 +1260,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -1331,7 +1331,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
     for (n = 0; n < nSourceCells; ++n)
@@ -1429,7 +1429,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)
@@ -1486,7 +1486,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)
@@ -1579,7 +1579,7 @@ int main (void) {
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
-    compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area);
+    yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
     for (unsigned n = 0; n < nSourceCells; ++n)

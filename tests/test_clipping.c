@@ -570,7 +570,7 @@ int main (void) {
                           TargetCell.coordinates_y[j],
                           TargetCell.coordinates_xyz + j * 3);
 
-                cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
+                yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
@@ -696,7 +696,7 @@ int main (void) {
                           TargetCell.coordinates_y[j],
                           TargetCell.coordinates_xyz + j * 3);
 
-                cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
+                yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
@@ -5736,7 +5736,7 @@ void test_clipping(struct grid_cell cells[2],
           }
 
           for (int k = 0; k <= 1; ++k) {
-            cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
+            yac_cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
             int match = 0;
             for (int i = 0; i < num_ref_cells; ++i)
               match |= !compare_cells(overlap_cell, ref_cells[i]);
