@@ -45,5 +45,5 @@ struct communicator * named_local_comm_new(
    struct communicator * parent_comm, char const * name);
    // name local comm is a special communicator, which is necessary because comm splitting
    // is problematic for local comms
-int is_local_comm(struct communicator * comm);
+int yac_is_local_comm(struct communicator * comm);
 #endif // COMMUNICATOR_LOCAL_H

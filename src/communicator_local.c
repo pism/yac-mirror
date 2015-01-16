@@ -837,7 +837,7 @@ static void comm_finalize_local() {
    num_local_comms = 0;
 }
 
-int is_local_comm(struct communicator * comm) {
+int yac_is_local_comm(struct communicator * comm) {
 
    return comm->vtable == &local_communicator_vtable;
 }

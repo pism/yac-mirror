@@ -359,7 +359,7 @@ static int top_msg_prio_stack() {
       return msg_prio_stack[curr_msg_prio_stack_pos];
 }
 
-void pop_msg_prio_stack() {
+static void pop_msg_prio_stack() {
 
    --curr_msg_prio_stack_pos;
 }
@@ -442,7 +442,7 @@ static unsigned get_comm_rank_mpi(struct communicator * comm) {
    return ((struct mpi_communicator*)comm)->rank;
 }
 
-MPI_Comm get_comm_mpi(struct communicator * comm) {
+MPI_Comm yac_get_comm_mpi(struct communicator * comm) {
 
    return ((struct mpi_communicator*)comm)->comm;
 }
@@ -1136,7 +1136,7 @@ static void comm_finalize_mpi() {
 
 #else
 
-struct communicator * mpi_comm_new(struct communicator * comm) {
+static struct communicator * mpi_comm_new(struct communicator * comm) {
    abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return NULL;
 }

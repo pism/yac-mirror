@@ -170,7 +170,7 @@ void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   /* replace with communicator generated within init_comp */
 
-  MPI_Comm_dup(get_comm_mpi(component_get_communicator(comp)), &comp_comm);
+  MPI_Comm_dup(yac_get_comm_mpi(component_get_communicator(comp)), &comp_comm);
   *comm = MPI_Comm_c2f(comp_comm);
 }
 
@@ -180,7 +180,7 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
   struct component * comp = unique_id_to_pointer(comp_id);
 
-  MPI_Comm_dup(get_comm_mpi(component_get_communicator(comp)), comm);
+  MPI_Comm_dup(yac_get_comm_mpi(component_get_communicator(comp)), comm);
 }
 
 

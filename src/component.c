@@ -76,7 +76,7 @@ struct component * component_new(char const * name) {
    printf ("global component id is %u \n", comp->global_comp_id);
 #endif
 
-   if (is_local_comm(yac_world_comm))
+   if (yac_is_local_comm(yac_world_comm))
       comp->communicator = named_local_comm_new(yac_world_comm, name);
    else
       comp->communicator = comm_split (yac_world_comm, comp->global_comp_id, 0);
