@@ -281,8 +281,6 @@ public class GuiController {
 		saveFileInfo(destination);
 		fileStatus = new FileStatus(gui);
 		try {
-			
-			model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
 			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
 			
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
@@ -303,7 +301,6 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
-				model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
 				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
 
 				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
@@ -314,6 +311,10 @@ public class GuiController {
 				return;
 			}
 		}
+	}
+	
+	public void setTimestepUnit(TimestepUnit unit) {
+		model.getCoupling().setTimestepUnit(unit);
 	}
 
 	public boolean isStateFullyLoaded() {
@@ -353,6 +354,8 @@ public class GuiController {
 
 	public void uncheckCheckBox(Align align, int index) {
 		fileStatus.edit();
+		
+		//TODO discuss with Rene the need of if statement
 
 		// if source has been checked again
 		if (model.isSource(align, index) && model.hasSeveral(align.getOther(), index)) {

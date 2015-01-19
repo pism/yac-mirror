@@ -25,10 +25,8 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 	
 	protected Connection connection;
 
-	public CouplingDialog(Connection connection, String transientStandardName,
-			String gridNameLeft, String gridNameRight,
-			String componentNameLeft, String componentNameRight, 
-			TimestepUnit timestepUnit, DataCollection collection) {
+	public CouplingDialog(Connection connection, String transientStandardName, String gridNameLeft, String gridNameRight,
+			String componentNameLeft, String componentNameRight, TimestepUnit timestepUnit, DataCollection collection) {
 		super((JDialog) null, true);
 		
 		this.connection = connection;

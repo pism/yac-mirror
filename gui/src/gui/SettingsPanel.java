@@ -19,6 +19,8 @@ import xml.TimestepUnit;
 
 import com.toedter.calendar.JDateChooser;
 
+import controller.GuiController;
+
 public class SettingsPanel extends JPanel {
 
 	private static final long serialVersionUID = -8928464335165056558L;
@@ -80,6 +82,14 @@ public class SettingsPanel extends JPanel {
 		
 		timestepUnitLabel = new JLabel(TIMESTEP_UNIT);
 		timestepUnitComboBox = new JComboBox<TimestepUnit>(TimestepUnit.values());		
+		timestepUnitComboBox.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				TimestepUnit unit = (TimestepUnit) timestepUnitComboBox.getSelectedItem();
+				GuiController.getInstance().setTimestepUnit(unit);
+			}
+		});
 		
 		GridBagConstraints c = new GridBagConstraints();
 		c.insets = new Insets(5,5,0,5);  //top, left and right
