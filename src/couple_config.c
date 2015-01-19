@@ -1635,65 +1635,70 @@ generate_interpolations() {
 
   determine_unique_field_interpolation_configs();
 
-  // for all component pairs
-  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+  enum transient_type curr_type[2] = {TGT, SRC};
 
-    struct component_pair_couple * curr_comp_pair =
-      couple_config.component_pairs + i;
+  for (int type = 0; type < 2; ++type) {
 
-    struct field_interpolation_gen *
-      interpolation_gen_buffer[curr_comp_pair->num_transients];
+    // for all component pairs
+    for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      interpolation_gen_buffer[i] = NULL;
+      struct component_pair_couple * curr_comp_pair =
+        couple_config.component_pairs + i;
 
-    // for all transients
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+      struct field_interpolation_gen *
+        interpolation_gen_buffer[curr_comp_pair->num_transients];
 
-      struct transient * curr_transient =
-        curr_comp_pair->transients + k;
+      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
+        interpolation_gen_buffer[i] = NULL;
 
-      int field_interpolation_config_idx =
-        curr_transient->field_interpolation_config_idx;
+      // for all transients
+      for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
 
-      if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
+        struct transient * curr_transient =
+          curr_comp_pair->transients + k;
 
-        curr_transient->interpolation_gen =
-          interpolation_gen_buffer[field_interpolation_config_idx];
+        int field_interpolation_config_idx =
+          curr_transient->field_interpolation_config_idx;
 
-      } else {
-
-        if (curr_transient->type == SRC) {
-
-          // generate interpolation method stack
-          curr_transient->data.src.interpolation_method_stack =
-            generate_interpolation_method_stack(curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient);
-
-          // generate field_interpolation_gen
-          curr_transient->interpolation_gen =
-            new_field_interpolation_gen_src(
-              curr_transient->points, curr_transient->num_pointsets,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->data.src.interpolation_method_stack);
-        } else {
+        if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
 
           curr_transient->interpolation_gen =
-            new_field_interpolation_gen_tgt_mask(
-              curr_transient->points, curr_transient->masks,
-              curr_transient->num_pointsets,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->points_idx,
-              curr_transient->data.tgt.mask_handling);
+            interpolation_gen_buffer[field_interpolation_config_idx];
+
+        } else if (curr_transient->type == curr_type[type]) {
+
+          if (curr_transient->type == SRC) {
+
+            // generate interpolation method stack
+            curr_transient->data.src.interpolation_method_stack =
+              generate_interpolation_method_stack(curr_transient->search,
+                get_coupling_field_name(curr_transient->field),
+                curr_transient);
+
+            // generate field_interpolation_gen
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_src(
+                curr_transient->points, curr_transient->num_pointsets,
+                get_coupling_field_name(curr_transient->field),
+                curr_transient->search,
+                get_coupling_field_name(curr_transient->field),
+                curr_transient->data.src.interpolation_method_stack);
+          } else {
+
+            curr_transient->interpolation_gen =
+              new_field_interpolation_gen_tgt_mask(
+                curr_transient->points, curr_transient->masks,
+                curr_transient->num_pointsets,
+                get_coupling_field_name(curr_transient->field),
+                curr_transient->search,
+                get_coupling_field_name(curr_transient->field),
+                curr_transient->points_idx,
+                curr_transient->data.tgt.mask_handling);
+          }
+
+          interpolation_gen_buffer[field_interpolation_config_idx] =
+            curr_transient->interpolation_gen;
         }
-
-        interpolation_gen_buffer[field_interpolation_config_idx] =
-          curr_transient->interpolation_gen;
       }
     }
   }
