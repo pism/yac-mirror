@@ -117,15 +117,15 @@ struct domain {
  * \remark if not needed that user can provide NULL for global_*_ids and its matching *_is_on_rank array
  * \remark the routine makes no copy of the arrays associated with the global_*_ids and *_is_on_rank arrays, pointers to global_*_ids are stored internally for later use
  */
-void init_subdomain_unstruct(struct subdomain * subdomain,
-                             struct grid * grid,
-                             struct communicator * comm,
-                             int * global_corner_ids,
-                             unsigned * corner_is_on_rank,
-                             int * global_cell_ids,
-                             unsigned * cell_is_on_rank,
-                             int * global_edge_ids,
-                             unsigned * edge_is_on_rank);
+void yac_init_subdomain_unstruct(struct subdomain * subdomain,
+                                 struct grid * grid,
+                                 struct communicator * comm,
+                                 int * global_corner_ids,
+                                 unsigned * corner_is_on_rank,
+                                 int * global_cell_ids,
+                                 unsigned * cell_is_on_rank,
+                                 int * global_edge_ids,
+                                 unsigned * edge_is_on_rank);
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
 //                          struct grid * grid;
@@ -140,16 +140,16 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
  * @param[in] domain_name name of the global %domain (all other processes being part of the same %domain need to provide the same name)
  * @see enddef_domain
  */
-void init_domain(struct domain * domain, struct communicator * comm,
-                 struct subdomain ** subdomains, unsigned num_subdomains,
-                 char * domain_name);
+void yac_init_domain(struct domain * domain, struct communicator * comm,
+                     struct subdomain ** subdomains, unsigned num_subdomains,
+                     char * domain_name);
 
 /**
  * gets the number of subdomains
  * @param[in] domain
  * @return number of subdomains in %domain
  */
-unsigned get_num_subdomains(struct domain * domain);
+unsigned yac_get_num_subdomains(struct domain * domain);
 
 /**
  * gets the communicator of the given domain
@@ -165,9 +165,10 @@ struct communicator * get_domain_comm(struct domain * domain);
  * @param[in] data_location indicates whether the user wants the global id ranges of the corners, cells, or edges
  *
  * \remark the user must ensure that the array associated with ranges has at least a size of 2*num_subdomains
+ * \todo check and erase
  */
-void get_global_id_ranges(struct domain * domain, int * ranges,
-                          enum location data_location);
+void yac_get_global_id_ranges(struct domain * domain, int * ranges,
+                              enum location data_location);
 
 /**
  * gets the number of points of a subdomain
@@ -175,9 +176,11 @@ void get_global_id_ranges(struct domain * domain, int * ranges,
  * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] data_location indicates whether the user wants the number of corners, cells, or edges
  * @return number of points
+ *
+ * \todo check and erase
  */
-unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
-                                 enum location data_location);
+unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
+                                     enum location data_location);
 
 /**
  * gets the grid data structure of a subdomain
@@ -185,7 +188,7 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
  * @param[in] subdomain_idx index of the respective %subdomain
  * @return grid of the specified subdomain
  */
-struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx);
+struct grid * yac_get_subdomain_grid(struct domain domain, unsigned subdomain_idx);
 
 /**
  * gets a array containing all global ids of a subdomain
@@ -194,8 +197,8 @@ struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx);
  * @param[in] data_location indicates whether the user wants the global ids of the corners, cells, or edges
  * @return array containing global ids
  */
-int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                           enum location data_location);
+int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
+                               enum location data_location);
 
 /**
  * gets a array containing the ranks for all points of a subdomain
@@ -204,9 +207,9 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
  * @param[in] data_location indicates whether the user wants the ranks of the corners, cells, or edges
  * @return array containing ranks
  */
-unsigned const * get_global_ranks(struct domain * domain,
-                                  unsigned subdomain_idx,
-                                  enum location data_location);
+unsigned const * yac_get_global_ranks(struct domain * domain,
+                                      unsigned subdomain_idx,
+                                      enum location data_location);
 
 /**
  * checks whether a point is part of a halo
@@ -219,8 +222,8 @@ unsigned const * get_global_ranks(struct domain * domain,
  *
  * \remark rank == NULL is valid, in this case no rank is returned
  */
-unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
-                       enum location location, unsigned local_id, unsigned * rank);
+unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
+                           enum location location, unsigned local_id, unsigned * rank);
 
 /**
  * searches for values (on points or cells) in a subdomain that have global ids matching a given index range
@@ -235,12 +238,13 @@ unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
  * @param[in] include_remote_points indicates whether this routine is supposed to take halo points into account
  *
  * \remark *buffer == NULL and *buffer_size = 0 are valid values
+ * \todo check and erase
  */
-void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                             enum location data_location, int * index_range,
-                             int ** buffer, unsigned buffer_offset,
-                             unsigned * data_size, unsigned * buffer_size,
-                             unsigned include_remote_points);
+void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
+                                 enum location data_location, int * index_range,
+                                 int ** buffer, unsigned buffer_offset,
+                                 unsigned * data_size, unsigned * buffer_size,
+                                 unsigned include_remote_points);
 
 /**
  * matches a set of given global ids with the ones available in a subdomains
@@ -258,19 +262,19 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
  * \remark the user needs to provide the arrays for matching_ids, matching_ids_idx, and local_ids (these need to be big enough)
  * \remark the user can provide NULL for matching_ids, matching_ids_idx, and local_ids, in the case the respective information is not returned
  */
-void match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                      enum location data_location, int const * global_ids,
-                      unsigned num_global_ids, int * matching_ids,
-                      unsigned * matching_ids_idx, unsigned * num_matching_ids,
-                      unsigned * local_ids, unsigned include_remote_points);
+void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
+                          enum location data_location, int const * global_ids,
+                          unsigned num_global_ids, int * matching_ids,
+                          unsigned * matching_ids_idx, unsigned * num_matching_ids,
+                          unsigned * local_ids, unsigned include_remote_points);
 
 /**
  * finalises the setting up of a domain
  * (this routine blocks until the communication with processes having neighbour subdomains is finished)
  * @param[in] domain
- * @see init_domain
+ * @see yac_init_domain
  */
-void enddef_domain(struct domain * domain);
+void yac_enddef_domain(struct domain * domain);
 
 /**
  * gets the number of halo points of a subdomain for a given rank
@@ -278,10 +282,13 @@ void enddef_domain(struct domain * domain);
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
  * @param[in] rank the rank of a process in the domain communicator
  * @return number of halo points that are located on the process with the given rank
- * @see get_halo_points
+ * @see yac_get_halo_points
+ *
+ * \todo check and erase
+ *
  */
-unsigned get_num_halo_points(struct subdomain subdomain, enum location data_location,
-                             unsigned rank);
+unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_location,
+                                 unsigned rank);
 
 /**
  * gets the number of halo points of a subdomain
@@ -290,9 +297,9 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
  * @return number of halo points
  */
-unsigned get_num_total_halo_points(struct domain * domain,
-                                   unsigned subdomain_idx,
-                                   enum location data_location);
+unsigned yac_get_num_total_halo_points(struct domain * domain,
+                                       unsigned subdomain_idx,
+                                       enum location data_location);
 
 /**
  * gets the halo points of a subdomain for a given rank
@@ -306,7 +313,7 @@ unsigned get_num_total_halo_points(struct domain * domain,
  * \remark the user is responsible for providing arrays that are big enough for global_ids and local_ids
  * \remark the user can provide NULL for global_ids and local_ids, in that case the respective information is not returned
  */
-void get_halo_points(struct subdomain subdomain, enum location data_location,
+void yac_get_halo_points(struct subdomain subdomain, enum location data_location,
                      int * global_ids, unsigned * local_ids, unsigned rank);
 
 /**
@@ -314,8 +321,8 @@ void get_halo_points(struct subdomain subdomain, enum location data_location,
  * @param[in] domain
  * @param[out] extents extents of all subdomains (the user should provide an array big enough for all subdomains)
  */
-void get_subdomain_extents(struct domain domain,
-                           struct bounding_circle * extents);
+void yac_get_subdomain_extents(struct domain domain,
+                               struct bounding_circle * extents);
 
 /**
  * gets all cells of a domain that have an overlap with the given extent
@@ -332,14 +339,14 @@ void get_subdomain_extents(struct domain domain,
  * \remark *global_ids == NULL and *curr_global_ids_array_size are valid inputs
  * \remark if matching_cells == NULL or global_ids == NULL the respective data will not be returned by this routine
  */
-void get_matching_domain_cells(struct domain domain,
-                               struct bounding_circle extent,
-                               struct grid_cell ** matching_cells,
-                               unsigned * curr_matching_cells_array_size,
-                               int ** global_ids,
-                               unsigned * curr_global_ids_array_size,
-                               unsigned * num_matching_cells,
-                               unsigned offset);
+void yac_get_matching_domain_cells(struct domain domain,
+                                   struct bounding_circle extent,
+                                   struct grid_cell ** matching_cells,
+                                   unsigned * curr_matching_cells_array_size,
+                                   int ** global_ids,
+                                   unsigned * curr_global_ids_array_size,
+                                   unsigned * num_matching_cells,
+                                   unsigned offset);
 
 /**
  * packs a domain into a double and int buffer
@@ -350,12 +357,12 @@ void get_matching_domain_cells(struct domain domain,
  * @param[out] dble_buf_size number of elements packed into dble_buf (dble_buf might be bigger)
  * @param[out] int_buf contains integer data of the %domain (is allocated by this routine)
  * @param[out] int_buf_size number of elements packed into int_buf (int_buf might be bigger)
- * @see unpack_domain
+ * @see yac_unpack_domain
  */
-void pack_domain(struct domain * domain, int * global_cell_ids,
-                 unsigned num_global_cell_ids, double ** dble_buf,
-                 unsigned * dble_buf_size, int ** int_buf,
-                 unsigned * int_buf_size);
+void yac_pack_domain(struct domain * domain, int * global_cell_ids,
+                     unsigned num_global_cell_ids, double ** dble_buf,
+                     unsigned * dble_buf_size, int ** int_buf,
+                     unsigned * int_buf_size);
 
 /**
  * unpacks a domain that was previously packed by \ref pack_domain
@@ -368,21 +375,21 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
  * @param[out] int_buf_data_size number of elements the %domain occupied in int_buf
  *
  */
-void unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
-                   double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
-                   unsigned * int_buf_data_size);
+void yac_unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
+                       double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+                       unsigned * int_buf_data_size);
 
 /**
  * gets the name of the domain
  * @param[in] domain
  * @return name of the domain
  */
-const char * get_domain_name(struct domain * domain);
+const char * yac_get_domain_name(struct domain * domain);
 
 /**
  * frees memory associated the a %domain
  * @param[in] domain
  */
-void free_domain(struct domain * domain);
+void yac_free_domain(struct domain * domain);
 
 #endif // DOMAIN_H

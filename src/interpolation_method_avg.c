@@ -462,14 +462,14 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
 
       src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
-      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i],
-                                      CORNER);
+      global_src_ids = yac_get_global_ids(domain, data->tgt_to_subdomain[i],
+                                          CORNER);
 
       // store requests to other source processes if necessary
       for (j = 0; j < num_src_points; ++j) {
 
-         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
-                           src_points[j], (unsigned *)&rank)) {
+         if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
+                               src_points[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
                ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
@@ -516,7 +516,7 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
    if (num_other_subdomain_points != 0) {
 
       unsigned num_subdomains;
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       unsigned * matching_ids_idx;
       unsigned num_matching_ids;
@@ -537,9 +537,9 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
          // search in the current subdomains for the points in the open list
          // (it is ensured that other_subdomain_points (computed by
          //  check_for_remote_points) is sorted)
-         match_global_ids(domain, i, CORNER, other_subdomain_points,
-                          num_open_other_subdomain_points, NULL, matching_ids_idx,
-                          &num_matching_ids, temp_local_ids, 0);
+         yac_match_global_ids(domain, i, CORNER, other_subdomain_points,
+                              num_open_other_subdomain_points, NULL, matching_ids_idx,
+                              &num_matching_ids, temp_local_ids, 0);
 
          // set the subdomain index and the local index for the points that
          // where found in the current domain
@@ -642,12 +642,12 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       int const * global_src_ids;
 
       src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
-      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
+      global_src_ids = yac_get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
 
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
+         if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
                            src_points[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -1021,7 +1021,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       unsigned num_subdomains;
 
       num_subdomains =
-         get_num_subdomains(method_avg->domain);
+         yac_get_num_subdomains(method_avg->domain);
 
       tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 

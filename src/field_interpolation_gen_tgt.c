@@ -305,9 +305,9 @@ receive_interpolation_results_callback(struct communicator * comm,
    for (i = 0; i < interp_tgt->interp_data->num_subdomains; ++i) {
 
       // the global ids ((int*)(msg.buffer)) have to be sorted
-      match_global_ids(search_data->local_domain, i, search_data->point_location,
-                       (int*)(msg.buffer), msg.count, NULL, matching_ids_idx + offset,
-                       num_recv_points_per_subdomain+i, recv_points + offset,0);
+      yac_match_global_ids(search_data->local_domain, i, search_data->point_location,
+                           (int*)(msg.buffer), msg.count, NULL, matching_ids_idx + offset,
+                           num_recv_points_per_subdomain+i, recv_points + offset,0);
 
       offset += num_recv_points_per_subdomain[i];
    }
@@ -351,7 +351,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(get_local_domain(search));
+   num_subdomains = yac_get_num_subdomains(get_local_domain(search));
 
    unsigned i, j;
 
@@ -401,7 +401,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = get_global_ids(get_local_domain(search), i, point_location);
+      subdomain_global_ids = yac_get_global_ids(get_local_domain(search), i, point_location);
 
       if (subdomain_global_ids == NULL)
          abort_message("ERROR(field_interpolation_gen_tgt):global cell ids "
@@ -457,7 +457,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
    unsigned num_subdomains;
    struct domain * domain = get_local_domain(search);
 
-   num_subdomains = get_num_subdomains(domain);
+   num_subdomains = yac_get_num_subdomains(domain);
 
    unsigned i, j;
 
@@ -500,7 +500,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       struct grid * grid;
 
-      grid = get_subdomain_grid(*domain, i);
+      grid = yac_get_subdomain_grid(*domain, i);
 
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
@@ -532,10 +532,10 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
          // remove duplicated points
          yac_remove_duplicates_uint(local_ids, &num_local_ids);
 
-         unsigned const * global_ranks = get_global_ranks(domain, i,
-                                                          point_location);
+         unsigned const * global_ranks = yac_get_global_ranks(domain, i,
+                                                              point_location);
          unsigned num_halo_points =
-            get_num_total_halo_points(domain, i, point_location);
+            yac_get_num_total_halo_points(domain, i, point_location);
 
          // remove halo points
          if (num_halo_points > 0 && global_ranks != NULL) {
@@ -577,7 +577,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = get_global_ids(domain, i, point_location);
+      subdomain_global_ids = yac_get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
          abort_message("ERROR(field_interpolation_gen_tgt):global corner or edge ids "
@@ -719,7 +719,7 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
    int **cell_has_overlap;
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(domain);
+   num_subdomains = yac_get_num_subdomains(domain);
    cell_has_overlap = malloc(num_subdomains * sizeof(*cell_has_overlap));
 
    unsigned num_missing_cells = 0;
@@ -776,7 +776,7 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
       for (i = 0; i < num_subdomains; ++i) {
 
          int const * global_cell_ids;
-         global_cell_ids = get_global_ids(domain, i, CELL);
+         global_cell_ids = yac_get_global_ids(domain, i, CELL);
 
          for (j = 0; j < get_subdomain_data_size(domain, i, CELL); ++j) {
 
@@ -814,7 +814,7 @@ new_field_interpolation_gen_tgt_mask(struct points *** points,
 
    interp_tgt->vtable = &field_interpolation_gen_tgt_vtable;
    interp_tgt->interp_data->num_subdomains =
-     get_num_subdomains(get_local_domain(search));
+     yac_get_num_subdomains(get_local_domain(search));
    interp_tgt->interp_data->comm = get_communicator(search);
 #ifdef DEBUG
    interp_tgt->domain = get_local_domain(search);
@@ -912,7 +912,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
 
    domain = interp_tgt->domain;
    location = interp_tgt->point_location;
-   num_subdomains = get_num_subdomains(domain);
+   num_subdomains = yac_get_num_subdomains(domain);
    point_is_interpolated = malloc(num_subdomains * sizeof(*point_is_interpolated));
 
    unsigned num_missing_points = 0;
@@ -966,7 +966,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
       for (i = 0; i < num_subdomains; ++i) {
 
          int const * global_cell_ids;
-         global_cell_ids = get_global_ids(domain, i, location);
+         global_cell_ids = yac_get_global_ids(domain, i, location);
 
          for (j = 0; j < get_subdomain_data_size(domain, i, location); ++j) {
 
@@ -1013,9 +1013,9 @@ field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolatio
    interp_tgt = (struct field_interpolation_gen_tgt*)interpolation_gen;
 
    yac_comm_wait(interp_tgt->interp_data->comm,
-             interp_tgt->tags.tgt_point_location_send);
+                 interp_tgt->tags.tgt_point_location_send);
    yac_comm_wait(interp_tgt->interp_data->comm,
-             interp_tgt->tags.results_recv);
+                 interp_tgt->tags.results_recv);
 
    interp_tgt->interp_data->recv_ranks =
     realloc(interp_tgt->interp_data->recv_ranks,
@@ -1072,8 +1072,8 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       if (num_points_to_recv == 0) continue;
 
       yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
-                interp_tgt->interp_data->recv_ranks[i], interp_tgt->tags.get,
-                interp_tgt->interp_data->comm);
+                    interp_tgt->interp_data->recv_ranks[i], interp_tgt->tags.get,
+                    interp_tgt->interp_data->comm);
 
       //---------------------------
       // copy results to data array

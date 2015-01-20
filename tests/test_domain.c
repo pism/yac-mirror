@@ -66,7 +66,7 @@ int main (void) {
 
          struct subdomain subdomain;
 
-         init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
+         yac_init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
                                  NULL, NULL, NULL, NULL);
 
          struct domain domain;
@@ -76,13 +76,13 @@ int main (void) {
          //---------------
          // testing
          //---------------
-         init_domain(&domain, comm, subdomains, 1, "dummy");
-         enddef_domain(&domain);
+         yac_init_domain(&domain, comm, subdomains, 1, "dummy");
+         yac_enddef_domain(&domain);
 
          //---------------
          // cleanup
          //---------------
-         free_domain(&domain);
+         yac_free_domain(&domain);
          delete_grid(grid);
       }
 
@@ -138,10 +138,10 @@ int main (void) {
          int global_edge_ids_a[24] = {0,1,2,3,4,5,7,9,10,11,12,13,14,16,18,19,20,21,22,23,25,27,28,29};
          unsigned edge_is_on_rank_a[24] = {-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,0};
 
-         init_subdomain_unstruct(&subdomain_a, grid_a, comm,
-                                 global_corner_ids_a, corner_is_on_rank_a,
-                                 global_cell_ids_a, cell_is_on_rank_a,
-                                 global_edge_ids_a, edge_is_on_rank_a);
+         yac_init_subdomain_unstruct(&subdomain_a, grid_a, comm,
+                                     global_corner_ids_a, corner_is_on_rank_a,
+                                     global_cell_ids_a, cell_is_on_rank_a,
+                                     global_edge_ids_a, edge_is_on_rank_a);
 
          struct subdomain subdomain_b;
 
@@ -152,10 +152,10 @@ int main (void) {
          int global_edge_ids_b[24] = {2,3,4,5,6,7,8,11,12,13,14,15,16,17,20,21,22,23,24,25,26,28,29,30};
          unsigned edge_is_on_rank_b[24] = {0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_b, grid_b, comm,
-                                 global_corner_ids_b, corner_is_on_rank_b,
-                                 global_cell_ids_b, cell_is_on_rank_b,
-                                 global_edge_ids_b, edge_is_on_rank_b);
+         yac_init_subdomain_unstruct(&subdomain_b, grid_b, comm,
+                                     global_corner_ids_b, corner_is_on_rank_b,
+                                     global_cell_ids_b, cell_is_on_rank_b,
+                                     global_edge_ids_b, edge_is_on_rank_b);
 
          struct subdomain * subdomains[2];
 
@@ -164,8 +164,8 @@ int main (void) {
 
          struct domain domain;
 
-         init_domain(&domain, comm, subdomains, 2, "dummy");
-         enddef_domain(&domain);
+         yac_init_domain(&domain, comm, subdomains, 2, "dummy");
+         yac_enddef_domain(&domain);
 
          //---------------
          // testing
@@ -180,12 +180,12 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_value(&domain, 0, CORNER, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 0, CORNER, i, NULL))?1:0;
                   b = (corner_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value corner\n");
 
-                  a = (is_halo_value(&domain, 1, CORNER, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 1, CORNER, i, NULL))?1:0;
                   b = (corner_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value corner\n");
@@ -199,12 +199,12 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_value(&domain, 0, CELL, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 0, CELL, i, NULL))?1:0;
                   b = (cell_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value cell\n");
 
-                  a = (is_halo_value(&domain, 1, CELL, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 1, CELL, i, NULL))?1:0;
                   b = (cell_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value cell\n");
@@ -218,12 +218,12 @@ int main (void) {
 
                   unsigned a, b;
 
-                  a = (is_halo_value(&domain, 0, EDGE, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 0, EDGE, i, NULL))?1:0;
                   b = (edge_is_on_rank_a[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value edge\n");
 
-                  a = (is_halo_value(&domain, 1, EDGE, i, NULL))?1:0;
+                  a = (yac_is_halo_value(&domain, 1, EDGE, i, NULL))?1:0;
                   b = (edge_is_on_rank_b[i] == (unsigned)-1)?0:1;
 
                   if (a^b) PUT_ERR("error in is_halo_value edge\n");
@@ -235,7 +235,7 @@ int main (void) {
          // cleanup
          //---------------
 
-         free_domain(&domain);
+         yac_free_domain(&domain);
          delete_grid(grid_a);
          delete_grid(grid_b);
       }
@@ -268,15 +268,15 @@ int main (void) {
          int global_cell_ids_a[9] = {0,1,2,3,4,5,6,7,8};
          unsigned cell_is_on_rank_a[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
-                                 global_cell_ids_a, cell_is_on_rank_a, NULL, NULL);
+         yac_init_subdomain_unstruct(&subdomain, grid, comm, NULL, NULL,
+                                     global_cell_ids_a, cell_is_on_rank_a, NULL, NULL);
 
          struct domain domain;
 
          struct subdomain * subdomains[1] = {&subdomain};
 
-         init_domain(&domain, comm, subdomains, 1, "dummy");
-         enddef_domain(&domain);
+         yac_init_domain(&domain, comm, subdomains, 1, "dummy");
+         yac_enddef_domain(&domain);
 
          //---------------
          // testing
@@ -286,17 +286,17 @@ int main (void) {
          int * int_buf;
          unsigned dble_buf_size, int_buf_size;
 
-         pack_domain(&domain, global_cell_ids, 9, &dble_buf, &dble_buf_size,
+         yac_pack_domain(&domain, global_cell_ids, 9, &dble_buf, &dble_buf_size,
                      &int_buf, &int_buf_size);
 
-         free_domain(&domain);
+         yac_free_domain(&domain);
 
          unsigned dble_data_size, int_data_size;
 
          struct domain unpacked_domain;
 
-         unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                       int_buf, &int_data_size);
+         yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
+                           int_buf, &int_data_size);
 
          //---------------
          // cleanup
@@ -304,7 +304,7 @@ int main (void) {
          free(dble_buf);
          free(int_buf);
 
-         free_domain(&unpacked_domain);
+         yac_free_domain(&unpacked_domain);
          delete_grid(grid);
       }
 
@@ -333,10 +333,10 @@ int main (void) {
          int global_edge_ids_a[24] = {0,1,2,3,4,5,7,9,10,11,12,13,14,16,18,19,20,21,22,23,25,27,28,29};
          unsigned edge_is_on_rank_a[24] = {-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,-1,-1,0,-1,0,-1,-1,0};
 
-         init_subdomain_unstruct(&subdomain_a, grid_a, comm,
-                                 global_corner_ids_a, corner_is_on_rank_a,
-                                 global_cell_ids_a, cell_is_on_rank_a,
-                                 global_edge_ids_a, edge_is_on_rank_a);
+         yac_init_subdomain_unstruct(&subdomain_a, grid_a, comm,
+                                     global_corner_ids_a, corner_is_on_rank_a,
+                                     global_cell_ids_a, cell_is_on_rank_a,
+                                     global_edge_ids_a, edge_is_on_rank_a);
 
          struct subdomain subdomain_b;
 
@@ -347,10 +347,10 @@ int main (void) {
          int global_edge_ids_b[24] = {2,3,4,5,6,7,8,11,12,13,14,15,16,17,20,21,22,23,24,25,26,28,29,30};
          unsigned edge_is_on_rank_b[24] = {0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,0,-1,0,-1,-1,-1,0,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_b, grid_b, comm,
-                                 global_corner_ids_b, corner_is_on_rank_b,
-                                 global_cell_ids_b, cell_is_on_rank_b,
-                                 global_edge_ids_b, edge_is_on_rank_b);
+         yac_init_subdomain_unstruct(&subdomain_b, grid_b, comm,
+                                     global_corner_ids_b, corner_is_on_rank_b,
+                                     global_cell_ids_b, cell_is_on_rank_b,
+                                     global_edge_ids_b, edge_is_on_rank_b);
 
          struct subdomain * subdomains[2];
 
@@ -359,8 +359,8 @@ int main (void) {
 
          struct domain domain;
 
-         init_domain(&domain, comm, subdomains, 2, "dummy");
-         enddef_domain(&domain);
+         yac_init_domain(&domain, comm, subdomains, 2, "dummy");
+         yac_enddef_domain(&domain);
 
          //---------------
          // testing
@@ -371,20 +371,20 @@ int main (void) {
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
 
-            pack_domain(&domain, global_cell_ids, 12, &dble_buf, &dble_buf_size,
-                        &int_buf, &int_buf_size);
+            yac_pack_domain(&domain, global_cell_ids, 12, &dble_buf, &dble_buf_size,
+                            &int_buf, &int_buf_size);
 
             unsigned dble_data_size, int_data_size;
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                          int_buf, &int_data_size);
+            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
+                              int_buf, &int_data_size);
 
             free(dble_buf);
             free(int_buf);
 
-            free_domain(&unpacked_domain);
+            yac_free_domain(&unpacked_domain);
          }
 
          { // pack only a part of the domain, which is associated to one subdomain
@@ -393,20 +393,20 @@ int main (void) {
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
 
-            pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
-                        &int_buf, &int_buf_size);
+            yac_pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
+                            &int_buf, &int_buf_size);
 
             unsigned dble_data_size, int_data_size;
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                          int_buf, &int_data_size);
+            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
+                              int_buf, &int_data_size);
 
             free(dble_buf);
             free(int_buf);
 
-            free_domain(&unpacked_domain);
+            yac_free_domain(&unpacked_domain);
          }
 
          { // pack only a part of the domain, which is associated to both subdomains
@@ -415,26 +415,26 @@ int main (void) {
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
 
-            pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
-                        &int_buf, &int_buf_size);
+            yac_pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
+                            &int_buf, &int_buf_size);
 
             unsigned dble_data_size, int_data_size;
 
             struct domain unpacked_domain;
 
-            unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                          int_buf, &int_data_size);
+            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
+                              int_buf, &int_data_size);
 
             free(dble_buf);
             free(int_buf);
 
-            free_domain(&unpacked_domain);
+            yac_free_domain(&unpacked_domain);
          }
 
          //---------------
          // cleanup
          //---------------
-         free_domain(&domain);
+         yac_free_domain(&domain);
          delete_grid(grid_a);
          delete_grid(grid_b);
       }

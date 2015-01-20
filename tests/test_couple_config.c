@@ -98,18 +98,18 @@ int main (void) {
       int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,-1},{-1,-1,-1,-1}};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids[rank], corner_is_on_rank[rank],
-                              global_cell_ids[rank], &cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids[rank], corner_is_on_rank[rank],
+                                  global_cell_ids[rank], &cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank>>1]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank>>1]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
@@ -129,7 +129,7 @@ int main (void) {
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
-      free_domain(&domain);
+      yac_free_domain(&domain);
       delete_grid(grid);
       yac_component_delete(components[0]);
 
@@ -171,18 +171,18 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
@@ -204,7 +204,7 @@ int main (void) {
       coupling_field_delete(coupling_fields[0]);
       coupling_field_delete(coupling_fields[1]);
       free_points(&points);
-      free_domain(&domain);
+      yac_free_domain(&domain);
       delete_grid(grid);
       yac_component_delete(components[0]);
 
@@ -246,18 +246,18 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
@@ -289,7 +289,7 @@ int main (void) {
       coupling_field_delete(coupling_fields[2]);
       coupling_field_delete(coupling_fields[3]);
       free_points(&points);
-      free_domain(&domain);
+      yac_free_domain(&domain);
       delete_grid(grid);
       yac_component_delete(components[0]);
 
@@ -332,18 +332,18 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
@@ -362,7 +362,7 @@ int main (void) {
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
-      free_domain(&domain);
+      yac_free_domain(&domain);
       delete_grid(grid);
       yac_component_delete(components[0]);
 
@@ -405,18 +405,18 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
@@ -435,7 +435,7 @@ int main (void) {
 
       coupling_field_delete(coupling_fields[0]);
       free_points(&points);
-      free_domain(&domain);
+      yac_free_domain(&domain);
       delete_grid(grid);
       yac_component_delete(components[0]);
 

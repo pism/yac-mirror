@@ -280,20 +280,20 @@ void source_main(struct communicator * global_comm,
                                         3, 3, 3, 3, 3, 3, 3,
                                         3, 3, 3, 3, 3, 3, 3}};
 
-   init_subdomain_unstruct(&subdomain, grid, source_comm,
-                           global_corner_ids[my_source_rank],
-                           corner_is_on_rank[my_source_rank],
-                           global_cell_ids[my_source_rank],
-                           cell_is_on_rank[my_source_rank], NULL, NULL);
+   yac_init_subdomain_unstruct(&subdomain, grid, source_comm,
+                               global_corner_ids[my_source_rank],
+                               corner_is_on_rank[my_source_rank],
+                               global_cell_ids[my_source_rank],
+                               cell_is_on_rank[my_source_rank], NULL, NULL);
 
    struct domain domain;
 
    struct subdomain * blocks[1] = {&subdomain};
 
-   init_domain(&domain, source_comm, blocks, 1, "source_domain");
+   yac_init_domain(&domain, source_comm, blocks, 1, "source_domain");
 
    // finish domain definition
-   enddef_domain(&domain);
+   yac_enddef_domain(&domain);
 
    // init global search on both processes
 
@@ -556,7 +556,7 @@ void source_main(struct communicator * global_comm,
    }
 
    global_search_delete(search);
-   free_domain(&domain);
+   yac_free_domain(&domain);
    free_mask(&mask);
    free_points(&points);
    delete_grid(grid);
@@ -617,15 +617,15 @@ void target_main(struct communicator * global_comm,
        -1,-1,-1,-1,-1,-1,-1,
        -1,-1,-1,-1,-1,-1,-1};
 
-   init_subdomain_unstruct(&subdomain, grid, target_comm,
-                           global_corner_ids, corner_is_on_rank,
-                           global_cell_ids, cell_is_on_rank, NULL, NULL);
+   yac_init_subdomain_unstruct(&subdomain, grid, target_comm,
+                               global_corner_ids, corner_is_on_rank,
+                               global_cell_ids, cell_is_on_rank, NULL, NULL);
 
    struct domain domain;
    struct subdomain * subdomains[1] = {&subdomain};
 
-   init_domain(&domain, target_comm, subdomains, 1, "target_domain");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, target_comm, subdomains, 1, "target_domain");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
@@ -633,7 +633,7 @@ void target_main(struct communicator * global_comm,
    enddef_global_search(search);
 
    global_search_delete(search);
-   free_domain(&domain);
+   yac_free_domain(&domain);
    delete_grid(grid);
 
    reset_interpolation_method();

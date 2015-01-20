@@ -831,7 +831,7 @@ get_local_domain_(const char * domain_name, unsigned num_fields,
 
     struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
 
-    if (strcmp(domain_name, get_domain_name(domain)) == 0)
+    if (strcmp(domain_name, yac_get_domain_name(domain)) == 0)
       return domain;
   }
 
@@ -856,9 +856,9 @@ int compare_transients_by_config(const void * a, const void * b) {
 
   {
     unsigned num_subdomains_a =
-      get_num_subdomains(get_coupling_field_domain(t_a->field));
+      yac_get_num_subdomains(get_coupling_field_domain(t_a->field));
     unsigned num_subdomains_b =
-      get_num_subdomains(get_coupling_field_domain(t_b->field));
+      yac_get_num_subdomains(get_coupling_field_domain(t_b->field));
     if (num_subdomains_a != num_subdomains_b)
       return num_subdomains_a - num_subdomains_b;
 
@@ -1046,7 +1046,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     for (int i = 0; i < comp_pair->num_domain_pairs; ++i) {
 
       char const * curr_local_domain_name =
-        get_domain_name(comp_pair->domain_pairs[i].local_domain);
+        yac_get_domain_name(comp_pair->domain_pairs[i].local_domain);
       char const * curr_remote_domain_name =
         comp_pair->domain_pairs[i].remote_domain_name;
 
@@ -1076,7 +1076,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
         struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
-        fprintf ( stderr, "- Field %d domain name: %s\n", i, get_domain_name(domain) );
+        fprintf ( stderr, "- Field %d domain name: %s\n", i, yac_get_domain_name(domain) );
       }
       fprintf ( stderr, "The domain name was generated from component and grid name.\n");
       fprintf ( stderr, "Thus, either your domain name or grid name is inconsistent.\n");

@@ -110,7 +110,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
+         yac_init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -119,7 +119,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -137,7 +137,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -146,11 +146,11 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1);
-         enddef_domain(&l_domain_p2);
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
 
       //---------
       // testing 
@@ -259,8 +259,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&l_domain_p1);
-      free_domain(&l_domain_p2);
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
 
       delete_grid(grid_p1);
       delete_grid(grid_p2);
@@ -318,7 +318,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
+         yac_init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -327,7 +327,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -345,7 +345,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -354,11 +354,11 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1);
-         enddef_domain(&l_domain_p2);
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
 
       //---------
       // testing 
@@ -427,8 +427,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&l_domain_p1);
-      free_domain(&l_domain_p2);
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
 
       delete_grid(grid_p1);
       delete_grid(grid_p2);
@@ -487,7 +487,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
+         yac_init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -496,7 +496,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -514,7 +514,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -523,11 +523,11 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1);
-         enddef_domain(&l_domain_p2);
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
 
       //---------
       // testing 
@@ -596,8 +596,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&l_domain_p1);
-      free_domain(&l_domain_p2);
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
 
       delete_grid(grid_p1);
       delete_grid(grid_p2);
@@ -654,7 +654,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
+         yac_init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -663,7 +663,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -681,7 +681,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -690,11 +690,11 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1);
-         enddef_domain(&l_domain_p2);
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
 
       //---------------
       // testing
@@ -811,8 +811,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&l_domain_p1);
-      free_domain(&l_domain_p2);
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
 
       delete_grid(grid_p1);
       delete_grid(grid_p2);
@@ -879,11 +879,11 @@ int main (void) {
          int *global_edge_ids_source = NULL;
          unsigned *edge_is_on_rank_source = NULL;
 
-         init_subdomain_unstruct(&subdomain_source_p1, grid_source_p1, comm_named_source_p1,
+         yac_init_subdomain_unstruct(&subdomain_source_p1, grid_source_p1, comm_named_source_p1,
                                  global_corner_ids_source[0], corner_is_on_rank_source[0],
                                  global_cell_ids_source[0], cell_is_on_rank_source[0],
                                  global_edge_ids_source, edge_is_on_rank_source);
-         init_subdomain_unstruct(&subdomain_source_p2, grid_source_p2, comm_named_source_p2,
+         yac_init_subdomain_unstruct(&subdomain_source_p2, grid_source_p2, comm_named_source_p2,
                                  global_corner_ids_source[1], corner_is_on_rank_source[1],
                                  global_cell_ids_source[1], cell_is_on_rank_source[1],
                                  global_edge_ids_source, edge_is_on_rank_source);
@@ -892,8 +892,8 @@ int main (void) {
 
          struct subdomain * blocks_source[2][1] = {{&subdomain_source_p1},{&subdomain_source_p2}};
 
-         init_domain(&l_domain_source_p1, comm_named_source_p1, blocks_source[0], 1, "source");
-         init_domain(&l_domain_source_p2, comm_named_source_p2, blocks_source[1], 1, "source");
+         yac_init_domain(&l_domain_source_p1, comm_named_source_p1, blocks_source[0], 1, "source");
+         yac_init_domain(&l_domain_source_p2, comm_named_source_p2, blocks_source[1], 1, "source");
 
          // define the target domain
 
@@ -920,7 +920,7 @@ int main (void) {
          int *global_edge_ids_target = NULL;
          unsigned *edge_is_on_rank_target = NULL;
 
-         init_subdomain_unstruct(&subdomain_target, grid_target, comm_named_target,
+         yac_init_subdomain_unstruct(&subdomain_target, grid_target, comm_named_target,
                                  global_corner_ids_target, corner_is_on_rank_target,
                                  global_cell_ids_target, cell_is_on_rank_target,
                                  global_edge_ids_target, edge_is_on_rank_target);
@@ -929,12 +929,12 @@ int main (void) {
 
          struct subdomain * blocks_target[1] = {&subdomain_target};
 
-         init_domain(&l_domain_target, comm_named_target, blocks_target, 1, "target");
+         yac_init_domain(&l_domain_target, comm_named_target, blocks_target, 1, "target");
 
          // finish domain definition
-         enddef_domain(&l_domain_source_p1);
-         enddef_domain(&l_domain_source_p2);
-         enddef_domain(&l_domain_target);
+         yac_enddef_domain(&l_domain_source_p1);
+         yac_enddef_domain(&l_domain_source_p2);
+         yac_enddef_domain(&l_domain_target);
 
       //---------------
       // testing
@@ -1069,9 +1069,9 @@ int main (void) {
       global_search_delete(search[1]);
       global_search_delete(search[2]);
 
-      free_domain(&l_domain_source_p1);
-      free_domain(&l_domain_source_p2);
-      free_domain(&l_domain_target);
+      yac_free_domain(&l_domain_source_p1);
+      yac_free_domain(&l_domain_source_p2);
+      yac_free_domain(&l_domain_target);
 
       delete_grid(grid_source_p1);
       delete_grid(grid_source_p2);
@@ -1138,7 +1138,7 @@ int main (void) {
          unsigned *edge_is_on_rank_p1 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_p1+i, grid_p1[i], comm_named[0],
+            yac_init_subdomain_unstruct(subdomain_p1+i, grid_p1[i], comm_named[0],
                                     global_corner_ids_p1[i], corner_is_on_rank_p1[i],
                                     global_cell_ids_p1[i], cell_is_on_rank_p1[i],
                                     global_edge_ids_p1, edge_is_on_rank_p1);
@@ -1147,7 +1147,7 @@ int main (void) {
 
          struct subdomain * subdomains_p1[2] = {subdomain_p1+0,subdomain_p1+1};
 
-         init_domain(&domain_p1, comm_named[0], subdomains_p1, 2, "p1 domain");
+         yac_init_domain(&domain_p1, comm_named[0], subdomains_p1, 2, "p1 domain");
 
          // define the domain on process 2
 
@@ -1183,7 +1183,7 @@ int main (void) {
          unsigned *edge_is_on_rank_p2 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_p2+i, grid_p2[i], comm_named[1],
+            yac_init_subdomain_unstruct(subdomain_p2+i, grid_p2[i], comm_named[1],
                                     global_corner_ids_p2[i], corner_is_on_rank_p2[i],
                                     global_cell_ids_p2[i], cell_is_on_rank_p2[i],
                                     global_edge_ids_p2, edge_is_on_rank_p2);
@@ -1192,11 +1192,11 @@ int main (void) {
 
          struct subdomain * subdomains_p2[2] = {subdomain_p2+0,subdomain_p2+1};
 
-         init_domain(&domain_p2, comm_named[1], subdomains_p2, 2, "p2 domain");
+         yac_init_domain(&domain_p2, comm_named[1], subdomains_p2, 2, "p2 domain");
 
          // finish domain definition
-         enddef_domain(&domain_p1);
-         enddef_domain(&domain_p2);
+         yac_enddef_domain(&domain_p1);
+         yac_enddef_domain(&domain_p2);
 
       //---------------
       // testing
@@ -1311,8 +1311,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&domain_p1);
-      free_domain(&domain_p2);
+      yac_free_domain(&domain_p1);
+      yac_free_domain(&domain_p2);
 
       delete_grid(grid_p1[0]);
       delete_grid(grid_p1[1]);
@@ -1372,7 +1372,7 @@ int main (void) {
          int global_edge_ids_p1[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p1[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
+         yac_init_subdomain_unstruct(&subdomain_p1, grid_p1, comm_named_p1,
                                  global_corner_ids_p1, corner_is_on_rank_p1,
                                  global_cell_ids_p1, cell_is_on_rank_p1,
                                  global_edge_ids_p1, edge_is_on_rank_p1);
@@ -1381,7 +1381,7 @@ int main (void) {
 
          struct subdomain * blocks_p1[1] = {&subdomain_p1};
 
-         init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 1, "domain_p1");
 
          // define a domain on P2, which matches the one on P1
 
@@ -1399,7 +1399,7 @@ int main (void) {
          int global_edge_ids_p2[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
          unsigned edge_is_on_rank_p2[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
                                  global_corner_ids_p2, corner_is_on_rank_p2,
                                  global_cell_ids_p2, cell_is_on_rank_p2,
                                  global_edge_ids_p2, edge_is_on_rank_p2);
@@ -1408,11 +1408,11 @@ int main (void) {
 
          struct subdomain * blocks_p2[1] = {&subdomain_p2};
 
-         init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1);
-         enddef_domain(&l_domain_p2);
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
 
       //---------
       // testing 
@@ -1451,8 +1451,8 @@ int main (void) {
       global_search_delete(search[0]);
       global_search_delete(search[1]);
 
-      free_domain(&l_domain_p1);
-      free_domain(&l_domain_p2);
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
 
       delete_grid(grid_p1);
       delete_grid(grid_p2);
@@ -1520,7 +1520,7 @@ int main (void) {
          unsigned *edge_is_on_rank_d1 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
+            yac_init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
                                     global_corner_ids_d1[i], corner_is_on_rank_d1[i],
                                     global_cell_ids_d1[i], cell_is_on_rank_d1[i],
                                     global_edge_ids_d1, edge_is_on_rank_d1);
@@ -1530,7 +1530,7 @@ int main (void) {
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
+            yac_init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
 
@@ -1566,7 +1566,7 @@ int main (void) {
          unsigned *edge_is_on_rank_d2 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
+            yac_init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
                                     global_corner_ids_d2[i], corner_is_on_rank_d2[i],
                                     global_cell_ids_d2[i], cell_is_on_rank_d2[i],
                                     global_edge_ids_d2, edge_is_on_rank_d2);
@@ -1576,12 +1576,12 @@ int main (void) {
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
+            yac_init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
          for (i = 0; i < 2; ++i) {
-            enddef_domain(domain_d1+i);
-            enddef_domain(domain_d2+i);
+            yac_enddef_domain(domain_d1+i);
+            yac_enddef_domain(domain_d2+i);
          }
 
       //---------------
@@ -1723,8 +1723,8 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_domain(domain_d1+i);
-         free_domain(domain_d2+i);
+         yac_free_domain(domain_d1+i);
+         yac_free_domain(domain_d2+i);
 
          delete_grid(grid_d1[i]);
          delete_grid(grid_d2[i]);
@@ -1796,7 +1796,7 @@ int main (void) {
          unsigned *edge_is_on_rank_d1 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
+            yac_init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
                                     global_corner_ids_d1[i], corner_is_on_rank_d1[i],
                                     global_cell_ids_d1[i], cell_is_on_rank_d1[i],
                                     global_edge_ids_d1, edge_is_on_rank_d1);
@@ -1806,7 +1806,7 @@ int main (void) {
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
+            yac_init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
 
@@ -1842,7 +1842,7 @@ int main (void) {
          unsigned *edge_is_on_rank_d2 = NULL;
 
          for (i = 0; i < 2; ++i)
-            init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
+            yac_init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
                                     global_corner_ids_d2[i], corner_is_on_rank_d2[i],
                                     global_cell_ids_d2[i], cell_is_on_rank_d2[i],
                                     global_edge_ids_d2, edge_is_on_rank_d2);
@@ -1852,12 +1852,12 @@ int main (void) {
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
          for (i = 0; i < 2; ++i)
-            init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
+            yac_init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
          for (i = 0; i < 2; ++i) {
-            enddef_domain(domain_d1+i);
-            enddef_domain(domain_d2+i);
+            yac_enddef_domain(domain_d1+i);
+            yac_enddef_domain(domain_d2+i);
          }
 
       //---------------
@@ -2000,8 +2000,8 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
 
-         free_domain(domain_d1+i);
-         free_domain(domain_d2+i);
+         yac_free_domain(domain_d1+i);
+         yac_free_domain(domain_d2+i);
 
          delete_grid(grid_d1[i]);
          delete_grid(grid_d2[i]);
@@ -2114,7 +2114,7 @@ int main (void) {
                                                    {1,1,1,1, -1,-1,-1,-1}};
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
                                  global_corner_ids_src[i], corner_is_on_rank_src[i],
                                  global_cell_ids_src[i], cell_is_on_rank_src[i],
                                  NULL, NULL);
@@ -2126,7 +2126,7 @@ int main (void) {
                                                 &subdomain_src[2]};
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
       // define a domain on the target
 
@@ -2160,7 +2160,7 @@ int main (void) {
                                                   {0,-1,-1, -1,-1,-1}};
 
       for (int i = 0; i < NUM_TGT; ++i)
-         init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
                                  global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
                                  global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
                                  NULL, NULL);
@@ -2171,13 +2171,13 @@ int main (void) {
                                                 &subdomain_tgt[1]};
 
       for (int i = 0; i < NUM_TGT; ++i)
-         init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
       // finish domain definition
       for (int i = 0; i < NUM_SRC; ++i)
-         enddef_domain(&l_domain_src[i]);
+         yac_enddef_domain(&l_domain_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         enddef_domain(&l_domain_tgt[i]);
+         yac_enddef_domain(&l_domain_tgt[i]);
 
       //-------------------------------------
       // init global search on both processes
@@ -2302,9 +2302,9 @@ int main (void) {
          global_search_delete(search[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_domain(&l_domain_src[i]);
+         yac_free_domain(&l_domain_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         free_domain(&l_domain_tgt[i]);
+         yac_free_domain(&l_domain_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          delete_grid(grid_src[i]);

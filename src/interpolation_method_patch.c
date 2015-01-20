@@ -918,14 +918,14 @@ static void detect_local_points(struct search_data_patch * data) {
       matched_global_ids_idx = malloc(num_local_points * sizeof(*matched_global_ids_idx));
       local_ids = malloc(num_local_points * sizeof(*local_ids));
 
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       // search for the global ids within the local data
       for (unsigned i = 0; i < num_subdomains; ++i) {
 
-         match_global_ids(domain, i, CELL, global_ids, num_local_points,
-               NULL, matched_global_ids_idx,
-               &curr_num_matched_global_ids, local_ids, 0);
+         yac_match_global_ids(domain, i, CELL, global_ids, num_local_points,
+                              NULL, matched_global_ids_idx,
+                              &curr_num_matched_global_ids, local_ids, 0);
 
 
          for (unsigned j = 0; j < curr_num_matched_global_ids; ++j) {
@@ -1457,7 +1457,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
               method_patch->search, weight_provenance[n].target_cell_id);
           struct grid_cell tgt_cell;
           init_grid_cell(&tgt_cell);
-          get_grid_cell(get_subdomain_grid(
+          get_grid_cell(yac_get_subdomain_grid(
             *source_target_relation->tgt_domain,
             source_target_relation->tgt_subdomain_idx),
             source_target_relation->local_tgt_cell_id, &tgt_cell);
@@ -1596,7 +1596,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   method_patch->data_request = data_request;
 
   struct domain * domain = method_patch->domain;
-  unsigned num_subdomains = get_num_subdomains(domain);
+  unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
@@ -1662,12 +1662,12 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
        if (method_patch->extend_source_patch)
         neigh_dep_list =
           get_cell_neigh_dep_list(
-            get_subdomain_grid(*domain, src_subdomain_idx));
+            yac_get_subdomain_grid(*domain, src_subdomain_idx));
 
-       int const * global_src_ids = get_global_ids ( domain,
+       int const * global_src_ids = yac_get_global_ids ( domain,
              src_subdomain_idx, CELL );
        unsigned const * global_ranks =
-             get_global_ranks(domain, src_subdomain_idx, CELL);
+             yac_get_global_ranks(domain, src_subdomain_idx, CELL);
        const unsigned num_overlapping_src_cells =
              source_target_relation->num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
        const unsigned * overlapping_src_cells =
@@ -1771,9 +1771,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
        init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
 
-       get_grid_cell(get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
-             weight_provenance[n].overlaps[i].local_cell_id,
-             &(weight_provenance[n].overlaps[i].SourceCell));
+       get_grid_cell(yac_get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
+                     weight_provenance[n].overlaps[i].local_cell_id,
+                     &(weight_provenance[n].overlaps[i].SourceCell));
     }
 
     // set up prerequisites for communication among source processes
@@ -2133,7 +2133,7 @@ recv_callback_patch_cells ( struct communicator * comm,
 
     // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
     yac_comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
-                method_patch->tags.patch_cells_exchange, comm );
+                    method_patch->tags.patch_cells_exchange, comm );
 
   }
 
@@ -2147,10 +2147,10 @@ recv_callback_patch_cells ( struct communicator * comm,
      int num_overlaps;
 
      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                 &target_cell_id, 1, COMM_INT, comm);
+                     &target_cell_id, 1, COMM_INT, comm);
 
      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                 &num_overlaps, 1, COMM_INT, comm);
+                     &num_overlaps, 1, COMM_INT, comm);
 
      for ( m = 0; m < data->num_cells; ++m )
        if ( target_cell_id == data->weight_provenance[m].target_cell_id ) break;
@@ -2170,14 +2170,14 @@ recv_callback_patch_cells ( struct communicator * comm,
      for ( i = 0; i < num_overlaps; ++i ) {
 
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    &(data->weight_provenance[m].overlaps[offset+i].rank),
-                    1, COMM_INT, comm);
+                        &(data->weight_provenance[m].overlaps[offset+i].rank),
+                        1, COMM_INT, comm);
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
-                    1, COMM_INT, comm);
+                        &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
+                        1, COMM_INT, comm);
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
-                    1, COMM_INT, comm);
+                        &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
+                        1, COMM_INT, comm);
 
         unsigned num_corners = data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners;
 
@@ -2196,14 +2196,14 @@ recv_callback_patch_cells ( struct communicator * comm,
           malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
-                    num_corners, COMM_INT, comm);
+                        data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
+                        num_corners, COMM_INT, comm);
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
-                    num_corners, COMM_DBLE, comm);
+                        data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
+                        num_corners, COMM_DBLE, comm);
         yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
-                    num_corners, COMM_DBLE, comm);
+                        data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
+                        num_corners, COMM_DBLE, comm);
 
         for ( unsigned nc = 0; nc < num_corners; ++nc)
            LLtoXYZ(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x[nc],

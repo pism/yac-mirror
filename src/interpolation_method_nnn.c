@@ -427,15 +427,15 @@ static void unpack_tgt_search_request(void * buffer, unsigned buffer_size,
 
       // unpack the ranks that are excluded from a forwarded search
       yac_comm_unpack(buffer, buffer_size, position,
-                  &(search_data->tgt_point_data[i].num_no_search_forward_ranks),
-                  1, COMM_UINT, comm);
+                      &(search_data->tgt_point_data[i].num_no_search_forward_ranks),
+                      1, COMM_UINT, comm);
       search_data->tgt_point_data[i].no_search_forward_ranks = malloc(
          search_data->tgt_point_data[i].num_no_search_forward_ranks *
          sizeof(*(search_data->tgt_point_data[i].no_search_forward_ranks)));
       yac_comm_unpack(buffer, buffer_size, position, 
-                  search_data->tgt_point_data[i].no_search_forward_ranks,
-                  search_data->tgt_point_data[i].num_no_search_forward_ranks,
-                  COMM_INT, comm);
+                      search_data->tgt_point_data[i].no_search_forward_ranks,
+                      search_data->tgt_point_data[i].num_no_search_forward_ranks,
+                      COMM_INT, comm);
 
       unsigned num_found_points;
 
@@ -449,14 +449,22 @@ static void unpack_tgt_search_request(void * buffer, unsigned buffer_size,
 
       for (j = 0; j < num_found_points; ++j) {
          search_data->tgt_point_data[i].results[j].is_local = 0;
-         yac_comm_unpack(buffer, buffer_size, position, &(search_data->tgt_point_data[i].results[j].distance), 1, COMM_DBLE, comm);
-         yac_comm_unpack(buffer, buffer_size, position, &(search_data->tgt_point_data[i].results[j].global_id), 1, COMM_INT, comm);
-         yac_comm_unpack(buffer, buffer_size, position, &(search_data->tgt_point_data[i].results[j].data.remote.rank), 1, COMM_INT, comm);
+         yac_comm_unpack(buffer, buffer_size, position,
+                         &(search_data->tgt_point_data[i].results[j].distance),
+                         1, COMM_DBLE, comm);
+         yac_comm_unpack(buffer, buffer_size, position,
+                         &(search_data->tgt_point_data[i].results[j].global_id),
+                         1, COMM_INT, comm);
+         yac_comm_unpack(buffer, buffer_size, position,
+                         &(search_data->tgt_point_data[i].results[j].data.remote.rank),
+                         1, COMM_INT, comm);
       }
    }
 
    // unpack an id to the search_data on the origin of the search request
-   yac_comm_unpack(buffer, buffer_size, position, &(search_data->search_data_reference), 1, COMM_UINT, comm);
+   yac_comm_unpack(buffer, buffer_size, position,
+                   &(search_data->search_data_reference),
+                   1, COMM_UINT, comm);
 }
 
 //! returns the result of a forwarded search request to the origin of the request
@@ -476,7 +484,7 @@ static void send_forward_search_results(struct search_data * search_data,
 
    // pack the reference of the search_data on the origin
    yac_comm_pack(&(search_data->search_data_reference), 1, COMM_UINT, buffer, buffer_size,
-             &position, comm);
+                 &position, comm);
 
    // pack the number of points for which the search was conducted
    yac_comm_pack(&(search_data->num_tgt_points), 1, COMM_UINT, buffer, buffer_size, &position, comm);
@@ -658,9 +666,9 @@ static void add_neighbours(struct tgt_point_search_data * search_data,
       // get neighs of current cell
       cell_neigh_dep_list =
          get_cell_neigh_dep_list(
-          get_subdomain_grid(*domain, search_data->local_cells[i].subdomain_id));
+          yac_get_subdomain_grid(*domain, search_data->local_cells[i].subdomain_id));
       global_ids =
-        get_global_ids(domain, search_data->local_cells[i].subdomain_id, CELL);
+        yac_get_global_ids(domain, search_data->local_cells[i].subdomain_id, CELL);
 
       unsigned const * neighs;
       unsigned num_cell_neigh;
@@ -714,7 +722,7 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
 
    for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
 
-      get_grid_cell(get_subdomain_grid(*domain,
+      get_grid_cell(yac_get_subdomain_grid(*domain,
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
          cell);
@@ -749,7 +757,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
    init_grid_cell(&cell);
 
-   unsigned num_subdomains = get_num_subdomains(domain);
+   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
    unsigned * local_cell_ids = NULL;
    unsigned local_cell_ids_array_size = 0;
@@ -786,8 +794,8 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             struct grid * grid;
             int const * global_ids;
 
-            grid = get_subdomain_grid(*domain, j);
-            global_ids = get_global_ids(domain, j, CELL);
+            grid = yac_get_subdomain_grid(*domain, j);
+            global_ids = yac_get_global_ids(domain, j, CELL);
 
             yac_get_matching_grid_cells(grid, curr_tgt_point_data->circle, NULL,
                                         0, &local_cell_ids, &local_cell_ids_array_size,
@@ -823,7 +831,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             unsigned subdomain_id;
 
             subdomain_id = curr_tgt_point_data->local_cells[j].subdomain_id;
-            grid = get_subdomain_grid(*domain, subdomain_id);
+            grid = yac_get_subdomain_grid(*domain, subdomain_id);
 
             unsigned num_data_points = get_num_cell_data_points(grid,
                curr_tgt_point_data->local_cells[j].local_id, location);
@@ -831,7 +839,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             unsigned const * local_point_idx = get_local_point_ids(grid,
                &(curr_tgt_point_data->local_cells[j].local_id), location);
 
-            int const * global_ids = get_global_ids(domain, subdomain_id,
+            int const * global_ids = yac_get_global_ids(domain, subdomain_id,
                                                     location);
 
             unsigned rank;
@@ -861,7 +869,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
                if (mask != NULL && mask->mask[local_point_idx[k]] && use_source_mask) continue;
 
                // if current point is a halo point
-               if (is_halo_value(domain, subdomain_id, location,
+               if (yac_is_halo_value(domain, subdomain_id, location,
                                  local_point_idx[k], &rank)) {
 
                   src_point.is_local = 0;
@@ -877,7 +885,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
             }
 
             // if current cell is halo cell
-            if (is_halo_value(domain, subdomain_id, CELL,
+            if (yac_is_halo_value(domain, subdomain_id, CELL,
                               curr_tgt_point_data->local_cells[j].local_id, &rank)) {
 
                // if the point is halo point in one local subdomain and belongs to a
@@ -996,7 +1004,7 @@ static void unpack_results(void * buffer, unsigned buffer_size, int * position,
                                    // have received search results
 
    yac_comm_unpack(buffer, buffer_size, position, &num_remote_tgt_points, 1,
-               COMM_UINT, comm);
+                   COMM_UINT, comm);
 
    struct tgt_point_results src_point;
 
@@ -1010,7 +1018,7 @@ static void unpack_results(void * buffer, unsigned buffer_size, int * position,
 
       yac_comm_unpack(buffer, buffer_size, position, &global_id, 1, COMM_INT, comm);
       yac_comm_unpack(buffer, buffer_size, position, &num_found_src_points, 1,
-                  COMM_UINT, comm);
+                      COMM_UINT, comm);
       yac_comm_unpack(buffer, buffer_size, position, &circle_angle, 1, COMM_DBLE, comm);
 
       for (j = 0; j < search_data->num_tgt_points; ++j)
@@ -1030,11 +1038,11 @@ static void unpack_results(void * buffer, unsigned buffer_size, int * position,
       for (k = 0; k < num_found_src_points; ++k) {
 
          yac_comm_unpack(buffer, buffer_size, position, &(src_point.distance), 1,
-                     COMM_DBLE, comm);
+                         COMM_DBLE, comm);
          yac_comm_unpack(buffer, buffer_size, position, &(src_point.global_id), 1,
-                     COMM_INT, comm);
+                         COMM_INT, comm);
          yac_comm_unpack(buffer, buffer_size, position, &(src_point.data.remote.rank), 1,
-                     COMM_INT, comm);
+                        COMM_INT, comm);
 
          add_src_point_to_results(src_point, search_data->tgt_point_data+j, method->n);
       }
@@ -1042,7 +1050,7 @@ static void unpack_results(void * buffer, unsigned buffer_size, int * position,
       unsigned num_remote_ranks;
 
       yac_comm_unpack(buffer, buffer_size, position, &num_remote_ranks, 1,
-                  COMM_UINT, comm);
+                      COMM_UINT, comm);
       for (k = 0; k < num_remote_ranks; ++k) {
 
          ENSURE_ARRAY_SIZE(search_data->tgt_point_data[j].remote_ranks,
@@ -1083,7 +1091,7 @@ static void pack_search_data_reference(struct search_data * search_data,
    unsigned search_data_reference = pointer_to_unique_id(search_data);
 
    yac_comm_pack(&search_data_reference, 1, COMM_UINT, buffer_, *curr_buffer_size,
-             position, comm);
+                 position, comm);
 
    *buffer = buffer_;
 }
@@ -1215,7 +1223,7 @@ static void detect_local_points(struct intermediate_method_data * data) {
       local_ids = malloc(num_global_ids * sizeof(*local_ids));
       subdomain_ids = malloc(num_global_ids * sizeof(*subdomain_ids));
 
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       // sort global_ids (required by match_global_ids)
       qsort(global_ids, num_global_ids, sizeof(*global_ids), compare_int);
@@ -1223,10 +1231,10 @@ static void detect_local_points(struct intermediate_method_data * data) {
       // search for the global ids within the local data
       for (i = 0; i < num_subdomains; ++i) {
 
-         match_global_ids(domain, i, location, global_ids, num_global_ids,
-                          matched_global_ids + num_matched_global_ids, NULL,
-                          &curr_num_matched_global_ids, local_ids +
-                          num_matched_global_ids, 0);
+         yac_match_global_ids(domain, i, location, global_ids, num_global_ids,
+                              matched_global_ids + num_matched_global_ids, NULL,
+                              &curr_num_matched_global_ids, local_ids +
+                              num_matched_global_ids, 0);
 
 
          for (j = 0; j < curr_num_matched_global_ids; ++j)
@@ -1499,8 +1507,8 @@ static void receive_finish_msg_callback(struct communicator * comm,
    if (data->num_open_finish_messages-- > 1) {
 
       yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method->tags.finished,
-                         comm, data, receive_finish_msg_callback, NULL,
-                         MSG_PRIO_HIGH);
+                             comm, data, receive_finish_msg_callback, NULL,
+                             MSG_PRIO_HIGH);
 
    // if this was the last finish message and if there
    // are no open search_requests
@@ -1633,13 +1641,13 @@ static void recv_results_callback(struct communicator * comm, struct comm_messag
 
    // recv the results
    yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
-             method->tags.results, comm);
+                 method->tags.results, comm);
 
    unsigned search_data_reference;
 
    // unpack search_data_reference;
    yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &search_data_reference, 1,
-               COMM_UINT, comm);
+                   COMM_UINT, comm);
 
    struct search_data * search_data;
 
@@ -2094,13 +2102,13 @@ static void check_initial_cells(struct search_data * search_data,
 
    unsigned num_subdomains;
 
-   num_subdomains = get_num_subdomains(domain);
+   num_subdomains = yac_get_num_subdomains(domain);
 
    for (i = 0; i < num_subdomains; ++i) {
 
       struct grid * subdomain_grid;
 
-      subdomain_grid = get_subdomain_grid(*domain, i);
+      subdomain_grid = yac_get_subdomain_grid(*domain, i);
 
       unsigned num_grid_cells;
 
@@ -2108,7 +2116,7 @@ static void check_initial_cells(struct search_data * search_data,
 
       int const * global_ids;
 
-      global_ids = get_global_ids(domain, i, CELL);
+      global_ids = yac_get_global_ids(domain, i, CELL);
 
       for (j = 0; j < num_grid_cells; ++j) {
 
@@ -2194,8 +2202,8 @@ static void do_search_continue_nnn_2(void * user_data,
 
       // set up receive for finish messages of other processes
       yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method_nnn->tags.finished,
-                         domain_comm, data, receive_finish_msg_callback, NULL,
-                         MSG_PRIO_HIGH);
+                             domain_comm, data, receive_finish_msg_callback, NULL,
+                             MSG_PRIO_HIGH);
    } else {
       free_intermediate_method_data(data);
 
@@ -2252,7 +2260,7 @@ static void add_initial_cells(struct search_data * search_data, struct domain * 
 
    int const * global_ids;
 
-   global_ids = get_global_ids(domain, subdomain_id, CELL);
+   global_ids = yac_get_global_ids(domain, subdomain_id, CELL);
 
    for (i = 0; i < tgt_to_src_cell.num_elements; ++i) {
 
@@ -2328,7 +2336,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
       struct dep_list tgt_to_src_cell;
       unsigned num_subdomains;
 
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       int * put_to_front;
 
@@ -2393,7 +2401,7 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
    yac_comm_wait(domain_comm, method_nnn->tags.finished);
 
    yac_comm_cancel_recv(domain_comm,
-                    method_nnn->tags.results_or_search_request_header);
+                        method_nnn->tags.results_or_search_request_header);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

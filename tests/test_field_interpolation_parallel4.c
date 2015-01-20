@@ -207,19 +207,19 @@ void submain_tgt(struct communicator * global_comm,
        {{-1,-1,0,-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
-                              global_corner_ids[my_rank][i],
-                              corner_is_on_rank[my_rank][i],
-                              global_cell_ids[my_rank][i],
-                              cell_is_on_rank[my_rank][i],
-                              global_edge_ids[my_rank][i],
-                              edge_is_on_rank[my_rank][i]);
+      yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
+                                  global_corner_ids[my_rank][i],
+                                  corner_is_on_rank[my_rank][i],
+                                  global_cell_ids[my_rank][i],
+                                  cell_is_on_rank[my_rank][i],
+                                  global_edge_ids[my_rank][i],
+                                  edge_is_on_rank[my_rank][i]);
 
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
 
-   init_domain(&domain, domain_comm, subdomains, 2, "domain 2");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, domain_comm, subdomains, 2, "domain 2");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
@@ -507,7 +507,7 @@ void submain_tgt(struct communicator * global_comm,
 
    coupling_field_delete(field);
    global_search_delete(search);
-   free_domain(&domain);
+   yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
       delete_grid(grid[i]);
 }
@@ -623,19 +623,19 @@ void submain_src(struct communicator * global_comm,
        {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},{ 0,-1,-1,-1,-1,-1,-1,-1,-1,-1, 0, 0, 0}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
-                              global_corner_ids[my_rank][i],
-                              corner_is_on_rank[my_rank][i],
-                              global_cell_ids[my_rank][i],
-                              cell_is_on_rank[my_rank][i], 
-                              global_edge_ids[my_rank][i], 
-                              edge_is_on_rank[my_rank][i]);
+      yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
+                                  global_corner_ids[my_rank][i],
+                                  corner_is_on_rank[my_rank][i],
+                                  global_cell_ids[my_rank][i],
+                                  cell_is_on_rank[my_rank][i],
+                                  global_edge_ids[my_rank][i],
+                                  edge_is_on_rank[my_rank][i]);
 
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0,subdomain+1};
 
-   init_domain(&domain, domain_comm, subdomains, 2, "domain 1");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, domain_comm, subdomains, 2, "domain 1");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
@@ -930,7 +930,7 @@ void submain_src(struct communicator * global_comm,
 
    coupling_field_delete(field);
    global_search_delete(search);
-   free_domain(&domain);
+   yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
       delete_grid(grid[i]);
 }

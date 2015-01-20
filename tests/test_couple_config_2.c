@@ -182,16 +182,16 @@ int main (void) {
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
       for (unsigned i = 0; i < 4; ++i) {
-        init_subdomain_unstruct(&subdomain[0][i],
-                                grid[field_configuration[tgt_config][comp_rank][i]],
-                                component_comm, global_corner_ids,
-                                corner_is_on_rank, &global_cell_ids,
-                                &cell_is_on_rank, NULL, NULL);
-        init_subdomain_unstruct(&subdomain[1][i],
-                                grid[field_configuration[src_config][comp_rank][i]],
-                                component_comm, global_corner_ids,
-                                corner_is_on_rank, &global_cell_ids,
-                                &cell_is_on_rank, NULL, NULL);
+        yac_init_subdomain_unstruct(&subdomain[0][i],
+                                    grid[field_configuration[tgt_config][comp_rank][i]],
+                                    component_comm, global_corner_ids,
+                                    corner_is_on_rank, &global_cell_ids,
+                                    &cell_is_on_rank, NULL, NULL);
+        yac_init_subdomain_unstruct(&subdomain[1][i],
+                                    grid[field_configuration[src_config][comp_rank][i]],
+                                    component_comm, global_corner_ids,
+                                    corner_is_on_rank, &global_cell_ids,
+                                    &cell_is_on_rank, NULL, NULL);
       }
 
       struct domain domain[2][4];
@@ -209,18 +209,18 @@ int main (void) {
 
         sprintf(domain_names[0][i], "comp_%dgrid_%d_in",
                 (rank % num_components)+1, i+1);
-        init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
-                    domain_names[0][i]);
+        yac_init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
+                        domain_names[0][i]);
 
         sprintf(domain_names[1][i], "comp_%dgrid_%d_out",
                 (rank % num_components)+1, i+1);
-        init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
-                    domain_names[1][i]);
+        yac_init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
+                        domain_names[1][i]);
       }
 
       for (unsigned i = 0; i < 4; ++i) {
-        enddef_domain(&domain[0][i]);
-        enddef_domain(&domain[1][i]);
+        yac_enddef_domain(&domain[0][i]);
+        yac_enddef_domain(&domain[1][i]);
       }
 
       struct points points[4];
@@ -286,8 +286,8 @@ int main (void) {
         free_points(&points[i]);
 
       for (unsigned i = 0; i < 4; ++i) {
-        free_domain(&domain[0][i]);
-        free_domain(&domain[1][i]);
+        yac_free_domain(&domain[0][i]);
+        yac_free_domain(&domain[1][i]);
       }
 
       for (unsigned i = 0; i < 4; ++i)

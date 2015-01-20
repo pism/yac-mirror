@@ -119,15 +119,15 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    subdomain->edge.global_ranks = NULL;
 }
 
-void init_subdomain_unstruct(struct subdomain * subdomain,
-                             struct grid * grid,
-                             struct communicator * comm,
-                             int * global_corner_ids,
-                             unsigned * corner_is_on_rank,
-                             int * global_cell_ids,
-                             unsigned * cell_is_on_rank,
-                             int * global_edge_ids,
-                             unsigned * edge_is_on_rank) {
+void yac_init_subdomain_unstruct(struct subdomain * subdomain,
+                                 struct grid * grid,
+                                 struct communicator * comm,
+                                 int * global_corner_ids,
+                                 unsigned * corner_is_on_rank,
+                                 int * global_cell_ids,
+                                 unsigned * cell_is_on_rank,
+                                 int * global_edge_ids,
+                                 unsigned * edge_is_on_rank) {
 
    init_subdomain_unstruct_data(subdomain, grid, global_corner_ids, global_cell_ids,
                                 global_edge_ids);
@@ -173,8 +173,8 @@ void init_subdomain_unstruct(struct subdomain * subdomain,
    }
 }
 
-unsigned get_num_halo_points(struct subdomain subdomain, enum location data_location,
-                             unsigned rank) {
+unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_location,
+                                 unsigned rank) {
 
    struct dep_list * halo_points;
 
@@ -201,9 +201,9 @@ unsigned get_num_halo_points(struct subdomain subdomain, enum location data_loca
    return halo_points->num_deps_per_element[rank];
 }
 
-unsigned get_num_total_halo_points(struct domain * domain,
-                                   unsigned subdomain_idx,
-                                   enum location data_location) {
+unsigned yac_get_num_total_halo_points(struct domain * domain,
+                                       unsigned subdomain_idx,
+                                       enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -239,8 +239,8 @@ struct communicator * get_domain_comm(struct domain * domain) {
    return domain->comm;
 }
 
-void get_halo_points(struct subdomain subdomain, enum location data_location,
-                     int * global_ids, unsigned * local_ids, unsigned rank) {
+void yac_get_halo_points(struct subdomain subdomain, enum location data_location,
+                         int * global_ids, unsigned * local_ids, unsigned rank) {
 
    struct global_mapping mapping;
 
@@ -303,21 +303,21 @@ void init_domain_data(struct domain * domain, struct communicator * comm,
    domain->subdomains_by_user = 1;
 }
 
-void init_domain(struct domain * domain, struct communicator * comm,
-                 struct subdomain ** subdomains, unsigned num_local_subdomains,
-                 char * domain_name) {
+void yac_init_domain(struct domain * domain, struct communicator * comm,
+                     struct subdomain ** subdomains, unsigned num_local_subdomains,
+                     char * domain_name) {
 
    init_domain_data(domain, comm, subdomains, num_local_subdomains, domain_name);
 
 }
 
-unsigned get_num_subdomains(struct domain * domain) {
+unsigned yac_get_num_subdomains(struct domain * domain) {
 
    return domain->num_subdomains;
 }
 
-unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
-                                 enum location data_location) {
+unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
+                                     enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -335,7 +335,7 @@ unsigned get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
    };
 }
 
-struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
+struct grid * yac_get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
 
    if (subdomain_idx >= domain.num_subdomains) {
 
@@ -346,8 +346,8 @@ struct grid * get_subdomain_grid(struct domain domain, unsigned subdomain_idx) {
    return domain.subdomains[subdomain_idx]->grid;
 }
 
-int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                           enum location data_location) {
+int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
+                               enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -369,9 +369,9 @@ int const * get_global_ids(struct domain * domain, unsigned subdomain_idx,
    return NULL;
 }
 
-unsigned const * get_global_ranks(struct domain * domain,
-                                  unsigned subdomain_idx,
-                                  enum location data_location) {
+unsigned const * yac_get_global_ranks(struct domain * domain,
+                                      unsigned subdomain_idx,
+                                      enum location data_location) {
 
    struct subdomain * subdomain;
 
@@ -393,8 +393,8 @@ unsigned const * get_global_ranks(struct domain * domain,
    return NULL;
 }
 
-unsigned is_halo_value(struct domain * domain, unsigned subdomain_idx,
-                       enum location location, unsigned local_id, unsigned * rank) {
+unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
+                           enum location location, unsigned local_id, unsigned * rank) {
 
    if (subdomain_idx >= domain->num_subdomains) {
 
@@ -513,8 +513,8 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
    }
 }
 
-void get_global_id_ranges(struct domain * domain, int * ranges,
-                          enum location data_location) {
+void yac_get_global_id_ranges(struct domain * domain, int * ranges,
+                              enum location data_location) {
 
    unsigned i;
 
@@ -525,19 +525,19 @@ void get_global_id_ranges(struct domain * domain, int * ranges,
    }
 }
 
-void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                             enum location data_location, int * index_range,
-                             int ** buffer, unsigned buffer_offset,
-                             unsigned * data_size, unsigned * buffer_size,
-                             unsigned include_remote_points) {
+void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
+                                 enum location data_location, int * index_range,
+                                 int ** buffer, unsigned buffer_offset,
+                                 unsigned * data_size, unsigned * buffer_size,
+                                 unsigned include_remote_points) {
 
    int const * global_ids;
    struct dep_list halo_points;
    unsigned num_global_ids;
 
-   global_ids = get_global_ids(domain, subdomain_idx, data_location);
+   global_ids = yac_get_global_ids(domain, subdomain_idx, data_location);
    halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
-   num_global_ids = get_subdomain_data_size(domain, subdomain_idx, data_location);
+   num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx, data_location);
 
    unsigned i, num_matching_indices;
 
@@ -561,19 +561,19 @@ void get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
    *data_size = num_matching_indices;
 }
 
-void match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                      enum location data_location, int const * global_ids,
-                      unsigned num_global_ids, int * matching_ids,
-                      unsigned * matching_ids_idx, unsigned * num_matching_ids,
-                      unsigned * local_ids, unsigned include_remote_points) {
+void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
+                          enum location data_location, int const * global_ids,
+                          unsigned num_global_ids, int * matching_ids,
+                          unsigned * matching_ids_idx, unsigned * num_matching_ids,
+                          unsigned * local_ids, unsigned include_remote_points) {
 
    int const * local_global_ids;
    struct dep_list halo_points;
    unsigned local_num_global_ids;
 
-   local_global_ids = get_global_ids(domain, subdomain_idx, data_location);
+   local_global_ids = yac_get_global_ids(domain, subdomain_idx, data_location);
    halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
-   local_num_global_ids = get_subdomain_data_size(domain, subdomain_idx, data_location);
+   local_num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx, data_location);
 
    if (local_global_ids == NULL)
      abort_message ( "ERROR: Invalid global/local ID", __FILE__, __LINE__ );
@@ -610,13 +610,13 @@ void match_global_ids(struct domain * domain, unsigned subdomain_idx,
    }
 }
 
-void enddef_domain(struct domain * domain) {
+void yac_enddef_domain(struct domain * domain) {
 
   return;
 }
 
-void get_subdomain_extents(struct domain domain,
-                           struct bounding_circle * extents) {
+void yac_get_subdomain_extents(struct domain domain,
+                               struct bounding_circle * extents) {
 
    unsigned i;
 
@@ -646,7 +646,7 @@ void free_subdomain(struct subdomain * subdomain) {
       delete_grid(subdomain->grid);
 }
 
-void free_domain(struct domain * domain) {
+void yac_free_domain(struct domain * domain) {
 
    unsigned i;
 
@@ -661,14 +661,14 @@ void free_domain(struct domain * domain) {
    free(domain->name);
 }
 
-void get_matching_domain_cells(struct domain domain,
-                               struct bounding_circle extent,
-                               struct grid_cell ** matching_cells,
-                               unsigned * curr_matching_cells_array_size,
-                               int ** global_ids,
-                               unsigned * curr_global_ids_array_size,
-                               unsigned * num_matching_cells,
-                               unsigned offset) {
+void yac_get_matching_domain_cells(struct domain domain,
+                                   struct bounding_circle extent,
+                                   struct grid_cell ** matching_cells,
+                                   unsigned * curr_matching_cells_array_size,
+                                   int ** global_ids,
+                                   unsigned * curr_global_ids_array_size,
+                                   unsigned * num_matching_cells,
+                                   unsigned offset) {
 
    unsigned i, j;
 
@@ -755,10 +755,10 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    free(selected_local_edge_ids);
 }
 
-void pack_domain(struct domain * domain, int * global_cell_ids,
-                 unsigned num_global_cell_ids, double ** dble_buf,
-                 unsigned * dble_buf_size, int ** int_buf,
-                 unsigned * int_buf_size) {
+void yac_pack_domain(struct domain * domain, int * global_cell_ids,
+                     unsigned num_global_cell_ids, double ** dble_buf,
+                     unsigned * dble_buf_size, int ** int_buf,
+                     unsigned * int_buf_size) {
 
    unsigned i;
    unsigned * local_cell_ids;
@@ -797,8 +797,8 @@ void pack_domain(struct domain * domain, int * global_cell_ids,
    for (i = 0; i < domain->num_subdomains; ++i) {
 
       // extract the local ids of the current domain that match the given global ids
-      match_global_ids(domain, i, CELL, sorted_global_cell_ids, num_global_cell_ids,
-                       NULL, NULL, &num_matching_cells, local_cell_ids, 0);
+      yac_match_global_ids(domain, i, CELL, sorted_global_cell_ids, num_global_cell_ids,
+                           NULL, NULL, &num_matching_cells, local_cell_ids, 0);
 
       if (num_matching_cells > 0) {
 
@@ -857,9 +857,9 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
    subdomain->grid_by_user = 0;
 }
 
-void unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
-                   double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
-                   unsigned * int_buf_data_size) {
+void yac_unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
+                       double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+                       unsigned * int_buf_data_size) {
 
    unsigned num_subdomains;
 
@@ -902,7 +902,7 @@ void unpack_domain(struct domain * domain, struct communicator * comm, char * do
    domain->subdomains_by_user = 0;
 }
 
-const char * get_domain_name(struct domain * domain) {
+const char * yac_get_domain_name(struct domain * domain) {
 
   return domain->name;
 }

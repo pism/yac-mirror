@@ -118,7 +118,7 @@ void yac_cfinalize () {
 
   for ( i = 0; i < nbr_defined_domains; ++ i ) {
     struct domain * domain = unique_id_to_pointer(list_of_domain_ids[i]);
-    free_domain ( domain );
+    yac_free_domain ( domain );
   }
 
   yac_free_couple_config();
@@ -311,15 +311,15 @@ void yac_cconnect_subdomains ( int const comp_id,
       free(curr_subdomain->data.pre.name);
     curr_subdomain->is_final = 1 == 1;
 
-    init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
-                             curr_subdomain->data.pre.grid, component_comm,
-                             curr_subdomain->data.pre.corner.global_ids,
-                             curr_subdomain->data.pre.corner.global_ranks,
-                             curr_subdomain->data.pre.cell.global_ids,
-                             curr_subdomain->data.pre.cell.global_ranks,
-                             curr_subdomain->data.pre.edge.global_ids,
-                             curr_subdomain->data.pre.edge.global_ranks
-                             );
+    yac_init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
+                                 curr_subdomain->data.pre.grid, component_comm,
+                                 curr_subdomain->data.pre.corner.global_ids,
+                                 curr_subdomain->data.pre.corner.global_ranks,
+                                 curr_subdomain->data.pre.cell.global_ids,
+                                 curr_subdomain->data.pre.cell.global_ranks,
+                                 curr_subdomain->data.pre.edge.global_ids,
+                                 curr_subdomain->data.pre.edge.global_ranks
+                                 );
   }
 
   // routines to connect the grids
@@ -328,14 +328,14 @@ void yac_cconnect_subdomains ( int const comp_id,
 
   domain = malloc(1 * sizeof(*domain));
 
-  init_domain(domain, component_comm, subdomains, nbr_subdomain_ids, domain_name );
+  yac_init_domain(domain, component_comm, subdomains, nbr_subdomain_ids, domain_name );
 
   /**
    *  \todo
    *  - The enddef_domain call should be moved to a dedicated enddef routine for the initialisation process
    **/
 
-  enddef_domain(domain);
+  yac_enddef_domain(domain);
 
   free(domain_name);
 
@@ -704,7 +704,7 @@ void yac_cdef_field ( char const * name,
   strcpy(field_name,name);
 
   unsigned nbr_subdomains;
-  nbr_subdomains = get_num_subdomains(domain);
+  nbr_subdomains = yac_get_num_subdomains(domain);
 
   struct points *** points;
 
@@ -764,7 +764,7 @@ void yac_cget_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_subdomains = yac_get_num_subdomains(get_coupling_field_domain(cpl_field));
 
   /* we assume that the data coming from Fortran have the same size for each subdomain */
 
@@ -807,7 +807,7 @@ void yac_cget_ptr_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_subdomains = yac_get_num_subdomains(get_coupling_field_domain(cpl_field));
 
   /* we assume that the data coming from Fortran have the same size for each subdomain */
 
@@ -910,7 +910,7 @@ void yac_cput_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_subdomains = yac_get_num_subdomains(get_coupling_field_domain(cpl_field));
   num_pointsets  = get_coupling_field_num_pointsets(cpl_field);
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
@@ -984,7 +984,7 @@ void yac_cput_ptr_ ( int const field_id,
 
   cpl_field = unique_id_to_pointer(field_id);
 
-  num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  num_subdomains = yac_get_num_subdomains(get_coupling_field_domain(cpl_field));
   num_pointsets  = get_coupling_field_num_pointsets(cpl_field);
 
   send_field_ = malloc(collection_size * sizeof(*send_field_));
@@ -1046,7 +1046,7 @@ void yac_cput ( int const field_id,
     abort_message ( "ERROR: collection size does not match with xml.",
                     __FILE__, __LINE__ );
 
-  int num_subdomains = get_num_subdomains(get_coupling_field_domain(cpl_field));
+  int num_subdomains = yac_get_num_subdomains(get_coupling_field_domain(cpl_field));
   int num_pointsets = get_coupling_field_num_pointsets(cpl_field);
   int * num_points = NULL;
 

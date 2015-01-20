@@ -461,9 +461,9 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    // receive point coordinates and global ids
    if ( num_points > 0 ) {
    yac_comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
-             interp_src->tags.point_data_recv, comm);
+                 interp_src->tags.point_data_recv, comm);
    yac_comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
-             interp_src->tags.point_data_recv, comm);
+                 interp_src->tags.point_data_recv, comm);
    }
 
    // unpack coordinate data into x_coordinates and y_coordinates
@@ -835,7 +835,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
    global_ids_sort_idx = malloc(max_num_points_to_recv * sizeof(*global_ids_sort_idx));
 
    yac_comm_recv(global_ids, &total_num_points_to_recv, COMM_INT, msg.src_rank,
-             interp_src->tags.halo_data_recv, comm);
+                 interp_src->tags.halo_data_recv, comm);
 
    unsigned curr_num_send_points = 0; // number of points already stored
                                       // in interp_src.halo_send_points
@@ -879,10 +879,10 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
             point_location = halo_search_data->locations[j];
 
-            match_global_ids(halo_search_data->local_domain, i, point_location,
-                             curr_global_ids, num_points_to_recv[j], NULL,
-                             matching_global_ids_idx, &num_matching_global_ids,
-                             local_ids, 0);
+            yac_match_global_ids(halo_search_data->local_domain, i, point_location,
+                                 curr_global_ids, num_points_to_recv[j], NULL,
+                                 matching_global_ids_idx, &num_matching_global_ids,
+                                 local_ids, 0);
 
             total_num_matching_global_ids += num_matching_global_ids;
 
@@ -969,7 +969,7 @@ new_field_interpolation_gen_src(struct points *** points,
    interp_src->search = search;
    interp_src->interp_data->comm = get_communicator(search);
    interp_src->interp_data->num_subdomains =
-     get_num_subdomains(get_local_domain(search));
+     yac_get_num_subdomains(get_local_domain(search));
    interp_src->interp_data->num_pointsets = num_pointsets;
    interp_src->interp_data->halo_comm =
      get_domain_comm(get_local_domain(search));
@@ -1049,29 +1049,29 @@ new_field_interpolation_gen_src(struct points *** points,
 
       // get the target point location
       yac_comm_recv_callback(1, COMM_INT, target_rank,
-                         interp_src->tags.tgt_point_location_recv,
-                         interp_src->interp_data->comm, search_data,
-                         tgt_point_location_recv_callback_dummy,
-                         NULL, MSG_PRIO_HIGH);
+                             interp_src->tags.tgt_point_location_recv,
+                             interp_src->interp_data->comm, search_data,
+                             tgt_point_location_recv_callback_dummy,
+                             NULL, MSG_PRIO_HIGH);
 
       for (i = 0; i < comm_size; ++i)
          if (source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
             yac_comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
-                               interp_src->interp_data->comm, search_data,
-                               receive_interpolation_init_header_callback, NULL,
-                               MSG_PRIO_HIGH);
+                                   interp_src->interp_data->comm, search_data,
+                                   receive_interpolation_init_header_callback, NULL,
+                                   MSG_PRIO_HIGH);
    } else {
 
       unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
 
       // get the target point location
       yac_comm_recv_callback(1, COMM_INT, target_rank,
-                         interp_src->tags.tgt_point_location_recv,
-                         interp_src->interp_data->comm, search_data,
-                         tgt_point_location_recv_callback,
-                         NULL, MSG_PRIO_HIGH);
+                             interp_src->tags.tgt_point_location_recv,
+                             interp_src->interp_data->comm, search_data,
+                             tgt_point_location_recv_callback,
+                             NULL, MSG_PRIO_HIGH);
    }
 
    for (i = 0; i < halo_comm_size; ++i)
@@ -1090,11 +1090,11 @@ new_field_interpolation_gen_src(struct points *** points,
 
          // the matching send can be found in the routine \ref send_halo_requests
          yac_comm_recv_callback(interp_src->interp_data->num_pointsets, COMM_UINT,
-                            i, interp_src->tags.halo_recv,
-                            interp_src->interp_data->halo_comm,
-                            halo_search_data,
-                            receive_interpolation_halo_callback, NULL,
-                            MSG_PRIO_HIGH);
+                                i, interp_src->tags.halo_recv,
+                                interp_src->interp_data->halo_comm,
+                                halo_search_data,
+                                receive_interpolation_halo_callback, NULL,
+                                MSG_PRIO_HIGH);
       }
 
    return (struct field_interpolation_gen*)interp_src;
@@ -1109,9 +1109,9 @@ field_interpolation_gen_src_enddef(
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    yac_comm_wait(interp_src->interp_data->comm,
-             interp_src->tags.tgt_point_location_recv);
+                 interp_src->tags.tgt_point_location_recv);
    yac_comm_wait(interp_src->interp_data->comm,
-             interp_src->tags.point_data_header_recv);
+                 interp_src->tags.point_data_header_recv);
    yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
    enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;

@@ -113,7 +113,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
 
       unsigned num_subdomains, i, j;
 
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       for (i = 1; i < num_subdomains; ++i)
          for (j = 0; j < num_pointsets; ++j)
@@ -192,7 +192,7 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
   if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
     return field->exchange_data.put.puts[put_idx].send_field_acc;
 
-  int num_subdomains = get_num_subdomains(field->domain);
+  int num_subdomains = yac_get_num_subdomains(field->domain);
   int num_pointsets = field->num_pointsets;
   int collection_size = field->collection_size;
   double **** send_field_acc;
@@ -241,7 +241,7 @@ init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
     return get_coupling_field_put_op_send_field_acc(field, put_idx);
   }
 
-  int num_subdomains = get_num_subdomains(field->domain);
+  int num_subdomains = yac_get_num_subdomains(field->domain);
   int num_pointsets = field->num_pointsets;
   int collection_size = field->collection_size;
   double **** send_field_acc =
@@ -376,7 +376,7 @@ void set_coupling_field_get_op(struct coupling_field * field, int event_id,
 
 void coupling_field_delete(struct coupling_field * cpl_field) {
 
-  unsigned num_subdomains = get_num_subdomains(cpl_field->domain);
+  unsigned num_subdomains = yac_get_num_subdomains(cpl_field->domain);
   unsigned num_pointsets = cpl_field->num_pointsets;
   int collection_size = cpl_field->collection_size;
 
