@@ -48,7 +48,7 @@
  * @return field interpolation generator
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_src_tgt(struct points *** points,
+yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                     unsigned num_pointsets,
                                     char const * field_config_name,
                                     struct global_search * search,
@@ -74,7 +74,7 @@ new_field_interpolation_gen_src_tgt(struct points *** points,
  * @return field interpolation generator
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_src_tgt_mask(struct points *** points,
+yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                          struct mask *** masks,
                                          unsigned num_pointsets,
                                          char const * field_config_name,
@@ -82,7 +82,7 @@ new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                          const char * other_field_config_name,
                                          struct interpolation_method ** methods,
                                          unsigned points_idx,
-                                         enum field_interpolation_tgt_mask_handling
+                                         enum yac_field_interpolation_tgt_mask_handling
                                            mask_handling);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H

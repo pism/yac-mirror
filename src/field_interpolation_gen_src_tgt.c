@@ -82,16 +82,16 @@ struct field_interpolation_src_tgt {
 };
 
 struct field_interpolation_gen *
-new_field_interpolation_gen_src_tgt_mask(struct points *** points,
-                                         struct mask *** masks,
-                                         unsigned num_pointsets,
-                                         char const * field_config_name,
-                                         struct global_search * search,
-                                         const char * other_field_config_name,
-                                         struct interpolation_method ** methods,
-                                         unsigned points_idx,
-                                         enum field_interpolation_tgt_mask_handling
-                                           mask_handling) {
+yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
+                                             struct mask *** masks,
+                                             unsigned num_pointsets,
+                                             char const * field_config_name,
+                                             struct global_search * search,
+                                             const char * other_field_config_name,
+                                             struct interpolation_method ** methods,
+                                             unsigned points_idx,
+                                             enum yac_field_interpolation_tgt_mask_handling
+                                             mask_handling) {
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt;
 
@@ -99,10 +99,10 @@ new_field_interpolation_gen_src_tgt_mask(struct points *** points,
 
    inter_src_tgt->vtable = &field_interpolation_gen_src_tgt_vtable;
    inter_src_tgt->inter_src =
-    new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
+    yac_new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
                                     search, other_field_config_name, methods);
    inter_src_tgt->inter_tgt =
-    new_field_interpolation_gen_tgt_mask(points, masks, num_pointsets,
+    yac_new_field_interpolation_gen_tgt_mask(points, masks, num_pointsets,
                                          field_config_name, search,
                                          other_field_config_name, points_idx,
                                          mask_handling);
@@ -111,13 +111,13 @@ new_field_interpolation_gen_src_tgt_mask(struct points *** points,
 }
 
 struct field_interpolation_gen *
-new_field_interpolation_gen_src_tgt(struct points *** points,
-                                    unsigned num_pointsets,
-                                    char const * field_config_name,
-                                    struct global_search * search,
-                                    const char * other_field_config_name,
-                                    struct interpolation_method ** methods,
-                                    unsigned points_idx) {
+yac_new_field_interpolation_gen_src_tgt(struct points *** points,
+                                        unsigned num_pointsets,
+                                        char const * field_config_name,
+                                        struct global_search * search,
+                                        const char * other_field_config_name,
+                                        struct interpolation_method ** methods,
+                                        unsigned points_idx) {
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt;
 
@@ -125,10 +125,10 @@ new_field_interpolation_gen_src_tgt(struct points *** points,
 
    inter_src_tgt->vtable = &field_interpolation_gen_src_tgt_vtable;
    inter_src_tgt->inter_src =
-    new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
+    yac_new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
                                     search, other_field_config_name, methods);
    inter_src_tgt->inter_tgt =
-    new_field_interpolation_gen_tgt(points, num_pointsets, field_config_name,
+    yac_new_field_interpolation_gen_tgt(points, num_pointsets, field_config_name,
                                     search, other_field_config_name, points_idx);
 
    return (struct field_interpolation_gen*)inter_src_tgt;
@@ -148,10 +148,10 @@ field_interpolation_gen_src_tgt_get_field_interpolation
 
    interp_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
    interp_src_tgt->inter_src =
-     get_field_interpolation(interp_gen_src_tgt->inter_src, local_field_name,
+     yac_get_field_interpolation(interp_gen_src_tgt->inter_src, local_field_name,
                              remote_field_name);
    interp_src_tgt->inter_tgt =
-     get_field_interpolation(interp_gen_src_tgt->inter_tgt, local_field_name,
+     yac_get_field_interpolation(interp_gen_src_tgt->inter_tgt, local_field_name,
                              remote_field_name);
 
    return (struct field_interpolation*)interp_src_tgt;
@@ -197,8 +197,8 @@ field_interpolation_gen_src_tgt_delete(struct field_interpolation_gen * interpol
 
    inter_src_tgt = (struct field_interpolation_gen_src_tgt *)interpolation_gen;
 
-   delete_field_interpolation_gen(inter_src_tgt->inter_src);
-   delete_field_interpolation_gen(inter_src_tgt->inter_tgt);
+   yac_delete_field_interpolation_gen(inter_src_tgt->inter_src);
+   yac_delete_field_interpolation_gen(inter_src_tgt->inter_tgt);
    free(interpolation_gen);
 }
 
@@ -209,7 +209,7 @@ field_interpolation_src_tgt_delete(struct field_interpolation * interpolation) {
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   delete_field_interpolation(inter_src_tgt->inter_src);
-   delete_field_interpolation(inter_src_tgt->inter_tgt);
+   yac_delete_field_interpolation(inter_src_tgt->inter_src);
+   yac_delete_field_interpolation(inter_src_tgt->inter_tgt);
    free(interpolation);
 }

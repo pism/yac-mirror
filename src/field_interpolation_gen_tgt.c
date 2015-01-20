@@ -641,7 +641,7 @@ static void
 send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigned rank,
                         struct global_search * search, struct points *** points,
                         struct mask *** masks, unsigned points_idx,
-                        enum field_interpolation_tgt_mask_handling mask_handling) {
+                        enum yac_field_interpolation_tgt_mask_handling mask_handling) {
 
    enum location point_location = points[0][points_idx]->location;
 
@@ -795,14 +795,14 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 #endif
 
 struct field_interpolation_gen *
-new_field_interpolation_gen_tgt_mask(struct points *** points,
-                                     struct mask *** masks,
-                                     unsigned num_pointsets,
-                                     char const * field_config_name,
-                                     struct global_search * search,
-                                     const char * other_field_config_name,
-                                     unsigned points_idx,
-                                     enum field_interpolation_tgt_mask_handling mask_handling) {
+yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
+                                         struct mask *** masks,
+                                         unsigned num_pointsets,
+                                         char const * field_config_name,
+                                         struct global_search * search,
+                                         const char * other_field_config_name,
+                                         unsigned points_idx,
+                                         enum yac_field_interpolation_tgt_mask_handling mask_handling) {
 
    if (num_pointsets == 0 || points == NULL)
       abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
@@ -887,17 +887,17 @@ new_field_interpolation_gen_tgt_mask(struct points *** points,
 }
 
 struct field_interpolation_gen *
-new_field_interpolation_gen_tgt(struct points *** points,
-                                unsigned num_pointsets,
-                                char const * field_config_name,
-                                struct global_search * search,
-                                const char * other_field_config_name,
-                                unsigned points_idx) {
+yac_new_field_interpolation_gen_tgt(struct points *** points,
+                                    unsigned num_pointsets,
+                                    char const * field_config_name,
+                                    struct global_search * search,
+                                    const char * other_field_config_name,
+                                    unsigned points_idx) {
 
-   return new_field_interpolation_gen_tgt_mask(points, NULL, num_pointsets,
-                                               field_config_name, search,
-                                               other_field_config_name, points_idx,
-                                               TGT_IGNORE_MASK);
+   return yac_new_field_interpolation_gen_tgt_mask(points, NULL, num_pointsets,
+                                                   field_config_name, search,
+                                                   other_field_config_name, points_idx,
+                                                   TGT_IGNORE_MASK);
 }
 
 #ifdef DEBUG

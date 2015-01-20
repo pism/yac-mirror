@@ -138,7 +138,7 @@ struct transient {
     } src;
 
     struct {
-      enum field_interpolation_tgt_mask_handling mask_handling;
+      enum yac_field_interpolation_tgt_mask_handling mask_handling;
     } tgt;
   } data;
 
@@ -1685,7 +1685,7 @@ generate_interpolations() {
 
             // generate field_interpolation_gen
             curr_transient->interpolation_gen =
-              new_field_interpolation_gen_src(
+              yac_new_field_interpolation_gen_src(
                 curr_transient->points, curr_transient->num_pointsets,
                 get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
@@ -1694,7 +1694,7 @@ generate_interpolations() {
           } else {
 
             curr_transient->interpolation_gen =
-              new_field_interpolation_gen_tgt_mask(
+              yac_new_field_interpolation_gen_tgt_mask(
                 curr_transient->points, curr_transient->masks,
                 curr_transient->num_pointsets,
                 get_coupling_field_name(curr_transient->field),
@@ -1737,7 +1737,7 @@ finalise_interpolations() {
     // finalise generation of interpolation gens
     for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
       if (interpolation_gen_buffer[i] != NULL)
-        enddef_field_interpolation_gen(interpolation_gen_buffer[i]);
+        yac_enddef_field_interpolation_gen(interpolation_gen_buffer[i]);
 
     // for all transients
     for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
@@ -1748,7 +1748,7 @@ finalise_interpolations() {
 
         set_coupling_field_put_op(curr_transient->field,
                                   curr_transient->event_id,
-                                  get_field_interpolation(
+                                  yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
                                     get_coupling_field_name(
                                       curr_transient->field),
@@ -1762,7 +1762,7 @@ finalise_interpolations() {
       } else
         set_coupling_field_get_op(curr_transient->field,
                                   curr_transient->event_id,
-                                  get_field_interpolation(
+                                  yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
                                     get_coupling_field_name(
                                       curr_transient->field),
@@ -1796,7 +1796,7 @@ finalise_interpolations() {
     // clean up interpolation gens
     for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k)
       if (interpolation_gen_buffer[k] != NULL)
-        delete_field_interpolation_gen(interpolation_gen_buffer[k]);
+        yac_delete_field_interpolation_gen(interpolation_gen_buffer[k]);
   }
 }
 

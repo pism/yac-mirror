@@ -883,7 +883,7 @@ void yac_cget ( int const field_id,
     get_coupling_field_get_op_interpolation(cpl_field);
 
   for (int i = 0; i < collection_size; ++i)
-    get_field(interpolation, recv_field[i]);
+    yac_get_field(interpolation, recv_field[i]);
 
   *info = 1;
   *ierr = 0;
@@ -1121,7 +1121,7 @@ void yac_cput ( int const field_id,
       // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
       for (unsigned i = 0; i < collection_size; ++i)
-        put_field ( interpolation, send_field[i] );
+        yac_put_field ( interpolation, send_field[i] );
 
       *info = MAX (*info, COUPLING);
       *ierr = 0;
@@ -1189,7 +1189,7 @@ void yac_cput ( int const field_id,
      -------------------------------------------------------------------- */
 
     for (unsigned i = 0; i < collection_size; ++i)
-      put_field ( interpolation, send_field_acc[i] );
+      yac_put_field ( interpolation, send_field_acc[i] );
 
     *info = MAX (*info, COUPLING);
 

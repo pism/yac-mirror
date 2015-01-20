@@ -188,23 +188,23 @@ int main(void) {
                                                                     NULL};
 
       interpolation_gen[0] =
-        new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
-                                    "target field", 1, 0,
-                                    interpolation_method_stack, 0);
+        yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
+                                        "target field", 1, 0,
+                                        interpolation_method_stack, 0);
       interpolation_gen[1] =
-        new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                    "source field", 0, 1, NULL, 0);
-      enddef_field_interpolation_gen(interpolation_gen[0]);
-      enddef_field_interpolation_gen(interpolation_gen[1]);
+        yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
+                                        "source field", 0, 1, NULL, 0);
+      yac_enddef_field_interpolation_gen(interpolation_gen[0]);
+      yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
       struct field_interpolation * interpolation[2];
 
       interpolation[0] =
-        get_field_interpolation(interpolation_gen[0], "source field",
-                                "target field");
+        yac_get_field_interpolation(interpolation_gen[0], "source field",
+                                    "target field");
       interpolation[1] =
-        get_field_interpolation(interpolation_gen[1], "target field",
-                                "source field");
+        yac_get_field_interpolation(interpolation_gen[1], "target field",
+                                    "source field");
 
       //---------------------
       // do the interpolation
@@ -217,8 +217,8 @@ int main(void) {
       double ** source_data[1] = {source_field_};
       double * target_data[1] = {target_field};
 
-      put_field(interpolation[0], source_data);
-      get_field(interpolation[1], target_data);
+      yac_put_field(interpolation[0], source_data);
+      yac_get_field(interpolation[1], target_data);
 
       //---------------------------------
       // testing results of interpolation
@@ -232,11 +232,11 @@ int main(void) {
       // cleanup
       //---------------
 
-      delete_field_interpolation_gen(interpolation_gen[0]);
-      delete_field_interpolation_gen(interpolation_gen[1]);
+      yac_delete_field_interpolation_gen(interpolation_gen[0]);
+      yac_delete_field_interpolation_gen(interpolation_gen[1]);
 
-      delete_field_interpolation(interpolation[0]);
-      delete_field_interpolation(interpolation[1]);
+      yac_delete_field_interpolation(interpolation[0]);
+      yac_delete_field_interpolation(interpolation[1]);
 
       delete_interpolation_method(method_fixed);
 
@@ -403,23 +403,23 @@ int main(void) {
                                                                     NULL};
 
       interpolation_gen[0] =
-        new_field_interpolation_gen(points_set + 1, 1, "source field", search[0],
-                                    "target field", 1, 0,
-                                    interpolation_method_stack, 0);
+        yac_new_field_interpolation_gen(points_set + 1, 1, "source field", search[0],
+                                        "target field", 1, 0,
+                                        interpolation_method_stack, 0);
       interpolation_gen[1] =
-        new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                    "source field", 0, 1, NULL, 0);
-      enddef_field_interpolation_gen(interpolation_gen[0]);
-      enddef_field_interpolation_gen(interpolation_gen[1]);
+        yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
+                                        "source field", 0, 1, NULL, 0);
+      yac_enddef_field_interpolation_gen(interpolation_gen[0]);
+      yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
       struct field_interpolation * interpolation[2];
 
       interpolation[0] =
-        get_field_interpolation(interpolation_gen[0], "source field",
-                                "target field");
+        yac_get_field_interpolation(interpolation_gen[0], "source field",
+                                    "target field");
       interpolation[1] =
-        get_field_interpolation(interpolation_gen[1], "target field",
-                                "source field");
+        yac_get_field_interpolation(interpolation_gen[1], "target field",
+                                    "source field");
 
       //---------------------
       // do the interpolation
@@ -432,8 +432,8 @@ int main(void) {
       double ** source_data[1] = {source_field_};
       double * target_data[1] = {target_field};
 
-      put_field(interpolation[0], source_data);
-      get_field(interpolation[1], target_data);
+      yac_put_field(interpolation[0], source_data);
+      yac_get_field(interpolation[1], target_data);
 
       //---------------------------------
       // testing results of interpolation
@@ -447,11 +447,11 @@ int main(void) {
       // cleanup
       //---------------
 
-      delete_field_interpolation(interpolation[0]);
-      delete_field_interpolation(interpolation[1]);
+      yac_delete_field_interpolation(interpolation[0]);
+      yac_delete_field_interpolation(interpolation[1]);
 
-      delete_field_interpolation_gen(interpolation_gen[0]);
-      delete_field_interpolation_gen(interpolation_gen[1]);
+      yac_delete_field_interpolation_gen(interpolation_gen[0]);
+      yac_delete_field_interpolation_gen(interpolation_gen[1]);
 
       delete_interpolation_method(method_fixed);
 

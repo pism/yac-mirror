@@ -52,11 +52,11 @@
  * @remarks the last entry in methods has to be NULL
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_src(struct points *** points,
-                                unsigned num_pointsets,
-                                char const * field_config_name,
-                                struct global_search * search,
-                                const char * other_field_config_name,
-                                struct interpolation_method ** methods);
+yac_new_field_interpolation_gen_src(struct points *** points,
+                                    unsigned num_pointsets,
+                                    char const * field_config_name,
+                                    struct global_search * search,
+                                    const char * other_field_config_name,
+                                    struct interpolation_method ** methods);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H

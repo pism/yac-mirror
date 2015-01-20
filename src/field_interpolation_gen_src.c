@@ -950,12 +950,12 @@ static void tgt_point_location_recv_callback_dummy(struct communicator * comm,
 }
 
 struct field_interpolation_gen *
-new_field_interpolation_gen_src(struct points *** points,
-                                unsigned num_pointsets,
-                                char const * field_config_name,
-                                struct global_search * search,
-                                const char * other_field_config_name,
-                                struct interpolation_method ** methods) {
+yac_new_field_interpolation_gen_src(struct points *** points,
+                                    unsigned num_pointsets,
+                                    char const * field_config_name,
+                                    struct global_search * search,
+                                    const char * other_field_config_name,
+                                    struct interpolation_method ** methods) {
 
    if (points == NULL)
       abort_message("ERROR: no point set defined", __FILE__, __LINE__);

@@ -261,13 +261,13 @@ void source_main(struct communicator * global_comm,
                                                                  NULL};
 
    interpolation_gen =
-    new_field_interpolation_gen_src(points_set, 1, "source field", search,
-                                    "target field", interpolation_method_stack);
+    yac_new_field_interpolation_gen_src(points_set, 1, "source field", search,
+                                        "target field", interpolation_method_stack);
 
-   enddef_field_interpolation_gen(interpolation_gen);
+   yac_enddef_field_interpolation_gen(interpolation_gen);
 
    struct field_interpolation * interpolation =
-     get_field_interpolation(interpolation_gen, "source field", "target field");
+     yac_get_field_interpolation(interpolation_gen, "source field", "target field");
 
    //---------------------
    // do the interpolation
@@ -299,14 +299,14 @@ void source_main(struct communicator * global_comm,
       source_data[1] = NULL;
    }
 
-   put_field(interpolation, source_data);
+   yac_put_field(interpolation, source_data);
 
    //--------
    // cleanup
    //--------
 
-   delete_field_interpolation(interpolation);
-   delete_field_interpolation_gen(interpolation_gen);
+   yac_delete_field_interpolation(interpolation);
+   yac_delete_field_interpolation_gen(interpolation_gen);
    delete_interpolation_method(method_avg);
    delete_interpolation_method(method_fixed);
    coupling_field_delete(field);
@@ -420,14 +420,14 @@ void target_main(struct communicator * global_comm,
    struct field_interpolation_gen * interpolation_gen;
 
    interpolation_gen =
-    new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
-                                    "source field", 0);
+    yac_new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
+                                        "source field", 0);
 
-   enddef_field_interpolation_gen(interpolation_gen);
+   yac_enddef_field_interpolation_gen(interpolation_gen);
 
    struct field_interpolation * interpolation;
 
-   interpolation = get_field_interpolation(interpolation_gen, "target field",
+   interpolation = yac_get_field_interpolation(interpolation_gen, "target field",
                                            "source field");
 
    //---------------------
@@ -440,7 +440,7 @@ void target_main(struct communicator * global_comm,
                               -1,-1,-1,-1};
    double * target_data[1] = {target_field};
 
-   get_field(interpolation, target_data);
+   yac_get_field(interpolation, target_data);
 
    //----------------------------
    // check interpolation results
@@ -466,8 +466,8 @@ void target_main(struct communicator * global_comm,
    // clean up
    //---------
 
-   delete_field_interpolation_gen(interpolation_gen);
-   delete_field_interpolation(interpolation);
+   yac_delete_field_interpolation_gen(interpolation_gen);
+   yac_delete_field_interpolation(interpolation);
    coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);

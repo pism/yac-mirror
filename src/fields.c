@@ -405,7 +405,7 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
       }
 
       yac_event_free(event_id);
-      delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation(interpolation);
     }
 
     free(cpl_field->exchange_data.put.puts);
@@ -413,7 +413,7 @@ void coupling_field_delete(struct coupling_field * cpl_field) {
   } else if (cpl_field->exchange_type == TARGET) {
 
     yac_event_free(cpl_field->exchange_data.get.event_id);
-    delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
+    yac_delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
   }
 
   free(cpl_field);
