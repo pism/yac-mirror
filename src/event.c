@@ -40,7 +40,7 @@ int yac_number_of_events;
 
 /* ---------------------------------------------------------------------- */
 
-void event_init ( int * event_id ) {
+void yac_event_init ( int * event_id ) {
 
   struct event * event;
 
@@ -65,15 +65,15 @@ void event_init ( int * event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void event_add ( int event_id,
-                 int delta_model_time,
-                 int delta_coupling_time,
-                 enum  time_unit_type time_unit,
-                 int lag,
-                 enum reduction_type time_operation, 
-                 const char * startdate,
-                 const char * stopdate,
-                 const char * offset ) {
+void yac_event_add ( int event_id,
+                     int delta_model_time,
+                     int delta_coupling_time,
+                     enum  yac_time_unit_type time_unit,
+                     int lag,
+                     enum yac_reduction_type time_operation,
+                     const char * startdate,
+                     const char * stopdate,
+                     const char * offset ) {
 
   /* Get the event from the handle */
 
@@ -185,7 +185,7 @@ void event_add ( int event_id,
 
 /* ---------------------------------------------------------------------- */
 
-void event_update ( int event_id ) {
+void yac_event_update ( int event_id ) {
 
    /* Get the event from the handle */
 
@@ -202,7 +202,7 @@ void event_update ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-int event_check ( int event_id ) {
+int yac_event_check ( int event_id ) {
 
   /* Get the event from the handle */
 
@@ -258,7 +258,7 @@ int event_check ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void event_free ( int event_id ) {
+void yac_event_free ( int event_id ) {
 
   /* Get the event from the handle */
 
@@ -282,7 +282,7 @@ void event_free ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-int get_event_lag ( int event_id ) {
+int yac_get_event_lag ( int event_id ) {
 
   struct event * event;
 
@@ -295,7 +295,7 @@ int get_event_lag ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-int get_event_time_operation ( int event_id ) {
+int yac_get_event_time_operation ( int event_id ) {
 
   struct event * event;
 
@@ -308,7 +308,7 @@ int get_event_time_operation ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
+char * yac_get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
   memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 
@@ -326,7 +326,7 @@ char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_model_timestep ( int event_id, char * timedelta_str ) {
+char * yac_get_event_model_timestep ( int event_id, char * timedelta_str ) {
 
   memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 

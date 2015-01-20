@@ -754,7 +754,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->num_pointsets =
     get_coupling_field_num_pointsets(curr_transient->field);
 
-  enum reduction_type reduction_operation;
+  enum yac_reduction_type reduction_operation;
 
   switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
     case (T_AVERAGE):
@@ -768,7 +768,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  enum time_unit_type time_unit;
+  enum yac_time_unit_type time_unit;
 
   switch ( yac_xml_get_timestep_unit() ) {
     case (T_MILLISECOND):
@@ -808,12 +808,12 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   else
       timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
 
-  event_init(&(curr_transient->event_id));
+  yac_event_init(&(curr_transient->event_id));
 
-  event_add(curr_transient->event_id, timestep, period, time_unit,
-            yac_xml_get_coupling_lag(couple_idx, transient_idx),
-            reduction_operation,
-            yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+  yac_event_add(curr_transient->event_id, timestep, period, time_unit,
+                yac_xml_get_coupling_lag(couple_idx, transient_idx),
+                reduction_operation,
+                yac_get_start_datetime(), yac_get_end_datetime(), NULL );
 
   yac_xml_free_xml_string(transient_name);
 

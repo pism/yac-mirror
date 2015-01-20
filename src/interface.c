@@ -860,13 +860,13 @@ void yac_cget ( int const field_id,
 
   int event_id = get_coupling_field_get_op_event_id(cpl_field);
 
-  int action = event_check   ( event_id );
+  int action = yac_event_check   ( event_id );
 
   /* --------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
      -------------------------------------------------------------------- */
 
-  event_update ( event_id );
+  yac_event_update ( event_id );
 
   /* --------------------------------------------------------------------
      start actions
@@ -1064,19 +1064,19 @@ void yac_cput ( int const field_id,
 
     int event_id = get_coupling_field_put_op_event_id(cpl_field, put_idx);
 
-    action = event_check ( event_id );
+    action = yac_event_check ( event_id );
 
     /* ------------------------------------------------------------------
        add one model time step (as provided in coupling.xml) to the current event date
        ------------------------------------------------------------------ */
 
-    event_update ( event_id );
+    yac_event_update ( event_id );
 
     /* ------------------------------------------------------------------
        start actions
        ------------------------------------------------------------------ */
 
-    lag    = get_event_lag ( event_id );
+    lag    = yac_get_event_lag ( event_id );
 
     if ( action == NONE ) continue;
 
@@ -1116,7 +1116,7 @@ void yac_cput ( int const field_id,
        First deal with instant sends
        ------------------------------------------------------------------ */
 
-    if ( get_event_time_operation(event_id) == INSTANT ) {
+    if ( yac_get_event_time_operation(event_id) == INSTANT ) {
 
       // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
 
@@ -1170,7 +1170,7 @@ void yac_cput ( int const field_id,
      Average data if required
      -------------------------------------------------------------------- */
 
-    if ( get_event_time_operation(event_id) == TIME_AVERAGE ) {
+    if ( yac_get_event_time_operation(event_id) == TIME_AVERAGE ) {
       double weight = 1.0 / time_accumulation_count;
 
       for (unsigned h = 0; h < collection_size; ++h) {
@@ -1351,7 +1351,7 @@ void yac_cget_coupling_timestep_id ( int field_id,
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
   if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,get_event_coupling_timestep(event_id,my_string));
+    strcpy(timestep_string,yac_get_event_coupling_timestep(event_id,my_string));
 
   return;
 }
@@ -1392,7 +1392,7 @@ void yac_cget_model_timestep_id ( int field_id,
   char my_string[MAX_TIMEDELTA_STR_LEN];
 
   if ( role == SOURCE || role == TARGET )
-    strcpy(timestep_string,get_event_model_timestep(event_id,my_string));
+    strcpy(timestep_string,yac_get_event_model_timestep(event_id,my_string));
 
   return;
 }
