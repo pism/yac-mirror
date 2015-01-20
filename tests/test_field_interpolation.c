@@ -169,8 +169,8 @@ int main(void) {
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         field[0] = coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
-         field[1] = coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+         field[0] = yac_coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         field[1] = yac_coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
@@ -240,8 +240,8 @@ int main(void) {
 
       delete_interpolation_method(method_fixed);
 
-      coupling_field_delete(field[0]);
-      coupling_field_delete(field[1]);
+      yac_coupling_field_delete(field[0]);
+      yac_coupling_field_delete(field[1]);
 
       free_points(points+0);
       free_points(points+1);
@@ -384,8 +384,8 @@ int main(void) {
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         field[0] = coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
-         field[1] = coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+         field[0] = yac_coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         field[1] = yac_coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
 
          // set up fixed interpolation method
 
@@ -455,8 +455,8 @@ int main(void) {
 
       delete_interpolation_method(method_fixed);
 
-      coupling_field_delete(field[0]);
-      coupling_field_delete(field[1]);
+      yac_coupling_field_delete(field[0]);
+      yac_coupling_field_delete(field[1]);
 
       free_points(points+0);
       free_points(points+1);

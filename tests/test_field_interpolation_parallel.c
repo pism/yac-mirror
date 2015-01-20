@@ -240,9 +240,9 @@ void source_main(struct communicator * global_comm,
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
    if (my_rank == 0)
-      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
    else
-      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
@@ -309,7 +309,7 @@ void source_main(struct communicator * global_comm,
    yac_delete_field_interpolation_gen(interpolation_gen);
    delete_interpolation_method(method_avg);
    delete_interpolation_method(method_fixed);
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
@@ -411,7 +411,7 @@ void target_main(struct communicator * global_comm,
    struct points * points_per_subdomain[1] = {&points};
    struct points ** points_set[1] = {points_per_subdomain};
 
-   field = coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
+   field = yac_coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
 
    //---------------------------
    // set up field interpolation
@@ -468,7 +468,7 @@ void target_main(struct communicator * global_comm,
 
    yac_delete_field_interpolation_gen(interpolation_gen);
    yac_delete_field_interpolation(interpolation);
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    delete_grid(grid);

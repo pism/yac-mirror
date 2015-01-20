@@ -242,7 +242,7 @@ void submain_2(struct communicator * global_comm,
    struct mask * masks_per_subdomain[2][1] = {{mask+0},{mask+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 2", 0, &domain, points_set, mask_set, 1);
+   field = yac_coupling_field_new("field 2", 0, &domain, points_set, mask_set, 1);
 
    { // test interpolation without using a mask
 
@@ -588,7 +588,7 @@ void submain_2(struct communicator * global_comm,
    // cleanup
    //--------
 
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
@@ -738,7 +738,7 @@ void submain_1(struct communicator * global_comm,
    struct mask * masks_per_subdomain[2][1] = {{mask+0},{mask+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 1", 0, &domain, points_set, mask_set, 1);
+   field = yac_coupling_field_new("field 1", 0, &domain, points_set, mask_set, 1);
 
    { // test interpolation without using a mask
 
@@ -1069,7 +1069,7 @@ void submain_1(struct communicator * global_comm,
    // clean up
    //---------
 
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)

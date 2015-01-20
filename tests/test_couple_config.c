@@ -121,13 +121,13 @@ int main (void) {
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
       delete_grid(grid);
@@ -193,16 +193,16 @@ int main (void) {
       struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
-      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
-                                              &domain, point_sets, NULL, 1);
-      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3], component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name[rank], component_id,
+                                                  &domain, point_sets, NULL, 1);
+      coupling_fields[1] = yac_coupling_field_new(field_name[(rank + 2) % 3], component_id,
+                                                  &domain, point_sets, NULL, 1);
 
       yac_setup_couple_config(1, components, 2, coupling_fields);
       yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      coupling_field_delete(coupling_fields[1]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
       free_points(&points);
       yac_free_domain(&domain);
       delete_grid(grid);
@@ -269,25 +269,25 @@ int main (void) {
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
                               "transient_4", "transient_5", "transient_6"};
 
-      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
-                                              &domain, point_sets, NULL, 1);
-      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
-      coupling_fields[2] = coupling_field_new(field_name[rank + 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
-      coupling_fields[3] = coupling_field_new(field_name[((rank + 2) % 3) + 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name[rank], component_id,
+                                                  &domain, point_sets, NULL, 1);
+      coupling_fields[1] = yac_coupling_field_new(field_name[(rank + 2) % 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
+      coupling_fields[2] = yac_coupling_field_new(field_name[rank + 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
+      coupling_fields[3] = yac_coupling_field_new(field_name[((rank + 2) % 3) + 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
 
       yac_setup_couple_config(1, components, 4, coupling_fields);
       yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      coupling_field_delete(coupling_fields[1]);
-      coupling_field_delete(coupling_fields[2]);
-      coupling_field_delete(coupling_fields[3]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
+      yac_coupling_field_delete(coupling_fields[2]);
+      yac_coupling_field_delete(coupling_fields[3]);
       free_points(&points);
       yac_free_domain(&domain);
       delete_grid(grid);
@@ -354,13 +354,13 @@ int main (void) {
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
       delete_grid(grid);
@@ -427,13 +427,13 @@ int main (void) {
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
       delete_grid(grid);

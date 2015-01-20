@@ -300,7 +300,7 @@ void submain_2(struct communicator * global_comm,
        {mask_cell+1, mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 2", 0, &domain, points_set, mask_set, 3);
+   field = yac_coupling_field_new("field 2", 0, &domain, points_set, mask_set, 3);
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
 
@@ -630,7 +630,7 @@ void submain_2(struct communicator * global_comm,
    // cleanup
    //--------
 
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
@@ -820,7 +820,7 @@ void submain_1(struct communicator * global_comm,
       {{mask_corner+0, mask_edge+0},{mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 1", 0, &domain, points_set, mask_set, 2);
+   field = yac_coupling_field_new("field 1", 0, &domain, points_set, mask_set, 2);
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
 
@@ -1148,7 +1148,7 @@ void submain_1(struct communicator * global_comm,
    // clean up
    //---------
 
-   coupling_field_delete(field);
+   yac_coupling_field_delete(field);
    global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)

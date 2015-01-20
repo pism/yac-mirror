@@ -79,9 +79,9 @@ struct coupling_field {
 };
 
 struct coupling_field *
-coupling_field_new(char * field_name, const int local_comp_id,
-                   struct domain * domain, struct points *** points,
-                   struct mask *** masks, unsigned num_pointsets ) {
+yac_coupling_field_new(char * field_name, const int local_comp_id,
+                       struct domain * domain, struct points *** points,
+                       struct mask *** masks, unsigned num_pointsets ) {
 
    struct coupling_field * cpl_field = malloc(1 * sizeof(*cpl_field));
    struct component * component;
@@ -125,34 +125,34 @@ coupling_field_new(char * field_name, const int local_comp_id,
    return cpl_field;
 }
 
-unsigned get_coupling_field_num_pointsets(struct coupling_field * field) {
+unsigned yac_get_coupling_field_num_pointsets(struct coupling_field * field) {
 
    return field->num_pointsets;
 }
 
-unsigned get_coupling_field_collection_size(struct coupling_field * field) {
+unsigned yac_get_coupling_field_collection_size(struct coupling_field * field) {
 
    return field->collection_size;
 }
 
-void set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size ) {
+void yac_set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size ) {
 
    field->collection_size = collection_size;
 }
 
-const char * get_coupling_field_name(struct coupling_field * field) {
+const char * yac_get_coupling_field_name(struct coupling_field * field) {
 
   return field->name;
 }
 
-struct domain * get_coupling_field_domain(struct coupling_field * field) {
+struct domain * yac_get_coupling_field_domain(struct coupling_field * field) {
 
   return field->domain;
 }
 
 enum location
-get_coupling_field_pointset_location(struct coupling_field * field,
-                                     unsigned points_idx) {
+yac_get_coupling_field_pointset_location(struct coupling_field * field,
+                                         unsigned points_idx) {
 
   if (field->points == NULL)
     abort_message("ERROR: not point set defined", __FILE__, __LINE__);
@@ -163,25 +163,25 @@ get_coupling_field_pointset_location(struct coupling_field * field,
   return field->points[0][points_idx]->location;
 }
 
-struct points *** get_coupling_field_pointsets(struct coupling_field * field) {
+struct points *** yac_get_coupling_field_pointsets(struct coupling_field * field) {
 
   return field->points;
 }
 
-struct mask *** get_coupling_field_masks(struct coupling_field * field) {
+struct mask *** yac_get_coupling_field_masks(struct coupling_field * field) {
 
   return field->masks;
 }
 
-enum field_exchange_type
-get_coupling_field_exchange_type(struct coupling_field * field) {
+enum yac_field_exchange_type
+yac_get_coupling_field_exchange_type(struct coupling_field * field) {
 
   return field->exchange_type;
 }
 
 double ****
-get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                         unsigned put_idx) {
+yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                             unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -219,16 +219,16 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 
   /* Initialise memory for the accumulation */
 
-  init_coupling_field_put_op_send_field_acc(field, put_idx, 0.0);
+  yac_init_coupling_field_put_op_send_field_acc(field, put_idx, 0.0);
   
 
   return send_field_acc;
 }
 
 double ****
-init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                          unsigned put_idx,
-                                          double init_value) {
+yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                              unsigned put_idx,
+                                              double init_value) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -238,7 +238,7 @@ init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
 
   if (field->exchange_data.put.puts[put_idx].send_field_acc == NULL) {
 
-    return get_coupling_field_put_op_send_field_acc(field, put_idx);
+    return yac_get_coupling_field_put_op_send_field_acc(field, put_idx);
   }
 
   int num_subdomains = yac_get_num_subdomains(field->domain);
@@ -261,8 +261,8 @@ init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
   return send_field_acc;
 }
 
-int get_coupling_field_put_op_event_id(struct coupling_field * field,
-                                       unsigned put_idx) {
+int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
+                                           unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -274,8 +274,8 @@ int get_coupling_field_put_op_event_id(struct coupling_field * field,
 }
 
 struct field_interpolation *
-get_coupling_field_put_op_interpolation(struct coupling_field * field,
-                                        unsigned put_idx) {
+yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
+                                            unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -287,8 +287,8 @@ get_coupling_field_put_op_interpolation(struct coupling_field * field,
 }
 
 int
-get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
-                                                  unsigned put_idx) {
+yac_get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                      unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -300,8 +300,8 @@ get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
 }
 
 void
-set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
-                                                  unsigned put_idx, int count) {
+yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                      unsigned put_idx, int count) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -312,7 +312,7 @@ set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
   field->exchange_data.put.puts[put_idx].time_accumulation_count = count;
 }
 
-unsigned get_coupling_field_num_puts(struct coupling_field * field) {
+unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 
   if (field->exchange_type != SOURCE)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -320,7 +320,7 @@ unsigned get_coupling_field_num_puts(struct coupling_field * field) {
   return field->exchange_data.put.num_puts;
 }
 
-int get_coupling_field_get_op_event_id(struct coupling_field * field) {
+int yac_get_coupling_field_get_op_event_id(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -329,7 +329,7 @@ int get_coupling_field_get_op_event_id(struct coupling_field * field) {
 }
 
 struct field_interpolation *
-get_coupling_field_get_op_interpolation(struct coupling_field * field) {
+yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
     abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
@@ -337,8 +337,8 @@ get_coupling_field_get_op_interpolation(struct coupling_field * field) {
   return field->exchange_data.get.interpolation;
 }
 
-void set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation) {
+void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
+                                   struct field_interpolation * interpolation) {
 
    if (field->exchange_type == TARGET)
       abort_message("ERROR: a get operation has already been set\n",
@@ -363,8 +363,8 @@ void set_coupling_field_put_op(struct coupling_field * field, int event_id,
    field->exchange_data.put.puts[num_puts].send_field_acc = NULL;
 }
 
-void set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation) {
+void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
+                                   struct field_interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
       abort_message("ERROR: a put or get operation has already been set\n",
@@ -374,7 +374,7 @@ void set_coupling_field_get_op(struct coupling_field * field, int event_id,
    field->exchange_data.get.interpolation = interpolation;
 }
 
-void coupling_field_delete(struct coupling_field * cpl_field) {
+void yac_coupling_field_delete(struct coupling_field * cpl_field) {
 
   unsigned num_subdomains = yac_get_num_subdomains(cpl_field->domain);
   unsigned num_pointsets = cpl_field->num_pointsets;

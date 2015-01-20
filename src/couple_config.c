@@ -243,7 +243,7 @@ generate_interpolation_method_stack(
       {
         interp_method =
           new_interpolation_method_avg(
-            search, get_coupling_field_domain(transient->field),
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
             transient->data.src.interpolation_methods[i]
@@ -254,7 +254,7 @@ generate_interpolation_method_stack(
       {
         interp_method =
           new_interpolation_method_nnn_mask(
-            search,  get_coupling_field_domain(transient->field),
+            search,  yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
@@ -268,7 +268,7 @@ generate_interpolation_method_stack(
       {
         interp_method =
           new_interpolation_method_conserv(
-            search, get_coupling_field_domain(transient->field),
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
             transient->data.src.interpolation_methods[i]
@@ -283,7 +283,7 @@ generate_interpolation_method_stack(
       {
         interp_method =
           new_interpolation_method_patch_mask(
-            search, get_coupling_field_domain(transient->field),
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
@@ -713,7 +713,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   for (int i = 0; i < num_fields; ++i) {
 
     if (strcmp(transient_name,
-               get_coupling_field_name(coupling_fields[i])) == 0) {
+               yac_get_coupling_field_name(coupling_fields[i])) == 0) {
       curr_transient->field = coupling_fields[i];
       break;
     }
@@ -740,7 +740,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   unsigned collection_size = yac_xml_get_transient_collection_size ( local_comp_id, transient_grid_ref_id );
 
-  set_coupling_field_collection_size ( curr_transient->field , collection_size );
+  yac_set_coupling_field_collection_size ( curr_transient->field , collection_size );
 
   curr_transient->search = NULL;
   curr_transient->couple_idx = couple_idx;
@@ -749,10 +749,10 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
   curr_transient->interpolation_gen = NULL;
 
-  curr_transient->points = get_coupling_field_pointsets(curr_transient->field);
-  curr_transient->masks = get_coupling_field_masks(curr_transient->field);
+  curr_transient->points = yac_get_coupling_field_pointsets(curr_transient->field);
+  curr_transient->masks = yac_get_coupling_field_masks(curr_transient->field);
   curr_transient->num_pointsets =
-    get_coupling_field_num_pointsets(curr_transient->field);
+    yac_get_coupling_field_num_pointsets(curr_transient->field);
 
   enum yac_reduction_type reduction_operation;
 
@@ -829,7 +829,7 @@ get_local_domain_(const char * domain_name, unsigned num_fields,
 
   for (unsigned i = 0; i < num_fields; ++i) {
 
-    struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+    struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
 
     if (strcmp(domain_name, yac_get_domain_name(domain)) == 0)
       return domain;
@@ -856,9 +856,9 @@ int compare_transients_by_config(const void * a, const void * b) {
 
   {
     unsigned num_subdomains_a =
-      yac_get_num_subdomains(get_coupling_field_domain(t_a->field));
+      yac_get_num_subdomains(yac_get_coupling_field_domain(t_a->field));
     unsigned num_subdomains_b =
-      yac_get_num_subdomains(get_coupling_field_domain(t_b->field));
+      yac_get_num_subdomains(yac_get_coupling_field_domain(t_b->field));
     if (num_subdomains_a != num_subdomains_b)
       return num_subdomains_a - num_subdomains_b;
 
@@ -1075,7 +1075,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
-        struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+        struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
         fprintf ( stderr, "- Field %d domain name: %s\n", i, yac_get_domain_name(domain) );
       }
       fprintf ( stderr, "The domain name was generated from component and grid name.\n");
@@ -1680,16 +1680,16 @@ generate_interpolations() {
             // generate interpolation method stack
             curr_transient->data.src.interpolation_method_stack =
               generate_interpolation_method_stack(curr_transient->search,
-                get_coupling_field_name(curr_transient->field),
+                yac_get_coupling_field_name(curr_transient->field),
                 curr_transient);
 
             // generate field_interpolation_gen
             curr_transient->interpolation_gen =
               yac_new_field_interpolation_gen_src(
                 curr_transient->points, curr_transient->num_pointsets,
-                get_coupling_field_name(curr_transient->field),
+                yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
-                get_coupling_field_name(curr_transient->field),
+                yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->data.src.interpolation_method_stack);
           } else {
 
@@ -1697,9 +1697,9 @@ generate_interpolations() {
               yac_new_field_interpolation_gen_tgt_mask(
                 curr_transient->points, curr_transient->masks,
                 curr_transient->num_pointsets,
-                get_coupling_field_name(curr_transient->field),
+                yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
-                get_coupling_field_name(curr_transient->field),
+                yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->points_idx,
                 curr_transient->data.tgt.mask_handling);
           }
@@ -1746,13 +1746,13 @@ finalise_interpolations() {
 
       if (curr_transient->type == SRC) {
 
-        set_coupling_field_put_op(curr_transient->field,
+        yac_set_coupling_field_put_op(curr_transient->field,
                                   curr_transient->event_id,
                                   yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field),
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field)));
 
         free(curr_transient->data.src.interpolation_methods);
@@ -1760,13 +1760,13 @@ finalise_interpolations() {
         curr_transient->data.src.num_interpolations = 0;
 
       } else
-        set_coupling_field_get_op(curr_transient->field,
+        yac_set_coupling_field_get_op(curr_transient->field,
                                   curr_transient->event_id,
                                   yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field),
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field)));
 
       curr_transient->event_id = -1;

@@ -168,7 +168,7 @@ int main (void) {
 
       struct coupling_field * field;
 
-      field = coupling_field_new("field name", component_id, &l_domain_p1, NULL, NULL, 0);
+      field = yac_coupling_field_new("field name", component_id, &l_domain_p1, NULL, NULL, 0);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -223,7 +223,7 @@ int main (void) {
          free(interpolation_plan_element_stack[i]);
       }
 
-      coupling_field_delete(field);
+      yac_coupling_field_delete(field);
 
       global_search_delete(search[0]);
       global_search_delete(search[1]);
@@ -630,8 +630,8 @@ int main (void) {
       struct points ** point_sets[2][1] = {{points_per_subdomain[0]},
                                            {points_per_subdomain[1]}};
 
-      field_src[0] = coupling_field_new("field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 1);
-      field_src[1] = coupling_field_new("field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 1);
+      field_src[0] = yac_coupling_field_new("field name", component_id, &l_domain_p1_src, point_sets[0], NULL, 1);
+      field_src[1] = yac_coupling_field_new("field name", component_id, &l_domain_p2_src, point_sets[1], NULL, 1);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -722,8 +722,8 @@ int main (void) {
          }
       }
 
-      coupling_field_delete(field_src[0]);
-      coupling_field_delete(field_src[1]);
+      yac_coupling_field_delete(field_src[0]);
+      yac_coupling_field_delete(field_src[1]);
 
       free_points(points_src+0);
       free_points(points_src+1);
@@ -1503,7 +1503,7 @@ int main (void) {
       struct coupling_field * field[4];
 
       for (i = 0; i < 4; ++i)
-         field[i] = coupling_field_new("source field", component_id, domain_src+i, NULL, NULL, 0);
+         field[i] = yac_coupling_field_new("source field", component_id, domain_src+i, NULL, NULL, 0);
 
       //----------------------------------------
       // test generation of interpolation method
@@ -1578,7 +1578,7 @@ int main (void) {
          }
 
       for (i = 0; i < 4; ++i)
-         coupling_field_delete(field[i]);
+         yac_coupling_field_delete(field[i]);
 
       for (i = 0; i < 4; ++i)
          global_search_delete(search_src[i]);

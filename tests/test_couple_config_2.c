@@ -257,13 +257,13 @@ int main (void) {
 
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
-          coupling_field_new(field_name_in[i], component_id, &domain[0][i&3],
-                             point_sets[field_configuration[tgt_config][comp_rank][i&3]],
-                             NULL, 1);
+          yac_coupling_field_new(field_name_in[i], component_id, &domain[0][i&3],
+                                 point_sets[field_configuration[tgt_config][comp_rank][i&3]],
+                                 NULL, 1);
         coupling_fields[1][i] =
-          coupling_field_new(field_name_out[i], component_id, &domain[1][i&3],
-                             point_sets[field_configuration[src_config][comp_rank][i&3]],
-                             NULL, 1);
+          yac_coupling_field_new(field_name_out[i], component_id, &domain[1][i&3],
+                                 point_sets[field_configuration[src_config][comp_rank][i&3]],
+                                 NULL, 1);
       }
 
       yac_setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
@@ -280,7 +280,7 @@ int main (void) {
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 8; ++j)
-          coupling_field_delete(coupling_fields[i][j]);
+          yac_coupling_field_delete(coupling_fields[i][j]);
 
       for (unsigned i = 0; i < 4; ++i)
         free_points(&points[i]);

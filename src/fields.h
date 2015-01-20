@@ -45,7 +45,7 @@
 
 // general coupling field struct
 
-enum field_exchange_type {
+enum yac_field_exchange_type {
   NOTHING = 0,
   SOURCE  = 1,
   TARGET  = 2,
@@ -59,9 +59,9 @@ struct field_interpolation;
 // generation of a field
 
 struct coupling_field *
-coupling_field_new(char * field_name, const int local_comp_id,
-                   struct domain * domain, struct points *** points,
-                   struct mask *** masks, unsigned num_pointsets);
+yac_coupling_field_new(char * field_name, const int local_comp_id,
+                       struct domain * domain, struct points *** points,
+                       struct mask *** masks, unsigned num_pointsets);
 
 /**
  * gets the number of points sets per subdomain (it is assumes that all subdomains
@@ -70,7 +70,7 @@ coupling_field_new(char * field_name, const int local_comp_id,
  * @param[in] field
  * @return number of points sets per subdomain
  */
-unsigned get_coupling_field_num_pointsets(struct coupling_field * field);
+unsigned yac_get_coupling_field_num_pointsets(struct coupling_field * field);
 
 /**
  * Sets the number of vertical levels or bundles for a field. This info
@@ -80,7 +80,7 @@ unsigned get_coupling_field_num_pointsets(struct coupling_field * field);
  * @param[in] field
  * @param[in] collection_size of the field as specified in coupling.xml
  */
-void set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size);
+void yac_set_coupling_field_collection_size(struct coupling_field * field, unsigned collection_size);
 
 /**
  * gets the number of vertical levels or bundles for a field. This info
@@ -90,21 +90,21 @@ void set_coupling_field_collection_size(struct coupling_field * field, unsigned 
  * @param[in] field
  * @return collection size of the field as specified in coupling.xml
  */
-unsigned get_coupling_field_collection_size(struct coupling_field * field);
+unsigned yac_get_coupling_field_collection_size(struct coupling_field * field);
 
 /**
  * gets the name of the coupling field
  * @param[in] field
  * @return name of the coupling field
  */
-const char * get_coupling_field_name(struct coupling_field * field);
+const char * yac_get_coupling_field_name(struct coupling_field * field);
 
 /**
  * gets the domain of the coupling field
  * @param[in] field
  * @return domain of the coupling field
  */
-struct domain * get_coupling_field_domain(struct coupling_field * field);
+struct domain * yac_get_coupling_field_domain(struct coupling_field * field);
 
 /**
  * get point set data location
@@ -113,8 +113,8 @@ struct domain * get_coupling_field_domain(struct coupling_field * field);
  * @return data location of requested point set
  */
 enum location
-get_coupling_field_pointset_location(struct coupling_field * field,
-                                     unsigned points_idx);
+yac_get_coupling_field_pointset_location(struct coupling_field * field,
+                                         unsigned points_idx);
 
 /**
  * gets the point sets of the coupling field
@@ -122,7 +122,7 @@ get_coupling_field_pointset_location(struct coupling_field * field,
  * @return point sets of the field
  * @remarks dimensions: [subdomain idx][point set idx]
  */
-struct points *** get_coupling_field_pointsets(struct coupling_field * field);
+struct points *** yac_get_coupling_field_pointsets(struct coupling_field * field);
 
 /**
  * gets the masks of the coupling field
@@ -130,15 +130,15 @@ struct points *** get_coupling_field_pointsets(struct coupling_field * field);
  * @return masks of the field
  * @remarks dimensions: [subdomain idx][point set idx]
  */
-struct mask *** get_coupling_field_masks(struct coupling_field * field);
+struct mask *** yac_get_coupling_field_masks(struct coupling_field * field);
 
 /**
  * gets the exchange type of the coupling field
  * @param[in] field
  * @return exchange type of the coupling field
  */
-enum field_exchange_type
-get_coupling_field_exchange_type(struct coupling_field * field);
+enum yac_field_exchange_type
+yac_get_coupling_field_exchange_type(struct coupling_field * field);
 
 /**
  * gets the number of put operations of the coupling field
@@ -148,7 +148,7 @@ get_coupling_field_exchange_type(struct coupling_field * field);
  *          has a different exchange type than SOURCE yields
  *          undefined results
  */
-unsigned get_coupling_field_num_puts(struct coupling_field * field);
+unsigned yac_get_coupling_field_num_puts(struct coupling_field * field);
 
 /**
  * gets the event id of a specified put operation
@@ -160,8 +160,8 @@ unsigned get_coupling_field_num_puts(struct coupling_field * field);
  *          undefined results
  * @see get_coupling_field_num_puts
  */
-int get_coupling_field_put_op_event_id(struct coupling_field * field,
-                                       unsigned put_idx);
+int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
+                                           unsigned put_idx);
 
 /**
  * gets the field interpolation of a specified put operation
@@ -174,8 +174,8 @@ int get_coupling_field_put_op_event_id(struct coupling_field * field,
  * @see get_coupling_field_num_puts
  */
 struct field_interpolation *
-get_coupling_field_put_op_interpolation(struct coupling_field * field,
-                                        unsigned put_idx);
+yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
+                                            unsigned put_idx);
 
 /**
  * gets the send field accumulator of a specified put operation
@@ -190,8 +190,8 @@ get_coupling_field_put_op_interpolation(struct coupling_field * field,
  * @see get_coupling_field_num_puts
  */
 double ****
-get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                         unsigned put_idx);
+yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                             unsigned put_idx);
 
 /**
  * initialises the send field accumulator of a specified put operation
@@ -206,9 +206,9 @@ get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
  * @see get_coupling_field_num_puts
  */
 double ****
-init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
-                                          unsigned put_idx,
-                                          double init_value);
+yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
+                                              unsigned put_idx,
+                                              double init_value);
 
 /**
  * gets the time accumulation count of a specified put operation
@@ -221,8 +221,8 @@ init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
  * @see get_coupling_field_num_puts
  */
 int
-get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
-                                                  unsigned put_idx);
+yac_get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                      unsigned put_idx);
 
 /**
  * sets the time accumulation count of a specified put operation
@@ -235,9 +235,9 @@ get_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
  * @see get_coupling_field_num_puts
  */
 void
-set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
-                                                  unsigned put_idx,
-                                                  int count);
+yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
+                                                      unsigned put_idx,
+                                                      int count);
 
 /**
  * gets the event id of the get operation
@@ -247,7 +247,7 @@ set_coupling_field_put_op_time_accumulation_count(struct coupling_field * field,
  *          has a different exchange type than TARGET yields
  *          undefined results
  */
-int get_coupling_field_get_op_event_id(struct coupling_field * field);
+int yac_get_coupling_field_get_op_event_id(struct coupling_field * field);
 
 /**
  * gets the field interpolation of the get operation
@@ -258,7 +258,7 @@ int get_coupling_field_get_op_event_id(struct coupling_field * field);
  *          undefined results
  */
 struct field_interpolation *
-get_coupling_field_get_op_interpolation(struct coupling_field * field);
+yac_get_coupling_field_get_op_interpolation(struct coupling_field * field);
 
 /**
  * sets the put operation for the coupling field
@@ -268,8 +268,8 @@ get_coupling_field_get_op_interpolation(struct coupling_field * field);
  * @remarks the coupling field takes control of the input data, it will be
  *          free/deleted by the coupling field
  */
-void set_coupling_field_put_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation);
+void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
+                                   struct field_interpolation * interpolation);
 
 /**
  * set the get operation for the coupling field
@@ -279,11 +279,11 @@ void set_coupling_field_put_op(struct coupling_field * field, int event_id,
  * @remarks the coupling field takes control of the input data, it will be
  *          free/deleted by the coupling field
  */
-void set_coupling_field_get_op(struct coupling_field * field, int event_id,
-                               struct field_interpolation * interpolation);
+void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
+                                   struct field_interpolation * interpolation);
 
 // destruction of fields
 
-void coupling_field_delete(struct coupling_field * cpl_field);
+void yac_coupling_field_delete(struct coupling_field * cpl_field);
 
 #endif // FIELDS_H
