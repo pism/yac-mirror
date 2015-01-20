@@ -378,6 +378,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
     return result;
 }
 
+static
 int gcxgc_vec_ (double a[3], double b[3], double c[3], double d[3]) {
 
    double length_cross_ab, length_cross_cd, length_cross_abxcd;
@@ -1029,6 +1030,7 @@ int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
    return ret_value;
 }
 
+static
 int loncxlonc_ (struct edge edge_a, struct edge edge_b) {
 
    // if edge goes across pole
@@ -1593,7 +1595,8 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
    return result;
 }
 
-static int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
+static
+int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
 
    double angle_ab = get_vector_angle(a, b);
    double angle_cd = get_vector_angle(c, d);

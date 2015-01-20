@@ -52,6 +52,7 @@ void init_empty_dep_list(struct dep_list * list, unsigned num_elements) {
    list->prescan = calloc(num_elements, sizeof(*(list->prescan)));
 }
 
+static
 void generate_prescan (struct dep_list * list) {
 
    unsigned i, num_total_deps;

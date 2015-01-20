@@ -195,7 +195,7 @@ static struct {
                    .component_pairs = NULL,
                    .num_component_pairs = 0};
 
-void check_status(enum couple_status desired_status) {
+static void check_status(enum couple_status desired_status) {
 
   if (couple_config.status != desired_status) {
 
@@ -208,8 +208,8 @@ void check_status(enum couple_status desired_status) {
   }
 }
 
-void check_status_or(enum couple_status desired_status_a,
-                     enum couple_status desired_status_b) {
+static void check_status_or(enum couple_status desired_status_a,
+                            enum couple_status desired_status_b) {
 
   if (couple_config.status != desired_status_a &&
       couple_config.status != desired_status_b) {
@@ -323,6 +323,7 @@ generate_interpolation_method_stack(
   return interpolation_method_stack;
 }
 
+static
 void generate_transient_src(struct transient * transient) {
 
   int num_interpolations =
@@ -663,6 +664,7 @@ void generate_transient_src(struct transient * transient) {
     transient->data.src.use_source_mask = 1; // default
 }
 
+static
 void generate_transient_tgt(struct transient * transient) {
 
   int use_target_mask = 0;
@@ -678,6 +680,7 @@ void generate_transient_tgt(struct transient * transient) {
     (use_target_mask)?TGT_NO_INTERP:TGT_IGNORE_MASK;
 }
 
+static
 void generate_transient(struct domain_pair_couple * domain_pair,
                         enum transient_type type, int couple_idx,
                         int transient_idx, unsigned num_fields,
@@ -835,6 +838,7 @@ get_local_domain_(const char * domain_name, unsigned num_fields,
   return NULL;
 }
 
+static
 int compare_transients_by_config(const void * a, const void * b) {
 
   struct transient * t_a = (struct transient *)a,
@@ -941,6 +945,7 @@ int compare_transients_by_config(const void * a, const void * b) {
   return 0;
 }
 
+static
 int compare_transients_by_index(const void * a, const void * b) {
 
   struct transient * t_a = (struct transient *)a,
@@ -956,6 +961,7 @@ int compare_transients_by_index(const void * a, const void * b) {
   return 0;
 }
 
+static
 void generate_domain_pairs(struct component_pair_couple * comp_pair,
                            int couple_idx, int local_global_component_id,
                            unsigned num_fields,
@@ -1129,6 +1135,7 @@ get_local_component(int global_comp_id, unsigned num_components,
   return NULL;
 }
 
+static
 void generate_component_pairs(unsigned num_components,
                               struct component * components[num_components],
                               unsigned num_fields,
@@ -1229,6 +1236,7 @@ void generate_component_pairs(unsigned num_components,
             sizeof(*(couple_config.component_pairs)));
 }
 
+static
 void generate_global_search_information() {
 
   for (int component_pair_idx = 0;
