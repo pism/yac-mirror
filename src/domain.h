@@ -156,7 +156,7 @@ unsigned yac_get_num_subdomains(struct domain * domain);
  * @param[in] domain
  * @return communicator of the domain
  */
-struct communicator * get_domain_comm(struct domain * domain);
+struct communicator * yac_get_domain_comm(struct domain * domain);
 
 /**
  * gets the range of the global ids of a domain

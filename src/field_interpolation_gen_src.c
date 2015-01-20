@@ -972,7 +972,7 @@ new_field_interpolation_gen_src(struct points *** points,
      yac_get_num_subdomains(get_local_domain(search));
    interp_src->interp_data->num_pointsets = num_pointsets;
    interp_src->interp_data->halo_comm =
-     get_domain_comm(get_local_domain(search));
+     yac_get_domain_comm(get_local_domain(search));
    interp_src->methods = methods;
    generate_field_interpolation_gen_tag(interp_src, field_config_name,
                                         other_field_config_name);

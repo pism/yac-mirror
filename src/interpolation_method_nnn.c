@@ -283,7 +283,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
 
    search = get_global_search((struct interpolation_method *)method);
 
-   struct communicator * comm = get_domain_comm(method->domain);
+   struct communicator * comm = yac_get_domain_comm(method->domain);
 
    char const * source_domain_name;
    char const * target_domain_name;
@@ -765,7 +765,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
    enum location location = points[0][points_idx]->location;
 
-   int comm_rank = yac_get_comm_rank(get_domain_comm(domain));
+   int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    // for all target points
    for (i = 0; i < search_data->num_tgt_points; ++i) {
@@ -1185,7 +1185,7 @@ static void detect_local_points(struct intermediate_method_data * data) {
 
    int comm_rank;
 
-   comm_rank = yac_get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    int * global_ids = NULL;
    unsigned global_ids_array_size = 0;
@@ -1538,7 +1538,7 @@ static void finish_nnn_interpolation(struct intermediate_method_data * data){
    unsigned i;
 
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
-   comm = get_domain_comm(method->domain);
+   comm = yac_get_domain_comm(method->domain);
    comm_size = yac_get_comm_size(comm);
 
    // search for target points for which the number of found source
@@ -1593,7 +1593,7 @@ set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn *
 
    yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
                           method->tags.results_or_search_request_header,
-                          get_domain_comm(method->domain),
+                          yac_get_domain_comm(method->domain),
                           user_data, recv_results_or_search_request_callback,
                           NULL, MSG_PRIO_HIGH);
 }
@@ -1712,7 +1712,7 @@ nnn_search_remote(struct intermediate_method_data * data,
    struct communicator * comm;
 
    method = (struct interpolation_method_nnn*)(data->method_stack[0]);
-   comm = get_domain_comm(method->domain);
+   comm = yac_get_domain_comm(method->domain);
 
    unsigned comm_size, comm_rank;
 
@@ -2193,7 +2193,7 @@ static void do_search_continue_nnn_2(void * user_data,
    if (!request_flag)
       finish_nnn_interpolation(data);
 
-   struct communicator * domain_comm = get_domain_comm(method_nnn->domain);
+   struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
 
    if (yac_get_comm_size(domain_comm) > 1) {
 
@@ -2245,7 +2245,7 @@ static void do_search_continue_nnn(void * user_data,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          method_nnn->tags.global_id_exchange_2,
-                         get_domain_comm(method_nnn->domain),
+                         yac_get_domain_comm(method_nnn->domain),
                          do_search_continue_nnn_2, data);
 }
 
@@ -2305,7 +2305,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
 
    struct domain * domain = method_nnn->domain;
 
-   struct communicator * domain_comm = get_domain_comm(domain);
+   struct communicator * domain_comm = yac_get_domain_comm(domain);
    unsigned comm_size;
 
    comm_size = yac_get_comm_size(domain_comm);
@@ -2392,7 +2392,7 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   struct communicator * domain_comm = get_domain_comm(method_nnn->domain);
+   struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
 
    exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
                            domain_comm);

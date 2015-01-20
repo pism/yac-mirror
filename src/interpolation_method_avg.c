@@ -134,7 +134,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 
    struct communicator * comm;
 
-   comm = get_domain_comm(get_local_domain(search));
+   comm = yac_get_domain_comm(get_local_domain(search));
 
    char const * source_domain_name;
    char const * target_domain_name;
@@ -451,7 +451,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    unsigned i, j;
    struct domain * domain = method_avg->domain;
 
-   comm_rank = yac_get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
@@ -633,7 +633,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
-   comm_rank = yac_get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
@@ -1126,7 +1126,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    exchange_results_init(method[0], global_ids, *num_interpolated_points,
                          num_points,
                          method_avg->tags.global_id_exchange,
-                         get_domain_comm(method_avg->domain),
+                         yac_get_domain_comm(method_avg->domain),
                          do_search_continue_avg, user_data);
 }
 
@@ -1139,7 +1139,7 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    exchange_results_finish((struct interpolation_method *)method_avg,
                            method_avg->tags.global_id_exchange,
-                           get_domain_comm(method_avg->domain));
+                           yac_get_domain_comm(method_avg->domain));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

@@ -39,7 +39,7 @@ void
 yac_realloc_array(void **array, size_t elem_size, size_t *curr_array_size,
                   size_t requested_size);
 
-#defi(arrayp, curr_array_size, req_size)            \
+#define ENSURE_ARRAY_SIZE(arrayp, curr_array_size, req_size)            \
   do {                                                                  \
     if ((req_size) > (curr_array_size))                                 \
     {                                                                   \

@@ -1279,7 +1279,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
    search = search_data->search;
 
    unsigned comm_rank = yac_get_comm_rank(comm);
-   unsigned domain_rank = yac_get_comm_rank(get_domain_comm(search->local_domain));
+   unsigned domain_rank = yac_get_comm_rank(yac_get_domain_comm(search->local_domain));
    unsigned i;
 
    // store the ranks from the remote domain
@@ -1420,7 +1420,7 @@ struct global_search * global_search_new(struct domain * local_domain,
    unsigned domain_rank, domain_size;
    struct communicator * domain_comm;
 
-   domain_comm = get_domain_comm(local_domain);
+   domain_comm = yac_get_domain_comm(local_domain);
    domain_rank = yac_get_comm_rank(domain_comm);
    domain_size = yac_get_comm_size(domain_comm);
 

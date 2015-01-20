@@ -243,7 +243,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
   struct communicator * comm;
 
-  comm = get_domain_comm(get_local_domain(search));
+  comm = yac_get_domain_comm(get_local_domain(search));
 
   char const * source_domain_name;
   char const * target_domain_name;
@@ -696,7 +696,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-  struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
+  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_patch->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   unsigned i, j, k;
@@ -780,7 +780,7 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
   unsigned num_total_weights = 0;
 
-  struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
+  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_patch->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
@@ -873,7 +873,7 @@ static void detect_local_points(struct search_data_patch * data) {
    struct interpolation_method_patch * method_patch;
    method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
    struct domain * domain = method_patch->domain;
-   struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
+   struct communicator * comm = yac_get_domain_comm(get_local_domain(method_patch->search));
    int comm_rank = yac_get_comm_rank(comm);
 
    struct local_point * local_points = NULL;
@@ -1400,7 +1400,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_patch * method_patch =
     (struct interpolation_method_patch *) (user_data->method_stack[0]);
-  struct communicator * comm = get_domain_comm(get_local_domain(method_patch->search));
+  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_patch->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -1609,7 +1609,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     global_to_domain_ranks[i] = -1;
 
   struct communicator * domain_comm =
-    get_domain_comm(get_local_domain(method_patch->search));
+    yac_get_domain_comm(get_local_domain(method_patch->search));
   unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
   unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
@@ -2067,7 +2067,7 @@ enddef_interpolation_method_patch ( struct interpolation_method ** method ) {
   method_patch = (struct interpolation_method_patch*)(method[0]);
 
   struct communicator * comm =
-    get_domain_comm(get_local_domain(method_patch->search));
+    yac_get_domain_comm(get_local_domain(method_patch->search));
 
   yac_comm_wait(comm, method_patch->tags.header1_exchange);
   yac_comm_wait(comm, method_patch->tags.header2_exchange);

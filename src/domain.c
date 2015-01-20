@@ -234,7 +234,7 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
    return get_total_num_dependencies(*halo_points);
 }
 
-struct communicator * get_domain_comm(struct domain * domain) {
+struct communicator * yac_get_domain_comm(struct domain * domain) {
 
    return domain->comm;
 }
@@ -282,6 +282,7 @@ void yac_get_halo_points(struct subdomain subdomain, enum location data_location
 //                          struct grid * grid;
 //                          unsigned global_offsets[2]);
 
+static
 void init_domain_data(struct domain * domain, struct communicator * comm,
                       struct subdomain ** subdomains, unsigned num_local_subdomains,
                       char * domain_name) {
@@ -453,6 +454,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
    return 1 == 0;
 }
 
+static
 struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
                                           enum location data_location) {
 
@@ -477,6 +479,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
 }
 
 // returns the min and max of the global ids of the given subdomain
+static
 void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
                                     enum location data_location) {
 
@@ -626,6 +629,7 @@ void yac_get_subdomain_extents(struct domain domain,
    }
 }
 
+static
 void free_subdomain(struct subdomain * subdomain) {
 
    free_dep_list(&(subdomain->corner.halo_points));
@@ -698,6 +702,7 @@ void yac_get_matching_domain_cells(struct domain domain,
    *num_matching_cells = offset - offset_temp;
 }
 
+static
 void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
                     unsigned num_local_cell_ids, double ** dble_buf,
                     unsigned dble_buf_offset, unsigned * dble_buf_data_size,
@@ -821,6 +826,7 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
    *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
 }
 
+static
 void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
                       unsigned * dble_buf_data_size, int * int_buf,
                       unsigned * int_buf_data_size) {
