@@ -313,7 +313,7 @@ void source_main(struct communicator * global_comm,
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 
    reset_interpolation_method();
 }
@@ -471,7 +471,7 @@ void target_main(struct communicator * global_comm,
    yac_coupling_field_delete(field);
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   delete_grid(grid);
+   yac_delete_grid(grid);
 
    reset_interpolation_method();
 }

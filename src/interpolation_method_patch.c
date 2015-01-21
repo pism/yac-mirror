@@ -1457,7 +1457,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
               method_patch->search, weight_provenance[n].target_cell_id);
           struct grid_cell tgt_cell;
           yac_init_grid_cell(&tgt_cell);
-          get_grid_cell(yac_get_subdomain_grid(
+          yac_get_grid_cell(yac_get_subdomain_grid(
             *source_target_relation->tgt_domain,
             source_target_relation->tgt_subdomain_idx),
             source_target_relation->local_tgt_cell_id, &tgt_cell);
@@ -1661,7 +1661,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
        if (method_patch->extend_source_patch)
         neigh_dep_list =
-          get_cell_neigh_dep_list(
+          yac_get_cell_neigh_dep_list(
             yac_get_subdomain_grid(*domain, src_subdomain_idx));
 
        int const * global_src_ids = yac_get_global_ids ( domain,
@@ -1771,9 +1771,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
        yac_init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
 
-       get_grid_cell(yac_get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
-                     weight_provenance[n].overlaps[i].local_cell_id,
-                     &(weight_provenance[n].overlaps[i].SourceCell));
+       yac_get_grid_cell(yac_get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
+                         weight_provenance[n].overlaps[i].local_cell_id,
+                         &(weight_provenance[n].overlaps[i].SourceCell));
     }
 
     // set up prerequisites for communication among source processes

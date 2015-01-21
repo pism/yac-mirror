@@ -83,7 +83,7 @@ int main (void) {
          // cleanup
          //---------------
          yac_free_domain(&domain);
-         delete_grid(grid);
+         yac_delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -236,8 +236,8 @@ int main (void) {
          //---------------
 
          yac_free_domain(&domain);
-         delete_grid(grid_a);
-         delete_grid(grid_b);
+         yac_delete_grid(grid_a);
+         yac_delete_grid(grid_b);
       }
       
       yac_free_communicator(comm);
@@ -305,7 +305,7 @@ int main (void) {
          free(int_buf);
 
          yac_free_domain(&unpacked_domain);
-         delete_grid(grid);
+         yac_delete_grid(grid);
       }
 
       { // tests a domain (4x3) that is distributed among two subdomain on the
@@ -435,8 +435,8 @@ int main (void) {
          // cleanup
          //---------------
          yac_free_domain(&domain);
-         delete_grid(grid_a);
-         delete_grid(grid_b);
+         yac_delete_grid(grid_a);
+         yac_delete_grid(grid_b);
       }
 
       yac_free_communicator(comm);

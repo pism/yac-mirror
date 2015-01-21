@@ -106,8 +106,8 @@ int main (void) {
    }
 
    free_dep_list(&src_to_tgt);
-   delete_grid(reg_src_grid);
-   delete_grid(reg_tgt_grid);
+   yac_delete_grid(reg_src_grid);
+   yac_delete_grid(reg_tgt_grid);
 
    return TEST_EXIT_CODE;
 }

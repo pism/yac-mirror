@@ -58,21 +58,24 @@ struct grid * get_point_grid(struct points * points) {
       
          case (CELL):
          {
-            points->point_grid = generate_cell_grid(points->base_grid,
-                                                    points->coordinates_x,
-                                                    points->coordinates_y);
+            points->point_grid = yac_generate_cell_grid(points->base_grid,
+                                                        points->coordinates_x,
+                                                        points->coordinates_y);
             break;
          }
          case (CORNER):
          {
-            points->point_grid = copy_grid(points->base_grid);
-            set_x_coords(points->point_grid, points->coordinates_x);
-            set_y_coords(points->point_grid, points->coordinates_y);
+            points->point_grid = yac_copy_grid(points->base_grid);
+            yac_set_x_coords(points->point_grid, points->coordinates_x);
+            yac_set_y_coords(points->point_grid, points->coordinates_y);
 
-            break;;
+            break;
          }
          case (EDGE):
+         {
             abort_message ( "ERROR: get_point_grid: cannot generate point grid for location EDGE.", __FILE__, __LINE__ );
+            break;
+         }
          default:
             abort_message ( "ERROR: get_point_grid: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
       };
@@ -88,21 +91,21 @@ void get_coordinate_array_sizes (struct grid * grid, enum location location,
 
       case (CELL):
       {
-         sizes[0] = get_size_cell_grid_x_coords(grid);
-         sizes[1] = get_size_cell_grid_y_coords(grid);
+         sizes[0] = yac_get_size_cell_grid_x_coords(grid);
+         sizes[1] = yac_get_size_cell_grid_y_coords(grid);
 
          break;
       }
       case (CORNER):
       {
-         sizes[0] = get_size_x_coords(grid);
-         sizes[1] = get_size_y_coords(grid);
+         sizes[0] = yac_get_size_x_coords(grid);
+         sizes[1] = yac_get_size_y_coords(grid);
 
          break;
       }
       case (EDGE):
       {
-         sizes[0] = get_num_grid_edges(grid);
+         sizes[0] = yac_get_num_grid_edges(grid);
          sizes[1] = sizes[0];
 
          break;
@@ -115,11 +118,11 @@ unsigned get_data_size(struct points points) {
    switch (points.location) {
 
       case (CELL):
-         return get_num_grid_cells(points.base_grid);
+         return yac_get_num_grid_cells(points.base_grid);
       case (CORNER):
-         return get_num_grid_corners(points.base_grid);
+         return yac_get_num_grid_corners(points.base_grid);
       case (EDGE):
-         return get_num_grid_edges(points.base_grid);
+         return yac_get_num_grid_edges(points.base_grid);
       default:
          abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
@@ -130,7 +133,7 @@ unsigned get_data_size(struct points points) {
 
 void free_points(struct points * points) {
 
-   delete_grid(points->point_grid);
+   yac_delete_grid(points->point_grid);
 }
 
 enum location get_location(int const location) {
@@ -158,8 +161,8 @@ void get_point_coordinates (struct points * points, unsigned local_point_id,
       {
          struct grid * grid = get_point_grid(points);
 
-         coordinates[0] = points->coordinates_x[get_corner_x_coord_index(grid, local_point_id)];
-         coordinates[1] = points->coordinates_y[get_corner_y_coord_index(grid, local_point_id)];
+         coordinates[0] = points->coordinates_x[yac_get_corner_x_coord_index(grid, local_point_id)];
+         coordinates[1] = points->coordinates_y[yac_get_corner_y_coord_index(grid, local_point_id)];
 
          break;
       }

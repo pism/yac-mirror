@@ -979,7 +979,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
       struct grid * remote_subdomain_grid =
          yac_get_subdomain_grid(*remote_domain, j);
-      unsigned curr_num_cells = get_num_grid_cells(remote_subdomain_grid);
+      unsigned curr_num_cells = yac_get_num_grid_cells(remote_subdomain_grid);
       int const * curr_global_ids = yac_get_global_ids(remote_domain, j, CELL);
 
       for (unsigned i = 0; i < num_subdomains; ++i) {
@@ -1367,7 +1367,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
 
       for (i = 0; i < num_subdomains; ++i)
          search->grid_search[i] =
-            get_grid_search(search->local_domain->subdomains[i]->grid);
+            yac_get_grid_search(search->local_domain->subdomains[i]->grid);
 
       double * send_buffer;
       send_buffer = malloc(num_subdomains * 6 * sizeof(*send_buffer));

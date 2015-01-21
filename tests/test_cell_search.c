@@ -149,8 +149,8 @@ int main (void) {
          yac_delete_grid_search(search);
       }
 
-      delete_grid(grid_data_a);
-      delete_grid(grid_data_b);
+      yac_delete_grid(grid_data_a);
+      yac_delete_grid(grid_data_b);
    }
 
    {
@@ -202,9 +202,9 @@ int main (void) {
 
          yac_init_grid_cell(&cell);
 
-         for (unsigned i = 0; i < get_num_grid_cells(grid_data_b); ++i) {
+         for (unsigned i = 0; i < yac_get_num_grid_cells(grid_data_b); ++i) {
 
-            get_grid_cell(grid_data_b, i, &cell);
+            yac_get_grid_cell(grid_data_b, i, &cell);
 
             yac_do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
 
@@ -238,8 +238,8 @@ int main (void) {
          yac_free_grid_cell(&cell);
       }
 
-      delete_grid(grid_data_a);
-      delete_grid(grid_data_b);
+      yac_delete_grid(grid_data_a);
+      yac_delete_grid(grid_data_b);
    }
 
    { // test cell search for cyclic grids
@@ -297,8 +297,8 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      delete_grid(grid_a);
-      delete_grid(grid_b);
+      yac_delete_grid(grid_a);
+      yac_delete_grid(grid_b);
    }
 
    return TEST_EXIT_CODE;

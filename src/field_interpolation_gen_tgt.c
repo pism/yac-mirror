@@ -426,8 +426,8 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
          *(curr_global_id++) = subdomain_global_ids[local_id];
          if (has_cell_coordinates) {
-            *(curr_point_coords++) = get_corner_x_coord(point_grid, local_id);
-            *(curr_point_coords++) = get_corner_y_coord(point_grid, local_id);
+            *(curr_point_coords++) = yac_get_corner_x_coord(point_grid, local_id);
+            *(curr_point_coords++) = yac_get_corner_y_coord(point_grid, local_id);
          }
       }
    }
@@ -508,11 +508,11 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
          unsigned curr_num_points;
 
          if (point_location == EDGE) {
-            curr_local_ids = get_cell_edge_indices(grid, matching_local_cell_ids[j]);
-            curr_num_points = get_num_cell_edges(grid, matching_local_cell_ids[j]);
+            curr_local_ids = yac_get_cell_edge_indices(grid, matching_local_cell_ids[j]);
+            curr_num_points = yac_get_num_cell_edges(grid, matching_local_cell_ids[j]);
          } else {
-            curr_local_ids = get_cell_corner_indices(grid, matching_local_cell_ids[j]);
-            curr_num_points = get_num_cell_corners(grid, matching_local_cell_ids[j]);
+            curr_local_ids = yac_get_cell_corner_indices(grid, matching_local_cell_ids[j]);
+            curr_num_points = yac_get_num_cell_corners(grid, matching_local_cell_ids[j]);
          }
 
          ENSURE_ARRAY_SIZE(local_ids, local_ids_array_size,

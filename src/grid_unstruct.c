@@ -657,7 +657,7 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
 
    unsigned * num_cells_per_edge; // contains the number cell associated with each edge
 
-   num_cells_per_edge = calloc (get_num_grid_edges(grid),
+   num_cells_per_edge = calloc (yac_get_num_grid_edges(grid),
                                 sizeof (num_cells_per_edge[0]));
 
    //---------------------------------------------
@@ -669,7 +669,7 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
    unsigned const * curr_cell_corners;
    
    // for all cells
-   for (i = 0; i < get_num_grid_cells(grid); ++i) {
+   for (i = 0; i < yac_get_num_grid_cells(grid); ++i) {
 
       curr_cell_corners = get_dependencies_of_element(unstruct_grid->cell_to_vertex, i);
 
@@ -693,7 +693,7 @@ static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_cor
 
    temp_num_bnd_corners = 0;
    // for all edges
-   for (i = 0; i < get_num_grid_edges(grid); ++i) {
+   for (i = 0; i < yac_get_num_grid_edges(grid); ++i) {
 
       if (num_cells_per_edge[i] == 1) {
 
@@ -963,7 +963,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
    edge_to_cell = NULL;
    num_cell_per_edge = NULL;
 
-   num_corners_per_cell = malloc (get_num_grid_corners(grid) *
+   num_corners_per_cell = malloc (yac_get_num_grid_corners(grid) *
                                   sizeof (num_corners_per_cell[0]));
    num_total_cells = 0;
    cell_corner_dependencies = NULL;
@@ -1419,7 +1419,7 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    unsigned * corner_mask;
    unsigned num_grid_corners;
 
-   num_grid_corners = get_num_grid_corners(grid);
+   num_grid_corners = yac_get_num_grid_corners(grid);
 
    // an unsigned normally has 32 bit -> for a grid with 128 corners we need a
    // corner_mask with an array size of 4

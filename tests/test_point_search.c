@@ -174,8 +174,8 @@ int main (void) {
       }
    }
 
-   delete_grid(grid_data_a);
-   delete_grid(grid_data_b);
+   yac_delete_grid(grid_data_a);
+   yac_delete_grid(grid_data_b);
 
    { // test do_point_search_p3
 
@@ -272,7 +272,7 @@ int main (void) {
          yac_delete_grid_search(search);
       }
 
-      delete_grid(reg_grid);
+      yac_delete_grid(reg_grid);
       free_points(&points);
    }
 
@@ -348,7 +348,7 @@ int main (void) {
          yac_delete_grid_search(search);
       }
 
-      delete_grid(reg_grid);
+      yac_delete_grid(reg_grid);
    }
 
    return TEST_EXIT_CODE;

@@ -1120,7 +1120,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
 
    extent[1][0] = extent[1][1] = reg2d_grid->cell_corners_y[0];
 
-   for (i = 1; i < get_size_y_coords(grid); ++i) {
+   for (i = 1; i < yac_get_size_y_coords(grid); ++i) {
 
       if (extent[1][0] > reg2d_grid->cell_corners_y[i])
           extent[1][0] = reg2d_grid->cell_corners_y[i];
@@ -1142,10 +1142,10 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       unsigned corner_stack_size;
       
       corner_stack_size = 0;
-      corner_stack = malloc(get_num_grid_corners(grid) * sizeof(corner_stack[0]));
+      corner_stack = malloc(yac_get_num_grid_corners(grid) * sizeof(corner_stack[0]));
 
       corner_stack[corner_stack_size++] = 0;
-      extent[0][0] = extent[0][1] = reg2d_grid->cell_corners_x[get_corner_x_coord_index(grid, 0)];
+      extent[0][0] = extent[0][1] = reg2d_grid->cell_corners_x[yac_get_corner_x_coord_index(grid, 0)];
 
       unsigned curr_corner;
       unsigned const * curr_neigh_corners;
@@ -1160,7 +1160,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
          double edge_angle;
          double edge_x_coord[2];
 
-         edge_x_coord[0] =reg2d_grid->cell_corners_x[get_corner_x_coord_index(grid, curr_corner)];
+         edge_x_coord[0] =reg2d_grid->cell_corners_x[yac_get_corner_x_coord_index(grid, curr_corner)];
 
          for (i = 0; i < curr_num_neigh_corners; ++i) {
 
@@ -1215,7 +1215,7 @@ static void get_2d_grid_extent_reg2d(struct grid * grid, double (* extent)[2]) {
       get_grid_cell_reg2d(grid, i, &cell);
 
       // check the cell
-      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
+      if (yac_cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
             extent[1][1] = M_PI_2;

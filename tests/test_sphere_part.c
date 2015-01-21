@@ -60,7 +60,7 @@ int main(void) {
 
    yac_delete_grid_search(search);
 
-   delete_grid(icon_grid);
+   yac_delete_grid(icon_grid);
 
    return TEST_EXIT_CODE;
 }

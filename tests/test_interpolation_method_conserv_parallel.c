@@ -344,7 +344,7 @@ void source_main(struct communicator * global_comm,
    free_points(&cell_points);
    yac_global_search_delete(search);
    yac_free_domain(&l_domain);
-   delete_grid(grid);
+   yac_delete_grid(grid);
 
    reset_interpolation_method();
 }
@@ -478,7 +478,7 @@ void target_main(struct communicator * global_comm,
 
    yac_global_search_delete(search);
    yac_free_domain(&l_domain);
-   delete_grid(grid);
+   yac_delete_grid(grid);
 
    reset_interpolation_method();
 }

@@ -414,7 +414,7 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    if (num_grid_cells == 0) {
 
@@ -426,7 +426,7 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 
    yac_init_grid_cell(&cell);
 
-   get_grid_cell(grid, 0, &cell);
+   yac_get_grid_cell(grid, 0, &cell);
 
    yac_get_cell_bounding_circle(cell, bnd_circle);
 
@@ -436,7 +436,7 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 
    for (i = 1; i < num_grid_cells; ++i) {
 
-      get_grid_cell(grid, i, &cell);
+      yac_get_grid_cell(grid, i, &cell);
       yac_get_cell_bounding_circle(cell, &curr_bnd_circle);
 
       // check whether the bounding circle of the cell is within the current
@@ -493,7 +493,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
 
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    unsigned i, j;
    struct grid_cell cell;
@@ -505,7 +505,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
 
    for (i = 0; i < num_grid_cells; ++i) {
 
-      get_grid_cell(grid, i, &cell);
+      yac_get_grid_cell(grid, i, &cell);
 
       for (j = 0; j < cell.num_corners; ++j) {
 

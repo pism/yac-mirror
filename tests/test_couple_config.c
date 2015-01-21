@@ -130,7 +130,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
-      delete_grid(grid);
+      yac_delete_grid(grid);
       yac_component_delete(components[0]);
 
       yac_free_couple_config();
@@ -205,7 +205,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[1]);
       free_points(&points);
       yac_free_domain(&domain);
-      delete_grid(grid);
+      yac_delete_grid(grid);
       yac_component_delete(components[0]);
 
       yac_free_couple_config();
@@ -290,7 +290,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[3]);
       free_points(&points);
       yac_free_domain(&domain);
-      delete_grid(grid);
+      yac_delete_grid(grid);
       yac_component_delete(components[0]);
 
       yac_free_couple_config();
@@ -363,7 +363,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
-      delete_grid(grid);
+      yac_delete_grid(grid);
       yac_component_delete(components[0]);
 
       yac_free_couple_config();
@@ -436,7 +436,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[0]);
       free_points(&points);
       yac_free_domain(&domain);
-      delete_grid(grid);
+      yac_delete_grid(grid);
       yac_component_delete(components[0]);
 
       yac_free_couple_config();

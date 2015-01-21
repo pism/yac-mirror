@@ -57,7 +57,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
 
    yac_init_grid_cell (&tgt_grid_cell);
 
-   struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid);
+   struct dep_list tgt_cell_neigh_dep = yac_get_cell_neigh_dep_list(tgt_grid);
 
    //check whether the current stack can hold the initial number of tgt cells
    ENSURE_ARRAY_SIZE(*stack, *stack_size, num_initial_deps);
@@ -77,7 +77,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
       // pop top element of stack
       tgt_index = (*stack)[--num_elements_on_stack];
 
-      get_grid_cell2 (tgt_grid, tgt_index, &tgt_grid_cell, &tgt_bnd_circle);
+      yac_get_grid_cell2 (tgt_grid, tgt_index, &tgt_grid_cell, &tgt_bnd_circle);
 
       // check overlap between src and tgt cell
       // TODO: this check needs to be revisited because it has problems at the
@@ -135,8 +135,8 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 
    unsigned * tgts_already_touched;
 
-   num_tgt_cells = get_num_grid_cells (tgt_grid);
-   num_src_cells = get_num_grid_cells (src_grid);
+   num_tgt_cells = yac_get_num_grid_cells (tgt_grid);
+   num_src_cells = yac_get_num_grid_cells (src_grid);
 
    // allocates memory and initialises it with 0
    num_tgt_per_src_cell = calloc (num_src_cells, sizeof (num_tgt_per_src_cell[0]));
@@ -151,7 +151,7 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
 
       struct bounding_circle src_bnd_circle;
-      get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
+      yac_get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
 
       // search for overlapping cells
       yac_find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,

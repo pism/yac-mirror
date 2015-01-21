@@ -252,8 +252,8 @@ int main(void) {
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
 
-      delete_grid(grid_p1);
-      delete_grid(grid_p2);
+      yac_delete_grid(grid_p1);
+      yac_delete_grid(grid_p2);
 
       yac_free_communicator(comm_p1);
       yac_free_communicator(comm_p2);
@@ -467,8 +467,8 @@ int main(void) {
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
 
-      delete_grid(grid_p1);
-      delete_grid(grid_p2);
+      yac_delete_grid(grid_p1);
+      yac_delete_grid(grid_p2);
 
       yac_free_communicator(comm_p1);
       yac_free_communicator(comm_p2);

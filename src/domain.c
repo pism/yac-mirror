@@ -136,13 +136,13 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
       init_halo_data(corner_is_on_rank, yac_get_comm_size(comm), global_corner_ids,
-                     get_num_grid_corners(grid),
+                     yac_get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
       subdomain->corner.global_ranks =
-         malloc(get_num_grid_corners(grid) *
+         malloc(yac_get_num_grid_corners(grid) *
                 sizeof(*subdomain->corner.global_ranks));
       memcpy(subdomain->corner.global_ranks, corner_is_on_rank,
-             get_num_grid_corners(grid) *
+             yac_get_num_grid_corners(grid) *
              sizeof(*subdomain->corner.global_ranks));
    }
 
@@ -150,12 +150,12 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, yac_get_comm_size(comm), global_cell_ids,
-                     get_num_grid_cells(grid), &(subdomain->cell.halo_points));
+                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points));
       subdomain->cell.global_ranks =
-         malloc(get_num_grid_cells(grid) *
+         malloc(yac_get_num_grid_cells(grid) *
                 sizeof(*subdomain->cell.global_ranks));
       memcpy(subdomain->cell.global_ranks, cell_is_on_rank,
-             get_num_grid_cells(grid) *
+             yac_get_num_grid_cells(grid) *
              sizeof(*subdomain->cell.global_ranks));
    }
 
@@ -163,12 +163,12 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
       init_halo_data(edge_is_on_rank, yac_get_comm_size(comm), global_edge_ids,
-                     get_num_grid_edges(grid), &(subdomain->edge.halo_points));
+                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points));
       subdomain->edge.global_ranks =
-         malloc(get_num_grid_edges(grid) *
+         malloc(yac_get_num_grid_edges(grid) *
                 sizeof(*subdomain->edge.global_ranks));
       memcpy(subdomain->edge.global_ranks, edge_is_on_rank,
-             get_num_grid_edges(grid) *
+             yac_get_num_grid_edges(grid) *
              sizeof(*subdomain->edge.global_ranks));
    }
 }
@@ -326,11 +326,11 @@ unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_
 
    switch (data_location) {
       case CORNER:
-         return get_num_grid_corners(subdomain->grid);
+         return yac_get_num_grid_corners(subdomain->grid);
       case CELL:
-         return get_num_grid_cells(subdomain->grid);
+         return yac_get_num_grid_cells(subdomain->grid);
       case EDGE:
-         return get_num_grid_edges(subdomain->grid);
+         return yac_get_num_grid_edges(subdomain->grid);
       default:
          return -1;
    };
@@ -488,15 +488,15 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
 
    switch (data_location) {
       case CORNER:
-         num_global_ids = get_num_grid_corners(subdomain.grid);
+         num_global_ids = yac_get_num_grid_corners(subdomain.grid);
          global_ids = subdomain.corner.global_ids;
          break;
       case CELL:
-         num_global_ids = get_num_grid_cells(subdomain.grid);
+         num_global_ids = yac_get_num_grid_cells(subdomain.grid);
          global_ids = subdomain.cell.global_ids;
          break;
       case EDGE:
-         num_global_ids = get_num_grid_edges(subdomain.grid);
+         num_global_ids = yac_get_num_grid_edges(subdomain.grid);
          global_ids = subdomain.edge.global_ids;
          break;
       default:
@@ -647,7 +647,7 @@ void free_subdomain(struct subdomain * subdomain) {
    }
 
    if (!subdomain->grid_by_user)
-      delete_grid(subdomain->grid);
+      yac_delete_grid(subdomain->grid);
 }
 
 void yac_free_domain(struct domain * domain) {
@@ -716,24 +716,24 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    unsigned * selected_local_corner_ids;
    // generate a grid that contains all local cell ids but is probably smaller than the
    // original one
-   subgrid = generate_subgrid(subdomain->grid, local_cell_ids, num_local_cell_ids,
-                              &selected_local_cell_ids, &selected_local_corner_ids,
-                              &selected_local_edge_ids);
+   subgrid = yac_generate_subgrid(subdomain->grid, local_cell_ids, num_local_cell_ids,
+                                  &selected_local_cell_ids, &selected_local_corner_ids,
+                                  &selected_local_edge_ids);
 
    unsigned dble_buf_subgrid_data_size, int_buf_subgrid_data_size;
 
    // pack the subgrid into the buffers
-   pack_grid(subgrid, dble_buf, dble_buf_offset, &dble_buf_subgrid_data_size, dble_buf_size,
-             (unsigned**)int_buf, int_buf_offset, &int_buf_subgrid_data_size, int_buf_size);
+   yac_pack_grid(subgrid, dble_buf, dble_buf_offset, &dble_buf_subgrid_data_size, dble_buf_size,
+                 (unsigned**)int_buf, int_buf_offset, &int_buf_subgrid_data_size, int_buf_size);
 
    dble_buf_offset += dble_buf_subgrid_data_size;
    int_buf_offset += int_buf_subgrid_data_size;
 
    unsigned num_corners, num_cells, num_edges;
 
-   num_corners = (subdomain->corner.global_ids != NULL)?get_num_grid_corners(subgrid):0;
-   num_cells = (subdomain->cell.global_ids != NULL)?get_num_grid_cells(subgrid):0;
-   num_edges = (subdomain->edge.global_ids != NULL)?get_num_grid_edges(subgrid):0;
+   num_corners = (subdomain->corner.global_ids != NULL)?yac_get_num_grid_corners(subgrid):0;
+   num_cells = (subdomain->cell.global_ids != NULL)?yac_get_num_grid_cells(subgrid):0;
+   num_edges = (subdomain->edge.global_ids != NULL)?yac_get_num_grid_edges(subgrid):0;
 
    ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, int_buf_offset + num_corners + num_cells +
                      num_edges + 3);
@@ -754,7 +754,7 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    *dble_buf_data_size = dble_buf_subgrid_data_size;
    *int_buf_data_size = int_buf_subgrid_data_size + num_corners + num_cells + num_edges + 3;
 
-   delete_grid(subgrid);
+   yac_delete_grid(subgrid);
    free(selected_local_cell_ids);
    free(selected_local_corner_ids);
    free(selected_local_edge_ids);

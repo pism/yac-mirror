@@ -66,9 +66,9 @@ int main (void) {
 
       point_grid = get_point_grid(&points);
 
-      if (get_num_grid_corners(point_grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
-      if (get_num_grid_cells(point_grid) != 4) PUT_ERR("error in get_num_grid_cells\n")
-      if (get_num_grid_edges(point_grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
+      if (yac_get_num_grid_corners(point_grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
+      if (yac_get_num_grid_cells(point_grid) != 4) PUT_ERR("error in get_num_grid_cells\n")
+      if (yac_get_num_grid_edges(point_grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
 
       get_coordinate_array_sizes(reg_grid, CORNER, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
@@ -89,7 +89,7 @@ int main (void) {
       }
 
       free_points(&points);
-      delete_grid(reg_grid);
+      yac_delete_grid(reg_grid);
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -117,9 +117,9 @@ int main (void) {
 
       point_grid = get_point_grid(&points);
 
-      if (get_num_grid_corners(point_grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
-      if (get_num_grid_cells(point_grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
-      if (get_num_grid_edges(point_grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
+      if (yac_get_num_grid_corners(point_grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
+      if (yac_get_num_grid_cells(point_grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
+      if (yac_get_num_grid_edges(point_grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
 
       get_coordinate_array_sizes(reg_grid, CELL, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
@@ -139,7 +139,7 @@ int main (void) {
       }
 
       free_points(&points);
-      delete_grid(reg_grid);
+      yac_delete_grid(reg_grid);
    }
 
    { // testing points that are defined on the edges of the base grid
@@ -180,7 +180,7 @@ int main (void) {
       }
 
       free_points(&points);
-      delete_grid(reg_grid);
+      yac_delete_grid(reg_grid);
    }
 
    return TEST_EXIT_CODE;

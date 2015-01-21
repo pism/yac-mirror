@@ -735,8 +735,8 @@ static void get_grid_cell_curve2d(struct grid * grid, unsigned cell_index,
    unsigned const * x_indices, * y_indices;
    unsigned i;
 
-   x_indices = get_cell_x_coord_indices(grid, cell_index);
-   y_indices = get_cell_y_coord_indices(grid, cell_index);
+   x_indices = yac_get_cell_x_coord_indices(grid, cell_index);
+   y_indices = yac_get_cell_y_coord_indices(grid, cell_index);
 
    for (i = 0; i < 4; ++i) {
       cell->coordinates_x[i] = curve2d_grid->cell_corners_x[x_indices[i]];
@@ -1036,7 +1036,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       corner_stack = malloc(get_num_grid_corners_curve2d(grid) * sizeof(corner_stack[0]));
 
       corner_stack[corner_stack_size++] = 0;
-      extent[0][0] = extent[0][1] = curve2d_grid->cell_corners_x[get_corner_x_coord_index(grid, 0)];
+      extent[0][0] = extent[0][1] = curve2d_grid->cell_corners_x[yac_get_corner_x_coord_index(grid, 0)];
 
       unsigned curr_corner;
       unsigned const * curr_neigh_corners;
@@ -1108,7 +1108,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       get_grid_cell_curve2d(grid, i, &cell);
 
       // check the cell
-      if (cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
+      if (yac_cell_covers_pole(cell.num_corners, cell.coordinates_x, cell.coordinates_y)) {
 
          if (cell.coordinates_y[0] > 0)
             extent[1][1] = M_PI_2;

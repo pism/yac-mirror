@@ -509,7 +509,7 @@ void submain_tgt(struct communicator * global_comm,
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 }
 
 /*
@@ -932,5 +932,5 @@ void submain_src(struct communicator * global_comm,
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 }

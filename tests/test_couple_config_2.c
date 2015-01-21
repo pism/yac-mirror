@@ -291,7 +291,7 @@ int main (void) {
       }
 
       for (unsigned i = 0; i < 4; ++i)
-        delete_grid(grid[i]);
+        yac_delete_grid(grid[i]);
 
       yac_component_delete(component);
 

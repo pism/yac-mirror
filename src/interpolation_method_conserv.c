@@ -1095,7 +1095,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
               struct grid_cell tgt_cell;
               yac_init_grid_cell(&tgt_cell);
-              get_grid_cell(yac_get_subdomain_grid(
+              yac_get_grid_cell(yac_get_subdomain_grid(
                 *source_target_relation->tgt_domain,
                 source_target_relation->tgt_subdomain_idx),
                 source_target_relation->local_tgt_cell_id, &tgt_cell);
@@ -1118,7 +1118,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
                 if (weight_provenance[n].overlaps[i].subdomain_id != -1) {
 
-                  get_grid_cell(yac_get_subdomain_grid(*method_conserv->domain,
+                  yac_get_grid_cell(yac_get_subdomain_grid(*method_conserv->domain,
                     weight_provenance[n].overlaps[i].subdomain_id),
                     weight_provenance[n].overlaps[i].local_cell_id, &src_cell);
                   print_grid_cell(stderr, src_cell, "source cell");
@@ -1246,7 +1246,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     grid = yac_get_subdomain_grid ( *source_target_relation->tgt_domain,
                                     source_target_relation->tgt_subdomain_idx );
 
-    get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
+    yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
     // initialise the list of source cells
 
@@ -1341,7 +1341,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         // add cell for weight calculation
 
-        get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
+        yac_get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
 
         weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
         weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;

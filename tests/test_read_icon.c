@@ -62,7 +62,7 @@ int main(void) {
 
    icon_grid = read_icon_grid("iconR2B00-grid.nc");
 
-   if (get_num_grid_cells(icon_grid) != 80)
+   if (yac_get_num_grid_cells(icon_grid) != 80)
       PUT_ERR("wrong number of grid cells");
 
 #define WRITE_VTK_GRID_FILE
@@ -70,7 +70,7 @@ int main(void) {
    write_grid_to_file(icon_grid, "icon");
 #endif // WRITE_VTK_GRID_FILE
 
-   delete_grid(icon_grid);
+   yac_delete_grid(icon_grid);
 
    return TEST_EXIT_CODE;
 }
@@ -82,11 +82,11 @@ void get_grid_xyz_coordinates(struct grid * grid, double * points) {
 
    double const rad = M_PI / 180.0;
 
-   num_corners = get_num_grid_corners(grid);
+   num_corners = yac_get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = get_corner_x_coord(grid, i) * rad;
-      lat = get_corner_y_coord(grid, i) * rad;
+      lon = yac_get_corner_x_coord(grid, i) * rad;
+      lat = yac_get_corner_y_coord(grid, i) * rad;
       LLtoXYZ(lon, lat, points + 3 * i);
    }
 }
@@ -96,15 +96,15 @@ void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
    unsigned i, j, k;
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    for (i = 0, k = 0; i < num_grid_cells; ++i) {
 
       unsigned const * curr_cell_corners;
       unsigned num_cell_corners;
 
-      curr_cell_corners = get_cell_corner_indices(grid, i);
-      num_cell_corners = get_num_cell_corners(grid, i);
+      curr_cell_corners = yac_get_cell_corner_indices(grid, i);
+      num_cell_corners = yac_get_num_cell_corners(grid, i);
 
       for (j = 0; j < num_cell_corners; ++j)
          cell_data[k++] = curr_cell_corners[j];
@@ -134,8 +134,8 @@ void write_grid_to_file(struct grid * grid, char * name) {
    unsigned num_grid_corners;
    unsigned num_grid_cells;
 
-   num_grid_corners = get_num_grid_corners(grid);
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_corners = yac_get_num_grid_corners(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    unsigned const num_points_per_great_circle = 71;
 
@@ -165,7 +165,7 @@ void write_grid_to_file(struct grid * grid, char * name) {
 
    // get the number of points per grid cell
    for (i = 0; i < num_grid_cells; ++i)
-      num_points_per_cell[i] = get_num_cell_corners(grid, i);
+      num_points_per_cell[i] = yac_get_num_cell_corners(grid, i);
 
    // get the number of corners for the equator
    num_points_per_cell[num_grid_cells] = num_points_per_great_circle;

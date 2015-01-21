@@ -582,9 +582,9 @@ static unsigned get_num_cell_data_points(struct grid * grid, unsigned cell_id,
       case (CELL):
          return 1;
       case (EDGE):
-         return get_num_cell_edges(grid, cell_id);
+         return yac_get_num_cell_edges(grid, cell_id);
       case (CORNER):
-         return get_num_cell_corners(grid, cell_id);
+         return yac_get_num_cell_corners(grid, cell_id);
       default:
          return 0;
    };
@@ -598,9 +598,9 @@ static unsigned const * get_local_point_ids(struct grid * grid, unsigned * cell_
       case (CELL):
          return cell_id;
       case (EDGE):
-         return get_cell_edge_indices(grid, *cell_id);
+         return yac_get_cell_edge_indices(grid, *cell_id);
       case (CORNER):
-         return get_cell_corner_indices(grid, *cell_id);
+         return yac_get_cell_corner_indices(grid, *cell_id);
       default:
          return NULL;
    };
@@ -665,7 +665,7 @@ static void add_neighbours(struct tgt_point_search_data * search_data,
 
       // get neighs of current cell
       cell_neigh_dep_list =
-         get_cell_neigh_dep_list(
+         yac_get_cell_neigh_dep_list(
           yac_get_subdomain_grid(*domain, search_data->local_cells[i].subdomain_id));
       global_ids =
         yac_get_global_ids(domain, search_data->local_cells[i].subdomain_id, CELL);
@@ -722,7 +722,7 @@ static double get_max_search_distance(struct tgt_point_search_data * tgt_point_d
 
    for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
 
-      get_grid_cell(yac_get_subdomain_grid(*domain,
+      yac_get_grid_cell(yac_get_subdomain_grid(*domain,
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
          cell);
@@ -2112,7 +2112,7 @@ static void check_initial_cells(struct search_data * search_data,
 
       unsigned num_grid_cells;
 
-      num_grid_cells = get_num_grid_cells(subdomain_grid);
+      num_grid_cells = yac_get_num_grid_cells(subdomain_grid);
 
       int const * global_ids;
 
@@ -2120,7 +2120,7 @@ static void check_initial_cells(struct search_data * search_data,
 
       for (j = 0; j < num_grid_cells; ++j) {
 
-         get_grid_cell(subdomain_grid, j, &cell);
+         yac_get_grid_cell(subdomain_grid, j, &cell);
 
          struct bounding_circle cell_circle;
 

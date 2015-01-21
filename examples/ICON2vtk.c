@@ -269,7 +269,7 @@ static void init_vtk_output_file(struct grid * grid, VTK_FILE * vtk_file) {
    //--------------------------------------
 
    unsigned num_corners;
-   num_corners = get_num_grid_corners(grid);
+   num_corners = yac_get_num_grid_corners(grid);
 
    double * vertices;
 
@@ -294,7 +294,7 @@ static void init_vtk_output_file(struct grid * grid, VTK_FILE * vtk_file) {
 
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    num_vertices_per_cell = malloc(num_grid_cells * sizeof(*num_vertices_per_cell));
 
@@ -303,7 +303,7 @@ static void init_vtk_output_file(struct grid * grid, VTK_FILE * vtk_file) {
    // get the number of vertices per grid cell
 
    for (i = 0; i < num_grid_cells; ++i)
-      num_vertices_per_cell[i] = get_num_cell_corners(grid, i);
+      num_vertices_per_cell[i] = yac_get_num_cell_corners(grid, i);
 
    // count the total number of cell vertices
 
@@ -344,7 +344,7 @@ static void write_vtk_restart ( struct grid * grid, struct userInput userInput )
 
   double * cell_data;
 
-  num_cells = get_num_grid_cells(grid);
+  num_cells = yac_get_num_grid_cells(grid);
 
   filename          = calloc((strlen(userInput.dataFileName) + 4), sizeof(char));
 
@@ -477,10 +477,10 @@ static void write_vtk_field ( struct grid * grid, struct userInput userInput) {
 
       read_icon_dimensions ( iconFile, userInput.fieldName[fieldNumber], &fieldInfo[fieldNumber] );
 
-      if ( fieldInfo[fieldNumber].nbrHorPoints != (int) get_num_grid_cells(grid) ) {
+      if ( fieldInfo[fieldNumber].nbrHorPoints != (int) yac_get_num_grid_cells(grid) ) {
         printf ("Dimensions do not match!\n");
         printf ("We got %i horizontal points to process \n",fieldInfo[fieldNumber].nbrHorPoints);
-        printf ("but the provided grid consists of %i cell.\n", (int) get_num_grid_cells(grid));
+        printf ("but the provided grid consists of %i cell.\n", (int) yac_get_num_grid_cells(grid));
         exit(EXIT_FAILURE);
       }
     }
@@ -558,11 +558,11 @@ static void get_grid_xyz_coordinates(struct grid * grid, double * vertices) {
    unsigned i, num_corners;
    double lon, lat;
 
-   num_corners = get_num_grid_corners(grid);
+   num_corners = yac_get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = get_corner_x_coord(grid, i);
-      lat = get_corner_y_coord(grid, i);
+      lon = yac_get_corner_x_coord(grid, i);
+      lat = yac_get_corner_y_coord(grid, i);
       LLtoXYZ(lon, lat, vertices + 3 * i);
    }
 }
@@ -572,15 +572,15 @@ static void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
    unsigned i, j, k;
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
 
    for (i = 0, k = 0; i < num_grid_cells; ++i) {
 
       unsigned const * curr_cell_corners;
       unsigned num_cell_corners;
 
-      curr_cell_corners = get_cell_corner_indices(grid, i);
-      num_cell_corners = get_num_cell_corners(grid, i);
+      curr_cell_corners = yac_get_cell_corner_indices(grid, i);
+      num_cell_corners = yac_get_num_cell_corners(grid, i);
 
       for (j = 0; j < num_cell_corners; ++j)
          cell_data[k++] = curr_cell_corners[j];

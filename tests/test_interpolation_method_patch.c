@@ -295,8 +295,8 @@ int main (void) {
       yac_free_domain(&l_domain_src);
       yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_src);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_src);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_src);
       yac_free_communicator(comm_tgt);
@@ -579,9 +579,9 @@ int main (void) {
       yac_free_domain(&l_domain_src[1]);
       yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_src[0]);
-      delete_grid(grid_src[1]);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_src[0]);
+      yac_delete_grid(grid_src[1]);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_src[0]);
       yac_free_communicator(comm_src[1]);
@@ -940,9 +940,9 @@ int main (void) {
          yac_free_domain(&l_domain_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         delete_grid(grid_src[i]);
+         yac_delete_grid(grid_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         delete_grid(grid_tgt[i]);
+         yac_delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_src[i]);
@@ -1315,9 +1315,9 @@ int main (void) {
          yac_free_domain(&l_domain_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         delete_grid(grid_src[i]);
+         yac_delete_grid(grid_src[i]);
       for (int i = 0; i < NUM_TGT; ++i)
-         delete_grid(grid_tgt[i]);
+         yac_delete_grid(grid_tgt[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_src[i]);

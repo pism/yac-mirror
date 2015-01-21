@@ -231,8 +231,8 @@ int main (void) {
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
 
-      delete_grid(grid_p1);
-      delete_grid(grid_p2);
+      yac_delete_grid(grid_p1);
+      yac_delete_grid(grid_p2);
 
       yac_free_communicator(comm_p1);
       yac_free_communicator(comm_p2);
@@ -445,9 +445,9 @@ int main (void) {
       yac_free_domain(&domain_src);
       yac_free_domain(&domain_tgt);
 
-      delete_grid(grid_src[0]);
-      delete_grid(grid_src[1]);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_src[0]);
+      yac_delete_grid(grid_src[1]);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_src);
       yac_free_communicator(comm_tgt);
@@ -736,9 +736,9 @@ int main (void) {
       yac_free_domain(&l_domain_p2_src);
       yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_p1_src);
-      delete_grid(grid_p2_src);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_p1_src);
+      yac_delete_grid(grid_p2_src);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_p1_src);
       yac_free_communicator(comm_p2_src);
@@ -1043,9 +1043,9 @@ int main (void) {
       yac_free_domain(&l_domain_p2_src);
       yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_p1_src);
-      delete_grid(grid_p2_src);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_p1_src);
+      yac_delete_grid(grid_p2_src);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_p1_src);
       yac_free_communicator(comm_p2_src);
@@ -1371,9 +1371,9 @@ int main (void) {
       yac_free_domain(&l_domain_p2_src);
       yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_p1_src);
-      delete_grid(grid_p2_src);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_p1_src);
+      yac_delete_grid(grid_p2_src);
+      yac_delete_grid(grid_tgt);
 
       yac_free_communicator(comm_p1_src);
       yac_free_communicator(comm_p2_src);
@@ -1589,8 +1589,8 @@ int main (void) {
       yac_free_domain(&domain_tgt);
 
       for (i = 0; i < 4; ++i)
-         delete_grid(grid_src[i]);
-      delete_grid(grid_tgt);
+         yac_delete_grid(grid_src[i]);
+      yac_delete_grid(grid_tgt);
 
       for (i = 0; i < 4; ++i)
          yac_free_communicator(comm_src[i]);

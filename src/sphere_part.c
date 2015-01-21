@@ -161,7 +161,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
 
    for (i = 0; i < num_cell_ids; ++i) {
 
-      get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
+      yac_get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
 
       balance_point[0] += bnd_circle.base_vector[0];
       balance_point[1] += bnd_circle.base_vector[1];
@@ -190,7 +190,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
 
    for (i = 0; i < num_cell_ids; ++i) {
 
-      get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
+      yac_get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
 
       // get angle between the norm vector of the great circle and the base
       // point of the bounding circle
@@ -243,7 +243,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
             struct interval iv;
             unsigned cell_idx = I[i];
 
-            get_grid_cell2(grid, I[i], &cell, &bnd_circle);
+            yac_get_grid_cell2(grid, I[i], &cell, &bnd_circle);
             crossproduct_ld(parent_node->gc_norm_vector,
                          bnd_circle.base_vector, GCp);
             crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
@@ -313,7 +313,7 @@ struct grid_search * sphere_part_search_new (struct grid * grid) {
    unsigned * local_cell_ids;
    unsigned num_grid_cells;
 
-   num_grid_cells = get_num_grid_cells(grid);
+   num_grid_cells = yac_get_num_grid_cells(grid);
    local_cell_ids = malloc(num_grid_cells * sizeof(*local_cell_ids));
 
    unsigned i;
@@ -509,7 +509,7 @@ static void sphere_part_do_cell_search(struct grid_search * search,
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
    struct sphere_part_node * base_node = &(sp_search->base_node);
 
-   unsigned num_cells = get_num_grid_cells(grid_data);
+   unsigned num_cells = yac_get_num_grid_cells(grid_data);
 
    unsigned * temp_search_results = NULL;
    unsigned temp_search_results_array_size = 0;
@@ -532,7 +532,7 @@ static void sphere_part_do_cell_search(struct grid_search * search,
 
    for (i = 0; i < num_cells; ++i) {
 
-      get_grid_cell2(grid_data, i, &cell_a, &circle_a);
+      yac_get_grid_cell2(grid_data, i, &cell_a, &circle_a);
 
       num_temp_search_results = 0;
 
@@ -548,8 +548,8 @@ static void sphere_part_do_cell_search(struct grid_search * search,
 
       for (j = 0; j < num_temp_search_results; ++j) {
 
-         get_grid_cell2(sp_search->grid_data, temp_search_results[j],
-                        &cell_b, &circle_b);
+         yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j],
+                            &cell_b, &circle_b);
 
          if (yac_check_overlap_cells2(cell_a, circle_a, cell_b, circle_b)) {
 
@@ -603,8 +603,8 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
 
    for (unsigned j = 0; j < *n_cells; ++j) {
 
-      get_grid_cell2(sp_search->grid_data, (*cells)[j],
-                     &cell_b, &circle_b);
+      yac_get_grid_cell2(sp_search->grid_data, (*cells)[j],
+                         &cell_b, &circle_b);
 
       if (yac_check_overlap_cells2(cell, circle_a, cell_b, circle_b))
          (*cells)[n_cells_final++] = (*cells)[j];
@@ -623,7 +623,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
    struct sphere_part_node * base_node = &(sp_search->base_node);
 
-   unsigned num_corners = get_num_grid_corners(grid_data);
+   unsigned num_corners = yac_get_num_grid_corners(grid_data);
 
    unsigned * temp_search_results = NULL;
    unsigned temp_search_results_array_size = 0;
@@ -645,8 +645,8 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
 
    for (i = 0; i < num_corners; ++i) {
 
-      struct point point = {.lon = get_corner_x_coord(grid_data, i),
-                            .lat = get_corner_y_coord(grid_data, i)};
+      struct point point = {.lon = yac_get_corner_x_coord(grid_data, i),
+                            .lat = yac_get_corner_y_coord(grid_data, i)};
       double point_3d[3];
 
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -664,8 +664,8 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
 
       for (j = 0; j < num_temp_search_results; ++j) {
 
-         get_grid_cell2(sp_search->grid_data, temp_search_results[j],
-                        &cell, &bnd_circle);
+         yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j],
+                            &cell, &bnd_circle);
 
          if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
@@ -735,8 +735,8 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
 
       for (j = 0; j < num_temp_search_results; ++j) {
 
-         get_grid_cell2(sp_search->grid_data, temp_search_results[j],
-                        &cell, &bnd_circle);
+         yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j],
+                            &cell, &bnd_circle);
 
          if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
 
