@@ -68,7 +68,7 @@ static unsigned get_num_cell_edges_unstruct(struct grid * grid, unsigned cell_in
 static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned corner_index);
 static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid,
                                                        unsigned cell_index);
-static enum edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index);
+static enum yac_edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index);
 static unsigned const * get_cell_corner_indices_unstruct(struct grid * grid,
                                                          unsigned cell_index);
 static unsigned const * get_corner_cell_indices_unstruct(struct grid * grid,
@@ -82,7 +82,7 @@ static unsigned get_corner_y_coord_index_unstruct(struct grid * grid, unsigned c
 static double get_corner_x_coord_unstruct(struct grid * grid, unsigned corner_index);
 static double get_corner_y_coord_unstruct(struct grid * grid, unsigned corner_index);
 static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
-                                      unsigned * cell_indices, enum edge_type * edge_type);
+                                      unsigned * cell_indices, enum yac_edge_type * edge_type);
 static struct dep_list get_cell_neigh_dep_list_unstruct(struct grid * grid);
 static void get_boundary_corners_unstruct(struct grid * grid, unsigned * bnd_corners,
                                           unsigned * num_bnd_corners);
@@ -880,7 +880,7 @@ static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsig
    return edges;
 }
 
-static enum edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index) {
+static enum yac_edge_type get_edge_type_unstruct(struct grid * grid, unsigned edge_index) {
 
    return GREAT_CIRCLE;
 }
@@ -1134,7 +1134,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 }
 
 static int get_aux_grid_cell_unstruct(struct grid * grid, unsigned corner_index,
-                                      unsigned * cell_indices, enum edge_type * edge_type) {
+                                      unsigned * cell_indices, enum yac_edge_type * edge_type) {
 
    struct unstruct_grid * unstruct_grid;
 

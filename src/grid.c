@@ -282,7 +282,7 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
    return NULL;
 }
 
-enum edge_type get_edge_type(struct grid * grid, unsigned edge_index) {
+enum yac_edge_type get_edge_type(struct grid * grid, unsigned edge_index) {
 
    if (grid->vtable->get_edge_type != NULL)
       return grid->vtable->get_edge_type(grid, edge_index);
@@ -391,7 +391,7 @@ unsigned get_corner_y_coord_index (struct grid * grid, unsigned corner_index) {
 }
 
 int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
-                      unsigned * cell_indices, enum edge_type * edge_type) {
+                      unsigned * cell_indices, enum yac_edge_type * edge_type) {
 
    if (grid->vtable->get_aux_grid_cell != NULL)
       return grid->vtable->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);

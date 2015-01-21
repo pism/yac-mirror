@@ -53,7 +53,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 0;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -81,7 +81,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 1.5*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -109,7 +109,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -137,7 +137,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -165,7 +165,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -193,7 +193,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
       point.lon = 45*rad, point.lat = 88.3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -221,7 +221,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 45*rad, point.lat = 88.3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -249,7 +249,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 1*rad, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -283,7 +283,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 1*rad, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -329,7 +329,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 1.5*rad, point.lat = 0.5*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -359,7 +359,7 @@ int main (void) {
 
       for (int i = 0; i < 2; ++i) {
          for (int j = 0; j < 3; ++j) {
-            enum edge_type edge_type[2][3] =
+            enum yac_edge_type edge_type[2][3] =
                {{GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
                 {LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -395,7 +395,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+         enum yac_edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
          point.lon = 5.0*rad, point.lat = 10*rad;
          LLtoXYZ(point.lon, point.lat, point_3d);
@@ -426,7 +426,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[3] =
+         enum yac_edge_type edge_type[3] =
             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
          point.lon = 5.0*rad, point.lat = 0*rad;
@@ -457,7 +457,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[2][3] =
+         enum yac_edge_type edge_type[2][3] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -489,7 +489,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[2][4] =
+         enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -520,7 +520,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
@@ -552,7 +552,7 @@ int main (void) {
                            -0.8292526951666540,
                            -0.8955349680874748};
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;

@@ -70,7 +70,7 @@ static unsigned get_num_cell_edges_curve2d(struct grid * grid, unsigned cell_ind
 static unsigned const * get_corner_edges_curve2d(struct grid * grid, unsigned corner_index);
 static unsigned const * get_cell_edge_indices_curve2d(struct grid * grid,
                                                       unsigned cell_index);
-static enum edge_type get_edge_type_curve2d(struct grid * grid, unsigned edge_index);
+static enum yac_edge_type get_edge_type_curve2d(struct grid * grid, unsigned edge_index);
 static unsigned const * get_cell_corner_indices_curve2d(struct grid * grid,
                                                         unsigned cell_index);
 static unsigned const * get_corner_cell_indices_curve2d(struct grid * grid,
@@ -84,7 +84,7 @@ static unsigned get_corner_y_coord_index_curve2d(struct grid * grid, unsigned co
 static double get_corner_x_coord_curve2d(struct grid * grid, unsigned corner_index);
 static double get_corner_y_coord_curve2d(struct grid * grid, unsigned corner_index);
 static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
-                                     unsigned * cell_indices, enum edge_type * edge_type);
+                                     unsigned * cell_indices, enum yac_edge_type * edge_type);
 static struct dep_list get_cell_neigh_dep_list_curve2d(struct grid * grid);
 static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corners,
                                          unsigned * num_bnd_corners);
@@ -239,7 +239,7 @@ static unsigned get_corner_y_coord_index_curve2d(struct grid * grid, unsigned co
 }
 
 static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
-                                     unsigned * cell_indices, enum edge_type * edge_type) {
+                                     unsigned * cell_indices, enum yac_edge_type * edge_type) {
 
    struct curve2d_grid * curve2d_grid;
 
@@ -889,7 +889,7 @@ static unsigned const * get_cell_edge_indices_curve2d(struct grid * grid,
    return edges;
 }
 
-static enum edge_type get_edge_type_curve2d(struct grid * grid, unsigned edge_index) {
+static enum yac_edge_type get_edge_type_curve2d(struct grid * grid, unsigned edge_index) {
 
    return GREAT_CIRCLE;
 }

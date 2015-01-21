@@ -91,7 +91,7 @@ struct grid_vtable {
    unsigned (*get_num_cell_edges) (struct grid *, unsigned);
    unsigned const * (*get_corner_edges)(struct grid *, unsigned);
    unsigned const * (*get_cell_edge_indices)(struct grid *, unsigned);
-   enum edge_type (*get_edge_type)(struct grid *, unsigned);
+   enum yac_edge_type (*get_edge_type)(struct grid *, unsigned);
    unsigned const * (*get_cell_corner_indices)(struct grid *, unsigned);
    unsigned const * (*get_corner_cell_indices)(struct grid *, unsigned);
    unsigned const * (*get_cell_x_coord_indices) (struct grid *, unsigned);
@@ -100,7 +100,7 @@ struct grid_vtable {
    double (*get_corner_y_coord) (struct grid *, unsigned);
    unsigned (*get_corner_x_coord_index) (struct grid *, unsigned);
    unsigned (*get_corner_y_coord_index) (struct grid *, unsigned);
-   int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum edge_type *);
+   int (*get_aux_grid_cell)(struct grid *, unsigned, unsigned *, enum yac_edge_type *);
    struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    struct grid * (*generate_cell_grid)(struct grid *, double *, double *);
@@ -282,7 +282,7 @@ unsigned const * get_cell_edge_indices (struct grid * grid, unsigned cell_index)
  * @param[in] edge_index local id of the respective edge
  * @return type of the specified %edge
  */
-enum edge_type get_edge_type(struct grid * grid, unsigned edge_index);
+enum yac_edge_type get_edge_type(struct grid * grid, unsigned edge_index);
 
 /**
  * gets the corners of a cell for a given grid
@@ -370,7 +370,7 @@ unsigned get_corner_y_coord_index (struct grid * grid, unsigned corner_index);
  * @see get_num_corner_cells
  */
 int get_aux_grid_cell(struct grid * grid, unsigned corner_index,
-                      unsigned * cell_indices, enum edge_type * edge_type);
+                      unsigned * cell_indices, enum yac_edge_type * edge_type);
 
 /**
  * gets a dependency list containing all cell neighbourhood information for the given %grid

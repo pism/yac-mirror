@@ -70,7 +70,7 @@ int main (void) {
 
   unsigned n;
 
-  enum edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
@@ -602,8 +602,8 @@ int main (void) {
   printf (" ---------- test 7.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -696,8 +696,8 @@ int main (void) {
   printf (" ---------- test 8.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 1;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -762,8 +762,8 @@ int main (void) {
   printf (" ---------- test 9.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 1;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -828,8 +828,8 @@ int main (void) {
   printf (" ---------- test 10.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -915,8 +915,8 @@ int main (void) {
   printf (" ---------- test 11.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 3;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -995,8 +995,8 @@ int main (void) {
   printf (" ---------- test 12.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 7;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -1116,8 +1116,8 @@ int main (void) {
   printf (" ---------- test 13.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 4;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -1205,8 +1205,8 @@ int main (void) {
   printf (" ---------- test 14.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 3;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -1286,8 +1286,8 @@ int main (void) {
   printf (" ---------- test 15.) ----------- \n");
 #endif
   {
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
-                                    LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE,
+                                        LAT_CIRCLE, LON_CIRCLE};
     nSourceCells = 198;
 
     SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
@@ -1413,8 +1413,8 @@ int main (void) {
                                    -1.2885438618239387,
                                    -1.2885438618239387},
        .coordinates_xyz = (double[4*3]){-1},
-       .edge_type = (enum edge_type[]){LAT_CIRCLE, LON_CIRCLE,
-                                       LAT_CIRCLE, LON_CIRCLE},
+       .edge_type = (enum yac_edge_type[]){LAT_CIRCLE, LON_CIRCLE,
+                                           LAT_CIRCLE, LON_CIRCLE},
        .num_corners = 4};
 
     unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);

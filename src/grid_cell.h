@@ -36,7 +36,7 @@
 #ifndef GRID_CELL_H
 #define GRID_CELL_H
 
-enum edge_type {
+enum yac_edge_type {
    GREAT_CIRCLE = 0, //!< great circle
    LAT_CIRCLE   = 1, //!< latitude circle
    LON_CIRCLE   = 2, //!< longitude circle
@@ -45,7 +45,7 @@ enum edge_type {
 struct grid_cell {
    double * coordinates_x, * coordinates_y;
    double * coordinates_xyz;
-   enum edge_type * edge_type;
+   enum yac_edge_type * edge_type;
    unsigned num_corners;
    unsigned array_size; //!< size in elements of the arrays: coordinates_x,
                         //!< coordinates_y, edge_type and 1/3 of coordinates_xyz

@@ -55,7 +55,7 @@ enum cell_type {
 struct point_list_element {
 
   double vec_coords[3];
-  enum edge_type edge_type; // type of edge with next corner
+  enum yac_edge_type edge_type; // type of edge with next corner
   int to_be_removed;
   struct point_list_element * next;
 };
@@ -159,7 +159,7 @@ void yac_compute_concave_overlap_areas (unsigned N,
     {.coordinates_x   = (double[3]){-1},
      .coordinates_y   = (double[3]){-1},
      .coordinates_xyz = (double[3*3]){-1},
-     .edge_type       = (enum edge_type[3]) {GREAT_CIRCLE},
+     .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
 
   static struct grid_cell * overlap_buffer = NULL;
@@ -325,7 +325,7 @@ static unsigned is_inside_latc(double point[], double z) {
 }
 
 static unsigned is_inside(double point[], double help_vec[],
-                          enum edge_type edge_type,
+                          enum yac_edge_type edge_type,
                           unsigned cell_points_ordering) {
 
   unsigned ret_val = 0;
@@ -426,7 +426,7 @@ static void get_edge_middle_point_gc(double a[3], double b[3],
 }
 
 static void get_edge_middle_point (double a[3], double b[3],
-                                   enum edge_type edge_type, double middle[3]) {
+                                   enum yac_edge_type edge_type, double middle[3]) {
 
   switch (edge_type) {
 
@@ -716,7 +716,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
             int p_is_first = get_vector_angle(prev_src_point->vec_coords, p) <
                              get_vector_angle(prev_src_point->vec_coords, q);
-            enum edge_type prev_src_point_edge_type =
+            enum yac_edge_type prev_src_point_edge_type =
               prev_src_point->edge_type;
 
             intersect_points[!p_is_first]->vec_coords[0] = p[0];

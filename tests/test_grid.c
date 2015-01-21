@@ -312,9 +312,9 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    if (type == REG2D) {
 
-      enum edge_type ref_edge_type[12] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type ref_edge_type[12] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE};
 
       for (i = 0; i < 12; ++i)
          if (get_edge_type(grid, i) != ref_edge_type[i])
@@ -343,7 +343,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
    for (i = 0; i < 9; ++i) {
 
       unsigned cell_indices[4];
-      enum edge_type edge_type[4];
+      enum yac_edge_type edge_type[4];
       int ret_val;
 
       ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
@@ -512,10 +512,10 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    if (type == REG2D) {
 
-      enum edge_type ref_edge_type[17] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type ref_edge_type[17] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE};
 
       for (i = 0; i < 17; ++i)
          if (get_edge_type(grid, i) != ref_edge_type[i])
@@ -544,7 +544,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
    for (i = 0; i < 12; ++i) {
 
       unsigned cell_indices[4];
-      enum edge_type edge_type[4];
+      enum yac_edge_type edge_type[4];
       int ret_val;
 
       ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
@@ -740,9 +740,9 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
    if (type == REG2D) {
 
-      enum edge_type ref_edge_type[15] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type ref_edge_type[15] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
       for (i = 0; i < 15; ++i)
          if (get_edge_type(grid, i) != ref_edge_type[i])
@@ -786,7 +786,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
       for (i = 0; i < 9; ++i) {
 
          unsigned cell_indices[4];
-         enum edge_type edge_type[4];
+         enum yac_edge_type edge_type[4];
          int ret_val;
 
          ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
@@ -805,7 +805,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
          for (i = 0; i < 9; ++i) {
 
             unsigned cell_indices[4];
-            enum edge_type edge_type[4];
+            enum yac_edge_type edge_type[4];
             int ret_val;
 
             ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);
@@ -1005,10 +1005,10 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
    if (type == REG2D) {
 
-      enum edge_type ref_edge_type[21] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
-                                          LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type ref_edge_type[21] = {LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE, LON_CIRCLE,
+                                              LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
       for (i = 0; i < 21; ++i)
          if (get_edge_type(grid, i) != ref_edge_type[i])
@@ -1036,7 +1036,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    for (i = 0; i < 12; ++i) {
 
       unsigned cell_indices[4];
-      enum edge_type edge_type[4];
+      enum yac_edge_type edge_type[4];
       int ret_val;
 
       ret_val = get_aux_grid_cell(grid, i, cell_indices, edge_type);

@@ -1806,8 +1806,8 @@ int yac_intersect (struct edge const edge_a, struct edge const edge_b,
    return 0;
 }
 
-int yac_intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
-                       enum edge_type edge_type_b, double c[3], double d[3],
+int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
+                       enum yac_edge_type edge_type_b, double c[3], double d[3],
                        double p[3], double q[3]) {
 
    int switch_edges;

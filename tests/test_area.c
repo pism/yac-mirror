@@ -47,8 +47,8 @@ void test_area(struct grid_cell cell, double ref_area,
 
 int main (void) {
 
-  enum edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                                  GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
   struct grid_cell Quin = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
@@ -602,7 +602,7 @@ int main (void) {
 
       double coordinates_x[2] = {0.0 * rad, 20.0 * rad};
       double coordinates_y[2] = {y * rad, y * rad};
-      enum edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y,
                                .coordinates_xyz = (double[2*3]){-1},
@@ -619,7 +619,7 @@ int main (void) {
       {
         double coordinates_x[3] = {0.0 * rad, 20.0 * rad, 0.0 * rad};
         double coordinates_y[3] = {y * rad, y * rad, 0};
-        enum edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+        enum yac_edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
         struct grid_cell cell = {.coordinates_x = coordinates_x,
                                  .coordinates_y = coordinates_y,
                                  .coordinates_xyz = (double[3*3]){-1},
@@ -663,7 +663,7 @@ int main (void) {
                                   { 0.0 * rad, 0.5 * rad, 0.5 * rad,  0.0 * rad}};
     double coordinates_y[2][4] = {{-0.5 * rad, -0.5 * rad, 0.0 * rad, 0.0 * rad},
                                   { 0.0 * rad,  0.0 * rad, 0.5 * rad, 0.5 * rad}};
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
     for (int x = 0; x < 2; ++x) {
       for (int y = 0; y < 2; ++y) {
@@ -690,7 +690,7 @@ int main (void) {
 
     double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
     double coordinates_y[4] = {-0.5 * rad, -0.5 * rad, 0.5 * rad, 0.5 * rad};
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
     struct grid_cell cell = {.coordinates_x = coordinates_x,
                              .coordinates_y = coordinates_y,
                              .coordinates_xyz = (double[4*3]){-1},
@@ -714,7 +714,7 @@ int main (void) {
       double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
       double coordinates_y[2][4] = {{ 0.5 * rad, 0.5 * rad, 1.0 * rad,  1.0 * rad},
                                     {-0.5 * rad,-0.5 * rad,-1.0 * rad, -1.0 * rad}};
-      enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y[i],
                                .coordinates_xyz = (double[4*3]){-1},
@@ -766,9 +766,9 @@ int main (void) {
                                                                      60.0*rad,
                                                                      60.0*rad},
                                          .coordinates_xyz = (double[3*3]){-1},
-                                         .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                         LAT_CIRCLE,
-                                                                         GREAT_CIRCLE},
+                                         .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                             LAT_CIRCLE,
+                                                                             GREAT_CIRCLE},
                                          .num_corners = 3}; // this cell is convex
     for (int i = 0; i < partial_ref_cell.num_corners; ++i)
       LLtoXYZ(partial_ref_cell.coordinates_x[i], partial_ref_cell.coordinates_y[i],
@@ -793,12 +793,12 @@ int main (void) {
                                                               60.0*rad,
                                                               59.0*rad},
                                   .coordinates_xyz = (double[6*3]){-1},
-                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  GREAT_CIRCLE},
+                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      GREAT_CIRCLE},
                                   .num_corners = 6},
                                  {.coordinates_x = (double[]){20.0*rad,
                                                                intersections[0].lon,
@@ -813,12 +813,12 @@ int main (void) {
                                                               60.0*rad,
                                                               60.0*rad},
                                   .coordinates_xyz = (double[6*3]){-1},
-                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE},
+                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE},
                                   .num_corners = 6}};
 
     for (int i = 0; i < 2; ++i) {
@@ -839,7 +839,7 @@ void test_area(struct grid_cell cell, double ref_area,
   int order, start;
   double mem_dummy[2][128];
   double mem_dummy_[128*3];
-  enum edge_type edge_dummy[128];
+  enum yac_edge_type edge_dummy[128];
   struct grid_cell test_cell = {.coordinates_x = mem_dummy[0],
                                 .coordinates_y = mem_dummy[1],
                                 .coordinates_xyz = mem_dummy_,

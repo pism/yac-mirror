@@ -40,8 +40,8 @@
 
 int main (void) {
 
-  enum edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                                  GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
   struct grid_cell Pentagon = {.coordinates_x = NULL,
                                .coordinates_y = NULL,

@@ -216,7 +216,7 @@ int main (void) {
 
 void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
-   enum edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -264,8 +264,8 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
 void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
-   enum edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                             GREAT_CIRCLE, GREAT_CIRCLE};
+   enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                 GREAT_CIRCLE, GREAT_CIRCLE};
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -306,7 +306,7 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          double temp_coordinates_x[4];
          double temp_coordinates_y[4];
-         enum edge_type edges[4];
+         enum yac_edge_type edges[4];
          double coords[4][3];
 
          for (int i = 0; i < 4; ++i) {

@@ -58,7 +58,7 @@ struct point {
 
 struct edge {
    struct point points[2];
-   enum edge_type edge_type;
+   enum yac_edge_type edge_type;
 };
 
 /**
@@ -438,8 +438,8 @@ int yac_intersect (struct edge const edge_a, struct edge const edge_b,
  * \remarks if the two circles only have one intersection point,
  *          p and q will be identically, but only the p bits will be set
  */
-int yac_intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
-                       enum edge_type edge_type_b, double c[3], double d[3],
+int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
+                       enum yac_edge_type edge_type_b, double c[3], double d[3],
                        double p[3], double q[3]);
 
 /** \example test_cell_bnd_circle.c

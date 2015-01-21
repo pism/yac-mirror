@@ -153,7 +153,7 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
    memcpy(cell->coordinates_y, dble_buf+num_corners, num_corners * sizeof(double));
 
    for (unsigned i = 0; i < num_corners; ++i) {
-     cell->edge_type[i] = (enum edge_type)uint_buf[i];
+     cell->edge_type[i] = (enum yac_edge_type)uint_buf[i];
      LLtoXYZ(cell->coordinates_x[i], cell->coordinates_y[i],
              cell->coordinates_xyz + 3*i);
    }
