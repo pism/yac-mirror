@@ -34,15 +34,15 @@
 #include <stdlib.h>
 #include "ensure_array_size.h"
 
-void find_overlapping_cells_s (struct grid_cell src_cell,
-                               struct bounding_circle src_bnd_circle,
-                               struct grid * tgt_grid,
-                               unsigned const * initial_dep,
-                               unsigned num_initial_deps, unsigned ** deps,
-                               unsigned * deps_size, unsigned * num_deps,
-                               unsigned src_index,
-                               unsigned * tgts_already_touched,
-                               unsigned ** stack, unsigned * stack_size) {
+void yac_find_overlapping_cells_s (struct grid_cell src_cell,
+                                   struct bounding_circle src_bnd_circle,
+                                   struct grid * tgt_grid,
+                                   unsigned const * initial_dep,
+                                   unsigned num_initial_deps, unsigned ** deps,
+                                   unsigned * deps_size, unsigned * num_deps,
+                                   unsigned src_index,
+                                   unsigned * tgts_already_touched,
+                                   unsigned ** stack, unsigned * stack_size) {
 
    struct bounding_circle tgt_bnd_circle;
 
@@ -114,9 +114,9 @@ void find_overlapping_cells_s (struct grid_cell src_cell,
    free_grid_cell(&tgt_grid_cell);
 }
 
-void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
-                             struct dep_list initial_src_to_tgt_dep, 
-                             struct dep_list * src_to_tgt_dep) {
+void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
+                                 struct dep_list initial_src_to_tgt_dep,
+                                 struct dep_list * src_to_tgt_dep) {
 
    unsigned src_index;
    unsigned num_tgt_cells, num_src_cells;
@@ -154,7 +154,7 @@ void find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
       get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
 
       // search for overlapping cells
-      find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
+      yac_find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
          get_dependencies_of_element(initial_src_to_tgt_dep, src_index),
          initial_src_to_tgt_dep.num_deps_per_element[src_index],
          &curr_src_tgt_dependencies, &curr_src_tgt_dependencies_size,

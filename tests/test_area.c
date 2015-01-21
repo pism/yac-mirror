@@ -734,7 +734,7 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 20.0*rad,
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*rad,
                                                .lat = 59.0*rad},
                                  .points[1] = {.lon =  0.0*rad,
                                                .lat = 80.0*rad},
@@ -746,7 +746,7 @@ int main (void) {
                                  .edge_type = LAT_CIRCLE},
                      intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
                                                .lat =  59.0*rad},
                                  .points[1] = {.lon = -20.0*rad,
                                                .lat =  59.0*rad},

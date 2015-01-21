@@ -356,8 +356,8 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
    //----------------------------------------------
 
    init_dep_list(cell_to_bucket);
-   find_overlapping_cells (grid_data, bucket_search->bucket_grid,
-                           initial_cell_to_bucket, cell_to_bucket);
+   yac_find_overlapping_cells (grid_data, bucket_search->bucket_grid,
+                               initial_cell_to_bucket, cell_to_bucket);
    //-------------
    // free memory
    //-------------
@@ -497,9 +497,9 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    struct bounding_circle bnd_circle;
 
    yac_get_cell_bounding_circle(grid_cell, &bnd_circle);
-   find_overlapping_cells_s (grid_cell, bnd_circle, bucket_search->bucket_grid,
-                             buckets, num_buckets, deps, deps_size, num_deps,
-                             src_index, tgts_already_touched, stack, stack_size);
+   yac_find_overlapping_cells_s (grid_cell, bnd_circle, bucket_search->bucket_grid,
+                                 buckets, num_buckets, deps, deps_size, num_deps,
+                                 src_index, tgts_already_touched, stack, stack_size);
 
    free(buckets);
 }
@@ -643,8 +643,8 @@ void bucket_search_do_cell_search (struct grid_search * search,
    // generate actual src to tgt grid dependencies
    //----------------------------------------------
 
-   find_overlapping_cells(grid_data, bucket_search->grid_data,
-                          initial_tgt_to_src, tgt_to_src_cells);
+   yac_find_overlapping_cells(grid_data, bucket_search->grid_data,
+                              initial_tgt_to_src, tgt_to_src_cells);
    //-------------
    // free memory
    //-------------
@@ -726,10 +726,10 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    struct bounding_circle bnd_circle;
 
    yac_get_cell_bounding_circle(cell, &bnd_circle);
-   find_overlapping_cells_s (cell, bnd_circle, bucket_search->grid_data,
-                             initial_tgt_to_src_cells, initial_num_cells,
-                             cells, cells_size, n_cells, 3, helper_array,
-                             &stack, &stack_size);
+   yac_find_overlapping_cells_s (cell, bnd_circle, bucket_search->grid_data,
+                                 initial_tgt_to_src_cells, initial_num_cells,
+                                 cells, cells_size, n_cells, 3, helper_array,
+                                 &stack, &stack_size);
                              
    //-------------
    // free memory

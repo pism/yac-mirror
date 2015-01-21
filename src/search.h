@@ -54,7 +54,7 @@
  */
 void yac_bisection_search (double const * data, unsigned data_length,
                            double const * axis_data, unsigned axis_length,
-                          int * position, int * found, double period);
+                           int * position, int * found, double period);
 
 /**
  * does a 1D bisection search for integer data

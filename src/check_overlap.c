@@ -127,8 +127,8 @@ int yac_point_in_cell2 (struct point point, double point_coords[3],
       int ret_value;
       double p[3], q[3];
 
-      ret_value = intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE,
-                                point_coords, second_point, p, q);
+      ret_value = yac_intersect_vec(cell.edge_type[i], a, b, LON_CIRCLE,
+                                    point_coords, second_point, p, q);
 
       // if both edges do not intersect
       if ((ret_value == -1) || (ret_value == 0)) continue;
@@ -342,7 +342,7 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
             get_edge(cell_a, i, &edge_a, &a, &b);
             get_edge(cell_b, j, &edge_b, &c, &d);
 
-            if (do_intersect (edge_a, a, b, edge_b, c, d)) return 1;
+            if (yac_do_intersect (edge_a, a, b, edge_b, c, d)) return 1;
          }
       }
    }

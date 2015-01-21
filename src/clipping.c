@@ -310,7 +310,7 @@ static unsigned is_inside_gc(double point[], double norm_vec[]) {
   dot = dotproduct(point, norm_vec);
 
   // if the point is on the line
-  if (fabs(dot) <= angle_tol * 1e-3)
+  if (fabs(dot) <= yac_angle_tol * 1e-3)
     return 2;
 
   return dot < 0;
@@ -320,7 +320,7 @@ static unsigned is_inside_latc(double point[], double z) {
 
   double temp = fabs(point[2] + z);
 
-  if (fabs(1.0 - temp) <= angle_tol * 1e-3) return 2;
+  if (fabs(1.0 - temp) <= yac_angle_tol * 1e-3) return 2;
   else return temp < 1.0;
 }
 
@@ -516,13 +516,13 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
            (prev_is_inside + curr_is_inside < 4))) {
 
         // get intersection points
-        intersect = intersect_vec(prev_src_point->edge_type,
-                                  prev_src_point->vec_coords,
-                                  curr_src_point->vec_coords,
-                                  tgt_points[i].point->edge_type,
-                                  tgt_points[i].point->vec_coords,
-                                  tgt_points[i].point->next->vec_coords,
-                                  p, q);
+        intersect = yac_intersect_vec(prev_src_point->edge_type,
+                                      prev_src_point->vec_coords,
+                                      curr_src_point->vec_coords,
+                                      tgt_points[i].point->edge_type,
+                                      tgt_points[i].point->vec_coords,
+                                      tgt_points[i].point->next->vec_coords,
+                                      p, q);
 
         // if both edges are on an identical great circle
         if ((intersect != -1) && (intersect & (1 << 4))) {
@@ -586,10 +586,10 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                           __FILE__, __LINE__);
           }
 
-          if (((get_vector_angle(prev_src_point->vec_coords, p) < angle_tol) &&
-               (get_vector_angle(curr_src_point->vec_coords, q) < angle_tol)) ||
-              ((get_vector_angle(prev_src_point->vec_coords, q) < angle_tol) &&
-               (get_vector_angle(curr_src_point->vec_coords, p) < angle_tol))) {
+          if (((get_vector_angle(prev_src_point->vec_coords, p) < yac_angle_tol) &&
+               (get_vector_angle(curr_src_point->vec_coords, q) < yac_angle_tol)) ||
+              ((get_vector_angle(prev_src_point->vec_coords, q) < yac_angle_tol) &&
+               (get_vector_angle(curr_src_point->vec_coords, p) < yac_angle_tol))) {
 
             prev_is_inside = 2;
             curr_is_inside = 2;

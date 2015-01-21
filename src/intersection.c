@@ -42,7 +42,7 @@
 #include "geometry.h"
 
 // angle tolerance
-const double angle_tol = 1e-9;
+const double yac_angle_tol = 1e-9;
 static double const tol = 1.0e-10;
 
 static int vector_is_between (double a[], double b[], double p[],
@@ -65,7 +65,7 @@ static int vector_is_between (double a[], double b[], double p[],
 
    return fabs(get_vector_angle(a, p) +
                get_vector_angle(b, p) -
-               *angle_ab) < angle_tol;
+               *angle_ab) < yac_angle_tol;
 }
 
 static int vector_is_between_lat (double a[], double b[], double p[]) {
@@ -117,8 +117,8 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
   * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
   **/
 
- int gcxgc (struct edge edge_a, struct edge edge_b,
-            struct point * p, struct point * q) {
+ int yac_gcxgc (struct edge edge_a, struct edge edge_b,
+                struct point * p, struct point * q) {
 
    double a[3], b[3], c[3], d[3], p_[3], q_[3];
 
@@ -127,7 +127,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
    LLtoXYZ( edge_b.points[0].lon, edge_b.points[0].lat, c);
    LLtoXYZ( edge_b.points[1].lon, edge_b.points[1].lat, d);
 
-   int ret_val =  gcxgc_vec(a, b, c, d, p_, q_);
+   int ret_val =  yac_gcxgc_vec(a, b, c, d, p_, q_);
 
    if (p != NULL) XYZtoLL(p_, &(p->lon), &(p->lat));
    if (q != NULL) XYZtoLL(q_, &(q->lon), &(q->lat));
@@ -151,8 +151,8 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
   * based on
   * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
   **/
- int gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
-                double p[3], double q[3]) {
+ int yac_gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
+                    double p[3], double q[3]) {
 
    double length_cross_ab, length_cross_cd, length_cross_abxcd;
    long double cross_ab[3], cross_cd[3], cross_abxcd[3];
@@ -528,8 +528,8 @@ int gcxgc_vec_ (double a[3], double b[3], double c[3], double d[3]) {
  *      - 4th bit will be set if q is between c and d
  *      - 5th bit will be set if both edges are on the same circle of latitude
  **/
-int latcxlatc (struct edge edge_a, struct edge edge_b,
-               struct point * p, struct point * q) {
+int yac_latcxlatc (struct edge edge_a, struct edge edge_b,
+                   struct point * p, struct point * q) {
 
    // two circles of latitude can only intersect if they are on the same latitude
    if (fabs(edge_a.points[0].lat - edge_b.points[0].lat) > tol)
@@ -638,8 +638,8 @@ int latcxlatc (struct edge edge_a, struct edge edge_b,
  *      - 4th bit will be set if q is between c and d
  *      - 5th bit will be set if both edges are on the same circle of latitude
  **/
-int latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
-                   double p[3], double q[3]) {
+int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
+                       double p[3], double q[3]) {
 
    // two circles of latitude can only intersect if they are on the same latitude
    if (fabs(a[2] - c[2]) > tol)
@@ -742,8 +742,8 @@ static int latcxlatc_(struct edge edge_a, struct edge edge_b) {
  *      - 4th bit will be set if q is between c and d
  *      - 5th bit will be set if both edges are on the same circle of longitude
  **/
-int loncxlonc (struct edge edge_a, struct edge edge_b,
-               struct point * p, struct point * q) {
+int yac_loncxlonc (struct edge edge_a, struct edge edge_b,
+                   struct point * p, struct point * q) {
 
    double angle_ab = fabs(get_angle(edge_a.points[0].lon, edge_a.points[1].lon));
    double angle_ac = fabs(get_angle(edge_a.points[0].lon, edge_b.points[0].lon));
@@ -886,8 +886,8 @@ int loncxlonc (struct edge edge_a, struct edge edge_b,
  *      - 4th bit will be set if q is between c and d
  *      - 5th bit will be set if both edges are on the same circle of longitude
  **/
-int loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
-                   double p[3], double q[3]) {
+int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
+                       double p[3], double q[3]) {
 
    int ret_value = 0;
 
@@ -1116,8 +1116,8 @@ int loncxlonc_ (struct edge edge_a, struct edge edge_b) {
  *      - 3rd bit will be set if p is between c and d
  *      - 4th bit will be set if q is between c and d
  **/
-int loncxlatc (struct edge edge_a, struct edge edge_b,
-               struct point * p, struct point * q) {
+int yac_loncxlatc (struct edge edge_a, struct edge edge_b,
+                   struct point * p, struct point * q) {
 
    double lon_a, lat_a[2];
    double lon_b[2], lat_b;
@@ -1219,8 +1219,8 @@ int loncxlatc (struct edge edge_a, struct edge edge_b,
  *      - 3rd bit will be set if p is between c and d
  *      - 4th bit will be set if q is between c and d
  **/
-int loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
-                   double p[3], double q[3]) {
+int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
+                       double p[3], double q[3]) {
 
    unsigned ret_value;
 
@@ -1424,8 +1424,8 @@ static int loncxlatc_ (struct edge edge_a, struct edge edge_b) {
  *   based on
  *   - http://geospatialmethods.org/spheres/GCIntersect.html
  **/
-int gcxlatc(struct edge edge_a, struct edge edge_b,
-            struct point * p, struct point * q) {
+int yac_gcxlatc(struct edge edge_a, struct edge edge_b,
+                struct point * p, struct point * q) {
 
    // if the great circle is nearly a lon circle, then the accuracy of the normal
    // computation gets messy, therefore we handle it as a lon circle...
@@ -1435,7 +1435,7 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
       edge_a.points[0].lon = edge_a.points[1].lon = (edge_a.points[0].lon + edge_a.points[1].lon) / 2.0;
       edge_a.edge_type = LON_CIRCLE;
 
-      return loncxlatc(edge_a, edge_b, p, q);
+      return yac_loncxlatc(edge_a, edge_b, p, q);
    }
 
    // if the great circle is the equator, we handle the great circle as a circle of latitude
@@ -1443,7 +1443,7 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
 
       edge_a.points[0].lat = edge_a.points[1].lat = 0;
       edge_a.edge_type = LAT_CIRCLE;
-      return latcxlatc(edge_a, edge_b, p, q);
+      return yac_latcxlatc(edge_a, edge_b, p, q);
    }
 
    double a[3], b[3], c[3], d[3], p_[3], q_[3];
@@ -1453,7 +1453,7 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
    LLtoXYZ(edge_b.points[0].lon, edge_b.points[0].lat, c);
    LLtoXYZ(edge_b.points[1].lon, edge_b.points[1].lat, d);
 
-   int ret_value = gcxlatc_vec(a, b, c, d, p_, q_);
+   int ret_value = yac_gcxlatc_vec(a, b, c, d, p_, q_);
 
    if (ret_value == -1) return -1;
 
@@ -1481,8 +1481,8 @@ int gcxlatc(struct edge edge_a, struct edge edge_b,
  *          p and q will be identically, but only the p bits will be set
  **/
 
-int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
-                double p[3], double q[3]) {
+int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
+                    double p[3], double q[3]) {
 
    unsigned result = 0;
 
@@ -1496,14 +1496,14 @@ int gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
    // if the great circle is the equator
    if (fabs(a[2]) < tol && fabs(b[2]) < tol) {
 
-      return latcxlatc_vec(a, b, c, d, p, q);
+      return yac_latcxlatc_vec(a, b, c, d, p, q);
 
    // if the great circle is  a circle of longitude
    } else if (scale < tol || fabs(cross_ab[2]/scale) < tol ||
               fabs(fabs(a[2])-1.0) < 1e-13 ||
               fabs(fabs(b[2])-1.0) < 1e-13) {
 
-      return loncxlatc_vec(a, b, c, d, p, q);
+      return yac_loncxlatc_vec(a, b, c, d, p, q);
    }
 
    double t[3], s[3];
@@ -1714,8 +1714,8 @@ int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
    }
 }
 
-int intersect (struct edge const edge_a, struct edge const edge_b,
-               struct point * intersection) {
+int yac_intersect (struct edge const edge_a, struct edge const edge_b,
+                   struct point * intersection) {
 
    int switch_edges;
 
@@ -1726,12 +1726,12 @@ int intersect (struct edge const edge_a, struct edge const edge_b,
    // if both edges are on circles of latitude
    if (edge_a.edge_type == LAT_CIRCLE && edge_b.edge_type == LAT_CIRCLE) {
 
-      intersect_func = latcxlatc;
+      intersect_func = yac_latcxlatc;
 
    // if both edges are on circle of longitude
    } else if (edge_a.edge_type == LON_CIRCLE && edge_b.edge_type == LON_CIRCLE) {
 
-      intersect_func = loncxlonc;
+      intersect_func = yac_loncxlonc;
 
    // if both edges are on great circles
    } else if ((edge_a.edge_type == GREAT_CIRCLE &&
@@ -1741,33 +1741,33 @@ int intersect (struct edge const edge_a, struct edge const edge_b,
        (edge_a.edge_type == GREAT_CIRCLE &&
         edge_b.edge_type == LON_CIRCLE)) {
 
-      intersect_func = gcxgc;
+      intersect_func = yac_gcxgc;
 
    // if one edge a is on a great circle and edge b on a circle of latitude
    } else if (edge_a.edge_type == GREAT_CIRCLE &&
               edge_b.edge_type == LAT_CIRCLE) {
 
-      intersect_func = gcxlatc;
+      intersect_func = yac_gcxlatc;
 
    // if one edge a is on a circle of latitude and edge b on a great circle
    } else if (edge_a.edge_type == LAT_CIRCLE &&
               edge_b.edge_type == GREAT_CIRCLE ) {
 
       switch_edges = 1;
-      intersect_func = gcxlatc;
+      intersect_func = yac_gcxlatc;
 
    // if one edge a is on a circle of longitude and edge b on a circle of latitude
    } else if (edge_a.edge_type == LON_CIRCLE &&
               edge_b.edge_type == LAT_CIRCLE) {
 
-      intersect_func = loncxlatc;
+      intersect_func = yac_loncxlatc;
 
    // if one edge a is on a circle of latitude and edge b on a circle of longitude
    } else if (edge_a.edge_type == LAT_CIRCLE &&
               edge_b.edge_type == LON_CIRCLE ) {
 
       switch_edges = 1;
-      intersect_func = loncxlatc;
+      intersect_func = yac_loncxlatc;
 
    } else {
 
@@ -1806,9 +1806,9 @@ int intersect (struct edge const edge_a, struct edge const edge_b,
    return 0;
 }
 
-int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
-                   enum edge_type edge_type_b, double c[3], double d[3],
-                   double p[3], double q[3]) {
+int yac_intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
+                       enum edge_type edge_type_b, double c[3], double d[3],
+                       double p[3], double q[3]) {
 
    int switch_edges;
 
@@ -1820,13 +1820,13 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    if (edge_type_a == LAT_CIRCLE &&
        edge_type_b == LAT_CIRCLE) {
 
-      intersect_func = latcxlatc_vec;
+      intersect_func = yac_latcxlatc_vec;
 
    // if both edges are on circle of longitude
    } else if (edge_type_a == LON_CIRCLE &&
               edge_type_b == LON_CIRCLE) {
 
-      intersect_func = loncxlonc_vec;
+      intersect_func = yac_loncxlonc_vec;
 
    // if both edges are on great circles
    } else if ((edge_type_a == GREAT_CIRCLE &&
@@ -1836,33 +1836,33 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
               (edge_type_a == GREAT_CIRCLE &&
                edge_type_b == LON_CIRCLE)) {
 
-      intersect_func = gcxgc_vec;
+      intersect_func = yac_gcxgc_vec;
 
    // if one edge a is on a great circle and edge b on a circle of latitude
    } else if (edge_type_a == GREAT_CIRCLE &&
               edge_type_b == LAT_CIRCLE) {
 
-      intersect_func = gcxlatc_vec;
+      intersect_func = yac_gcxlatc_vec;
 
    // if one edge a is on a circle of latitude and edge b on a great circle
    } else if (edge_type_a == LAT_CIRCLE &&
               edge_type_b == GREAT_CIRCLE ) {
 
       switch_edges = 1;
-      intersect_func = gcxlatc_vec;
+      intersect_func = yac_gcxlatc_vec;
 
    // if one edge a is on a circle of longitude and edge b on a circle of latitude
    } else if (edge_type_a == LON_CIRCLE &&
               edge_type_b == LAT_CIRCLE) {
 
-      intersect_func = loncxlatc_vec;
+      intersect_func = yac_loncxlatc_vec;
 
    // if one edge a is on a circle of latitude and edge b on a circle of longitude
    } else if (edge_type_a == LAT_CIRCLE &&
               edge_type_b == LON_CIRCLE ) {
 
       switch_edges = 1;
-      intersect_func = loncxlatc_vec;
+      intersect_func = yac_loncxlatc_vec;
 
    } else {
 
@@ -1884,8 +1884,8 @@ int intersect_vec (enum edge_type edge_type_a, double a[3], double b[3],
    return ret_value;
 }
 
-int do_intersect (struct edge edge_a, double a[3], double b[3],
-                  struct edge edge_b, double c[3], double d[3]) {
+int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
+                      struct edge edge_b, double c[3], double d[3]) {
 
    int flag = ((edge_a.edge_type == LAT_CIRCLE)   << 0) |
               ((edge_a.edge_type == LON_CIRCLE)   << 1) |

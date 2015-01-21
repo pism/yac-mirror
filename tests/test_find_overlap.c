@@ -80,8 +80,8 @@ int main (void) {
    // testing
    //---------------
 
-   find_overlapping_cells(reg_src_grid, reg_tgt_grid,
-                          inital_src_to_tgt, &src_to_tgt);
+   yac_find_overlapping_cells(reg_src_grid, reg_tgt_grid,
+                              inital_src_to_tgt, &src_to_tgt);
 
    if (src_to_tgt.num_elements != 4)
       PUT_ERR("wrong number of elements in src_to_tgt\n")
