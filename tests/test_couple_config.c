@@ -89,8 +89,8 @@ int main (void) {
       double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
 
-      grid = reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
-                            num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
+                                num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [3][1] = {{0},{1},{0}};
@@ -163,7 +163,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -238,7 +238,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -324,7 +324,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -397,7 +397,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};

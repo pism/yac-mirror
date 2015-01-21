@@ -184,8 +184,8 @@ void submain_tgt(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i)
-      grid[i] = reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
-                               num_cells, cyclic);
+      grid[i] = yac_reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
+                                   num_cells, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -600,8 +600,8 @@ void submain_src(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i)
-      grid[i] = reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
-                               num_cells, cyclic);
+      grid[i] = yac_reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
+                                   num_cells, cyclic);
 
    struct subdomain subdomain[2];
 

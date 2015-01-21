@@ -57,7 +57,7 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {3, 3};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing
@@ -108,7 +108,7 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {2, 2};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing
@@ -157,7 +157,7 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {12, 12};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing

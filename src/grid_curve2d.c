@@ -102,7 +102,7 @@ static void pack_grid_curve2d(struct grid * grid, double ** dble_buf,
                               unsigned * dble_buf_size, unsigned ** uint_buf,
                               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                               unsigned * uint_buf_size);
-struct grid_search * get_grid_search_curve2d(struct grid * grid);
+static struct grid_search * get_grid_search_curve2d(struct grid * grid);
 static void delete_grid_curve2d(struct grid * grid);
 
 static struct grid_vtable curve2d_grid_vtable = {
@@ -1134,8 +1134,8 @@ static struct grid * generate_cell_grid_curve2d(struct grid * grid,
    if (curve2d_grid->cyclic[0])
       num_cells[0]++;
 
-   return curve2d_grid_new(coordinates_x, coordinates_y, num_cells,
-                           curve2d_grid->cyclic);
+   return yac_curve2d_grid_new(coordinates_x, coordinates_y, num_cells,
+                               curve2d_grid->cyclic);
 }
 
 static struct grid * copy_grid_curve2d(struct grid * grid) {
@@ -1208,8 +1208,8 @@ static void pack_grid_curve2d(struct grid * grid, double ** dble_buf,
    *uint_buf_data_size = required_uint_buf_size;
 }
 
-struct grid * unpack_curve2d_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                  unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_curve2d_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                                      unsigned * uint_buf, unsigned * uint_buf_data_size) {
 
    unsigned num_cells[2], cyclic[2];
 
@@ -1230,7 +1230,7 @@ struct grid * unpack_curve2d_grid(double * dble_buf, unsigned * dble_buf_data_si
    memcpy(cell_corners_x, dble_buf, total_num_cells * sizeof(*cell_corners_x));
    memcpy(cell_corners_y, dble_buf+total_num_cells, total_num_cells * sizeof(*cell_corners_y));
 
-   struct grid * grid = curve2d_grid_new(cell_corners_x, cell_corners_y, num_cells, cyclic);
+   struct grid * grid = yac_curve2d_grid_new(cell_corners_x, cell_corners_y, num_cells, cyclic);
 
    *dble_buf_data_size = 2 * total_num_cells;
    *uint_buf_data_size = 5;
@@ -1343,7 +1343,7 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
             sub_num_lon_per_lat * sizeof(*cell_y_coords));
    }
 
-   struct grid * subgrid = curve2d_grid_new(cell_x_coords, cell_y_coords, num_cells, cyclic);
+   struct grid * subgrid = yac_curve2d_grid_new(cell_x_coords, cell_y_coords, num_cells, cyclic);
 
    ((struct curve2d_grid *)subgrid)->cell_corners_x_by_user = 1 == 0;
    ((struct curve2d_grid *)subgrid)->cell_corners_y_by_user = 1 == 0;
@@ -1398,8 +1398,8 @@ static struct grid * generate_subgrid_curve2d(struct grid * grid,
    return subgrid;
 }
 
-struct grid * curve2d_grid_new(double * coordinates_x, double * coordinates_y,
-                               unsigned const num_cells[2], unsigned const cyclic[2]) {
+struct grid * yac_curve2d_grid_new(double * coordinates_x, double * coordinates_y,
+                                   unsigned const num_cells[2], unsigned const cyclic[2]) {
 
    struct curve2d_grid * curve2d_grid = malloc(1 * sizeof(*curve2d_grid));
 
@@ -1424,7 +1424,7 @@ struct grid * curve2d_grid_new(double * coordinates_x, double * coordinates_y,
    return (struct grid *)curve2d_grid;
 }
 
-struct grid_search * get_grid_search_curve2d(struct grid * grid) {
+static struct grid_search * get_grid_search_curve2d(struct grid * grid) {
 
    struct curve2d_grid * curve2d_grid;
 

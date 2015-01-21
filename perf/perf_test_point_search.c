@@ -29,7 +29,7 @@ struct grid * generate_grid(double offset[2], double range[2][2],
       coords_y[i] = range[1][0] + dy * (double)i + offset[0];
    }
 
-   return reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
+   return yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 }
 
 int main (void) {

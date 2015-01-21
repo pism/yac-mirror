@@ -61,7 +61,7 @@ int main (void) {
       for (unsigned i = 0; i < 3; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 3; ++i) coord_y[i] *= rad;
 
-      grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       //---------------
       // testing
@@ -98,7 +98,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing
@@ -136,7 +136,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing

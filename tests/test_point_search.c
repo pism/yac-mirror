@@ -75,13 +75,13 @@ int main (void) {
    init_dep_list(&cell_to_vertex_a);
    set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-   grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+   grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                    9, cell_to_vertex_a);
 
    init_dep_list(&cell_to_vertex_b);
    set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-   grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+   grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                    9, cell_to_vertex_b);
    }
 
@@ -205,7 +205,7 @@ int main (void) {
       struct grid * reg_grid;
       struct points points;
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
       init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
 
       // define points that are to be seached for
@@ -291,7 +291,7 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       // define points that are to be seached for
 

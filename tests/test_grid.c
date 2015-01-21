@@ -1437,7 +1437,7 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x2(reg_grid, "regular 2d grid", REG2D);
 
@@ -1475,7 +1475,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_2x2(unstruct_grid, "unstructured grid", UNSTRUCT);
 
@@ -1506,7 +1506,7 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x2(curvi_grid, "curvilinear grid", CURVE2D);
 
@@ -1531,7 +1531,7 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(reg_grid, "regular 2d grid", REG2D);
 
@@ -1569,7 +1569,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_2x3(unstruct_grid, "unstructured grid", UNSTRUCT);
 
@@ -1600,7 +1600,7 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_2x3(curvi_grid, "curvilinear grid", CURVE2D);
 
@@ -1631,7 +1631,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x3_0x0(reg_grid, "regular 2d grid");
 
@@ -1666,7 +1666,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_3x3_0x0(unstruct_grid, "unstructured grid");
 
@@ -1692,7 +1692,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x3_0x0(curvi_grid, "curvilinear grid");
 
@@ -1712,7 +1712,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x2_0x0(reg_grid, "regular 2d grid");
 
@@ -1746,7 +1746,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_3x2_0x0(unstruct_grid, "unstructured grid");
 
@@ -1772,7 +1772,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_3x2_0x0(curvi_grid, "curvilinear grid");
 
@@ -1792,7 +1792,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_4x1_0x0(reg_grid, "regular 2d grid");
 
@@ -1825,7 +1825,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_4x1_0x0(unstruct_grid, "unstructured grid");
 
@@ -1851,7 +1851,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_4x1_0x0(curvi_grid, "curvilinear grid");
 
@@ -1871,7 +1871,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_1x4_0x0(reg_grid, "regular 2d grid");
 
@@ -1904,7 +1904,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_cell_neigh_dep_1x4_0x0(unstruct_grid, "unstructured grid");
 
@@ -1930,7 +1930,7 @@ int main (void) {
       unsigned cyclic[] = {0,0};
       struct grid * curvi_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_cell_neigh_dep_1x4_0x0(curvi_grid, "curvilinear grid");
 
@@ -1965,7 +1965,7 @@ int main (void) {
       struct grid * reg_grid;
       struct grid * cell_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       cell_grid = generate_cell_grid(reg_grid, point_coord_x, point_coord_y);
 
@@ -2007,7 +2007,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       cell_grid = generate_cell_grid(unstruct_grid, point_coord_x, point_coord_y);
 
@@ -2040,7 +2040,7 @@ int main (void) {
       struct grid * curvi_grid;
       struct grid * cell_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       cell_grid = generate_cell_grid(curvi_grid, point_coord_x, point_coord_y);
 
@@ -2061,7 +2061,7 @@ int main (void) {
       struct grid * reg_grid;
       struct grid * cell_grid;
 
-      reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_3x3_1x0(reg_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x3_1x0(reg_grid, "regular 2d grid");
@@ -2129,7 +2129,7 @@ int main (void) {
       set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
-      unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_3x3_1x0(unstruct_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x3_1x0(unstruct_grid, "unstructured grid");
@@ -2188,7 +2188,7 @@ int main (void) {
       struct grid * curvi_grid;
       struct grid * cell_grid;
 
-      curvi_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_3x3_1x0(curvi_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x3_1x0(curvi_grid, "curvilinear grid");
@@ -2240,7 +2240,7 @@ int main (void) {
          set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
-         unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+         unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
          double grid_extent[2][2];
 
@@ -2273,7 +2273,7 @@ int main (void) {
          set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
-         unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+         unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
          double grid_extent[2][2];
 
@@ -2307,7 +2307,7 @@ int main (void) {
          struct grid * reg_grid;
          struct grid * subgrid;
 
-         reg_grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+         reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
          unsigned *included_cells, *included_corners, *included_edges;
 
@@ -2358,7 +2358,7 @@ int main (void) {
          set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
-         unstruct_grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+         unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
          unsigned *included_cells, *included_corners, *included_edges;
 
@@ -2399,7 +2399,7 @@ int main (void) {
          struct grid * curve2d_grid;
          struct grid * subgrid;
 
-         curve2d_grid = curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+         curve2d_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
          unsigned *included_cells, *included_corners, *included_edges;
 

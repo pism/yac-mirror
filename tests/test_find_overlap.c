@@ -68,8 +68,8 @@ int main (void) {
    unsigned const * curr_overlaps;
 
    // set up grid data
-   reg_src_grid = reg2d_grid_new(coordinates_x[0], coordinates_y[0], num_cells, cyclic);
-   reg_tgt_grid = reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
+   reg_src_grid = yac_reg2d_grid_new(coordinates_x[0], coordinates_y[0], num_cells, cyclic);
+   reg_tgt_grid = yac_reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
 
    // set up inital_src_to_tgt
    init_dep_list(&inital_src_to_tgt);

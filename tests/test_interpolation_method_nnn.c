@@ -96,8 +96,8 @@ int main (void) {
          double coordinates_x[3] = {-1*rad,0,1*rad};
          double coordinates_y[3] = {-1*rad,0,1*rad};
 
-         grid_p1 = reg2d_grid_new(coordinates_x, coordinates_y,
-                                  num_cells, cyclic);
+         grid_p1 = yac_reg2d_grid_new(coordinates_x, coordinates_y,
+                                      num_cells, cyclic);
 
          struct subdomain subdomain_p1;
 
@@ -123,8 +123,8 @@ int main (void) {
 
          struct grid * grid_p2;
 
-         grid_p2 = reg2d_grid_new(coordinates_x, coordinates_y,
-                                  num_cells, cyclic);
+         grid_p2 = yac_reg2d_grid_new(coordinates_x, coordinates_y,
+                                      num_cells, cyclic);
 
          struct subdomain subdomain_p2;
 
@@ -322,8 +322,8 @@ int main (void) {
          double coordinates_x_src[5] = {-3*rad,-2*rad,-1*rad,0,1*rad};
          double coordinates_y_src[3] = {-1*rad,0,1*rad};
 
-         grid_src = reg2d_grid_new(coordinates_x_src, coordinates_y_src,
-                                   num_cells_src, cyclic);
+         grid_src = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
+                                       num_cells_src, cyclic);
 
          struct subdomain subdomain_src;
 
@@ -355,8 +355,8 @@ int main (void) {
          double coordinates_x_tgt[3] = {-0.5*rad,0.5*rad};
          double coordinates_y_tgt[3] = {-0.5*rad,0.5*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
-                                   num_cells_tgt, cyclic);
+         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                       num_cells_tgt, cyclic);
 
          struct subdomain subdomain_tgt;
 
@@ -584,8 +584,8 @@ int main (void) {
             }
          }
 
-         grid_src[0] = reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
-         grid_src[1] = reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = yac_reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = yac_reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -624,8 +624,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -993,8 +993,8 @@ int main (void) {
             }
          }
 
-         grid_src[0] = reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
-         grid_src[1] = reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = yac_reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = yac_reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -1033,8 +1033,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -1360,8 +1360,8 @@ int main (void) {
             }
          }
 
-         grid_src[0] = reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
-         grid_src[1] = reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = yac_reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = yac_reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -1400,8 +1400,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -1678,8 +1678,8 @@ int main (void) {
             }
          }
 
-         grid_src[0] = reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
-         grid_src[1] = reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = yac_reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = yac_reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -1718,8 +1718,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -2001,9 +2001,9 @@ int main (void) {
          double coordinates_src_x_p1_1[4] = {1*rad,2*rad,3*rad,4*rad};
          double coordinates_src_y_p1_1[3] = {1*rad,2*rad,3*rad};
 
-         grid_src_p0 = reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
-         grid_src_p1[0] = reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
-         grid_src_p1[1] = reg2d_grid_new(coordinates_src_x_p1_1, coordinates_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
+         grid_src_p0 = yac_reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
+         grid_src_p1[0] = yac_reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
+         grid_src_p1[1] = yac_reg2d_grid_new(coordinates_src_x_p1_1, coordinates_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
 
          struct subdomain subdomain_src_p0;
          struct subdomain subdomain_src_p1[2];
@@ -2056,8 +2056,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -2425,9 +2425,9 @@ int main (void) {
          double coordinates_src_x_p1_1[4] = {1*rad,2*rad,3*rad,4*rad};
          double coordinates_src_y_p1_1[3] = {1*rad,2*rad,3*rad};
 
-         grid_src_p0 = reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
-         grid_src_p1[0] = reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
-         grid_src_p1[1] = reg2d_grid_new(coordinates_src_x_p1_1, coordinates_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
+         grid_src_p0 = yac_reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
+         grid_src_p1[0] = yac_reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
+         grid_src_p1[1] = yac_reg2d_grid_new(coordinates_src_x_p1_1, coordinates_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
 
          struct subdomain subdomain_src_p0;
          struct subdomain subdomain_src_p1[2];
@@ -2480,8 +2480,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -2860,8 +2860,8 @@ int main (void) {
             }
          }
 
-         grid_src[0] = reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
-         grid_src[1] = reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
+         grid_src[0] = yac_reg2d_grid_new(coordinates_src_x[0], coordinates_src_y[0], num_cells_src, cyclic_src);
+         grid_src[1] = yac_reg2d_grid_new(coordinates_src_x[1], coordinates_src_y[1], num_cells_src, cyclic_src);
 
          struct subdomain subdomain_src[2];
 
@@ -2900,8 +2900,8 @@ int main (void) {
          double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
          double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
 
-         grid_tgt = reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 

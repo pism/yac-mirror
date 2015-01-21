@@ -101,7 +101,7 @@ static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
                             unsigned * dble_buf_size, unsigned ** uint_buf,
                             unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                             unsigned * uint_buf_size);
-struct grid_search * get_grid_search_reg2d(struct grid * grid);
+static struct grid_search * get_grid_search_reg2d(struct grid * grid);
 static void delete_grid_reg2d(struct grid * grid);
 
 static struct grid_vtable reg2d_grid_vtable = {
@@ -1240,7 +1240,7 @@ static struct grid * generate_cell_grid_reg2d(struct grid * grid, double * coord
    if (reg2d_grid->cyclic[0])
       num_cells[0]++;
 
-   return reg2d_grid_new(coordinates_x, coordinates_y, num_cells, reg2d_grid->cyclic);
+   return yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, reg2d_grid->cyclic);
 }
 
 static struct grid * copy_grid_reg2d(struct grid * grid) {
@@ -1318,8 +1318,8 @@ static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
    *uint_buf_data_size = required_uint_buf_size;
 }
 
-struct grid * unpack_reg2d_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_reg2d_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                                    unsigned * uint_buf, unsigned * uint_buf_data_size) {
 
    unsigned num_cells[2], cyclic[2];
 
@@ -1343,7 +1343,7 @@ struct grid * unpack_reg2d_grid(double * dble_buf, unsigned * dble_buf_data_size
 
    struct reg2d_grid * reg2d_grid;
 
-   reg2d_grid = (struct reg2d_grid *)reg2d_grid_new(cell_corners_x, cell_corners_y, num_cells, cyclic);
+   reg2d_grid = (struct reg2d_grid *)yac_reg2d_grid_new(cell_corners_x, cell_corners_y, num_cells, cyclic);
 
    *dble_buf_data_size = size_x_coords + size_y_coords;
    *uint_buf_data_size = 5;
@@ -1440,7 +1440,7 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
 
    struct grid * subgrid;
 
-   subgrid = reg2d_grid_new(cell_x_coords, cell_y_coords, num_cells, cyclic);
+   subgrid = yac_reg2d_grid_new(cell_x_coords, cell_y_coords, num_cells, cyclic);
 
    ((struct reg2d_grid *)subgrid)->cell_corners_x_by_user = 1 == 0;
    ((struct reg2d_grid *)subgrid)->cell_corners_y_by_user = 1 == 0;
@@ -1499,8 +1499,8 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
    return subgrid;
 }
 
-struct grid * reg2d_grid_new(double * coordinates_x, double * coordinates_y,
-                             unsigned const num_cells[2], unsigned const cyclic[2]) {
+struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
+                                 unsigned const num_cells[2], unsigned const cyclic[2]) {
 
    struct reg2d_grid * reg2d_grid;
 
@@ -1556,7 +1556,7 @@ struct grid * reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    return (struct grid *) reg2d_grid;
 }
 
-struct grid_search * get_grid_search_reg2d(struct grid * grid) {
+static struct grid_search * get_grid_search_reg2d(struct grid * grid) {
 
    struct reg2d_grid * reg2d_grid;
 

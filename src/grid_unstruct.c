@@ -100,7 +100,7 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
                                unsigned * dble_buf_size, unsigned ** uint_buf,
                                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                                unsigned * uint_buf_size);
-struct grid_search * get_grid_search_unstruct(struct grid * grid);
+static struct grid_search * get_grid_search_unstruct(struct grid * grid);
 static void delete_grid_unstruct(struct grid * grid);
 
 static struct grid_vtable unstruct_grid_vtable = {
@@ -1123,7 +1123,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
    set_dependencies(&cell_to_vertex, num_total_cells, num_corners_per_cell,
                     cell_corner_dependencies);
 
-   struct unstruct_grid * cell_grid = (struct unstruct_grid *)unstruct_grid_new(
+   struct unstruct_grid * cell_grid = (struct unstruct_grid *)yac_unstruct_grid_new(
       coordinates_x, coordinates_y, get_num_grid_cells_unstruct(grid), cell_to_vertex);
 
    cell_grid->cell_to_vertex_by_user = 1 == 0;
@@ -1289,8 +1289,8 @@ static struct grid * copy_grid_unstruct(struct grid * grid) {
    init_dep_list(&cell_to_vertex);
    copy_dep_list(unstruct_grid->cell_to_vertex, &cell_to_vertex);
 
-   copy = (struct unstruct_grid *)unstruct_grid_new(coordinates_x, coordinates_y,
-                                                    num_vertices, cell_to_vertex);
+   copy = (struct unstruct_grid *)yac_unstruct_grid_new(coordinates_x, coordinates_y,
+                                                        num_vertices, cell_to_vertex);
 
    copy->cell_to_vertex_by_user = 1 == 0;
    copy->cell_corners_x_by_user = 1 == 0;
@@ -1329,8 +1329,8 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
    *uint_buf_data_size += 2;
 }
 
-struct grid * unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                                   unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                                       unsigned * uint_buf, unsigned * uint_buf_data_size) {
 
    unsigned num_vertices = uint_buf[1];
 
@@ -1352,10 +1352,10 @@ struct grid * unpack_unstruct_grid(double * dble_buf, unsigned * dble_buf_data_s
 
    struct unstruct_grid * unstruct_grid;
 
-   unstruct_grid = (struct unstruct_grid *)unstruct_grid_new(cell_corners_x,
-                                                             cell_corners_y,
-                                                             num_vertices,
-                                                             cell_to_vertex);
+   unstruct_grid = (struct unstruct_grid *)yac_unstruct_grid_new(cell_corners_x,
+                                                                 cell_corners_y,
+                                                                 num_vertices,
+                                                                 cell_to_vertex);
 
    unstruct_grid->cell_to_vertex_by_user = 1 == 0;
    unstruct_grid->cell_corners_x_by_user = 1 == 0;
@@ -1523,9 +1523,9 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
 
    struct unstruct_grid * subgrid;
 
-   subgrid = (struct unstruct_grid *)unstruct_grid_new(cell_corners_x, cell_corners_y,
-                                                       num_subgrid_corners,
-                                                       cell_to_corner);
+   subgrid = (struct unstruct_grid *)yac_unstruct_grid_new(cell_corners_x, cell_corners_y,
+                                                           num_subgrid_corners,
+                                                           cell_to_corner);
 
    subgrid->cell_corners_x_by_user = 1 == 0;
    subgrid->cell_corners_y_by_user = 1 == 0;
@@ -1573,8 +1573,8 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    return (struct grid *)subgrid;
 }
 
-struct grid * unstruct_grid_new(double * coordinates_x, double * coordinates_y,
-                                unsigned num_vertices, struct dep_list cell_to_vertex) {
+struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates_y,
+                                    unsigned num_vertices, struct dep_list cell_to_vertex) {
 
    struct unstruct_grid * unstruct_grid;
 
@@ -1610,7 +1610,7 @@ struct grid * unstruct_grid_new(double * coordinates_x, double * coordinates_y,
    return (struct grid *)unstruct_grid;
 }
 
-struct grid_search * get_grid_search_unstruct(struct grid * grid) {
+static struct grid_search * get_grid_search_unstruct(struct grid * grid) {
 
    struct unstruct_grid * unstruct_grid;
 

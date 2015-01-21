@@ -529,7 +529,7 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
      user_y_vertices[i] *= rad;
   }
 
-  subdomain->data.pre.grid = unstruct_grid_new (
+  subdomain->data.pre.grid = yac_unstruct_grid_new (
                        user_x_vertices,
                        user_y_vertices,
                        nbr_vertices,
@@ -579,7 +579,7 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   for ( unsigned i = 0; i < nbr_vertices[0] + (cyclic[0]?0:1); ++i ) user_x_vertices[i] *= rad;
   for ( unsigned i = 0; i < nbr_vertices[1] + (cyclic[1]?0:1); ++i ) user_y_vertices[i] *= rad;
 
-  subdomain->data.pre.grid = reg2d_grid_new (
+  subdomain->data.pre.grid = yac_reg2d_grid_new (
                     user_x_vertices,
                     user_y_vertices,
                     user_nbr_cells,

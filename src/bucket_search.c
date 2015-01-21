@@ -168,8 +168,8 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
 
    // register the bucket grid as a regular grid in lon and lat
 
-   bucket_search->bucket_grid = reg2d_grid_new(coordinates_x, coordinates_y,
-                                               bucket_cells, cyclic);
+   bucket_search->bucket_grid = yac_reg2d_grid_new(coordinates_x, coordinates_y,
+                                                   bucket_cells, cyclic);
 
    init_dep_list(&bucket_search->bucket_to_cell);
 }

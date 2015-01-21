@@ -121,10 +121,10 @@ int main (void) {
          double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
          double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
-                                      num_cells_src, cyclic_src);
-         grid_p2_src = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
-                                      num_cells_src, cyclic_src);
+         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+                                          num_cells_src, cyclic_src);
+         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+                                          num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
 
@@ -163,8 +163,8 @@ int main (void) {
          double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
          double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 

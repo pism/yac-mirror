@@ -47,10 +47,10 @@ int main (void) {
 
    { // set up data structures required for the testing the mask
 
-      grid[0] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      grid[0] = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
       init_points(&points_corner, grid[0], CORNER, NULL, NULL);
 
-      grid[1] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      grid[1] = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
       init_points(&points_cell, grid[1], CELL, NULL, NULL);
    }
 

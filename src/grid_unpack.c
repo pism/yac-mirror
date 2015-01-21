@@ -43,11 +43,11 @@ struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
                           unsigned * uint_buf, unsigned * uint_buf_data_size) {
 
    if (uint_buf[0] == hash("REG2D"))
-      return unpack_reg2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+      return yac_unpack_reg2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
    else if (uint_buf[0] == hash("CURVE2D"))
-      return unpack_curve2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+      return yac_unpack_curve2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
    else if (uint_buf[0] == hash("UNSTRUCT"))
-      return unpack_unstruct_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
+      return yac_unpack_unstruct_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);
    else {
       abort_message ( "ERROR: grid must be one of REG2D|CURVE2D|UNSTRUCT.", __FILE__, __LINE__ );
    }

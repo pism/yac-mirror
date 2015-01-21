@@ -83,14 +83,14 @@ int main (void) {
       init_dep_list(&cell_to_vertex_a);
       set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-      grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                                      9, cell_to_vertex_a);
+      grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                          9, cell_to_vertex_a);
 
       init_dep_list(&cell_to_vertex_b);
       set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-      grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                                      9, cell_to_vertex_b);
+      grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                          9, cell_to_vertex_b);
 
       //---------------
       // testing
@@ -180,14 +180,14 @@ int main (void) {
       init_dep_list(&cell_to_vertex_a);
       set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
-      grid_data_a = unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
-                                      9, cell_to_vertex_a);
+      grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
+                                          9, cell_to_vertex_a);
 
       init_dep_list(&cell_to_vertex_b);
       set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
-      grid_data_b = unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
-                                      9, cell_to_vertex_b);
+      grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
+                                          9, cell_to_vertex_b);
 
       //---------------
       // testing
@@ -256,7 +256,7 @@ int main (void) {
       unsigned num_cells_a[2] = {12,6};
       unsigned cyclic_a[2] = {1,0};
    
-      grid_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells_a, cyclic_a);
+      grid_a = yac_reg2d_grid_new(coords_x_a, coords_y_a, num_cells_a, cyclic_a);
 
       struct grid * grid_b;
       double coords_x_b[11] = {-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50};
@@ -268,7 +268,7 @@ int main (void) {
       unsigned num_cells_b[2] = {10,6};
       unsigned cyclic_b[2] = {0,0};
    
-      grid_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells_b, cyclic_b);
+      grid_b = yac_reg2d_grid_new(coords_x_b, coords_y_b, num_cells_b, cyclic_b);
 
       //---------------
       // testing

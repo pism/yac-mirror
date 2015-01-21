@@ -195,8 +195,8 @@ struct grid * read_mpiom_grid(char * filename) {
    set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
                     (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
 
-   return unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                            cell_to_vertex_dep_list);
+   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
+                                cell_to_vertex_dep_list);
 }
 
 static void open_mpiom_file (int *ncid, const char *filename) {

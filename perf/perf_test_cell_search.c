@@ -40,8 +40,8 @@ int main (void) {
       coords_y_b[i] = y_min + dy * 0.5 + dy * (double)i;
    }
 
-   grid_data_a = reg2d_grid_new(coords_x_a, coords_y_a, num_cells, cylcic);
-   grid_data_b = reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
+   grid_data_a = yac_reg2d_grid_new(coords_x_a, coords_y_a, num_cells, cylcic);
+   grid_data_b = yac_reg2d_grid_new(coords_x_b, coords_y_b, num_cells, cylcic);
 
    struct grid_search * search;
    struct dep_list deps;
