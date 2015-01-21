@@ -157,7 +157,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    struct grid_cell cell;
    struct bounding_circle bnd_circle;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    for (i = 0; i < num_cell_ids; ++i) {
 
@@ -269,7 +269,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    } else
       parent_node->I.list = NULL;
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    // check whether the lists are small enough (if not -> partition again)
    if (U_size <= threshold) {
@@ -519,8 +519,8 @@ static void sphere_part_do_cell_search(struct grid_search * search,
    struct grid_cell cell_a, cell_b;
    struct bounding_circle circle_a, circle_b;
 
-   init_grid_cell(&cell_a);
-   init_grid_cell(&cell_b);
+   yac_init_grid_cell(&cell_a);
+   yac_init_grid_cell(&cell_b);
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
@@ -560,8 +560,8 @@ static void sphere_part_do_cell_search(struct grid_search * search,
       }
    }
 
-   free_grid_cell(&cell_a);
-   free_grid_cell(&cell_b);
+   yac_free_grid_cell(&cell_a);
+   yac_free_grid_cell(&cell_b);
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 
@@ -599,7 +599,7 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
    struct grid_cell cell_b;
    struct bounding_circle circle_b;
 
-   init_grid_cell(&cell_b);
+   yac_init_grid_cell(&cell_b);
 
    for (unsigned j = 0; j < *n_cells; ++j) {
 
@@ -612,7 +612,7 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
 
    *n_cells = n_cells_final;
 
-   free_grid_cell(&cell_b);
+   yac_free_grid_cell(&cell_b);
    free(search_interval_tree_buffer.overlap_iv);
 }
 
@@ -633,7 +633,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
    struct grid_cell cell;
    struct bounding_circle bnd_circle;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
@@ -676,7 +676,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
       }
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 
@@ -704,7 +704,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
    struct grid_cell cell;
    struct bounding_circle bnd_circle;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    struct overlaps search_interval_tree_buffer = {0, 0, NULL};
 
@@ -747,7 +747,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
       }
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
    free(temp_search_results);
    free(search_interval_tree_buffer.overlap_iv);
 

@@ -42,7 +42,7 @@
 #include "ensure_array_size.h"
 #include "geometry.h"
 
-void init_grid_cell(struct grid_cell * cell) {
+void yac_init_grid_cell(struct grid_cell * cell) {
 
    cell->coordinates_x = NULL;
    cell->coordinates_y = NULL;
@@ -52,7 +52,7 @@ void init_grid_cell(struct grid_cell * cell) {
    cell->array_size = 0;
 }
 
-void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
+void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
 
    if (in_cell.num_corners > out_cell->array_size) {
 
@@ -82,21 +82,21 @@ void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell) {
    out_cell->num_corners = in_cell.num_corners;
 }
 
-void free_grid_cell(struct grid_cell * cell) {
+void yac_free_grid_cell(struct grid_cell * cell) {
 
    if (cell->coordinates_x != NULL) free(cell->coordinates_x);
    if (cell->coordinates_y != NULL) free(cell->coordinates_y);
    if (cell->coordinates_xyz != NULL) free(cell->coordinates_xyz);
    if (cell->edge_type != NULL) free(cell->edge_type);
 
-   init_grid_cell(cell);
+   yac_init_grid_cell(cell);
 }
 
-void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
-                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                    unsigned * dble_buf_size, unsigned ** uint_buf,
-                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                    unsigned * uint_buf_size) {
+void yac_pack_grid_cell(struct grid_cell cell, double ** dble_buf,
+                        unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                        unsigned * dble_buf_size, unsigned ** uint_buf,
+                        unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+                        unsigned * uint_buf_size) {
 
    unsigned required_dble_buf_size, required_uint_buf_size;
 
@@ -121,9 +121,9 @@ void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
    *uint_buf_data_size = required_uint_buf_size;
 }
 
-void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
-                      unsigned * dble_buf_data_size, unsigned * uint_buf,
-                      unsigned * uint_buf_data_size) {
+void yac_unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
+                          unsigned * dble_buf_data_size, unsigned * uint_buf,
+                          unsigned * uint_buf_data_size) {
 
    unsigned num_corners;
 
@@ -159,7 +159,7 @@ void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
    }
 }
 
-void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
+void yac_print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
 
   char * out = NULL;
   unsigned out_array_size = 0;

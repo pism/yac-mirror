@@ -59,8 +59,8 @@ int main (void) {
 
   struct grid_cell overlap_cell[2];
 
-  init_grid_cell(overlap_cell);
-  init_grid_cell(overlap_cell+1);
+  yac_init_grid_cell(overlap_cell);
+  yac_init_grid_cell(overlap_cell+1);
 
 #ifdef VERBOSE
   printf ("\n 1.) Simple test case with two quadrangle\n\n");
@@ -700,8 +700,8 @@ int main (void) {
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
-                free_grid_cell(overlap_cell);
-                free_grid_cell(overlap_cell+1);
+                yac_free_grid_cell(overlap_cell);
+                yac_free_grid_cell(overlap_cell+1);
               }
             }
           }
@@ -5648,8 +5648,8 @@ int main (void) {
       2);
   }
 
-  free_grid_cell(overlap_cell);
-  free_grid_cell(overlap_cell+1);
+  yac_free_grid_cell(overlap_cell);
+  yac_free_grid_cell(overlap_cell+1);
 
   return TEST_EXIT_CODE;
 }
@@ -5716,7 +5716,7 @@ void test_clipping(struct grid_cell cells[2],
       LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
               ref_cells[i].coordinates_xyz + j * 3);
 
-  init_grid_cell(&overlap_cell);
+  yac_init_grid_cell(&overlap_cell);
 
   for (order[0] = -1; order[0] <= 1; order[0] += 2) {
     for (order[1] = -1; order[1] <= 1; order[1] += 2) {
@@ -5747,5 +5747,5 @@ void test_clipping(struct grid_cell cells[2],
       }
     }
   }
-  free_grid_cell(&overlap_cell);
+  yac_free_grid_cell(&overlap_cell);
 }

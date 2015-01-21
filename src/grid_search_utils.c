@@ -192,7 +192,7 @@ static int check_point_grid_cells_(struct point point, double point_coords[3],
 
    struct grid_cell cell;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    for (i = 0; i < num_cells; ++i) {
 
@@ -204,12 +204,12 @@ static int check_point_grid_cells_(struct point point, double point_coords[3],
 
          *matching_point_cell_index = cell_indices[i];
 
-         free_grid_cell(&cell);
+         yac_free_grid_cell(&cell);
 
          return 1 == 1;
       }
    }
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    return 1 == 0;
 }

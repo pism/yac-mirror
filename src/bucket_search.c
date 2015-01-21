@@ -801,7 +801,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    num_src_per_tgt = calloc (num_tgt_corners, sizeof (num_src_per_tgt[0]));
    tgt_to_src_cell = malloc (num_tgt_corners * sizeof (tgt_to_src_cell[0]));
 
-   init_grid_cell(&src_cell);
+   yac_init_grid_cell(&src_cell);
 
    // for all corners of the target grid
    for (i = 0; i < num_tgt_corners; ++i) {
@@ -854,7 +854,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
    // free memory
    //-------------
 
-   free_grid_cell(&src_cell);
+   yac_free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 
@@ -906,7 +906,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    num_src_per_tgt = calloc (num_points, sizeof (num_src_per_tgt[0]));
    tgt_to_src_cell = malloc (num_points * sizeof (tgt_to_src_cell[0]));
 
-   init_grid_cell(&src_cell);
+   yac_init_grid_cell(&src_cell);
 
    // for all corners of the target grid
    for (i = 0; i < num_points; ++i) {
@@ -955,7 +955,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    // free memory
    //-------------
 
-   free_grid_cell(&src_cell);
+   yac_free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
 }
 

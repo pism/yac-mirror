@@ -755,7 +755,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
    unsigned i, j, k, l;
    struct grid_cell cell;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    unsigned num_subdomains = yac_get_num_subdomains(domain);
 
@@ -935,7 +935,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
       } while (curr_tgt_point_data->num_cells_to_be_processed > 0);
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
    free(local_cell_ids);
 }
 
@@ -2094,7 +2094,7 @@ static void check_initial_cells(struct search_data * search_data,
 
    struct grid_cell cell;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    for (i = 0; i < search_data->num_tgt_points; ++i)
       ENSURE_ARRAY_SIZE(search_data->tgt_point_data[i].local_cells,
@@ -2150,7 +2150,7 @@ static void check_initial_cells(struct search_data * search_data,
 
    free(max_angle);
    free(tgt_point_ids);
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 }
 
 /**

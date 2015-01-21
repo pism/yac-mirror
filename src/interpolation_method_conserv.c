@@ -1094,7 +1094,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
             if (source_target_relation != NULL) {
 
               struct grid_cell tgt_cell;
-              init_grid_cell(&tgt_cell);
+              yac_init_grid_cell(&tgt_cell);
               get_grid_cell(yac_get_subdomain_grid(
                 *source_target_relation->tgt_domain,
                 source_target_relation->tgt_subdomain_idx),
@@ -1107,10 +1107,10 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
                       weight_provenance[n].target_cell_area,
                       target_cell_area_diff);
               print_grid_cell(stderr, tgt_cell, "target cell");
-              free_grid_cell(&tgt_cell);
+              yac_free_grid_cell(&tgt_cell);
 
               struct grid_cell src_cell;
-              init_grid_cell(&src_cell);
+              yac_init_grid_cell(&src_cell);
               for (int i = 0; i < weight_provenance[n].nbr_overlaps; ++i) {
                 fprintf(stderr, "%d global src cell id %d overlap area %.16f\n", i,
                         weight_provenance[n].overlaps[i].global_cell_id,
@@ -1127,7 +1127,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
                         "coordinates not available on this process\n", stderr);
                 }
               }
-              free_grid_cell(&src_cell);
+              yac_free_grid_cell(&src_cell);
             }
           }
         }
@@ -1204,7 +1204,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct grid_cell * SourceCell = NULL;
   struct grid_cell  TargetCell;
 
-  init_grid_cell ( &TargetCell );
+  yac_init_grid_cell ( &TargetCell );
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
@@ -1258,7 +1258,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
 
     while (initialisedSourceCells < nSourceCells)
-      init_grid_cell ( &SourceCell[initialisedSourceCells++] );
+      yac_init_grid_cell ( &SourceCell[initialisedSourceCells++] );
 
     // allocate memory for weights and associated provenance data
     // probably we only have to store provenance info if we do not
@@ -1387,11 +1387,11 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // from here on we work with the weight_provenance data, which does not contain any halo cells
 
   for ( i = 0; i < initialisedSourceCells; ++i )
-    free_grid_cell ( &SourceCell[i] );
+    yac_free_grid_cell ( &SourceCell[i] );
 
   free(SourceCell);
 
-  free_grid_cell ( &TargetCell );
+  yac_free_grid_cell ( &TargetCell );
 
   int *receives_rank_list = NULL;
   int *sends_rank_list = NULL;

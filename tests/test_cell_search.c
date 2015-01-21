@@ -200,7 +200,7 @@ int main (void) {
          struct grid_cell cell;
          unsigned n_cells = 0, cells_size = 0, *cells = NULL;
 
-         init_grid_cell(&cell);
+         yac_init_grid_cell(&cell);
 
          for (unsigned i = 0; i < get_num_grid_cells(grid_data_b); ++i) {
 
@@ -235,7 +235,7 @@ int main (void) {
 
          delete_grid_search(search);
          free(cells);
-         free_grid_cell(&cell);
+         yac_free_grid_cell(&cell);
       }
 
       delete_grid(grid_data_a);

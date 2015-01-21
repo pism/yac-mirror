@@ -226,7 +226,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
       PUT_ERR("error in get_2d_grid_extent\n")
    }
    
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 4; ++i) {
 
@@ -308,7 +308,7 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
          PUT_ERR("error in get_cell_edge_indices\n")
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    if (type == REG2D) {
 
@@ -426,7 +426,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
       PUT_ERR("error in get_2d_grid_extent\n")
    }
    
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 6; ++i) {
 
@@ -508,7 +508,7 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
          PUT_ERR("error in get_cell_edge_indices\n")
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    if (type == REG2D) {
 
@@ -630,7 +630,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 6; ++i) {
 
@@ -736,7 +736,7 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (num_matching_cells != 6)
       PUT_ERR("error in get_cell_edge_indices\n")
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    if (type == REG2D) {
 
@@ -895,7 +895,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
    ref_cell.num_corners = 4;
    for (i = 0; i < 9; ++i) {
 
@@ -1001,7 +1001,7 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (num_matching_cells != 9)
       PUT_ERR("error in get_cell_edge_indices\n")
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    if (type == REG2D) {
 

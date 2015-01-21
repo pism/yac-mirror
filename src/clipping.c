@@ -110,7 +110,7 @@ void yac_compute_overlap_areas (unsigned N,
 
     for (; old_overlap_buffer_size < overlap_buffer_size;
          ++old_overlap_buffer_size)
-      init_grid_cell(overlap_buffer + old_overlap_buffer_size);
+      yac_init_grid_cell(overlap_buffer + old_overlap_buffer_size);
   }
 
   /* Do the clipping and get the cell for the overlapping area */
@@ -175,7 +175,7 @@ void yac_compute_concave_overlap_areas (unsigned N,
 
     for (; old_overlap_buffer_size < overlap_buffer_size;
          ++old_overlap_buffer_size)
-      init_grid_cell(overlap_buffer + old_overlap_buffer_size);
+      yac_init_grid_cell(overlap_buffer + old_overlap_buffer_size);
   }
 
   /* Do the clipping and get the cell for the overlapping area */

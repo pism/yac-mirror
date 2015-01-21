@@ -424,7 +424,7 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 
    struct grid_cell cell;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    get_grid_cell(grid, 0, &cell);
 
@@ -451,7 +451,7 @@ void yac_get_grid_bounding_circle(struct grid * grid,
       }
    }
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 
    XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
            bnd_circle->base_point+1);
@@ -479,7 +479,7 @@ unsigned yac_point_in_bounding_circle(struct point point,
 }
 
 unsigned yac_point_in_bounding_circle_vec(double point_vector[3],
-                                      struct bounding_circle * bnd_circle) {
+                                          struct bounding_circle * bnd_circle) {
 
    return bnd_circle->inc_angle + tol >=
           get_vector_angle(bnd_circle->base_vector, point_vector);
@@ -501,7 +501,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
 
    *num_matching_cells = 0;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    for (i = 0; i < num_grid_cells; ++i) {
 
@@ -517,8 +517,8 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
             if (matching_cells != NULL) {
                ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
                                  *num_matching_cells + offset + 1);
-               copy_grid_cell(cell, (*matching_cells) + offset +
-                                    *num_matching_cells);
+               yac_copy_grid_cell(cell, (*matching_cells) + offset +
+                                  *num_matching_cells);
             }
 
             if (local_ids != NULL) {
@@ -533,5 +533,5 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
          }
       }
    }
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 }

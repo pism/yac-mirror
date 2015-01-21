@@ -58,7 +58,7 @@ struct grid_cell {
  * @see free_grid_cell
  * @see get_grid_cell
  */
-void init_grid_cell(struct grid_cell * cell);
+void yac_init_grid_cell(struct grid_cell * cell);
 
 /**
  * copies a given grid cell
@@ -67,25 +67,34 @@ void init_grid_cell(struct grid_cell * cell);
  * @remarks out_cell needs to be a cell that has previously been
  *          initialised or a cell that already contains valid data
  */
-void copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
+void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
 
 /**
  * frees all memory associated with a grid_cell object and reinitialised
  * the cell
  * @param[in,out] cell
  */
-void free_grid_cell(struct grid_cell * cell);
+void yac_free_grid_cell(struct grid_cell * cell);
 
-void pack_grid_cell(struct grid_cell cell, double ** dble_buf,
-                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                    unsigned * dble_buf_size, unsigned ** uint_buf,
-                    unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                    unsigned * uint_buf_size);
+/**
+ * \todo yac_pack_grid_cell not yet used
+ */
+void yac_pack_grid_cell(struct grid_cell cell, double ** dble_buf,
+                        unsigned dble_buf_offset, unsigned * dble_buf_data_size,
+                        unsigned * dble_buf_size, unsigned ** uint_buf,
+                        unsigned uint_buf_offset, unsigned * uint_buf_data_size,
+                        unsigned * uint_buf_size);
 
-void unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
-                      unsigned * dble_buf_data_size, unsigned * uint_buf,
-                      unsigned * uint_buf_data_size);
+/**
+ * \todo yac_unpack_grid_cell not yet used
+ */
+void yac_unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
+                          unsigned * dble_buf_data_size, unsigned * uint_buf,
+                          unsigned * uint_buf_data_size);
 
-void print_grid_cell(FILE * stream, struct grid_cell cell, char * name);
+/**
+ * \todo yac_print_grid_cell not yet used
+ */
+void yac_print_grid_cell(FILE * stream, struct grid_cell cell, char * name);
 
 #endif // GRID_CELL_H

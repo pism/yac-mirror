@@ -55,7 +55,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
    // allocates memory and initialises it with 0
    *num_deps = 0;
 
-   init_grid_cell (&tgt_grid_cell);
+   yac_init_grid_cell (&tgt_grid_cell);
 
    struct dep_list tgt_cell_neigh_dep = get_cell_neigh_dep_list(tgt_grid);
 
@@ -111,7 +111,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
    *deps = realloc (*deps, *num_deps * sizeof (**deps));
    *deps_size = *num_deps;
 
-   free_grid_cell(&tgt_grid_cell);
+   yac_free_grid_cell(&tgt_grid_cell);
 }
 
 void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
@@ -145,7 +145,7 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 
    num_total_deps = 0;
 
-   init_grid_cell (&src_grid_cell);
+   yac_init_grid_cell (&src_grid_cell);
 
    // for all src cells
    for (src_index = 0; src_index < num_src_cells; ++src_index) {
@@ -178,7 +178,7 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
    set_dependencies(src_to_tgt_dep, num_src_cells, num_tgt_per_src_cell,
                     src_tgt_dependencies);
 
-   free_grid_cell(&src_grid_cell);
+   yac_free_grid_cell(&src_grid_cell);
    free(curr_src_tgt_dependencies);
    free(stack);
    free(tgts_already_touched);

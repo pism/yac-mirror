@@ -500,16 +500,16 @@ void remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
    for (i = 0; i < nSourceCells; ++i) {
       if ( overlaps[i].local_cell_id != -1) {
          if (i != new_num_overlaps) {
-            free_grid_cell(&(overlaps[new_num_overlaps].SourceCell));
+            yac_free_grid_cell(&(overlaps[new_num_overlaps].SourceCell));
             overlaps[new_num_overlaps] = overlaps[i];
-            init_grid_cell(&(overlaps[i].SourceCell));
+            yac_init_grid_cell(&(overlaps[i].SourceCell));
          }
          new_num_overlaps++;
       }
    }
 
    for (i = new_num_overlaps; i < nSourceCells; ++i)
-    free_grid_cell(&(overlaps[i].SourceCell));
+    yac_free_grid_cell(&(overlaps[i].SourceCell));
 
    *num_overlaps = new_num_overlaps;
 }
@@ -655,7 +655,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
             // if a cell is to be removed
 
             for (j = 0; j < data->weight_provenance[i].num_overlaps; ++j )
-              free_grid_cell(&(data->weight_provenance[i].overlaps[j].SourceCell));
+              yac_free_grid_cell(&(data->weight_provenance[i].overlaps[j].SourceCell));
 
             data->weight_provenance[i].num_overlaps = 0;
 
@@ -1320,7 +1320,7 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
   for ( n = 0; n < data->num_cells; ++n ) {
      for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i )
-        free_grid_cell(&(data->weight_provenance[n].overlaps[i].SourceCell));
+        yac_free_grid_cell(&(data->weight_provenance[n].overlaps[i].SourceCell));
      if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
      if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
      if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
@@ -1456,13 +1456,13 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
             yac_get_search_results_for_tgt_cell(
               method_patch->search, weight_provenance[n].target_cell_id);
           struct grid_cell tgt_cell;
-          init_grid_cell(&tgt_cell);
+          yac_init_grid_cell(&tgt_cell);
           get_grid_cell(yac_get_subdomain_grid(
             *source_target_relation->tgt_domain,
             source_target_relation->tgt_subdomain_idx),
             source_target_relation->local_tgt_cell_id, &tgt_cell);
           print_grid_cell(stderr, tgt_cell, "target cell");
-          free_grid_cell(&tgt_cell);
+          yac_free_grid_cell(&tgt_cell);
           printf("MoHa: point %.16f %.16f\n", tgt_point.lon, tgt_point.lat);
           for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
             print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
@@ -1769,7 +1769,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
     for (unsigned i = 0; i < num_temp_overlaps; ++i) {
 
-       init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
+       yac_init_grid_cell(&(weight_provenance[n].overlaps[i].SourceCell));
 
        get_grid_cell(yac_get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
                      weight_provenance[n].overlaps[i].local_cell_id,

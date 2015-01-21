@@ -1099,7 +1099,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
 
    struct grid_cell cell;
 
-   init_grid_cell(&cell);
+   yac_init_grid_cell(&cell);
 
    // test whether the grid data includes the pole
    for (i = 0; i < get_num_grid_cells_curve2d(grid); ++i) {
@@ -1117,7 +1117,7 @@ static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2])
       }
    } // i
 
-   free_grid_cell(&cell);
+   yac_free_grid_cell(&cell);
 }
 
 static struct grid * generate_cell_grid_curve2d(struct grid * grid,
