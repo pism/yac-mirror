@@ -33,10 +33,10 @@
 #include "ensure_array_size.h"
 #include "utils.h"
 
-void grid_search_utils_do_point_search_p(struct grid_search * search,
-                                         struct grid * search_grid_data,
-                                         struct grid * grid_data,
-                                         struct dep_list * target_to_src_points) {
+void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
+                                             struct grid * search_grid_data,
+                                             struct grid * grid_data,
+                                             struct dep_list * target_to_src_points) {
 
    unsigned num_target_corners;
    // determine the number of target points
@@ -95,12 +95,12 @@ void grid_search_utils_do_point_search_p(struct grid_search * search,
    set_dependencies(target_to_src_points, num_target_corners, num_src_per_tgt, tgt_to_src);
 }
 
-void grid_search_utils_do_point_search_p2 (struct grid_search * search,
-                                           struct grid * search_grid_data,
-                                           double * x_coordinates,
-                                           double * y_coordinates,
-                                           unsigned num_points,
-                                           struct dep_list * target_to_src_points) {
+void yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
+                                               struct grid * search_grid_data,
+                                               double * x_coordinates,
+                                               double * y_coordinates,
+                                               unsigned num_points,
+                                               struct dep_list * target_to_src_points) {
 
    struct dep_list tgt_point_to_src_cell;
    
@@ -281,12 +281,12 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
    return found;
 }
 
-void grid_search_utils_do_point_search_p3(struct grid_search * search,
-                                          double * x_coordinates,
-                                          double * y_coordinates,
-                                          unsigned num_points,
-                                          struct dep_list * target_to_src_points,
-                                          struct points * points) {
+void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
+                                              double * x_coordinates,
+                                              double * y_coordinates,
+                                              unsigned num_points,
+                                              struct dep_list * target_to_src_points,
+                                              struct points * points) {
 
    // I do not know how to generate auxiliary grid cells from points that are on the
    // edges
@@ -355,13 +355,13 @@ void grid_search_utils_do_point_search_p3(struct grid_search * search,
    free_dep_list(&tgt_point_to_src_cell);
 }
 
-void grid_search_utils_do_point_search_p4 (struct grid_search * search,
-                                           struct grid * search_grid_data,
-                                           double x_coordinate,
-                                           double y_coordinate,
-                                           unsigned * n_points,
-                                           unsigned * points_size,
-                                           unsigned ** points) {
+void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
+                                               struct grid * search_grid_data,
+                                               double x_coordinate,
+                                               double y_coordinate,
+                                               unsigned * n_points,
+                                               unsigned * points_size,
+                                               unsigned ** points) {
 
    struct dep_list tgt_point_to_src_cell;
    

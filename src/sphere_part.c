@@ -764,8 +764,8 @@ static void sphere_part_do_point_search_p(struct grid_search * search,
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
 
-   grid_search_utils_do_point_search_p(search, sp_search->grid_data, grid_data,
-                                       target_to_src_points);
+   yac_grid_search_utils_do_point_search_p(search, sp_search->grid_data, grid_data,
+                                           target_to_src_points);
 }
 
 static void sphere_part_do_point_search_p2(struct grid_search * search,
@@ -776,9 +776,9 @@ static void sphere_part_do_point_search_p2(struct grid_search * search,
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
 
-   grid_search_utils_do_point_search_p2(search, sp_search->grid_data,
-                                        x_coordinates, y_coordinates,
-                                        num_points, target_to_src_points);
+   yac_grid_search_utils_do_point_search_p2(search, sp_search->grid_data,
+                                            x_coordinates, y_coordinates,
+                                            num_points, target_to_src_points);
 }
 
 static void sphere_part_do_point_search_p3(struct grid_search * search,
@@ -788,9 +788,9 @@ static void sphere_part_do_point_search_p3(struct grid_search * search,
                                            struct dep_list * target_to_src_points,
                                            struct points * points) {
 
-   grid_search_utils_do_point_search_p3(search, x_coordinates, y_coordinates,
-                                        num_points, target_to_src_points,
-                                        points);
+   yac_grid_search_utils_do_point_search_p3(search, x_coordinates, y_coordinates,
+                                            num_points, target_to_src_points,
+                                            points);
 }
 
 
@@ -803,9 +803,9 @@ static void sphere_part_do_point_search_p4 (struct grid_search * search,
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
 
-   grid_search_utils_do_point_search_p4(search, sp_search->grid_data,
-                                        x_coordinate, y_coordinate, n_points,
-                                        points_size, points);
+   yac_grid_search_utils_do_point_search_p4(search, sp_search->grid_data,
+                                            x_coordinate, y_coordinate, n_points,
+                                            points_size, points);
 }
 
 static void free_sphere_part_tree (struct sphere_part_node * tree) {

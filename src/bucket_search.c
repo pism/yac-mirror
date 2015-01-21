@@ -967,8 +967,8 @@ void bucket_search_do_point_search_p (struct grid_search * search,
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   grid_search_utils_do_point_search_p(search, bucket_search->grid_data,
-                                       grid_data, target_to_src_points);
+   yac_grid_search_utils_do_point_search_p(search, bucket_search->grid_data,
+                                           grid_data, target_to_src_points);
 }
 
 static
@@ -979,9 +979,9 @@ void bucket_search_do_point_search_p2 (struct grid_search * search,
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   grid_search_utils_do_point_search_p2(search, bucket_search->grid_data,
-                                        x_coordinates, y_coordinates,
-                                        num_points, target_to_src_points);
+   yac_grid_search_utils_do_point_search_p2(search, bucket_search->grid_data,
+                                            x_coordinates, y_coordinates,
+                                            num_points, target_to_src_points);
 }
 
 static
@@ -991,9 +991,9 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
                                        struct dep_list * target_to_src_points,
                                        struct points * points) {
 
-   grid_search_utils_do_point_search_p3(search, x_coordinates, y_coordinates,
-                                        num_points, target_to_src_points,
-                                        points);
+   yac_grid_search_utils_do_point_search_p3(search, x_coordinates, y_coordinates,
+                                            num_points, target_to_src_points,
+                                            points);
 }
 
 static
@@ -1004,7 +1004,7 @@ void bucket_search_do_point_search_p4 (struct grid_search * search,
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
-   grid_search_utils_do_point_search_p4(search, bucket_search->grid_data,
-                                        x_coordinate, y_coordinate, n_points,
-                                        points_size, points);
+   yac_grid_search_utils_do_point_search_p4(search, bucket_search->grid_data,
+                                            x_coordinate, y_coordinate, n_points,
+                                            points_size, points);
 }
