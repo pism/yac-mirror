@@ -2346,8 +2346,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
       // local cell
       for (i = 0; i < num_subdomains; ++i) {
 
-         do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
-                            y_coordinates, num_points, &tgt_to_src_cell);
+         yac_do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
+                                y_coordinates, num_points, &tgt_to_src_cell);
 
          add_initial_cells(search_data, domain, tgt_to_src_cell, i);
 

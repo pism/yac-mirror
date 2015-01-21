@@ -1371,7 +1371,7 @@ static void delete_grid_reg2d(struct grid * grid) {
    free(reg2d_grid->cos_cell_corners_y);
 
    if (reg2d_grid->grid_search != NULL)
-      delete_grid_search(reg2d_grid->grid_search);
+      yac_delete_grid_search(reg2d_grid->grid_search);
 
    free(reg2d_grid);
 }

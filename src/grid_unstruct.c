@@ -1384,7 +1384,7 @@ static void delete_grid_unstruct(struct grid * grid) {
    free(unstruct_grid->cell_corners_xyz);
 
    if (unstruct_grid->grid_search != NULL)
-      delete_grid_search(unstruct_grid->grid_search);
+      yac_delete_grid_search(unstruct_grid->grid_search);
 
    free(unstruct_grid);
 }

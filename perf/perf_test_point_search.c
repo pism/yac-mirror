@@ -58,9 +58,9 @@ int main (void) {
 
       search = yac_bucket_search_new(big_grid_a);
 
-      do_point_search_p(search, big_grid_b, &deps);
+      yac_do_point_search_p(search, big_grid_b, &deps);
 
-      delete_grid_search(search);
+      yac_delete_grid_search(search);
    }
 
    return (EXIT_SUCCESS);

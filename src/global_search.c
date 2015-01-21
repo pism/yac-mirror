@@ -986,8 +986,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          struct dep_list temp_cell_search_results;
 
-         do_cell_search(search->grid_search[i], remote_subdomain_grid,
-                        &temp_cell_search_results);
+         yac_do_cell_search(search->grid_search[i], remote_subdomain_grid,
+                            &temp_cell_search_results);
 
          for (unsigned k = 0; k < curr_num_cells; ++k) {
 

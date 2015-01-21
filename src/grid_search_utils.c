@@ -45,7 +45,7 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
    struct dep_list tgt_corner_to_src_cell;
    
    // do the actual point search
-   do_point_search_c(search, grid_data, &tgt_corner_to_src_cell);
+   yac_do_point_search_c(search, grid_data, &tgt_corner_to_src_cell);
 
    unsigned i;
    unsigned * num_src_per_tgt;
@@ -105,8 +105,8 @@ void yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
    struct dep_list tgt_point_to_src_cell;
    
    // do the actual point search
-   do_point_search_c2(search, x_coordinates, y_coordinates, num_points,
-                      &tgt_point_to_src_cell);
+   yac_do_point_search_c2(search, x_coordinates, y_coordinates, num_points,
+                          &tgt_point_to_src_cell);
 
    unsigned i;
    unsigned * num_src_per_tgt;
@@ -295,8 +295,8 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
                      __FILE__, __LINE__ );
 
    else if (points->location == CORNER) {
-      do_point_search_p2(search, x_coordinates, y_coordinates, num_points,
-                         target_to_src_points);
+      yac_do_point_search_p2(search, x_coordinates, y_coordinates, num_points,
+                             target_to_src_points);
       return;
 
    } else if (points->location != CELL)
@@ -306,8 +306,8 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
    struct dep_list tgt_point_to_src_cell;
    
    // do the actual point search
-   do_point_search_c2(search, x_coordinates, y_coordinates, num_points,
-                      &tgt_point_to_src_cell);
+   yac_do_point_search_c2(search, x_coordinates, y_coordinates, num_points,
+                          &tgt_point_to_src_cell);
 
    unsigned * tgt_point_to_src_points_dep;
    unsigned tgt_point_to_src_points_dep_array_size;
@@ -366,8 +366,8 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
    struct dep_list tgt_point_to_src_cell;
    
    // do the actual point search
-   do_point_search_c2(search, &x_coordinate, &y_coordinate, 1,
-                      &tgt_point_to_src_cell);
+   yac_do_point_search_c2(search, &x_coordinate, &y_coordinate, 1,
+                          &tgt_point_to_src_cell);
 
    unsigned num_cells = tgt_point_to_src_cell.num_deps_per_element[0];
 

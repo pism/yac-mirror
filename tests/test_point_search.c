@@ -97,7 +97,7 @@ int main (void) {
 
          search = grid_search_construct[i](grid_data_a);
 
-         do_point_search_c(search, grid_data_b, &deps);
+         yac_do_point_search_c(search, grid_data_b, &deps);
 
          {
             unsigned ref_num_deps[9] = {1,1,0,1,1,0,0,0,0};
@@ -122,7 +122,7 @@ int main (void) {
          }
 
          free_dep_list(&deps);
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
    }
 
@@ -135,7 +135,7 @@ int main (void) {
 
          search = grid_search_construct[i](grid_data_a);
 
-         do_point_search_p(search, grid_data_b, &deps);
+         yac_do_point_search_p(search, grid_data_b, &deps);
 
          {
             unsigned ref_num_deps[9] = {4,4,0,4,4,0,0,0,0};
@@ -170,7 +170,7 @@ int main (void) {
          }
 
          free_dep_list(&deps);
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
    }
 
@@ -234,8 +234,8 @@ int main (void) {
          struct dep_list search_results;
 
          // do search
-         do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                             num_search_points, &search_results, &points);
+         yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
+                                 num_search_points, &search_results, &points);
 
          {
             unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
@@ -269,7 +269,7 @@ int main (void) {
          }
 
          free_dep_list(&search_results);
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
 
       delete_grid(reg_grid);
@@ -320,9 +320,9 @@ int main (void) {
             unsigned num_deps;
 
             // do search
-            do_point_search_p4 (search, search_points_coord_x[i],
-                                search_points_coord_y[i], &num_deps, &deps_size,
-                                &deps);
+            yac_do_point_search_p4 (search, search_points_coord_x[i],
+                                    search_points_coord_y[i], &num_deps, &deps_size,
+                                    &deps);
 
             {
                unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
@@ -345,7 +345,7 @@ int main (void) {
          }
 
          free(deps);
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
 
       delete_grid(reg_grid);

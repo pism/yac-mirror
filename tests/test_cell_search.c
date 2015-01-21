@@ -100,7 +100,7 @@ int main (void) {
 
          struct grid_search * search = grid_search_construct[i](grid_data_a);
       
-         do_cell_search(search, grid_data_b, &deps);
+         yac_do_cell_search(search, grid_data_b, &deps);
 
          // test whether the search returned something in deps
          if (deps.num_elements == 0 || deps.num_deps_per_element == NULL || 
@@ -146,7 +146,7 @@ int main (void) {
       //---------------
 
          free_dep_list(&deps);
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
 
       delete_grid(grid_data_a);
@@ -206,7 +206,7 @@ int main (void) {
 
             get_grid_cell(grid_data_b, i, &cell);
 
-            do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
+            yac_do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
 
             { // test whether the number of overlaps is correct
                unsigned ref_num_deps_per_element[4] = {4,2,2,1};
@@ -233,7 +233,7 @@ int main (void) {
       // cleanup
       //---------------
 
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
          free(cells);
          yac_free_grid_cell(&cell);
       }
@@ -280,13 +280,13 @@ int main (void) {
 
          struct grid_search * search = grid_search_construct[i](grid_a);
 
-         do_cell_search(search, grid_b, deps + i);
+         yac_do_cell_search(search, grid_b, deps + i);
 
          // test whether the number of found cells is correct
          if (deps[i].num_elements != 60)
             PUT_ERR("error in get_num_elements(deps)\n");
 
-         delete_grid_search(search);
+         yac_delete_grid_search(search);
       }
 
       check_dep_lists(deps);

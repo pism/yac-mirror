@@ -58,7 +58,7 @@ int main(void) {
 
    struct grid_search * search = sphere_part_search_new(icon_grid);
 
-   delete_grid_search(search);
+   yac_delete_grid_search(search);
 
    delete_grid(icon_grid);
 

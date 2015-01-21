@@ -49,9 +49,9 @@ int main (void) {
    search = yac_bucket_search_new(grid_data_a);
    //search = sphere_part_search_new(grid_data_a);
 
-   do_cell_search(search, grid_data_b, &deps);
+   yac_do_cell_search(search, grid_data_b, &deps);
 
-   delete_grid_search(search);
+   yac_delete_grid_search(search);
 
    return (EXIT_SUCCESS);
 }

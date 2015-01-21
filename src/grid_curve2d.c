@@ -1255,7 +1255,7 @@ static void delete_grid_curve2d(struct grid * grid) {
    free(curve2d_grid->cell_corners_xyz);
 
    if (curve2d_grid->grid_search != NULL)
-      delete_grid_search(curve2d_grid->grid_search);
+      yac_delete_grid_search(curve2d_grid->grid_search);
 
    free(curve2d_grid);
 }
