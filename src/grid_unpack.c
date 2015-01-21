@@ -39,8 +39,8 @@
 #include "grid_unstruct.h"
 #include "utils.h"
 
-struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                          unsigned * uint_buf, unsigned * uint_buf_data_size) {
+struct grid * yac_unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                              unsigned * uint_buf, unsigned * uint_buf_data_size) {
 
    if (uint_buf[0] == hash("REG2D"))
       return yac_unpack_reg2d_grid(dble_buf, dble_buf_data_size, uint_buf, uint_buf_data_size);

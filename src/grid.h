@@ -444,7 +444,7 @@ struct grid * generate_subgrid(struct grid * grid, unsigned * selected_local_cel
  * @param[in] uint_buf_offset number of elements already in the buffer (this data is not overwritten by this routine)
  * @param[out] uint_buf_data_size number of elements added to the buffer by this routine
  * @param[in,out] uint_buf_size size of uint_buf (this is adjusted in case this routine reallocates uint_buf)
- * @see unpack_grid
+ * @see \ref yac_unpack_grid
  */
 void pack_grid(struct grid * grid, double ** dble_buf,
                unsigned dble_buf_offset, unsigned * dble_buf_data_size,
@@ -461,8 +461,8 @@ void pack_grid(struct grid * grid, double ** dble_buf,
  * @returns unpacked grid
  * @see pack_grid
  */
-struct grid * unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
-                          unsigned * uint_buf, unsigned * uint_buf_data_size);
+struct grid * yac_unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
+                              unsigned * uint_buf, unsigned * uint_buf_data_size);
 
 /**
  * generates a grid search object for the given grid

@@ -2079,9 +2079,9 @@ int main (void) {
       pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
                            &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
 
-      grid_unpacked[0] = unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
+      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
                                      pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
+      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
                                      &pack_dble_buf_data_size,
                                      pack_uint_buf+pack_uint_buf_data_size,
                                      &pack_uint_buf_data_size);
@@ -2147,9 +2147,9 @@ int main (void) {
       pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
                            &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
 
-      grid_unpacked[0] = unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
+      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
                                      pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
+      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
                                      &pack_dble_buf_data_size,
                                      pack_uint_buf+pack_uint_buf_data_size,
                                      &pack_uint_buf_data_size);
@@ -2207,9 +2207,9 @@ int main (void) {
       pack_grid(cell_grid, &pack_dble_buf, pack_dble_buf_data_size, &pack_dble_buf_data_size, &pack_dble_buf_size,
                            &pack_uint_buf, pack_uint_buf_data_size, &pack_uint_buf_data_size, &pack_uint_buf_size);
 
-      grid_unpacked[0] = unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
+      grid_unpacked[0] = yac_unpack_grid(pack_dble_buf, &pack_dble_buf_data_size,
                                      pack_uint_buf, &pack_uint_buf_data_size);
-      grid_unpacked[1] = unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
+      grid_unpacked[1] = yac_unpack_grid(pack_dble_buf+pack_dble_buf_data_size,
                                      &pack_dble_buf_data_size,
                                      pack_uint_buf+pack_uint_buf_data_size,
                                      &pack_uint_buf_data_size);

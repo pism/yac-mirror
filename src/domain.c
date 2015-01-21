@@ -833,7 +833,7 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
 
    struct grid * grid;
 
-   grid = unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
+   grid = yac_unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
 
    unsigned i;
 
