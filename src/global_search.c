@@ -20,7 +20,7 @@
  *
  * \endmsc
  *
- * -# The routine \ref global_search_new initiates the exchange of global ranks
+ * -# The routine \ref yac_global_search_new initiates the exchange of global ranks
  *    between the source and target domains (see
  *    \ref global_search_communication_rank_exchange).
  * -# When the global ranks are exchanged:
@@ -69,7 +69,7 @@
  *
  * \endmsc
  *
- * -# In \ref global_search_new the processes of each domain (source and target)
+ * -# In \ref yac_global_search_new the processes of each domain (source and target)
  *    compute the matching between their ranks in their domain communicator and the
  *    ranks in the global communicator, which contains of the union of both domains.
  * -# The roots of both domains send the global ranks of their domain to the global
@@ -1326,7 +1326,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
       if (i == search->remote_domain_size) {
 
          // There is no one to receive the ranks of the local domain, which were
-         // sent by the the root of the local domain in global_search_new. Therefore,
+         // sent by the the root of the local domain in \ref yac_global_search_new. Therefore,
          // we have to receive this message here and send the ranks of the local domain
          // to the root of the remote domain
          yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
@@ -1407,11 +1407,11 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
    }
 }
 
-struct global_search * global_search_new(struct domain * local_domain,
-                                         char * remote_domain_name,
-                                         struct communicator * comm,
-                                         unsigned local_domain_is_source,
-                                         unsigned local_domain_is_target) {
+struct global_search * yac_global_search_new(struct domain * local_domain,
+                                             char * remote_domain_name,
+                                             struct communicator * comm,
+                                             unsigned local_domain_is_source,
+                                             unsigned local_domain_is_target) {
 
    struct global_search * search;
 
@@ -1495,7 +1495,7 @@ struct global_search * global_search_new(struct domain * local_domain,
    return search;
 }
 
-void enddef_global_search(struct global_search * search) {
+void yac_enddef_global_search(struct global_search * search) {
 
    // wait until all requests are handled
    yac_comm_wait(search->comm, search->tags.global_search_recv_domain_ranks_header);
@@ -1517,8 +1517,8 @@ void enddef_global_search(struct global_search * search) {
    }
 }
 
-struct grid_search * get_subdomain_grid_search(struct global_search * search,
-                                               unsigned subdomain_idx) {
+struct grid_search * yac_get_subdomain_grid_search(struct global_search * search,
+                                                   unsigned subdomain_idx) {
 
    if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
@@ -1529,8 +1529,8 @@ struct grid_search * get_subdomain_grid_search(struct global_search * search,
    return search->grid_search[subdomain_idx];
 }
 
-int source_process_has_overlap_with(struct global_search * search,
-                                    int rank) {
+int yac_source_process_has_overlap_with(struct global_search * search,
+                                        int rank) {
 
    if (!search->local_domain_is_source)
       abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
@@ -1544,7 +1544,7 @@ int source_process_has_overlap_with(struct global_search * search,
    return (i != search->num_overlapping_tgt_processes);
 }
 
-int target_process_has_overlap_with(struct global_search * search,
+int yac_target_process_has_overlap_with(struct global_search * search,
                                     int rank) {
 
    if (!search->local_domain_is_target)
@@ -1560,8 +1560,8 @@ int target_process_has_overlap_with(struct global_search * search,
    return (i != search->num_overlapping_src_processes);
 }
 
-struct dep_list const * get_matching_local_cell_ids(struct global_search * search,
-                                                    unsigned rank) {
+struct dep_list const * yac_get_matching_local_cell_ids(struct global_search * search,
+                                                        unsigned rank) {
 
    if (!search->local_domain_is_target)
       abort_message ( "ERROR: local domain is not registered as a target.",
@@ -1583,7 +1583,7 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search * searc
       return NULL;
 }
 
-struct source_search_results const * get_search_results_for_tgt_cell (
+struct source_search_results const * yac_get_search_results_for_tgt_cell (
    struct global_search * search, int global_cell_id) {
 
    int min = 0, max = search->num_src_search_results - 1;
@@ -1605,7 +1605,7 @@ struct source_search_results const * get_search_results_for_tgt_cell (
    return NULL;
 }
 
-void get_search_results_for_tgt_cells (
+void yac_get_search_results_for_tgt_cells (
    struct global_search * search, int * global_cell_ids,
    unsigned num_global_cell_ids,
    struct source_search_results const ** results) {
@@ -1640,12 +1640,12 @@ void get_search_results_for_tgt_cells (
    }
 }
 
-struct communicator * get_communicator(struct global_search * search) {
+struct communicator * yac_get_communicator(struct global_search * search) {
 
    return search->comm;
 }
 
-unsigned get_lowest_local_domain_rank(struct global_search * search) {
+unsigned yac_get_lowest_local_domain_rank(struct global_search * search) {
 
    unsigned i, lowest;
 
@@ -1657,7 +1657,7 @@ unsigned get_lowest_local_domain_rank(struct global_search * search) {
    return lowest;
 }
 
-unsigned get_lowest_remote_domain_rank(struct global_search * search) {
+unsigned yac_get_lowest_remote_domain_rank(struct global_search * search) {
 
    unsigned i, lowest;
 
@@ -1669,33 +1669,33 @@ unsigned get_lowest_remote_domain_rank(struct global_search * search) {
    return lowest;
 }
 
-unsigned get_num_remote_domain_ranks(struct global_search * search) {
+unsigned yac_get_num_remote_domain_ranks(struct global_search * search) {
 
    return search->remote_domain_size;
 }
 
-unsigned const * get_remote_domain_ranks(struct global_search * search) {
+unsigned const * yac_get_remote_domain_ranks(struct global_search * search) {
 
    return search->remote_domain_ranks;
 }
 
-char const * get_local_domain_name(struct global_search * search) {
+char const * yac_get_local_domain_name(struct global_search * search) {
 
    return search->local_domain->name;
 }
 
-struct domain * get_local_domain(struct global_search * search) {
+struct domain * yac_get_local_domain(struct global_search * search) {
 
    return search->local_domain;
 }
 
-char const * get_remote_domain_name(struct global_search * search) {
+char const * yac_get_remote_domain_name(struct global_search * search) {
 
    return search->remote_domain_name;
 }
 
-struct domain * get_remote_domain(struct global_search * search,
-                                  unsigned remote_domain_rank) {
+struct domain * yac_get_remote_domain(struct global_search * search,
+                                      unsigned remote_domain_rank) {
 
    for (unsigned i = 0; i < search->num_remote_domains; ++i)
       if (search->remote_domains[i].rank == remote_domain_rank)
@@ -1704,7 +1704,7 @@ struct domain * get_remote_domain(struct global_search * search,
    return NULL;
 }
 
-void global_search_delete(struct global_search * search) {
+void yac_global_search_delete(struct global_search * search) {
 
    if (search == NULL)
       return;

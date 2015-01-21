@@ -229,14 +229,14 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    struct communicator * search_comm, * halo_comm;
 
-   search_comm = get_communicator(search);
+   search_comm = yac_get_communicator(search);
    halo_comm = interp_src->interp_data->halo_comm;
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(search);
-   remote_domain_name = get_remote_domain_name(search);
+   local_domain_name  = yac_get_local_domain_name(search);
+   remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * remote_field_name;
 
@@ -303,14 +303,14 @@ generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
 
    struct communicator * search_comm, * halo_comm;
 
-   search_comm = get_communicator(search);
+   search_comm = yac_get_communicator(search);
    halo_comm = interp_src->interp_data->halo_comm;
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(search);
-   remote_domain_name = get_remote_domain_name(search);
+   local_domain_name  = yac_get_local_domain_name(search);
+   remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * remote_field_name;
 
@@ -967,12 +967,12 @@ yac_new_field_interpolation_gen_src(struct points *** points,
 
    interp_src->vtable = &field_interpolation_gen_src_vtable;
    interp_src->search = search;
-   interp_src->interp_data->comm = get_communicator(search);
+   interp_src->interp_data->comm = yac_get_communicator(search);
    interp_src->interp_data->num_subdomains =
-     yac_get_num_subdomains(get_local_domain(search));
+     yac_get_num_subdomains(yac_get_local_domain(search));
    interp_src->interp_data->num_pointsets = num_pointsets;
    interp_src->interp_data->halo_comm =
-     yac_get_domain_comm(get_local_domain(search));
+     yac_get_domain_comm(yac_get_local_domain(search));
    interp_src->methods = methods;
    generate_field_interpolation_gen_tag(interp_src, field_config_name,
                                         other_field_config_name);
@@ -997,7 +997,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
 
    unsigned num_open_target_requests = 0;
    for (i = 0; i < comm_size; ++i)
-      if (source_process_has_overlap_with(interp_src->search, i))
+      if (yac_source_process_has_overlap_with(interp_src->search, i))
          num_open_target_requests++;
 
    struct temp_point_search_data * search_data;
@@ -1045,7 +1045,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
 
    if (num_open_target_requests > 0) {
 
-      unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
+      unsigned target_rank = yac_get_lowest_remote_domain_rank(interp_src->search);
 
       // get the target point location
       yac_comm_recv_callback(1, COMM_INT, target_rank,
@@ -1055,7 +1055,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                              NULL, MSG_PRIO_HIGH);
 
       for (i = 0; i < comm_size; ++i)
-         if (source_process_has_overlap_with(interp_src->search, i))
+         if (yac_source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
             yac_comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
@@ -1064,7 +1064,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                    MSG_PRIO_HIGH);
    } else {
 
-      unsigned target_rank = get_lowest_remote_domain_rank(interp_src->search);
+      unsigned target_rank = yac_get_lowest_remote_domain_rank(interp_src->search);
 
       // get the target point location
       yac_comm_recv_callback(1, COMM_INT, target_rank,
@@ -1085,7 +1085,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                   sizeof(*(halo_search_data->locations)));
          for (j = 0; j < interp_src->interp_data->num_pointsets; ++j)
             halo_search_data->locations[j] = points[0][j]->location;
-         halo_search_data->local_domain = get_local_domain(interp_src->search);
+         halo_search_data->local_domain = yac_get_local_domain(interp_src->search);
          halo_search_data->interp_src = interp_src;
 
          // the matching send can be found in the routine \ref send_halo_requests

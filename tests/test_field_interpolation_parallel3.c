@@ -226,8 +226,8 @@ void submain_2(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 1", global_comm, 1, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1);
+   yac_enddef_global_search(search);
 
    struct points points_corner[2], points_cells[2], points_edge[2];
    double cell_coordinates_x[2][2][2]  =
@@ -631,7 +631,7 @@ void submain_2(struct communicator * global_comm,
    //--------
 
    yac_coupling_field_delete(field);
-   global_search_delete(search);
+   yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
       delete_grid(grid[i]);
@@ -764,8 +764,8 @@ void submain_1(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 2", global_comm, 1, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1);
+   yac_enddef_global_search(search);
 
    struct points points_corner[2], points_edge[2];
    double edge_coordinates_x[2][2][13] =
@@ -1149,7 +1149,7 @@ void submain_1(struct communicator * global_comm,
    //---------
 
    yac_coupling_field_delete(field);
-   global_search_delete(search);
+   yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
       delete_grid(grid[i]);

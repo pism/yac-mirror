@@ -254,7 +254,7 @@ generate_interpolation_method_stack(
       {
         interp_method =
           new_interpolation_method_nnn_mask(
-            search,  yac_get_coupling_field_domain(transient->field),
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
@@ -1254,11 +1254,11 @@ void generate_global_search_information() {
         curr_comp_pair->domain_pairs + domain_pair_idx;
 
       curr_domain_pair->search =
-        global_search_new(curr_domain_pair->local_domain,
-                          curr_domain_pair->remote_domain_name,
-                          curr_comp_pair->comm,
-                          curr_domain_pair->local_is_source,
-                          curr_domain_pair->local_is_target);
+        yac_global_search_new(curr_domain_pair->local_domain,
+                              curr_domain_pair->remote_domain_name,
+                              curr_comp_pair->comm,
+                              curr_domain_pair->local_is_source,
+                              curr_domain_pair->local_is_target);
     }
   }
 
@@ -1276,7 +1276,7 @@ void generate_global_search_information() {
       struct domain_pair_couple * curr_domain_pair =
         curr_comp_pair->domain_pairs + domain_pair_idx;
 
-      enddef_global_search(curr_domain_pair->search);
+      yac_enddef_global_search(curr_domain_pair->search);
     }
   }
 }
@@ -1528,9 +1528,9 @@ static void determine_unique_field_interpolation_configs() {
 
       struct global_search * search =
         curr_comp_pair->transients[0].search;
-      struct communicator * comm = get_communicator(search);
-      unsigned remote_comp_root_rank = get_lowest_remote_domain_rank(search);
-      unsigned local_comp_root_rank = get_lowest_local_domain_rank(search);
+      struct communicator * comm = yac_get_communicator(search);
+      unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
+      unsigned local_comp_root_rank = yac_get_lowest_local_domain_rank(search);
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
@@ -1585,7 +1585,7 @@ static void determine_unique_field_interpolation_configs() {
         struct global_search * search =
           curr_comp_pair->transients[0].search;
 
-        comm = get_communicator(search);
+        comm = yac_get_communicator(search);
         comp_pair_comm[i] = comm;
 
         char tag_str[1024];
@@ -1605,8 +1605,8 @@ static void determine_unique_field_interpolation_configs() {
 
       if (local_comp_root_rank == yac_get_comm_rank(comm)) {
 
-        unsigned num_remote_ranks = get_num_remote_domain_ranks(search);
-        unsigned const * remote_ranks = get_remote_domain_ranks(search);
+        unsigned num_remote_ranks = yac_get_num_remote_domain_ranks(search);
+        unsigned const * remote_ranks = yac_get_remote_domain_ranks(search);
 
         // send field_interpolation_config_idx's of local component to all ranks
         // of other component
@@ -1840,7 +1840,7 @@ static void
 free_domain_pair(struct domain_pair_couple * domain_pair) {
 
   free(domain_pair->remote_domain_name);
-  global_search_delete(domain_pair->search);
+  yac_global_search_delete(domain_pair->search);
 }
 
 static void

@@ -111,13 +111,13 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
    struct communicator * comm;
 
-   comm = get_communicator(search);
+   comm = yac_get_communicator(search);
 
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(search);
-   target_domain_name = get_remote_domain_name(search);
+   source_domain_name = yac_get_local_domain_name(search);
+   target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -153,7 +153,7 @@ new_interpolation_method_fixed(double fixed_value,
 
    method->fixed_value = fixed_value;
    method->search = search;
-   method->comm = yac_get_domain_comm(get_local_domain(search));;
+   method->comm = yac_get_domain_comm(yac_get_local_domain(search));;
    method->vtable = &interpolation_method_fixed_vtable;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;

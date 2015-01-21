@@ -169,13 +169,13 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp
 
    struct communicator * search_comm;
 
-   search_comm = get_communicator(search);
+   search_comm = yac_get_communicator(search);
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(search);
-   remote_domain_name = get_remote_domain_name(search);
+   local_domain_name  = yac_get_local_domain_name(search);
+   remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * local_field_name;
    char const * remote_field_name;
@@ -230,13 +230,13 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    struct communicator * search_comm;
 
-   search_comm = get_communicator(search);
+   search_comm = yac_get_communicator(search);
 
    char const * local_domain_name;
    char const * remote_domain_name;
 
-   local_domain_name  = get_local_domain_name(search);
-   remote_domain_name = get_remote_domain_name(search);
+   local_domain_name  = yac_get_local_domain_name(search);
+   remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * local_field_name;
    char const * remote_field_name;
@@ -351,13 +351,13 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
    unsigned num_subdomains;
 
-   num_subdomains = yac_get_num_subdomains(get_local_domain(search));
+   num_subdomains = yac_get_num_subdomains(yac_get_local_domain(search));
 
    unsigned i, j;
 
    struct dep_list const * search_results;
 
-   search_results = get_matching_local_cell_ids(search, rank);
+   search_results = yac_get_matching_local_cell_ids(search, rank);
 
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
@@ -401,7 +401,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
 
       int const * subdomain_global_ids;
 
-      subdomain_global_ids = yac_get_global_ids(get_local_domain(search), i, point_location);
+      subdomain_global_ids = yac_get_global_ids(yac_get_local_domain(search), i, point_location);
 
       if (subdomain_global_ids == NULL)
          abort_message("ERROR(field_interpolation_gen_tgt):global cell ids "
@@ -455,7 +455,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                              struct mask *** masks, unsigned points_idx, unsigned rank) {
 
    unsigned num_subdomains;
-   struct domain * domain = get_local_domain(search);
+   struct domain * domain = yac_get_local_domain(search);
 
    num_subdomains = yac_get_num_subdomains(domain);
 
@@ -473,7 +473,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
    struct dep_list const * search_results;
 
-   search_results = get_matching_local_cell_ids(search, rank);
+   search_results = yac_get_matching_local_cell_ids(search, rank);
 
    if (search_results == NULL) return;
 
@@ -660,7 +660,7 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
 
    search_data = malloc(1 * sizeof(*search_data));
 
-   search_data->local_domain = get_local_domain(search);
+   search_data->local_domain = yac_get_local_domain(search);
    search_data->point_location = point_location;
    search_data->interp_tgt = interp_tgt;
 
@@ -713,8 +713,8 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 
    unsigned comm_rank, comm_size;
 
-   comm_rank = yac_get_comm_rank(get_communicator(search);
-   comm_size = yac_get_comm_size(get_communicator(search);
+   comm_rank = yac_get_comm_rank(yac_get_communicator(search);
+   comm_size = yac_get_comm_size(yac_get_communicator(search);
 
    int **cell_has_overlap;
    unsigned num_subdomains;
@@ -736,7 +736,7 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 
       struct dep_list const * overlapping_cells;
 
-      overlapping_cells = get_matching_local_cell_ids(search, i);
+      overlapping_cells = yac_get_matching_local_cell_ids(search, i);
 
       if (overlapping_cells == NULL) continue;
 
@@ -763,13 +763,13 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 
       int local_domain_hash, remote_domain_hash;
 
-      local_domain_hash = hash(get_local_domain_name(search));
-      remote_domain_hash = hash(get_remote_domain_name(search));
+      local_domain_hash = hash(yac_get_local_domain_name(search));
+      remote_domain_hash = hash(yac_get_remote_domain_name(search));
 
       fprintf(stderr, "The following %d target cells of target domain \"%s\"(%d) have no"
                       " overlap with the source domain \"%s\"(%d).\n", num_missing_cells,
-              get_local_domain_name(search), local_domain_hash,
-              get_remote_domain_name(search), remote_domain_hash);
+              yac_get_local_domain_name(search), local_domain_hash,
+              yac_get_remote_domain_name(search), remote_domain_hash);
       fprintf(stderr, "rank|tgt domain|src domain|subdomain id|local cell id|"
                       "global cell id\n");
 
@@ -814,10 +814,10 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
 
    interp_tgt->vtable = &field_interpolation_gen_tgt_vtable;
    interp_tgt->interp_data->num_subdomains =
-     yac_get_num_subdomains(get_local_domain(search));
-   interp_tgt->interp_data->comm = get_communicator(search);
+     yac_get_num_subdomains(yac_get_local_domain(search));
+   interp_tgt->interp_data->comm = yac_get_communicator(search);
 #ifdef DEBUG
-   interp_tgt->domain = get_local_domain(search);
+   interp_tgt->domain = yac_get_local_domain(search);
    interp_tgt->point_location = points[0][points_idx]->location;
 #endif
    interp_tgt->interp_data->reference_counter = 1;
@@ -832,10 +832,10 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    comm_rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
 
    // if this is the target process with the lowest rank
-   if (comm_rank == get_lowest_local_domain_rank(search)) {
+   if (comm_rank == yac_get_lowest_local_domain_rank(search)) {
 
-      unsigned remote_domain_size = get_num_remote_domain_ranks(search);
-      unsigned const * remote_domain_ranks = get_remote_domain_ranks(search);
+      unsigned remote_domain_size = yac_get_num_remote_domain_ranks(search);
+      unsigned const * remote_domain_ranks = yac_get_remote_domain_ranks(search);
       int tgt_location = points[0][points_idx]->location;
 
       // send the target location to all source processes, because source
@@ -854,7 +854,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    num_result_requests = 0;
 
    for (i = 0; i < comm_size; ++i) {
-      has_overlap[i] = target_process_has_overlap_with(search, i);
+      has_overlap[i] = yac_target_process_has_overlap_with(search, i);
       if (has_overlap[i])
          num_result_requests++;
    }

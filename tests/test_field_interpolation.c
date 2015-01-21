@@ -145,13 +145,13 @@ int main(void) {
 
          struct global_search * search[2];
 
-         search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-         search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+         search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
          // finish initialisation of global search
 
-         enddef_global_search(search[0]);
-         enddef_global_search(search[1]);
+         yac_enddef_global_search(search[0]);
+         yac_enddef_global_search(search[1]);
 
          // define points
 
@@ -246,8 +246,8 @@ int main(void) {
       free_points(points+0);
       free_points(points+1);
 
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -360,13 +360,13 @@ int main(void) {
 
          struct global_search * search[2];
 
-         search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-         search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+         search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
          // finish initialisation of global search
 
-         enddef_global_search(search[0]);
-         enddef_global_search(search[1]);
+         yac_enddef_global_search(search[0]);
+         yac_enddef_global_search(search[1]);
 
          // define points
 
@@ -461,8 +461,8 @@ int main(void) {
       free_points(points+0);
       free_points(points+1);
 
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);

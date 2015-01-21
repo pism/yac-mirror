@@ -195,17 +195,17 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search[0]);
-         enddef_global_search(search[1]);
-         enddef_global_search(search[2]);
+         yac_enddef_global_search(search[0]);
+         yac_enddef_global_search(search[1]);
+         yac_enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -374,9 +374,9 @@ int main (void) {
       free_points(cell_points_src+0);
       free_points(cell_points_src+1);
 
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
-      global_search_delete(search[2]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
+      yac_global_search_delete(search[2]);
 
       yac_free_domain(&l_domain_p1_src);
       yac_free_domain(&l_domain_p2_src);

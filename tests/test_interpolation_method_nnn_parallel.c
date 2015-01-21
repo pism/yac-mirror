@@ -299,11 +299,11 @@ void source_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "target_domain", global_comm, 1,0);
+   search = yac_global_search_new(&domain, "target_domain", global_comm, 1,0);
 
    // finish initialisation of global search
 
-   enddef_global_search(search);
+   yac_enddef_global_search(search);
 
    // points
 
@@ -555,7 +555,7 @@ void source_main(struct communicator * global_comm,
       delete_interpolation_method_data_request_stack(data_request_+j, 1);
    }
 
-   global_search_delete(search);
+   yac_global_search_delete(search);
    yac_free_domain(&domain);
    free_mask(&mask);
    free_points(&points);
@@ -629,10 +629,10 @@ void target_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "source_domain", global_comm, 0, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "source_domain", global_comm, 0, 1);
+   yac_enddef_global_search(search);
 
-   global_search_delete(search);
+   yac_global_search_delete(search);
    yac_free_domain(&domain);
    delete_grid(grid);
 

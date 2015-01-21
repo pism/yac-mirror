@@ -159,13 +159,13 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+      search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -177,13 +177,13 @@ int main (void) {
 
       struct source_search_results const * src_search_results[4];
 
-      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+      yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
-            get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+            yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
 
          if (src_search_results[i] != curr_result)
             PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
@@ -221,10 +221,10 @@ int main (void) {
             PUT_ERR("error in get_search_results_for_tgt_cell; other source ranks\n");
       }
 
-      if (source_process_has_overlap_with(search[0], 0))
+      if (yac_source_process_has_overlap_with(search[0], 0))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-      if (!source_process_has_overlap_with(search[0], 1))
+      if (!yac_source_process_has_overlap_with(search[0], 1))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       //---------------------
@@ -233,7 +233,7 @@ int main (void) {
 
       struct dep_list const * matching_local_cells;
 
-      matching_local_cells = get_matching_local_cell_ids(search[1], 0);
+      matching_local_cells = yac_get_matching_local_cell_ids(search[1], 0);
 
       if (matching_local_cells->num_elements != 1)
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
@@ -247,17 +247,17 @@ int main (void) {
                      (int*)ref_matching_local_cell_ids, 4))
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
-      if (target_process_has_overlap_with(search[1], 1))
+      if (yac_target_process_has_overlap_with(search[1], 1))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
-      if (!target_process_has_overlap_with(search[1], 0))
+      if (!yac_target_process_has_overlap_with(search[1], 0))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -367,13 +367,13 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+      search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -383,13 +383,13 @@ int main (void) {
 
       struct source_search_results const * src_search_results[4];
 
-      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+      yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
-            get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+            yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
 
          if (src_search_results[i] != curr_result)
             PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
@@ -398,10 +398,10 @@ int main (void) {
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
       }
 
-      if (source_process_has_overlap_with(search[0], 0))
+      if (yac_source_process_has_overlap_with(search[0], 0))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-      if (source_process_has_overlap_with(search[0], 1))
+      if (yac_source_process_has_overlap_with(search[0], 1))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       //---------------------
@@ -410,22 +410,22 @@ int main (void) {
 
       struct dep_list const * matching_local_cells;
 
-      matching_local_cells = get_matching_local_cell_ids(search[1], 0);
+      matching_local_cells = yac_get_matching_local_cell_ids(search[1], 0);
 
       if (matching_local_cells != NULL)
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
-      if (target_process_has_overlap_with(search[1], 1))
+      if (yac_target_process_has_overlap_with(search[1], 1))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
-      if (target_process_has_overlap_with(search[1], 0))
+      if (yac_target_process_has_overlap_with(search[1], 0))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -536,13 +536,13 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+      search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -552,13 +552,13 @@ int main (void) {
 
       struct source_search_results const * src_search_results[4];
 
-      get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
+      yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
       for (i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
-            get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
+            yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
 
          if (src_search_results[i] != curr_result)
             PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
@@ -567,10 +567,10 @@ int main (void) {
             PUT_ERR("error in get_search_results_for_tgt_cell (onedirectional 2 PEs)\n");
       }
 
-      if (source_process_has_overlap_with(search[0], 0))
+      if (yac_source_process_has_overlap_with(search[0], 0))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-      if (source_process_has_overlap_with(search[0], 1))
+      if (yac_source_process_has_overlap_with(search[0], 1))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       //---------------------
@@ -579,22 +579,22 @@ int main (void) {
 
       struct dep_list const * matching_local_cells;
 
-      matching_local_cells = get_matching_local_cell_ids(search[1], 0);
+      matching_local_cells = yac_get_matching_local_cell_ids(search[1], 0);
 
       if (matching_local_cells != NULL)
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
-      if (target_process_has_overlap_with(search[1], 1))
+      if (yac_target_process_has_overlap_with(search[1], 1))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
-      if (target_process_has_overlap_with(search[1], 0))
+      if (yac_target_process_has_overlap_with(search[1], 0))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -703,13 +703,13 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,1);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 1,1);
+      search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,1);
+      search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 1,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -724,13 +724,13 @@ int main (void) {
 
          struct source_search_results const * src_search_results[4];
 
-         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 4,
+         yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 4,
                                           src_search_results);
 
          for (i = 0; i < 4; ++i) {
 
             struct source_search_results const * curr_result =
-               get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[i]);
+               yac_get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[i]);
 
             if (src_search_results[i] != curr_result)
                PUT_ERR("error in get_search_results_for_tgt_cells (bidirectional 2 PEs)\n");
@@ -768,10 +768,10 @@ int main (void) {
                PUT_ERR("error in get_search_results_for_tgt_cell; other source ranks\n");
          }
 
-         if (!source_process_has_overlap_with(search[k], k^1))
+         if (!yac_source_process_has_overlap_with(search[k], k^1))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-         if (source_process_has_overlap_with(search[k], k))
+         if (yac_source_process_has_overlap_with(search[k], k))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
 
@@ -783,7 +783,7 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
-         matching_local_cells = get_matching_local_cell_ids(search[k], k^1);
+         matching_local_cells = yac_get_matching_local_cell_ids(search[k], k^1);
 
          if (matching_local_cells->num_elements != 1)
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
@@ -797,10 +797,10 @@ int main (void) {
                         (int*)ref_matching_local_cell_ids, 4))
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
-         if (!target_process_has_overlap_with(search[k], k^1))
+         if (!yac_target_process_has_overlap_with(search[k], k^1))
             PUT_ERR("error in routine target_process_has_overlap_with\n");
 
-         if (target_process_has_overlap_with(search[k], k))
+         if (yac_target_process_has_overlap_with(search[k], k))
             PUT_ERR("error in routine target_process_has_overlap_with\n");
       }
 
@@ -808,8 +808,8 @@ int main (void) {
       // cleanunp
       //---------------
 
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -943,15 +943,15 @@ int main (void) {
 
       struct global_search * search[3];
 
-      search[0] = global_search_new(&l_domain_source_p1, "target", comm_source_p1, 1,0);
-      search[1] = global_search_new(&l_domain_source_p2, "target", comm_source_p2, 1,0);
-      search[2] = global_search_new(&l_domain_target, "source", comm_target, 0,1);
+      search[0] = yac_global_search_new(&l_domain_source_p1, "target", comm_source_p1, 1,0);
+      search[1] = yac_global_search_new(&l_domain_source_p2, "target", comm_source_p2, 1,0);
+      search[2] = yac_global_search_new(&l_domain_target, "source", comm_target, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
-      enddef_global_search(search[2]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
+      yac_enddef_global_search(search[2]);
 
       //---------------------
       // check source results
@@ -969,13 +969,13 @@ int main (void) {
 
          struct source_search_results const * src_search_results[9];
 
-         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k], 9,
+         yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k], 9,
                                           src_search_results);
 
          for (i = 0; i < 9; ++i) {
 
             struct source_search_results const * curr_result =
-               get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[k][i]);
+               yac_get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[k][i]);
 
             if (src_search_results[i] != curr_result)
                PUT_ERR("error in get_search_results_for_tgt_cells (onedirectional 2 PEs)\n");
@@ -1020,13 +1020,13 @@ int main (void) {
             }
          }
 
-         if (source_process_has_overlap_with(search[k], k))
+         if (yac_source_process_has_overlap_with(search[k], k))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-         if (source_process_has_overlap_with(search[k], k^1))
+         if (yac_source_process_has_overlap_with(search[k], k^1))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-         if (!source_process_has_overlap_with(search[k], 2))
+         if (!yac_source_process_has_overlap_with(search[k], 2))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       }
@@ -1039,7 +1039,7 @@ int main (void) {
 
       for (k = 0; k < 2; ++k) {
 
-         matching_local_cells = get_matching_local_cell_ids(search[2], k);
+         matching_local_cells = yac_get_matching_local_cell_ids(search[2], k);
 
          if (matching_local_cells->num_elements != 1)
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
@@ -1054,20 +1054,20 @@ int main (void) {
                         (int*)ref_matching_local_cell_ids[k], 6))
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 
-         if (!target_process_has_overlap_with(search[2], k))
+         if (!yac_target_process_has_overlap_with(search[2], k))
             PUT_ERR("error in routine target_process_has_overlap_with\n");
       }
 
-      if (target_process_has_overlap_with(search[2], 2))
+      if (yac_target_process_has_overlap_with(search[2], 2))
          PUT_ERR("error in routine target_process_has_overlap_with\n");
 
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
-      global_search_delete(search[2]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
+      yac_global_search_delete(search[2]);
 
       yac_free_domain(&l_domain_source_p1);
       yac_free_domain(&l_domain_source_p2);
@@ -1205,13 +1205,13 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&domain_p1, "p2 domain", comm[0], 1,1);
-      search[1] = global_search_new(&domain_p2, "p1 domain", comm[1], 1,1);
+      search[0] = yac_global_search_new(&domain_p1, "p2 domain", comm[0], 1,1);
+      search[1] = yac_global_search_new(&domain_p2, "p1 domain", comm[1], 1,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
@@ -1237,14 +1237,14 @@ int main (void) {
 
          struct source_search_results const * src_search_results[16];
 
-         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 16,
+         yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 16,
                                           src_search_results);
 
          // for all target points
          for (j = 0; j < 16; ++j) {
 
             struct source_search_results const * curr_result =
-               get_search_results_for_tgt_cell(search[k], j);
+               yac_get_search_results_for_tgt_cell(search[k], j);
 
             if (curr_result != src_search_results[j])
                   PUT_ERR("error in get_search_results_for_tgt_cells "
@@ -1298,18 +1298,18 @@ int main (void) {
             }
          }
 
-         if (!source_process_has_overlap_with(search[k], k^1))
+         if (!yac_source_process_has_overlap_with(search[k], k^1))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-         if (source_process_has_overlap_with(search[k], k))
+         if (yac_source_process_has_overlap_with(search[k], k))
             PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&domain_p1);
       yac_free_domain(&domain_p2);
@@ -1421,35 +1421,35 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-      search[1] = global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+      search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
+      search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
 
       // finish initialisation of global search
 
-      enddef_global_search(search[0]);
-      enddef_global_search(search[1]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
 
       //---------------------
       // check source results
       //---------------------
 
-      if (source_process_has_overlap_with(search[0], 0))
+      if (yac_source_process_has_overlap_with(search[0], 0))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
-      if (source_process_has_overlap_with(search[0], 1))
+      if (yac_source_process_has_overlap_with(search[0], 1))
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       // for all global target cell ids
       for (i = 0; i < 4; ++i)
-         if (get_search_results_for_tgt_cell(search[0], i) != NULL)
+         if (yac_get_search_results_for_tgt_cell(search[0], i) != NULL)
             PUT_ERR("error in routine get_search_results_for_tgt_cell "
                     "(onedirectional 2 PEs)\n");
 
       //---------------
       // cleanup
       //---------------
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
 
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
@@ -1591,15 +1591,15 @@ int main (void) {
 
       struct global_search * search[4];
 
-      search[0] = global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
-      search[1] = global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
-      search[2] = global_search_new(domain_d2+0, "domain a", global_comm[0], 1,1);
-      search[3] = global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
+      search[0] = yac_global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
+      search[1] = yac_global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
+      search[2] = yac_global_search_new(domain_d2+0, "domain a", global_comm[0], 1,1);
+      search[3] = yac_global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
 
       // finish initialisation of global search
 
       for (i = 0; i < 4; ++i)
-         enddef_global_search(search[i]);
+         yac_enddef_global_search(search[i]);
 
       //---------------------
       // check source results
@@ -1647,14 +1647,14 @@ int main (void) {
 
             struct source_search_results const * src_search_results[16];
 
-            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+            yac_get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
                                              16, src_search_results);
 
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
-                  get_search_results_for_tgt_cell(search[l*2+k], j);
+                  yac_get_search_results_for_tgt_cell(search[l*2+k], j);
 
                if (curr_result != src_search_results[j])
                   PUT_ERR("error in get_search_results_for_tgt_cells "
@@ -1708,7 +1708,7 @@ int main (void) {
             }
 
             for (i = 0; i < 3; ++i)
-               if (source_process_has_overlap_with(search[l*2+k], i) !=
+               if (yac_source_process_has_overlap_with(search[l*2+k], i) !=
                    ref_has_overlap_with[l][i])
                   PUT_ERR("error in routine source_process_has_overlap_with "
                           "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
@@ -1719,7 +1719,7 @@ int main (void) {
       // cleanup
       //---------------
       for (i = 0; i < 4; ++i)
-         global_search_delete(search[i]);
+         yac_global_search_delete(search[i]);
 
       for (i = 0; i < 2; ++i) {
 
@@ -1867,15 +1867,15 @@ int main (void) {
 
       struct global_search * search[4];
 
-      search[0] = global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
-      search[1] = global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
-      search[2] = global_search_new(domain_d2+0, "domain a", global_comm[1], 1,1);
-      search[3] = global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
+      search[0] = yac_global_search_new(domain_d1+0, "domain b", global_comm[0], 1,1);
+      search[1] = yac_global_search_new(domain_d1+1, "domain b", global_comm[1], 1,1);
+      search[2] = yac_global_search_new(domain_d2+0, "domain a", global_comm[1], 1,1);
+      search[3] = yac_global_search_new(domain_d2+1, "domain a", global_comm[2], 1,1);
 
       // finish initialisation of global search
 
       for (i = 0; i < 4; ++i)
-         enddef_global_search(search[i]);
+         yac_enddef_global_search(search[i]);
 
       //---------------------
       // check source results
@@ -1924,14 +1924,14 @@ int main (void) {
 
             struct source_search_results const * src_search_results[16];
 
-            get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
+            yac_get_search_results_for_tgt_cells(search[l*2+k], ref_global_tgt_ids,
                                              16, src_search_results);
 
             // for all target points
             for (j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
-                  get_search_results_for_tgt_cell(search[l*2+k], j);
+                  yac_get_search_results_for_tgt_cell(search[l*2+k], j);
 
                if (curr_result != src_search_results[j])
                   PUT_ERR("error in get_search_results_for_tgt_cells "
@@ -1985,7 +1985,7 @@ int main (void) {
             }
 
             for (i = 0; i < 3; ++i)
-               if (source_process_has_overlap_with(search[l*2+k], i) !=
+               if (yac_source_process_has_overlap_with(search[l*2+k], i) !=
                    ref_has_overlap_with[l][i])
                   PUT_ERR("error in routine source_process_has_overlap_with "
                           "(bidirectional 3 PEs, 2 PEs per domain, common global root)\n");
@@ -1996,7 +1996,7 @@ int main (void) {
       // cleanup
       //---------------
       for (i = 0; i < 4; ++i)
-         global_search_delete(search[i]);
+         yac_global_search_delete(search[i]);
 
       for (i = 0; i < 2; ++i) {
 
@@ -2186,9 +2186,9 @@ int main (void) {
       struct global_search * search[NUM_SRC + NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         search[i] = global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+         search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
       for (int i = 0; i < NUM_TGT; ++i)
-         search[NUM_SRC + i] = global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+         search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
 
       //---------------------
       // check source results
@@ -2229,7 +2229,7 @@ int main (void) {
          struct source_search_results const *
             src_search_results[ref_num_tgt_cells[k]];
 
-         get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k],
+         yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k],
                                           ref_num_tgt_cells[k],
                                           src_search_results);
 
@@ -2237,7 +2237,7 @@ int main (void) {
          for (int j = 0; j < ref_num_tgt_cells[k]; ++j) {
 
             struct source_search_results const * curr_result =
-               get_search_results_for_tgt_cell(search[k],
+               yac_get_search_results_for_tgt_cell(search[k],
                                                ref_global_tgt_ids[k][j]);
 
             if (curr_result != src_search_results[j])
@@ -2287,7 +2287,7 @@ int main (void) {
          }
 
          for (i = 3; i < 4; ++i)
-            if (!source_process_has_overlap_with(search[k], i))
+            if (!yac_source_process_has_overlap_with(search[k], i))
                PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
 
@@ -2296,10 +2296,10 @@ int main (void) {
       //---------------------------------------
 
       for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-         enddef_global_search(search[i]);
+         yac_enddef_global_search(search[i]);
 
       for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-         global_search_delete(search[i]);
+         yac_global_search_delete(search[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_free_domain(&l_domain_src[i]);

@@ -288,8 +288,8 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(search);
-   target_domain_name = get_remote_domain_name(search);
+   source_domain_name = yac_get_local_domain_name(search);
+   target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -2346,7 +2346,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
       // local cell
       for (i = 0; i < num_subdomains; ++i) {
 
-         do_point_search_c2(get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
+         do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
                             y_coordinates, num_points, &tgt_to_src_cell);
 
          add_initial_cells(search_data, domain, tgt_to_src_cell, i);

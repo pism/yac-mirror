@@ -239,13 +239,13 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   struct communicator * comm;
 
-  comm = yac_get_domain_comm(get_local_domain(search));
+  comm = yac_get_domain_comm(yac_get_local_domain(search));
 
   char const * source_domain_name;
   char const * target_domain_name;
 
-  source_domain_name = get_local_domain_name(search);
-  target_domain_name = get_remote_domain_name(search);
+  source_domain_name = yac_get_local_domain_name(search);
+  target_domain_name = yac_get_remote_domain_name(search);
 
   unsigned max_tag_strlen;
 
@@ -621,7 +621,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_conserv->search));
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   unsigned i, j, k;
@@ -705,7 +705,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   int num_total_weights = 0;
 
-  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_conserv->search));
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   for (n = 0; n < *(data->num_interpolated_cells); ++n ) {
@@ -957,7 +957,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   user_data->num_interpolated_cells[0] = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
-  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_conserv->search));
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   int comm_rank = yac_get_comm_rank(comm);
 
   for ( n = 0; n < user_data->num_cells; ++n ) {
@@ -1088,7 +1088,7 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
               weight_provenance[n].target_cell_id == global_id) {
 
             struct source_search_results const * source_target_relation =
-              get_search_results_for_tgt_cell(
+              yac_get_search_results_for_tgt_cell(
                 method_conserv->search, weight_provenance[n].target_cell_id);
 
             if (source_target_relation != NULL) {
@@ -1216,13 +1216,13 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   struct weight_provenance *weight_provenance;
   weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
 
-  struct communicator * comm = yac_get_domain_comm(get_local_domain(method_conserv->search));
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
 
-  yac_comm_translate_ranks(get_communicator(method_conserv->search), comm,
+  yac_comm_translate_ranks(yac_get_communicator(method_conserv->search), comm,
                            domain_to_global_ranks);
 
   // Loop over all target cells
@@ -1233,7 +1233,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     weight_provenance[n].cell_can_be_interpolated = 0;
 
     struct source_search_results const * source_target_relation =
-      get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
+      yac_get_search_results_for_tgt_cell(method_conserv->search, global_ids[n]);
 
     // if there are no search results for a requested cell, we do not know how the
     // other source processes handle this cell -> we cannot deal with it
@@ -1598,7 +1598,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
   struct communicator * comm =
-    yac_get_domain_comm(get_local_domain(method_conserv->search));
+    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
 
   yac_comm_wait(comm, method_conserv->tags.header1_exchange);
   yac_comm_wait(comm, method_conserv->tags.header2_exchange);
