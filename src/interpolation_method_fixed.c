@@ -236,8 +236,8 @@ do_search_continue_fixed(void * user_data,
 
       plan = malloc(1 * sizeof(*plan));
 
-      init_interpolation_plan_element_fixed(plan, *(data->num_interpolated_points),
-                                    method_fixed->fixed_value);
+      yac_init_interpolation_plan_element_fixed(plan, *(data->num_interpolated_points),
+                                                method_fixed->fixed_value);
 
       data->plan_stack[0] = plan;
       data->plan_stack++;

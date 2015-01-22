@@ -851,9 +851,9 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   plan = malloc(1 * sizeof(*plan));
 
   // construct interpolation plan as a weighted sum of points
-  init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
-                                              src_indices, num_src_per_tgt, weights,
-                                              num_remote_cells_, num_pointsets );
+  yac_init_interpolation_plan_element_wpointsum ( plan, *(data->num_interpolated_cells),
+                                                  src_indices, num_src_per_tgt, weights,
+                                                  num_remote_cells_, num_pointsets );
   free(num_remote_cells_);
   free(num_src_per_tgt);
   free(src_indices);

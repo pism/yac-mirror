@@ -282,8 +282,8 @@ int main (void) {
                                  {halo_in_data[1], subdomain_in_data[1]}};
       double send_buffer[2][9];
 
-      execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
-      execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
 
       //---------------------------------
       // testing results of interpolation
@@ -336,7 +336,7 @@ int main (void) {
                yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
-            free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+            yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
          delete_interpolation_method_data_request_stack(data_request[j], 2);
@@ -595,8 +595,8 @@ int main (void) {
                                  {halo_data[1], subdomain_in_data[1]}};
       double send_buffer[2][3] = {{-1,-1,-1},{-1,-1,-1}};
 
-      execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
-      execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
 
       //---------------------------------
       // testing results of interpolation
@@ -644,7 +644,7 @@ int main (void) {
                yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
-            free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+            yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
          delete_interpolation_method_data_request_stack(data_request[j][0], 1);

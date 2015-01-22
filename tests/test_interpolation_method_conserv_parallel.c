@@ -276,7 +276,7 @@ void source_main(struct communicator * global_comm,
    double ** in_data[2] = {&remote_data, &subdomain_in_data};
    double send_buffer[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-   execute_interpolation_plan_element(interpolation_plan_element_stack,
+   yac_execute_interpolation_plan_element(interpolation_plan_element_stack,
                                       in_data, send_buffer);
 
    //---------------------------------
@@ -336,7 +336,7 @@ void source_main(struct communicator * global_comm,
          yac_delete_interpolation_method(method_stack[i]);
    for (i = 0; i < sizeof(interpolation_plan_element_stack) /
         sizeof(interpolation_plan_element_stack[0]); ++i) {
-      free_interpolation_plan_element(interpolation_plan_element_stack[i]);
+      yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
       free(interpolation_plan_element_stack[i]);
    }
    delete_interpolation_method_data_request_stack(data_request, 1);

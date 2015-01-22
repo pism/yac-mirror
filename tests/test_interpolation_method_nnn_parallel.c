@@ -479,8 +479,8 @@ void source_main(struct communicator * global_comm,
          output[i][j] = -1;
 
    for (i = 0; i < 2; ++i)
-      execute_interpolation_plan_element(interpolation_plan_element_stack[i],
-                                         input[i], output[i]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
+                                             input[i], output[i]);
 
    //---------------------------------
    // testing results of interpolation
@@ -549,7 +549,7 @@ void source_main(struct communicator * global_comm,
    for (j = 0; j < 2; ++j) {
       for (i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
                       sizeof(interpolation_plan_element_stack[0][0]); ++i) {
-         free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+         yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
          free(interpolation_plan_element_stack[j][i]);
       }
       delete_interpolation_method_data_request_stack(data_request_+j, 1);

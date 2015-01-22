@@ -135,7 +135,7 @@ struct field_interpolation_data_src {
    struct dep_list send_list; //!< contains for each target process, that gets interpolated
                               //!< points from this process, the points from the array, 
                               //!< that is returned by
-                              //!< \ref execute_interpolation_plan_element, that need to
+                              //!< \ref yac_execute_interpolation_plan_element, that need to
                               //!< be sent in the put operation
                               //!<
                               //!< \todo this should be replace by a better communication scheme/library (e.g. yaxt)
@@ -1272,8 +1272,8 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
    exchange_halo_data(interp_src, extended_data);
 
    // execute interpolation plan
-   execute_interpolation_plan_element(interp_src->interp_data->plans,
-                                      extended_data, interpolated_data);
+   yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
+                                          extended_data, interpolated_data);
 
    //-------------------
    // distribute results
@@ -1331,7 +1331,7 @@ field_interpolation_data_src_delete(struct field_interpolation_data_src * data) 
     struct interpolation_plan_element ** plan;
     plan = data->plans;
     while(*plan != NULL) {
-      free_interpolation_plan_element(*plan);
+      yac_free_interpolation_plan_element(*plan);
       free(*(plan++));
     }
     free(data->plans);

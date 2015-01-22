@@ -292,7 +292,7 @@ void source_main(struct communicator * global_comm,
 
    double out_data[num_interpolated_points[0] + num_interpolated_points[1]];
 
-   execute_interpolation_plan_element(plan_stack, in_data, out_data);
+   yac_execute_interpolation_plan_element(plan_stack, in_data, out_data);
 
    // test results
 
@@ -331,7 +331,7 @@ void source_main(struct communicator * global_comm,
 
    for (i = 0; i < 2; ++i)
       if (plan_stack[i] != NULL)
-         free_interpolation_plan_element(plan_stack[i]);
+         yac_free_interpolation_plan_element(plan_stack[i]);
    delete_interpolation_method_data_request_stack(data_request, 1);
    yac_delete_interpolation_method(method_avg);
    yac_delete_interpolation_method(method_fixed);

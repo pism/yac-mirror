@@ -1497,9 +1497,9 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    plan = malloc(1 * sizeof(*plan));
 
-   init_interpolation_plan_element_wpointsum(plan, num_interpolated_points,
-                                             src_indices, num_src_per_tgt_array, weights,
-                                             num_remote_points, num_pointsets);
+   yac_init_interpolation_plan_element_wpointsum(plan, num_interpolated_points,
+                                                 src_indices, num_src_per_tgt_array, weights,
+                                                 num_remote_points, num_pointsets);
 
    free(num_remote_points);
    free(num_src_per_tgt_array);
