@@ -261,8 +261,8 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
          parent_node->I.ivt.head_node = realloc(parent_node->I.ivt.head_node,
             I_size * sizeof(*(parent_node->I.ivt.head_node)));
 
-         generate_interval_tree(parent_node->I.ivt.head_node,
-                                parent_node->I.ivt.num_nodes);
+         yac_generate_interval_tree(parent_node->I.ivt.head_node,
+                                    parent_node->I.ivt.num_nodes);
          parent_node->flags |= I_IS_INTERVAL_TREE;
       } else
          parent_node->I.list = realloc(I, I_size * sizeof(unsigned));
@@ -391,8 +391,8 @@ static void search_bnd_circle(struct sphere_part_node * node,
 
          search_interval_tree_buffer->num_overlaps = 0;
 
-         search_interval_tree(node->I.ivt.head_node, node->I.ivt.num_nodes,
-                              search_interval, search_interval_tree_buffer);
+         yac_search_interval_tree(node->I.ivt.head_node, node->I.ivt.num_nodes,
+                                  search_interval, search_interval_tree_buffer);
 
          ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
                            *num_overlap_cells +
@@ -476,8 +476,8 @@ static void search_point(struct sphere_part_node * node,
 
          search_interval_tree_buffer->num_overlaps = 0;
 
-         search_interval_tree(node->I.ivt.head_node, node->I.ivt.num_nodes,
-                              search_interval, search_interval_tree_buffer);
+         yac_search_interval_tree(node->I.ivt.head_node, node->I.ivt.num_nodes,
+                                  search_interval, search_interval_tree_buffer);
 
          ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
                            *num_overlap_cells +
