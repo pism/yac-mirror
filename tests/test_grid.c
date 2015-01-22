@@ -1083,7 +1083,7 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
 
    ref_num_deps = 40;
 
-   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+   if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
 
    if (cell_neigh_dep.num_elements != 9)
@@ -1099,7 +1099,7 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+      curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
@@ -1152,7 +1152,7 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
 
    ref_num_deps = 22;
 
-   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+   if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
 
    if (cell_neigh_dep.num_elements != 6)
@@ -1168,7 +1168,7 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+      curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
@@ -1225,7 +1225,7 @@ void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
 
    ref_num_deps = 54;
 
-   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+   if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
 
    if (cell_neigh_dep.num_elements != 9)
@@ -1241,7 +1241,7 @@ void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+      curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
@@ -1294,7 +1294,7 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
 
    ref_num_deps = 30;
 
-   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+   if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
 
    if (cell_neigh_dep.num_elements != 6)
@@ -1310,7 +1310,7 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+      curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
@@ -1360,7 +1360,7 @@ void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
 
    ref_num_deps = 6;
 
-   if (get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
+   if (yac_get_total_num_dependencies(*((struct dep_list*)&cell_neigh_dep)) != ref_num_deps)
       PUT_ERR("error in get_total_num_dependencies\n")
 
    if (cell_neigh_dep.num_elements != 4)
@@ -1376,7 +1376,7 @@ void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
 
       num_matching_neighs = 0;
 
-      curr_neighs = get_dependencies_of_element(cell_neigh_dep,i);
+      curr_neighs = yac_get_dependencies_of_element(cell_neigh_dep,i);
 
       for (j = 0; j < cell_neigh_dep.num_deps_per_element[i]; ++j) {
          for (k = 0; k < cell_neigh_dep.num_deps_per_element[i]; ++k) {
@@ -1471,8 +1471,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -1565,8 +1565,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -1662,8 +1662,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -1742,8 +1742,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -1821,8 +1821,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -1900,8 +1900,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -2003,8 +2003,8 @@ int main (void) {
       struct grid * unstruct_grid;
       struct grid * cell_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -2125,8 +2125,8 @@ int main (void) {
       struct grid * unstruct_grid;
       struct grid * cell_grid;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                        cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -2237,7 +2237,7 @@ int main (void) {
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
-         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -2270,7 +2270,7 @@ int main (void) {
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
-         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
@@ -2354,8 +2354,8 @@ int main (void) {
          struct grid * unstruct_grid;
          struct grid * subgrid;
 
-         init_dep_list(&cell_to_vertex);
-         set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+         yac_init_dep_list(&cell_to_vertex);
+         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
                           cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);

@@ -614,8 +614,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    free(interpolated_points);
 
    send_points = realloc(send_points, num_send_points * sizeof(*send_points));
-   set_dependencies(&(interp_src->interp_data->send_list), num_target_requests,
-                    num_send_points_per_target, send_points);
+   yac_set_dependencies(&(interp_src->interp_data->send_list), num_target_requests,
+                        num_send_points_per_target, send_points);
    interp_src->interp_data->send_ranks =
      malloc(num_target_requests *
             sizeof(*(interp_src->interp_data->send_ranks)));
@@ -977,7 +977,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    generate_field_interpolation_gen_tag(interp_src, field_config_name,
                                         other_field_config_name);
    interp_src->interp_data->total_num_interpolated_points = 0;
-   init_dep_list(&interp_src->interp_data->send_list);
+   yac_init_dep_list(&interp_src->interp_data->send_list);
    interp_src->interp_data->send_ranks = NULL;
    interp_src->interp_data->reference_counter = 1;
 
@@ -1293,7 +1293,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       unsigned num_points_to_send;
 
       send_points =
-        get_dependencies_of_element(interp_src->interp_data->send_list, i);
+        yac_get_dependencies_of_element(interp_src->interp_data->send_list, i);
       num_points_to_send =
         interp_src->interp_data->send_list.num_deps_per_element[i];
 
@@ -1336,7 +1336,7 @@ field_interpolation_data_src_delete(struct field_interpolation_data_src * data) 
     }
     free(data->plans);
 
-    free_dep_list(&(data->send_list));
+    yac_free_dep_list(&(data->send_list));
     free(data->send_ranks);
 
     free(data->halo_send_points);

@@ -80,14 +80,14 @@ int main (void) {
       struct dep_list deps;
 
       // set up grid data
-      init_dep_list(&cell_to_vertex_a);
-      set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+      yac_init_dep_list(&cell_to_vertex_a);
+      yac_set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
-      init_dep_list(&cell_to_vertex_b);
-      set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+      yac_init_dep_list(&cell_to_vertex_b);
+      yac_set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -127,7 +127,7 @@ int main (void) {
             for (unsigned i = 0; i < 4; ++i) {
 
                curr_num_deps = 0;
-               curr_deps = get_dependencies_of_element(deps, i);
+               curr_deps = yac_get_dependencies_of_element(deps, i);
 
                for (unsigned j = 0; j < deps.num_deps_per_element[i]; ++j) {
                   for (unsigned k = 0; k < deps.num_deps_per_element[i]; ++k) {
@@ -145,7 +145,7 @@ int main (void) {
       // cleanup
       //---------------
 
-         free_dep_list(&deps);
+         yac_free_dep_list(&deps);
          yac_delete_grid_search(search);
       }
 
@@ -177,14 +177,14 @@ int main (void) {
       unsigned j, k;
 
       // set up grid data
-      init_dep_list(&cell_to_vertex_a);
-      set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+      yac_init_dep_list(&cell_to_vertex_a);
+      yac_set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
-      init_dep_list(&cell_to_vertex_b);
-      set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+      yac_init_dep_list(&cell_to_vertex_b);
+      yac_set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -291,8 +291,8 @@ int main (void) {
 
       check_dep_lists(deps);
 
-      free_dep_list(deps+0);
-      free_dep_list(deps+1);
+      yac_free_dep_list(deps+0);
+      yac_free_dep_list(deps+1);
 
       //---------------
       // cleanup
@@ -327,7 +327,7 @@ void check_dep_lists(struct dep_list * lists) {
 
          ENSURE_ARRAY_SIZE(results[j], results_size[j],
                            lists[j].num_deps_per_element[i]);
-         memcpy(results[j], get_dependencies_of_element(lists[j],i),
+         memcpy(results[j], yac_get_dependencies_of_element(lists[j],i),
                 lists[j].num_deps_per_element[i] * sizeof(**results));
          qsort(results[j], lists[j].num_deps_per_element[i], sizeof(**results),
                compare_uint);

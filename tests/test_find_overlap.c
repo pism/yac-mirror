@@ -72,8 +72,8 @@ int main (void) {
    reg_tgt_grid = yac_reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
 
    // set up inital_src_to_tgt
-   init_dep_list(&inital_src_to_tgt);
-   set_dependencies(&inital_src_to_tgt, 4, inital_num_deps_per_element,
+   yac_init_dep_list(&inital_src_to_tgt);
+   yac_set_dependencies(&inital_src_to_tgt, 4, inital_num_deps_per_element,
                     inital_dependencies);
 
    //---------------
@@ -93,7 +93,7 @@ int main (void) {
    for (i = 0; i < 4; ++i) {
 
       num_matching_overlaps = 0;
-      curr_overlaps = get_dependencies_of_element(src_to_tgt, i);
+      curr_overlaps = yac_get_dependencies_of_element(src_to_tgt, i);
 
       for (j = 0; j < ref_num_overlap_per_cell[i]; ++j) {
          for (k = 0; k < ref_num_overlap_per_cell[i]; ++k) {
@@ -105,7 +105,7 @@ int main (void) {
          PUT_ERR("wrong overlaps in src_to_tgt\n")
    }
 
-   free_dep_list(&src_to_tgt);
+   yac_free_dep_list(&src_to_tgt);
    yac_delete_grid(reg_src_grid);
    yac_delete_grid(reg_tgt_grid);
 

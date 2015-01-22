@@ -243,7 +243,7 @@ int main (void) {
 
       unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-      if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+      if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
                      (int*)ref_matching_local_cell_ids, 4))
          PUT_ERR("error in global search results (onedirectional 2 PEs)\n");
 
@@ -793,7 +793,7 @@ int main (void) {
 
          unsigned ref_matching_local_cell_ids[4] = {0,1,2,3};
 
-         if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+         if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids, 4))
             PUT_ERR("error in global search results (bidirectional 2 PEs)\n");
 
@@ -1050,7 +1050,7 @@ int main (void) {
          unsigned ref_matching_local_cell_ids[2][9] = {{0,1,2,3,4,5,6,7,8},
                                                        {0,1,2,3,4,5,6,7,8}};
 
-         if (!check_ids((int*)get_dependencies_of_element(*matching_local_cells, 0),
+         if (!check_ids((int*)yac_get_dependencies_of_element(*matching_local_cells, 0),
                         (int*)ref_matching_local_cell_ids[k], 6))
             PUT_ERR("error in global search results (onedirectional 3 PEs)\n");
 

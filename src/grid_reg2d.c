@@ -721,7 +721,7 @@ static void generate_cell_neigh_dep_reg2d(struct grid * grid) {
       }
    }
 
-   set_dependencies (&(reg2d_grid->cell_to_neigh), num_cells, num_neigh_per_cell,
+   yac_set_dependencies (&(reg2d_grid->cell_to_neigh), num_cells, num_neigh_per_cell,
                      cell_neigh_dependencies);
 }
 
@@ -1250,7 +1250,7 @@ static struct grid * copy_grid_reg2d(struct grid * grid) {
    struct reg2d_grid * copy = malloc(1 * sizeof(*copy));
 
    copy->vtable = &reg2d_grid_vtable;
-   init_dep_list(&copy->cell_to_neigh);
+   yac_init_dep_list(&copy->cell_to_neigh);
 
    unsigned x_coords_size = get_size_x_coords_reg2d(grid) * sizeof(*copy->cell_corners_x);
    unsigned y_coords_size = get_size_y_coords_reg2d(grid) * sizeof(*copy->cell_corners_y);
@@ -1360,7 +1360,7 @@ static void delete_grid_reg2d(struct grid * grid) {
 
    reg2d_grid = (struct reg2d_grid *)grid;
 
-   free_dep_list(&(reg2d_grid->cell_to_neigh));
+   yac_free_dep_list(&(reg2d_grid->cell_to_neigh));
    if (!reg2d_grid->cell_corners_x_by_user)
       free(reg2d_grid->cell_corners_x);
    if (!reg2d_grid->cell_corners_y_by_user)
@@ -1507,7 +1507,7 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    reg2d_grid = malloc(1 * sizeof(*reg2d_grid));
 
    reg2d_grid->vtable = &reg2d_grid_vtable;
-   init_dep_list(&reg2d_grid->cell_to_neigh);
+   yac_init_dep_list(&reg2d_grid->cell_to_neigh);
 
    reg2d_grid->cell_corners_x = coordinates_x;
    reg2d_grid->cell_corners_y = coordinates_y;

@@ -567,9 +567,9 @@ static void sphere_part_do_cell_search(struct grid_search * search,
 
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
-   init_dep_list(tgt_to_src_cells);
-   set_dependencies(tgt_to_src_cells, num_cells, num_src_per_tgt_cell,
-                    tgt_src_dependencies);
+   yac_init_dep_list(tgt_to_src_cells);
+   yac_set_dependencies(tgt_to_src_cells, num_cells, num_src_per_tgt_cell,
+                        tgt_src_dependencies);
 }
 
 static void sphere_part_do_cell_search_single(struct grid_search * search,
@@ -682,9 +682,9 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
 
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
-   init_dep_list(tgt_to_src_cells);
-   set_dependencies(tgt_to_src_cells, num_corners, num_src_per_tgt_corner,
-                    tgt_src_dependencies);
+   yac_init_dep_list(tgt_to_src_cells);
+   yac_set_dependencies(tgt_to_src_cells, num_corners, num_src_per_tgt_corner,
+                        tgt_src_dependencies);
 }
 
 static void sphere_part_do_point_search_c2(struct grid_search * search,
@@ -753,9 +753,9 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
 
    tgt_src_dependencies = realloc(tgt_src_dependencies, total_num_dependencies *
                                   sizeof(tgt_src_dependencies));
-   init_dep_list(tgt_to_src_cells);
-   set_dependencies(tgt_to_src_cells, num_points, num_src_per_tgt_corner,
-                    tgt_src_dependencies);
+   yac_init_dep_list(tgt_to_src_cells);
+   yac_set_dependencies(tgt_to_src_cells, num_points, num_src_per_tgt_corner,
+                        tgt_src_dependencies);
 }
 
 static void sphere_part_do_point_search_p(struct grid_search * search,

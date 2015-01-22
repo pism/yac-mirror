@@ -317,11 +317,11 @@ receive_interpolation_results_callback(struct communicator * comm,
                                  "data (receive_interpolation_results_callback)\n",
                                  __FILE__, __LINE__);
 
-   set_dependencies(interp_tgt->interp_data->recv_list_from +
-                    interp_tgt->interp_data->num_recv_messages,
-                    interp_tgt->interp_data->num_subdomains,
-                    num_recv_points_per_subdomain,
-                    matching_ids_idx);
+   yac_set_dependencies(interp_tgt->interp_data->recv_list_from +
+                        interp_tgt->interp_data->num_recv_messages,
+                        interp_tgt->interp_data->num_subdomains,
+                        num_recv_points_per_subdomain,
+                        matching_ids_idx);
    unsigned * num_recv_points_per_subdomain_;
    num_recv_points_per_subdomain_ =
     malloc(interp_tgt->interp_data->num_subdomains *
@@ -329,11 +329,11 @@ receive_interpolation_results_callback(struct communicator * comm,
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           interp_tgt->interp_data->num_subdomains *
           sizeof(*num_recv_points_per_subdomain_));
-   set_dependencies(interp_tgt->interp_data->recv_list_to +
-                    interp_tgt->interp_data->num_recv_messages,
-                    interp_tgt->interp_data->num_subdomains,
-                    num_recv_points_per_subdomain_,
-                    recv_points);
+   yac_set_dependencies(interp_tgt->interp_data->recv_list_to +
+                        interp_tgt->interp_data->num_recv_messages,
+                        interp_tgt->interp_data->num_subdomains,
+                        num_recv_points_per_subdomain_,
+                        recv_points);
 
    interp_tgt->interp_data->num_recv_messages++;
 
@@ -396,7 +396,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
    // for all subdomains
    for (i = 0; i < num_subdomains; ++i) {
 
-      matching_local_cell_ids = get_dependencies_of_element(*search_results, i);
+      matching_local_cell_ids = yac_get_dependencies_of_element(*search_results, i);
       num_matching_local_cell_ids = search_results->num_deps_per_element[i];
 
       int const * subdomain_global_ids;
@@ -495,7 +495,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 
       unsigned num_local_ids = 0;
 
-      matching_local_cell_ids = get_dependencies_of_element(*search_results, i);
+      matching_local_cell_ids = yac_get_dependencies_of_element(*search_results, i);
       num_matching_local_cell_ids = search_results->num_deps_per_element[i];
 
       struct grid * grid;
@@ -740,7 +740,7 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 
       if (overlapping_cells == NULL) continue;
 
-      if (get_total_num_dependencies(*(struct dep_list*)overlapping_cells) == 0)
+      if (yac_get_total_num_dependencies(*(struct dep_list*)overlapping_cells) == 0)
          continue;
 
       for (j = 0; j < num_subdomains; ++j) {
@@ -749,7 +749,7 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
          unsigned const * curr_overlapping_cells;
 
          num_overlapping_cell = overlapping_cells->num_deps_per_element[j];
-         curr_overlapping_cells = get_dependencies_of_element(*overlapping_cells, j);
+         curr_overlapping_cells = yac_get_dependencies_of_element(*overlapping_cells, j);
 
          for (k = 0; k < num_overlapping_cell; ++k)
             if (cell_has_overlap[j][curr_overlapping_cells[k]] == 0) {
@@ -929,7 +929,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
 
       curr_recv_list_to = interp_tgt->interp_data->recv_list_to + i;
 
-      if (get_total_num_dependencies(*curr_recv_list_to) == 0)
+      if (yac_get_total_num_dependencies(*curr_recv_list_to) == 0)
          continue;
 
       for (j = 0; j < num_subdomains; ++j) {
@@ -938,7 +938,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
          unsigned const * curr_interpolated_points;
 
          num_interpolated_points = curr_recv_list_to->num_deps_per_element[j];
-         curr_interpolated_points = get_dependencies_of_element(*curr_recv_list_to, j);
+         curr_interpolated_points = yac_get_dependencies_of_element(*curr_recv_list_to, j);
 
          for (k = 0; k < num_interpolated_points; ++k)
             if (point_is_interpolated[j][curr_interpolated_points[k]] == 0) {
@@ -1067,7 +1067,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       unsigned num_points_to_recv;
 
       num_points_to_recv =
-        get_total_num_dependencies(interp_tgt->interp_data->recv_list_to[i]);
+        yac_get_total_num_dependencies(interp_tgt->interp_data->recv_list_to[i]);
 
       if (num_points_to_recv == 0) continue;
 
@@ -1086,10 +1086,10 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
          unsigned num_points_to_copy;
 
          copy_points_to =
-           get_dependencies_of_element(
+           yac_get_dependencies_of_element(
              interp_tgt->interp_data->recv_list_to[i], j);
          copy_points_from =
-           get_dependencies_of_element(
+           yac_get_dependencies_of_element(
              interp_tgt->interp_data->recv_list_from[i], j);
          num_points_to_copy =
            interp_tgt->interp_data->recv_list_to[i].num_deps_per_element[j];
@@ -1112,8 +1112,8 @@ field_interpolation_data_tgt_delete(struct field_interpolation_data_tgt * data) 
      unsigned i;
 
      for (i = 0; i < data->num_recv_messages; ++i) {
-        free_dep_list(data->recv_list_from+i);
-        free_dep_list(data->recv_list_to+i);
+        yac_free_dep_list(data->recv_list_from+i);
+        yac_free_dep_list(data->recv_list_to+i);
      }
      free(data->recv_list_from);
      free(data->recv_list_to);

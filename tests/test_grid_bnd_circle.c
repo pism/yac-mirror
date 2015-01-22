@@ -94,9 +94,9 @@ int main (void) {
       for (unsigned i = 0; i < 9; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 9; ++i) coord_y[i] *= rad;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                           cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -132,9 +132,9 @@ int main (void) {
       for (unsigned i = 0; i < 16; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 16; ++i) coord_y[i] *= rad;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                           cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 

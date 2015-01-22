@@ -95,7 +95,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
    free(rank_offsets);
 
    // generate the dependency list
-   set_dependencies(halo_data, num_total_ranks,
+   yac_set_dependencies(halo_data, num_total_ranks,
                     num_halo_points_per_rank, rank_to_point_dependency);
 }
 
@@ -111,9 +111,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    subdomain->edge.global_ids   = global_edge_ids;
    subdomain->global_ids_by_user = 1;
    subdomain->grid_by_user = 1;
-   init_dep_list(&(subdomain->corner.halo_points));
-   init_dep_list(&(subdomain->cell.halo_points));
-   init_dep_list(&(subdomain->edge.halo_points));
+   yac_init_dep_list(&(subdomain->corner.halo_points));
+   yac_init_dep_list(&(subdomain->cell.halo_points));
+   yac_init_dep_list(&(subdomain->edge.halo_points));
    subdomain->corner.global_ranks = NULL;
    subdomain->cell.global_ranks = NULL;
    subdomain->edge.global_ranks = NULL;
@@ -231,7 +231,7 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
    if (halo_points->num_elements == 0)
       return 0;
 
-   return get_total_num_dependencies(*halo_points);
+   return yac_get_total_num_dependencies(*halo_points);
 }
 
 struct communicator * yac_get_domain_comm(struct domain * domain) {
@@ -264,7 +264,7 @@ void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_loca
    unsigned const * halo_points;
    unsigned num_halo_points;
 
-   halo_points = get_dependencies_of_element(mapping.halo_points, rank);
+   halo_points = yac_get_dependencies_of_element(mapping.halo_points, rank);
    num_halo_points = mapping.halo_points.num_deps_per_element[rank];
 
    unsigned i;
@@ -426,7 +426,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
 
    if (rank == NULL) {
 
-      return list_contains_dependency(*halo_points, local_id);
+      return yac_list_contains_dependency(*halo_points, local_id);
 
    } else {
 
@@ -437,7 +437,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
          unsigned const * curr_halo_points;
          unsigned curr_num_halo_points;
 
-         curr_halo_points = get_dependencies_of_element(*halo_points, i);
+         curr_halo_points = yac_get_dependencies_of_element(*halo_points, i);
          curr_num_halo_points = halo_points->num_deps_per_element[i];
 
          for (j = 0; j < curr_num_halo_points; ++j) {
@@ -549,7 +549,7 @@ void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
    for (i = 0; i < num_global_ids; ++i) {
 
       if (include_remote_points ||
-          !list_contains_dependency(halo_points, i)) {
+          !yac_list_contains_dependency(halo_points, i)) {
    
          if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
 
@@ -598,7 +598,7 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
 
       if (global_ids[i] == local_global_ids[j]) {
          if (include_remote_points ||
-             !list_contains_dependency(halo_points, j)) {
+             !yac_list_contains_dependency(halo_points, j)) {
             do {
                if (matching_ids != NULL)
                   matching_ids[*num_matching_ids] = global_ids[i];
@@ -632,9 +632,9 @@ void yac_get_subdomain_extents(struct domain domain,
 static
 void free_subdomain(struct subdomain * subdomain) {
 
-   free_dep_list(&(subdomain->corner.halo_points));
-   free_dep_list(&(subdomain->cell.halo_points));
-   free_dep_list(&(subdomain->edge.halo_points));
+   yac_free_dep_list(&(subdomain->corner.halo_points));
+   yac_free_dep_list(&(subdomain->cell.halo_points));
+   yac_free_dep_list(&(subdomain->edge.halo_points));
 
    free(subdomain->corner.global_ranks);
    free(subdomain->cell.global_ranks);

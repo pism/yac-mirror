@@ -829,7 +829,7 @@ void global_search_receive_results_callback(struct communicator * comm,
                                            (search->num_overlapping_src_processes+1) *
                                            sizeof(*(search->tgt_search_results)));
       // store results
-      set_dependencies(
+      yac_set_dependencies(
          &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
          num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
       search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
@@ -1002,7 +1002,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
             unsigned num_src_cells =
                temp_cell_search_results.num_deps_per_element[k];
             const unsigned * src_cells =
-               get_dependencies_of_element(temp_cell_search_results, k);
+               yac_get_dependencies_of_element(temp_cell_search_results, k);
 
             ENSURE_ARRAY_SIZE(search_data->temp_src_search_results,
                               search_data->temp_src_search_results_array_size,
@@ -1030,7 +1030,7 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
          }
 
-         free_dep_list(&temp_cell_search_results);
+         yac_free_dep_list(&temp_cell_search_results);
 
       } // i (num_subdomains)
 
@@ -1721,7 +1721,7 @@ void yac_global_search_delete(struct global_search * search) {
    if (search->local_domain_is_target) {
 
       for (i = 0; i < search->num_overlapping_src_processes; ++i) {
-         free_dep_list(&(search->tgt_search_results[i].matching_local_cell_ids));
+         yac_free_dep_list(&(search->tgt_search_results[i].matching_local_cell_ids));
          free(search->tgt_search_results[i].global_tgt_ids);
       }
       free(search->tgt_search_results);

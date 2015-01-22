@@ -72,14 +72,14 @@ int main (void) {
    struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
    { // set up grid data
-   init_dep_list(&cell_to_vertex_a);
-   set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+   yac_init_dep_list(&cell_to_vertex_a);
+   yac_set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
 
    grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                    9, cell_to_vertex_a);
 
-   init_dep_list(&cell_to_vertex_b);
-   set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+   yac_init_dep_list(&cell_to_vertex_b);
+   yac_set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
 
    grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                    9, cell_to_vertex_b);
@@ -104,7 +104,7 @@ int main (void) {
             unsigned ref_deps[9] = {0,1,-1,2,3,-1,-1,-1,-1};
             unsigned i;
 
-            if (get_total_num_dependencies(deps) != 4)
+            if (yac_get_total_num_dependencies(deps) != 4)
                PUT_ERR("error in do_point_search_c(get_total_num_dependencies(deps))\n");
 
             for (i = 0; i < 9; ++i)
@@ -115,13 +115,13 @@ int main (void) {
 
                if (deps.num_deps_per_element[i] == 0) continue;
 
-               if (get_dependencies_of_element(deps,i)[0] !=
+               if (yac_get_dependencies_of_element(deps,i)[0] !=
                    ref_deps[i])
                   PUT_ERR("error in do_point_search_c(get_dependencies_of_element)\n");
             }
          }
 
-         free_dep_list(&deps);
+         yac_free_dep_list(&deps);
          yac_delete_grid_search(search);
       }
    }
@@ -144,7 +144,7 @@ int main (void) {
                                        {0,0,0,0}, {0,0,0,0}, {0,0,0,0}};
             unsigned i, j, k;
 
-            if (get_total_num_dependencies(deps) != 16)
+            if (yac_get_total_num_dependencies(deps) != 16)
                PUT_ERR("error in do_point_search_p(get_total_num_dependencies(deps))\n");
 
             for (i = 0; i < 9; ++i)
@@ -155,7 +155,7 @@ int main (void) {
             unsigned num_matches;
             for (i = 0; i < 9; ++i) {
 
-               curr_src_corners = get_dependencies_of_element(deps,i);
+               curr_src_corners = yac_get_dependencies_of_element(deps,i);
 
                num_matches = 0;
 
@@ -169,7 +169,7 @@ int main (void) {
             }
          }
 
-         free_dep_list(&deps);
+         yac_free_dep_list(&deps);
          yac_delete_grid_search(search);
       }
    }
@@ -243,7 +243,7 @@ int main (void) {
                                        {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
             unsigned i, j, k;
 
-            if (get_total_num_dependencies(search_results) != 20)
+            if (yac_get_total_num_dependencies(search_results) != 20)
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
 
             for (i = 0; i < 7; ++i)
@@ -254,7 +254,7 @@ int main (void) {
             unsigned num_matches;
             for (i = 0; i < 7; ++i) {
 
-               curr_src_corners = get_dependencies_of_element(search_results,i);
+               curr_src_corners = yac_get_dependencies_of_element(search_results,i);
 
                num_matches = 0;
 
@@ -268,7 +268,7 @@ int main (void) {
             }
          }
 
-         free_dep_list(&search_results);
+         yac_free_dep_list(&search_results);
          yac_delete_grid_search(search);
       }
 

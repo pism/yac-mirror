@@ -684,8 +684,8 @@ add_neighbours(struct tgt_point_search_data * search_data,
       unsigned num_cell_neigh;
       unsigned num_added_neigh = 0;
 
-      neighs = get_dependencies_of_element(cell_neigh_dep_list,
-                                           search_data->local_cells[i].local_id);
+      neighs = yac_get_dependencies_of_element(cell_neigh_dep_list,
+                                               search_data->local_cells[i].local_id);
       num_cell_neigh = cell_neigh_dep_list.num_deps_per_element[search_data->local_cells[i].local_id];
 
       // add missing cells
@@ -2293,7 +2293,7 @@ add_initial_cells(struct search_data * search_data, struct domain * domain,
       if (tgt_to_src_cell.num_deps_per_element[i] == 0) continue;
 
       unsigned num_cells = tgt_to_src_cell.num_deps_per_element[i];
-      unsigned const * cell_ids = get_dependencies_of_element(tgt_to_src_cell, i);
+      unsigned const * cell_ids = yac_get_dependencies_of_element(tgt_to_src_cell, i);
 
       search_data->tgt_point_data[i].num_cells_to_be_processed = num_cells;
 
@@ -2380,7 +2380,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
          for (j = 0; j < num_points; ++j)
             put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
 
-         free_dep_list(&tgt_to_src_cell);
+         yac_free_dep_list(&tgt_to_src_cell);
       }
 
       // count the number of target points for which at least on matching source cell

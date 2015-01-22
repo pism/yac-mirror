@@ -507,12 +507,12 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
   memcpy(num_vertices_per_cell, num_vertices_per_cell_in,
          nbr_cells * sizeof (num_vertices_per_cell[0]));
 
-  init_dep_list ( &cell_to_vertex );
+  yac_init_dep_list ( &cell_to_vertex );
 
-  set_dependencies ( &cell_to_vertex,
-                     nbr_cells,
-                     num_vertices_per_cell,
-                     cell_to_vertex_dep );
+  yac_set_dependencies ( &cell_to_vertex,
+                         nbr_cells,
+                         num_vertices_per_cell,
+                         cell_to_vertex_dep );
 
   /* store vertex coordinates */
 
