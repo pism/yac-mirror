@@ -163,7 +163,7 @@ char * yac_get_end_datetime () {
 
 /* internal routine to serve the Fortran interface */
 
-void get_localcomm ( MPI_Fint *comm, int comp_id ) {
+void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   struct component * comp = yac_unique_id_to_pointer(comp_id);
   MPI_Comm comp_comm;
@@ -188,7 +188,7 @@ void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
 /* internal routine to serve the Fortran interface */
 
-void get_localcomm ( int *comm, int comp_id ) {
+void yac_get_localcomm ( int *comm, int comp_id ) {
 
   comm = 0;
 

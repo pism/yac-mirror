@@ -401,7 +401,8 @@ yac_new_interpolation_method_conserv ( struct global_search * search,
 }
 // -----------------------------------------------------------------------------
 
-int index_location ( unsigned len, int * list, unsigned list_req ) {
+static int
+index_location ( unsigned len, int * list, unsigned list_req ) {
 
   //
   // simple bisection algorithm, list must be ordered.

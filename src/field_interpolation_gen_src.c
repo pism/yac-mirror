@@ -1145,6 +1145,7 @@ field_interpolation_gen_src_get_field_interpolation
 /**
  * exchanges required halo data between source processes in the put operation
  */
+static
 void exchange_halo_data(struct field_interpolation_src * interp_src,
                         double *** extended_data) {
 

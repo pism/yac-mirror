@@ -44,6 +44,7 @@
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
+static
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
                     int const * global_ids, unsigned data_size,
                     struct dep_list * halo_data) {
@@ -99,6 +100,7 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
                     num_halo_points_per_rank, rank_to_point_dependency);
 }
 
+static
 void init_subdomain_unstruct_data(struct subdomain * subdomain,
                                   struct grid * grid,
                                   int * global_corner_ids,

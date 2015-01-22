@@ -1289,7 +1289,8 @@ struct local_remote_index {
   unsigned idx;
 };
 
-int compare_local_remote_index(const void * a, const void * b) {
+static int
+compare_local_remote_index(const void * a, const void * b) {
 
   struct local_remote_index * i_a, * i_b;
 
@@ -1375,7 +1376,8 @@ struct transient_field_interpolation_config_idx {
   int * field_interpolation_config_idxs;
 };
 
-int compare_field_interpolation_config_idxs(const void * a, const void * b) {
+static int
+compare_field_interpolation_config_idxs(const void * a, const void * b) {
 
   struct transient_field_interpolation_config_idx
     * t_a = (struct transient_field_interpolation_config_idx *)a,

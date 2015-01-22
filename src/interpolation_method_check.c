@@ -51,7 +51,7 @@ static void
 get_source_exchange_data_interpolation_method_check(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
-void delete_interpolation_method_check(struct interpolation_method * method);
+static void delete_interpolation_method_check(struct interpolation_method * method);
 static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void

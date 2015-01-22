@@ -418,6 +418,7 @@ void yac_reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell
 
 /* ------------ transformation to polygons ------------- */
 
+static
 void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double barycenter[] ) {
 
    unsigned n;
