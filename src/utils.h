@@ -75,7 +75,7 @@ void abort_message ( char * text, char * file, int line );
  * This contains an example of how to use quicksort_index.
  */
 
-void quicksort_index ( int * a, int n, int * idx);
+void yac_quicksort_index ( int * a, int n, int * idx);
 
 /** \example test_mergesort.c
  *

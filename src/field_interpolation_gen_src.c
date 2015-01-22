@@ -553,8 +553,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    for (unsigned i = 0; i< total_num_interpolated_points; ++i)
       global_id_idx[i] = i;
 
-   quicksort_index(collected_global_ids, total_num_interpolated_points,
-                   global_id_idx);
+   yac_quicksort_index(collected_global_ids, total_num_interpolated_points,
+                       global_id_idx);
 
    //---------------------------------------------------------------------
    // return to the target processes the global ids of the points that are
@@ -871,7 +871,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
             global_ids_sort_idx[i] = i;
 
          // sort the global ids (required by match_global_ids)
-         quicksort_index(curr_global_ids, num_points_to_recv[j], global_ids_sort_idx);
+         yac_quicksort_index(curr_global_ids, num_points_to_recv[j], global_ids_sort_idx);
 
          for (i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
 

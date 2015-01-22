@@ -795,7 +795,7 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
       sorted_global_cell_ids = malloc (num_global_cell_ids * sizeof(*sorted_global_cell_ids));
       memcpy(sorted_global_cell_ids, global_cell_ids, num_global_cell_ids * sizeof(*sorted_global_cell_ids));
 
-      quicksort_index(sorted_global_cell_ids, num_global_cell_ids, NULL);
+      yac_quicksort_index(sorted_global_cell_ids, num_global_cell_ids, NULL);
    } else
       sorted_global_cell_ids = global_cell_ids;
 

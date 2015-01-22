@@ -814,7 +814,7 @@ void global_search_receive_results_callback(struct communicator * comm,
                     search->tags.global_search_recv_results, comm);
 
       // the input data to match_global_ids needs to sorted
-      quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
+      yac_quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
 
       // convert global to local cell ids
       for (i = 0, offset = 0; i < num_subdomains; ++i) {
@@ -1121,7 +1121,7 @@ void get_matching_local_data(struct global_search * search,
    if (global_ids_offset > 1) {
 
       // sort the found global ids
-      quicksort_index(global_ids, *num_matching_cells, NULL);
+      yac_quicksort_index(global_ids, *num_matching_cells, NULL);
 
       // remove double entries
       yac_remove_duplicates_int(global_ids, num_matching_cells);

@@ -742,7 +742,7 @@ check_for_remote_cells ( unsigned * num_remote_cells,
      }
   }
 
-  quicksort_index ( *remote_cells, *num_remote_cells, *remote_cell_ranks );
+  yac_quicksort_index ( *remote_cells, *num_remote_cells, *remote_cell_ranks );
 }
 
 // -----------------------------------------------------------------------------
@@ -998,7 +998,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
   // remove all cells that are interpolated by other source processes
 
-  quicksort_index ( data->target_cell_ids_to_remove,
+  yac_quicksort_index ( data->target_cell_ids_to_remove,
                     data->num_target_cell_ids_to_remove, NULL );
 
   remove_cells ( data->num_target_cell_ids_to_remove,
