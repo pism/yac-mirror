@@ -101,17 +101,17 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
 
-      comm_p1_src = local_comm_new();
-      comm_p2_src = local_comm_new();
-      comm_p1_tgt = local_comm_new();
+      comm_p1_src = yac_local_comm_new();
+      comm_p2_src = yac_local_comm_new();
+      comm_p1_tgt = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1_src, * comm_named_p2_src,
                           * comm_named_p1_tgt;
 
-      comm_named_p1_src = named_local_comm_new(comm_p1_src, "src");
-      comm_named_p2_src = named_local_comm_new(comm_p2_src, "src");
-      comm_named_p1_tgt = named_local_comm_new(comm_p1_tgt, "tgt");
+      comm_named_p1_src = yac_named_local_comm_new(comm_p1_src, "src");
+      comm_named_p2_src = yac_named_local_comm_new(comm_p2_src, "src");
+      comm_named_p1_tgt = yac_named_local_comm_new(comm_p1_tgt, "tgt");
 
          // define domains on source
 

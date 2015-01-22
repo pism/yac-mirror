@@ -182,11 +182,11 @@ xmlDocPtr document;
 //! holds the root element
 xmlNodePtr coupling;
 
-int no_of_components = -1;
-int no_of_transients = -1;
-int no_of_grids = -1;
-int no_of_couples = -1;
-int * no_of_transient_couples = NULL;
+static int no_of_components = -1;
+static int no_of_transients = -1;
+static int no_of_grids = -1;
+static int no_of_couples = -1;
+static int * no_of_transient_couples = NULL;
 
 //* help function declarations ************************************************/
 

@@ -174,7 +174,7 @@ static void add_local_comm_message_to_end_of_list(
    }
 }
 
-struct communicator * named_local_comm_new(
+struct communicator * yac_named_local_comm_new(
    struct communicator * parent_comm, char const * name) {
 
    struct local_communicator * comm = malloc(1 * sizeof(*comm));
@@ -200,9 +200,9 @@ struct communicator * named_local_comm_new(
    return (struct communicator *)comm;
 }
 
-struct communicator * local_comm_new() {
+struct communicator * yac_local_comm_new() {
 
-   return named_local_comm_new(NULL, "comm world");
+   return yac_named_local_comm_new(NULL, "comm world");
 }
 
 static unsigned get_comm_size_local(struct communicator * comm) {

@@ -51,7 +51,7 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = local_comm_new();
+      comm = yac_local_comm_new();
 
       { // tests setting up of a domain with only a single subdomain
 
@@ -247,7 +247,7 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = local_comm_new();
+      comm = yac_local_comm_new();
 
       { // tests a domain with only a single subdomain
 

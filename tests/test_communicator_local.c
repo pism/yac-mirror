@@ -56,8 +56,8 @@ int main (void) {
       struct communicator * comm;
       struct communicator * child_comm;
 
-      comm = local_comm_new();
-      child_comm = named_local_comm_new(comm, "child");
+      comm = yac_local_comm_new();
+      child_comm = yac_named_local_comm_new(comm, "child");
 
       { // tests the size of the communicator
          if (yac_get_comm_size(comm) != 1)
@@ -66,7 +66,7 @@ int main (void) {
 
       {
         struct communicator * test_comm =
-          named_local_comm_new(comm, "get_unique_comm_tag_local_blank_test");
+          yac_named_local_comm_new(comm, "get_unique_comm_tag_local_blank_test");
 
         yac_get_unique_comm_tag(test_comm, NULL);
         yac_get_unique_comm_tag(test_comm, NULL);
@@ -290,11 +290,11 @@ int main (void) {
       struct communicator * comm_a, * comm_b;
       struct communicator * child_comm_a, * child_comm_b;
 
-      comm_a = local_comm_new();
-      comm_b = local_comm_new();
+      comm_a = yac_local_comm_new();
+      comm_b = yac_local_comm_new();
 
-      child_comm_a = named_local_comm_new(comm_a, "child");
-      child_comm_b = named_local_comm_new(comm_b, "child");
+      child_comm_a = yac_named_local_comm_new(comm_a, "child");
+      child_comm_b = yac_named_local_comm_new(comm_b, "child");
 
       { // tests size of communicator
          if ((yac_get_comm_size(comm_a) != 2) || (yac_get_comm_size(comm_b) != 2))
@@ -524,7 +524,7 @@ int main (void) {
    { // tests with a single local rank
       struct communicator * comm;
 
-      comm = local_comm_new();
+      comm = yac_local_comm_new();
 
       { // test the cancelation of asynchronous receives
 

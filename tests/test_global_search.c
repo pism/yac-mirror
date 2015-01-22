@@ -74,14 +74,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1, * comm_p2;
 
-      comm_p1 = local_comm_new();
-      comm_p2 = local_comm_new();
+      comm_p1 = yac_local_comm_new();
+      comm_p2 = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
-      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
-      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
+      comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -282,14 +282,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1, * comm_p2;
 
-      comm_p1 = local_comm_new();
-      comm_p2 = local_comm_new();
+      comm_p1 = yac_local_comm_new();
+      comm_p2 = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
-      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
-      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
+      comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -451,14 +451,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1, * comm_p2;
 
-      comm_p1 = local_comm_new();
-      comm_p2 = local_comm_new();
+      comm_p1 = yac_local_comm_new();
+      comm_p2 = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
-      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
-      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
+      comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -618,14 +618,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1, * comm_p2;
 
-      comm_p1 = local_comm_new();
-      comm_p2 = local_comm_new();
+      comm_p1 = yac_local_comm_new();
+      comm_p2 = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
-      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
-      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
+      comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -833,17 +833,17 @@ int main (void) {
       // comm worlds on all processes
       struct communicator * comm_source_p1, * comm_source_p2, * comm_target;
 
-      comm_source_p1 = local_comm_new();
-      comm_source_p2 = local_comm_new();
-      comm_target = local_comm_new();
+      comm_source_p1 = yac_local_comm_new();
+      comm_source_p2 = yac_local_comm_new();
+      comm_target = yac_local_comm_new();
       
       // named comms for the domains on all processes
       struct communicator * comm_named_source_p1, * comm_named_source_p2,
                           * comm_named_target;
 
-      comm_named_source_p1 = named_local_comm_new(comm_source_p1, "source");
-      comm_named_source_p2 = named_local_comm_new(comm_source_p2, "source");
-      comm_named_target = named_local_comm_new(comm_target, "target");
+      comm_named_source_p1 = yac_named_local_comm_new(comm_source_p1, "source");
+      comm_named_source_p2 = yac_named_local_comm_new(comm_source_p2, "source");
+      comm_named_target = yac_named_local_comm_new(comm_target, "target");
 
          // define the two source domains
 
@@ -1095,14 +1095,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm[2];
 
-      comm[0] = local_comm_new();
-      comm[1] = local_comm_new();
+      comm[0] = yac_local_comm_new();
+      comm[1] = yac_local_comm_new();
 
       // named comms for the domains on both processes
       struct communicator * comm_named[2];
 
-      comm_named[0] = named_local_comm_new(comm[0], "P1");
-      comm_named[1] = named_local_comm_new(comm[1], "P2");
+      comm_named[0] = yac_named_local_comm_new(comm[0], "P1");
+      comm_named[1] = yac_named_local_comm_new(comm[1], "P2");
 
          // define the domain on process 1
 
@@ -1336,14 +1336,14 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1, * comm_p2;
 
-      comm_p1 = local_comm_new();
-      comm_p2 = local_comm_new();
+      comm_p1 = yac_local_comm_new();
+      comm_p2 = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
-      comm_named_p1 = named_local_comm_new(comm_p1, "P1");
-      comm_named_p2 = named_local_comm_new(comm_p2, "P2");
+      comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+      comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
 
          // define a domain on P1
 
@@ -1475,16 +1475,16 @@ int main (void) {
       struct communicator * global_comm[3];
 
       for (int i = 0; i < 3; ++i)
-         global_comm[i] = local_comm_new();
+         global_comm[i] = yac_local_comm_new();
 
       // named comms for the domains on all processes
       struct communicator * domain_comm_a[2];
       struct communicator * domain_comm_b[2];
 
-      domain_comm_a[0] = named_local_comm_new(global_comm[0], "D1");
-      domain_comm_a[1] = named_local_comm_new(global_comm[1], "D1");
-      domain_comm_b[0] = named_local_comm_new(global_comm[0], "D2");
-      domain_comm_b[1] = named_local_comm_new(global_comm[2], "D2");
+      domain_comm_a[0] = yac_named_local_comm_new(global_comm[0], "D1");
+      domain_comm_a[1] = yac_named_local_comm_new(global_comm[1], "D1");
+      domain_comm_b[0] = yac_named_local_comm_new(global_comm[0], "D2");
+      domain_comm_b[1] = yac_named_local_comm_new(global_comm[2], "D2");
 
          // define the domain a
 
@@ -1751,16 +1751,16 @@ int main (void) {
       struct communicator * global_comm[3];
 
       for (int i = 0; i < 3; ++i)
-         global_comm[i] = local_comm_new();
+         global_comm[i] = yac_local_comm_new();
 
       // named comms for the domains on all processes
       struct communicator * domain_comm_a[2];
       struct communicator * domain_comm_b[2];
 
-      domain_comm_a[0] = named_local_comm_new(global_comm[0], "D1");
-      domain_comm_a[1] = named_local_comm_new(global_comm[1], "D1");
-      domain_comm_b[0] = named_local_comm_new(global_comm[1], "D2");
-      domain_comm_b[1] = named_local_comm_new(global_comm[2], "D2");
+      domain_comm_a[0] = yac_named_local_comm_new(global_comm[0], "D1");
+      domain_comm_a[1] = yac_named_local_comm_new(global_comm[1], "D1");
+      domain_comm_b[0] = yac_named_local_comm_new(global_comm[1], "D2");
+      domain_comm_b[1] = yac_named_local_comm_new(global_comm[2], "D2");
 
          // define the domain a
 
@@ -2065,17 +2065,17 @@ int main (void) {
       struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         comm_src[i] = local_comm_new();
+         comm_src[i] = yac_local_comm_new();
       for (int i = 0; i < NUM_TGT; ++i)
-         comm_tgt[i] = local_comm_new();
+         comm_tgt[i] = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         comm_named_src[i] = named_local_comm_new(comm_src[i], "src");
+         comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
       for (int i = 0; i < NUM_TGT; ++i)
-         comm_named_tgt[i] = named_local_comm_new(comm_tgt[i], "tgt");
+         comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
       // define domains on source
 

@@ -77,7 +77,7 @@ struct component * yac_component_new(char const * name) {
 #endif
 
    if (yac_is_local_comm(yac_world_comm))
-      comp->communicator = named_local_comm_new(yac_world_comm, name);
+      comp->communicator = yac_named_local_comm_new(yac_world_comm, name);
    else
       comp->communicator = yac_comm_split (yac_world_comm, comp->global_comp_id, 0);
 

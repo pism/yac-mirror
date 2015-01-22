@@ -40,8 +40,8 @@
  * These are some examples on how to work with a local communicator.
  */
 
-struct communicator * local_comm_new();
-struct communicator * named_local_comm_new(
+struct communicator * yac_local_comm_new();
+struct communicator * yac_named_local_comm_new(
    struct communicator * parent_comm, char const * name);
    // name local comm is a special communicator, which is necessary because comm splitting
    // is problematic for local comms
