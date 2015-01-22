@@ -177,7 +177,7 @@ int main (void) {
       struct interpolation_method * method_fixed;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search[0]);
 
       //----------
       // do search
@@ -190,10 +190,10 @@ int main (void) {
       unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
       unsigned num_interpolated_points;
 
-      do_search_interpolation_method(interpolation_method_stack,
+      yac_do_search_interpolation_method(interpolation_method_stack,
          interpolation_plan_element_stack, global_ids, NULL, NULL, CORNER, num_points,
          &num_interpolated_points, 0);
-      enddef_interpolation_method(interpolation_method_stack);
+      yac_enddef_interpolation_method(interpolation_method_stack);
 
       //---------------------
       // do the interpolation
@@ -215,7 +215,7 @@ int main (void) {
       // cleanup
       //---------------
 
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_fixed);
 
       for (i = 0; i < sizeof(interpolation_plan_element_stack) /
                       sizeof(interpolation_plan_element_stack[0]); ++i) {
@@ -240,7 +240,7 @@ int main (void) {
       yac_free_communicator(comm_named_p1);
       yac_free_communicator(comm_named_p2);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // linear point interpolation with one source process that has two domains and
@@ -364,9 +364,9 @@ int main (void) {
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search_src);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search_src);
       method_avg =
-        new_interpolation_method_avg(search_src, &domain_src, "avg stack",
+        yac_new_interpolation_method_avg(search_src, &domain_src, "avg stack",
                                      points_set_src, NULL, 1, 0, 0);
 
       //----------------
@@ -387,9 +387,9 @@ int main (void) {
          coordinates_y[i] *= rad;
       }
 
-      do_search_interpolation_method(method_stack, plan_stack, global_ids,
+      yac_do_search_interpolation_method(method_stack, plan_stack, global_ids,
          coordinates_x, coordinates_y, CORNER, num_points, num_interpolated_points, 1);
-      enddef_interpolation_method(method_stack);
+      yac_enddef_interpolation_method(method_stack);
 
       //----------------------
       // do the interpolation 
@@ -428,7 +428,7 @@ int main (void) {
       for (i = 0; i < sizeof(method_stack) /
                       sizeof(method_stack[0]); ++i)
          if (method_stack[i] != NULL)
-            delete_interpolation_method(method_stack[i]);
+            yac_delete_interpolation_method(method_stack[i]);
       for (i = 0; i < sizeof(plan_stack) /
                       sizeof(plan_stack[0]); ++i)
          if (plan_stack[i] != NULL) {
@@ -455,7 +455,7 @@ int main (void) {
       yac_free_communicator(comm_named_src);
       yac_free_communicator(comm_named_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // fixed value point interpolation with two source processes and a single target process
@@ -640,8 +640,8 @@ int main (void) {
       struct interpolation_method * method_fixed[2];
       double fixed_value = 1337;
 
-      method_fixed[0] = new_interpolation_method_fixed(fixed_value, search[0]);
-      method_fixed[1] = new_interpolation_method_fixed(2*fixed_value, search[1]);
+      method_fixed[0] = yac_new_interpolation_method_fixed(fixed_value, search[0]);
+      method_fixed[1] = yac_new_interpolation_method_fixed(2*fixed_value, search[1]);
       //----------
       // do search
       //----------
@@ -665,14 +665,14 @@ int main (void) {
          }
       }
 
-      do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
+      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
-      do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
+      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
-      enddef_interpolation_method(method_stack[0]);
-      enddef_interpolation_method(method_stack[1]);
+      yac_enddef_interpolation_method(method_stack[0]);
+      yac_enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -714,7 +714,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -748,7 +748,7 @@ int main (void) {
       yac_free_communicator(comm_named_p2_src);
       yac_free_communicator(comm_named_p1_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -921,10 +921,10 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src,
+      method_avg[0] = yac_new_interpolation_method_avg(search[0], &l_domain_p1_src,
                                                    "avg stack", point_sets[0],
                                                    NULL, 1, 0, 0);
-      method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src,
+      method_avg[1] = yac_new_interpolation_method_avg(search[1], &l_domain_p2_src,
                                                    "avg stack", point_sets[1],
                                                    NULL, 1, 0, 0);
 
@@ -953,14 +953,14 @@ int main (void) {
          }
       }
 
-      do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
+      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 1);
-      do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
+      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 1);
-      enddef_interpolation_method(method_stack[0]);
-      enddef_interpolation_method(method_stack[1]);
+      yac_enddef_interpolation_method(method_stack[0]);
+      yac_enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -987,8 +987,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2][1] = {{data_request_+0},
                                                                        {data_request_+1}};
 
-      get_source_exchange_data_interpolation_method(method_stack[0], data_request[0], 1);
-      get_source_exchange_data_interpolation_method(method_stack[1], data_request[1], 1);
+      yac_get_source_exchange_data_interpolation_method(method_stack[0], data_request[0], 1);
+      yac_get_source_exchange_data_interpolation_method(method_stack[1], data_request[1], 1);
 
       struct interpolation_method_data_request ref_data_request[2] =
          {{0, NULL, NULL}, {4, (int[]){1,5,9,10}, (int[]){0,0,0,0}}};
@@ -1023,7 +1023,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -1055,7 +1055,7 @@ int main (void) {
       yac_free_communicator(comm_named_p2_src);
       yac_free_communicator(comm_named_p1_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // linear point interpolation with two source processes and a single target process
@@ -1246,10 +1246,10 @@ int main (void) {
 
       struct interpolation_method * method_avg[2];
 
-      method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src,
+      method_avg[0] = yac_new_interpolation_method_avg(search[0], &l_domain_p1_src,
                                                    "avg stack", point_sets[0],
                                                    NULL, 2, 0, 0);
-      method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src,
+      method_avg[1] = yac_new_interpolation_method_avg(search[1], &l_domain_p2_src,
                                                    "avg stack", point_sets[1],
                                                    NULL, 2, 0, 0);
 
@@ -1278,14 +1278,14 @@ int main (void) {
          }
       }
 
-      do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
+      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], coordinates_x_tgt_cells[0], coordinates_y_tgt_cells[0], CORNER,
          num_points, num_interpolated_points+0, 2);
-      do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
+      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], coordinates_x_tgt_cells[1], coordinates_y_tgt_cells[1], CORNER,
          num_points, num_interpolated_points+1, 2);
-      enddef_interpolation_method(method_stack[0]);
-      enddef_interpolation_method(method_stack[1]);
+      yac_enddef_interpolation_method(method_stack[0]);
+      yac_enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -1312,8 +1312,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2] = {data_request_[0],
                                                                     data_request_[1]};
 
-      get_source_exchange_data_interpolation_method(method_stack[0], data_request + 0, 2);
-      get_source_exchange_data_interpolation_method(method_stack[1], data_request + 1, 2);
+      yac_get_source_exchange_data_interpolation_method(method_stack[0], data_request + 0, 2);
+      yac_get_source_exchange_data_interpolation_method(method_stack[1], data_request + 1, 2);
 
       struct interpolation_method_data_request ref_data_request[2][2] =
          {{{0, NULL, NULL}, {0, NULL, NULL}},
@@ -1349,7 +1349,7 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -1383,7 +1383,7 @@ int main (void) {
       yac_free_communicator(comm_named_p2_src);
       yac_free_communicator(comm_named_p1_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // simple fixed value "interpolation" on four source processes and a
@@ -1513,7 +1513,7 @@ int main (void) {
       double fixed_value = 1337;
 
       for (i = 0; i < 4; ++i)
-         method_fixed[i] = new_interpolation_method_fixed(fixed_value, search_src[i]);
+         method_fixed[i] = yac_new_interpolation_method_fixed(fixed_value, search_src[i]);
 
       //----------
       // do search
@@ -1531,11 +1531,11 @@ int main (void) {
       unsigned num_interpolated_points[4];
 
       for (i = 0; i < 4; ++i)
-         do_search_interpolation_method(interpolation_method_stack[i],
+         yac_do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i], coordinates_x_search,
             coordinates_y_search, CORNER, num_points, num_interpolated_points+i, 0);
       for (i = 0; i < 4; ++i)
-         enddef_interpolation_method(interpolation_method_stack[i]);
+         yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
       //---------------------
       // do the interpolation
@@ -1568,7 +1568,7 @@ int main (void) {
       //---------------
 
       for (i = 0; i < 4; ++i)
-         delete_interpolation_method(method_fixed[i]);
+         yac_delete_interpolation_method(method_fixed[i]);
 
       for (j = 0; j < 4; ++j)
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
@@ -1600,7 +1600,7 @@ int main (void) {
          yac_free_communicator(comm_named_src[i]);
       yac_free_communicator(comm_named_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

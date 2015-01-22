@@ -199,19 +199,20 @@ recv_callback_accepts ( struct communicator * comm, struct comm_message message,
 
 // -----------------------------------------------------------------------------
 
-static void generate_tag_string ( char * buf, size_t buffer_size,
-                                  char const * tag_base_str,
-                                  char const * source_domain_name,
-                                  char const * target_domain_name,
-                                  char const * stack_name,
-                                  int points_idx,
-                                  int unique_interpolation_method_id,
-                                  int polynom_order,
-                                  int gauss_order,
-                                  unsigned extend_source_patch,
-                                  unsigned allow_extrapolation,
-                                  unsigned use_source_mask,
-                                  char const * tag_str) {
+static void
+generate_tag_string ( char * buf, size_t buffer_size,
+                      char const * tag_base_str,
+                      char const * source_domain_name,
+                      char const * target_domain_name,
+                      char const * stack_name,
+                      int points_idx,
+                      int unique_interpolation_method_id,
+                      int polynom_order,
+                      int gauss_order,
+                      unsigned extend_source_patch,
+                      unsigned allow_extrapolation,
+                      unsigned use_source_mask,
+                      char const * tag_str) {
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
@@ -273,7 +274,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
                          method->use_source_mask,
@@ -283,7 +284,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
                          method->use_source_mask,
@@ -293,7 +294,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
                          method->use_source_mask,
@@ -303,7 +304,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
                          method->use_source_mask,
@@ -313,7 +314,7 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
                          method->use_source_mask,
@@ -327,18 +328,18 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_patch_mask ( struct global_search * search,
-                                      struct domain * domain,
-                                      char const * stack_name,
-                                      struct points *** points,
-                                      struct mask *** masks,
-                                      unsigned num_pointsets,
-                                      unsigned polynom_order,
-                                      unsigned gauss_order,
-                                      unsigned extend_source_patch,
-                                      unsigned allow_extrapolation,
-                                      unsigned points_idx,
-                                      unsigned use_source_mask ) {
+yac_new_interpolation_method_patch_mask ( struct global_search * search,
+                                          struct domain * domain,
+                                          char const * stack_name,
+                                          struct points *** points,
+                                          struct mask *** masks,
+                                          unsigned num_pointsets,
+                                          unsigned polynom_order,
+                                          unsigned gauss_order,
+                                          unsigned extend_source_patch,
+                                          unsigned allow_extrapolation,
+                                          unsigned points_idx,
+                                          unsigned use_source_mask ) {
 
    // ensure that the right point data is available
 
@@ -377,7 +378,7 @@ new_interpolation_method_patch_mask ( struct global_search * search,
   method->masks = masks;
   method->num_pointsets = num_pointsets;
 
-  init_interpolation_method((struct interpolation_method *)method, search);
+  yac_init_interpolation_method((struct interpolation_method *)method, search);
 
   generate_interpolation_method_patch_tag(method, stack_name);
 
@@ -387,30 +388,31 @@ new_interpolation_method_patch_mask ( struct global_search * search,
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_patch ( struct global_search * search,
-                                 struct domain * domain,
-                                 char const * stack_name,
-                                 struct points *** points,
-                                 struct mask *** masks,
-                                 unsigned num_pointsets,
-                                 unsigned polynom_order,
-                                 unsigned gauss_order,
-                                 unsigned extend_source_patch,
-                                 unsigned allow_extrapolation,
-                                 unsigned points_idx ) {
+yac_new_interpolation_method_patch ( struct global_search * search,
+                                     struct domain * domain,
+                                     char const * stack_name,
+                                     struct points *** points,
+                                     struct mask *** masks,
+                                     unsigned num_pointsets,
+                                     unsigned polynom_order,
+                                     unsigned gauss_order,
+                                     unsigned extend_source_patch,
+                                     unsigned allow_extrapolation,
+                                     unsigned points_idx ) {
 
    unsigned use_source_mask = 1;
 
-   return new_interpolation_method_patch_mask ( search, domain, stack_name, points,
-                                                masks, num_pointsets,
-                                                polynom_order, gauss_order,
-                                                extend_source_patch, allow_extrapolation,
-                                                points_idx, use_source_mask );
+   return yac_new_interpolation_method_patch_mask ( search, domain, stack_name, points,
+                                                    masks, num_pointsets,
+                                                    polynom_order, gauss_order,
+                                                    extend_source_patch, allow_extrapolation,
+                                                    points_idx, use_source_mask );
 }
 
 // -----------------------------------------------------------------------------
 
-int index_location_patch ( unsigned len, int * list, unsigned list_req ) {
+static int
+index_location_patch ( unsigned len, int * list, unsigned list_req ) {
 
    //
    // simple bisection algorithm, list must be ordered.
@@ -449,7 +451,8 @@ int index_location_patch ( unsigned len, int * list, unsigned list_req ) {
 
 // -----------------------------------------------------------------------------
 
-static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+static void
+insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
 
    unsigned i, j;
 
@@ -486,8 +489,8 @@ static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) 
  *  which have been marked as local_id = -1
  *
  */
-static
-void remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
+static void
+remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
 
    unsigned i;
    unsigned nSourceCells = *num_overlaps;
@@ -521,8 +524,8 @@ void remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
  * beginning of the three arrays
  */
 
-static
-void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
+static void
+reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
       struct weight_provenance * weight_provenance,
       unsigned num_cells, unsigned num_cells_to_front ) {
 
@@ -577,11 +580,12 @@ struct search_data_patch {
 
 // -----------------------------------------------------------------------------
 
-static void get_num_sampling_points ( struct weight_provenance weight_provenance,
-                                      unsigned num_gauss_points,
-                                      unsigned *num_sampling_points,
-                                      unsigned *num_cells,
-                                      unsigned *num_polygons ) {
+static void
+get_num_sampling_points ( struct weight_provenance weight_provenance,
+                          unsigned num_gauss_points,
+                          unsigned *num_sampling_points,
+                          unsigned *num_cells,
+                          unsigned *num_polygons ) {
 
    unsigned i;
    unsigned num_source_cells = weight_provenance.num_overlaps;
@@ -858,7 +862,8 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
   return plan;
 }
 
-static int compare_local_points(const void * a, const void * b) {
+static int
+compare_local_points(const void * a, const void * b) {
 
   return ((struct local_point *)a)->global_cell_id -
          ((struct local_point *)b)->global_cell_id;
@@ -868,7 +873,8 @@ static int compare_local_points(const void * a, const void * b) {
  * search for result source points for which the local_id and subdomain_id
  * is not available
  */
-static void detect_local_points(struct search_data_patch * data) {
+static void
+detect_local_points(struct search_data_patch * data) {
 
    struct interpolation_method_patch * method_patch;
    method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
@@ -987,7 +993,8 @@ static void detect_local_points(struct search_data_patch * data) {
  *
  */
 
-static void do_search_final_patch ( struct search_data_patch * data ) {
+static void
+do_search_final_patch ( struct search_data_patch * data ) {
 
   // remove all cells that are interpolated by other source processes
 
@@ -1349,7 +1356,8 @@ static void do_search_final_patch ( struct search_data_patch * data ) {
 
 // ------------------------------------------------
 
-static int compare_overlaps(const void * a, const void * b) {
+static int
+compare_overlaps(const void * a, const void * b) {
 
    struct overlap * w_a = (struct overlap *)a;
    struct overlap * w_b = (struct overlap *)b;
@@ -1560,7 +1568,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   free(send_msg);
 }
 
-static unsigned inline translate_rank(unsigned rank, unsigned * ranks) {
+static unsigned inline
+translate_rank(unsigned rank, unsigned * ranks) {
 
    unsigned translated_rank = ranks[rank];
    if (translated_rank == -1)
@@ -1569,7 +1578,8 @@ static unsigned inline translate_rank(unsigned rank, unsigned * ranks) {
    return translated_rank;
 }
 
-static int compare_int(const void * a, const void * b) {
+static int
+compare_int(const void * a, const void * b) {
 
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }

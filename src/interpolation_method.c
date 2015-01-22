@@ -216,17 +216,17 @@ static void recv_global_ids_callback(struct communicator * comm,
    }
 }
 
-void exchange_results_init(struct interpolation_method * method,
-                           int * global_ids,
-                           unsigned num_interpolated_values,
-                           unsigned num_values,
-                           unsigned tag,
-                           struct communicator * comm,
-                           void (*do_search_continue)(
-                              void * user_data,
-                              int * global_ids_to_remove,
-                              unsigned num_global_ids),
-                           void * user_data) {
+void yac_exchange_results_init(struct interpolation_method * method,
+                               int * global_ids,
+                               unsigned num_interpolated_values,
+                               unsigned num_values,
+                               unsigned tag,
+                               struct communicator * comm,
+                               void (*do_search_continue)(
+                                  void * user_data,
+                                  int * global_ids_to_remove,
+                                  unsigned num_global_ids),
+                               void * user_data) {
 
    unsigned i;
 
@@ -310,30 +310,30 @@ void exchange_results_init(struct interpolation_method * method,
                                 NULL, MSG_PRIO_HIGH);
 }
 
-void exchange_results_finish(struct interpolation_method * method,
-                             unsigned tag,
-                             struct communicator * comm) {
+void yac_exchange_results_finish(struct interpolation_method * method,
+                                 unsigned tag,
+                                 struct communicator * comm) {
 
    yac_comm_wait(comm, tag);
    yac_comm_wait(comm, tag);
 }
 
-void reset_interpolation_method(void) {
+void yac_reset_interpolation_method(void) {
 
    free(id_lookup);
    id_lookup = NULL;
    num_ids_in_lookup = 0;
 }
 
-void do_search_interpolation_method_deg(struct interpolation_method ** method,
-                                        struct interpolation_plan_element ** plan_stack,
-                                        int * global_ids,
-                                        double * x_coordinates,
-                                        double * y_coordinates,
-                                        enum location location,
-                                        unsigned num_values,
-                                        unsigned * num_interpolated_values,
-                                        unsigned num_pointsets) {
+void yac_do_search_interpolation_method_deg(struct interpolation_method ** method,
+                                            struct interpolation_plan_element ** plan_stack,
+                                            int * global_ids,
+                                            double * x_coordinates,
+                                            double * y_coordinates,
+                                            enum location location,
+                                            unsigned num_values,
+                                            unsigned * num_interpolated_values,
+                                            unsigned num_pointsets) {
 
    if ( x_coordinates != NULL )
       for ( unsigned i = 0 ; i < num_values; ++i )
@@ -357,15 +357,15 @@ void do_search_interpolation_method_deg(struct interpolation_method ** method,
                                  data_request);
 }
 
-void do_search_interpolation_method(struct interpolation_method ** method,
-                                    struct interpolation_plan_element ** plan_stack,
-                                    int * global_ids,
-                                    double * x_coordinates,
-                                    double * y_coordinates,
-                                    enum location location,
-                                    unsigned num_values,
-                                    unsigned * num_interpolated_values,
-                                    unsigned num_pointsets) {
+void yac_do_search_interpolation_method(struct interpolation_method ** method,
+                                        struct interpolation_plan_element ** plan_stack,
+                                        int * global_ids,
+                                        double * x_coordinates,
+                                        double * y_coordinates,
+                                        enum location location,
+                                        unsigned num_values,
+                                        unsigned * num_interpolated_values,
+                                        unsigned num_pointsets) {
 
    struct interpolation_method_data_request ** data_request;
 
@@ -381,12 +381,12 @@ void do_search_interpolation_method(struct interpolation_method ** method,
                                  data_request);
 }
 
-void enddef_interpolation_method(struct interpolation_method ** method) {
+void yac_enddef_interpolation_method(struct interpolation_method ** method) {
 
    method[0]->vtable->enddef(method);
 }
 
-void get_source_exchange_data_interpolation_method(
+void yac_get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
    unsigned num_pointsets) {
@@ -428,23 +428,23 @@ void get_source_exchange_data_interpolation_method(
                       sizeof(*((*data_request)[j].ranks)));
             }
          }
-         free_interpolation_method_data_request(method_data_request[i],
+         yac_free_interpolation_method_data_request(method_data_request[i],
                                                 num_pointsets);
       }
    }
    free(method_data_request);
 }
 
-void set_finish_callback_interpolation_method(struct interpolation_method ** method,
-                                              void (*callback)(void * user_data),
-                                              void * user_data) {
+void yac_set_finish_callback_interpolation_method(struct interpolation_method ** method,
+                                                  void (*callback)(void * user_data),
+                                                  void * user_data) {
 
    while (method[1] != NULL) ++method;
 
    method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
-void init_interpolation_method(struct interpolation_method * method,
+void yac_init_interpolation_method(struct interpolation_method * method,
                                struct global_search * search) {
 
    int id = 0;
@@ -469,7 +469,7 @@ void init_interpolation_method(struct interpolation_method * method,
    num_ids_in_lookup++;
 }
 
-int get_unique_id_interpolation_method(struct interpolation_method * method) {
+int yac_get_unique_id_interpolation_method(struct interpolation_method * method) {
 
    int i;
 
@@ -487,8 +487,8 @@ int get_unique_id_interpolation_method(struct interpolation_method * method) {
 }
 
 void
-free_interpolation_method_data_request(struct interpolation_method_data_request * request,
-                                       unsigned num_pointsets) {
+yac_free_interpolation_method_data_request(struct interpolation_method_data_request * request,
+                                           unsigned num_pointsets) {
 
    if (request != NULL) {
 
@@ -503,7 +503,7 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
    }
 }
 
-void delete_interpolation_method(struct interpolation_method * method) {
+void yac_delete_interpolation_method(struct interpolation_method * method) {
 
    if (method == NULL)
       abort_message("ERROR(delete_interpolation_method): invalid input data",

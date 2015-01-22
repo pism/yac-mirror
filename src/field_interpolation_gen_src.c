@@ -411,7 +411,7 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
    }
 
    // apply method stack to collected target information
-   do_search_interpolation_method(search_data->methods,
+   yac_do_search_interpolation_method(search_data->methods,
                                   interp_src->interp_data->plans,
                                   search_data->collected_global_ids,
                                   search_data->collected_x_coordinates,
@@ -646,7 +646,7 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
    // get the data_requests of the interpolation methods
    data_request =
      malloc(interp_src->interp_data->num_pointsets * sizeof(*data_request));
-   get_source_exchange_data_interpolation_method(
+   yac_get_source_exchange_data_interpolation_method(
      methods, &data_request, interp_src->interp_data->num_pointsets);
 
    // get the total number of requested points from all interpolation methods on the
@@ -733,7 +733,7 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
    }
 
    free(num_points_to_send_per_point_set);
-   free_interpolation_method_data_request(
+   yac_free_interpolation_method_data_request(
     data_request, interp_src->interp_data->num_pointsets);
    free(send_buffer);
 }
@@ -935,7 +935,7 @@ static void tgt_point_location_recv_callback(struct communicator * comm,
    int target_point_location = *(int *)msg.buffer;
 
    // call interpolation method stack
-   do_search_interpolation_method(
+   yac_do_search_interpolation_method(
      search_data->methods, search_data->interp_src->interp_data->plans,
      NULL, NULL, NULL, target_point_location, 0,
      search_data->num_interpolated_points_per_method,
@@ -1008,7 +1008,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    search_data->num_interpolated_points_per_method = calloc(
       num_interpolation_methods, sizeof(*(search_data->num_interpolated_points_per_method)));
 
-   set_finish_callback_interpolation_method(methods, method_finish_callback,
+   yac_set_finish_callback_interpolation_method(methods, method_finish_callback,
                                             search_data);
 
    search_data->num_open_target_requests = num_open_target_requests;
@@ -1113,7 +1113,7 @@ field_interpolation_gen_src_enddef(
    yac_comm_wait(interp_src->interp_data->comm,
                  interp_src->tags.point_data_header_recv);
    yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
-   enddef_interpolation_method(interp_src->methods);
+   yac_enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;
 }
 

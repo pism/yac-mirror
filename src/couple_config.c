@@ -111,7 +111,7 @@ struct transient {
           enum interpolation_list type;
           int enforced_conserv;
           int partial_cov;
-          enum interpolation_method_conserv_normalisation normalisation;
+          enum yac_interpolation_method_conserv_normalisation normalisation;
         } conservative;
         struct {
           enum interpolation_list type;
@@ -242,7 +242,7 @@ generate_interpolation_method_stack(
       case (AVERAGE):
       {
         interp_method =
-          new_interpolation_method_avg(
+          yac_new_interpolation_method_avg(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
@@ -253,7 +253,7 @@ generate_interpolation_method_stack(
       case (N_NEAREST_NEIGHBOR):
       {
         interp_method =
-          new_interpolation_method_nnn_mask(
+          yac_new_interpolation_method_nnn_mask(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
@@ -267,7 +267,7 @@ generate_interpolation_method_stack(
       case (CONSERVATIVE):
       {
         interp_method =
-          new_interpolation_method_conserv(
+          yac_new_interpolation_method_conserv(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
@@ -282,7 +282,7 @@ generate_interpolation_method_stack(
       case (PATCH_RECOVERY):
       {
         interp_method =
-          new_interpolation_method_patch_mask(
+          yac_new_interpolation_method_patch_mask(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
@@ -299,13 +299,13 @@ generate_interpolation_method_stack(
       }
       case (FIXED_VALUE):
       {
-        interp_method = new_interpolation_method_fixed(
+        interp_method = yac_new_interpolation_method_fixed(
           transient->data.src.interpolation_methods[i].fixed.value, search);
         break;
       }
       case (CHECK):
       {
-        interp_method = new_interpolation_method_check(
+        interp_method = yac_new_interpolation_method_check(
           transient->data.src.interpolation_methods[i].check.constructor_callback,
           transient->data.src.interpolation_methods[i].check.constructor_user_data,
           transient->data.src.interpolation_methods[i].check.do_search_callback,
@@ -427,7 +427,7 @@ void generate_transient_src(struct transient * transient) {
       case (CONSERVATIVE): {
         int enforced_conserv = 0;
         int partial_cov = 0;
-        enum interpolation_method_conserv_normalisation
+        enum yac_interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
@@ -611,7 +611,7 @@ void generate_transient_src(struct transient * transient) {
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "constructor_key");
-          interpolation_method_get_constructor_callback(constructor_key,
+          yac_interpolation_method_get_constructor_callback(constructor_key,
                                                         &constructor_callback,
                                                         &constructor_user_data);
           yac_xml_free_xml_string(constructor_key);
@@ -626,7 +626,7 @@ void generate_transient_src(struct transient * transient) {
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "do_search_key");
-          interpolation_method_get_do_search_callback(do_search_key,
+          yac_interpolation_method_get_do_search_callback(do_search_key,
                                                       &do_search_callback,
                                                       &do_search_user_data);
           yac_xml_free_xml_string(do_search_key);
@@ -1783,7 +1783,7 @@ finalise_interpolations() {
         for (int i = 0;
              curr_transient->data.src.interpolation_method_stack[i] != NULL;
              ++i)
-          delete_interpolation_method(
+          yac_delete_interpolation_method(
             curr_transient->data.src.interpolation_method_stack[i]);
 
         free(curr_transient->data.src.interpolation_method_stack);

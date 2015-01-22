@@ -134,7 +134,7 @@ struct interpolation_method_conserv {
   struct interpolation_method_conserv_tags tags;
   int enforced_conserv;
   int partial_coverage;
-  enum interpolation_method_conserv_normalisation normalisation;
+  enum yac_interpolation_method_conserv_normalisation normalisation;
   unsigned use_source_mask;
 };
 
@@ -197,18 +197,19 @@ recv_callback_accepts ( struct communicator * comm, struct comm_message message,
 
 // -----------------------------------------------------------------------------
 
-static void generate_tag_string ( char * buf, size_t buffer_size,
-                                  char const * tag_base_str,
-                                  char const * source_domain_name,
-                                  char const * target_domain_name,
-                                  char const * stack_name,
-                                  int points_idx,
-                                  int unique_interpolation_method_id,
-                                  int enforced_conserv,
-                                  int partial_coverage,
-                                  enum interpolation_method_conserv_normalisation normalisation,
-                                  unsigned use_source_mask,
-                                  char const * tag_str) {
+static void
+generate_tag_string ( char * buf, size_t buffer_size,
+                      char const * tag_base_str,
+                      char const * source_domain_name,
+                      char const * target_domain_name,
+                      char const * stack_name,
+                      int points_idx,
+                      int unique_interpolation_method_id,
+                      int enforced_conserv,
+                      int partial_coverage,
+                      enum yac_interpolation_method_conserv_normalisation normalisation,
+                      unsigned use_source_mask,
+                      char const * tag_str) {
 
   int ret_val;
   ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
@@ -270,7 +271,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -281,7 +282,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -292,7 +293,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -303,7 +304,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -314,7 +315,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
-                         get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -329,17 +330,17 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 // -----------------------------------------------------------------------------
 
 struct interpolation_method *
-new_interpolation_method_conserv_mask (struct global_search * search,
-                                       struct domain * domain,
-                                       char const * stack_name,
-                                       struct points *** points,
-                                       struct mask *** masks,
-                                       unsigned num_pointsets,
-                                       unsigned points_idx,
-                                       int enforced_conserv,
-                                       int partial_coverage,
-                                       enum interpolation_method_conserv_normalisation normalisation,
-                                       unsigned use_source_mask) {
+yac_new_interpolation_method_conserv_mask (struct global_search * search,
+                                           struct domain * domain,
+                                           char const * stack_name,
+                                           struct points *** points,
+                                           struct mask *** masks,
+                                           unsigned num_pointsets,
+                                           unsigned points_idx,
+                                           int enforced_conserv,
+                                           int partial_coverage,
+                                           enum yac_interpolation_method_conserv_normalisation normalisation,
+                                           unsigned use_source_mask) {
 
   // ensure that the right point data is available
 
@@ -374,7 +375,7 @@ new_interpolation_method_conserv_mask (struct global_search * search,
   method->masks = masks;
   method->num_pointsets = num_pointsets;
 
-  init_interpolation_method((struct interpolation_method *)method, search);
+  yac_init_interpolation_method((struct interpolation_method *)method, search);
 
   generate_interpolation_method_conserv_tag(method, stack_name);
 
@@ -382,21 +383,21 @@ new_interpolation_method_conserv_mask (struct global_search * search,
 }
 
 struct interpolation_method *
-new_interpolation_method_conserv ( struct global_search * search,
-                                   struct domain * domain,
-                                   char const * stack_name,
-                                   struct points *** points,
-                                   struct mask *** masks,
-                                   unsigned num_pointsets,
-                                   unsigned points_idx,
-                                   int enforced_conserv,
-                                   int partial_coverage,
-                                   enum interpolation_method_conserv_normalisation normalisation ) {
+yac_new_interpolation_method_conserv ( struct global_search * search,
+                                       struct domain * domain,
+                                       char const * stack_name,
+                                       struct points *** points,
+                                       struct mask *** masks,
+                                       unsigned num_pointsets,
+                                       unsigned points_idx,
+                                       int enforced_conserv,
+                                       int partial_coverage,
+                                       enum yac_interpolation_method_conserv_normalisation normalisation ) {
   unsigned use_source_mask = 1;
 
-  return new_interpolation_method_conserv_mask ( search, domain, stack_name, points, masks, num_pointsets,
-                                                 points_idx, enforced_conserv, partial_coverage,
-                                                 normalisation, use_source_mask );
+  return yac_new_interpolation_method_conserv_mask ( search, domain, stack_name, points, masks, num_pointsets,
+                                                     points_idx, enforced_conserv, partial_coverage,
+                                                     normalisation, use_source_mask );
 }
 // -----------------------------------------------------------------------------
 
@@ -439,7 +440,8 @@ int index_location ( unsigned len, int * list, unsigned list_req ) {
 
 // -----------------------------------------------------------------------------
 
-static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+static void
+insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
 
   unsigned i, j;
 
@@ -477,10 +479,10 @@ static void insertion_sort_int ( int element, int * a, unsigned * curr_length ) 
   * beginning of the three arrays
   */
 
-static
-void reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
-                     struct weight_provenance * weight_provenance,
-                     unsigned num_cells, unsigned num_cells_to_front ) {
+static void
+reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
+                struct weight_provenance * weight_provenance,
+                unsigned num_cells, unsigned num_cells_to_front ) {
 
   unsigned i, j;
 
@@ -788,7 +790,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
  *
  */
 
-static void do_search_final_conserv ( struct search_data_conserv * data ) {
+static void
+do_search_final_conserv ( struct search_data_conserv * data ) {
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
@@ -922,7 +925,8 @@ static void do_search_final_conserv ( struct search_data_conserv * data ) {
 
 // ------------------------------------------------
 
-static int compare_overlaps(const void * a, const void * b) {
+static int
+compare_overlaps(const void * a, const void * b) {
 
   struct overlap * w_a = (struct overlap *)a;
   struct overlap * w_b = (struct overlap *)b;
@@ -1167,7 +1171,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
   free(send_msg);
 }
 
-static unsigned translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
+static unsigned
+translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
 
    for (unsigned i = 0; i < num_ranks; ++i)
       if (rank == ranks[i])

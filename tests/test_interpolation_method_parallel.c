@@ -244,8 +244,8 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
-   method_fixed = new_interpolation_method_fixed(fixed_value, search);
-   method_avg = new_interpolation_method_avg(search, &domain, "avg stack",
+   method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
+   method_avg = yac_new_interpolation_method_avg(search, &domain, "avg stack",
                                              points_set, NULL, 1, 0, 0);
 
    struct interpolation_method * method_stack[] = {method_avg, method_fixed, NULL};
@@ -266,10 +266,10 @@ void source_main(struct communicator * global_comm,
 
    // do the interpolation search
 
-   do_search_interpolation_method(method_stack, plan_stack, global_ids,
+   yac_do_search_interpolation_method(method_stack, plan_stack, global_ids,
                                   tgt_coordinates_x, tgt_coordinates_y, CELL, num_points,
                                   num_interpolated_points, 1);
-   enddef_interpolation_method(method_stack);
+   yac_enddef_interpolation_method(method_stack);
 
    // do the interpolation
 
@@ -299,7 +299,7 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method_data_request data_request_;
    struct interpolation_method_data_request * data_request = &data_request_;
 
-   get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
+   yac_get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
    struct interpolation_method_data_request ref_data_request[2] =
       {{2, (int[]){2,23}, (int[]){1,1}}, {5, (int[]){8,14,20,21,22}, (int[]){0,0,0,0,0}}};
@@ -333,14 +333,14 @@ void source_main(struct communicator * global_comm,
       if (plan_stack[i] != NULL)
          free_interpolation_plan_element(plan_stack[i]);
    delete_interpolation_method_data_request_stack(data_request, 1);
-   delete_interpolation_method(method_avg);
-   delete_interpolation_method(method_fixed);
+   yac_delete_interpolation_method(method_avg);
+   yac_delete_interpolation_method(method_fixed);
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
       yac_delete_grid(grid[i]);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 /*
@@ -431,7 +431,7 @@ void target_main(struct communicator * global_comm,
    yac_free_domain(&domain);
    yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

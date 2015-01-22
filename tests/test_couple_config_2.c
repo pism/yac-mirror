@@ -131,10 +131,10 @@ int main (void) {
   int num_interpolation_method_stacks[2][2];
 
   for (unsigned i = 0; i < 2; ++i) {
-    interpolation_method_check_add_constructor_callback(
+    yac_interpolation_method_check_add_constructor_callback(
       check_constructor, &(num_interpolation_method_stacks[0][i]),
       check_constructor_key[i]);
-    interpolation_method_check_add_do_search_callback(
+    yac_interpolation_method_check_add_do_search_callback(
       check_do_search, &(num_interpolation_method_stacks[1][i]),
       check_do_search_key[i]);
   }
@@ -298,7 +298,7 @@ int main (void) {
       yac_free_couple_config();
       yac_xml_destroy_config_xml();
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
     }
   }
 

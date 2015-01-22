@@ -55,7 +55,7 @@ typedef void (*func_do_search)(int const * global_ids,
  * @return returns a pointer to an interpolation method
  */
 struct interpolation_method *
-new_interpolation_method_check(func_constructor constructor_callback,
+yac_new_interpolation_method_check(func_constructor constructor_callback,
                                void * constructor_user_data,
                                func_do_search do_search_callback,
                                void * do_search_user_data,
@@ -69,7 +69,7 @@ new_interpolation_method_check(func_constructor constructor_callback,
  * @param[in] key                  string that can afterwards be used to
  *                                 retrieve the pointer
  */
-void interpolation_method_check_add_constructor_callback(
+void yac_interpolation_method_check_add_constructor_callback(
   func_constructor constructor_callback, void * user_data, char const * key);
 
 /**
@@ -80,7 +80,7 @@ void interpolation_method_check_add_constructor_callback(
  * @param[out] constructor_callback pointer to constructor_callback routine
  * @param[out] user_data            pointer to user data
  */
-void interpolation_method_get_constructor_callback(
+void yac_interpolation_method_get_constructor_callback(
   char const * key, func_constructor * constructor_callback, void ** user_data);
 
 /**
@@ -91,7 +91,7 @@ void interpolation_method_get_constructor_callback(
  * @param[in] key                string that can afterwards be used to retrieve
  *                               the pointer
  */
-void interpolation_method_check_add_do_search_callback(
+void yac_interpolation_method_check_add_do_search_callback(
   func_do_search do_search_callback, void * user_data, char const * key);
 
 /**
@@ -102,7 +102,7 @@ void interpolation_method_check_add_do_search_callback(
  * @param[out] do_search_callback pointer to do_search_callback routine
  * @param[out] user_data          pointer to user data
  */
-void interpolation_method_get_do_search_callback(
+void yac_interpolation_method_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data);
 
 #endif // INTERPOLATION_METHOD_CHECK_H

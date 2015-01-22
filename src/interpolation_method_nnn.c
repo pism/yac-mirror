@@ -245,17 +245,18 @@ struct intermediate_method_data {
                                       //!< missing finish messages
 };
 
-static void generate_tag_string(char * buf,  size_t buffer_size,
-                                char const * tag_base_str,
-                                char const * source_domain_name,
-                                char const * target_domain_name,
-                                char const * stack_name,
-                                unsigned points_idx,
-                                unsigned distance_weighted,
-                                unsigned n,
-                                unsigned use_source_mask,
-                                int unique_interpolation_method_id,
-                                char const * tag_str) {
+static void
+generate_tag_string(char * buf,  size_t buffer_size,
+                    char const * tag_base_str,
+                    char const * source_domain_name,
+                    char const * target_domain_name,
+                    char const * stack_name,
+                    unsigned points_idx,
+                    unsigned distance_weighted,
+                    unsigned n,
+                    unsigned use_source_mask,
+                    int unique_interpolation_method_id,
+                    char const * tag_str) {
 
    int ret_val;
    ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%d%s", tag_base_str,
@@ -314,56 +315,58 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results_or_search_request_header);
    method->tags.results_or_search_request_header = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_search_request);
    method->tags.search_request = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results);
    method->tags.results = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1);
    method->tags.global_id_exchange_1 = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2);
    method->tags.global_id_exchange_2 = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->distance_weighted, method->n, method->use_source_mask,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_finished);
    method->tags.finished = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
 
-static int compare_int(const void * a, const void * b) {
+static int
+compare_int(const void * a, const void * b) {
 
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static void init_tgt_search_data(struct tgt_point_search_data * data,
-                                 unsigned num_src_per_tgt, double x_coordinate,
-                                 double y_coordinate, int global_id) {
+static void
+init_tgt_search_data(struct tgt_point_search_data * data,
+                     unsigned num_src_per_tgt, double x_coordinate,
+                     double y_coordinate, int global_id) {
 
    unsigned i;
 
@@ -393,11 +396,12 @@ static void init_tgt_search_data(struct tgt_point_search_data * data,
    data->num_no_search_forward_ranks = 0;
 }
 
-static void unpack_tgt_search_request(void * buffer, unsigned buffer_size,
-                                      int * position, unsigned num_tgt_points,
-                                      struct domain * domain, unsigned num_src_per_tgt,
-                                      struct search_data * search_data,
-                                      struct communicator * comm) {
+static void
+unpack_tgt_search_request(void * buffer, unsigned buffer_size,
+                          int * position, unsigned num_tgt_points,
+                          struct domain * domain, unsigned num_src_per_tgt,
+                          struct search_data * search_data,
+                          struct communicator * comm) {
 
    unsigned i, j;
 
@@ -468,9 +472,10 @@ static void unpack_tgt_search_request(void * buffer, unsigned buffer_size,
 }
 
 //! returns the result of a forwarded search request to the origin of the request
-static void send_forward_search_results(struct search_data * search_data,
-                                        struct interpolation_method_nnn * method,
-                                        struct communicator * comm) {
+static void
+send_forward_search_results(struct search_data * search_data,
+                            struct interpolation_method_nnn * method,
+                            struct communicator * comm) {
 
    char * buffer = NULL;
    unsigned buffer_array_size = 0;
@@ -553,11 +558,12 @@ static void send_forward_search_results(struct search_data * search_data,
    free(buffer);
 }
 
-static struct tgt_point_search_data * tgt_point_search_data_new(unsigned num_points,
-                                                                unsigned num_src_per_tgt,
-                                                                double * x_coordinates,
-                                                                double * y_coordinates,
-                                                                int * global_ids) {
+static struct tgt_point_search_data *
+tgt_point_search_data_new(unsigned num_points,
+                          unsigned num_src_per_tgt,
+                          double * x_coordinates,
+                          double * y_coordinates,
+                          int * global_ids) {
 
    struct tgt_point_search_data * data;
 
@@ -574,8 +580,9 @@ static struct tgt_point_search_data * tgt_point_search_data_new(unsigned num_poi
    return data;
 }
 
-static unsigned get_num_cell_data_points(struct grid * grid, unsigned cell_id,
-                                         enum location location) {
+static unsigned
+get_num_cell_data_points(struct grid * grid, unsigned cell_id,
+                         enum location location) {
 
    switch (location) {
 
@@ -590,8 +597,9 @@ static unsigned get_num_cell_data_points(struct grid * grid, unsigned cell_id,
    };
 }
 
-static unsigned const * get_local_point_ids(struct grid * grid, unsigned * cell_id,
-                                            enum location location) {
+static unsigned const *
+get_local_point_ids(struct grid * grid, unsigned * cell_id,
+                    enum location location) {
 
    switch (location) {
 
@@ -613,9 +621,10 @@ static unsigned const * get_local_point_ids(struct grid * grid, unsigned * cell_
  * if there are already enough source points and if there are source points that have a
  * higher distance, the new point will replace the one with the highest distance
  */
-static void add_src_point_to_results(struct tgt_point_results src_point,
-                                     struct tgt_point_search_data * search_data,
-                                     unsigned num_src_per_tgt) {
+static void
+add_src_point_to_results(struct tgt_point_results src_point,
+                         struct tgt_point_search_data * search_data,
+                         unsigned num_src_per_tgt) {
 
    unsigned i;
 
@@ -648,8 +657,9 @@ static void add_src_point_to_results(struct tgt_point_results src_point,
  * adds cells, which are adjacent to the current area that is being checked for a
  * target cell, to list of cells being checked in the next iteration
  */
-static void add_neighbours(struct tgt_point_search_data * search_data,
-                           struct domain * domain) {
+static void
+add_neighbours(struct tgt_point_search_data * search_data,
+               struct domain * domain) {
 
    unsigned i, j, k;
    unsigned num_neigh = 0;
@@ -707,8 +717,9 @@ static void add_neighbours(struct tgt_point_search_data * search_data,
 }
 
 // computes the search distance that is to be used for the iteration of the local search
-static double get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
-                                      struct grid_cell * cell, struct domain * domain) {
+static double
+get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
+                        struct grid_cell * cell, struct domain * domain) {
 
    double max_angle = tgt_point_data->circle.inc_angle;
 
@@ -993,10 +1004,11 @@ pack_tgt_search_request(double x_coordinate, double y_coordinate,
 }
 
 //! unpacks results received from another process that performed a forwarded search
-static void unpack_results(void * buffer, unsigned buffer_size, int * position,
-                           struct interpolation_method_nnn * method,
-                           struct search_data * search_data, int remote_rank,
-                           struct communicator * comm) {
+static void
+unpack_results(void * buffer, unsigned buffer_size, int * position,
+               struct interpolation_method_nnn * method,
+               struct search_data * search_data, int remote_rank,
+               struct communicator * comm) {
 
    unsigned i, j, k, l;
 
@@ -1079,9 +1091,10 @@ static void unpack_results(void * buffer, unsigned buffer_size, int * position,
    }
 }
 
-static void pack_search_data_reference(struct search_data * search_data,
-                                       void ** buffer, int * curr_buffer_size,
-                                       int * position, struct communicator * comm) {
+static void
+pack_search_data_reference(struct search_data * search_data,
+                           void ** buffer, int * curr_buffer_size,
+                           int * position, struct communicator * comm) {
 
    char * buffer_ = (char*)*buffer;
                                        
@@ -1101,10 +1114,10 @@ static void pack_search_data_reference(struct search_data * search_data,
   * such that the points specified in the put_to_front array are at the 
   * beginning of the three arrays
   */
-static
-void reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
-                    struct tgt_point_search_data * search_data, int * put_to_front,
-                    unsigned num_points, unsigned num_points_to_front) {
+static void
+reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
+               struct tgt_point_search_data * search_data, int * put_to_front,
+               unsigned num_points, unsigned num_points_to_front) {
 
    unsigned i, j;
 
@@ -1136,7 +1149,8 @@ void reorder_points(int * global_ids, double * x_coordinates, double * y_coordin
  * these points are move to the end of the arrays global_ids, x_coordinates,
  * y_coordinates and search_data.tgt_point_data
  */
-static void check_for_failed_interpolation(struct intermediate_method_data * data) {
+static void
+check_for_failed_interpolation(struct intermediate_method_data * data) {
 
    struct interpolation_method_nnn * method;
 
@@ -1173,7 +1187,8 @@ static void check_for_failed_interpolation(struct intermediate_method_data * dat
  * search for result source points that are marked as remote, but are actually
  * available locally
  */
-static void detect_local_points(struct intermediate_method_data * data) {
+static void
+detect_local_points(struct intermediate_method_data * data) {
 
    struct search_data * search_data;
    struct interpolation_method_nnn * method;
@@ -1282,7 +1297,8 @@ static void detect_local_points(struct intermediate_method_data * data) {
  * is required by the field_interpolation in order to be able to provide the
  * remote points needed for the local interpolation
  */
-static void generate_data_request(struct intermediate_method_data * data) {
+static void
+generate_data_request(struct intermediate_method_data * data) {
 
    struct search_data * search_data;
    struct interpolation_method_nnn * method;
@@ -1350,7 +1366,8 @@ static void generate_data_request(struct intermediate_method_data * data) {
                                  sizeof(*(data_request->ranks)));
 }
 
-static void free_search_data(struct search_data * search_data) {
+static void
+free_search_data(struct search_data * search_data) {
 
    if (search_data->num_open_remote_requests != 0)
       abort_message("ERROR (free_search_data): search_data still has open requests",
@@ -1370,7 +1387,8 @@ static void free_search_data(struct search_data * search_data) {
    free(search_data);
 }
 
-static void free_intermediate_method_data(struct intermediate_method_data * data) {
+static void
+free_intermediate_method_data(struct intermediate_method_data * data) {
 
    // this works because search_data is the first object in data...I know it is
    // a little hack
@@ -1495,8 +1513,9 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
  * callback routine the is called once a finish message from another
  * source process is received
  */
-static void receive_finish_msg_callback(struct communicator * comm,
-                                        struct comm_message msg, void * user_data) {
+static void
+receive_finish_msg_callback(struct communicator * comm,
+                            struct comm_message msg, void * user_data) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method;
@@ -1529,7 +1548,8 @@ static void receive_finish_msg_callback(struct communicator * comm,
  * finally it call the next interpolation method on the interpolation method
  * stack for the remaining target points that could not be interpolated
  */
-static void finish_nnn_interpolation(struct intermediate_method_data * data){
+static void
+finish_nnn_interpolation(struct intermediate_method_data * data){
 
    struct interpolation_method_nnn * method;
    struct communicator * comm;
@@ -1623,8 +1643,9 @@ nnn_search_remote(struct intermediate_method_data * data,
  * this is a callback routine, which is called once the results from a forwarded
  * have been received
  */
-static void recv_results_callback(struct communicator * comm, struct comm_message msg,
-                                  void * user_data) {
+static void
+recv_results_callback(struct communicator * comm, struct comm_message msg,
+                      void * user_data) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method;
@@ -1830,9 +1851,10 @@ nnn_search_remote(struct intermediate_method_data * data,
 /**
  * callback routine that receives and processes a forwarded search requests
  */
-static void receive_search_request_callback(struct communicator * comm,
-                                            struct comm_message msg,
-                                            void * user_data) {
+static void
+receive_search_request_callback(struct communicator * comm,
+                                struct comm_message msg,
+                                void * user_data) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method;
@@ -1933,15 +1955,15 @@ recv_results_or_search_request_callback(struct communicator * comm,
 
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
-new_interpolation_method_nnn_mask(struct global_search * search,
-                                  struct domain * domain,
-                                  char const * stack_name,
-                                  struct points *** points,
-                                  struct mask *** masks,
-                                  unsigned num_pointsets,
-                                  unsigned distance_weighted,
-                                  unsigned n, unsigned points_idx,
-                                  unsigned use_source_mask) {
+yac_new_interpolation_method_nnn_mask(struct global_search * search,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
+                                      unsigned distance_weighted,
+                                      unsigned n, unsigned points_idx,
+                                      unsigned use_source_mask) {
 
    struct interpolation_method_nnn * method;
 
@@ -1960,7 +1982,7 @@ new_interpolation_method_nnn_mask(struct global_search * search,
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
 
-   init_interpolation_method((struct interpolation_method *)method, search);
+   yac_init_interpolation_method((struct interpolation_method *)method, search);
 
    generate_interpolation_method_nnn_tag(method, stack_name);
 
@@ -1983,18 +2005,18 @@ new_interpolation_method_nnn_mask(struct global_search * search,
 
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
-new_interpolation_method_nnn(struct global_search * search,
-                             struct domain * domain,
-                             char const * stack_name,
-                             struct points *** points,
-                             struct mask *** masks,
-                             unsigned num_pointsets,
-                             unsigned distance_weighted,
-                             unsigned n, unsigned points_idx) {
+yac_new_interpolation_method_nnn(struct global_search * search,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 unsigned distance_weighted,
+                                 unsigned n, unsigned points_idx) {
 
    unsigned use_source_mask = 1;
 
-   return (struct interpolation_method *)new_interpolation_method_nnn_mask(
+   return (struct interpolation_method *)yac_new_interpolation_method_nnn_mask(
       search, domain, stack_name, points, masks, num_pointsets, distance_weighted,
       n, points_idx, use_source_mask);
 }
@@ -2064,8 +2086,9 @@ remove_points(unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
  * if this is not the case (e.g. it did not fall into a source cell) the routine
  * searches for a source cell that is relatively close using brute force 
  */
-static void check_initial_cells(struct search_data * search_data,
-                                struct domain * domain) {
+static void
+check_initial_cells(struct search_data * search_data,
+                    struct domain * domain) {
 
    unsigned i, j, k;
    unsigned num_missing_cells = 0;
@@ -2157,9 +2180,10 @@ static void check_initial_cells(struct search_data * search_data,
  * callback routine passed to exchange_results_init by
  * do_search_continue_nnn
  */
-static void do_search_continue_nnn_2(void * user_data,
-                                     int * global_ids_to_remove,
-                                     unsigned num_global_ids) {
+static void
+do_search_continue_nnn_2(void * user_data,
+                         int * global_ids_to_remove,
+                         unsigned num_global_ids) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method_nnn;
@@ -2216,9 +2240,10 @@ static void do_search_continue_nnn_2(void * user_data,
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_nnn
  */
-static void do_search_continue_nnn(void * user_data,
-                                   int * global_ids_to_remove,
-                                   unsigned num_global_ids) {
+static void
+do_search_continue_nnn(void * user_data,
+                       int * global_ids_to_remove,
+                       unsigned num_global_ids) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method_nnn;
@@ -2240,7 +2265,7 @@ static void do_search_continue_nnn(void * user_data,
    else
       data->num_interpolated_points[0] = 0;
 
-   exchange_results_init((struct interpolation_method*)method_nnn,
+   yac_exchange_results_init((struct interpolation_method*)method_nnn,
                          data->global_ids+old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
                          data->num_interpolated_points[0] - old_num_interpolated_points,
@@ -2253,8 +2278,9 @@ static void do_search_continue_nnn(void * user_data,
  * convert the initial search results into results usable by the nearest neighbour
  * search
  */
-static void add_initial_cells(struct search_data * search_data, struct domain * domain,
-                              struct dep_list tgt_to_src_cell, unsigned subdomain_id) {
+static void
+add_initial_cells(struct search_data * search_data, struct domain * domain,
+                  struct dep_list tgt_to_src_cell, unsigned subdomain_id) {
 
    unsigned i, j;
 
@@ -2375,7 +2401,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // cells
    // once this exchange is finished the algorithms continues in the routine
    // do_search_continue_nnn
-   exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
+   yac_exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
                          num_matching_tgt_points, num_points,
                          method_nnn->tags.global_id_exchange_2,
                          domain_comm, do_search_continue_nnn, data);
@@ -2394,9 +2420,9 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
 
-   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
+   yac_exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
                            domain_comm);
-   exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
+   yac_exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
                            domain_comm);
    yac_comm_wait(domain_comm, method_nnn->tags.finished);
 
@@ -2419,8 +2445,8 @@ static void get_source_exchange_data_interpolation_method_nnn (
    method_nnn->data_request = NULL;
 }
 
-static
-void delete_interpolation_method_nnn(struct interpolation_method * method) {
+static void
+delete_interpolation_method_nnn(struct interpolation_method * method) {
 
    free(method);
 }

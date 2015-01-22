@@ -161,7 +161,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange);
    method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
@@ -169,15 +169,15 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 }
 
 struct interpolation_method *
-new_interpolation_method_avg_mask(struct global_search * search,
-                                  struct domain * domain,
-                                  char const * stack_name,
-                                  struct points *** points,
-                                  struct mask *** masks,
-                                  unsigned num_pointsets,
-                                  unsigned points_idx,
-                                  unsigned use_source_mask,
-                                  unsigned partial_coverage) {
+yac_new_interpolation_method_avg_mask(struct global_search * search,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
+                                      unsigned points_idx,
+                                      unsigned use_source_mask,
+                                      unsigned partial_coverage) {
 
    struct interpolation_method_avg * method;
 
@@ -195,7 +195,7 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->masks = masks;
    method->num_pointsets = num_pointsets;
 
-   init_interpolation_method((struct interpolation_method *)method, search);
+   yac_init_interpolation_method((struct interpolation_method *)method, search);
    generate_interpolation_method_avg_tag(method, stack_name);
 
    // ensure that the right point data is available
@@ -220,25 +220,26 @@ new_interpolation_method_avg_mask(struct global_search * search,
 }
 
 struct interpolation_method *
-new_interpolation_method_avg(struct global_search * search,
-                             struct domain * domain,
-                             char const * stack_name,
-                             struct points *** points,
-                             struct mask *** masks,
-                             unsigned num_pointsets,
-                             unsigned points_idx,
-                             unsigned partial_coverage) {
+yac_new_interpolation_method_avg(struct global_search * search,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 unsigned points_idx,
+                                 unsigned partial_coverage) {
 
    // ignore source mask is the current default,
    // test_field_interpolation_parallel2 relies on this
    unsigned use_source_mask = 0;
 
-   return new_interpolation_method_avg_mask(search, domain, stack_name, points,
-                                            masks, num_pointsets, points_idx,
-                                            use_source_mask, partial_coverage);
+   return yac_new_interpolation_method_avg_mask(search, domain, stack_name, points,
+                                                masks, num_pointsets, points_idx,
+                                                use_source_mask, partial_coverage);
 }
 
-static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
+static void
+insertion_sort_int(int element, int * a, unsigned * curr_length) {
 
    unsigned i, j;
 
@@ -272,9 +273,9 @@ static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
   * that the points specified in the put_to_front array are at the
   * beginning of the three arrays
   */
-static
-void reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
-                    int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
+static void
+reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
+               int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
 
    unsigned i, j;
 
@@ -712,9 +713,10 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_avg
  */
-static void do_search_continue_avg(void * user_data,
-                                   int * global_ids_to_remove,
-                                   unsigned num_global_ids) {
+static void
+do_search_continue_avg(void * user_data,
+                       int * global_ids_to_remove,
+                       unsigned num_global_ids) {
 
    struct search_data_avg * data;
    struct interpolation_method_avg * method_avg;
@@ -839,8 +841,9 @@ static void do_search_continue_avg(void * user_data,
  *                        source points
  * @param[in]  mask       source points mask
  */
-static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
-                       struct mask * mask) {
+static void
+check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
+           struct mask * mask) {
 
    unsigned i, j;
 
@@ -1123,7 +1126,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
-   exchange_results_init(method[0], global_ids, *num_interpolated_points,
+   yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
                          num_points,
                          method_avg->tags.global_id_exchange,
                          yac_get_domain_comm(method_avg->domain),
@@ -1137,7 +1140,7 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   exchange_results_finish((struct interpolation_method *)method_avg,
+   yac_exchange_results_finish((struct interpolation_method *)method_avg,
                            method_avg->tags.global_id_exchange,
                            yac_get_domain_comm(method_avg->domain));
 

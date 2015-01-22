@@ -206,7 +206,7 @@ int main (void) {
         for ( unsigned gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
           method_patch =
-            new_interpolation_method_patch(search[0], &l_domain_src,
+            yac_new_interpolation_method_patch(search[0], &l_domain_src,
                                            "patch stack", &point_sets, NULL, 1,
                                            polynom_order, gauss_order,
                                            extend_source_patch,
@@ -222,11 +222,11 @@ int main (void) {
           unsigned num_points = 1;
           unsigned num_interpolated_points[1];
 
-          do_search_interpolation_method ( method_stack, interpolation_plan_element_stack, global_ids,
+          yac_do_search_interpolation_method ( method_stack, interpolation_plan_element_stack, global_ids,
                                            coordinates_x_tgt_point, coordinates_y_tgt_point,
                                            CELL, num_points, num_interpolated_points, 1 );
 
-          enddef_interpolation_method(method_stack);
+          yac_enddef_interpolation_method(method_stack);
 
           //---------------------
           // do the interpolation
@@ -247,7 +247,7 @@ int main (void) {
           struct interpolation_method_data_request data_request_;
           struct interpolation_method_data_request * data_request = &data_request_;
 
-          get_source_exchange_data_interpolation_method ( method_stack, &data_request, 1 );
+          yac_get_source_exchange_data_interpolation_method ( method_stack, &data_request, 1 );
 
           struct interpolation_method_data_request ref_data_request = {0, NULL, NULL};
 
@@ -275,7 +275,7 @@ int main (void) {
           for (i = 0; i < sizeof(method_stack) /
                  sizeof(method_stack[0]); ++i)
             if (method_stack[i] != NULL)
-              delete_interpolation_method(method_stack[i]);
+              yac_delete_interpolation_method(method_stack[i]);
           for (i = 0; i < sizeof(interpolation_plan_element_stack) /
                  sizeof(interpolation_plan_element_stack[0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[i]);
@@ -304,7 +304,7 @@ int main (void) {
       yac_free_communicator(comm_named_src);
       yac_free_communicator(comm_named_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // patch recovery with two source and one target processes
@@ -473,7 +473,7 @@ int main (void) {
 
       for (int i = 0; i < 2; ++i)
         method_patch[i] =
-          new_interpolation_method_patch(search[i], &l_domain_src[i],
+          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
                                          extend_source_patch,
@@ -489,16 +489,16 @@ int main (void) {
       unsigned num_points = 1;
       unsigned num_interpolated_points[2][1];
 
-      do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
+      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
                                      global_ids[0], coordinates_x_tgt_point, coordinates_y_tgt_point,
                                      CELL, num_points, num_interpolated_points[0], 1);
 
-      do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
+      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
                                      global_ids[1], coordinates_x_tgt_point, coordinates_y_tgt_point,
                                      CELL, num_points, num_interpolated_points[1], 1);
 
-      enddef_interpolation_method(method_stack[0]);
-      enddef_interpolation_method(method_stack[1]);
+      yac_enddef_interpolation_method(method_stack[0]);
+      yac_enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -525,8 +525,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2] =
          {&data_request_[0],&data_request_[1]};
 
-      get_source_exchange_data_interpolation_method(method_stack[0], &data_request[0], 1);
-      get_source_exchange_data_interpolation_method(method_stack[1], &data_request[1], 1);
+      yac_get_source_exchange_data_interpolation_method(method_stack[0], &data_request[0], 1);
+      yac_get_source_exchange_data_interpolation_method(method_stack[1], &data_request[1], 1);
 
       int ref_requested_global_ids[2] = {1,3};
       int ref_requested_ranks[2] = {1,1};
@@ -559,7 +559,7 @@ int main (void) {
       for ( j = 0; j < 2; ++j ) {
          for (i = 0; i < sizeof(method_stack[j])/sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
               sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -591,7 +591,7 @@ int main (void) {
       yac_free_communicator(comm_named_src[0]);
       yac_free_communicator(comm_named_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // patch recovery with three source and two target processes
@@ -812,7 +812,7 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         method_patch[i] =
-          new_interpolation_method_patch(search[i], &l_domain_src[i],
+          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
                                          extend_source_patch,
@@ -842,12 +842,12 @@ int main (void) {
       }
 
       for (int i = 0; i < NUM_SRC; ++i)
-         do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
+         yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
                                         global_ids[i], x_coordinates[i], y_coordinates[i],
                                         CELL, num_points, num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         enddef_interpolation_method(method_stack[i]);
+         yac_enddef_interpolation_method(method_stack[i]);
 
       //---------------------
       // do the interpolation
@@ -880,7 +880,7 @@ int main (void) {
          {&data_request_[0],&data_request_[1],&data_request_[2]};
 
       for (int i = 0; i < NUM_SRC; ++i)
-         get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
+         yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
       int ref_requested_global_ids[6] = {1,2,4,5,7,8};
       int ref_requested_ranks[6] =      {1,2,1,2,1,2};
@@ -919,7 +919,7 @@ int main (void) {
       for ( j = 0; j < NUM_SRC; ++j ) {
          for (i = 0; i < sizeof(method_stack[j])/sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
               sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -954,7 +954,7 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
 #undef NUM_SRC
 #undef NUM_TGT
    }
@@ -1182,7 +1182,7 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         method_patch[i] =
-          new_interpolation_method_patch(search[i], &l_domain_src[i],
+          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
                                          extend_source_patch,
@@ -1216,13 +1216,13 @@ int main (void) {
       }
 
       for (int i = 0; i < NUM_SRC; ++i)
-         do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
+         yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
                                         global_ids[i], (num_points[i]>0)?x_coordinates[i]:NULL,
                                         (num_points[i]>0)?y_coordinates[i]:NULL, CELL,
                                         num_points[i], num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         enddef_interpolation_method(method_stack[i]);
+         yac_enddef_interpolation_method(method_stack[i]);
 
       //---------------------
       // do the interpolation
@@ -1259,7 +1259,7 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i) data_request[i] = &data_request_[i];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
+         yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
          {{0,NULL,NULL}, {0,NULL,NULL}};
@@ -1294,7 +1294,7 @@ int main (void) {
       for ( j = 0; j < NUM_SRC; ++j ) {
          for (i = 0; i < sizeof(method_stack[j])/sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
               sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
@@ -1329,7 +1329,7 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
 #undef NUM_SRC
 #undef NUM_TGT
    }

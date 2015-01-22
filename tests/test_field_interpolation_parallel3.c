@@ -307,10 +307,10 @@ void submain_2(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 3, 1, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 3, 1, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -382,10 +382,10 @@ void submain_2(struct communicator * global_comm,
 
       yac_delete_field_interpolation(interpolation);
       yac_delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -394,10 +394,10 @@ void submain_2(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 3, 1, 0, 0);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 3, 1, 0, 0);
 
       //---------------------------
       // set up field interpolation
@@ -462,10 +462,10 @@ void submain_2(struct communicator * global_comm,
 
       yac_delete_field_interpolation_gen(interpolation_gen);
       yac_delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -474,10 +474,10 @@ void submain_2(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 3, 1, 0, 0);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 3, 1, 0, 0);
 
       //---------------------------
       // set up field interpolation
@@ -541,10 +541,10 @@ void submain_2(struct communicator * global_comm,
 
       yac_delete_field_interpolation(interpolation);
       yac_delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
@@ -553,10 +553,10 @@ void submain_2(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 3, 1, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 3, 1, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -620,10 +620,10 @@ void submain_2(struct communicator * global_comm,
 
       yac_delete_field_interpolation_gen(interpolation_gen);
       yac_delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    //--------
@@ -827,10 +827,10 @@ void submain_1(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -898,10 +898,10 @@ void submain_1(struct communicator * global_comm,
 
       yac_delete_field_interpolation_gen(interpolation_gen);
       yac_delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -910,10 +910,10 @@ void submain_1(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 0, 0);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 0, 0);
 
       //---------------------------
       // set up field interpolation
@@ -978,10 +978,10 @@ void submain_1(struct communicator * global_comm,
 
       yac_delete_field_interpolation(interpolation);
       yac_delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -990,10 +990,10 @@ void submain_1(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 0, 0);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 0, 0);
 
       //---------------------------
       // set up field interpolation
@@ -1058,10 +1058,10 @@ void submain_1(struct communicator * global_comm,
 
       yac_delete_field_interpolation_gen(interpolation_gen);
       yac_delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
@@ -1070,10 +1070,10 @@ void submain_1(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -1138,10 +1138,10 @@ void submain_1(struct communicator * global_comm,
 
       yac_delete_field_interpolation(interpolation);
       yac_delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    //---------

@@ -177,7 +177,7 @@ int main(void) {
          struct interpolation_method * method_fixed;
          double fixed_value = 1337;
 
-         method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
+         method_fixed = yac_new_interpolation_method_fixed(fixed_value, search[0]);
 
       //---------------------------
       // set up field interpolation
@@ -238,7 +238,7 @@ int main(void) {
       yac_delete_field_interpolation(interpolation[0]);
       yac_delete_field_interpolation(interpolation[1]);
 
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_fixed);
 
       yac_coupling_field_delete(field[0]);
       yac_coupling_field_delete(field[1]);
@@ -261,7 +261,7 @@ int main(void) {
       yac_free_communicator(comm_named_p1);
       yac_free_communicator(comm_named_p2);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // simple fixed value "interpolation" on a single process
@@ -392,7 +392,7 @@ int main(void) {
          struct interpolation_method * method_fixed;
          double fixed_value = 1337;
 
-         method_fixed = new_interpolation_method_fixed(fixed_value, search[0]);
+         method_fixed = yac_new_interpolation_method_fixed(fixed_value, search[0]);
 
       //---------------------------
       // set up field interpolation
@@ -453,7 +453,7 @@ int main(void) {
       yac_delete_field_interpolation_gen(interpolation_gen[0]);
       yac_delete_field_interpolation_gen(interpolation_gen[1]);
 
-      delete_interpolation_method(method_fixed);
+      yac_delete_interpolation_method(method_fixed);
 
       yac_coupling_field_delete(field[0]);
       yac_coupling_field_delete(field[1]);
@@ -476,7 +476,7 @@ int main(void) {
       yac_free_communicator(comm_named_p1);
       yac_free_communicator(comm_named_p2);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    return TEST_EXIT_CODE;

@@ -240,7 +240,7 @@ void source_main(struct communicator * global_comm,
 
    struct interpolation_method * method_conserv;
    method_conserv =
-    new_interpolation_method_conserv(search, &l_domain, "conserv stack",
+    yac_new_interpolation_method_conserv(search, &l_domain, "conserv stack",
                                      &point_sets, NULL, 1, 0, 0, 0,
                                      CONSERV_DESTAREA);
 
@@ -257,11 +257,11 @@ void source_main(struct communicator * global_comm,
    unsigned num_points[4] = {12,12,20,20};
    unsigned num_interpolated_points[1];
 
-   do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
+   yac_do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
                                   global_ids[my_source_rank], NULL, NULL, CELL,
                                   num_points[my_source_rank], num_interpolated_points, 1);
 
-   enddef_interpolation_method(method_stack);
+   yac_enddef_interpolation_method(method_stack);
 
    //---------------------
    // do the interpolation
@@ -286,7 +286,7 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method_data_request data_request_;
    struct interpolation_method_data_request * data_request = &data_request_;
 
-   get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
+   yac_get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
    int ref_requested_global_ids[4][14] = {{3,4,9,10,12,13,14,15,16,18,19,20,21,22},
                                           {16,17,22,23},
@@ -333,7 +333,7 @@ void source_main(struct communicator * global_comm,
 
    for (i = 0; i < sizeof(method_stack)/sizeof(method_stack[0]); ++i)
       if (method_stack[i] != NULL)
-         delete_interpolation_method(method_stack[i]);
+         yac_delete_interpolation_method(method_stack[i]);
    for (i = 0; i < sizeof(interpolation_plan_element_stack) /
         sizeof(interpolation_plan_element_stack[0]); ++i) {
       free_interpolation_plan_element(interpolation_plan_element_stack[i]);
@@ -346,7 +346,7 @@ void source_main(struct communicator * global_comm,
    yac_free_domain(&l_domain);
    yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void target_main(struct communicator * global_comm,
@@ -480,7 +480,7 @@ void target_main(struct communicator * global_comm,
    yac_free_domain(&l_domain);
    yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,
