@@ -1431,7 +1431,7 @@ static struct grid_search * get_grid_search_curve2d(struct grid * grid) {
    curve2d_grid = (struct curve2d_grid *)grid;
 
    if (curve2d_grid->grid_search == NULL)
-      curve2d_grid->grid_search = sphere_part_search_new(grid);
+      curve2d_grid->grid_search = yac_sphere_part_search_new(grid);
 
    return curve2d_grid->grid_search;
 }

@@ -52,7 +52,7 @@ void check_dep_lists(struct dep_list * lists);
 int main (void) {
 
    grid_search_constructor grid_search_construct[] =
-      {yac_bucket_search_new, sphere_part_search_new};
+      {yac_bucket_search_new, yac_sphere_part_search_new};
    unsigned num_grid_search_construct = sizeof(grid_search_construct) /
                                         sizeof(grid_search_construct[0]);
 

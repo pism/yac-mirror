@@ -36,7 +36,7 @@
 #include "interval_tree.h"
 #include "grid_search.h"
 
-enum node_flags {
+enum yac_node_flags {
    U_IS_LEAF = 1,
    T_IS_LEAF = 2,
    I_IS_INTERVAL_TREE = 4,
@@ -69,15 +69,15 @@ struct sphere_part_node {
 
 #define SPHERE_PART_DEBUG
 #ifdef SPHERE_PART_DEBUG
-struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
+struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
 #endif
 
 /**
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
  *
- * \ref init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
- * A documentation of the respective algorithm can be found at \ref sphere_part_docu.
+ * \ref yac_init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
+ * A documentation of the respective algorithm can be found at \ref yac_sphere_part_docu.
  */
  
 /**
@@ -128,7 +128,7 @@ struct sphere_part_node * get_sphere_part_tree(struct grid_search * search);
  * - returns list of matching polygons
  */
 
-struct grid_search * sphere_part_search_new (struct grid * grid_data);
+struct grid_search * yac_sphere_part_search_new (struct grid * grid_data);
  
  #endif // SPHERE_PART_H
  

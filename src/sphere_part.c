@@ -299,7 +299,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    }
 }
 
-struct grid_search * sphere_part_search_new (struct grid * grid) {
+struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
 
    struct sphere_part_search * search = malloc(1 * sizeof(*search));
 
@@ -836,7 +836,7 @@ static void delete_sphere_part_search(struct grid_search * search) {
 }
 
 #ifdef SPHERE_PART_DEBUG
-struct sphere_part_node * get_sphere_part_tree(struct grid_search * search) {
+struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search) {
 
    return &(((struct sphere_part_search *)search)->base_node);
 }

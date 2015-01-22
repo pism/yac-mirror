@@ -56,7 +56,7 @@ int main(void) {
 
    struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
 
-   struct grid_search * search = sphere_part_search_new(icon_grid);
+   struct grid_search * search = yac_sphere_part_search_new(icon_grid);
 
    yac_delete_grid_search(search);
 

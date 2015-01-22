@@ -1563,7 +1563,7 @@ static struct grid_search * get_grid_search_reg2d(struct grid * grid) {
    reg2d_grid = (struct reg2d_grid *)grid;
 
    if (reg2d_grid->grid_search == NULL)
-      reg2d_grid->grid_search = sphere_part_search_new(grid);
+      reg2d_grid->grid_search = yac_sphere_part_search_new(grid);
 
    return reg2d_grid->grid_search;
 }

@@ -1617,7 +1617,7 @@ static struct grid_search * get_grid_search_unstruct(struct grid * grid) {
    unstruct_grid = (struct unstruct_grid *)grid;
 
    if (unstruct_grid->grid_search == NULL)
-      unstruct_grid->grid_search = sphere_part_search_new(grid);
+      unstruct_grid->grid_search = yac_sphere_part_search_new(grid);
 
    return unstruct_grid->grid_search;
 }
