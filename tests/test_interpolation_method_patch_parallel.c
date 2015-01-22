@@ -623,8 +623,8 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   double *PT_target;
   double *PT;
 
-  unsigned num_coefficients = get_num_polynomial_coefficients ( polynom_order );
-  unsigned num_gauss_points = get_number_of_quadrature_points ( gauss_order );
+  unsigned num_coefficients = yac_get_num_polynomial_coefficients ( polynom_order );
+  unsigned num_gauss_points = yac_get_number_of_quadrature_points ( gauss_order );
   unsigned num_sampling_points = 4 * num_gauss_points;
   unsigned num_total_sampling_points[MAX_POLYGON_SIZE];
  
@@ -640,7 +640,7 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
 
   // get the sampling points for the whole patch
 
-  triangle_gauss_legendre ( gauss_order, abscissa );
+  yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
   for ( i = 0; i < num_gauss_points; ++i ) {
     abscissa_3d[i*3+0] = abscissa[i*2+0];
@@ -694,8 +694,8 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   if ( ipoly == 0 ) return 0.0;
 
   for ( nc = 0; nc < ipoly; ++nc ) 
-    reference_to_xyz_polygon ( num_gauss_points, polygon[nc],
-                               abscissa_3d, &sampling_points[nc*3*num_sampling_points] );
+    yac_reference_to_xyz_polygon ( num_gauss_points, polygon[nc],
+                                   abscissa_3d, &sampling_points[nc*3*num_sampling_points] );
 
   double target_xyz[3];
   LLtoXYZ( point_x_tgt[i_tgt], point_y_tgt[j_tgt], target_xyz );
@@ -703,18 +703,18 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   // 1st) Determine Polynomial terms PT for each integration point
 
   unsigned num_points = ipoly * num_sampling_points;
-  set_polynomial_terms ( polynom_order, num_points, sampling_points, target_xyz, PT );
+  yac_set_polynomial_terms ( polynom_order, num_points, sampling_points, target_xyz, PT );
 
   // 2nd) Get the polynomial for the target point
 
-  set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
+  yac_set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
 
   // 3rd) Get the weights for the target point
 
   for ( nc = 0; nc < MAX_POLYGON_SIZE; ++nc ) weight[nc] = 0.0;
 
-  patch_P0weights ( num_points, num_coefficients, ipoly, num_total_sampling_points,
-                    PT_target, PT, weight );
+  yac_patch_P0weights ( num_points, num_coefficients, ipoly, num_total_sampling_points,
+                        PT_target, PT, weight );
 
   //for ( nc = 0; nc < ipoly; ++nc )
   //   printf ( "Target Cell %d %d : Source Cell %d %d -> Source Cell ID %d: Patch %f\n",

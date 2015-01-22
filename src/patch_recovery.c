@@ -52,8 +52,12 @@
 /* number of gauss integration points in a unit triangle */
 
 static unsigned const num_gauss_points[8] = {1,1,3,4,6,7,12,13};
+static void inverse ( double* A, int n );
+static void transposed ( double* A, double* B, int m, int n );
 
-unsigned get_number_of_quadrature_points ( unsigned order ) {
+static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
+
+unsigned yac_get_number_of_quadrature_points ( unsigned order ) {
   if ( order < 1 || order > 7 ) {
     printf ( "Quadrature of order %i not supported.\n", order );
     abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
@@ -65,7 +69,7 @@ unsigned get_number_of_quadrature_points ( unsigned order ) {
 
 static unsigned const num_polynomial_coefficients[4] = {1,4,10,20};
 
-unsigned get_num_polynomial_coefficients ( unsigned order ) {
+unsigned yac_get_num_polynomial_coefficients ( unsigned order ) {
   if ( order < 0 || order > 3 ) {
     printf ( "Polynom order %i not supported.\n", order );
     abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
@@ -75,7 +79,7 @@ unsigned get_num_polynomial_coefficients ( unsigned order ) {
 
 /* Abscissa (and weights) for 2D elements */
 
-void linear_gauss_legendre ( unsigned order, double * abscissa ) {
+void yac_linear_gauss_legendre ( unsigned order, double * abscissa ) {
 
   double const epsilon = 1.0e-14; // relative precision 
 
@@ -128,7 +132,7 @@ void linear_gauss_legendre ( unsigned order, double * abscissa ) {
 
 }
 
-void triangle_gauss_legendre ( unsigned order, double * abscissa ) {
+void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
 
   if ( order == 1 ) {
     abscissa[0]  =  0.33333333333333333;
@@ -245,7 +249,7 @@ void triangle_gauss_legendre ( unsigned order, double * abscissa ) {
 
 /* ------------- unit quadrilateral --------------- */
 
-void quad_2d_locations ( unsigned order, double * abscissa ) {
+void yac_quad_2d_locations ( unsigned order, double * abscissa ) {
 
   unsigned i, j;
   double absc[order];
@@ -253,7 +257,7 @@ void quad_2d_locations ( unsigned order, double * abscissa ) {
  
   unsigned const dim = 2;
 
-  linear_gauss_legendre ( order, absc );
+  yac_linear_gauss_legendre ( order, absc );
 
   for ( i = 0; i < order; ++i ) {
     for ( j = 0; j < order; ++j ) {
@@ -266,9 +270,9 @@ void quad_2d_locations ( unsigned order, double * abscissa ) {
 
 /* ------------ transformation to triangle ------------- */
 
-void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
-                                 double * reference_location,
-                                 double * transformed_location ) {
+void yac_reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
+                                     double * reference_location,
+                                     double * transformed_location ) {
   unsigned i;
   static unsigned const dim3 = 3;
 
@@ -291,9 +295,9 @@ void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triang
   }
 }
 
-void xyz_triangle_to_reference ( unsigned num_points, struct xyz_triangle triangle,
-                                 double * reference_location,
-                                 double * transformed_location ) {
+void yac_xyz_triangle_to_reference ( unsigned num_points, struct xyz_triangle triangle,
+                                     double * reference_location,
+                                     double * transformed_location ) {
   unsigned i, j;
   static unsigned const dim = 3;
 
@@ -312,9 +316,9 @@ void xyz_triangle_to_reference ( unsigned num_points, struct xyz_triangle triang
 
 /* ------------ transformation to quadrilateral ------------- */
 
-void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
-                                     double * reference_location,
-                                     double * transformed_location ) {
+void yac_reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
+                                         double * reference_location,
+                                         double * transformed_location ) {
   unsigned i, n;
   static unsigned const dim = 2;
 
@@ -339,9 +343,9 @@ void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
   }  
 }
 
-void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
-                                      double * reference_location,
-                                      double * transformed_location ) {
+void yac_reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
+                                          double * reference_location,
+                                          double * transformed_location ) {
 
    /* quadrilaterals (as well as triangles) could also be handled by xyz_polygon
       the resulting positions of integrations points would then be different. */
@@ -378,7 +382,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
       }
    }
 
-  reference_to_xyz_triangle ( num_lowerhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
+  yac_reference_to_xyz_triangle ( num_lowerhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
   for ( i = 0; i < 3*num_lowerhalf; ++i )
      transformed_location[i] = buffer_3d[i];
@@ -400,7 +404,7 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
      }
   }
 
-  reference_to_xyz_triangle ( num_upperhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
+  yac_reference_to_xyz_triangle ( num_upperhalf, xyz_triangle, reference_3Dlocation, buffer_3d );
 
   for ( i = 0; i < 3*num_upperhalf; ++i )
      transformed_location[3*num_lowerhalf+i] = buffer_3d[i];
@@ -442,10 +446,10 @@ void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double 
       barycenter[n] /= length;
 }
 
-void reference_to_xyz_polygon ( unsigned num_gauss_points,
-                                struct xyz_polygon polygon,
-                                double * reference_3Dlocation,
-                                double * transformed_location ) {
+void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
+                                    struct xyz_polygon polygon,
+                                    double * reference_3Dlocation,
+                                    double * transformed_location ) {
 
    /* the total number of transformed locations to be returned
       equals num_gauss_points*num_vertices */
@@ -480,7 +484,7 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points,
       xyz_triangle.b[1] = polygon.y[n1];
       xyz_triangle.b[2] = polygon.z[n1];
 
-      reference_to_xyz_triangle ( num_gauss_points, xyz_triangle, reference_3Dlocation, buffer_3d );
+      yac_reference_to_xyz_triangle ( num_gauss_points, xyz_triangle, reference_3Dlocation, buffer_3d );
 
       unsigned offset = n * num_gauss_points * dim3;
 
@@ -542,8 +546,8 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
 #endif
 
 /* --------------- polynomial treatment ---------------- */
-void set_polynomial_terms ( unsigned order, unsigned num_rows,
-                            double * coordinates, double * reference, double *PT ) {
+void yac_set_polynomial_terms ( unsigned order, unsigned num_rows,
+                                double * coordinates, double * reference, double *PT ) {
 
   unsigned i;
 
@@ -601,8 +605,8 @@ void set_polynomial_terms ( unsigned order, unsigned num_rows,
   }
 }
 
-void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
-                                   double *PT, double *b, double*a ) {
+void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
+                                       double *PT, double *b, double*a ) {
 
   int lwork = num_points * 64;
   int nrhs  = 1;
@@ -624,9 +628,9 @@ void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
 
 /* ----------- methods to calculate patch values ----------------- */
 
-void patch_P0weights ( unsigned num_points, unsigned num_coeff,
-                       unsigned num_cells, unsigned * num_gausspoints,
-                       double *Pt, double *PT, double *weight ) {
+void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff,
+                           unsigned num_cells, unsigned * num_gausspoints,
+                           double *Pt, double *PT, double *weight ) {
 
   unsigned i, n, k;
   unsigned mi, mj;
@@ -676,9 +680,9 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff,
 
 }
 
-void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
-                           unsigned num_cells, unsigned * num_gausspoints,
-                           double *PT, double *weight ) {
+void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
+                               unsigned num_cells, unsigned * num_gausspoints,
+                               double *PT, double *weight ) {
 
   unsigned i, n;
   unsigned mi, mj;
@@ -733,7 +737,7 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   }
 }
 
-double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
+double yac_patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
 
    unsigned n;
    double value = 0.0;
@@ -743,8 +747,8 @@ double patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
    return value;
 }
 
-double patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
-                          double *Pt, double *PT, double *fi ) {
+double yac_patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
+                              double *Pt, double *PT, double *fi ) {
 
   unsigned k, n, info;
   double value = 0.0;
@@ -779,7 +783,7 @@ double patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
   return value;
 }
 
-double patch_value_alt2 ( unsigned num_coeff, double *P, double *a ) {
+double yac_patch_value_alt2 ( unsigned num_coeff, double *P, double *a ) {
 
   unsigned n;
   double value = 0.0;
@@ -791,7 +795,14 @@ double patch_value_alt2 ( unsigned num_coeff, double *P, double *a ) {
 
 /* ----------- matrix operations ----------------- */
 
-void inverse ( double* A, int n ) {
+/**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
+  *
+  *  @param[in] A           transposed of matrix P containing the polynomial terms
+  *  @param[in] n           number of rows an columns of A
+  *
+ **/
+
+static void inverse ( double* A, int n ) {
 
    int ipiv[n+1];
    int info;
@@ -807,8 +818,16 @@ void inverse ( double* A, int n ) {
    if ( info != 0 ) abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 
 }
+/**  Linear algebra: calculates the transposed matrix a of dim m x n.
+  *
+  *  @param[in]  A          matrix A
+  *  @param[out] B          transposed of A
+  *  @param[in]  m          number of rows (columns) of A (B)
+  *  @param[in]  n          number of columns (rows) of A (B)
+  *
+ **/
 
-void transposed ( double* A, double* B, int M, int N ) {
+static void transposed ( double* A, double* B, int M, int N ) {
 
   int m, n;
 
@@ -818,7 +837,21 @@ void transposed ( double* A, double* B, int M, int N ) {
 
 }
 
-int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 ) {
+/**  Linear algebra: calculates the transposed matrix a of dim m x n.
+  *
+  *  @param[in]  A          matrix A
+  *  @param[in]  d_a1       number of rows of A
+  *  @param[in]  d_a2       number of columns of A, needs to be equal to d_b1
+  *  @param[in]  B          matrix A
+  *  @param[in]  d_b1       number of rows of B, needs to be equal to d_a2
+  *  @param[in]  d_b2       number of columns of B
+  *  @param[out] C          matrix C = A B
+  *  @param[in]  d_c1       number of rows of C, needs to be equal to d_a1
+  *  @param[in]  d_c2       number of columns of C, needs to be equal to d_b2
+  *
+ **/
+
+static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 ) {
 
   /* could be replaced by
 

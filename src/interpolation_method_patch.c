@@ -1106,8 +1106,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
         unsigned num_sampling_points = 0;
 
         unsigned num_source_cells    = data->weight_provenance[n].num_overlaps;
-        unsigned num_gauss_points    = get_number_of_quadrature_points (gauss_order);
-        unsigned num_coeff           = get_num_polynomial_coefficients ( polynom_order );
+        unsigned num_gauss_points    = yac_get_number_of_quadrature_points (gauss_order);
+        unsigned num_coeff           = yac_get_num_polynomial_coefficients ( polynom_order );
 
         get_num_sampling_points ( data->weight_provenance[n], num_gauss_points,
               &num_sampling_points, &num_triangles, &num_polygons);
@@ -1120,7 +1120,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
         // increase gauss order to get more points for the fit
         while ( num_sampling_points < 2*num_coeff && gauss_order < 7 ) {
            gauss_order++;
-           num_gauss_points = get_number_of_quadrature_points (gauss_order);
+           num_gauss_points = yac_get_number_of_quadrature_points (gauss_order);
            get_num_sampling_points ( data->weight_provenance[n], num_gauss_points,
                  &num_sampling_points, &num_triangles, &num_polygons);
         }
@@ -1128,7 +1128,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
         // decrease polynomial order to reduce required number of points
         while ( num_sampling_points < 2*num_coeff && polynom_order > 1 ) {
            polynom_order--;
-           num_coeff = get_num_polynomial_coefficients ( polynom_order );
+           num_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
         }
 #ifdef VERBOSE
         printf ("gauss order                         %d \n", gauss_order );
@@ -1158,7 +1158,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
         ENSURE_ARRAY_SIZE ( num_total_gausspoints, gausspoints_maxsize, num_source_cells);
 
-        triangle_gauss_legendre ( gauss_order, abscissa );
+        yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
         for ( i = 0; i < num_gauss_points; ++ i ) {
            abscissa_3d[i*3+0] = abscissa[i*2+0];
@@ -1220,13 +1220,14 @@ do_search_final_patch ( struct search_data_patch * data ) {
            unsigned num_corners = data->weight_provenance[n].overlaps[i].SourceCell.num_corners;
 
            if ( num_corners == 3 ) {
-              reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
-                    abscissa_3d, &sampling_points[i*3*num_gauss_points] );
+              yac_reference_to_xyz_triangle ( num_gauss_points, triangle[itria],
+                                              abscissa_3d, &sampling_points[i*3*num_gauss_points] );
               ++itria;
            }
            else {
-              reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly],
-                    abscissa_3d, &sampling_points[i*3*num_corners*num_gauss_points] );
+              yac_reference_to_xyz_polygon ( num_gauss_points, polygon[ipoly],
+                                             abscissa_3d,
+                                             &sampling_points[i*3*num_corners*num_gauss_points] );
               ++ipoly;
            }
         }
@@ -1251,7 +1252,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
         PT_size = num_sampling_points*num_coeff;
         ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
-        set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
+        yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
         /* 2nd) Get the polynomial for the target point
 
@@ -1268,8 +1269,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
         data->weight_provenance[n].weight =
               malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
 
-        patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
-              PT, data->weight_provenance[n].weight );
+        yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
+                                  PT, data->weight_provenance[n].weight );
 
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )

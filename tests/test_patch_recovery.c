@@ -74,7 +74,7 @@ int main (void) {
 
     abscissa = malloc ( gauss_order * sizeof(*abscissa) );
 
-    linear_gauss_legendre ( gauss_order, abscissa );
+    yac_linear_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < gauss_order; ++i )
@@ -98,7 +98,7 @@ int main (void) {
 
     abscissa = malloc ( dim2 * gauss_order * gauss_order * sizeof(*abscissa) );
 
-    quad_2d_locations ( gauss_order, abscissa );
+    yac_quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < gauss_order; ++i )
@@ -130,7 +130,7 @@ int main (void) {
 
   /* get the reference locations for a particular order */
 
-  quad_2d_locations ( gauss_order, abscissa );
+  yac_quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
   printf ( "\n + + + transformation from reference to real world quadrilateral + + + \n\n");
@@ -142,8 +142,8 @@ int main (void) {
   /* transformation of reference locations into the test cell
      on the sphere. resulting points are stored in quad_xyzlocations. */
 
-  reference_to_xyz_quadrilateral ( gauss_order, test_cell,
-                                   abscissa, quad_xyzlocation );
+  yac_reference_to_xyz_quadrilateral ( gauss_order, test_cell,
+                                       abscissa, quad_xyzlocation );
 
 #ifdef VERBOSE
   for ( i = 0; i < num_points; ++i )
@@ -161,7 +161,7 @@ int main (void) {
   test_cell.coordinates_x[2] /= rad; test_cell.coordinates_y[2] /= rad;
   test_cell.coordinates_x[3] /= rad; test_cell.coordinates_y[3] /= rad;
 
-  reference_to_xy_quadrilateral ( num_points, test_cell, abscissa, quad_location );
+  yac_reference_to_xy_quadrilateral ( num_points, test_cell, abscissa, quad_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < num_points; ++i )
@@ -183,11 +183,11 @@ int main (void) {
 
   for ( gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-    num_points = get_number_of_quadrature_points (gauss_order);
+    num_points = yac_get_number_of_quadrature_points (gauss_order);
 
     abscissa = malloc ( 2* num_points * sizeof(*abscissa) );
 
-    triangle_gauss_legendre ( gauss_order, abscissa );
+    yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
     for ( i = 0; i < num_points; ++i )
@@ -214,13 +214,13 @@ int main (void) {
 
   gauss_order = 3;
 
-  num_points = get_number_of_quadrature_points (gauss_order);
+  num_points = yac_get_number_of_quadrature_points (gauss_order);
 
   triangle_location = malloc ( dim3 * num_points * sizeof(*triangle_location) );
   abscissa          = malloc ( dim3 * num_points * sizeof(*abscissa) );
   test_location     = malloc ( dim3 * num_points * sizeof(*test_location) );
 
-  triangle_gauss_legendre ( gauss_order, abscissa );
+  yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
   double * abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
 
@@ -235,13 +235,13 @@ int main (void) {
     printf ( "locations in reference %f %f %f\n", abscissa_3d[i*dim3], abscissa_3d[i*dim3+1], abscissa_3d[i*dim3+2] );
 #endif
 
-  reference_to_xyz_triangle ( num_points, triangle, abscissa_3d, triangle_location );
+  yac_reference_to_xyz_triangle ( num_points, triangle, abscissa_3d, triangle_location );
 
 #ifdef VERBOSE
     printf ( " ... should be identical to \n" );
 #endif
 
-  xyz_triangle_to_reference ( num_points, triangle, test_location, triangle_location );
+  yac_xyz_triangle_to_reference ( num_points, triangle, test_location, triangle_location );
 
 #ifdef VERBOSE
   for ( i = 0; i < num_points; ++i )
@@ -393,7 +393,7 @@ int main (void) {
   /* Set the centre of mass of patch centre triangle as target location in 3D Cartesian*/
 
   double test1[3] = {0.33333, 0.33333, 0.0};
-  reference_to_xyz_triangle ( 1, cell[7], test1, reference );
+  yac_reference_to_xyz_triangle ( 1, cell[7], test1, reference );
 
   /* Set location of target in 3D Cartesian */
 
@@ -407,7 +407,7 @@ int main (void) {
   for ( gauss_order = 1; gauss_order < 8; ++gauss_order ) {
     for ( polynom_order = 0; polynom_order < 4; ++polynom_order ) {
 
-      num_points = get_number_of_quadrature_points (gauss_order);
+      num_points = yac_get_number_of_quadrature_points (gauss_order);
 
       if ( gauss_order > 0 ) {
 
@@ -415,7 +415,7 @@ int main (void) {
 
         num_sampling_points = num_cells * num_points;
 
-        triangle_gauss_legendre ( gauss_order, abscissa );
+        yac_triangle_gauss_legendre ( gauss_order, abscissa );
       }
 
       else
@@ -452,7 +452,7 @@ int main (void) {
         }
 
         for ( i = 0; i < num_cells; ++ i ) {
-          reference_to_xyz_triangle ( num_points, cell[i], abscissa_3d, &triangle_location[i*3*num_points] );
+          yac_reference_to_xyz_triangle ( num_points, cell[i], abscissa_3d, &triangle_location[i*3*num_points] );
           for ( n = 0; n < num_points; ++n )
             gauss_values[i*num_points+n] = cell_value[i];
         }
@@ -461,7 +461,7 @@ int main (void) {
       }
       /* Get the value for the target points via polynomial fit */
 
-      unsigned num_coeff = get_num_polynomial_coefficients ( polynom_order );
+      unsigned num_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
 
       /* a sufficient number of sampling points is required to get reasonable results */
 
@@ -471,13 +471,13 @@ int main (void) {
 
          double *PT = malloc ( num_sampling_points*num_coeff * sizeof(*PT) );
 
-         set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, reference, PT );
+         yac_set_polynomial_terms ( polynom_order, num_sampling_points, triangle_location, reference, PT );
 
          /* 2nd) Get the polynomial for the target point */
 
          double *target_pterm = malloc ( num_coeff * sizeof(*target_pterm) );
 
-         set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
+         yac_set_polynomial_terms ( polynom_order, 1, target_location, target_location, target_pterm );
 
          /* 3rd) Get the new value at the target point */
 
@@ -488,16 +488,16 @@ int main (void) {
          for ( n = 0; n < num_cells; ++n )
             num_gausspoints_per_cell[n] = num_points;
 
-         patch_P0weights_opt ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, PT, weights );
+         yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, PT, weights );
 
-         double value = patch_P0value ( num_cells, weights, cell_value );
+         double value = yac_patch_P0value ( num_cells, weights, cell_value );
 
          error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
          printf ("Gauss order %i, Polynom order %i : rel. error %f percent\n", gauss_order, polynom_order, error_rel );
 #endif
 
-         double value_alt1 = patch_value_alt1 ( num_sampling_points, num_coeff, target_pterm, PT, gauss_values );
+         double value_alt1 = yac_patch_value_alt1 ( num_sampling_points, num_coeff, target_pterm, PT, gauss_values );
 
          error_rel = fabs(value_alt1-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
@@ -525,9 +525,9 @@ int main (void) {
 
          double *a = malloc ( num_coeff * sizeof(*a) );
 
-         get_polynomial_coefficients ( num_sampling_points, num_coeff, PT, gauss_values, a );
+         yac_get_polynomial_coefficients ( num_sampling_points, num_coeff, PT, gauss_values, a );
 
-         double value_alt2 = patch_value_alt2 ( num_coeff, target_pterm, a );
+         double value_alt2 = yac_patch_value_alt2 ( num_coeff, target_pterm, a );
 
          /* Check the error */
 
