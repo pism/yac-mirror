@@ -151,9 +151,9 @@ void yac_compute_concave_overlap_areas (unsigned N,
   }
 
   if ( target_node_x == NULL || target_node_y == NULL )
-    abort_message("ERROR: missing target point coordinates "
-		  "(x_coordinates == NULL || y_coordinates == NULL)",
-		  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: missing target point coordinates "
+                               "(x_coordinates == NULL || y_coordinates == NULL)",
+                               __FILE__ , __LINE__);
 
   struct grid_cell target_partial_cell =
     {.coordinates_x   = (double[3]){-1},
@@ -264,8 +264,8 @@ static void compute_norm_vector(double a[], double b[], double norm[]) {
   if ((fabs(norm[0]) < tol) &&
       (fabs(norm[1]) < tol) &&
       (fabs(norm[2]) < tol))
-    abort_message("ERROR: a and b are identical -> no norm vector\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: a and b are identical -> no norm vector\n",
+                               __FILE__, __LINE__);
 
   double scale = 1.0 / sqrt(norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2]);
 
@@ -340,7 +340,7 @@ static unsigned is_inside(double point[], double help_vec[],
       ret_val = is_inside_latc(point, help_vec[2]);
       break;
     default:
-      abort_message("invalid edge type\n", __FILE__, __LINE__);
+      yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
   };
 
   if (ret_val == 2) return 2;
@@ -442,7 +442,7 @@ static void get_edge_middle_point (double a[3], double b[3],
       break;
 
     default:
-      abort_message("ERROR: invalid edge type\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid edge type\n", __FILE__, __LINE__);
       middle[0] = -1; // program should never reach this point
       middle[1] = -1;
       middle[2] = -1;
@@ -567,7 +567,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                 prev_src_point:curr_src_point;
               break;
             default:
-              abort_message("invalid edge type\n", __FILE__, __LINE__);
+              yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
               return;
           };
 
@@ -582,8 +582,8 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
           if (!((prev_src_point->edge_type == LAT_CIRCLE) ^
                 (tgt_points[i].point->edge_type == LAT_CIRCLE))) {
 
-            abort_message("ERROR: ...this should not have happened...\n",
-                          __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: ...this should not have happened...\n",
+                                       __FILE__, __LINE__);
           }
 
           if (((get_vector_angle(prev_src_point->vec_coords, p) < yac_angle_tol) &&
@@ -619,7 +619,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                                   tgt_points[i].edge_norm_vec[2]));
                 break;
               default:
-                abort_message("invalid edge type\n", __FILE__, __LINE__);
+                yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
                 return;
             };
 
@@ -759,7 +759,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
                     break;
                   default:
                     norm_vec[0] = 0.0, norm_vec[1] = 0.0, norm_vec[2] = 0.0;
-                    abort_message("invalid edge type\n", __FILE__, __LINE__);
+                    yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
                 };
 
                 tgt_edge_inside_src = is_inside(edge_middle, norm_vec,
@@ -900,9 +900,9 @@ void yac_cell_clipping (unsigned N,
   enum cell_type tgt_cell_type = get_cell_type(target_cell);
 
   if (tgt_cell_type == MIXED_CELL)
-    abort_message("invalid target cell type (cell contains edges consisting "
-                  "of great circles and circles of latitude)\n", __FILE__,
-                  __LINE__);
+    yac_internal_abort_message("invalid target cell type (cell contains edges consisting "
+                               "of great circles and circles of latitude)\n",
+			       __FILE__, __LINE__);
 
   init_point_list(&temp_list);
 
@@ -946,7 +946,7 @@ void yac_cell_clipping (unsigned N,
                             norm_vec + 3 * i);
         break;
       default:
-        abort_message("invalid edge type\n", __FILE__, __LINE__);
+        yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
     };
     prev_tgt_point = curr_tgt_point;
     curr_tgt_point = curr_tgt_point->next;
@@ -965,9 +965,9 @@ void yac_cell_clipping (unsigned N,
     enum cell_type src_cell_type = get_cell_type(source_cell[n]);
 
     if (src_cell_type == MIXED_CELL)
-      abort_message("invalid source cell type (cell contains edges consisting "
-                    "of great circles and circles of latitude)\n", __FILE__,
-                    __LINE__);
+      yac_internal_abort_message("invalid source cell type (cell contains edges consisting "
+                                 "of great circles and circles of latitude)\n",
+                                 __FILE__, __LINE__);
 
     if (source_cell[n].num_corners < 2)
       continue;
@@ -1021,7 +1021,7 @@ void yac_cell_clipping (unsigned N,
                                        temp_norm_vec + 3 * i);
             break;
           default:
-            abort_message("invalid edge type\n", __FILE__, __LINE__);
+            yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
         };
         src_point = src_point->next;
       }
@@ -1092,7 +1092,7 @@ void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
 static unsigned get_cell_points_ordering(struct point_list * cell) {
 
   if ((cell->first == NULL) || (cell->first == cell->last))
-    abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
 
   double norm_vec[3];
   struct point_list_element * curr = cell->first;
@@ -1102,7 +1102,7 @@ static unsigned get_cell_points_ordering(struct point_list * cell) {
   curr = curr->next;
 
   if (curr->next == cell->first)
-    abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
 
   do {
     curr = curr->next;
@@ -1114,8 +1114,8 @@ static unsigned get_cell_points_ordering(struct point_list * cell) {
 
   } while (curr != cell->first);
 
-  abort_message("ERROR: could not determine order of points in cell\n",
-                __FILE__, __LINE__);
+  yac_internal_abort_message("ERROR: could not determine order of points in cell\n",
+                             __FILE__, __LINE__);
 
   return -1;
 }

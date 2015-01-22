@@ -218,7 +218,7 @@ generate_tag_string ( char * buf, size_t buffer_size,
                        partial_coverage, normalisation, use_source_mask, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
-    abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
 }
 
 // -----------------------------------------------------------------------------
@@ -345,17 +345,17 @@ yac_new_interpolation_method_conserv_mask (struct global_search * search,
   // ensure that the right point data is available
 
   if (num_pointsets == 0)
-    abort_message ("ERROR: missing data points.", __FILE__, __LINE__);
+    yac_internal_abort_message ("ERROR: missing data points.", __FILE__, __LINE__);
   if ((points_idx >= num_pointsets) || (points_idx < 0))
-    abort_message ("ERROR(new_interpolation_method_conserv_mask): invalid "
-                  "points_idx.", __FILE__, __LINE__);
+    yac_internal_abort_message ("ERROR(new_interpolation_method_conserv_mask): invalid "
+                                "points_idx.", __FILE__, __LINE__);
   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-    abort_message ("ERROR(new_interpolation_method_conserv_mask): no point set "
-                   "data available", __FILE__, __LINE__);
+    yac_internal_abort_message ("ERROR(new_interpolation_method_conserv_mask): no point set "
+                                "data available", __FILE__, __LINE__);
   if (points[0][points_idx]->location != CELL)
-    abort_message ("ERROR(new_interpolation_method_conserv_mask): data points "
-                   "have wrong location type (needs to be CELL).",
-                   __FILE__, __LINE__);
+    yac_internal_abort_message ("ERROR(new_interpolation_method_conserv_mask): data points "
+                                "have wrong location type (needs to be CELL).",
+                                __FILE__, __LINE__);
 
   struct interpolation_method_conserv * method;
 
@@ -733,8 +733,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
                                      weight_provenance[n].overlaps[i].global_cell_id );
 
         if (index == -1)
-          abort_message("ERROR: could not find source point in remote data\n",
-                        __FILE__, __LINE__);
+          yac_internal_abort_message("ERROR: could not find source point in remote data\n",
+                                     __FILE__, __LINE__);
 
         src_indices[3*num_src_indices+0] = 0;
         src_indices[3*num_src_indices+1] = points_idx;
@@ -1035,8 +1035,8 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
           }
           default:
             norm_factor = 0.0;
-            abort_message("ERROR: invalid normalisation option in conservative"
-                          " remapping\n", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid normalisation option in conservative"
+                                       " remapping\n", __FILE__, __LINE__);
         }
 
         // compute the weights
@@ -1178,7 +1178,7 @@ translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
       if (rank == ranks[i])
          return i;
 
-   abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+   yac_internal_abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
 
    return -1;
 }
@@ -1243,8 +1243,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // if there are no search results for a requested cell, we do not know how the
     // other source processes handle this cell -> we cannot deal with it
     if (source_target_relation == NULL)
-      abort_message("ERROR: there are no search results for a requested cell\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
+                                 __FILE__, __LINE__);
 
     // Build target cell
 

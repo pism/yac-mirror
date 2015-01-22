@@ -73,11 +73,11 @@ struct grid * yac_get_point_grid(struct points * points) {
          }
          case (EDGE):
          {
-            abort_message ( "ERROR: get_point_grid: cannot generate point grid for location EDGE.", __FILE__, __LINE__ );
+            yac_internal_abort_message ( "ERROR: get_point_grid: cannot generate point grid for location EDGE.", __FILE__, __LINE__ );
             break;
          }
          default:
-            abort_message ( "ERROR: get_point_grid: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+            yac_internal_abort_message ( "ERROR: get_point_grid: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
       };
    }
 
@@ -124,7 +124,7 @@ unsigned yac_get_data_size(struct points points) {
       case (EDGE):
          return yac_get_num_grid_edges(points.base_grid);
       default:
-         abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         yac_internal_abort_message ( "ERROR: get_data_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
 
    // routine will never reach this points
@@ -144,7 +144,7 @@ enum yac_location yac_get_location(int const location) {
   case (EDGE):
     return (enum yac_location) location;
   default:
-    abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
   };
 
   // routine will never reach this point
@@ -174,7 +174,7 @@ void yac_get_point_coordinates (struct points * points, unsigned local_point_id,
          break;
       }
       default:
-         abort_message ("ERROR: get_point_coordinates: location must be one of CORNER/EDGE/CELL.",
-                        __FILE__, __LINE__);
+         yac_internal_abort_message ("ERROR: get_point_coordinates: location must be one of CORNER/EDGE/CELL.",
+                                     __FILE__, __LINE__);
    };
 }

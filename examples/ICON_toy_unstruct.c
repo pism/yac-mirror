@@ -200,7 +200,7 @@ int main () {
 
   /* Field definition for the first component (ICON-atmosphere) */
 
-  component = unique_id_to_pointer(comp_id);
+  component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
   nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);

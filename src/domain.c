@@ -190,8 +190,8 @@ unsigned yac_get_num_halo_points(struct subdomain subdomain, enum yac_location d
          halo_points = &(subdomain.edge.halo_points);
          break;
       default:
-         abort_message("ERROR: invalid data location (get_num_halo_points)\n",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                                    __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    };
 
@@ -223,8 +223,8 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
          halo_points = &(subdomain->edge.halo_points);
          break;
       default:
-         abort_message("ERROR: invalid data location (get_num_halo_points)\n",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                                    __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    };
 
@@ -256,8 +256,8 @@ void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_loca
          mapping = subdomain.edge;
          break;
       default:
-         abort_message("ERROR: invalid data location (get_halo_points)\n",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid data location (get_halo_points)\n",
+                                    __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    };
 
@@ -340,7 +340,7 @@ struct grid * yac_get_subdomain_grid(struct domain domain, unsigned subdomain_id
 
    if (subdomain_idx >= domain.num_subdomains) {
 
-      abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
 
    }
 
@@ -362,7 +362,7 @@ int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
       case EDGE:
          return subdomain->edge.global_ids;
       default:
-         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         yac_internal_abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
          break;
    };
 
@@ -386,7 +386,7 @@ unsigned const * yac_get_global_ranks(struct domain * domain,
       case EDGE:
          return subdomain->edge.global_ranks;
       default:
-         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         yac_internal_abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
          break;
    };
 
@@ -399,7 +399,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
 
    if (subdomain_idx >= domain->num_subdomains) {
 
-      abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
    }
 
    struct subdomain * subdomain;
@@ -419,8 +419,8 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
          halo_points = &(subdomain->edge.halo_points);
          break;
       default:
-         abort_message ("ERROR: data location must be one of CORNER/EDGE/CELL.",
-                        __FILE__, __LINE__);
+         yac_internal_abort_message ("ERROR: data location must be one of CORNER/EDGE/CELL.",
+                                     __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    }
 
@@ -470,7 +470,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
       case EDGE:
          return subdomain->edge.halo_points;
       default:
-         abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         yac_internal_abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
          break;
    };
 
@@ -500,8 +500,8 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
          global_ids = subdomain.edge.global_ids;
          break;
       default:
-         abort_message("ERROR: invalid data location (get_global_id_subdomain_ranges)\n",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid data location (get_global_id_subdomain_ranges)\n",
+                                    __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    };
 
@@ -579,7 +579,7 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
    local_num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx, data_location);
 
    if (local_global_ids == NULL)
-     abort_message ( "ERROR: Invalid global/local ID", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR: Invalid global/local ID", __FILE__, __LINE__ );
 
    *num_matching_ids = 0;
 

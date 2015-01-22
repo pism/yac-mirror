@@ -157,7 +157,7 @@ int main (void) {
       int comp_rank;
 
       component = yac_component_new(component_names[rank % num_components]);
-      component_id = pointer_to_unique_id(component);
+      component_id = yac_pointer_to_unique_id(component);
       component_comm = yac_component_get_communicator(component);
       comp_rank = yac_get_comm_rank(component_comm);
 

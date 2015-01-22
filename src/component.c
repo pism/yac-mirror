@@ -66,7 +66,7 @@ struct component * yac_component_new(char const * name) {
 
    if ( (int) comp->global_comp_id == -1 ) {
      fprintf (stderr, "Check def_comp call and xml file for %s!\n", name);
-     abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
    }
 #else
    comp->global_comp_id = hash(name);

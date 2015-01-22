@@ -221,7 +221,7 @@ int main () {
 
   /* Field definition for the first component (toy-icon-atmosphere) */
 
-  component = unique_id_to_pointer(comp_id);
+  component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
   int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
@@ -357,10 +357,10 @@ int main () {
 
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[0], 1, collection_data, &info, &err);
-      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
       point_set_data[0] = cell_out_patch_data;
       yac_cput(field_ids[1], 1, collection_data, &info, &err);
-      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
 
     {
@@ -369,10 +369,10 @@ int main () {
 
       domain_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[2], 1, collection_data, &info, &err);
-      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
       domain_data[0] = cell_in_patch_data;
       yac_cget(field_ids[3], 1, collection_data, &info, &err);
-      if ( info == 0 ) abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
 
     toc=MPI_Wtime();

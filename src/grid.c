@@ -50,8 +50,8 @@ struct grid * yac_copy_grid(struct grid * grid) {
    if (grid->vtable->copy != NULL)
       return grid->vtable->copy(grid);
    else
-      abort_message ( "ERROR: missing implementation for copy_grid",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for copy_grid",
+                                   __FILE__, __LINE__ );
 
    return NULL;
 }
@@ -62,8 +62,8 @@ void yac_get_grid_cell (struct grid * grid, unsigned cell_index,
    if (grid->vtable->get_grid_cell != NULL)
        grid->vtable->get_grid_cell(grid, cell_index, cell);
    else
-      abort_message ( "ERROR: missing implementation for get_grid_cell",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_grid_cell",
+                                   __FILE__, __LINE__ );
 }
 
 void yac_get_grid_cell2 (struct grid * grid, unsigned cell_index,
@@ -73,8 +73,8 @@ void yac_get_grid_cell2 (struct grid * grid, unsigned cell_index,
    if (grid->vtable->get_grid_cell2 != NULL)
        grid->vtable->get_grid_cell2(grid, cell_index, cell, bnd_circle);
    else
-      abort_message ( "ERROR: missing implementation for get_grid_cell2",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_grid_cell2",
+                                   __FILE__, __LINE__ );
 }
 
 void yac_get_2d_grid_extent(struct grid * grid, double (* extent)[2]) {
@@ -82,8 +82,8 @@ void yac_get_2d_grid_extent(struct grid * grid, double (* extent)[2]) {
    if (grid->vtable->get_2d_extent != NULL)
       grid->vtable->get_2d_extent(grid, extent);
    else
-      abort_message ( "ERROR: missing implementation vor get_2d_grid_extent",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation vor get_2d_grid_extent",
+                                   __FILE__, __LINE__ );
 }
 
 unsigned yac_get_size_x_coords(struct grid * grid) {
@@ -91,8 +91,8 @@ unsigned yac_get_size_x_coords(struct grid * grid) {
    if (grid->vtable->get_size_x_coords != NULL)
       return grid->vtable->get_size_x_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_size_x_coords",
-                       __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_size_x_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -103,8 +103,8 @@ unsigned yac_get_size_y_coords(struct grid * grid) {
    if (grid->vtable->get_size_y_coords != NULL)
       return grid->vtable->get_size_y_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_size_y_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_size_y_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -115,8 +115,8 @@ double const * yac_get_x_coords(struct grid * grid) {
    if (grid->vtable->get_x_coords != NULL)
       return grid->vtable->get_x_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_x_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_x_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -127,8 +127,8 @@ double const * yac_get_y_coords(struct grid * grid) {
    if (grid->vtable->get_y_coords != NULL)
       return grid->vtable->get_y_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_y_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_y_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -139,8 +139,8 @@ void yac_set_x_coords(struct grid * grid, double * x_coords) {
    if (grid->vtable->set_x_coords != NULL)
       grid->vtable->set_x_coords(grid, x_coords);
    else
-      abort_message ( "ERROR: missing implementation for set_x_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for set_x_coords",
+                                   __FILE__, __LINE__ );
 }
 
 void yac_set_y_coords(struct grid * grid, double * y_coords) {
@@ -148,8 +148,8 @@ void yac_set_y_coords(struct grid * grid, double * y_coords) {
    if (grid->vtable->set_y_coords != NULL)
       grid->vtable->set_y_coords(grid, y_coords);
    else
-      abort_message ( "ERROR: missing implementation for set_y_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for set_y_coords",
+                                   __FILE__, __LINE__ );
 }
 
 unsigned yac_get_size_cell_grid_x_coords(struct grid * grid) {
@@ -157,8 +157,8 @@ unsigned yac_get_size_cell_grid_x_coords(struct grid * grid) {
    if (grid->vtable->get_size_cell_grid_x_coords != NULL)
       return grid->vtable->get_size_cell_grid_x_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_size_cell_grid_x_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_size_cell_grid_x_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -169,8 +169,8 @@ unsigned yac_get_size_cell_grid_y_coords(struct grid * grid) {
    if (grid->vtable->get_size_cell_grid_y_coords != NULL)
       return grid->vtable->get_size_cell_grid_y_coords(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_size_cell_grid_y_coords",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_size_cell_grid_y_coords",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -181,8 +181,8 @@ unsigned yac_get_num_grid_cells (struct grid * grid) {
    if (grid->vtable->get_num_grid_cells != NULL)
       return grid->vtable->get_num_grid_cells(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_num_grid_cells",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_grid_cells",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -193,8 +193,8 @@ unsigned yac_get_num_grid_corners (struct grid * grid) {
    if (grid->vtable->get_num_grid_corners != NULL)
       return grid->vtable->get_num_grid_corners(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_num_grid_corners",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_grid_corners",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -205,8 +205,8 @@ unsigned yac_get_num_cell_corners (struct grid * grid, unsigned cell_index) {
    if (grid->vtable->get_num_cell_corners != NULL)
       return grid->vtable->get_num_cell_corners(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_num_cell_corners",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_cell_corners",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -217,8 +217,8 @@ unsigned yac_get_num_corner_cells (struct grid * grid, unsigned corner_index) {
    if (grid->vtable->get_num_corner_cells != NULL)
       return grid->vtable->get_num_corner_cells(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_num_corner_cells",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_corner_cells",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -229,8 +229,8 @@ unsigned yac_get_num_cell_edges (struct grid * grid, unsigned cell_index) {
    if (grid->vtable->get_num_cell_edges != NULL)
       return yac_get_num_cell_corners(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_num_cell_edges",
-                      __FILE__, __LINE__);
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_cell_edges",
+                                   __FILE__, __LINE__);
 
    return -1;
 }
@@ -240,7 +240,7 @@ unsigned yac_get_num_grid_edges (struct grid * grid) {
    if (grid->vtable->get_num_grid_edges != NULL)
       return grid->vtable->get_num_grid_edges(grid);
    else
-      abort_message ( "ERROR: missing for get_num_grid_edges", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing for get_num_grid_edges", __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -251,8 +251,8 @@ unsigned yac_get_num_corner_edges (struct grid * grid, unsigned corner_index) {
    if (grid->vtable->get_num_corner_edges != NULL)
       return grid->vtable->get_num_corner_edges(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_num_corner_edges",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_num_corner_edges",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -263,8 +263,8 @@ unsigned const * yac_get_corner_edges (struct grid * grid, unsigned corner_index
    if (grid->vtable->get_corner_edges != NULL)
       return grid->vtable->get_corner_edges(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_edges",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_edges",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -275,8 +275,8 @@ unsigned const * yac_get_cell_edge_indices (struct grid * grid, unsigned cell_in
    if (grid->vtable->get_cell_edge_indices != NULL)
       return grid->vtable->get_cell_edge_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_cell_edge_indices",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_cell_edge_indices",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -287,8 +287,8 @@ enum yac_edge_type yac_get_edge_type(struct grid * grid, unsigned edge_index) {
    if (grid->vtable->get_edge_type != NULL)
       return grid->vtable->get_edge_type(grid, edge_index);
    else
-      abort_message ( "ERROR: missing implementation for get_edge_type",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_edge_type",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    exit(EXIT_FAILURE);
@@ -299,8 +299,8 @@ unsigned const * yac_get_cell_corner_indices (struct grid * grid, unsigned cell_
    if (grid->vtable->get_cell_corner_indices != NULL)
       return grid->vtable->get_cell_corner_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_cell_corner_indices",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_cell_corner_indices",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -311,8 +311,8 @@ unsigned const * yac_get_corner_cell_indices (struct grid * grid, unsigned corne
    if (grid->vtable->get_corner_cell_indices != NULL)
       return grid->vtable->get_corner_cell_indices(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_cell_indices",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_cell_indices",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -323,8 +323,8 @@ unsigned const * yac_get_cell_x_coord_indices (struct grid * grid, unsigned cell
    if (grid->vtable->get_cell_x_coord_indices != NULL)
       return grid->vtable->get_cell_x_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_cell_x_coord_indices",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_cell_x_coord_indices",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -335,8 +335,8 @@ unsigned const * yac_get_cell_y_coord_indices (struct grid * grid, unsigned cell
    if (grid->vtable->get_cell_y_coord_indices != NULL)
       return grid->vtable->get_cell_y_coord_indices(grid, cell_index);
    else
-      abort_message ( "ERROR: missing implementation for get_cell_y_coord_indices",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_cell_y_coord_indices",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return NULL;
@@ -347,8 +347,8 @@ double yac_get_corner_x_coord (struct grid * grid, unsigned corner_index) {
    if (grid->vtable->get_corner_x_coord != NULL)
       return grid->vtable->get_corner_x_coord(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_x_coord",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_x_coord",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -359,8 +359,8 @@ double yac_get_corner_y_coord (struct grid * grid, unsigned corner_index) {
    if (grid->vtable->get_corner_y_coord != NULL)
       return grid->vtable->get_corner_y_coord(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_y_coord",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_y_coord",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -371,8 +371,8 @@ unsigned yac_get_corner_x_coord_index (struct grid * grid, unsigned corner_index
    if (grid->vtable->get_corner_x_coord_index != NULL)
       return grid->vtable->get_corner_x_coord_index(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_x_coord_index",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_x_coord_index",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -383,8 +383,8 @@ unsigned yac_get_corner_y_coord_index (struct grid * grid, unsigned corner_index
    if (grid->vtable->get_corner_y_coord_index != NULL)
       return grid->vtable->get_corner_y_coord_index(grid, corner_index);
    else
-      abort_message ( "ERROR: missing implementation for get_corner_y_coord_index",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_corner_y_coord_index",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -396,8 +396,8 @@ int yac_get_aux_grid_cell(struct grid * grid, unsigned corner_index,
    if (grid->vtable->get_aux_grid_cell != NULL)
       return grid->vtable->get_aux_grid_cell(grid, corner_index, cell_indices, edge_type);
    else
-      abort_message ( "ERROR: missing implementation for get_aux_grid_cell",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_aux_grid_cell",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    return -1;
@@ -408,8 +408,8 @@ struct dep_list yac_get_cell_neigh_dep_list(struct grid * grid) {
    if (grid->vtable->get_cell_neigh_dep_list != NULL)
       return grid->vtable->get_cell_neigh_dep_list(grid);
    else
-      abort_message ( "ERROR: missing implementation for get_cell_neigh_dep_list",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for get_cell_neigh_dep_list",
+                                   __FILE__, __LINE__ );
 
    // routine will never reach this point
    exit(EXIT_FAILURE);
@@ -453,8 +453,8 @@ void yac_get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
    if (grid->vtable->get_boundary_corners != NULL)
       grid->vtable->get_boundary_corners(grid, bnd_corners, num_bnd_corners);
    else
-      abort_message ( "ERROR: missing implementation get_boundary_corners",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation get_boundary_corners",
+                                   __FILE__, __LINE__ );
 }
 
 struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x, 
@@ -463,8 +463,8 @@ struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x,
    if (grid->vtable->generate_cell_grid != NULL)
       return grid->vtable->generate_cell_grid(grid, coordinates_x, coordinates_y);
    else
-      abort_message ( "ERROR: missing implementation for generate_cell_grid",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for generate_cell_grid",
+                                   __FILE__, __LINE__ );
 
    return NULL;
 }
@@ -480,8 +480,8 @@ void yac_pack_grid(struct grid * grid, double ** dble_buf,
                              dble_buf_size, uint_buf, uint_buf_offset,
                              uint_buf_data_size, uint_buf_size);
    else
-      abort_message ( "ERROR: missing implementation for pack_grid",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for pack_grid",
+                                   __FILE__, __LINE__ );
 }
 
 struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local_cell_ids,
@@ -493,8 +493,8 @@ struct grid * yac_generate_subgrid(struct grid * grid, unsigned * selected_local
                                              num_local_cells, local_cell_ids,
                                              local_corner_ids, local_edge_ids);
    else
-      abort_message ( "ERROR: missing implementation for generate_subgrid",
-                      __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: missing implementation for generate_subgrid",
+                                   __FILE__, __LINE__ );
 
    return NULL;
 }
@@ -504,8 +504,8 @@ struct grid_search * yac_get_grid_search(struct grid * grid) {
    if (grid->vtable->get_grid_search != NULL)
       return grid->vtable->get_grid_search(grid);
    else
-      abort_message("ERROR: missing implementation for get_grid_search",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message ( "ERROR: missing implementation for get_grid_search",
+                                   __FILE__, __LINE__ );
 
    return NULL;
 }
@@ -518,5 +518,5 @@ void yac_delete_grid(struct grid * grid) {
    if (grid->vtable->delete != NULL)
       grid->vtable->delete(grid);
    else
-      abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
 }

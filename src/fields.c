@@ -85,7 +85,7 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
 
    struct coupling_field * cpl_field = malloc(1 * sizeof(*cpl_field));
    struct component * component;
-   component = unique_id_to_pointer(local_comp_id);
+   component = yac_unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
        cpl_field->global_comp_id  = yac_component_get_global_id(component);
@@ -102,8 +102,8 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
    cpl_field->exchange_type   = NOTHING;
 
    if ((num_pointsets != 0) && (points == NULL))
-      abort_message("ERROR: num_pointsets > 0 but not point sets provided",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: num_pointsets > 0 but not point sets provided",
+                                 __FILE__, __LINE__);
 
    //-------------------------------
    // test consistency of input data
@@ -118,8 +118,8 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
       for (i = 1; i < num_subdomains; ++i)
          for (j = 0; j < num_pointsets; ++j)
             if (points[0][j]->location != points[i][j]->location)
-               abort_message ( "ERROR: inconsistent points location in init_coupling_field",
-                               __FILE__, __LINE__ );
+               yac_internal_abort_message ( "ERROR: inconsistent points location in init_coupling_field",
+                                            __FILE__, __LINE__ );
    }
 
    return cpl_field;
@@ -155,10 +155,10 @@ yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx) {
 
   if (field->points == NULL)
-    abort_message("ERROR: not point set defined", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: not point set defined", __FILE__, __LINE__);
 
   if (points_idx >= field->num_pointsets)
-    abort_message("ERROR: invalid point set index", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: invalid point set index", __FILE__, __LINE__);
 
   return field->points[0][points_idx]->location;
 }
@@ -184,10 +184,10 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                              unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   if (field->exchange_data.put.puts[put_idx].send_field_acc != NULL)
     return field->exchange_data.put.puts[put_idx].send_field_acc;
@@ -231,10 +231,10 @@ yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
                                               double init_value) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   if (field->exchange_data.put.puts[put_idx].send_field_acc == NULL) {
 
@@ -265,10 +265,10 @@ int yac_get_coupling_field_put_op_event_id(struct coupling_field * field,
                                            unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   return field->exchange_data.put.puts[put_idx].event_id;
 }
@@ -278,10 +278,10 @@ yac_get_coupling_field_put_op_interpolation(struct coupling_field * field,
                                             unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   return field->exchange_data.put.puts[put_idx].interpolation;
 }
@@ -291,10 +291,10 @@ yac_get_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
                                                       unsigned put_idx) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   return field->exchange_data.put.puts[put_idx].time_accumulation_count;
 }
@@ -304,10 +304,10 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
                                                       unsigned put_idx, int count) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   if (put_idx >= field->exchange_data.put.num_puts)
-    abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: put_idx is invalid", __FILE__, __LINE__);
 
   field->exchange_data.put.puts[put_idx].time_accumulation_count = count;
 }
@@ -315,7 +315,7 @@ yac_set_coupling_field_put_op_time_accumulation_count(struct coupling_field * fi
 unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 
   if (field->exchange_type != SOURCE)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   return field->exchange_data.put.num_puts;
 }
@@ -323,7 +323,7 @@ unsigned yac_get_coupling_field_num_puts(struct coupling_field * field) {
 int yac_get_coupling_field_get_op_event_id(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   return field->exchange_data.get.event_id;
 }
@@ -332,7 +332,7 @@ struct field_interpolation *
 yac_get_coupling_field_get_op_interpolation(struct coupling_field * field) {
 
   if (field->exchange_type != TARGET)
-    abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: wrong field exchange type", __FILE__, __LINE__);
 
   return field->exchange_data.get.interpolation;
 }
@@ -341,8 +341,8 @@ void yac_set_coupling_field_put_op(struct coupling_field * field, int event_id,
                                    struct field_interpolation * interpolation) {
 
    if (field->exchange_type == TARGET)
-      abort_message("ERROR: a get operation has already been set\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: a get operation has already been set\n",
+                                 __FILE__, __LINE__);
 
    if (field->exchange_type == NOTHING) {
       field->exchange_data.put.puts = NULL;
@@ -367,8 +367,8 @@ void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
                                    struct field_interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
-      abort_message("ERROR: a put or get operation has already been set\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: a put or get operation has already been set\n",
+                                 __FILE__, __LINE__);
    field->exchange_type = TARGET;
    field->exchange_data.get.event_id = event_id;
    field->exchange_data.get.interpolation = interpolation;

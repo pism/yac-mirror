@@ -50,7 +50,7 @@ int main(void) {
 
    unsigned i;
 
-   int component_id = pointer_to_unique_id(NULL);
+   int component_id = yac_pointer_to_unique_id(NULL);
 
    { // simple fixed value "interpolation" on a single process
 

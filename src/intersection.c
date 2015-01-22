@@ -331,7 +331,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
             q[0] = a[0], q[1] = a[1], q[2] = a[2];
             break;
          default:
-            abort_message("internal error", __FILE__, __LINE__);
+            yac_internal_abort_message("internal error", __FILE__, __LINE__);
       }
 
       ret_value |= 1 + 2 + 4 + 8;
@@ -614,7 +614,7 @@ int yac_latcxlatc (struct edge edge_a, struct edge edge_b,
          if (q != NULL) *q = edge_a.points[0];
          break;
       default:
-         abort_message("internal error", __FILE__, __LINE__);
+         yac_internal_abort_message("internal error", __FILE__, __LINE__);
    }
 
    if (angle_ab < tol || angle_cd < tol)
@@ -670,7 +670,7 @@ int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
       if (b_between_cd) q[0] = b[0], q[1] = b[1], q[2] = b[2];
       else if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
       else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-      else abort_message("internal error", __FILE__, __LINE__);
+      else yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
    } else if (b_between_cd) {
 
@@ -680,7 +680,7 @@ int yac_latcxlatc_vec (double a[3], double b[3], double c[3], double d[3],
 
       if (c_between_ab) q[0] = c[0], q[1] = c[1], q[2] = c[2];
       else if (d_between_ab) q[0] = d[0], q[1] = d[1], q[2] = d[2];
-      else abort_message("internal error", __FILE__, __LINE__);
+      else yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
    } else if (c_between_ab && d_between_ab) {
 
@@ -835,7 +835,7 @@ int yac_loncxlonc (struct edge edge_a, struct edge edge_b,
             if (q != NULL) *q = edge_a.points[0];
             break;
          default:
-            abort_message("internal error", __FILE__, __LINE__);
+            yac_internal_abort_message("internal error", __FILE__, __LINE__);
       }
       ret_value |= 1 + 2 + 4 + 8;
 
@@ -1003,7 +1003,7 @@ int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
             q[0] = a[0], q[1] = a[1], q[2] = a[2];
             break;
          default:
-            abort_message("internal error", __FILE__, __LINE__);
+            yac_internal_abort_message("internal error", __FILE__, __LINE__);
       }
 
    } else {
@@ -1233,7 +1233,7 @@ int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
        (fabs(fabs(a[2]) - 1.0) > tol) &&
        (fabs(fabs(b[2]) - 1.0) > tol)) {
 
-      abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
+      yac_internal_abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
    }
 
    unsigned ab_goes_across_pole;
@@ -1553,7 +1553,7 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
       double c_ = t[0] * t[0] + t[1] * t[1] + c[2] * c[2] - 1.0;
 
       if (a_ == 0.0)
-         abort_message("internal error", __FILE__, __LINE__);
+         yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
       double temp = b_ * b_ - 4.0 * a_ * c_;
 
@@ -1661,7 +1661,7 @@ int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
    }
 
    if (fabs(s[0]) < tol && fabs(s[1]) < tol)
-      abort_message("internal error", __FILE__, __LINE__);
+      yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
    {
       // the intersection of the planes of both circles is defined by:
@@ -1771,7 +1771,7 @@ int yac_intersect (struct edge const edge_a, struct edge const edge_b,
 
    } else {
 
-      abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
       exit(EXIT_FAILURE);
    }
 
@@ -1866,7 +1866,7 @@ int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
 
    } else {
 
-      abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
       exit(EXIT_FAILURE);
    }
 
@@ -1913,7 +1913,7 @@ int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
       case ((1 << 2) | (1 << 3)):
          return gcxlatc_vec_(a, b, c, d);
       default:
-         abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
+         yac_internal_abort_message ( "ERROR: unknown edge type.", __FILE__, __LINE__ );
          exit(EXIT_FAILURE);
    };
 }

@@ -291,8 +291,8 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
    // I do not know how to generate auxiliary grid cells from points that are on the
    // edges
    if (points->location == EDGE)
-      abort_message ( "ERROR: unsupported point location in do_point_search_p3 (EDGE).",
-                     __FILE__, __LINE__ );
+      yac_internal_abort_message("ERROR: unsupported point location in do_point_search_p3 (EDGE).",
+                                 __FILE__, __LINE__ );
 
    else if (points->location == CORNER) {
       yac_do_point_search_p2(search, x_coordinates, y_coordinates, num_points,
@@ -300,8 +300,8 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
       return;
 
    } else if (points->location != CELL)
-      abort_message("ERROR: unknown point location type in do_point_search_p3",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: unknown point location type in do_point_search_p3",
+                                 __FILE__, __LINE__);
 
    struct dep_list tgt_point_to_src_cell;
    

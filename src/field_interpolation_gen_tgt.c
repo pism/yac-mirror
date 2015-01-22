@@ -313,9 +313,9 @@ receive_interpolation_results_callback(struct communicator * comm,
    }
 
    if (offset != msg.count)
-      abort_message("ERROR: could not find all received global ids in local "
-                    "data (receive_interpolation_results_callback)\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: could not find all received global ids in local "
+                                 "data (receive_interpolation_results_callback)\n",
+                                 __FILE__, __LINE__);
 
    set_dependencies(interp_tgt->interp_data->recv_list_from +
                     interp_tgt->interp_data->num_recv_messages,
@@ -404,8 +404,8 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
       subdomain_global_ids = yac_get_global_ids(yac_get_local_domain(search), i, point_location);
 
       if (subdomain_global_ids == NULL)
-         abort_message("ERROR(field_interpolation_gen_tgt):global cell ids "
-                       "are undefined\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(field_interpolation_gen_tgt):global cell ids "
+                                    "are undefined\n", __FILE__, __LINE__);
 
       struct grid * point_grid = NULL;
 
@@ -580,8 +580,8 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
       subdomain_global_ids = yac_get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
-         abort_message("ERROR(field_interpolation_gen_tgt):global corner or edge ids "
-                       "are undefined\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(field_interpolation_gen_tgt):global corner or edge ids "
+                                    "are undefined\n", __FILE__, __LINE__);
 
       // pack the corners into the buffers
       for (j = 0; j < num_local_ids; ++j) {
@@ -628,7 +628,7 @@ pack_point_data(double ** point_coords, int ** global_ids,
                                       points_idx, rank);
          break;
       default:
-         abort_message("ERROR: invalid point location in pack_point_data\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid point location in pack_point_data\n", __FILE__, __LINE__);
          break;
    };
 }
@@ -805,7 +805,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
                                          enum yac_field_interpolation_tgt_mask_handling mask_handling) {
 
    if (num_pointsets == 0 || points == NULL)
-      abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
 
    struct field_interpolation_gen_tgt * interp_tgt;
 
@@ -1039,8 +1039,8 @@ static void
 field_interpolation_tgt_put(struct field_interpolation * interpolation,
                             double *** data) {
 
-   abort_message("ERROR: put operation is not defined for a target field interpolation\n",
-                 __FILE__, __LINE__);
+   yac_internal_abort_message("ERROR: put operation is not defined for a target field interpolation\n",
+                              __FILE__, __LINE__);
 }
 
 static void

@@ -80,7 +80,7 @@ int main (void) {
       struct communicator * component_comm;
 
       components[0] = yac_component_new(component_names[rank >> 1]);
-      component_id = pointer_to_unique_id(components[0]);
+      component_id = yac_pointer_to_unique_id(components[0]);
       component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
@@ -154,7 +154,7 @@ int main (void) {
       struct communicator * component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
+      component_id = yac_pointer_to_unique_id(components[0]);
       component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
@@ -229,7 +229,7 @@ int main (void) {
       struct communicator * component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
+      component_id = yac_pointer_to_unique_id(components[0]);
       component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
@@ -315,7 +315,7 @@ int main (void) {
       struct communicator * component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
+      component_id = yac_pointer_to_unique_id(components[0]);
       component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
@@ -388,7 +388,7 @@ int main (void) {
       struct communicator * component_comm;
 
       components[0] = yac_component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
+      component_id = yac_pointer_to_unique_id(components[0]);
       component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;

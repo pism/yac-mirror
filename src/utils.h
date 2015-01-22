@@ -47,14 +47,14 @@
  * @return unique value associated to pointer
  * @see unique_id_to_pointer
  */
-unsigned pointer_to_unique_id(void * pointer);
+unsigned yac_pointer_to_unique_id(void * pointer);
 
 /**
  * gives the pointer that is associated to the given id
  * @param[in] id unique index previously returned by pointer_to_unique_id
  * @return pointer the is associated to the given id \n NULL if the id is invalid
  */
-void *   unique_id_to_pointer(unsigned id);
+void * yac_unique_id_to_pointer(unsigned id);
 
 /**
  * frees all memory used for the pointer/unique_id conversion
@@ -63,13 +63,13 @@ void *   unique_id_to_pointer(unsigned id);
  *          \ref unique_id_to_pointer will not be able to return the respective pointers
  *          for previously valid unique ids
  */
-void free_pointer_unique_lookup();
+void yac_free_pointer_unique_lookup();
 
 /**
  * prints a short error message and info from where it was called
  * followed by an exit. 
  */
-void abort_message ( char * text, char * file, int line );
+void yac_internal_abort_message ( char * text, char * file, int line );
 
 /** \example test_quicksort.c
  * This contains an example of how to use quicksort_index.
@@ -98,7 +98,7 @@ void yac_mergesort(void* base, size_t num, size_t size,
  * Source: http://www.cse.yorku.ca/~oz/hash.html 
  */
 
-unsigned int hash(const char *str);
+unsigned int yac_hash(const char *str);
 
 /**
  * remove duplicated entries from a list of integers

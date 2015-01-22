@@ -97,7 +97,7 @@ generate_tag_string(char * buf, size_t buffer_size,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void

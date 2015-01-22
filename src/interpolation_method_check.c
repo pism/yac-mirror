@@ -210,9 +210,9 @@ static void interpolation_method_check_add_callback(
         (callback_lookup_table[i].type == type)) {
       if ((callback_lookup_table[i].value.callback != callback) ||
           (callback_lookup_table[i].value.user_data != user_data))
-        abort_message("ERROR(interpolation_method_check_add_do_search_callback)"
-                      "identical key has been set before with different "
-                      "value(s)\n", __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR(interpolation_method_check_add_do_search_callback)"
+                                   "identical key has been set before with different "
+                                   "value(s)\n", __FILE__, __LINE__);
       return;
     }
   }

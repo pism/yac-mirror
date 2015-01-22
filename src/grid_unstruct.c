@@ -1320,7 +1320,7 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
 
    ENSURE_ARRAY_SIZE(*uint_buf, *uint_buf_size, uint_buf_offset+2);
 
-   (*uint_buf)[uint_buf_offset+0] = hash("UNSTRUCT");
+   (*uint_buf)[uint_buf_offset+0] = yac_hash("UNSTRUCT");
    (*uint_buf)[uint_buf_offset+1] = unstruct_grid->num_vertices;
 
    pack_dep_list(unstruct_grid->cell_to_vertex, uint_buf,

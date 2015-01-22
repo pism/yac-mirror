@@ -265,7 +265,7 @@ generate_tag_string(char * buf,  size_t buffer_size,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -448,8 +448,8 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
       search_data->tgt_point_data[i].num_found_points = num_found_points;
 
       if (num_found_points > num_src_per_tgt)
-         abort_message("ERROR(unpack_tgt_search_request): num_found_points >"
-                       " num_src_per_tgt\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(unpack_tgt_search_request): num_found_points >"
+                                    " num_src_per_tgt\n", __FILE__, __LINE__);
 
       for (j = 0; j < num_found_points; ++j) {
          search_data->tgt_point_data[i].results[j].is_local = 0;
@@ -1038,8 +1038,8 @@ unpack_results(void * buffer, unsigned buffer_size, int * position,
             break;
 
       if (j >= search_data->num_tgt_points)
-         abort_message("ERROR (unpack_results): did not find target point for"
-                       " which results were received\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR (unpack_results): did not find target point for"
+                                    " which results were received\n", __FILE__, __LINE__);
 
       for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
          if (search_data->tgt_point_data[j].remote_ranks[k].rank == remote_rank) {
@@ -1101,7 +1101,7 @@ pack_search_data_reference(struct search_data * search_data,
    ENSURE_ARRAY_SIZE(buffer_, *curr_buffer_size, *position +
                      yac_comm_pack_size(1, COMM_UINT, comm));
 
-   unsigned search_data_reference = pointer_to_unique_id(search_data);
+   unsigned search_data_reference = yac_pointer_to_unique_id(search_data);
 
    yac_comm_pack(&search_data_reference, 1, COMM_UINT, buffer_, *curr_buffer_size,
                  position, comm);
@@ -1259,8 +1259,8 @@ detect_local_points(struct intermediate_method_data * data) {
       }
 
       if (num_matched_global_ids != num_global_ids)
-         abort_message("ERROR(detect_local_points): is the definition of the global"
-                       " ids correct?", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(detect_local_points): is the definition of the global"
+                                    " ids correct?", __FILE__, __LINE__);
 
       // convert the "remote" points to local ones
       for (i = 0; i < search_data->num_tgt_points; ++i) {
@@ -1370,8 +1370,8 @@ static void
 free_search_data(struct search_data * search_data) {
 
    if (search_data->num_open_remote_requests != 0)
-      abort_message("ERROR (free_search_data): search_data still has open requests",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR (free_search_data): search_data still has open requests",
+                                 __FILE__, __LINE__);
 
    unsigned i;
 
@@ -1672,7 +1672,7 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
 
    struct search_data * search_data;
 
-   search_data = unique_id_to_pointer(search_data_reference);
+   search_data = yac_unique_id_to_pointer(search_data_reference);
 
    // unpack the results
    unpack_results(recv_buffer, recv_buffer_size, &position, method, search_data,
@@ -1939,8 +1939,8 @@ recv_results_or_search_request_callback(struct communicator * comm,
       }
       default:
       {
-         abort_message("ERROR(recv_results_or_search_request_callback): "
-                       "undefined message type\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(recv_results_or_search_request_callback): "
+                                    "undefined message type\n", __FILE__, __LINE__);
          break;
       }
    }
@@ -1989,16 +1989,16 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    // ensure that the right point data is available
 
    if (num_pointsets == 0)
-      abort_message ("ERROR(new_interpolation_method_nnn): missing "
-                     "data points.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): missing "
+                                  "data points.", __FILE__, __LINE__);
 
    if ((points_idx >= num_pointsets) || (points_idx < 0))
-      abort_message ("ERROR(new_interpolation_method_nnn): invalid "
-                     "points_idx.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): invalid "
+                                  "points_idx.", __FILE__, __LINE__);
 
    if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-      abort_message ("ERROR(new_interpolation_method_nnn): no point set "
-                     "data available", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): no point set "
+                                  "data available", __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }

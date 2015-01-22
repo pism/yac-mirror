@@ -561,7 +561,7 @@ static void add_source_search_results (
    if (temp != 0) {
       if (temp != temp_results->num_overlapping_src_cells) {
 
-         abort_message("internal error\n", __FILE__, __LINE__);
+         yac_internal_abort_message("internal error\n", __FILE__, __LINE__);
 
       } else {
 
@@ -702,14 +702,14 @@ finalise_multimatch_data(
              (search->src_search_results[j].global_id < data->global_id)) ++j;
 
       if (j >= search->num_src_search_results)
-         abort_message("internal error\n", __FILE__, __LINE__);
+         yac_internal_abort_message("internal error\n", __FILE__, __LINE__);
 
       if (search->src_search_results[j].num_other_src_ranks != 0) {
 
          if  (search->src_search_results[j].num_other_src_ranks !=
               data->num_other_src_ranks) {
 
-            abort_message("internal error\n", __FILE__, __LINE__);
+            yac_internal_abort_message("internal error\n", __FILE__, __LINE__);
 
          } else {
 
@@ -1395,8 +1395,8 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
    if (search->local_domain_is_target) {
 
       if (yac_get_global_ids(search->local_domain, 0, CELL) == NULL)
-         abort_message("ERROR: global cell ids are not defined for the local domain",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: global cell ids are not defined for the local domain",
+                                    __FILE__, __LINE__);
 
       // set up receive callback for extents from source domain
       for (i = 0; i < search->remote_domain_size; ++i)
@@ -1435,7 +1435,7 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search->num_remote_domains = 0;
    search->local_domain_is_source = local_domain_is_source;
    search->local_domain_is_target = local_domain_is_target;
-   search->local_domain_name_hash = hash(local_domain->name);
+   search->local_domain_name_hash = yac_hash(local_domain->name);
    search->num_local_extents = 0;
    search->comm = comm;
    search->tgt_search_results = NULL;
@@ -1521,10 +1521,10 @@ struct grid_search * yac_get_subdomain_grid_search(struct global_search * search
                                                    unsigned subdomain_idx) {
 
    if (!search->local_domain_is_source)
-      abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
 
    if (subdomain_idx >= search->local_domain->num_subdomains)
-      abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
    return search->grid_search[subdomain_idx];
 }
@@ -1533,7 +1533,7 @@ int yac_source_process_has_overlap_with(struct global_search * search,
                                         int rank) {
 
    if (!search->local_domain_is_source)
-      abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
 
    unsigned i;
 
@@ -1548,8 +1548,8 @@ int yac_target_process_has_overlap_with(struct global_search * search,
                                     int rank) {
 
    if (!search->local_domain_is_target)
-      abort_message ( "ERROR: local domain is not registered as a target.",
-                     __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a target.",
+                                   __FILE__, __LINE__ );
 
    unsigned i;
 
@@ -1564,12 +1564,12 @@ struct dep_list const * yac_get_matching_local_cell_ids(struct global_search * s
                                                         unsigned rank) {
 
    if (!search->local_domain_is_target)
-      abort_message ( "ERROR: local domain is not registered as a target.",
-                     __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a target.",
+                                   __FILE__, __LINE__ );
 
    if (rank >= yac_get_comm_size(search->comm))
-      abort_message ( "ERROR: local domain is not registered as a target.",
-                     __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a target.",
+                                   __FILE__, __LINE__ );
 
    unsigned i;
 

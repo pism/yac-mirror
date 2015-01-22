@@ -87,7 +87,7 @@ void add_dependencies (struct dep_list * list, unsigned element,
 
    if ((list->num_elements == 0) || (list->num_elements <= element)) {
 
-      abort_message ( "ERROR: Wrong umber of elements in list out of range", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: Wrong umber of elements in list out of range", __FILE__, __LINE__ );
 
    }
 

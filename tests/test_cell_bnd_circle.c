@@ -323,7 +323,7 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
                      temp_coordinates_x[i] != temp_coordinates_x[(i+3)%4])
                edges[i] = LON_CIRCLE;
             else
-               abort_message("internal error\n", __FILE__, __LINE__);
+               yac_internal_abort_message("internal error\n", __FILE__, __LINE__);
          }
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,

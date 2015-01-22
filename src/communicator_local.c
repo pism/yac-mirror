@@ -183,7 +183,7 @@ struct communicator * named_local_comm_new(
    comm->open_receives = NULL;
    comm->open_sends = NULL;
    comm->free_messages = NULL;
-   comm->name_hash = hash(name);
+   comm->name_hash = yac_hash(name);
    comm->parent_comm = (struct local_communicator *)parent_comm;
 
    local_comms = realloc(local_comms, ++num_local_comms * sizeof(*local_comms));
@@ -338,8 +338,8 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
    }
 
    if (recv_comm == NULL)
-      abort_message ("ERROR: Failed to identify a proper receiver.",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR: Failed to identify a proper receiver.",
+                                   __FILE__, __LINE__);
 
    struct local_comm_message * recv_msg, * send_msg;
 
@@ -465,7 +465,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
 
     if (send_msg->message.count > *count) {
 
-      abort_message ( "ERROR: number of send messages exceeded", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: number of send messages exceeded", __FILE__, __LINE__ );
 
     }
 
@@ -511,7 +511,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
 
   } else {
 
-      abort_message ( "ERROR: invalid send message", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: invalid send message", __FILE__, __LINE__ );
   }
 }
 
@@ -525,7 +525,7 @@ static void comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
     else
       msg = msg->next;
 
@@ -533,7 +533,7 @@ static void comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
     else
       msg = msg->next;
 }
@@ -594,19 +594,19 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
       if (i != local_comm->num_unique_tags)
          return local_comm->unique_tags[i].tag;
 
-      tag = hash(identifier_string);
+      tag = yac_hash(identifier_string);
 
       for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
          if (local_comm->unique_tags[i].tag == tag)
             break;
 
       if (i != local_comm->num_unique_tags) {
-         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
          return -1;
       }
 
       if (tag == -1) {
-         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
          return -1;
       }
 
@@ -626,7 +626,7 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
         }
 
         if (i == 100) {
-           abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+           yac_internal_abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
            return -1;
         }
       } else
@@ -657,7 +657,7 @@ static void comm_abort_local(struct communicator * comm) {
 
    fprintf(stderr, "comm_abort_local was called by rank %d\n",
            yac_get_comm_rank(comm));
-   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   yac_internal_abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
 }
 
 static void free_communicator_local(struct communicator * comm) {
@@ -729,8 +729,8 @@ static int comm_pack_size_local(int count, enum yac_comm_data_type type,
       }
       default: {
 
-         abort_message("ERROR: invalid datatype in comm_pack_size_local.",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid datatype in comm_pack_size_local.",
+                                    __FILE__, __LINE__);
          buffer_size = 0;
          break;
       }
@@ -749,16 +749,16 @@ static void comm_pack_local(void * in_buffer, int in_count,
    buffer_size = comm_pack_size_local(in_count, type, comm);
 
    if (*position < 0)
-      abort_message("ERROR: invalid position value in comm_pack_local (*position < 0).",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid position value in comm_pack_local (*position < 0).",
+                                 __FILE__, __LINE__);
 
    if (*position > out_buffer_size)
-      abort_message("ERROR: invalid position value in comm_pack_local (*position > out_buffer_size).",
-                 __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid position value in comm_pack_local (*position > out_buffer_size).",
+                                  __FILE__, __LINE__);
 
    if (out_buffer_size - *position < buffer_size)
-      abort_message("ERROR: out_buffer too small in comm_pack_local.",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: out_buffer too small in comm_pack_local.",
+                                 __FILE__, __LINE__);
 
    memcpy((char*)out_buffer + *position, in_buffer, buffer_size);
 
@@ -775,12 +775,12 @@ static void comm_unpack_local(void * in_buffer, int in_size, int * position,
    buffer_size = comm_pack_size_local(out_count, type, comm);
 
    if (*position < 0)
-      abort_message("ERROR: invalid position value in comm_unpack_local "
-                    "(*position < 0).\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid position value in comm_unpack_local "
+                                 "(*position < 0).\n", __FILE__, __LINE__);
 
    if (in_size < buffer_size)
-      abort_message("ERROR: in_buffer too small in comm_unpack_local.\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: in_buffer too small in comm_unpack_local.\n",
+                                 __FILE__, __LINE__);
 
    memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
 
@@ -797,15 +797,15 @@ static void comm_translate_ranks_local(struct communicator * comm_a,
       (struct local_communicator*)comm_b;
 
    if (comm_local_b->parent_comm == NULL)
-      abort_message("ERROR: invalid parent_comm (NULL).\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid parent_comm (NULL).\n",
+                                 __FILE__, __LINE__);
 
    unsigned parent_name_hash = comm_local_b->parent_comm->name_hash;
    unsigned child_name_hash = comm_local_b->name_hash;
 
    if (parent_name_hash != comm_local_a->name_hash)
-      abort_message("ERROR: invalid comm_local_a (does not match parent of "
-                    "comm_local_b).\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: invalid comm_local_a (does not match parent of "
+                                 "comm_local_b).\n", __FILE__, __LINE__);
 
    for (unsigned i = 0; i < num_local_comms; ++i) {
 
@@ -815,15 +815,15 @@ static void comm_translate_ranks_local(struct communicator * comm_a,
 
          if (curr_comm_local->parent_comm == NULL)
             if (comm_local_b->parent_comm == NULL)
-               abort_message("ERROR: invalid parent_comm (NULL).\n",
-                             __FILE__, __LINE__);
+               yac_internal_abort_message("ERROR: invalid parent_comm (NULL).\n",
+                                          __FILE__, __LINE__);
 
          struct local_communicator * curr_parent_comm_local =
             curr_comm_local->parent_comm;
 
          if (curr_parent_comm_local->name_hash != parent_name_hash)
-            abort_message("ERROR: invalid parent comm (does not match parent of "
-                          "comm_local_b).\n", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid parent comm (does not match parent of "
+                                       "comm_local_b).\n", __FILE__, __LINE__);
 
          ranks[curr_comm_local->rank] = curr_parent_comm_local->rank;
       }

@@ -60,7 +60,7 @@ static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d
 unsigned yac_get_number_of_quadrature_points ( unsigned order ) {
   if ( order < 1 || order > 7 ) {
     printf ( "Quadrature of order %i not supported.\n", order );
-    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
   return num_gauss_points[order];
 }
@@ -72,7 +72,7 @@ static unsigned const num_polynomial_coefficients[4] = {1,4,10,20};
 unsigned yac_get_num_polynomial_coefficients ( unsigned order ) {
   if ( order < 0 || order > 3 ) {
     printf ( "Polynom order %i not supported.\n", order );
-    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
   return num_polynomial_coefficients[order];
 }
@@ -242,7 +242,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
   }
   else {
     printf ( "Quadrature of order %i not supported.\n", order );
-    abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
 
 }
@@ -411,7 +411,7 @@ void yac_reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell
 
   if ( num_lowerhalf+num_upperhalf != gauss_order*gauss_order ) {
      printf ("compared %d %d %d \n",  num_lowerhalf, num_upperhalf, gauss_order*gauss_order );
-     abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
   }
 
 }
@@ -552,14 +552,14 @@ void yac_set_polynomial_terms ( unsigned order, unsigned num_rows,
   unsigned i;
 
   if ( order < 0 || order > 3 )
-     abort_message ( "ERROR: polynomial order not in the range 0 <= order <= 3 ", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR: polynomial order not in the range 0 <= order <= 3 ", __FILE__, __LINE__ );
 
   for ( i = 0; i < num_rows; ++i )
       PT[0*num_rows+i] = 1.0;
 
   if ( order == 0 ) return;
 
-  if ( num_rows > 65536 ) abort_message("internal ERROR: too much memory required", __FILE__, __LINE__);
+  if ( num_rows > 65536 ) yac_internal_abort_message("internal ERROR: too much memory required", __FILE__, __LINE__);
 
   double x[num_rows], y[num_rows], z[num_rows];
 
@@ -620,7 +620,7 @@ void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff,
 
   int info = LAPACKE_dgels_work(LAPACK_COL_MAJOR, 'N', num_points, num_coeff,
                                 nrhs, PT, num_points, b, num_points, work, lwork);
-  if ( info != 0 ) abort_message("internal ERROR: dgels", __FILE__, __LINE__);
+  if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgels", __FILE__, __LINE__);
 
   memcpy ( a , b, num_coeff * sizeof(*b) );
 
@@ -761,7 +761,7 @@ double yac_patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
   transposed ( PT, P, num_coeff, num_points );
 
   info = mmdotprod ( PT, num_coeff, num_points, P, num_points, num_coeff, PTPinv, num_coeff, num_coeff );
-  if ( info < 0 ) abort_message("internal ERROR: wrong dimensions for mmdotprod", __FILE__, __LINE__);
+  if ( info < 0 ) yac_internal_abort_message("internal ERROR: wrong dimensions for mmdotprod", __FILE__, __LINE__);
 
   inverse ( PTPinv, num_coeff );
 
@@ -808,14 +808,14 @@ static void inverse ( double* A, int n ) {
    int info;
    int lwork = n*n;
 
-   if ( n > 512 ) abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
+   if ( n > 512 ) yac_internal_abort_message("internal ERROR: to much memory required", __FILE__, __LINE__);
 
    double work[lwork];
 
    info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
-   if ( info != 0 ) abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+   if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
    info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
-   if ( info != 0 ) abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+   if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 
 }
 /**  Linear algebra: calculates the transposed matrix a of dim m x n.

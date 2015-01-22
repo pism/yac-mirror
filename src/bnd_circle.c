@@ -229,7 +229,7 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
          longest_edge = NULL;
          longest_edge_length = 0.0;
          other_point = NULL;
-         abort_message("internal error", __FILE__, __LINE__);
+         yac_internal_abort_message("internal error", __FILE__, __LINE__);
          // this function should never reach this point...
    };
 

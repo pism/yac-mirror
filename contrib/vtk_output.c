@@ -131,8 +131,8 @@ void vtk_write_cell_scalars(VTK_FILE * vtk_file, void * scalars,
                             unsigned num_cells, char * name, enum scalars_dt dt) {
 
    if (vtk_file->num_cells != num_cells)
-      abort_message("ERROR: vtk_write_cell_scalars number of cells does not match\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: vtk_write_cell_scalars number of cells does not match\n",
+                                 __FILE__, __LINE__);
 
    int scalar_index = vtk_file->num_scalars_cell_data++;
                     
@@ -168,8 +168,8 @@ void vtk_write_point_scalars(VTK_FILE * vtk_file, void * scalars,
                              unsigned num_points, char * name, enum scalars_dt dt) {
 
    if (vtk_file->num_points != num_points)
-      abort_message("ERROR: vtk_write_point_scalars number of points does not match\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: vtk_write_point_scalars number of points does not match\n",
+                                 __FILE__, __LINE__);
 
    int scalar_index = vtk_file->num_scalars_point_data++;
                     

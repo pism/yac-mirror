@@ -1308,7 +1308,7 @@ static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
    dble_buf_offset += size_x_coords;
    memcpy((*dble_buf)+dble_buf_offset, reg2d_grid->cell_corners_y, size_y_coords * sizeof(**dble_buf));
 
-   (*uint_buf)[uint_buf_offset+0] = hash("REG2D");
+   (*uint_buf)[uint_buf_offset+0] = yac_hash("REG2D");
    (*uint_buf)[uint_buf_offset+1] = reg2d_grid->num_cells[0];
    (*uint_buf)[uint_buf_offset+2] = reg2d_grid->num_cells[1];
    (*uint_buf)[uint_buf_offset+3] = reg2d_grid->cyclic[0];
@@ -1388,7 +1388,7 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
    reg2d_grid = (struct reg2d_grid *)grid;
 
    if (num_local_cells == 0)
-      abort_message ( "ERROR: cells need to be defined.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: cells need to be defined.", __FILE__, __LINE__ );
 
    // compute the index range of the subgrid
 
@@ -1484,7 +1484,7 @@ static struct grid * generate_subgrid_reg2d(struct grid * grid,
    free(edge_mask);
 
    if (k != get_num_grid_edges_reg2d(subgrid))
-      abort_message ( "ERROR: Number of edges does not match.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: Number of edges does not match.", __FILE__, __LINE__ );
 
    k = 0;
 

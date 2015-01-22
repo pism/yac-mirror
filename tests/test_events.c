@@ -65,7 +65,7 @@ int main (void) {
   if ( set_calendar == CALENDAR_NOT_SET )
      initCalendar(my_calendar);
   else if ( set_calendar != my_calendar ) {
-     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+     yac_internal_abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
      PUT_ERR("wrong action\n");
   }
 
@@ -143,7 +143,7 @@ int main (void) {
      yac_event_free ( event_id[i] );
 
   freeCalendar();
-  free_pointer_unique_lookup();
+  yac_free_pointer_unique_lookup();
 
   return TEST_EXIT_CODE;
 }

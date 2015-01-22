@@ -451,14 +451,14 @@ void yac_init_interpolation_method(struct interpolation_method * method,
    int i;
 
    if (method == NULL || search == NULL)
-      abort_message("ERROR(init_interpolation_method): invalid input data",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(init_interpolation_method): invalid input data",
+                                  __FILE__, __LINE__);
 
    for (i = 0; i < num_ids_in_lookup; ++i) {
       if (search == id_lookup[i].search_pointer) ++id;
       if (method == id_lookup[i].method_pointer)
-         abort_message("ERROR(init_interpolation_method): method was already initialised",
-                       __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(init_interpolation_method): method was already initialised",
+                                    __FILE__, __LINE__);
    }
 
    id_lookup = realloc(id_lookup, (num_ids_in_lookup+1) * sizeof(*id_lookup));
@@ -474,15 +474,15 @@ int yac_get_unique_id_interpolation_method(struct interpolation_method * method)
    int i;
 
    if (method == NULL)
-      abort_message("ERROR(get_unique_id_interpolation_method): invalid input data",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(get_unique_id_interpolation_method): invalid input data",
+                                 __FILE__, __LINE__);
 
    for (i = 0; i < num_ids_in_lookup; ++i)
       if (id_lookup[i].method_pointer == method)
          return id_lookup[i].id;
 
-   abort_message("ERROR(get_unique_id_interpolation_method): method was not initialised",
-                 __FILE__, __LINE__);
+   yac_internal_abort_message("ERROR(get_unique_id_interpolation_method): method was not initialised",
+                              __FILE__, __LINE__);
    return -1;
 }
 
@@ -506,8 +506,8 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
 void yac_delete_interpolation_method(struct interpolation_method * method) {
 
    if (method == NULL)
-      abort_message("ERROR(delete_interpolation_method): invalid input data",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(delete_interpolation_method): invalid input data",
+                                 __FILE__, __LINE__);
 
    for (int i = 0; i < num_ids_in_lookup; ++i)
       if (id_lookup[i].method_pointer == method)

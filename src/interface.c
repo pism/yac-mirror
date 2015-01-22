@@ -112,12 +112,12 @@ void yac_cfinalize () {
 
   int i;
   for ( i = 0; i < nbr_defined_fields; ++ i ) {
-    struct coupling_field * cpl_field = unique_id_to_pointer(list_of_field_ids[i]);
+    struct coupling_field * cpl_field = yac_unique_id_to_pointer(list_of_field_ids[i]);
     yac_coupling_field_delete ( cpl_field );
   }
 
   for ( i = 0; i < nbr_defined_domains; ++ i ) {
-    struct domain * domain = unique_id_to_pointer(list_of_domain_ids[i]);
+    struct domain * domain = yac_unique_id_to_pointer(list_of_domain_ids[i]);
     yac_free_domain ( domain );
   }
 
@@ -165,7 +165,7 @@ char * yac_get_end_datetime () {
 
 void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
-  struct component * comp = unique_id_to_pointer(comp_id);
+  struct component * comp = yac_unique_id_to_pointer(comp_id);
   MPI_Comm comp_comm;
 
   /* replace with communicator generated within init_comp */
@@ -178,7 +178,7 @@ void get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
 void yac_cget_localcomm ( MPI_Comm *comm, int comp_id ) {
 
-  struct component * comp = unique_id_to_pointer(comp_id);
+  struct component * comp = yac_unique_id_to_pointer(comp_id);
 
   MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), comm);
 }
@@ -212,7 +212,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
   struct component * component = yac_component_new(comp_name);
 
-  *comp_id = pointer_to_unique_id(component);
+  *comp_id = yac_pointer_to_unique_id(component);
 
   int redirect = yac_xml_redirect_stdout();
 
@@ -221,7 +221,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       int lenstr = (int) strlen(comp_name);
 #ifdef USE_MPI
       struct communicator * comm =
-        yac_component_get_communicator(unique_id_to_pointer(*comp_id));
+        yac_component_get_communicator(yac_unique_id_to_pointer(*comp_id));
       int rank = yac_get_comm_rank (comm);
       int size = yac_get_comm_size (comm);
       if ( redirect == 1 )
@@ -243,7 +243,7 @@ void yac_cdef_subdomain ( int const comp_id,
   struct temp_subdomain * subdomain;
   struct component *component;
 
-  component = unique_id_to_pointer(comp_id);
+  component = yac_unique_id_to_pointer(comp_id);
 
   subdomain = malloc(1 * sizeof(*subdomain));
 
@@ -265,7 +265,7 @@ void yac_cdef_subdomain ( int const comp_id,
   subdomain->data.pre.edge.global_ids     = NULL;
   subdomain->data.pre.edge.global_ranks   = NULL;
 
-  *subdomain_id = pointer_to_unique_id(subdomain);
+  *subdomain_id = yac_pointer_to_unique_id(subdomain);
 
   return;
 }
@@ -278,7 +278,7 @@ void yac_cconnect_subdomains ( int const comp_id,
                                int * domain_id ) {
 
   if (nbr_subdomain_ids <= 0)
-    abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
   int i;
 
@@ -287,25 +287,25 @@ void yac_cconnect_subdomains ( int const comp_id,
 
   subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
 
-  curr_subdomain = unique_id_to_pointer(subdomain_ids[0]);
+  curr_subdomain = yac_unique_id_to_pointer(subdomain_ids[0]);
 
   char * domain_name;
 
   domain_name = curr_subdomain->data.pre.name;
 
   struct communicator * component_comm =
-    yac_component_get_communicator(unique_id_to_pointer(comp_id));
+    yac_component_get_communicator(yac_unique_id_to_pointer(comp_id));
 
   for (i = 0; i < nbr_subdomain_ids; i++ ) {
 
-    curr_subdomain = unique_id_to_pointer(subdomain_ids[i]);
+    curr_subdomain = yac_unique_id_to_pointer(subdomain_ids[i]);
     subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
 
     if (strcmp(domain_name, curr_subdomain->data.pre.name))
-      abort_message ( "ERROR: domain names do not match.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: domain names do not match.", __FILE__, __LINE__ );
 
     if (curr_subdomain->is_final)
-      abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
+      yac_internal_abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
 
     if (i != 0)
       free(curr_subdomain->data.pre.name);
@@ -339,7 +339,7 @@ void yac_cconnect_subdomains ( int const comp_id,
 
   free(domain_name);
 
-  *domain_id = pointer_to_unique_id(domain);
+  *domain_id = yac_pointer_to_unique_id(domain);
 
   nbr_defined_domains++;
   ENSURE_ARRAY_SIZE(list_of_domain_ids, current_domain_id_size, nbr_defined_domains);
@@ -360,7 +360,7 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   struct temp_subdomain * subdomain;
   enum yac_location location;
 
-  subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = yac_unique_id_to_pointer(subdomain_id);
 
   unsigned point_array_size[2];
 
@@ -371,11 +371,11 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
 
   if (subdomain->is_final) {
     if (subdomain->data.final.grid == NULL)
-      abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
     yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   } else {
     if (subdomain->data.pre.grid == NULL)
-      abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
     yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
   }
 
@@ -400,7 +400,7 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   else
     yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
-  *point_id = pointer_to_unique_id(points);
+  *point_id = yac_pointer_to_unique_id(points);
 
   return;
 }
@@ -417,7 +417,7 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   struct temp_subdomain * subdomain;
   enum yac_location location;
 
-  subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = yac_unique_id_to_pointer(subdomain_id);
 
   unsigned point_array_size[2];
 
@@ -428,11 +428,11 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
 
   if (subdomain->is_final) {
     if (subdomain->data.final.grid == NULL)
-      abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
     yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   } else {
     if (subdomain->data.final.grid == NULL)
-      abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
     yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
   }
 
@@ -457,7 +457,7 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   else
     yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
-  *point_id = pointer_to_unique_id(points);
+  *point_id = yac_pointer_to_unique_id(points);
 
   return;
 }
@@ -484,10 +484,10 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
 
   struct temp_subdomain * subdomain;
 
-  subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = yac_unique_id_to_pointer(subdomain_id);
 
   if (subdomain->is_final)
-    abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+    yac_internal_abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
 
   /* store connectivity data data */
 
@@ -548,10 +548,10 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
 
   struct temp_subdomain * subdomain;
 
-  subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = yac_unique_id_to_pointer(subdomain_id);
 
   if (subdomain->is_final)
-    abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
 
   double *user_x_vertices;
   double *user_y_vertices;
@@ -597,12 +597,12 @@ void yac_cdef_mask ( int const * mask_data,
   struct mask * mask;
   struct points * points;
 
-  points = (struct points*)unique_id_to_pointer(points_id);
+  points = (struct points*)yac_unique_id_to_pointer(points_id);
 
   mask = malloc(1 * sizeof (*mask) );
   yac_init_mask (mask, (unsigned const *)mask_data, points);
 
-  *mask_id = pointer_to_unique_id(mask);
+  *mask_id = yac_pointer_to_unique_id(mask);
 
   return;
 }
@@ -617,10 +617,10 @@ void yac_cdef_index_location ( int const subdomain_id,
 
   struct temp_subdomain * subdomain;
 
-  subdomain = unique_id_to_pointer(subdomain_id);
+  subdomain = yac_unique_id_to_pointer(subdomain_id);
 
   if (subdomain->is_final)
-    abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
 
   switch (location) {
 
@@ -697,7 +697,7 @@ void yac_cdef_field ( char const * name,
 
   struct domain * domain;
 
-  domain = unique_id_to_pointer(domain_id);
+  domain = yac_unique_id_to_pointer(domain_id);
 
   char * field_name;
   field_name = malloc((strlen(name) + 1) * sizeof(*field_name));
@@ -714,7 +714,7 @@ void yac_cdef_field ( char const * name,
       points[i] = malloc(num_pointsets * sizeof(**points));
       for (j = 0; j < num_pointsets; ++j)
         points[i][j] =
-          unique_id_to_pointer(point_ids[i * num_pointsets + j]);
+          yac_unique_id_to_pointer(point_ids[i * num_pointsets + j]);
     }
   } else {
     points = NULL;
@@ -728,7 +728,7 @@ void yac_cdef_field ( char const * name,
       masks[i] = malloc(num_pointsets * sizeof(**points));
       for (j = 0; j < num_pointsets; ++j)
         masks[i][j] =
-          unique_id_to_pointer(mask_ids[i * num_pointsets + j]);
+          yac_unique_id_to_pointer(mask_ids[i * num_pointsets + j]);
     }
   } else {
     masks = NULL;
@@ -738,7 +738,7 @@ void yac_cdef_field ( char const * name,
     yac_coupling_field_new(field_name, component_id, domain, points, masks,
                        num_pointsets);
 
-  *field_id = pointer_to_unique_id(cpl_field);
+  *field_id = yac_pointer_to_unique_id(cpl_field);
 
   nbr_defined_fields++;
   ENSURE_ARRAY_SIZE(list_of_field_ids, current_field_id_size, nbr_defined_fields);
@@ -762,7 +762,7 @@ void yac_cget_ ( int const field_id,
 
   int num_subdomains, num_points;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
 
@@ -805,7 +805,7 @@ void yac_cget_ptr_ ( int const field_id,
 
   int num_subdomains;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
 
@@ -846,10 +846,10 @@ void yac_cget ( int const field_id,
   *ierr = -1;
   *info = 0;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
-       abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+       yac_internal_abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
@@ -908,7 +908,7 @@ void yac_cput_ ( int const field_id,
 
   int num_subdomains, num_pointsets, *num_points;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
   num_pointsets  = yac_get_coupling_field_num_pointsets(cpl_field);
@@ -924,7 +924,7 @@ void yac_cput_ ( int const field_id,
 
     for (unsigned i = 0; i < num_subdomains; ++i)
       if (yac_get_data_size(*(points[i][j])) != num_points[j])
-        abort_message("ERROR: yac_cput: point sets of different subdomains "
+        yac_internal_abort_message("ERROR: yac_cput: point sets of different subdomains "
                       "differ in size", __FILE__, __LINE__);
   }
 
@@ -982,7 +982,7 @@ void yac_cput_ptr_ ( int const field_id,
 
   int num_subdomains, num_pointsets;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
   num_pointsets  = yac_get_coupling_field_num_pointsets(cpl_field);
@@ -1040,10 +1040,10 @@ void yac_cput ( int const field_id,
   static int action;
   static int end_of_run = 0;
 
-  cpl_field = unique_id_to_pointer(field_id);
+  cpl_field = yac_unique_id_to_pointer(field_id);
 
   if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
-    abort_message ( "ERROR: collection size does not match with xml.",
+    yac_internal_abort_message ( "ERROR: collection size does not match with xml.",
                     __FILE__, __LINE__ );
 
   int num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
@@ -1217,10 +1217,10 @@ void yac_csearch ( int nbr_comps,
 
   struct component ** components = malloc(nbr_comps * sizeof(*components));
   for (int i = 0; i < nbr_comps; ++i)
-    components[i] = unique_id_to_pointer(comp_ids[i]);
+    components[i] = yac_unique_id_to_pointer(comp_ids[i]);
   struct coupling_field ** fields = malloc(nbr_fields * sizeof(*fields));
   for (int i = 0; i < nbr_fields; ++i)
-    fields[i] = unique_id_to_pointer(field_ids[i]);
+    fields[i] = yac_unique_id_to_pointer(field_ids[i]);
 
   yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
   yac_enddef_couple_config();
@@ -1244,7 +1244,7 @@ void yac_cget_nbr_fields ( int *nbr_fields ) {
 
 void yac_cget_field_ids ( int nbr_fields, int *field_ids ) {
   if ( nbr_fields != nbr_defined_fields )
-    abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: nbr of fields does not match.", __FILE__, __LINE__ );
   for ( int i = 0; i < nbr_defined_fields; ++i )
     field_ids[i] = list_of_field_ids[i];
   return;
@@ -1258,7 +1258,7 @@ void yac_cget_field_id_from_name ( const char *field_name,
   int i;
 
   for ( i = 0; i < nbr_defined_fields; ++i ) {
-    struct coupling_field * field = unique_id_to_pointer(list_of_field_ids[i]);
+    struct coupling_field * field = yac_unique_id_to_pointer(list_of_field_ids[i]);
     if ( !strcmp(yac_get_coupling_field_name(field),field_name) ) {
       *field_id = list_of_field_ids[i];
       break;
@@ -1266,7 +1266,7 @@ void yac_cget_field_id_from_name ( const char *field_name,
   }
 
   if ( i == nbr_defined_fields )
-    abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: no matching field name!", __FILE__, __LINE__ );
 
 }
 
@@ -1276,10 +1276,10 @@ void yac_cget_field_name_from_id ( int field_id,
                                    char *field_name ) {
 
   struct coupling_field * field;
-  field = unique_id_to_pointer(field_id);
+  field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
-    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
   strcpy(field_name,yac_get_coupling_field_name(field));
 
@@ -1291,10 +1291,10 @@ void yac_cget_field_name_from_id ( int field_id,
 void yac_cget_role_of_field_by_id ( int field_id, int *role ) {
 
   struct coupling_field * field;
-  field = unique_id_to_pointer(field_id);
+  field = yac_unique_id_to_pointer(field_id);
 
   if ( field == NULL )
-    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
   *role = yac_get_coupling_field_exchange_type(field);
 
@@ -1309,7 +1309,7 @@ void yac_cget_role_of_field_by_name ( char *field_name, int *role ) {
   yac_cget_field_id_from_name ( field_name, &field_id );
 
   struct coupling_field * field;
-  field = unique_id_to_pointer(field_id);
+  field = yac_unique_id_to_pointer(field_id);
   *role = yac_get_coupling_field_exchange_type(field);
 
   return;
@@ -1332,11 +1332,11 @@ void yac_cget_coupling_timestep_id ( int field_id,
                                      char *timestep_string ) {
 
   struct coupling_field * field;
-  field = unique_id_to_pointer(field_id);
+  field = yac_unique_id_to_pointer(field_id);
   int event_id;
 
   if ( field == NULL )
-    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
   int role = yac_get_coupling_field_exchange_type(field);
 
@@ -1373,11 +1373,11 @@ void yac_cget_model_timestep_id ( int field_id,
                                   char *timestep_string ) {
 
   struct coupling_field * field;
-  field = unique_id_to_pointer(field_id);
+  field = yac_unique_id_to_pointer(field_id);
   int event_id;
 
   if ( field == NULL )
-    abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR: field ID not defined!", __FILE__, __LINE__ );
 
   int role = yac_get_coupling_field_exchange_type(field);
 

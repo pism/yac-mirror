@@ -328,7 +328,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
                bucket_search->num_buckets[0];
 
          if (num_matching_buckets > 4)
-            abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
 
          ENSURE_ARRAY_SIZE(cell_to_bucket_dependencies,
                            cell_to_bucket_dependencies_size,
@@ -481,7 +481,7 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
             bucket_search->num_buckets[0];
 
       if (num_matching_buckets > 4)
-         abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
 
       ENSURE_ARRAY_SIZE(buckets, buckets_size,
                         num_buckets+num_matching_buckets);
@@ -518,8 +518,8 @@ struct grid_search * yac_bucket_search_new (struct grid * grid_data) {
    double grid_extent[2][2];
 
    if (yac_get_num_grid_corners(grid_data) == 0)
-      abort_message("ERROR: bucket_search_new empty input grid\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: bucket_search_new empty input grid\n",
+                                 __FILE__, __LINE__);
 
    //-------------------------
    // initiate the search data

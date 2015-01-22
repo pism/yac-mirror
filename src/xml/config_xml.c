@@ -293,7 +293,7 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
    if (!file_exists(xml_filename)) {
       char message[100];
       snprintf(message, sizeof(message), FILE_NOT_FOUND, xml_filename);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 
    // parse the XML file
@@ -302,14 +302,14 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
    if (document == NULL) {
       char message[100];
       snprintf(message, sizeof(message), FILE_NOT_PARSED, xml_filename);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 
    // validate XML against schema
    if (!is_valid(document, schema_filename)) {
       char message[100];
       snprintf(message, sizeof(message), XML_NOT_VALIDATING);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 #ifdef VERBOSE_XML
    else
@@ -322,7 +322,7 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
    if (coupling == NULL) {
       char message[100];
       snprintf(message, sizeof(message), FILE_EMPTY, xml_filename);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 
    // init values
@@ -865,7 +865,7 @@ void yac_xml_get_transient_by_id(const int transient_id,
 
    char message[100];
    snprintf(message, sizeof(message), TRANSIENT_ID_NOT_FOUND, transient_id);
-   abort_message(message, __FILE__, __LINE__);
+   yac_internal_abort_message(message, __FILE__, __LINE__);
 }
 
 void yac_xml_get_all_transients(yac_xml_transient transients[]) {
@@ -1428,7 +1428,7 @@ const char * yac_xml_get_interpolation_parameter_name(const int couple_index,
       snprintf(message, sizeof(message), PARAMETER_NOT_CONTAINED,
             parameter_index);
       strcat(message, ATTRIBUTE_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 
    const xmlChar * attr_name = attr->name;
@@ -1446,7 +1446,7 @@ const char * yac_xml_get_interpolation_parameter_value_string(
    if (attr == NULL) {
       char message[100];
       snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, parameter);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
 
    return (const char *) attr;
@@ -1690,25 +1690,25 @@ static int file_exists(const char * filename) {
 static int is_valid(const xmlDocPtr doc, const char * schema_filename) {
    xmlDocPtr schema_doc = xmlReadFile(schema_filename, NULL, XML_PARSE_NONET);
    if (schema_doc == NULL) {
-      abort_message((char *) SCHEMA_MALFORMED, __FILE__, __LINE__);
+      yac_internal_abort_message((char *) SCHEMA_MALFORMED, __FILE__, __LINE__);
    }
    xmlSchemaParserCtxtPtr parser_ctxt = xmlSchemaNewDocParserCtxt(schema_doc);
    if (parser_ctxt == NULL) {
       xmlFreeDoc(schema_doc);
-      abort_message((char *) SCHEMA_NO_PARSER, __FILE__, __LINE__);
+      yac_internal_abort_message((char *) SCHEMA_NO_PARSER, __FILE__, __LINE__);
    }
    xmlSchemaPtr schema = xmlSchemaParse(parser_ctxt);
    if (schema == NULL) {
       xmlSchemaFreeParserCtxt(parser_ctxt);
       xmlFreeDoc(schema_doc);
-      abort_message((char *) SCHEMA_INVALID, __FILE__, __LINE__);
+      yac_internal_abort_message((char *) SCHEMA_INVALID, __FILE__, __LINE__);
    }
    xmlSchemaValidCtxtPtr valid_ctxt = xmlSchemaNewValidCtxt(schema);
    if (valid_ctxt == NULL) {
       xmlSchemaFree(schema);
       xmlSchemaFreeParserCtxt(parser_ctxt);
       xmlFreeDoc(schema_doc);
-      abort_message((char *) SCHEMA_NO_VALIDATION, __FILE__, __LINE__);
+      yac_internal_abort_message((char *) SCHEMA_NO_VALIDATION, __FILE__, __LINE__);
    }
    int is_valid = (xmlSchemaValidateDoc(valid_ctxt, doc) == 0);
    xmlSchemaFreeValidCtxt(valid_ctxt);
@@ -1722,37 +1722,37 @@ static void check_init(const int line) {
    if (document == NULL || coupling == NULL
          || no_of_transients == -1|| no_of_components == -1
          || no_of_couples == -1 || no_of_transient_couples == NULL) {
-      abort_message ((char *) XML_TREE_NOT_INITIALIZED, __FILE__, line);
+      yac_internal_abort_message ((char *) XML_TREE_NOT_INITIALIZED, __FILE__, line);
    }
 }
 
 static void check_string(const char * string, const int line) {
    check_init(line);
    if (string == NULL) {
-      abort_message((char *) STRING_NULL, __FILE__, line);
+      yac_internal_abort_message((char *) STRING_NULL, __FILE__, line);
    }
    if (strcmp(string, "") == 0) {
-      abort_message((char *) STRING_EMPTY, __FILE__, line);
+      yac_internal_abort_message((char *) STRING_EMPTY, __FILE__, line);
    }
 }
 
 static void check_component_pointer(const yac_xml_component * ptr,
       const int line) {
    if (ptr == NULL) {
-      abort_message((char *) NULL_POINTER_COMPONENT, __FILE__, line);
+      yac_internal_abort_message((char *) NULL_POINTER_COMPONENT, __FILE__, line);
    }
 }
 
 static void check_transient_pointer(const yac_xml_transient * ptr,
       const int line) {
    if (ptr == NULL) {
-      abort_message((char *) NULL_POINTER_TRANSIENT, __FILE__, line);
+      yac_internal_abort_message((char *) NULL_POINTER_TRANSIENT, __FILE__, line);
    }
 }
 
 static void check_grid_pointer(const yac_xml_grid * ptr, const int line) {
    if (ptr == NULL) {
-      abort_message((char *) NULL_POINTER_GRID, __FILE__, line);
+      yac_internal_abort_message((char *) NULL_POINTER_GRID, __FILE__, line);
    }
 }
 
@@ -1764,7 +1764,7 @@ static void check_component_parameter(const int component_index,
       snprintf(message, sizeof(message), COMPONENT_NOT_CONTAINED,
             component_index);
       strcat(message, COMPONENT_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1778,7 +1778,7 @@ static void check_component_parameters(const int component_index,
       snprintf(message, sizeof(message), TRANSIENT_GRID_REF_NOT_CONTAINED,
             transient_grid_ref_index, component_index);
       strcat(message, TRANSIENT_GRID_REF_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1793,7 +1793,7 @@ static void check_transient_grid_ref_index(const int component_id,
             TRANSIENT_GRID_REF_NOT_CONTAINED_IN_COMPONENT_WITH_ID,
             transient_grid_ref_index, component_id);
       strcat(message, TRANSIENT_GRID_REF_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1805,7 +1805,7 @@ static void check_transient_parameter(const int transient_index,
       snprintf(message, sizeof(message), TRANSIENT_NOT_CONTAINED,
             transient_index);
       strcat(message, TRANSIENT_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1815,7 +1815,7 @@ static void check_grid_parameter(const int grid_index, const int line) {
       char message[256];
       snprintf(message, sizeof(message), GRID_NOT_CONTAINED, grid_index);
       strcat(message, GRID_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1825,7 +1825,7 @@ static void check_couple_parameter(const int couple_index, const int line) {
       char message[256];
       snprintf(message, sizeof(message), COUPLE_NOT_CONTAINED, couple_index);
       strcat(message, COUPLE_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1841,7 +1841,7 @@ static void check_couple_parameters(const int couple_index,
       snprintf(message, sizeof(message), TRANSIENT_COUPLE_NOT_CONTAINED,
             transient_couple_index, couple_index);
       strcat(message, TRANSIENT_COUPLE_INDEX_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1850,7 +1850,7 @@ static void check_component_id(xmlNodePtr component_node, const int id,
    if (component_node == NULL) {
       char message[100];
       snprintf(message, sizeof(message), COMPONENT_ID_NOT_FOUND, id);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1859,7 +1859,7 @@ static void check_transient_grid_ref_id(xmlNodePtr transient_grid_ref_node,
    if (transient_grid_ref_node == NULL) {
       char message[100];
       snprintf(message, sizeof(message), TRANSIENT_GRID_REF_ID_NOT_FOUND, id);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1867,7 +1867,7 @@ static void check_transient_id(const int transient_id, const int line) {
    if (!yac_xml_transient_id_exists_in_xml(transient_id)) {
       char message[100];
       snprintf(message, sizeof(message), TRANSIENT_ID_NOT_FOUND, transient_id);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1876,7 +1876,7 @@ static void check_grid_id(const int grid_id, const int line) {
    if (!yac_xml_grid_id_exists_in_xml(grid_id)) {
       char message[100];
       snprintf(message, sizeof(message), GRID_ID_NOT_FOUND, grid_id);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
    }
 }
 
@@ -1884,7 +1884,7 @@ static void check_numeric_value(const char * value, const int line) {
    if (!is_numeric(value)) {
       char message[100];
       snprintf(message, sizeof(message), NUMERIC_VALUE_INVALID, value);
-      abort_message(message, __FILE__, line);
+      yac_internal_abort_message(message, __FILE__, line);
 //! \todo{Program will terminate here with an error. Is this really wanted?}
 //      fprintf(stderr, "Value '%s' is not a numeric value. At line %d", value,
 //            line);
@@ -1895,7 +1895,7 @@ static void error_message_invalid_component_reference_value(const int line) {
    char message[256];
    snprintf(message, sizeof(message), "Invalid reference to component. ");
    strcat(message, "Reference has to be in [1,2].");
-   abort_message(message, __FILE__, __LINE__);
+   yac_internal_abort_message(message, __FILE__, __LINE__);
 }
 
 static int get_number_of_component_elements(const xmlNodePtr coupling) {
@@ -2005,7 +2005,7 @@ static xmlNodePtr get_interpolation_node(const int couple_index,
       snprintf(message, sizeof(message), INTERPOLATION_NOT_CONTAINED,
             interpolation_index);
       strcat(message, INTERPOLATION_OUT_OF_BOUNDS);
-      abort_message(message, __FILE__, __LINE__);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
    }
    return nth_node(interpolation_requirements_node, interpolation_index);
 }

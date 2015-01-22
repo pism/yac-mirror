@@ -478,8 +478,8 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   double const tol = 1e-8;
 
   if (fabs(a[2] - b[2]) > tol)
-    abort_message("ERROR: latitude of both corners is not identical\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: latitude of both corners is not identical\n",
+                                __FILE__, __LINE__);
 
   double h = fabs(a[2]);
 
@@ -497,7 +497,7 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   double middle_lat[3] = {a[0]+b[0], a[1]+b[1], a[2]};
   double scale = sqrt(middle_lat[0]*middle_lat[0]+middle_lat[1]*middle_lat[1]);
 
-  if (scale == 0) abort_message("internal error", __FILE__, __LINE__);
+  if (scale == 0) yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
   scale = sqrt(1.0 - a[2]*a[2]) / scale;
 
@@ -604,7 +604,7 @@ double yac_pole_area ( struct grid_cell cell ) {
 
     } else {
 
-      abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
     }
   }
   // return fabs(area) * EarthRadius * EarthRadius;

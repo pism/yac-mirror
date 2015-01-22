@@ -405,20 +405,20 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
       offset += search_data->target_requests[i].num_points;
 
       if (tgt_point_location != search_data->target_requests[i].point_location)
-        abort_message("ERROR: mismatching target point location"
-                      "(process_collected_target_requests)\n",
-                      __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR: mismatching target point location"
+                                   "(process_collected_target_requests)\n",
+                                   __FILE__, __LINE__);
    }
 
    // apply method stack to collected target information
    yac_do_search_interpolation_method(search_data->methods,
-                                  interp_src->interp_data->plans,
-                                  search_data->collected_global_ids,
-                                  search_data->collected_x_coordinates,
-                                  search_data->collected_y_coordinates,
-                                  tgt_point_location, search_data->total_num_points,
-                                  search_data->num_interpolated_points_per_method,
-                                  interp_src->interp_data->num_pointsets);
+                                      interp_src->interp_data->plans,
+                                      search_data->collected_global_ids,
+                                      search_data->collected_x_coordinates,
+                                      search_data->collected_y_coordinates,
+                                      tgt_point_location, search_data->total_num_points,
+                                      search_data->num_interpolated_points_per_method,
+                                      interp_src->interp_data->num_pointsets);
 }
 
 /**
@@ -680,8 +680,8 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
       for (j = 0; j < interp_src->interp_data->num_pointsets; ++j)
          for (k = 0; k < data_request[j].num_values; ++k)
             if (data_request[j].ranks[k] == halo_comm_rank)
-               abort_message("internal error (data request from local process)",
-                            __FILE__, __LINE__);
+               yac_internal_abort_message("internal error (data request from local process)",
+                                           __FILE__, __LINE__);
 
    unsigned halo_recv_point_id = 0;
 
@@ -902,9 +902,9 @@ receive_interpolation_halo_callback(struct communicator * comm,
    }
 
    if (total_num_matching_global_ids != total_num_points_to_recv)
-      abort_message("ERROR: could not find all received global ids in local "
-                    "data (receive_interpolation_halo_callback)\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: could not find all received global ids in local "
+                                 "data (receive_interpolation_halo_callback)\n",
+                                 __FILE__, __LINE__);
 
    interp_src->interp_data->num_halo_send_points_per_msg[
      interp_src->interp_data->num_halo_send_messages] = total_num_points_to_recv;
@@ -958,7 +958,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     struct interpolation_method ** methods) {
 
    if (points == NULL)
-      abort_message("ERROR: no point set defined", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: no point set defined", __FILE__, __LINE__);
 
    struct field_interpolation_gen_src * interp_src;
 
@@ -1317,8 +1317,8 @@ static void
 field_interpolation_src_get(struct field_interpolation * interpolation,
                             double ** data) {
 
-   abort_message("ERROR: get operation is not defined for a source field "
-                 "interpolation\n", __FILE__, __LINE__);
+   yac_internal_abort_message("ERROR: get operation is not defined for a source field "
+                              "interpolation\n", __FILE__, __LINE__);
 }
 
 static void

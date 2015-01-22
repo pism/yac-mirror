@@ -118,7 +118,7 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                       points_idx, unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -201,20 +201,20 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
    // ensure that the right point data is available
 
    if (num_pointsets == 0)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): missing "
-                     "data points.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): missing "
+                                  "data points.", __FILE__, __LINE__);
 
    if ((points_idx >= num_pointsets) || (points_idx < 0))
-      abort_message ("ERROR(new_interpolation_method_avg_mask): invalid "
-                     "points_idx.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): invalid "
+                                  "points_idx.", __FILE__, __LINE__);
 
    if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
-                     "data available", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
+                                  "data available", __FILE__, __LINE__);
    if (points[0][points_idx]->location != CORNER)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
-                     "have wrong location type (needs to be CORNER).",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                                  "have wrong location type (needs to be CORNER).",
+                                  __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }

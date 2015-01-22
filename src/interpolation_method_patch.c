@@ -222,7 +222,7 @@ generate_tag_string ( char * buf, size_t buffer_size,
                        allow_extrapolation, use_source_mask, tag_str );
 
   if ( ret_val < 0 || ret_val >= buffer_size )
-    abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
+    yac_internal_abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
 }
 
 // -----------------------------------------------------------------------------
@@ -344,20 +344,20 @@ yac_new_interpolation_method_patch_mask ( struct global_search * search,
    // ensure that the right point data is available
 
    if (num_pointsets == 0)
-      abort_message ("ERROR(new_interpolation_method_patch_mask): missing "
-                     "data points.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): missing "
+                                  "data points.", __FILE__, __LINE__);
 
    if ((points_idx >= num_pointsets) || (points_idx < 0))
-      abort_message ("ERROR(new_interpolation_method_patch_mask): invalid "
-                     "points_idx.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): invalid "
+                                  "points_idx.", __FILE__, __LINE__);
 
    if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-      abort_message ("ERROR(new_interpolation_method_patch_mask): no point set "
-                     "data available", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): no point set "
+                                  "data available", __FILE__, __LINE__);
    if (points[0][points_idx]->location != CELL)
-      abort_message ("ERROR(new_interpolation_method_patch_mask): data points "
-                     "have wrong location type (needs to be CELL).",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): data points "
+                                  "have wrong location type (needs to be CELL).",
+                                  __FILE__, __LINE__);
 
   struct interpolation_method_patch * method;
 
@@ -819,8 +819,8 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
                                               weight_provenance[n].overlaps[i].global_cell_id );
 
            if (index == -1)
-              abort_message("ERROR: could not find source point in remote data\n",
-                    __FILE__, __LINE__);
+              yac_internal_abort_message("ERROR: could not find source point in remote data\n",
+                                         __FILE__, __LINE__);
 
            src_indices[3*num_src_indices+0] = 0;
            src_indices[3*num_src_indices+1] = points_idx;
@@ -970,8 +970,8 @@ detect_local_points(struct search_data_patch * data) {
       }
 
       if (num_local_points != 0)
-         abort_message("ERROR(detect_local_points) not all global ids were in "
-               "the local data", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR(detect_local_points) not all global ids were in "
+                                    "the local data", __FILE__, __LINE__);
 
       free(matched_global_ids_idx);
       free(global_ids);
@@ -1142,7 +1142,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 #endif
         // final test, abort message should never be reached
         if ( num_sampling_points < 2 * num_coeff )
-           abort_message ( "ERROR: number of gauss points not sufficient", __FILE__, __LINE__ );
+           yac_internal_abort_message ( "ERROR: number of gauss points not sufficient", __FILE__, __LINE__ );
 
         abscissa_size = 2 * num_gauss_points;
         ENSURE_ARRAY_SIZE ( abscissa, abscissa_maxsize, abscissa_size );
@@ -1574,7 +1574,7 @@ translate_rank(unsigned rank, unsigned * ranks) {
 
    unsigned translated_rank = ranks[rank];
    if (translated_rank == -1)
-      abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
 
    return translated_rank;
 }
@@ -1596,7 +1596,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        struct interpolation_method_data_request ** data_request ) {
 
   if ( ( x_coordinates == NULL || y_coordinates == NULL ) && num_cells > 0 )
-    abort_message("ERROR: missing target point coordinates "
+    yac_internal_abort_message("ERROR: missing target point coordinates "
                   "(x_coordinates == NULL || y_coordinates == NULL)",
                   __FILE__, __LINE__);
 
@@ -1658,7 +1658,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     // other source processes handle this cell -> we cannot deal with it
 
     if (source_target_relation == NULL)
-       abort_message("ERROR: there are no search results for a requested cell\n",
+       yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
              __FILE__, __LINE__);
 
     // initialise the list of source cells

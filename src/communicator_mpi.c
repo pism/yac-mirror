@@ -226,13 +226,13 @@ static void init_mpi_env() {
       mpi_err_handler(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr,
                                         &flag), MPI_COMM_WORLD);
       if (!flag)
-        abort_message("ERROR: Could not retrieve MPI attribute MPI_TAG_UB.",
-                      __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR: Could not retrieve MPI attribute MPI_TAG_UB.",
+                                   __FILE__, __LINE__);
 
       mpi_tag_ub = *(int*)attr;
       if (mpi_tag_ub < 32767)
-        abort_message("ERROR: MPI attribute MPI_TAG_UB is invalid.",
-                      __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR: MPI attribute MPI_TAG_UB is invalid.",
+                                   __FILE__, __LINE__);
    }
 
    yac_add_comm_finalize_callback(comm_finalize_mpi);
@@ -675,8 +675,8 @@ static void comm_recv_mpi(void * recv_buffer, unsigned * count,
    
       fprintf(stderr, "MoHa: received_count %d count %d tag %d source %d\n",
               received_count, *count, tag, source);
-      abort_message ("ERROR: Amount of received data does not match.",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR: Amount of received data does not match.",
+                                  __FILE__, __LINE__);
 
    }
 
@@ -706,8 +706,8 @@ static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
          if (msg_index != -1) {
 
             if (global_messages[msg_index].message_is_free)
-               abort_message("ERROR: invalid message index\n",
-                             __FILE__, __LINE__);
+               yac_internal_abort_message("ERROR: invalid message index\n",
+                                          __FILE__, __LINE__);
 
             if (global_messages[msg_index].message.tag == tag) {
 
@@ -783,19 +783,19 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
       if (i != mpi_comm->num_unique_tags)
          return mpi_comm->unique_tags[i].tag;
 
-      tag = hash(identifier_string)%(mpi_tag_ub+1);
+      tag = yac_hash(identifier_string)%(mpi_tag_ub+1);
 
       for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
          if (mpi_comm->unique_tags[i].tag == tag)
             break;
 
       if (i != mpi_comm->num_unique_tags) {
-         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
          return -1;
       }
 
       if (tag == -1) {
-         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
          return -1;
       }
 
@@ -813,7 +813,7 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
       }
 
       if (i == 100) {
-         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
          return -1;
       }
    }
@@ -1137,7 +1137,7 @@ static void comm_finalize_mpi() {
 #else
 
 static struct communicator * mpi_comm_new(struct communicator * comm) {
-   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+   yac_internal_abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return NULL;
 }
 #endif
