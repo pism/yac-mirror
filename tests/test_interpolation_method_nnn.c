@@ -415,7 +415,7 @@ int main (void) {
          struct mask mask_src;
          unsigned mask_values[8] = {0,1,1,1,1,1,1,1};
 
-         init_mask(&mask_src, mask_values, &points_src);
+         yac_init_mask(&mask_src, mask_values, &points_src);
 
          // mask set
 
@@ -501,7 +501,7 @@ int main (void) {
       yac_free_domain(&l_domain_tgt);
 
       free_points(&points_src);
-      free_mask(&mask_src);
+      yac_free_mask(&mask_src);
 
       yac_delete_grid(grid_src);
       yac_delete_grid(grid_tgt);

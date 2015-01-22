@@ -337,7 +337,7 @@ void source_main(struct communicator * global_comm,
                                    0,0,0,0,0,0,1,0,
                                    0,0,0,0,0,0,0,1}};
 
-   init_mask(&mask, mask_values[my_source_rank], &points);
+   yac_init_mask(&mask, mask_values[my_source_rank], &points);
 
    // point sets
 
@@ -557,7 +557,7 @@ void source_main(struct communicator * global_comm,
 
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   free_mask(&mask);
+   yac_free_mask(&mask);
    free_points(&points);
    yac_delete_grid(grid);
 

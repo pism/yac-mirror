@@ -59,9 +59,9 @@ int main (void) {
 
       unsigned mask_values[] = {0,1,0,1};
 
-      init_mask(&mask, mask_values, &points_cell);
+      yac_init_mask(&mask, mask_values, &points_cell);
 
-      free_mask(&mask);
+      yac_free_mask(&mask);
    }
 
    {
@@ -69,9 +69,9 @@ int main (void) {
 
       unsigned mask_values[] = {0,0,0,1,1,1,0,0,0};
 
-      init_mask(&mask, mask_values, &points_corner);
+      yac_init_mask(&mask, mask_values, &points_corner);
 
-      free_mask(&mask);
+      yac_free_mask(&mask);
    }
 
    // clean up

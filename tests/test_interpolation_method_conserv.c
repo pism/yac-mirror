@@ -1113,7 +1113,7 @@ int main (void) {
                                            {                  1,1,0,0, 1,1,1,0}};
 
       for (i = 0; i < NUM_SRC; ++i)
-         init_mask(masks+i, mask_values[i], cell_points_src+i);
+         yac_init_mask(masks+i, mask_values[i], cell_points_src+i);
 
       //-------------------------------------
       // set up point sets and masks
@@ -1304,7 +1304,7 @@ int main (void) {
       }
 
       for (i = 0; i < NUM_SRC; ++i)
-         free_mask(&masks[i]);
+         yac_free_mask(&masks[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_points(&cell_points_src[i]);
@@ -1559,7 +1559,7 @@ int main (void) {
                                            {                  1,1,0,0, 1,1,1,0}};
 
       for (i = 0; i < NUM_SRC; ++i)
-         init_mask(masks+i, mask_values[i], cell_points_src+i);
+         yac_init_mask(masks+i, mask_values[i], cell_points_src+i);
 
       //-------------------------------------
       // set up point sets and masks
@@ -1750,7 +1750,7 @@ int main (void) {
       }
 
       for (i = 0; i < NUM_SRC; ++i)
-         free_mask(&masks[i]);
+         yac_free_mask(&masks[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          free_points(&cell_points_src[i]);

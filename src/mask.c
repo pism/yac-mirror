@@ -33,8 +33,8 @@
 #include "points.h"
 #include "mask.h"
 
-void init_mask(struct mask * mask, unsigned const * mask_values,
-               struct points * points) {
+void yac_init_mask(struct mask * mask, unsigned const * mask_values,
+                   struct points * points) {
 
    unsigned num_points;
 
@@ -45,7 +45,7 @@ void init_mask(struct mask * mask, unsigned const * mask_values,
    memcpy(mask->mask, mask_values, num_points * sizeof(*(mask->mask)));
 }
 
-void free_mask(struct mask * mask) {
+void yac_free_mask(struct mask * mask) {
 
    free(mask->mask);
    mask->mask = NULL;

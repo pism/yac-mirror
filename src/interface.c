@@ -600,7 +600,7 @@ void yac_cdef_mask ( int const * mask_data,
   points = (struct points*)unique_id_to_pointer(points_id);
 
   mask = malloc(1 * sizeof (*mask) );
-  init_mask (mask, (unsigned const *)mask_data, points);
+  yac_init_mask (mask, (unsigned const *)mask_data, points);
 
   *mask_id = pointer_to_unique_id(mask);
 
