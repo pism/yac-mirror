@@ -229,11 +229,11 @@ void source_main(struct communicator * global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_points(points+i, grid[i], CORNER,
-                     coordinates_x_p0[i], coordinates_y_p0[i]);
+         yac_init_points(points+i, grid[i], CORNER,
+                         coordinates_x_p0[i], coordinates_y_p0[i]);
    else
-      init_points(points+0, grid[0], CORNER,
-                  coordinates_x_p1, coordinates_y_p1);
+      yac_init_points(points+0, grid[0], CORNER,
+                      coordinates_x_p1, coordinates_y_p1);
 
    struct coupling_field * field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
@@ -405,7 +405,7 @@ void target_main(struct communicator * global_comm,
 
    struct points points;
 
-   init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
+   yac_init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
 
    struct coupling_field * field;
    struct points * points_per_subdomain[1] = {&points};

@@ -206,7 +206,7 @@ int main (void) {
       struct points points;
 
       reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
-      init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
+      yac_init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
 
       // define points that are to be seached for
 
@@ -273,7 +273,7 @@ int main (void) {
       }
 
       yac_delete_grid(reg_grid);
-      free_points(&points);
+      yac_free_points(&points);
    }
 
    { // test do_point_search_p4

@@ -224,8 +224,8 @@ void submain_2(struct communicator * global_comm,
    struct points points[2];
 
    for (i = 0; i < 2; ++i)
-      init_points(points+i, grid[i], CORNER,
-                  coordinates_x[my_rank][i], coordinates_y[my_rank][i]);
+      yac_init_points(points+i, grid[i], CORNER,
+                      coordinates_x[my_rank][i], coordinates_y[my_rank][i]);
 
    struct mask mask[2];
    unsigned mask_values[2][2][9] = {{{0,0,0, 0,0,0, 1,1,1},
@@ -720,8 +720,8 @@ void submain_1(struct communicator * global_comm,
    struct points points[2];
 
    for (i = 0; i < 2; ++i)
-      init_points(points+i, grid[i], CORNER,
-                  coordinates_x, coordinates_y[my_rank][i]);
+      yac_init_points(points+i, grid[i], CORNER,
+                      coordinates_x, coordinates_y[my_rank][i]);
 
    struct mask mask[2];
    unsigned mask_values[2][2][10] = {{{0,0,1,1,1, 0,0,0,0,0},

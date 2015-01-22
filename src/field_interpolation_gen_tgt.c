@@ -120,7 +120,7 @@ struct field_interpolation_gen_tgt {
 
 #ifdef DEBUG
    struct domain * domain;
-   enum location point_location;
+   enum yac_location point_location;
 #endif
 };
 
@@ -136,7 +136,7 @@ struct field_interpolation_tgt {
 struct temp_search_data {
 
    struct domain * local_domain;
-   enum location point_location;
+   enum yac_location point_location;
    struct field_interpolation_gen_tgt * interp_tgt;
 };
 
@@ -346,7 +346,7 @@ receive_interpolation_results_callback(struct communicator * comm,
 static void
 pack_points_data_cell(double ** point_coords, int ** global_ids,
                       unsigned * num_points_to_send, struct global_search * search,
-                      enum location point_location, struct points *** points,
+                      enum yac_location point_location, struct points *** points,
                       struct mask *** masks, unsigned points_idx, unsigned rank) {
 
    unsigned num_subdomains;
@@ -410,7 +410,7 @@ pack_points_data_cell(double ** point_coords, int ** global_ids,
       struct grid * point_grid = NULL;
 
       if (has_cell_coordinates)
-         point_grid = get_point_grid(points[i][points_idx]);
+         point_grid = yac_get_point_grid(points[i][points_idx]);
 
       for (j = 0; j < num_matching_local_cell_ids; ++j) {
 
@@ -451,7 +451,7 @@ static int compare_int(const void * a, const void * b) {
 static void
 pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
                              unsigned * num_points_to_send, struct global_search * search,
-                             enum location point_location, struct points *** points,
+                             enum yac_location point_location, struct points *** points,
                              struct mask *** masks, unsigned points_idx, unsigned rank) {
 
    unsigned num_subdomains;
@@ -593,7 +593,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
          (*global_ids)[*num_points_to_send] = subdomain_global_ids[local_ids[j]];
 
          if (has_point_coordinates)
-            get_point_coordinates(points[i][points_idx], local_ids[j],
+            yac_get_point_coordinates(points[i][points_idx], local_ids[j],
                                   (*point_coords)+2 * (*num_points_to_send));
 
          ++*num_points_to_send;
@@ -611,7 +611,7 @@ pack_points_data_corner_edge(double ** point_coords, int ** global_ids,
 static void
 pack_point_data(double ** point_coords, int ** global_ids,
                 unsigned * num_points_to_send, struct global_search * search,
-                enum location point_location, struct points *** points,
+                enum yac_location point_location, struct points *** points,
                 struct mask *** masks, unsigned points_idx, unsigned rank) {
 
    switch(point_location) {
@@ -643,7 +643,7 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
                         struct mask *** masks, unsigned points_idx,
                         enum yac_field_interpolation_tgt_mask_handling mask_handling) {
 
-   enum location point_location = points[0][points_idx]->location;
+   enum yac_location point_location = points[0][points_idx]->location;
 
    double * points_data;
    int * global_ids;
@@ -818,7 +818,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    interp_tgt->interp_data->comm = yac_get_communicator(search);
 #ifdef DEBUG
    interp_tgt->domain = yac_get_local_domain(search);
-   interp_tgt->point_location = points[0][points_idx]->location;
+   interp_tgt->point_location = points[0][points_idx]->yac_location;
 #endif
    interp_tgt->interp_data->reference_counter = 1;
    interp_tgt->search = search;
@@ -908,19 +908,19 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
    int **point_is_interpolated;
    unsigned num_subdomains;
    struct domain * domain;
-   enum location location;
+   enum yac_location yac_location;
 
    domain = interp_tgt->domain;
-   location = interp_tgt->point_location;
+   yac_location = interp_tgt->point_location;
    num_subdomains = yac_get_num_subdomains(domain);
    point_is_interpolated = malloc(num_subdomains * sizeof(*point_is_interpolated));
 
    unsigned num_missing_points = 0;
 
    for (i = 0; i < num_subdomains; ++i) {
-      point_is_interpolated[i] = calloc(get_subdomain_data_size(domain, i, location),
+      point_is_interpolated[i] = calloc(get_subdomain_data_size(domain, i, yac_location),
                                         sizeof(**point_is_interpolated));
-      num_missing_points += get_subdomain_data_size(domain, i, location);
+      num_missing_points += get_subdomain_data_size(domain, i, yac_location);
    }
 
    for (i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i) {
@@ -966,9 +966,9 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
       for (i = 0; i < num_subdomains; ++i) {
 
          int const * global_cell_ids;
-         global_cell_ids = yac_get_global_ids(domain, i, location);
+         global_cell_ids = yac_get_global_ids(domain, i, yac_location);
 
-         for (j = 0; j < get_subdomain_data_size(domain, i, location); ++j) {
+         for (j = 0; j < get_subdomain_data_size(domain, i, yac_location); ++j) {
 
             if (!point_is_interpolated[i][j])
                fprintf(stderr, "%4d %10d %12d %14d %15d\n", comm_rank,

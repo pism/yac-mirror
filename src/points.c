@@ -35,8 +35,8 @@
 #include "points.h"
 #include "utils.h"
 
-void init_points(struct points * points, struct grid * base_grid, enum location location,
-                 double * coordinates_x, double * coordinates_y) {
+void yac_init_points(struct points * points, struct grid * base_grid, enum yac_location location,
+                     double * coordinates_x, double * coordinates_y) {
 
    points->location = location;
    points->coordinates_x = coordinates_x;
@@ -45,12 +45,12 @@ void init_points(struct points * points, struct grid * base_grid, enum location 
    points->point_grid = NULL;
 }
 
-struct grid * get_base_grid(struct points * points) {
+struct grid * yac_get_base_grid(struct points * points) {
 
    return points->base_grid;
 }
 
-struct grid * get_point_grid(struct points * points) {
+struct grid * yac_get_point_grid(struct points * points) {
 
    if (points->point_grid == NULL) {
 
@@ -84,8 +84,8 @@ struct grid * get_point_grid(struct points * points) {
    return points->point_grid;
 }
 
-void get_coordinate_array_sizes (struct grid * grid, enum location location,
-                                 unsigned * sizes) {
+void yac_get_coordinate_array_sizes (struct grid * grid, enum yac_location location,
+                                     unsigned * sizes) {
 
    switch (location) {
 
@@ -113,7 +113,7 @@ void get_coordinate_array_sizes (struct grid * grid, enum location location,
    };
 }
 
-unsigned get_data_size(struct points points) {
+unsigned yac_get_data_size(struct points points) {
 
    switch (points.location) {
 
@@ -131,18 +131,18 @@ unsigned get_data_size(struct points points) {
    return -1;
 }
 
-void free_points(struct points * points) {
+void yac_free_points(struct points * points) {
 
    yac_delete_grid(points->point_grid);
 }
 
-enum location get_location(int const location) {
+enum yac_location yac_get_location(int const location) {
 
   switch (location) {
   case (CELL):
   case (CORNER):
   case (EDGE):
-    return (enum location) location;
+    return (enum yac_location) location;
   default:
     abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
   };
@@ -151,15 +151,15 @@ enum location get_location(int const location) {
   return CORNER;
 }
 
-void get_point_coordinates (struct points * points, unsigned local_point_id,
-                            double * coordinates) {
+void yac_get_point_coordinates (struct points * points, unsigned local_point_id,
+                                double * coordinates) {
 
    switch (points->location) {
 
       case (CELL):
       case (CORNER):
       {
-         struct grid * grid = get_point_grid(points);
+         struct grid * grid = yac_get_point_grid(points);
 
          coordinates[0] = points->coordinates_x[yac_get_corner_x_coord_index(grid, local_point_id)];
          coordinates[1] = points->coordinates_y[yac_get_corner_y_coord_index(grid, local_point_id)];

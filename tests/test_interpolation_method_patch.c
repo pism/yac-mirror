@@ -184,7 +184,7 @@ int main (void) {
       //---------------------------------
 
       struct points cell_points_src;
-      init_points(&cell_points_src, grid_src, CELL, NULL, NULL);
+      yac_init_points(&cell_points_src, grid_src, CELL, NULL, NULL);
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -287,7 +287,7 @@ int main (void) {
         } // gauss_order
       } // polynom_order
 
-      free_points(&cell_points_src);
+      yac_free_points(&cell_points_src);
 
       yac_global_search_delete(search[0]);
       yac_global_search_delete(search[1]);
@@ -448,8 +448,8 @@ int main (void) {
       //---------------------------------
 
       struct points cell_points_src[2];
-      init_points(&cell_points_src[0], grid_src[0], CELL, NULL, NULL);
-      init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
+      yac_init_points(&cell_points_src[0], grid_src[0], CELL, NULL, NULL);
+      yac_init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -568,8 +568,8 @@ int main (void) {
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
 
-      free_points(&cell_points_src[0]);
-      free_points(&cell_points_src[1]);
+      yac_free_points(&cell_points_src[0]);
+      yac_free_points(&cell_points_src[1]);
 
       yac_global_search_delete(search[0]);
       yac_global_search_delete(search[1]);
@@ -786,7 +786,7 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -929,7 +929,7 @@ int main (void) {
       }
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_points(&cell_points_src[i]);
+         yac_free_points(&cell_points_src[i]);
 
       for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);
@@ -1154,7 +1154,7 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -1304,7 +1304,7 @@ int main (void) {
       }
 
       for (int i = 0; i < NUM_SRC; ++i)
-         free_points(&cell_points_src[i]);
+         yac_free_points(&cell_points_src[i]);
 
       for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);

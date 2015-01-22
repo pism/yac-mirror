@@ -150,7 +150,7 @@ struct domain * yac_get_coupling_field_domain(struct coupling_field * field) {
   return field->domain;
 }
 
-enum location
+enum yac_location
 yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx) {
 
@@ -209,8 +209,8 @@ yac_get_coupling_field_put_op_send_field_acc(struct coupling_field * field,
       send_field_acc[h][i] = malloc(num_pointsets * sizeof(***send_field_acc));
 
       for (int j = 0; j < num_pointsets; j++ ) {
-        send_field_acc[h][i][j] = malloc(get_data_size(*(field->points[i][j])) *
-                                      sizeof(****send_field_acc));
+        send_field_acc[h][i][j] = malloc(yac_get_data_size(*(field->points[i][j])) *
+                                         sizeof(****send_field_acc));
       }
     }
   }
@@ -250,7 +250,7 @@ yac_init_coupling_field_put_op_send_field_acc(struct coupling_field * field,
   for (int h = 0; h < collection_size; ++h) {
     for (int i = 0; i < num_subdomains; i++) {
       for (int j = 0; j < num_pointsets; j++) {
-        int num_points = get_data_size(*(field->points[i][j]));
+        int num_points = yac_get_data_size(*(field->points[i][j]));
         for (int m = 0; m < num_points; m++ ) {
           send_field_acc[h][i][j][m] = init_value;
         }

@@ -330,7 +330,7 @@ void yac_do_search_interpolation_method_deg(struct interpolation_method ** metho
                                             int * global_ids,
                                             double * x_coordinates,
                                             double * y_coordinates,
-                                            enum location location,
+                                            enum yac_location location,
                                             unsigned num_values,
                                             unsigned * num_interpolated_values,
                                             unsigned num_pointsets) {
@@ -362,7 +362,7 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         int * global_ids,
                                         double * x_coordinates,
                                         double * y_coordinates,
-                                        enum location location,
+                                        enum yac_location location,
                                         unsigned num_values,
                                         unsigned * num_interpolated_values,
                                         unsigned num_pointsets) {

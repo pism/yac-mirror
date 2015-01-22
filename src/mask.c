@@ -38,7 +38,7 @@ void yac_init_mask(struct mask * mask, unsigned const * mask_values,
 
    unsigned num_points;
 
-   num_points = get_data_size(*points);
+   num_points = yac_get_data_size(*points);
 
    mask->mask = malloc(num_points * sizeof(*(mask->mask)));
 

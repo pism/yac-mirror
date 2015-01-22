@@ -112,7 +112,7 @@ struct domain * yac_get_coupling_field_domain(struct coupling_field * field);
  * @param[in] points_idx index of point set
  * @return data location of requested point set
  */
-enum location
+enum yac_location
 yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx);
 

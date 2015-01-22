@@ -166,7 +166,7 @@ int main (void) {
 
          struct points points_p1;
 
-         init_points(&points_p1, grid_p1, CORNER, coordinates_x, coordinates_y);
+         yac_init_points(&points_p1, grid_p1, CORNER, coordinates_x, coordinates_y);
 
          // point set
 
@@ -279,7 +279,7 @@ int main (void) {
       yac_free_domain(&l_domain_p1);
       yac_free_domain(&l_domain_p2);
 
-      free_points(&points_p1);
+      yac_free_points(&points_p1);
 
       yac_delete_grid(grid_p1);
       yac_delete_grid(grid_p2);
@@ -402,7 +402,7 @@ int main (void) {
          double cell_coordinates_y_src[8] = {-0.5*rad,-0.5*rad,-0.5*rad,-0.5*rad,
                                               0.5*rad, 0.5*rad, 0.5*rad, 0.5*rad};
 
-         init_points(&points_src, grid_src, CELL,
+         yac_init_points(&points_src, grid_src, CELL,
                      cell_coordinates_x_src, cell_coordinates_y_src);
 
          // point set
@@ -500,7 +500,7 @@ int main (void) {
       yac_free_domain(&l_domain_src);
       yac_free_domain(&l_domain_tgt);
 
-      free_points(&points_src);
+      yac_free_points(&points_src);
       yac_free_mask(&mask_src);
 
       yac_delete_grid(grid_src);
@@ -673,8 +673,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
-         init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
+         yac_init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
+         yac_init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
 
          // point set
 
@@ -890,8 +890,8 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(points_src+0);
-      free_points(points_src+1);
+      yac_free_points(points_src+0);
+      yac_free_points(points_src+1);
 
       yac_delete_grid(grid_src[0]);
       yac_delete_grid(grid_src[1]);
@@ -1082,8 +1082,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
-         init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
+         yac_init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
+         yac_init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
 
          // point sets
 
@@ -1267,8 +1267,8 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(points_src+0);
-      free_points(points_src+1);
+      yac_free_points(points_src+0);
+      yac_free_points(points_src+1);
 
       yac_delete_grid(grid_src[0]);
       yac_delete_grid(grid_src[1]);
@@ -1449,8 +1449,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
-         init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
+         yac_init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
+         yac_init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
 
          // point sets
 
@@ -1590,8 +1590,8 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(points_src+0);
-      free_points(points_src+1);
+      yac_free_points(points_src+0);
+      yac_free_points(points_src+1);
 
       yac_delete_grid(grid_src[0]);
       yac_delete_grid(grid_src[1]);
@@ -1767,8 +1767,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
-         init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
+         yac_init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
+         yac_init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
 
          // point sets
 
@@ -1887,8 +1887,8 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(points_src+0);
-      free_points(points_src+1);
+      yac_free_points(points_src+0);
+      yac_free_points(points_src+1);
 
       yac_delete_grid(grid_src[0]);
       yac_delete_grid(grid_src[1]);
@@ -2106,9 +2106,9 @@ int main (void) {
          struct points points_src_p0;
          struct points points_src_p1[2];
 
-         init_points(&points_src_p0, grid_src_p0, CORNER, coordinates_src_x_p0, coordinates_src_y_p0);
-         init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordinates_src_x_p1_0, coordinates_src_y_p1_0);
-         init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordinates_src_x_p1_1, coordinates_src_y_p1_1);
+         yac_init_points(&points_src_p0, grid_src_p0, CORNER, coordinates_src_x_p0, coordinates_src_y_p0);
+         yac_init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordinates_src_x_p1_0, coordinates_src_y_p1_0);
+         yac_init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordinates_src_x_p1_1, coordinates_src_y_p1_1);
 
          // point sets
 
@@ -2333,9 +2333,9 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(&points_src_p0);
-      free_points(points_src_p1+0);
-      free_points(points_src_p1+1);
+      yac_free_points(&points_src_p0);
+      yac_free_points(points_src_p1+0);
+      yac_free_points(points_src_p1+1);
 
       yac_delete_grid(grid_src_p0);
       yac_delete_grid(grid_src_p1[0]);
@@ -2530,9 +2530,9 @@ int main (void) {
          struct points points_src_p0;
          struct points points_src_p1[2];
 
-         init_points(&points_src_p0, grid_src_p0, CORNER, coordinates_src_x_p0, coordinates_src_y_p0);
-         init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordinates_src_x_p1_0, coordinates_src_y_p1_0);
-         init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordinates_src_x_p1_1, coordinates_src_y_p1_1);
+         yac_init_points(&points_src_p0, grid_src_p0, CORNER, coordinates_src_x_p0, coordinates_src_y_p0);
+         yac_init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordinates_src_x_p1_0, coordinates_src_y_p1_0);
+         yac_init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordinates_src_x_p1_1, coordinates_src_y_p1_1);
 
          // point sets
 
@@ -2770,9 +2770,9 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(&points_src_p0);
-      free_points(points_src_p1+0);
-      free_points(points_src_p1+1);
+      yac_free_points(&points_src_p0);
+      yac_free_points(points_src_p1+0);
+      yac_free_points(points_src_p1+1);
 
       yac_delete_grid(grid_src_p0);
       yac_delete_grid(grid_src_p1[0]);
@@ -2949,8 +2949,8 @@ int main (void) {
 
          struct points points_src[2];
 
-         init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
-         init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
+         yac_init_points(points_src+0, grid_src[0], CORNER, coordinates_src_x[0], coordinates_src_y[0]);
+         yac_init_points(points_src+1, grid_src[1], CORNER, coordinates_src_x[1], coordinates_src_y[1]);
 
          // point set
 
@@ -3207,8 +3207,8 @@ int main (void) {
       yac_free_domain(domain_src+1);
       yac_free_domain(&domain_tgt);
 
-      free_points(points_src+0);
-      free_points(points_src+1);
+      yac_free_points(points_src+0);
+      yac_free_points(points_src+1);
 
       yac_delete_grid(grid_src[0]);
       yac_delete_grid(grid_src[1]);
@@ -3243,7 +3243,7 @@ double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
 
     double src_coord_2d[2];
     double src_coord_3d[3];
-    get_point_coordinates(src_points, src_idx[i], src_coord_2d);
+    yac_get_point_coordinates(src_points, src_idx[i], src_coord_2d);
     LLtoXYZ(src_coord_2d[0], src_coord_2d[1], src_coord_3d);
 
     distances[i] = get_vector_angle(tgt_coord_3d, src_coord_3d);

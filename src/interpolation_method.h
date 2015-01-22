@@ -140,7 +140,7 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
 void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         struct interpolation_plan_element ** plan_stack,
                                         int * global_ids, double * x_coordinates,
-                                        double * y_coordinates, enum location location,
+                                        double * y_coordinates, enum yac_location location,
                                         unsigned num_points,
                                         unsigned * num_interpolated_points,
                                         unsigned num_pointsets);
@@ -183,7 +183,7 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
 void yac_do_search_interpolation_method_deg(struct interpolation_method ** method,
                                             struct interpolation_plan_element ** plan_stack,
                                             int * global_ids, double * x_coordinates,
-                                            double * y_coordinates, enum location location,
+                                            double * y_coordinates, enum yac_location location,
                                             unsigned num_points,
                                             unsigned * num_interpolated_points,
                                             unsigned num_pointsets);

@@ -173,7 +173,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    }
 }
 
-unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_location,
+unsigned yac_get_num_halo_points(struct subdomain subdomain, enum yac_location data_location,
                                  unsigned rank) {
 
    struct dep_list * halo_points;
@@ -203,7 +203,7 @@ unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_
 
 unsigned yac_get_num_total_halo_points(struct domain * domain,
                                        unsigned subdomain_idx,
-                                       enum location data_location) {
+                                       enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -239,7 +239,7 @@ struct communicator * yac_get_domain_comm(struct domain * domain) {
    return domain->comm;
 }
 
-void yac_get_halo_points(struct subdomain subdomain, enum location data_location,
+void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_location,
                          int * global_ids, unsigned * local_ids, unsigned rank) {
 
    struct global_mapping mapping;
@@ -318,7 +318,7 @@ unsigned yac_get_num_subdomains(struct domain * domain) {
 }
 
 unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
-                                     enum location data_location) {
+                                     enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -348,7 +348,7 @@ struct grid * yac_get_subdomain_grid(struct domain domain, unsigned subdomain_id
 }
 
 int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                               enum location data_location) {
+                               enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -372,7 +372,7 @@ int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
 
 unsigned const * yac_get_global_ranks(struct domain * domain,
                                       unsigned subdomain_idx,
-                                      enum location data_location) {
+                                      enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -395,7 +395,7 @@ unsigned const * yac_get_global_ranks(struct domain * domain,
 }
 
 unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
-                           enum location location, unsigned local_id, unsigned * rank) {
+                           enum yac_location location, unsigned local_id, unsigned * rank) {
 
    if (subdomain_idx >= domain->num_subdomains) {
 
@@ -456,7 +456,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
 
 static
 struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
-                                          enum location data_location) {
+                                          enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -481,7 +481,7 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
 // returns the min and max of the global ids of the given subdomain
 static
 void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
-                                    enum location data_location) {
+                                    enum yac_location data_location) {
 
    int const * global_ids;
    unsigned num_global_ids;
@@ -517,7 +517,7 @@ void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
 }
 
 void yac_get_global_id_ranges(struct domain * domain, int * ranges,
-                              enum location data_location) {
+                              enum yac_location data_location) {
 
    unsigned i;
 
@@ -529,7 +529,7 @@ void yac_get_global_id_ranges(struct domain * domain, int * ranges,
 }
 
 void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                 enum location data_location, int * index_range,
+                                 enum yac_location data_location, int * index_range,
                                  int ** buffer, unsigned buffer_offset,
                                  unsigned * data_size, unsigned * buffer_size,
                                  unsigned include_remote_points) {
@@ -565,7 +565,7 @@ void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
 }
 
 void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                          enum location data_location, int const * global_ids,
+                          enum yac_location data_location, int const * global_ids,
                           unsigned num_global_ids, int * matching_ids,
                           unsigned * matching_ids_idx, unsigned * num_matching_ids,
                           unsigned * local_ids, unsigned include_remote_points) {

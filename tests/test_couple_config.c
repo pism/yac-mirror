@@ -115,7 +115,7 @@ int main (void) {
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x[rank],
+      yac_init_points(&points, grid, CORNER, coordinates_x[rank],
                   coordinates_y[rank]);
 
       struct coupling_field * coupling_fields[1];
@@ -128,7 +128,7 @@ int main (void) {
       yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
+      yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
       yac_component_delete(components[0]);
@@ -188,7 +188,7 @@ int main (void) {
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
@@ -203,7 +203,7 @@ int main (void) {
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_coupling_field_delete(coupling_fields[1]);
-      free_points(&points);
+      yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
       yac_component_delete(components[0]);
@@ -263,7 +263,7 @@ int main (void) {
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[4];
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
@@ -288,7 +288,7 @@ int main (void) {
       yac_coupling_field_delete(coupling_fields[1]);
       yac_coupling_field_delete(coupling_fields[2]);
       yac_coupling_field_delete(coupling_fields[3]);
-      free_points(&points);
+      yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
       yac_component_delete(components[0]);
@@ -349,7 +349,7 @@ int main (void) {
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -361,7 +361,7 @@ int main (void) {
       yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
+      yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
       yac_component_delete(components[0]);
@@ -422,7 +422,7 @@ int main (void) {
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CELL, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CELL, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
@@ -434,7 +434,7 @@ int main (void) {
       yac_enddef_couple_config();
 
       yac_coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
+      yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
       yac_component_delete(components[0]);

@@ -168,7 +168,7 @@ struct communicator * yac_get_domain_comm(struct domain * domain);
  * \todo check and erase
  */
 void yac_get_global_id_ranges(struct domain * domain, int * ranges,
-                              enum location data_location);
+                              enum yac_location data_location);
 
 /**
  * gets the number of points of a subdomain
@@ -180,7 +180,7 @@ void yac_get_global_id_ranges(struct domain * domain, int * ranges,
  * \todo check and erase
  */
 unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
-                                     enum location data_location);
+                                     enum yac_location data_location);
 
 /**
  * gets the grid data structure of a subdomain
@@ -198,7 +198,7 @@ struct grid * yac_get_subdomain_grid(struct domain domain, unsigned subdomain_id
  * @return array containing global ids
  */
 int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
-                               enum location data_location);
+                               enum yac_location data_location);
 
 /**
  * gets a array containing the ranks for all points of a subdomain
@@ -209,7 +209,7 @@ int const * yac_get_global_ids(struct domain * domain, unsigned subdomain_idx,
  */
 unsigned const * yac_get_global_ranks(struct domain * domain,
                                       unsigned subdomain_idx,
-                                      enum location data_location);
+                                      enum yac_location data_location);
 
 /**
  * checks whether a point is part of a halo
@@ -223,7 +223,7 @@ unsigned const * yac_get_global_ranks(struct domain * domain,
  * \remark rank == NULL is valid, in this case no rank is returned
  */
 unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
-                           enum location location, unsigned local_id, unsigned * rank);
+                           enum yac_location location, unsigned local_id, unsigned * rank);
 
 /**
  * searches for values (on points or cells) in a subdomain that have global ids matching a given index range
@@ -241,7 +241,7 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
  * \todo check and erase
  */
 void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                 enum location data_location, int * index_range,
+                                 enum yac_location data_location, int * index_range,
                                  int ** buffer, unsigned buffer_offset,
                                  unsigned * data_size, unsigned * buffer_size,
                                  unsigned include_remote_points);
@@ -263,7 +263,7 @@ void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
  * \remark the user can provide NULL for matching_ids, matching_ids_idx, and local_ids, in the case the respective information is not returned
  */
 void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                          enum location data_location, int const * global_ids,
+                          enum yac_location data_location, int const * global_ids,
                           unsigned num_global_ids, int * matching_ids,
                           unsigned * matching_ids_idx, unsigned * num_matching_ids,
                           unsigned * local_ids, unsigned include_remote_points);
@@ -287,7 +287,7 @@ void yac_enddef_domain(struct domain * domain);
  * \todo check and erase
  *
  */
-unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_location,
+unsigned yac_get_num_halo_points(struct subdomain subdomain, enum yac_location data_location,
                                  unsigned rank);
 
 /**
@@ -299,7 +299,7 @@ unsigned yac_get_num_halo_points(struct subdomain subdomain, enum location data_
  */
 unsigned yac_get_num_total_halo_points(struct domain * domain,
                                        unsigned subdomain_idx,
-                                       enum location data_location);
+                                       enum yac_location data_location);
 
 /**
  * gets the halo points of a subdomain for a given rank
@@ -313,8 +313,8 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
  * \remark the user is responsible for providing arrays that are big enough for global_ids and local_ids
  * \remark the user can provide NULL for global_ids and local_ids, in that case the respective information is not returned
  */
-void yac_get_halo_points(struct subdomain subdomain, enum location data_location,
-                     int * global_ids, unsigned * local_ids, unsigned rank);
+void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_location,
+                         int * global_ids, unsigned * local_ids, unsigned rank);
 
 /**
  * gets the extents of a subdomain

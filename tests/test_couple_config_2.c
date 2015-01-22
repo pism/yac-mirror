@@ -232,7 +232,7 @@ int main (void) {
                                            {points_per_subdomain[3]}};
 
       for (unsigned i = 0; i < 4; ++i)
-        init_points(&points[i], grid[i], CORNER, coordinates_x, coordinates_y[i]);
+        yac_init_points(&points[i], grid[i], CORNER, coordinates_x, coordinates_y[i]);
 
       char field_name_in[8][1024], field_name_out[8][1024];
 
@@ -283,7 +283,7 @@ int main (void) {
           yac_coupling_field_delete(coupling_fields[i][j]);
 
       for (unsigned i = 0; i < 4; ++i)
-        free_points(&points[i]);
+        yac_free_points(&points[i]);
 
       for (unsigned i = 0; i < 4; ++i) {
         yac_free_domain(&domain[0][i]);

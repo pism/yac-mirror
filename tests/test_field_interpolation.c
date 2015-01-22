@@ -157,10 +157,10 @@ int main(void) {
 
          struct points points[2];
 
-         init_points(points+0,grid_p1, CORNER,
-                     coordinates_x[0], coordinates_y[0]);
-         init_points(points+1,grid_p2, CORNER,
-                     coordinates_x[1], coordinates_y[1]);
+         yac_init_points(points+0,grid_p1, CORNER,
+                         coordinates_x[0], coordinates_y[0]);
+         yac_init_points(points+1,grid_p2, CORNER,
+                         coordinates_x[1], coordinates_y[1]);
 
          // set up coupling field
 
@@ -243,8 +243,8 @@ int main(void) {
       yac_coupling_field_delete(field[0]);
       yac_coupling_field_delete(field[1]);
 
-      free_points(points+0);
-      free_points(points+1);
+      yac_free_points(points+0);
+      yac_free_points(points+1);
 
       yac_global_search_delete(search[0]);
       yac_global_search_delete(search[1]);
@@ -372,10 +372,10 @@ int main(void) {
 
          struct points points[2];
 
-         init_points(points+0, grid_p1, CORNER,
-                     coordinates_x[0], coordinates_y[0]);
-         init_points(points+1, grid_p2, CORNER,
-                     coordinates_x[1], coordinates_y[1]);
+         yac_init_points(points+0, grid_p1, CORNER,
+                         coordinates_x[0], coordinates_y[0]);
+         yac_init_points(points+1, grid_p2, CORNER,
+                         coordinates_x[1], coordinates_y[1]);
 
          // set up coupling field
 
@@ -458,8 +458,8 @@ int main(void) {
       yac_coupling_field_delete(field[0]);
       yac_coupling_field_delete(field[1]);
 
-      free_points(points+0);
-      free_points(points+1);
+      yac_free_points(points+0);
+      yac_free_points(points+1);
 
       yac_global_search_delete(search[0]);
       yac_global_search_delete(search[1]);

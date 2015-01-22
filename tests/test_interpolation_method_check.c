@@ -214,18 +214,18 @@ int main (void) {
       struct points corner_points_src[2];
       struct points cell_points_src[2];
 
-      init_points(corner_points_src+0, grid_p1_src, CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
-      init_points(corner_points_src+1, grid_p2_src, CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+      yac_init_points(corner_points_src+0, grid_p1_src, CORNER,
+                      coordiantes_x_src[0], coordiantes_y_src[0]);
+      yac_init_points(corner_points_src+1, grid_p2_src, CORNER,
+                      coordiantes_x_src[1], coordiantes_y_src[1]);
 
       double cell_coordinates_x_src[2][2] = {{0.5,1.5},{1.5,2.5}};
       double cell_coordinates_y_src[2][2] = {{0.5,1.5},{0.5,1.5}};
 
-      init_points(cell_points_src+0, grid_p1_src, CELL,
-                  cell_coordinates_x_src[0], cell_coordinates_y_src[0]);
-      init_points(cell_points_src+1, grid_p2_src, CELL,
-                  cell_coordinates_x_src[1], cell_coordinates_y_src[1]);
+      yac_init_points(cell_points_src+0, grid_p1_src, CELL,
+                      cell_coordinates_x_src[0], cell_coordinates_y_src[0]);
+      yac_init_points(cell_points_src+1, grid_p2_src, CELL,
+                      cell_coordinates_x_src[1], cell_coordinates_y_src[1]);
 
       //-------------------------------------
       // set up point sets
@@ -369,10 +369,10 @@ int main (void) {
          delete_interpolation_method_data_request_stack(data_request[j], 2);
       }
 
-      free_points(corner_points_src+0);
-      free_points(corner_points_src+1);
-      free_points(cell_points_src+0);
-      free_points(cell_points_src+1);
+      yac_free_points(corner_points_src+0);
+      yac_free_points(corner_points_src+1);
+      yac_free_points(cell_points_src+0);
+      yac_free_points(cell_points_src+1);
 
       yac_global_search_delete(search[0]);
       yac_global_search_delete(search[1]);

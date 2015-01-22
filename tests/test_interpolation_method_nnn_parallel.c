@@ -309,8 +309,8 @@ void source_main(struct communicator * global_comm,
 
    struct points points;
 
-   init_points(&points, grid, CORNER, coordinates_x[my_source_rank],
-               coordinates_y[my_source_rank]);
+   yac_init_points(&points, grid, CORNER, coordinates_x[my_source_rank],
+                   coordinates_y[my_source_rank]);
 
    // masks
 
@@ -558,7 +558,7 @@ void source_main(struct communicator * global_comm,
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    yac_free_mask(&mask);
-   free_points(&points);
+   yac_free_points(&points);
    yac_delete_grid(grid);
 
    yac_reset_interpolation_method();

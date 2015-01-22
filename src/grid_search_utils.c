@@ -179,7 +179,7 @@ static int check_point_grid_cells_(struct point point, double point_coords[3],
 
    struct grid * point_grid;
 
-   point_grid = get_point_grid(points);
+   point_grid = yac_get_point_grid(points);
 
    unsigned num_cells;
    unsigned const * cell_indices;
@@ -240,7 +240,7 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
 
       struct grid * base_grid;
 
-      base_grid = get_base_grid(points);
+      base_grid = yac_get_base_grid(points);
 
       unsigned num_neighbour_cells;
 
@@ -263,7 +263,7 @@ static int check_point_grid_cells(double x_coordinate, double y_coordinate,
 
       struct grid * point_grid;
 
-      point_grid = get_point_grid(points);
+      point_grid = yac_get_point_grid(points);
 
       *num_matching_cell_corners = yac_get_num_cell_corners(point_grid, point_cell_index);
 

@@ -582,7 +582,7 @@ tgt_point_search_data_new(unsigned num_points,
 
 static unsigned
 get_num_cell_data_points(struct grid * grid, unsigned cell_id,
-                         enum location location) {
+                         enum yac_location location) {
 
    switch (location) {
 
@@ -599,7 +599,7 @@ get_num_cell_data_points(struct grid * grid, unsigned cell_id,
 
 static unsigned const *
 get_local_point_ids(struct grid * grid, unsigned * cell_id,
-                    enum location location) {
+                    enum yac_location location) {
 
    switch (location) {
 
@@ -774,7 +774,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
    unsigned local_cell_ids_array_size = 0;
    unsigned num_cell_ids = 0;
 
-   enum location location = points[0][points_idx]->location;
+   enum yac_location location = points[0][points_idx]->location;
 
    int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
@@ -859,7 +859,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
                double lonlat[2], xyz[3];
 
-               get_point_coordinates(points[subdomain_id][points_idx],
+               yac_get_point_coordinates(points[subdomain_id][points_idx],
                                      local_point_idx[k], lonlat);
 
                LLtoXYZ(lonlat[0], lonlat[1], xyz);
@@ -1225,7 +1225,7 @@ detect_local_points(struct intermediate_method_data * data) {
    // if some points were found
    if (num_global_ids > 0) {
 
-      enum location location = method->points[0][method->points_idx]->location;
+      enum yac_location location = method->points[0][method->points_idx]->location;
 
       int * matched_global_ids;
       unsigned * local_ids;

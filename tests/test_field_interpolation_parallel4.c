@@ -229,9 +229,9 @@ void submain_tgt(struct communicator * global_comm,
    struct points points_corner[2], points_cells[2], points_edge[2];
    
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid[i], CORNER, NULL, NULL);
-      init_points(points_cells+i, grid[i], CELL, NULL, NULL);
-      init_points(points_edge+i, grid[i], EDGE, NULL, NULL);
+      yac_init_points(points_corner+i, grid[i], CORNER, NULL, NULL);
+      yac_init_points(points_cells+i, grid[i], CELL, NULL, NULL);
+      yac_init_points(points_edge+i, grid[i], EDGE, NULL, NULL);
    }
 
    struct mask mask_corner[2], mask_cell[2], mask_edge[2];
@@ -664,10 +664,10 @@ void submain_src(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid[i], CORNER,
-                  coordinates_x, coordinates_y[my_rank][i]);
-      init_points(points_edge+i, grid[i], EDGE,
-                  edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
+      yac_init_points(points_corner+i, grid[i], CORNER,
+                      coordinates_x, coordinates_y[my_rank][i]);
+      yac_init_points(points_edge+i, grid[i], EDGE,
+                      edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
    }
 
    struct mask mask_corner[2], mask_edge[2];

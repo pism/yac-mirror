@@ -226,7 +226,7 @@ void source_main(struct communicator * global_comm,
 
    struct points cell_points;
 
-   init_points(&cell_points, grid, CELL, NULL, NULL);
+   yac_init_points(&cell_points, grid, CELL, NULL, NULL);
 
    //-------------------------------------
    // set up point sets
@@ -341,7 +341,7 @@ void source_main(struct communicator * global_comm,
    }
    delete_interpolation_method_data_request_stack(data_request, 1);
 
-   free_points(&cell_points);
+   yac_free_points(&cell_points);
    yac_global_search_delete(search);
    yac_free_domain(&l_domain);
    yac_delete_grid(grid);

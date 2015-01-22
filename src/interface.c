@@ -358,13 +358,13 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
                              int *point_id ) {
 
   struct temp_subdomain * subdomain;
-  enum location location;
+  enum yac_location location;
 
   subdomain = unique_id_to_pointer(subdomain_id);
 
   unsigned point_array_size[2];
 
-  location = get_location(located);
+  location = yac_get_location(located);
 
   double * user_x_points = NULL;
   double * user_y_points = NULL;
@@ -372,11 +372,11 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   if (subdomain->is_final) {
     if (subdomain->data.final.grid == NULL)
       abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
-    get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
+    yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   } else {
     if (subdomain->data.pre.grid == NULL)
       abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
-    get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
+    yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
   }
 
   if (x_points != NULL) {
@@ -396,9 +396,9 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   points = malloc(1 * sizeof(points[0]));
 
   if (subdomain->is_final)
-    init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+    yac_init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
   else
-    init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+    yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
   *point_id = pointer_to_unique_id(points);
 
@@ -415,13 +415,13 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
                                 int *point_id ) {
 
   struct temp_subdomain * subdomain;
-  enum location location;
+  enum yac_location location;
 
   subdomain = unique_id_to_pointer(subdomain_id);
 
   unsigned point_array_size[2];
 
-  location = get_location(located);
+  location = yac_get_location(located);
 
   double * user_x_points = NULL;
   double * user_y_points = NULL;
@@ -429,11 +429,11 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   if (subdomain->is_final) {
     if (subdomain->data.final.grid == NULL)
       abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
-    get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
+    yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
   } else {
     if (subdomain->data.final.grid == NULL)
       abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
-    get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
+    yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
   }
 
   if (x_points != NULL) {
@@ -453,9 +453,9 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   points = malloc(1 * sizeof(points[0]));
 
   if (subdomain->is_final)
-    init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
+    yac_init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
   else
-    init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+    yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
 
   *point_id = pointer_to_unique_id(points);
 
@@ -768,7 +768,7 @@ void yac_cget_ ( int const field_id,
 
   /* we assume that the data coming from Fortran have the same size for each subdomain */
 
-  num_points = get_data_size(***yac_get_coupling_field_pointsets(cpl_field));
+  num_points = yac_get_data_size(***yac_get_coupling_field_pointsets(cpl_field));
 
   recv_field_ = malloc(collection_size * sizeof(*recv_field_));
   for (int i = 0; i < collection_size; ++i)
@@ -920,10 +920,10 @@ void yac_cput_ ( int const field_id,
   struct points *** points = yac_get_coupling_field_pointsets(cpl_field);
 
   for (unsigned j = 0; j < num_pointsets; j++ ) {
-    num_points[j] = get_data_size(*(points[0][j]));
+    num_points[j] = yac_get_data_size(*(points[0][j]));
 
     for (unsigned i = 0; i < num_subdomains; ++i)
-      if (get_data_size(*(points[i][j])) != num_points[j])
+      if (yac_get_data_size(*(points[i][j])) != num_points[j])
         abort_message("ERROR: yac_cput: point sets of different subdomains "
                       "differ in size", __FILE__, __LINE__);
   }
@@ -1104,7 +1104,7 @@ void yac_cput ( int const field_id,
 
       for ( i = 0; i < num_subdomains; i++) {
         for ( j = 0; j < num_pointsets; j++ ) {
-          num_points[i*num_pointsets+j] = get_data_size(*(points[i][j]));
+          num_points[i*num_pointsets+j] = yac_get_data_size(*(points[i][j]));
         }
       }
     }

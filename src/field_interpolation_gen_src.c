@@ -100,7 +100,7 @@ struct field_interpolation_gen_request {
    int * global_ids;
    unsigned num_points;
 
-   enum location point_location;
+   enum yac_location point_location;
 
    unsigned rank;
 };
@@ -169,7 +169,7 @@ struct field_interpolation_src {
 
 struct temp_halo_search_data {
 
-   enum location * locations; //!< point locations (dimension [point set idx])
+   enum yac_location * locations; //!< point locations (dimension [point set idx])
    struct domain * local_domain;
    struct field_interpolation_gen_src * interp_src;
 };
@@ -380,7 +380,7 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
 
    unsigned offset = 0;
 
-   enum location tgt_point_location;
+   enum yac_location tgt_point_location;
 
    tgt_point_location = search_data->target_requests[0].point_location;
 
@@ -445,10 +445,10 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    interp_src = search_data->interp_src;
 
    unsigned num_points;
-   enum location point_location;
+   enum yac_location point_location;
 
    num_points = ((unsigned*)(msg.buffer))[0];
-   point_location = (enum location)(((unsigned*)(msg.buffer))[1]);
+   point_location = (enum yac_location)(((unsigned*)(msg.buffer))[1]);
 
    // set up buffers for receiving points data and global ids
    double * dble_buffer;
@@ -875,7 +875,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
          for (i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
 
-            enum location point_location;
+            enum yac_location point_location;
 
             point_location = halo_search_data->locations[j];
 
