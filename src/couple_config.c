@@ -96,36 +96,36 @@ struct transient {
       union { // every interpolation type needs to have the entry type as first
               // entry in order to be able to compare them using memcmp
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
         } general;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           unsigned partial_coverage;
         } average;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           int nn;
           unsigned distance_weighted;
         } n_nearest_neighbor;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           int enforced_conserv;
           int partial_cov;
           enum yac_interpolation_method_conserv_normalisation normalisation;
         } conservative;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           unsigned p_order;
           unsigned g_order;
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           double value;
         } fixed;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           func_constructor constructor_callback;
           void * constructor_user_data;
           func_do_search do_search_callback;

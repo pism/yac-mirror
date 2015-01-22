@@ -1301,10 +1301,10 @@ int yac_xml_compare_interpolation_lists(const int couple_index_1,
    // compare all interpolations in list
    int i;
    for (i = 0; i < no_1; i++) {
-      enum interpolation_list interpolation_method_1 =
+      enum yac_interpolation_list interpolation_method_1 =
             yac_xml_get_interpolation_method(couple_index_1,
                   transient_couple_index_1, i);
-      enum interpolation_list interpolation_method_2 =
+      enum yac_interpolation_list interpolation_method_2 =
             yac_xml_get_interpolation_method(couple_index_2,
                   transient_couple_index_2, i);
       if (interpolation_method_1 != interpolation_method_2) {
@@ -1351,7 +1351,7 @@ int yac_xml_compare_interpolation_lists(const int couple_index_1,
    return 1;
 }
 
-enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
+enum yac_interpolation_list yac_xml_get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
@@ -1359,9 +1359,9 @@ enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
          transient_couple_index, interpolation_index);
    char * method_value = (char *) xmlGetProp(interpolation_node,
          (const xmlChar *) METHOD);
-   char * interpolation_method = verified_interpolation(method_value);
+   char * interpolation_method = yac_verified_interpolation(method_value);
    xmlFree(method_value);
-   return interpolation_enum_from_string(interpolation_method);
+   return yac_interpolation_enum_from_string(interpolation_method);
 }
 
 int yac_xml_interpolation_has_parameters(const int couple_index,
