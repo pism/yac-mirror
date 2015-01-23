@@ -3,7 +3,7 @@
  * @brief interpolation method that assigns a fixed value
  *
  * Interpolates each target point by giving it a predefined fixed value that
- * was provided to \ref new_interpolation_method_fixed.
+ * was provided to \ref yac_new_interpolation_method_fixed.
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *

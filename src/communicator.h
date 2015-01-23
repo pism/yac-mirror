@@ -72,12 +72,12 @@ struct comm_message {
    unsigned src_rank;        //!< rank of the sender process
 };
 
-//! function pointer used in \ref comm_recv_callback \n arguments: %communicator, message, user_data
+//! function pointer used in \ref yac_comm_recv_callback \n arguments: %communicator, message, user_data
 typedef void (*func_recv_callback) (struct communicator *, struct comm_message, void *);
-//! function pointer used in \ref comm_recv_callback \n arguments: %communicator, user_data
+//! function pointer used in \ref yac_comm_recv_callback \n arguments: %communicator, user_data
 typedef void (*func_recv_callback_cancel) (struct communicator *, void *);
 
-/**! priorities used by \ref comm_recv_callback\n
+/**! priorities used by \ref yac_comm_recv_callback\n
  * (highest priority needs to have lowest numerical value)
  */ 
 enum yac_message_priority {

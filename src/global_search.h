@@ -75,7 +75,7 @@ struct source_search_results {
 
 /**
  * generates and starts the initialisation of a global search object for two global
- * domains \n the initialisation is asynchronous, a call to \ref enddef_global_search
+ * domains \n the initialisation is asynchronous, a call to \ref yac_enddef_global_search
  * is necessary to ensure that the global search is finished
  * @param[in] local_domain %domain of the local process
  * @param[in] remote_domain_name name of the remote %domain

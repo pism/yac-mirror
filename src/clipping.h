@@ -61,7 +61,7 @@
   * \remark source and target cells have to be convex
   * \remark cells in overlap_buffer can be concave
   * \remark overlap_buffer must contain valid grid_cells (have to be initialised
-  *         using \ref init_grid_cell; initialisation have to be done only once,
+  *         using \ref yac_init_grid_cell; initialisation have to be done only once,
   *         in consecutive calls, the cells can be reused with have to be
   *         reinitialised)
   *

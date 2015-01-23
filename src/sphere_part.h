@@ -76,8 +76,8 @@ struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
  *
- * \ref yac_init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
- * A documentation of the respective algorithm can be found at \ref yac_sphere_part_docu.
+ * \ref init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
+ * A documentation of the respective algorithm can be found at \ref sphere_part_docu.
  */
  
 /**

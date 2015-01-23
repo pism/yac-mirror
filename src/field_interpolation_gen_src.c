@@ -429,7 +429,7 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
  * is applied to the collected data
  *
  * the matching comm_recv_callback can be found in the
- * field_interpolation_gen_src constructor (\ref new_field_interpolation_gen_src)
+ * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
  */
 static void
 receive_interpolation_init_header_callback(struct communicator * comm,
@@ -745,8 +745,8 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
  * (this routine is called on the source side)
  *
  * the callback is set in the field_interpolation_gen_src constructor
- *(\ref new_field_interpolation_gen_src)via the interpolation method
- * routine \ref set_finish_callback_interpolation_method
+ *(\ref yac_new_field_interpolation_gen_src)via the interpolation method
+ * routine \ref yac_set_finish_callback_interpolation_method
  */
 static void method_finish_callback(void * data) {
 
@@ -791,7 +791,7 @@ static void method_finish_callback(void * data) {
  * operation
  *
  * the matching comm_recv_callback can be found in the
- * field_interpolation_gen_src constructor (\ref new_field_interpolation_gen_src)
+ * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
  */
 static void
 receive_interpolation_halo_callback(struct communicator * comm,
@@ -924,7 +924,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 // the target point location from a target process. This is required for calling
 // the interpolation method stack.
 // (the matching recv_callback call for this routine can be found in
-//  \ref new_field_interpolation_gen_src)
+//  \ref yac_new_field_interpolation_gen_src)
 // (the matching send can be found in \ref recv_target_point_location_request_callback)
 static void tgt_point_location_recv_callback(struct communicator * comm,
                                              struct comm_message msg, void * user_data) {

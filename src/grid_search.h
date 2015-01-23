@@ -70,7 +70,7 @@ struct grid_search {
 };
 
 /** \example test_cell_search.c
- * These are some examples on how to use \ref do_cell_search.
+ * These are some examples on how to use \ref yac_do_cell_search.
  */
 
 /**

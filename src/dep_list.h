@@ -48,7 +48,7 @@
  *    - neighbour cell ids (cell 0 -> neighbours 1, 2, 3; cell 1 -> neighbours 0, 2, 3; 2 -> 0, 1, 3; 3 -> 0, 1, 2)
  *
  * The element index (in the example the cell index) goes from 0 to n-1, where n is the total number of elements in the dependency list.\n
- * The dependencies can have any valid unsigned integer number. However, one has to be careful when using \ref invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
+ * The dependencies can have any valid unsigned integer number. However, one has to be careful when using \ref yac_invert_dep_list, because if the values of the dependencies are to big the resulting dependency list can be big.
  */
 struct dep_list {
    unsigned num_elements;           //!< total number of elements in the dependency list
@@ -85,7 +85,7 @@ void yac_init_empty_dep_list(struct dep_list * list, unsigned num_elements);
  * @param[in] num_deps_per_element array of size num_elements that contains for each element the number of associated dependencies
  * @param[in] dependencies array that contains all dependencies, entries 0 to num_deps_per_element[0]-1 contain dependencies for element 0, entries num_deps_per_element[0] to num_deps_per_element[0]+num_deps_per_element[1]-1 contain the dependencies for element 1, etc.
  *
- * \remark This routine makes no copy of the array passed to it. The array are assumed to be on the heap and will be freed by a call to \ref free_dep_list.
+ * \remark This routine makes no copy of the array passed to it. The array are assumed to be on the heap and will be freed by a call to \ref yac_free_dep_list.
  */
 void yac_set_dependencies (struct dep_list * list, unsigned num_elements,
                            unsigned * num_deps_per_element, unsigned * dependencies);

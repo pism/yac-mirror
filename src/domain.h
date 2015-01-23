@@ -76,7 +76,7 @@ struct subdomain {
    struct global_mapping edge;
 
    //! are the global id arrays provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
-   unsigned global_ids_by_user;
+   unsigned global_ids_by_use
    //! is the grid provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
    unsigned grid_by_user;
 };
@@ -97,7 +97,7 @@ struct domain {
    struct subdomain ** subdomains;
    //! number of %subdomains
    unsigned num_subdomains;
-   //! are the subdomain provided by the user or automatically generate (e.g. by \ref unpack_domain)
+   //! are the subdomain provided by the user or automatically generate (e.g. by \ref yac_unpack_domain)
    unsigned subdomains_by_user;
 };
 
@@ -365,7 +365,7 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
                      unsigned * int_buf_size);
 
 /**
- * unpacks a domain that was previously packed by \ref pack_domain
+ * unpacks a domain that was previously packed by \ref yac_pack_domain
  * @param[out] domain
  * @param[in] comm communicator that contains all processes that have a part of the same global %domain
  * @param[in] domain_name name of the respective global %domain

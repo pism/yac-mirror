@@ -443,7 +443,7 @@ int yac_intersect_vec (enum yac_edge_type edge_type_a, double a[3], double b[3],
                        double p[3], double q[3]);
 
 /** \example test_cell_bnd_circle.c
- * These are some examples on how to use \ref get_cell_bounding_circle.
+ * These are some examples on how to use \ref yac_get_cell_bounding_circle.
  */
 
 /**
@@ -505,7 +505,7 @@ void yac_get_cell_bounding_circle_reg_quad(
    struct bounding_circle * bnd_circle);
 
 /** \example test_grid_bnd_circle.c
- * These are some examples on how to use \ref get_grid_bounding_circle.
+ * These are some examples on how to use \ref yac_get_grid_bounding_circle.
  */
 
 /**

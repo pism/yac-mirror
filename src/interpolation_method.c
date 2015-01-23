@@ -93,7 +93,7 @@ static int compare_int(const void * a, const void * b) {
 }
 
 //! this routine is called by the communication layer via a call to
-//! comm_recv_callback in \ref exchange_results_init
+//! comm_recv_callback in \ref yac_exchange_results_init
 static void recv_global_ids_callback(struct communicator * comm,
                                      struct comm_message msg,
                                      void * user_data) {
