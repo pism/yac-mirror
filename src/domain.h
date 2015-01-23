@@ -76,7 +76,7 @@ struct subdomain {
    struct global_mapping edge;
 
    //! are the global id arrays provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
-   unsigned global_ids_by_use
+   unsigned global_ids_by_user;
    //! is the grid provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
    unsigned grid_by_user;
 };
