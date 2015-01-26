@@ -182,11 +182,11 @@ struct grid * read_icon_grid (char * filename) {
 
    struct dep_list cell_to_vertex_dep_list;
 
-   set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
-                    (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
+   yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
+                        (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
 
-   return unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                            cell_to_vertex_dep_list);
+   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
+                                cell_to_vertex_dep_list);
 }
 
 static void open_icon_file (int *ncid, const char *filename) {

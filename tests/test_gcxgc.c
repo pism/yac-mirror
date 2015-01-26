@@ -273,7 +273,7 @@ void test_gcxgc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
    test_cxc_rad(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
                 GREAT_CIRCLE, GREAT_CIRCLE,
                 lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-                gcxgc, gcxgc_vec);
+                yac_gcxgc, yac_gcxgc_vec);
 }
 
 void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
@@ -284,5 +284,5 @@ void test_gcxgc(double lon_a, double lat_a, double lon_b, double lat_b,
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             GREAT_CIRCLE, GREAT_CIRCLE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            gcxgc, gcxgc_vec);
+            yac_gcxgc, yac_gcxgc_vec);
 }

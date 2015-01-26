@@ -61,21 +61,21 @@ int main (void) {
       for (unsigned i = 0; i < 3; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 3; ++i) coord_y[i] *= rad;
 
-      grid = reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       //---------------
       // testing
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 
       //---------------
       // cleanup
       //---------------
-      delete_grid(grid);
+      yac_delete_grid(grid);
    }
 
    { // test pole example (2x2 unstructured grid that contains the north pole)
@@ -94,25 +94,25 @@ int main (void) {
       for (unsigned i = 0; i < 9; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 9; ++i) coord_y[i] *= rad;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                           cell_to_corner_dep);
 
-      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 
       //---------------
       // cleanup
       //---------------
-      delete_grid(grid);
+      yac_delete_grid(grid);
    }
 
    { // test ring around the globe on the equator (1x8 unstructured grid around the equator)
@@ -132,25 +132,25 @@ int main (void) {
       for (unsigned i = 0; i < 16; ++i) coord_x[i] *= rad;
       for (unsigned i = 0; i < 16; ++i) coord_y[i] *= rad;
 
-      init_dep_list(&cell_to_vertex);
-      set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
+                           cell_to_corner_dep);
 
-      grid = unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       //---------------
       // testing
       //---------------
       struct bounding_circle circle;
 
-      get_grid_bounding_circle(grid, &circle);
+      yac_get_grid_bounding_circle(grid, &circle);
 
       test_circle(grid, circle);
 
       //---------------
       // cleanup
       //---------------
-      delete_grid(grid);
+      yac_delete_grid(grid);
    }
 
    return TEST_EXIT_CODE;
@@ -160,12 +160,12 @@ void test_circle(struct grid * grid, struct bounding_circle circle) {
 
    unsigned i, num_corners;
 
-   num_corners = get_num_grid_corners(grid);
+   num_corners = yac_get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
 
-      if (!point_in_circle(get_corner_x_coord(grid, i),
-                           get_corner_y_coord(grid, i),
+      if (!point_in_circle(yac_get_corner_x_coord(grid, i),
+                           yac_get_corner_y_coord(grid, i),
                            circle)) {
 
          PUT_ERR("point is not in bounding circle\n");

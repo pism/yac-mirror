@@ -40,7 +40,7 @@ int yac_number_of_events;
 
 /* ---------------------------------------------------------------------- */
 
-void event_init ( int * event_id ) {
+void yac_event_init ( int * event_id ) {
 
   struct event * event;
 
@@ -50,7 +50,7 @@ void event_init ( int * event_id ) {
 
   /* get a handle to the event */
 
-  *event_id = pointer_to_unique_id(event);
+  *event_id = yac_pointer_to_unique_id(event);
 
   /* initialise the event struct */
 
@@ -65,20 +65,20 @@ void event_init ( int * event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void event_add ( int event_id,
-                 int delta_model_time,
-                 int delta_coupling_time,
-                 enum  time_unit_type time_unit,
-                 int lag,
-                 enum reduction_type time_operation, 
-                 const char * startdate,
-                 const char * stopdate,
-                 const char * offset ) {
+void yac_event_add ( int event_id,
+                     int delta_model_time,
+                     int delta_coupling_time,
+                     enum  yac_time_unit_type time_unit,
+                     int lag,
+                     enum yac_reduction_type time_operation,
+                     const char * startdate,
+                     const char * stopdate,
+                     const char * offset ) {
 
   /* Get the event from the handle */
 
   struct event * event;
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   /* check for free event handles is the existing list */
 
@@ -106,64 +106,64 @@ void event_add ( int event_id,
   case (C_MILLISECOND):
    {
      event->model_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_model_time, PTstring ) );
-     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      event->coupling_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_coupling_time, PTstring ) );
-     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_SECOND):
    {
      event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
-     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
-     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_MINUTE):
    {
      event->model_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_model_time, PTstring ) );
-     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      event->coupling_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_coupling_time, PTstring ) );
-     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_HOUR):
    {
      event->model_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_model_time, PTstring ) );
-     if ( event->model_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      event->coupling_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_coupling_time, PTstring ) );
-     if ( event->coupling_time_step == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   default:
-     abort_message ( "ERROR in event definition: unsupported time unit", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR in event definition: unsupported time unit", __FILE__, __LINE__ );
 
   };
 
   calendarType set_calender = getCalendarType ();
 
   if ( set_calender == CALENDAR_NOT_SET )
-	 abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
+	 yac_internal_abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
 
   event->startdate = newDateTime(startdate);
-  if ( event->startdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  if ( event->startdate == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
   event->currentdate = newDateTime(startdate);
-  if ( event->currentdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  if ( event->currentdate == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
   event->stopdate = newDateTime(stopdate);
-  if ( event->stopdate == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  if ( event->stopdate == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
   char timedelta_str[MAX_TIMEDELTA_STR_LEN];
 
   event->coupling = newEvent("Coupling", (char *) startdate, (char *) startdate, (char *) stopdate,
                              timedeltaToString(event->coupling_time_step, timedelta_str), NULL );
 
-  if ( event->coupling == NULL ) abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+  if ( event->coupling == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
   #ifdef VERBOSE
   char datetime_str[MAX_DATETIME_STR_LEN];
@@ -185,12 +185,12 @@ void event_add ( int event_id,
 
 /* ---------------------------------------------------------------------- */
 
-void event_update ( int event_id ) {
+void yac_event_update ( int event_id ) {
 
    /* Get the event from the handle */
 
    struct event * event;
-   event = unique_id_to_pointer(event_id);
+   event = yac_unique_id_to_pointer(event_id);
 
    if ( event->is_set == 0 ) {
       printf ("event_update: Event is initialised, but not filled with data.\n");
@@ -202,12 +202,12 @@ void event_update ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-int event_check ( int event_id ) {
+int yac_event_check ( int event_id ) {
 
   /* Get the event from the handle */
 
   struct event * event;
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   /* Return value action:
      --------------------
@@ -258,12 +258,12 @@ int event_check ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-void event_free ( int event_id ) {
+void yac_event_free ( int event_id ) {
 
   /* Get the event from the handle */
 
   struct event * event;
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   deallocateDateTime(event->startdate);
   deallocateDateTime(event->currentdate);
@@ -282,33 +282,33 @@ void event_free ( int event_id ) {
 
 /* ---------------------------------------------------------------------- */
 
-int get_event_lag ( int event_id ) {
+int yac_get_event_lag ( int event_id ) {
 
   struct event * event;
 
   /* Get the event from the handle */
 
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   return event->lag;
 }
 
 /* ---------------------------------------------------------------------- */
 
-int get_event_time_operation ( int event_id ) {
+int yac_get_event_time_operation ( int event_id ) {
 
   struct event * event;
 
   /* Get the event from the handle */
 
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   return event->time_operation;
 }
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
+char * yac_get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
   memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 
@@ -316,7 +316,7 @@ char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
   /* Get the event from the handle */
 
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   timedeltaToString(event->coupling_time_step,timedelta_str);
 
@@ -326,7 +326,7 @@ char * get_event_coupling_timestep ( int event_id, char * timedelta_str ) {
 
 /* ---------------------------------------------------------------------- */
 
-char * get_event_model_timestep ( int event_id, char * timedelta_str ) {
+char * yac_get_event_model_timestep ( int event_id, char * timedelta_str ) {
 
   memset(timedelta_str,'\0',MAX_TIMEDELTA_STR_LEN);
 
@@ -334,7 +334,7 @@ char * get_event_model_timestep ( int event_id, char * timedelta_str ) {
 
   /* Get the event from the handle */
 
-  event = unique_id_to_pointer(event_id);
+  event = yac_unique_id_to_pointer(event_id);
 
   timedeltaToString(event->model_time_step,timedelta_str);
 

@@ -118,7 +118,7 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                       points_idx, unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -134,13 +134,13 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 
    struct communicator * comm;
 
-   comm = get_domain_comm(get_local_domain(search));
+   comm = yac_get_domain_comm(yac_get_local_domain(search));
 
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(search);
-   target_domain_name = get_remote_domain_name(search);
+   source_domain_name = yac_get_local_domain_name(search);
+   target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -161,23 +161,23 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange);
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
 
 struct interpolation_method *
-new_interpolation_method_avg_mask(struct global_search * search,
-                                  struct domain * domain,
-                                  char const * stack_name,
-                                  struct points *** points,
-                                  struct mask *** masks,
-                                  unsigned num_pointsets,
-                                  unsigned points_idx,
-                                  unsigned use_source_mask,
-                                  unsigned partial_coverage) {
+yac_new_interpolation_method_avg_mask(struct global_search * search,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
+                                      unsigned points_idx,
+                                      unsigned use_source_mask,
+                                      unsigned partial_coverage) {
 
    struct interpolation_method_avg * method;
 
@@ -195,50 +195,51 @@ new_interpolation_method_avg_mask(struct global_search * search,
    method->masks = masks;
    method->num_pointsets = num_pointsets;
 
-   init_interpolation_method((struct interpolation_method *)method, search);
+   yac_init_interpolation_method((struct interpolation_method *)method, search);
    generate_interpolation_method_avg_tag(method, stack_name);
 
    // ensure that the right point data is available
 
    if (num_pointsets == 0)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): missing "
-                     "data points.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): missing "
+                                  "data points.", __FILE__, __LINE__);
 
    if ((points_idx >= num_pointsets) || (points_idx < 0))
-      abort_message ("ERROR(new_interpolation_method_avg_mask): invalid "
-                     "points_idx.", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): invalid "
+                                  "points_idx.", __FILE__, __LINE__);
 
    if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
-                     "data available", __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): no point set "
+                                  "data available", __FILE__, __LINE__);
    if (points[0][points_idx]->location != CORNER)
-      abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
-                     "have wrong location type (needs to be CORNER).",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                                  "have wrong location type (needs to be CORNER).",
+                                  __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
 
 struct interpolation_method *
-new_interpolation_method_avg(struct global_search * search,
-                             struct domain * domain,
-                             char const * stack_name,
-                             struct points *** points,
-                             struct mask *** masks,
-                             unsigned num_pointsets,
-                             unsigned points_idx,
-                             unsigned partial_coverage) {
+yac_new_interpolation_method_avg(struct global_search * search,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 unsigned points_idx,
+                                 unsigned partial_coverage) {
 
    // ignore source mask is the current default,
    // test_field_interpolation_parallel2 relies on this
    unsigned use_source_mask = 0;
 
-   return new_interpolation_method_avg_mask(search, domain, stack_name, points,
-                                            masks, num_pointsets, points_idx,
-                                            use_source_mask, partial_coverage);
+   return yac_new_interpolation_method_avg_mask(search, domain, stack_name, points,
+                                                masks, num_pointsets, points_idx,
+                                                use_source_mask, partial_coverage);
 }
 
-static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
+static void
+insertion_sort_int(int element, int * a, unsigned * curr_length) {
 
    unsigned i, j;
 
@@ -272,9 +273,9 @@ static void insertion_sort_int(int element, int * a, unsigned * curr_length) {
   * that the points specified in the put_to_front array are at the
   * beginning of the three arrays
   */
-static
-void reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
-                    int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
+static void
+reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
+               int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
 
    unsigned i, j;
 
@@ -353,7 +354,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       unsigned new_num_tgt_to_src_deps = 0;;
       unsigned * new_num_src_per_tgt;
 
-      new_compact_tgt_to_src_deps = malloc(get_total_num_dependencies(*(data->compact_tgt_to_src)) *
+      new_compact_tgt_to_src_deps = malloc(yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
                                            sizeof(*new_compact_tgt_to_src_deps));
       new_num_src_per_tgt = malloc(data->num_points * sizeof(*new_num_src_per_tgt));
    
@@ -386,7 +387,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
             // copy the target to source point dependencies for the current target point
             if (i < *(data->num_interpolated_points)) {
                memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-                      get_dependencies_of_element(*(data->compact_tgt_to_src),i),
+                      yac_get_dependencies_of_element(*(data->compact_tgt_to_src),i),
                       data->compact_tgt_to_src->num_deps_per_element[i] *
                       sizeof(*new_compact_tgt_to_src_deps));
                new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
@@ -408,14 +409,14 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
       data->tgt_to_subdomain = realloc(data->tgt_to_subdomain,
                                        new_num_interpolated_points *
                                        sizeof(*(data->tgt_to_subdomain)));
-      free_dep_list(data->compact_tgt_to_src);
+      yac_free_dep_list(data->compact_tgt_to_src);
       new_num_src_per_tgt = realloc(new_num_src_per_tgt, new_num_interpolated_points *
                                     sizeof(*new_num_src_per_tgt));
       new_compact_tgt_to_src_deps = realloc(new_compact_tgt_to_src_deps,
                                             new_num_tgt_to_src_deps *
                                             sizeof(*new_compact_tgt_to_src_deps));
-      set_dependencies(data->compact_tgt_to_src, new_num_interpolated_points,
-                       new_num_src_per_tgt, new_compact_tgt_to_src_deps);
+      yac_set_dependencies(data->compact_tgt_to_src, new_num_interpolated_points,
+                           new_num_src_per_tgt, new_compact_tgt_to_src_deps);
    }
 }
 
@@ -451,7 +452,7 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
    unsigned i, j;
    struct domain * domain = method_avg->domain;
 
-   comm_rank = get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    for (i = 0; i < *(data->num_interpolated_points); ++i) {
    //check for remote points that are required for the interpolation
@@ -460,16 +461,16 @@ check_for_remote_points(int ** remote_points, unsigned * num_remote_points,
       unsigned num_src_points;
       int const * global_src_ids;
 
-      src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
+      src_points = yac_get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       num_src_points = data->compact_tgt_to_src->num_deps_per_element[i];
-      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i],
-                                      CORNER);
+      global_src_ids = yac_get_global_ids(domain, data->tgt_to_subdomain[i],
+                                          CORNER);
 
       // store requests to other source processes if necessary
       for (j = 0; j < num_src_points; ++j) {
 
-         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
-                           src_points[j], (unsigned *)&rank)) {
+         if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
+                               src_points[j], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
                ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
@@ -516,7 +517,7 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
    if (num_other_subdomain_points != 0) {
 
       unsigned num_subdomains;
-      num_subdomains = get_num_subdomains(domain);
+      num_subdomains = yac_get_num_subdomains(domain);
 
       unsigned * matching_ids_idx;
       unsigned num_matching_ids;
@@ -537,9 +538,9 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
          // search in the current subdomains for the points in the open list
          // (it is ensured that other_subdomain_points (computed by
          //  check_for_remote_points) is sorted)
-         match_global_ids(domain, i, CORNER, other_subdomain_points,
-                          num_open_other_subdomain_points, NULL, matching_ids_idx,
-                          &num_matching_ids, temp_local_ids, 0);
+         yac_match_global_ids(domain, i, CORNER, other_subdomain_points,
+                              num_open_other_subdomain_points, NULL, matching_ids_idx,
+                              &num_matching_ids, temp_local_ids, 0);
 
          // set the subdomain index and the local index for the points that
          // where found in the current domain
@@ -624,7 +625,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    double * weights;
    unsigned num_src_indices;
 
-   num_tgt_to_src_deps = get_total_num_dependencies(*(data->compact_tgt_to_src));
+   num_tgt_to_src_deps = yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
 
    src_indices = malloc(3 * num_tgt_to_src_deps * sizeof(*src_indices));
    num_src_per_tgt = malloc(*(data->num_interpolated_points) * sizeof(*num_src_per_tgt));
@@ -633,7 +634,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    weights = malloc(num_tgt_to_src_deps * sizeof(*weights));
 
    int rank, comm_rank;
-   comm_rank = get_comm_rank(get_domain_comm(domain));
+   comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
@@ -641,13 +642,13 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       unsigned const * src_points;
       int const * global_src_ids;
 
-      src_points = get_dependencies_of_element(*(data->compact_tgt_to_src), i);
-      global_src_ids = get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
+      src_points = yac_get_dependencies_of_element(*(data->compact_tgt_to_src), i);
+      global_src_ids = yac_get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
 
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
+         if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
                            src_points[k], (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
@@ -696,9 +697,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    plan = malloc(1 * sizeof(*plan));
 
-   init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
-                                     src_indices, num_src_per_tgt, weights,
-                                     num_remote_points_, num_pointsets);
+   yac_init_interpolation_plan_element_wpointsum(plan, *(data->num_interpolated_points),
+                                                 src_indices, num_src_per_tgt, weights,
+                                                 num_remote_points_, num_pointsets);
 
    free(num_remote_points_);
    free(num_src_per_tgt);
@@ -712,9 +713,10 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
  * callback routine passed to exchange_results_init by
  * do_search_interpolation_method_avg
  */
-static void do_search_continue_avg(void * user_data,
-                                   int * global_ids_to_remove,
-                                   unsigned num_global_ids) {
+static void
+do_search_continue_avg(void * user_data,
+                       int * global_ids_to_remove,
+                       unsigned num_global_ids) {
 
    struct search_data_avg * data;
    struct interpolation_method_avg * method_avg;
@@ -823,7 +825,7 @@ static void do_search_continue_avg(void * user_data,
          method_avg->data_request+1);
 
    free(data->tgt_to_subdomain);
-   free_dep_list(data->compact_tgt_to_src);
+   yac_free_dep_list(data->compact_tgt_to_src);
    free(data->compact_tgt_to_src);
    free(data);
 
@@ -839,8 +841,9 @@ static void do_search_continue_avg(void * user_data,
  *                        source points
  * @param[in]  mask       source points mask
  */
-static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
-                       struct mask * mask) {
+static void
+check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
+           struct mask * mask) {
 
    unsigned i, j;
 
@@ -853,7 +856,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
          unsigned const * source_points;
 
          num_source_points = tgt_to_src.num_deps_per_element[i];
-         source_points = get_dependencies_of_element(tgt_to_src, i);
+         source_points = yac_get_dependencies_of_element(tgt_to_src, i);
 
          unsigned num_masked_points = 0;
 
@@ -928,7 +931,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                unsigned const * curr_deps;
 
-               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
+               curr_deps = yac_get_dependencies_of_element(tgt_to_src[j], i);
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,
@@ -951,7 +954,7 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
                unsigned const * curr_deps;
 
-               curr_deps = get_dependencies_of_element(tgt_to_src[j], i);
+               curr_deps = yac_get_dependencies_of_element(tgt_to_src[j], i);
 
                ENSURE_ARRAY_SIZE(compact_tgt_to_src_deps,
                                  compact_tgt_to_src_deps_array_size,
@@ -988,8 +991,8 @@ static void check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                                      num_compact_tgt_to_src_deps *
                                      sizeof(*compact_tgt_to_src_deps));
          
-   set_dependencies(compact_tgt_to_src, *num_interpolated_points,
-                    num_src_per_tgt, compact_tgt_to_src_deps);
+   yac_set_dependencies(compact_tgt_to_src, *num_interpolated_points,
+                        num_src_per_tgt, compact_tgt_to_src_deps);
 }
 
 static void
@@ -1021,7 +1024,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       unsigned num_subdomains;
 
       num_subdomains =
-         get_num_subdomains(method_avg->domain);
+         yac_get_num_subdomains(method_avg->domain);
 
       tgt_to_src = malloc(num_subdomains * sizeof(*tgt_to_src));
 
@@ -1029,9 +1032,9 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
-         do_point_search_p3(get_subdomain_grid_search(method_avg->search, i), x_coordinates,
-                            y_coordinates, num_points, tgt_to_src+i,
-                            points[i][points_idx]);
+         yac_do_point_search_p3(yac_get_subdomain_grid_search(method_avg->search, i), x_coordinates,
+                                y_coordinates, num_points, tgt_to_src+i,
+                                points[i][points_idx]);
 
       // check for masked source points
       enum masked * is_masked;
@@ -1092,7 +1095,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       // cleanup
       for (i = 0; i < num_subdomains; ++i)
-         free_dep_list(tgt_to_src+i);
+         yac_free_dep_list(tgt_to_src+i);
       free(tgt_to_src);
 
       // store data that is to be passed to do_search_continue_avg
@@ -1123,10 +1126,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
-   exchange_results_init(method[0], global_ids, *num_interpolated_points,
+   yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
                          num_points,
                          method_avg->tags.global_id_exchange,
-                         get_domain_comm(method_avg->domain),
+                         yac_get_domain_comm(method_avg->domain),
                          do_search_continue_avg, user_data);
 }
 
@@ -1137,9 +1140,9 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   exchange_results_finish((struct interpolation_method *)method_avg,
+   yac_exchange_results_finish((struct interpolation_method *)method_avg,
                            method_avg->tags.global_id_exchange,
-                           get_domain_comm(method_avg->domain));
+                           yac_get_domain_comm(method_avg->domain));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

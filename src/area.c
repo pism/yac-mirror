@@ -46,7 +46,7 @@
 
 // an area of 20m x 20m on the Earth Surface is equivalent to an area on the unit sphere:
 
-double area_tol () {
+double yac_area_tol () {
   return 0.02 / EarthRadius;
 }
 
@@ -55,13 +55,13 @@ static inline double scalar_product(double a[], double b[]);
 static inline double inner_angle ( double plat, double plon,
                                    double qlon, double qlat );
 
-static double partial_area ( double a_lon, double a_lat,
+static double yac_partial_area ( double a_lon, double a_lat,
                              double b_lon, double b_lat,
                              double c_lon, double c_lat );
 
 /* ----------------------------------- */
 
-double cell_approx_area ( struct grid_cell cell ) {
+double yac_cell_approx_area ( struct grid_cell cell ) {
 
   /* adopted from Robert.G. Chamberlain and William.H. Duquette */
 
@@ -82,7 +82,7 @@ double cell_approx_area ( struct grid_cell cell ) {
 
 /* ----------------------------------- */
 
-double triangle_area ( struct grid_cell cell ) {
+double yac_triangle_area ( struct grid_cell cell ) {
 
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -165,7 +165,7 @@ double triangle_area ( struct grid_cell cell ) {
 
 /* ----------------------------------- */
 
-double cell_area ( struct grid_cell cell ) {
+double yac_cell_area ( struct grid_cell cell ) {
 
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
@@ -246,7 +246,7 @@ double cell_area ( struct grid_cell cell ) {
 
 /* ----------------------------------- */
 
-double girards_area ( struct grid_cell cell  ) {
+double yac_girards_area ( struct grid_cell cell  ) {
 
   /* Bevis and Cambareri, 1987
 
@@ -266,11 +266,11 @@ double girards_area ( struct grid_cell cell  ) {
   double * theta = malloc ( M * sizeof(theta[0]) );
 
   for ( m = 0; m < M; m++ ) {
-     theta[m] = partial_area(cell.coordinates_x[(m+1)%M], cell.coordinates_y[(m+1)%M],
+     theta[m] = yac_partial_area(cell.coordinates_x[(m+1)%M], cell.coordinates_y[(m+1)%M],
                              cell.coordinates_x[(m+2)%M], cell.coordinates_y[(m+2)%M],
                              cell.coordinates_x[m%M], cell.coordinates_y[m%M]);
      if ( theta[m] < tol ) {
-       area = cell3d_area ( cell );
+       area = yac_cell3d_area ( cell );
        return area;
      }
   }
@@ -288,14 +288,14 @@ double girards_area ( struct grid_cell cell  ) {
 
   free ( theta );
 
-  if ( area <= 0.0 ) area = cell3d_area ( cell );
+  if ( area <= 0.0 ) area = yac_cell3d_area ( cell );
 
   return area;
 }
 
 /* ----------------------------------- */
 
-double cell3d_area( struct grid_cell cell ) {
+double yac_cell3d_area ( struct grid_cell cell ) {
 
    /* http://geomalgorithms.com/a01-_area.html */
 
@@ -478,8 +478,8 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   double const tol = 1e-8;
 
   if (fabs(a[2] - b[2]) > tol)
-    abort_message("ERROR: latitude of both corners is not identical\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: latitude of both corners is not identical\n",
+                                __FILE__, __LINE__);
 
   double h = fabs(a[2]);
 
@@ -497,7 +497,7 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   double middle_lat[3] = {a[0]+b[0], a[1]+b[1], a[2]};
   double scale = sqrt(middle_lat[0]*middle_lat[0]+middle_lat[1]*middle_lat[1]);
 
-  if (scale == 0) abort_message("internal error", __FILE__, __LINE__);
+  if (scale == 0) yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
   scale = sqrt(1.0 - a[2]*a[2]) / scale;
 
@@ -536,7 +536,7 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   }
 }
 
-double pole_area ( struct grid_cell cell ) {
+double yac_pole_area ( struct grid_cell cell ) {
 
   double area = 0.0;
 
@@ -604,7 +604,7 @@ double pole_area ( struct grid_cell cell ) {
 
     } else {
 
-      abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
     }
   }
   // return fabs(area) * EarthRadius * EarthRadius;
@@ -619,7 +619,7 @@ double pole_area ( struct grid_cell cell ) {
   * grid cell edges (great circle and circle of latitude)
   *
   */
-double huiliers_area(struct grid_cell cell) {
+double yac_huiliers_area (struct grid_cell cell) {
 
   if (cell.num_corners < 2) return 0;
 
@@ -680,9 +680,9 @@ double huiliers_area(struct grid_cell cell) {
 
 /* ----------------------------------- */
 
-double partial_area ( double a_lon, double a_lat,
-                      double b_lon, double b_lat,
-                      double c_lon, double c_lat ) {
+double yac_partial_area ( double a_lon, double a_lat,
+                          double b_lon, double b_lat,
+                          double c_lon, double c_lat ) {
 
   double theta;
   double angle_f;

@@ -29,8 +29,8 @@ int main (void) {
 
    for (i = 0; i < 10; ++i) {
 
-      bisection_search(search_data, data_length, axis_data, axis_length, 
-                       position, found, 0);
+      yac_bisection_search(search_data, data_length, axis_data, axis_length, 
+                           position, found, 0);
    }
 
    return (EXIT_SUCCESS);

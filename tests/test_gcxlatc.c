@@ -134,13 +134,13 @@ int main (void) {
    {
       struct point ref_p, ref_q;
 
-      loncxlatc((struct edge){.points = {{.lon = 30*rad, .lat = 50*rad},
-                                         {.lon = 30*rad, .lat = 70*rad}},
-                              .edge_type = LON_CIRCLE},
-                (struct edge){.points = {{.lon = 10*rad, .lat = 60*rad},
-                                         {.lon = 40*rad, .lat = 60*rad}},
-                              .edge_type = LAT_CIRCLE},
-                &ref_p, &ref_q);
+      yac_loncxlatc((struct edge){.points = {{.lon = 30*rad, .lat = 50*rad},
+                                             {.lon = 30*rad, .lat = 70*rad}},
+                                  .edge_type = LON_CIRCLE},
+                    (struct edge){.points = {{.lon = 10*rad, .lat = 60*rad},
+                                             {.lon = 40*rad, .lat = 60*rad}},
+                                  .edge_type = LAT_CIRCLE},
+                    &ref_p, &ref_q);
 
       test_gcxlatc(30, 70,                       // point a
                    30, 70,                       // point b
@@ -156,13 +156,13 @@ int main (void) {
    {
       struct point ref_p, ref_q;
 
-      loncxlatc((struct edge){.points = {{.lon = 15*rad, .lat = -30*rad},
-                                         {.lon = 15*rad, .lat =  30*rad}},
-                              .edge_type = LON_CIRCLE},
-                (struct edge){.points = {{.lon = 10*rad, .lat = 10*rad},
-                                         {.lon = 20*rad, .lat = 10*rad}},
-                              .edge_type = LAT_CIRCLE},
-                &ref_p, &ref_q);
+      yac_loncxlatc((struct edge){.points = {{.lon = 15*rad, .lat = -30*rad},
+                                             {.lon = 15*rad, .lat =  30*rad}},
+                                  .edge_type = LON_CIRCLE},
+                    (struct edge){.points = {{.lon = 10*rad, .lat = 10*rad},
+                                             {.lon = 20*rad, .lat = 10*rad}},
+                                  .edge_type = LAT_CIRCLE},
+                    &ref_p, &ref_q);
 
       test_gcxlatc(15, 10,                       // point a
                    15, 10,                       // point b
@@ -215,7 +215,7 @@ int main (void) {
       double d[3] = {-0.1772448664054937, -0.5455036073850148, -0.8191520442889918};
       double p[3], q[3];
 
-      gcxlatc_vec(a, b, c, d, p, q);
+      yac_gcxlatc_vec(a, b, c, d, p, q);
    }
    return TEST_EXIT_CODE;
 }
@@ -228,5 +228,5 @@ void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             GREAT_CIRCLE, LAT_CIRCLE,
             lon_ref_p, lat_ref_p, lon_ref_q, lat_ref_q, ref_ret_val,
-            gcxlatc, gcxlatc_vec);
+            yac_gcxlatc, yac_gcxlatc_vec);
 }

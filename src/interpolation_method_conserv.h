@@ -60,7 +60,7 @@
  * normalisation options for conservative interpolation\n
  * (see SCRIP user manual for a more detailed description of the options)
  */
-enum interpolation_method_conserv_normalisation {
+enum yac_interpolation_method_conserv_normalisation {
    CONSERV_DESTAREA, //!< interpolation values are normalised by the area of
                      //!< the respective target cell
                      //!< (this is the default option)
@@ -91,16 +91,16 @@ enum interpolation_method_conserv_normalisation {
  * @param[in] normalisation    specifies how to do the normalisation
  */
 struct interpolation_method *
-new_interpolation_method_conserv ( struct global_search * search,
-                                   struct domain * domain,
-                                   char const * stack_name,
-                                   struct points *** points,
-                                   struct mask *** masks,
-                                   unsigned num_pointsets,
-                                   unsigned points_idx,
-                                   int enforced_conserv,
-                                   int partial_coverage,
-                                   enum interpolation_method_conserv_normalisation normalisation );
+yac_new_interpolation_method_conserv ( struct global_search * search,
+                                       struct domain * domain,
+                                       char const * stack_name,
+                                       struct points *** points,
+                                       struct mask *** masks,
+                                       unsigned num_pointsets,
+                                       unsigned points_idx,
+                                       int enforced_conserv,
+                                       int partial_coverage,
+                                       enum yac_interpolation_method_conserv_normalisation normalisation );
 
 /**
  * constructor for a interpolation method of type interpolation_method_conserv
@@ -127,16 +127,16 @@ new_interpolation_method_conserv ( struct global_search * search,
  *
  */
 struct interpolation_method *
-new_interpolation_method_conserv_mask (struct global_search * search,
-                                       struct domain * domain,
-                                       char const * stack_name,
-                                       struct points *** points,
-                                       struct mask *** masks,
-                                       unsigned num_pointsets,
-                                       unsigned points_idx,
-                                       int enforced_conserv,
-                                       int partial_coverage,
-                                       enum interpolation_method_conserv_normalisation normalisation,
-                                       unsigned use_source_mask);
+yac_new_interpolation_method_conserv_mask (struct global_search * search,
+                                           struct domain * domain,
+                                           char const * stack_name,
+                                           struct points *** points,
+                                           struct mask *** masks,
+                                           unsigned num_pointsets,
+                                           unsigned points_idx,
+                                           int enforced_conserv,
+                                           int partial_coverage,
+                                           enum yac_interpolation_method_conserv_normalisation normalisation,
+                                           unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_CONSERV_H

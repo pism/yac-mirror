@@ -106,9 +106,9 @@
 
 */
 #ifdef USE_MPI
-     void get_localcomm ( MPI_Fint *local_communicator, int comp_id );
+     void yac_get_localcomm ( MPI_Fint *local_communicator, int comp_id );
 #else
-     void get_localcomm ( int *local_communicator, int comp_id );
+     void yac_get_localcomm ( int *local_communicator, int comp_id );
 #endif
 
 #ifdef USE_MPI

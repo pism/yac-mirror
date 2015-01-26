@@ -69,17 +69,17 @@
  *
  */
 struct interpolation_method *
-new_interpolation_method_patch ( struct global_search * search,
-                                 struct domain * domain,
-                                 char const * stack_name,
-                                 struct points *** points,
-                                 struct mask *** masks,
-                                 unsigned num_pointsets,
-                                 unsigned polynom_order,
-                                 unsigned gauss_order,
-                                 unsigned extent_source_patch,
-                                 unsigned allow_extrapolation,
-                                 unsigned points_idx );
+yac_new_interpolation_method_patch ( struct global_search * search,
+                                     struct domain * domain,
+                                     char const * stack_name,
+                                     struct points *** points,
+                                     struct mask *** masks,
+                                     unsigned num_pointsets,
+                                     unsigned polynom_order,
+                                     unsigned gauss_order,
+                                     unsigned extent_source_patch,
+                                     unsigned allow_extrapolation,
+                                     unsigned points_idx );
 
 /**
  * constructor for a interpolation method of type interpolation_method_patch
@@ -98,17 +98,17 @@ new_interpolation_method_patch ( struct global_search * search,
  *
  */
 struct interpolation_method *
-new_interpolation_method_patch_mask ( struct global_search * search,
-                                      struct domain * domain,
-                                      char const * stack_name,
-                                      struct points *** points,
-                                      struct mask *** masks,
-                                      unsigned num_pointsets,
-                                      unsigned polynom_order,
-                                      unsigned gauss_order,
-                                      unsigned extent_source_patch,
-                                      unsigned allow_extrapolation,
-                                      unsigned points_idx,
-                                      unsigned use_source_mask );
+yac_new_interpolation_method_patch_mask ( struct global_search * search,
+                                          struct domain * domain,
+                                          char const * stack_name,
+                                          struct points *** points,
+                                          struct mask *** masks,
+                                          unsigned num_pointsets,
+                                          unsigned polynom_order,
+                                          unsigned gauss_order,
+                                          unsigned extent_source_patch,
+                                          unsigned allow_extrapolation,
+                                          unsigned points_idx,
+                                          unsigned use_source_mask );
 
 #endif // INTERPOLATION_METHOD_PATCH_H

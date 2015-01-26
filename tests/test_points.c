@@ -57,24 +57,24 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {3, 3};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing
       //---------------
-      init_points(&points, reg_grid, CORNER, points_coord_x, points_coord_y);
+      yac_init_points(&points, reg_grid, CORNER, points_coord_x, points_coord_y);
 
-      point_grid = get_point_grid(&points);
+      point_grid = yac_get_point_grid(&points);
 
-      if (get_num_grid_corners(point_grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
-      if (get_num_grid_cells(point_grid) != 4) PUT_ERR("error in get_num_grid_cells\n")
-      if (get_num_grid_edges(point_grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
+      if (yac_get_num_grid_corners(point_grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
+      if (yac_get_num_grid_cells(point_grid) != 4) PUT_ERR("error in get_num_grid_cells\n")
+      if (yac_get_num_grid_edges(point_grid) != 12) PUT_ERR("error in get_num_grid_edges\n")
 
-      get_coordinate_array_sizes(reg_grid, CORNER, coordinate_array_sizes);
+      yac_get_coordinate_array_sizes(reg_grid, CORNER, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
          PUT_ERR("error in get_coordinate_array_sizes\n")
-      if (get_data_size(points) != 9)
+      if (yac_get_data_size(points) != 9)
          PUT_ERR("error in get_data_size\n")
 
       double ref_coordinates[9][2] = {{0.1,0.1},{1.1,0.1},{2.1,0.1},
@@ -82,14 +82,14 @@ int main (void) {
                                       {0.1,2.1},{1.1,2.1},{2.1,2.1}};
       double coordinates[2];
       for (i = 0; i < 9; ++i) {
-         get_point_coordinates(&points, i, coordinates);
+         yac_get_point_coordinates(&points, i, coordinates);
          if (coordinates[0] != ref_coordinates[i][0] ||
              coordinates[1] != ref_coordinates[i][1])
             PUT_ERR("error in get_point_coordinates");
       }
 
-      free_points(&points);
-      delete_grid(reg_grid);
+      yac_free_points(&points);
+      yac_delete_grid(reg_grid);
    }
 
    { // testing points that are defined in the cells of the base grid
@@ -108,38 +108,38 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {2, 2};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing
       //---------------
-      init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
+      yac_init_points(&points, reg_grid, CELL, points_coord_x, points_coord_y);
 
-      point_grid = get_point_grid(&points);
+      point_grid = yac_get_point_grid(&points);
 
-      if (get_num_grid_corners(point_grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
-      if (get_num_grid_cells(point_grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
-      if (get_num_grid_edges(point_grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
+      if (yac_get_num_grid_corners(point_grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
+      if (yac_get_num_grid_cells(point_grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
+      if (yac_get_num_grid_edges(point_grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
 
-      get_coordinate_array_sizes(reg_grid, CELL, coordinate_array_sizes);
+      yac_get_coordinate_array_sizes(reg_grid, CELL, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
          PUT_ERR("error in get_coordinate_array_sizes\n")
-      if (get_data_size(points) != 4)
+      if (yac_get_data_size(points) != 4)
          PUT_ERR("error in get_data_size\n")
 
       double ref_coordinates[4][2] = {{0.5,0.5},{1.5,0.5},
                                       {0.5,1.5},{1.5,1.5}};
       double coordinates[2];
       for (i = 0; i < 4; ++i) {
-         get_point_coordinates(&points, i, coordinates);
+         yac_get_point_coordinates(&points, i, coordinates);
          if (coordinates[0] != ref_coordinates[i][0] ||
              coordinates[1] != ref_coordinates[i][1])
             PUT_ERR("error in get_point_coordinates");
       }
 
-      free_points(&points);
-      delete_grid(reg_grid);
+      yac_free_points(&points);
+      yac_delete_grid(reg_grid);
    }
 
    { // testing points that are defined on the edges of the base grid
@@ -157,30 +157,30 @@ int main (void) {
       unsigned coordinate_array_sizes[2];
       unsigned ref_coordinate_array_sizes[2] = {12, 12};
 
-      reg_grid = reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
+      reg_grid = yac_reg2d_grid_new(grid_coord_x, grid_coord_y, num_cells, cyclic);
 
       //---------------
       // testing
       //---------------
-      init_points(&points, reg_grid, EDGE, points_coord_x, points_coord_y);
+      yac_init_points(&points, reg_grid, EDGE, points_coord_x, points_coord_y);
 
-      get_coordinate_array_sizes(reg_grid, EDGE, coordinate_array_sizes);
+      yac_get_coordinate_array_sizes(reg_grid, EDGE, coordinate_array_sizes);
       if (coordinate_array_sizes[0] != ref_coordinate_array_sizes[0] ||
           coordinate_array_sizes[1] != ref_coordinate_array_sizes[1])
          PUT_ERR("error in get_coordinate_array_sizes\n")
-      if (get_data_size(points) != 12)
+      if (yac_get_data_size(points) != 12)
          PUT_ERR("error in get_data_size\n")
 
       double coordinates[2];
       for (i = 0; i < 4; ++i) {
-         get_point_coordinates(&points, i, coordinates);
+         yac_get_point_coordinates(&points, i, coordinates);
          if (coordinates[0] != points_coord_x[i] ||
              coordinates[1] != points_coord_y[i])
             PUT_ERR("error in get_point_coordinates");
       }
 
-      free_points(&points);
-      delete_grid(reg_grid);
+      yac_free_points(&points);
+      yac_delete_grid(reg_grid);
    }
 
    return TEST_EXIT_CODE;

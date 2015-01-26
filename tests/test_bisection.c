@@ -79,8 +79,8 @@ int main (void) {
       axis_data[i] = (double)i;
    }
 
-   bisection_search(search_data, data_length, axis_data, axis_length, position,
-                    found, 0);
+   yac_bisection_search(search_data, data_length, axis_data, axis_length, position,
+                        found, 0);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -99,8 +99,8 @@ int main (void) {
       axis_data[i] = (double)(axis_length-1-i);
    }
 
-   bisection_search(search_data, data_length, axis_data, axis_length, position,
-                    found, 0);
+   yac_bisection_search(search_data, data_length, axis_data, axis_length, position,
+                        found, 0);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -125,8 +125,8 @@ int main (void) {
    }
 
    for (i = 0; i < nbr_tests; ++i) {
-      bisection_search(test_data, test_length, axis_data, axis_length, position,
-                       found, 0);
+      yac_bisection_search(test_data, test_length, axis_data, axis_length, position,
+                           found, 0);
    }
 
    int axis_data_int[axis_length];
@@ -146,7 +146,7 @@ int main (void) {
    puts ("------ ascending axis data -----");
 #endif
 
-   bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
+   yac_bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {
@@ -164,7 +164,7 @@ int main (void) {
       axis_data_int[i] = i;
    }
 
-   bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
+   yac_bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
 
 #ifdef VERBOSE
    for (i = 0; i < data_length; ++i) {

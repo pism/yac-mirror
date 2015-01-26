@@ -44,7 +44,7 @@ static char user_defined[]       = "user_defined";
 static char index_based[]        = "index_based";
 static char check[]              = "check";
 
-char * interpolation_enum_to_string(const enum interpolation_list interpolation) {
+char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation) {
    switch (interpolation) {
    case (BILINEAR):
       return bilinear;
@@ -71,7 +71,7 @@ char * interpolation_enum_to_string(const enum interpolation_list interpolation)
    }
 }
 
-char * interpolation_int_to_string(const int interpolation) {
+char * yac_interpolation_int_to_string(const int interpolation) {
    switch (interpolation) {
    case (0):
       return bilinear;
@@ -98,7 +98,7 @@ char * interpolation_int_to_string(const int interpolation) {
    }
 }
 
-enum interpolation_list interpolation_enum_from_string(const char * interpolation) {
+enum yac_interpolation_list yac_interpolation_enum_from_string(const char * interpolation) {
    if (strcmp(interpolation, bilinear) == 0) {
       return BILINEAR;
    } else if (strcmp(interpolation, bicubic) == 0) {
@@ -124,7 +124,7 @@ enum interpolation_list interpolation_enum_from_string(const char * interpolatio
    }
 }
 
-char * verified_interpolation(const char * interpolation) {
+char * yac_verified_interpolation(const char * interpolation) {
    if (strcmp(interpolation, bilinear) == 0) {
       return bilinear;
    } else if (strcmp(interpolation, bicubic) == 0) {

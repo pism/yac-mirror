@@ -71,26 +71,26 @@ int main (void) {
 
    global_comm = mpi_comm_new();
 
-   if (get_comm_size(global_comm) == 4)
+   if (yac_get_comm_size(global_comm) == 4)
    {
 
       int my_global_rank;
 
-      my_global_rank = get_comm_rank(global_comm);
+      my_global_rank = yac_get_comm_rank(global_comm);
 
       struct communicator * comm;
 
-      comm = comm_split(global_comm, my_global_rank < 2, 0);
+      comm = yac_comm_split(global_comm, my_global_rank < 2, 0);
 
       if (my_global_rank < 2)
          submain_src(global_comm, comm);
       else
          submain_tgt(global_comm, comm);
 
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
-   free_communicator(global_comm);
+   yac_free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -166,7 +166,7 @@ void submain_tgt(struct communicator * global_comm,
 
    unsigned i, j, k, my_rank;
 
-   my_rank = get_comm_rank(domain_comm);
+   my_rank = yac_get_comm_rank(domain_comm);
 
    struct grid * grid[2];
    unsigned num_cells[2] = {2,2};
@@ -184,8 +184,8 @@ void submain_tgt(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i)
-      grid[i] = reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
-                               num_cells, cyclic);
+      grid[i] = yac_reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
+                                   num_cells, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -207,31 +207,31 @@ void submain_tgt(struct communicator * global_comm,
        {{-1,-1,0,-1,-1,-1,-1,-1,-1,-1,-1,-1},{-1,-1,-1,-1,-1,-1,0,-1,-1,-1,-1,-1}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
-                              global_corner_ids[my_rank][i],
-                              corner_is_on_rank[my_rank][i],
-                              global_cell_ids[my_rank][i],
-                              cell_is_on_rank[my_rank][i],
-                              global_edge_ids[my_rank][i],
-                              edge_is_on_rank[my_rank][i]);
+      yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
+                                  global_corner_ids[my_rank][i],
+                                  corner_is_on_rank[my_rank][i],
+                                  global_cell_ids[my_rank][i],
+                                  cell_is_on_rank[my_rank][i],
+                                  global_edge_ids[my_rank][i],
+                                  edge_is_on_rank[my_rank][i]);
 
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
 
-   init_domain(&domain, domain_comm, subdomains, 2, "domain 2");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, domain_comm, subdomains, 2, "domain 2");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 1", global_comm, 1, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1);
+   yac_enddef_global_search(search);
 
    struct points points_corner[2], points_cells[2], points_edge[2];
    
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid[i], CORNER, NULL, NULL);
-      init_points(points_cells+i, grid[i], CELL, NULL, NULL);
-      init_points(points_edge+i, grid[i], EDGE, NULL, NULL);
+      yac_init_points(points_corner+i, grid[i], CORNER, NULL, NULL);
+      yac_init_points(points_cells+i, grid[i], CELL, NULL, NULL);
+      yac_init_points(points_edge+i, grid[i], EDGE, NULL, NULL);
    }
 
    struct mask mask_corner[2], mask_cell[2], mask_edge[2];
@@ -247,9 +247,9 @@ void submain_tgt(struct communicator * global_comm,
                                            {0,0,0,0,0,0,0,0,0,0,0,0}}};
 
    for (i = 0; i < 2; ++i) {
-      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
-      init_mask(mask_cell+i, mask_cell_values[my_rank][i], points_cells+i);
-      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
+      yac_init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      yac_init_mask(mask_cell+i, mask_cell_values[my_rank][i], points_cells+i);
+      yac_init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
    }
 
    struct coupling_field * field;
@@ -263,7 +263,7 @@ void submain_tgt(struct communicator * global_comm,
        {mask_cell+1, mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 2", 0, &domain, points_set, mask_set, 3);
+   field = yac_coupling_field_new("field 2", 0, &domain, points_set, mask_set, 3);
 
    { // test interpolation using a target mask (TGT_NO_INTERP)
      // locally no points coordinates are given
@@ -275,15 +275,15 @@ void submain_tgt(struct communicator * global_comm,
       struct field_interpolation_gen * interpolation_gen;
 
       interpolation_gen =
-        new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
-                                             search, "field 1", 1,
-                                             TGT_NO_INTERP);
+        yac_new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
+                                                 search, "field 1", 1,
+                                                 TGT_NO_INTERP);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 2",
                                               "field 1");
 
       //---------------------
@@ -294,7 +294,7 @@ void submain_tgt(struct communicator * global_comm,
                                    {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation, target_data);
+      yac_get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -323,10 +323,10 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a target mask (TGT_IGNORE_MASK)
@@ -340,15 +340,15 @@ void submain_tgt(struct communicator * global_comm,
       struct field_interpolation_gen * interpolation_gen;
 
       interpolation_gen =
-        new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
-                                             search, "field 1", 2,
-                                             TGT_IGNORE_MASK);
+        yac_new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
+                                                 search, "field 1", 2,
+                                                 TGT_IGNORE_MASK);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 2",
                                               "field 1");
 
       //---------------------
@@ -359,7 +359,7 @@ void submain_tgt(struct communicator * global_comm,
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation, target_data);
+      yac_get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -381,10 +381,10 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
-      delete_field_interpolation(interpolation);
-      delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a target mask (TGT_IGNORE_MASK)
@@ -398,15 +398,15 @@ void submain_tgt(struct communicator * global_comm,
       struct field_interpolation_gen * interpolation_gen;
 
       interpolation_gen =
-        new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
-                                             search, "field 1", 0,
-                                             TGT_IGNORE_MASK);
+        yac_new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
+                                                 search, "field 1", 0,
+                                                 TGT_IGNORE_MASK);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 2",
                                               "field 1");
 
       //---------------------
@@ -416,7 +416,7 @@ void submain_tgt(struct communicator * global_comm,
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation, target_data);
+      yac_get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -438,10 +438,10 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation using a target mask (TGT_NO_INTERP)
@@ -455,15 +455,15 @@ void submain_tgt(struct communicator * global_comm,
       struct field_interpolation_gen * interpolation_gen;
 
       interpolation_gen =
-        new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
-                                             search, "field 1", 0,
-                                             TGT_NO_INTERP);
+        yac_new_field_interpolation_gen_tgt_mask(points_set, mask_set, 3, "field 2",
+                                                 search, "field 1", 0,
+                                                 TGT_NO_INTERP);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 2",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 2",
                                               "field 1");
 
       //---------------------
@@ -473,7 +473,7 @@ void submain_tgt(struct communicator * global_comm,
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
       double * target_data[2] = {target_field[0], target_field[1]};
 
-      get_field(interpolation, target_data);
+      yac_get_field(interpolation, target_data);
 
       //----------------------------
       // check interpolation results
@@ -495,21 +495,21 @@ void submain_tgt(struct communicator * global_comm,
       // cleanup
       //--------
 
-      delete_field_interpolation(interpolation);
-      delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    //--------
    // cleanup
    //--------
 
-   coupling_field_delete(field);
-   global_search_delete(search);
-   free_domain(&domain);
+   yac_coupling_field_delete(field);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 }
 
 /*
@@ -580,7 +580,7 @@ void submain_src(struct communicator * global_comm,
 
    int my_rank, i, j, k;
 
-   my_rank = get_comm_rank(domain_comm);
+   my_rank = yac_get_comm_rank(domain_comm);
 
    struct grid * grid[2];
    unsigned num_cells[2] = {4,1};
@@ -600,8 +600,8 @@ void submain_src(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i)
-      grid[i] = reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
-                               num_cells, cyclic);
+      grid[i] = yac_reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
+                                   num_cells, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -623,24 +623,24 @@ void submain_src(struct communicator * global_comm,
        {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},{ 0,-1,-1,-1,-1,-1,-1,-1,-1,-1, 0, 0, 0}}};
 
    for (i = 0; i < 2; ++i)
-      init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
-                              global_corner_ids[my_rank][i],
-                              corner_is_on_rank[my_rank][i],
-                              global_cell_ids[my_rank][i],
-                              cell_is_on_rank[my_rank][i], 
-                              global_edge_ids[my_rank][i], 
-                              edge_is_on_rank[my_rank][i]);
+      yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
+                                  global_corner_ids[my_rank][i],
+                                  corner_is_on_rank[my_rank][i],
+                                  global_cell_ids[my_rank][i],
+                                  cell_is_on_rank[my_rank][i],
+                                  global_edge_ids[my_rank][i],
+                                  edge_is_on_rank[my_rank][i]);
 
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0,subdomain+1};
 
-   init_domain(&domain, domain_comm, subdomains, 2, "domain 1");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, domain_comm, subdomains, 2, "domain 1");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "domain 2", global_comm, 1, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1);
+   yac_enddef_global_search(search);
 
    struct points points_corner[2], points_edge[2];
    double edge_coordinates_x[2][2][13] =
@@ -664,10 +664,10 @@ void submain_src(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i) {
-      init_points(points_corner+i, grid[i], CORNER,
-                  coordinates_x, coordinates_y[my_rank][i]);
-      init_points(points_edge+i, grid[i], EDGE,
-                  edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
+      yac_init_points(points_corner+i, grid[i], CORNER,
+                      coordinates_x, coordinates_y[my_rank][i]);
+      yac_init_points(points_edge+i, grid[i], EDGE,
+                      edge_coordinates_x[my_rank][i], edge_coordinates_y[my_rank][i]);
    }
 
    struct mask mask_corner[2], mask_edge[2];
@@ -682,8 +682,8 @@ void submain_src(struct communicator * global_comm,
 
 
    for (i = 0; i < 2; ++i) {
-      init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
-      init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
+      yac_init_mask(mask_corner+i, mask_corner_values[my_rank][i], points_corner+i);
+      yac_init_mask(mask_edge+i, mask_edge_values[my_rank][i], points_edge+i);
    }
 
    struct coupling_field * field;
@@ -695,17 +695,17 @@ void submain_src(struct communicator * global_comm,
       {{mask_corner+0, mask_edge+0},{mask_corner+1, mask_edge+1}};
    struct mask ** mask_set[2] = {masks_per_subdomain[0], masks_per_subdomain[1]};
 
-   field = coupling_field_new("field 1", 0, &domain, points_set, mask_set, 2);
+   field = yac_coupling_field_new("field 1", 0, &domain, points_set, mask_set, 2);
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
 
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -717,14 +717,14 @@ void submain_src(struct communicator * global_comm,
                                                                     NULL};
 
       interpolation_gen =
-        new_field_interpolation_gen_src(points_set, 2, "field 1", search,
-                                        "field 2", interpolation_method_stack);
+        yac_new_field_interpolation_gen_src(points_set, 2, "field 1", search,
+                                            "field 2", interpolation_method_stack);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
                                               "field 2");
 
       //---------------------
@@ -739,18 +739,18 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation, source_data);
+      yac_put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -759,10 +759,10 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 0, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 0, 1);
 
       //---------------------------
       // set up field interpolation
@@ -774,14 +774,14 @@ void submain_src(struct communicator * global_comm,
                                                                     NULL};
 
       interpolation_gen =
-        new_field_interpolation_gen_src(points_set, 2, "field 1", search,
-                                        "field 2", interpolation_method_stack);
+        yac_new_field_interpolation_gen_src(points_set, 2, "field 1", search,
+                                            "field 2", interpolation_method_stack);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
                                               "field 2");
 
       //---------------------
@@ -796,18 +796,18 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation, source_data);
+      yac_put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
-      delete_field_interpolation(interpolation);
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation without a source and target mask (AVG_IGNORE + TGT_IGNORE_MASK)
@@ -816,10 +816,10 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 0, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 0, 1);
 
       //---------------------------
       // set up field interpolation
@@ -831,14 +831,14 @@ void submain_src(struct communicator * global_comm,
                                                                     NULL};
 
       interpolation_gen =
-        new_field_interpolation_gen_src(points_set, 2, "field 1", search,
-                                        "field 2", interpolation_method_stack);
+        yac_new_field_interpolation_gen_src(points_set, 2, "field 1", search,
+                                            "field 2", interpolation_method_stack);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
                                               "field 2");
 
       //---------------------
@@ -853,18 +853,18 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation, source_data);
+      yac_put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_field_interpolation(interpolation);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    { // test interpolation using a source and target mask (AVG_PARTIAL + TGT_NO_INTERP)
@@ -873,10 +873,10 @@ void submain_src(struct communicator * global_comm,
       struct interpolation_method * method_fixed, * method_avg;
       double fixed_value = 1337 + 1;
 
-      method_fixed = new_interpolation_method_fixed(fixed_value, search);
+      method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
       method_avg =
-        new_interpolation_method_avg_mask(search, &domain, "avg stack",
-                                          points_set, mask_set, 2, 0, 1, 1);
+        yac_new_interpolation_method_avg_mask(search, &domain, "avg stack",
+                                              points_set, mask_set, 2, 0, 1, 1);
 
       //---------------------------
       // set up field interpolation
@@ -888,14 +888,14 @@ void submain_src(struct communicator * global_comm,
                                                                     NULL};
 
       interpolation_gen =
-        new_field_interpolation_gen_src(points_set, 2, "field 1", search,
-                                        "field 2", interpolation_method_stack);
+        yac_new_field_interpolation_gen_src(points_set, 2, "field 1", search,
+                                            "field 2", interpolation_method_stack);
 
-      enddef_field_interpolation_gen(interpolation_gen);
+      yac_enddef_field_interpolation_gen(interpolation_gen);
 
       struct field_interpolation * interpolation;
 
-      interpolation = get_field_interpolation(interpolation_gen, "field 1",
+      interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
                                               "field 2");
 
       //---------------------
@@ -910,27 +910,27 @@ void submain_src(struct communicator * global_comm,
       double ** source_data[2] = {source_field_subdomain_data[0],
                                   source_field_subdomain_data[1]};
 
-      put_field(interpolation, source_data);
+      yac_put_field(interpolation, source_data);
 
       //---------
       // clean up
       //---------
 
-      delete_field_interpolation(interpolation);
-      delete_field_interpolation_gen(interpolation_gen);
-      delete_interpolation_method(method_avg);
-      delete_interpolation_method(method_fixed);
+      yac_delete_field_interpolation(interpolation);
+      yac_delete_field_interpolation_gen(interpolation_gen);
+      yac_delete_interpolation_method(method_avg);
+      yac_delete_interpolation_method(method_fixed);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
    //---------
    // clean up
    //---------
 
-   coupling_field_delete(field);
-   global_search_delete(search);
-   free_domain(&domain);
+   yac_coupling_field_delete(field);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 }

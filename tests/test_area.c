@@ -47,8 +47,8 @@ void test_area(struct grid_cell cell, double ref_area,
 
 int main (void) {
 
-  enum edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                                  GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                                      GREAT_CIRCLE, GREAT_CIRCLE};
 
   struct grid_cell Quin = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
@@ -102,27 +102,27 @@ int main (void) {
       LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
               Quad.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quad );
+    area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
     printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quad );
+    area = yac_girards_area ( Quad );
 #ifdef VERBOSE
     printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Quad );
+    area = yac_cell_area ( Quad );
 #ifdef VERBOSE
     printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quad );
+    area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quad );
+    area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -140,27 +140,27 @@ int main (void) {
       LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
               Tri.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Tri );
+    area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
     printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Tri );
+    area = yac_girards_area ( Tri );
 #ifdef VERBOSE
     printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = triangle_area ( Tri );
+    area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Tri );
+    area = yac_pole_area ( Tri );
 #ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Tri );
+    area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -190,35 +190,35 @@ int main (void) {
       LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
               Quad.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quad );
+    area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
     printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quad );
+    area = yac_girards_area ( Quad );
 #ifdef VERBOSE
     printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Quad );
+    area = yac_cell_area ( Quad );
 #ifdef VERBOSE
     printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quad );
+    area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quad );
+    area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
     printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    double ref_area = pole_area(Quad);
+    double ref_area = yac_pole_area(Quad);
 
-    test_area(Quad, ref_area, pole_area);
-    test_area(Quad, ref_area, huiliers_area);
+    test_area(Quad, ref_area, yac_pole_area);
+    test_area(Quad, ref_area, yac_huiliers_area);
   }
 
   {
@@ -233,32 +233,32 @@ int main (void) {
       LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
               Tri.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Tri );
+    area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
     printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Tri );
+    area = yac_girards_area ( Tri );
 #ifdef VERBOSE
     printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = triangle_area ( Tri );
+    area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Tri );
+    area = yac_cell_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Tri );
+    area = yac_pole_area ( Tri );
 #ifdef VERBOSE
     printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Tri );
+    area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
     printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -274,32 +274,32 @@ int main (void) {
       LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
               Tri.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Tri );
+    area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
     printf ( "Approx   area of triangle over South Pole is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Tri );
+    area = yac_girards_area ( Tri );
 #ifdef VERBOSE
     printf ( "Girard   area of triangle over South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = triangle_area ( Tri );
+    area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Tri );
+    area = yac_cell_area ( Tri );
 #ifdef VERBOSE
     printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Tri );
+    area = yac_pole_area ( Tri );
 #ifdef VERBOSE
     printf ( "pole     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Tri );
+    area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
     printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -329,27 +329,27 @@ int main (void) {
       LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
               Quad.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quad );
+    area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
     printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quad );
+    area = yac_girards_area ( Quad );
 #ifdef VERBOSE
     printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Quad );
+    area = yac_cell_area ( Quad );
 #ifdef VERBOSE
     printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quad );
+    area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole   area of quad     over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quad );
+    area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
     printf ( "huiliers area of quad   over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -366,27 +366,27 @@ int main (void) {
       LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
               Quad.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quad );
+    area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
     printf ( "Approx   area of quad   near North Pole is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quad );
+    area = yac_girards_area ( Quad );
 #ifdef VERBOSE
     printf ( "Girard   area of quad   near North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Quad );
+    area = yac_cell_area ( Quad );
 #ifdef VERBOSE
     printf ( "ICON     area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quad );
+    area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quad );
+    area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
     printf ( "huiliers area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -403,12 +403,12 @@ int main (void) {
       LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
               Quad.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quad );
+    area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
     printf ( "Approx   area of quad   near South Pole is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quad );
+    area = yac_girards_area ( Quad );
 #ifdef VERBOSE
     printf ( "Girard   area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
@@ -420,12 +420,12 @@ int main (void) {
     printf ( "ICON     area of quad   near South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quad );
+    area = yac_pole_area ( Quad );
 #ifdef VERBOSE
     printf ( "pole     area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quad );
+    area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
     printf ( "huiliers area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
@@ -442,27 +442,27 @@ int main (void) {
       LLtoXYZ(Quin.coordinates_x[i], Quin.coordinates_y[i],
               Quin.coordinates_xyz+i*3);
 
-    area = cell_approx_area ( Quin );
+    area = yac_cell_approx_area ( Quin );
 #ifdef VERBOSE
     printf ( "Approx   area of quin   near North Pole is %f sqr Km \n", area * EarthRadius2 );
 #endif
 
-    area = girards_area ( Quin );
+    area = yac_girards_area ( Quin );
 #ifdef VERBOSE
     printf ( "Girard   area of quin   near North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = cell_area ( Quin );
+    area = yac_cell_area ( Quin );
 #ifdef VERBOSE
     printf ( "ICON     area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area ( Quin );
+    area = yac_pole_area ( Quin );
 #ifdef VERBOSE
     printf ( "pole     area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area ( Quin );
+    area = yac_huiliers_area ( Quin );
 #ifdef VERBOSE
     printf ( "huiliers area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
 #endif
@@ -480,7 +480,7 @@ int main (void) {
     Tri.coordinates_x = coordinates_x[1];
     Tri.coordinates_y = coordinates_y[1];
 
-    double base_area = girards_area(Quad);
+    double base_area = yac_girards_area(Quad);
 
     /* A dx of 1e-8 deg corresponds to a dx of ~1 mm on the Earth surface */
 
@@ -501,9 +501,9 @@ int main (void) {
         LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
                 Quad.coordinates_xyz+i*3);
 
-      double partial_area = girards_area(Quad) + girards_area(Tri);
+      double partial_area = yac_girards_area(Quad) + yac_girards_area(Tri);
 
-      if (fabs(base_area - partial_area) >= area_tol())
+      if (fabs(base_area - partial_area) >= yac_area_tol())
         PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
@@ -524,7 +524,7 @@ int main (void) {
       LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
               Tri.coordinates_xyz+i*3);
 
-    area = girards_area(Tri);
+    area = yac_girards_area(Tri);
 
     if (area < 0)
        PUT_ERR("girards_area computed wrong area\n");
@@ -533,7 +533,7 @@ int main (void) {
     printf ("Girard accuracy check of very small area %.2e sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = pole_area(Tri);
+    area = yac_pole_area(Tri);
 
     if (area < 0)
        PUT_ERR("pole_area computed wrong area\n");
@@ -542,7 +542,7 @@ int main (void) {
     printf ("pole   accuracy check of very small area %.2e sqr km\n", area * EarthRadius * EarthRadius );
 #endif
 
-    area = huiliers_area(Tri);
+    area = yac_huiliers_area(Tri);
 
     if (area < 0)
        PUT_ERR("huiliers_area computed wrong area\n");
@@ -579,11 +579,11 @@ int main (void) {
           LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
                   Quad.coordinates_xyz+i*3);
 
-        double t_area = edge_length_m * edge_length_m;
-        double g_area = girards_area(Quad)  * EarthRadius * EarthRadius * 1.0e6;
-        double p_area = cell3d_area(Quad)   * EarthRadius * EarthRadius * 1.0e6;
-        double s_area = pole_area(Quad)     * EarthRadius * EarthRadius * 1.0e6;
-        double h_area = huiliers_area(Quad) * EarthRadius * EarthRadius * 1.0e6;
+        double t_area = edge_length_m           * edge_length_m;
+        double g_area = yac_girards_area(Quad)  * EarthRadius * EarthRadius * 1.0e6;
+        double p_area = yac_cell3d_area(Quad)   * EarthRadius * EarthRadius * 1.0e6;
+        double s_area = yac_pole_area(Quad)     * EarthRadius * EarthRadius * 1.0e6;
+        double h_area = yac_huiliers_area(Quad) * EarthRadius * EarthRadius * 1.0e6;
 
 #ifndef VERBOSE
         if (0)
@@ -602,7 +602,7 @@ int main (void) {
 
       double coordinates_x[2] = {0.0 * rad, 20.0 * rad};
       double coordinates_y[2] = {y * rad, y * rad};
-      enum edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y,
                                .coordinates_xyz = (double[2*3]){-1},
@@ -619,7 +619,7 @@ int main (void) {
       {
         double coordinates_x[3] = {0.0 * rad, 20.0 * rad, 0.0 * rad};
         double coordinates_y[3] = {y * rad, y * rad, 0};
-        enum edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+        enum yac_edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
         struct grid_cell cell = {.coordinates_x = coordinates_x,
                                  .coordinates_y = coordinates_y,
                                  .coordinates_xyz = (double[3*3]){-1},
@@ -645,12 +645,12 @@ int main (void) {
             LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                     cell.coordinates_xyz+i*3);
           // ref_area *= EarthRadius * EarthRadius;
-          ref_area -= huiliers_area(cell);
+          ref_area -= yac_huiliers_area(cell);
         }
       }
 
-      test_area(cell, ref_area, pole_area);
-      test_area(cell, ref_area, huiliers_area);
+      test_area(cell, ref_area, yac_pole_area);
+      test_area(cell, ref_area, yac_huiliers_area);
     }
   }
 
@@ -663,7 +663,7 @@ int main (void) {
                                   { 0.0 * rad, 0.5 * rad, 0.5 * rad,  0.0 * rad}};
     double coordinates_y[2][4] = {{-0.5 * rad, -0.5 * rad, 0.0 * rad, 0.0 * rad},
                                   { 0.0 * rad,  0.0 * rad, 0.5 * rad, 0.5 * rad}};
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
     for (int x = 0; x < 2; ++x) {
       for (int y = 0; y < 2; ++y) {
@@ -677,8 +677,8 @@ int main (void) {
           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                   cell.coordinates_xyz+i*3);
 
-        test_area(cell, ref_area, pole_area);
-        test_area(cell, ref_area, huiliers_area);
+        test_area(cell, ref_area, yac_pole_area);
+        test_area(cell, ref_area, yac_huiliers_area);
       }
     }
   }
@@ -690,7 +690,7 @@ int main (void) {
 
     double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
     double coordinates_y[4] = {-0.5 * rad, -0.5 * rad, 0.5 * rad, 0.5 * rad};
-    enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
     struct grid_cell cell = {.coordinates_x = coordinates_x,
                              .coordinates_y = coordinates_y,
                              .coordinates_xyz = (double[4*3]){-1},
@@ -701,8 +701,8 @@ int main (void) {
       LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
               cell.coordinates_xyz+i*3);
 
-    test_area(cell, ref_area, pole_area);
-    test_area(cell, ref_area, huiliers_area);
+    test_area(cell, ref_area, yac_pole_area);
+    test_area(cell, ref_area, yac_huiliers_area);
   }
 
   { // cell with lon lat edges (both lat edges on the same side of the equator)
@@ -714,7 +714,7 @@ int main (void) {
       double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
       double coordinates_y[2][4] = {{ 0.5 * rad, 0.5 * rad, 1.0 * rad,  1.0 * rad},
                                     {-0.5 * rad,-0.5 * rad,-1.0 * rad, -1.0 * rad}};
-      enum edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y[i],
                                .coordinates_xyz = (double[4*3]){-1},
@@ -725,8 +725,8 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz+i*3);
 
-      test_area(cell, ref_area, pole_area);
-      test_area(cell, ref_area, huiliers_area);
+      test_area(cell, ref_area, yac_pole_area);
+      test_area(cell, ref_area, yac_huiliers_area);
     }
   }
 
@@ -734,7 +734,7 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 20.0*rad,
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*rad,
                                                .lat = 59.0*rad},
                                  .points[1] = {.lon =  0.0*rad,
                                                .lat = 80.0*rad},
@@ -746,7 +746,7 @@ int main (void) {
                                  .edge_type = LAT_CIRCLE},
                      intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
                                                .lat =  59.0*rad},
                                  .points[1] = {.lon = -20.0*rad,
                                                .lat =  59.0*rad},
@@ -766,16 +766,16 @@ int main (void) {
                                                                      60.0*rad,
                                                                      60.0*rad},
                                          .coordinates_xyz = (double[3*3]){-1},
-                                         .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                         LAT_CIRCLE,
-                                                                         GREAT_CIRCLE},
+                                         .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                             LAT_CIRCLE,
+                                                                             GREAT_CIRCLE},
                                          .num_corners = 3}; // this cell is convex
     for (int i = 0; i < partial_ref_cell.num_corners; ++i)
       LLtoXYZ(partial_ref_cell.coordinates_x[i], partial_ref_cell.coordinates_y[i],
               partial_ref_cell.coordinates_xyz+i*3);
-    double partial_area = pole_area(partial_ref_cell);
+    double partial_area = yac_pole_area(partial_ref_cell);
 
-    if (fabs(partial_area - huiliers_area(partial_ref_cell)) > area_tol())
+    if (fabs(partial_area - yac_huiliers_area(partial_ref_cell)) > yac_area_tol())
       PUT_ERR("pole_area != huiliers_area for convex cell");
 
     double ref_area = 2 * partial_area;
@@ -793,12 +793,12 @@ int main (void) {
                                                               60.0*rad,
                                                               59.0*rad},
                                   .coordinates_xyz = (double[6*3]){-1},
-                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  GREAT_CIRCLE},
+                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      GREAT_CIRCLE},
                                   .num_corners = 6},
                                  {.coordinates_x = (double[]){20.0*rad,
                                                                intersections[0].lon,
@@ -813,20 +813,20 @@ int main (void) {
                                                               60.0*rad,
                                                               60.0*rad},
                                   .coordinates_xyz = (double[6*3]){-1},
-                                  .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  GREAT_CIRCLE,
-                                                                  LAT_CIRCLE,
-                                                                  GREAT_CIRCLE},
+                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      GREAT_CIRCLE,
+                                                                      LAT_CIRCLE,
+                                                                      GREAT_CIRCLE},
                                   .num_corners = 6}};
 
     for (int i = 0; i < 2; ++i) {
       for (int j = 0; j < cells[i].num_corners; ++j)
         LLtoXYZ(cells[i].coordinates_x[j], cells[i].coordinates_y[j],
                 cells[i].coordinates_xyz+j*3);
-      test_area(cells[i], ref_area, pole_area);
-      test_area(cells[i], ref_area, huiliers_area);
+      test_area(cells[i], ref_area, yac_pole_area);
+      test_area(cells[i], ref_area, yac_huiliers_area);
     }
   }
 
@@ -839,7 +839,7 @@ void test_area(struct grid_cell cell, double ref_area,
   int order, start;
   double mem_dummy[2][128];
   double mem_dummy_[128*3];
-  enum edge_type edge_dummy[128];
+  enum yac_edge_type edge_dummy[128];
   struct grid_cell test_cell = {.coordinates_x = mem_dummy[0],
                                 .coordinates_y = mem_dummy[1],
                                 .coordinates_xyz = mem_dummy_,
@@ -862,7 +862,7 @@ void test_area(struct grid_cell cell, double ref_area,
 
       double area = area_func(test_cell);
 
-      if (fabs(area-ref_area) > area_tol())
+      if (fabs(area-ref_area) > yac_area_tol())
         PUT_ERR("ERROR: wrong area\n");
     }
   }

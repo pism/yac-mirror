@@ -1159,14 +1159,14 @@ module mo_yac_finterface
 
   interface
 
-     subroutine get_localcomm ( local_communicator, comp_id ) bind(c)
+     subroutine yac_get_localcomm ( local_communicator, comp_id ) bind(c)
 
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ) :: local_communicator
        integer ( kind=c_int ), value :: comp_id
 
-     end subroutine get_localcomm
+     end subroutine yac_get_localcomm
 
   end interface
 

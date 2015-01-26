@@ -53,14 +53,14 @@ int compare_cells(struct grid_cell a, struct grid_cell b);
 
 int main (void) {
 
-  enum edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                               GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-  enum edge_type latlon_edges[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+  enum yac_edge_type gc_edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
+                                   GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type latlon_edges[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
   struct grid_cell overlap_cell[2];
 
-  init_grid_cell(overlap_cell);
-  init_grid_cell(overlap_cell+1);
+  yac_init_grid_cell(overlap_cell);
+  yac_init_grid_cell(overlap_cell+1);
 
 #ifdef VERBOSE
   printf ("\n 1.) Simple test case with two quadrangle\n\n");
@@ -98,17 +98,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.6*rad},
-                                 .points[1] = {.lon = 0.6*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                  .lat = 0.6*rad},
+                                     .points[1] = {.lon = 0.6*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -188,17 +188,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.6*rad},
-                                 .points[1] = {.lon = 0.6*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.6*rad},
+                                     .points[1] = {.lon = 0.6*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -274,29 +274,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.1*rad},
-                                 .points[1] = {.lon = 1.0*rad,
-                                               .lat = 0.1*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.1*rad},
+                                     .points[1] = {.lon = 1.0*rad,
+                                                   .lat = 0.1*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.1*rad},
-                                 .points[1] = {.lon = 0.6*rad,
-                                               .lat = 0.6*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.1*rad},
+                                     .points[1] = {.lon = 0.6*rad,
+                                                   .lat = 0.6*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -368,29 +368,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.6*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.1*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.6*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.1*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
                      intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -0.5*rad,
-                                               .lat =  0.1*rad},
-                                 .points[1] = {.lon =  0.5*rad,
-                                               .lat =  0.1*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.5*rad,
+                                                   .lat =  0.1*rad},
+                                     .points[1] = {.lon =  0.5*rad,
+                                                   .lat =  0.1*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -475,16 +475,16 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.5*rad},
-                                 .points[1] = {.lon = 0.6*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 0.0*rad,
-                                               .lat = 0.7*rad},
-                                 .points[1] = {.lon = 0.5*rad,
-                                               .lat = 0.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.5*rad},
+                                     .points[1] = {.lon = 0.6*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 0.0*rad,
+                                                   .lat = 0.7*rad},
+                                     .points[1] = {.lon = 0.5*rad,
+                                                   .lat = 0.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
                      &intersection))
       return EXIT_FAILURE;
 
@@ -570,7 +570,7 @@ int main (void) {
                           TargetCell.coordinates_y[j],
                           TargetCell.coordinates_xyz + j * 3);
 
-                cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
+                yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
@@ -696,12 +696,12 @@ int main (void) {
                           TargetCell.coordinates_y[j],
                           TargetCell.coordinates_xyz + j * 3);
 
-                cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
+                yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
                     compare_cells(overlap_cell[1], ref_cells[1]))
                   PUT_ERR("ERROR: wrong clipping cell\n");
-                free_grid_cell(overlap_cell);
-                free_grid_cell(overlap_cell+1);
+                yac_free_grid_cell(overlap_cell);
+                yac_free_grid_cell(overlap_cell+1);
               }
             }
           }
@@ -1034,53 +1034,53 @@ int main (void) {
   {
     struct point intersections[4];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 108.0000*rad,
-                                               .lat =  -7.2167*rad},
-                                 .points[1] = {.lon =  88.4979*rad,
-                                               .lat = -19.2921*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  90.0*rad,
-                                               .lat =   0.0*rad},
-                                 .points[1] = {.lon =  90.0*rad,
-                                               .lat = -22.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 108.0000*rad,
+                                                   .lat =  -7.2167*rad},
+                                     .points[1] = {.lon =  88.4979*rad,
+                                                   .lat = -19.2921*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  90.0*rad,
+                                                   .lat =   0.0*rad},
+                                     .points[1] = {.lon =  90.0*rad,
+                                                   .lat = -22.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  88.4979*rad,
-                                               .lat = -19.2921*rad},
-                                 .points[1] = {.lon = 108.0000*rad,
-                                               .lat = -26.5650*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  90.0*rad,
-                                               .lat =   0.0*rad},
-                                 .points[1] = {.lon =  90.0*rad,
-                                               .lat = -22.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  88.4979*rad,
+                                                   .lat = -19.2921*rad},
+                                     .points[1] = {.lon = 108.0000*rad,
+                                                   .lat = -26.5650*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  90.0*rad,
+                                                   .lat =   0.0*rad},
+                                     .points[1] = {.lon =  90.0*rad,
+                                                   .lat = -22.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  88.4979*rad,
-                                               .lat = -19.2921*rad},
-                                 .points[1] = {.lon = 108.0000*rad,
-                                               .lat = -26.5650*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  90.0*rad,
-                                               .lat = -22.5*rad},
-                                 .points[1] = {.lon = 112.5*rad,
-                                               .lat = -22.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  88.4979*rad,
+                                                   .lat = -19.2921*rad},
+                                     .points[1] = {.lon = 108.0000*rad,
+                                                   .lat = -26.5650*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  90.0*rad,
+                                                   .lat = -22.5*rad},
+                                     .points[1] = {.lon = 112.5*rad,
+                                                   .lat = -22.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 108.0000*rad,
-                                               .lat = -26.5650*rad},
-                                 .points[1] = {.lon = 108.0000*rad,
-                                               .lat =  -7.2167*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  90.0*rad,
-                                               .lat = -22.5*rad},
-                                 .points[1] = {.lon = 112.5*rad,
-                                               .lat = -22.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+3))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 108.0000*rad,
+                                                   .lat = -26.5650*rad},
+                                     .points[1] = {.lon = 108.0000*rad,
+                                                   .lat =  -7.2167*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  90.0*rad,
+                                                   .lat = -22.5*rad},
+                                     .points[1] = {.lon = 112.5*rad,
+                                                   .lat = -22.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+3))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1150,53 +1150,53 @@ int main (void) {
   {
     struct point intersections[4];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0 *rad,
-                                               .lat =  0.0 *rad},
-                                 .points[1] = {.lon = -0.75*rad,
-                                               .lat =  0.0 *rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -0.5*rad,
-                                               .lat =  0.5*rad},
-                                 .points[1] = {.lon = -0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0 *rad,
+                                                   .lat =  0.0 *rad},
+                                     .points[1] = {.lon = -0.75*rad,
+                                                   .lat =  0.0 *rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -0.5*rad,
+                                                   .lat =  0.5*rad},
+                                     .points[1] = {.lon = -0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -0.75*rad,
-                                               .lat =  0.0 *rad},
-                                 .points[1] = {.lon =  0.0 *rad,
-                                               .lat = -0.75*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -0.5*rad,
-                                               .lat =  0.5*rad},
-                                 .points[1] = {.lon = -0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.75*rad,
+                                                   .lat =  0.0 *rad},
+                                     .points[1] = {.lon =  0.0 *rad,
+                                                   .lat = -0.75*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -0.5*rad,
+                                                   .lat =  0.5*rad},
+                                     .points[1] = {.lon = -0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -0.75*rad,
-                                               .lat =  0.0 *rad},
-                                 .points[1] = {.lon =  0.0 *rad,
-                                               .lat = -0.75*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .points[1] = {.lon =  0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -0.75*rad,
+                                                   .lat =  0.0 *rad},
+                                     .points[1] = {.lon =  0.0 *rad,
+                                                   .lat = -0.75*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .points[1] = {.lon =  0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0 *rad,
-                                               .lat = -0.75*rad},
-                                 .points[1] = {.lon =  0.0 *rad,
-                                               .lat =  0.0 *rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .points[1] = {.lon =  0.5*rad,
-                                               .lat = -0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+3))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0 *rad,
+                                                   .lat = -0.75*rad},
+                                     .points[1] = {.lon =  0.0 *rad,
+                                                   .lat =  0.0 *rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .points[1] = {.lon =  0.5*rad,
+                                                   .lat = -0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+3))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1269,7 +1269,7 @@ int main (void) {
     struct edge edges[2];
     struct point intersection;
     double coord_mem[2][8];
-    enum edge_type edge_mem[8];
+    enum yac_edge_type edge_mem[8];
     double src_data[2][4] = {{-0.5*rad,-0.5*rad, 0.5*rad, 0.5*rad},
                              { 0.5*rad,-0.5*rad,-0.5*rad, 0.5*rad}};
     double tgt_data[2][4] = {{ 0.0*rad,-0.7*rad, 0.0*rad, 0.7*rad},
@@ -1287,7 +1287,7 @@ int main (void) {
       edges[1].points[0].lat = tgt_data[1][((i+1)/2)%4];
       edges[1].points[1].lon = tgt_data[0][((i+1)/2+1)%4];
       edges[1].points[1].lat = tgt_data[1][((i+1)/2+1)%4];
-      if (!intersect(edges[0], edges[1], &intersection))
+      if (!yac_intersect(edges[0], edges[1], &intersection))
         return EXIT_FAILURE;
       coord_mem[0][i] = intersection.lon;
       coord_mem[1][i] = intersection.lat;
@@ -1412,29 +1412,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  1.0*rad,
-                                               .lat = -1.0*rad},
-                                 .points[1] = {.lon =  1.0*rad,
-                                               .lat =  1.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = -0.5*rad},
-                                 .points[1] = {.lon =  1.5*rad,
-                                               .lat =  0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*rad,
+                                                   .lat = -1.0*rad},
+                                     .points[1] = {.lon =  1.0*rad,
+                                                   .lat =  1.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = -0.5*rad},
+                                     .points[1] = {.lon =  1.5*rad,
+                                                   .lat =  0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  1.0*rad,
-                                               .lat = -1.0*rad},
-                                 .points[1] = {.lon =  1.0*rad,
-                                               .lat =  1.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  1.5*rad,
-                                               .lat =  0.5*rad},
-                                 .points[1] = {.lon = -1.5*rad,
-                                               .lat =  0.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*rad,
+                                                   .lat = -1.0*rad},
+                                     .points[1] = {.lon =  1.0*rad,
+                                                   .lat =  1.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  1.5*rad,
+                                                   .lat =  0.5*rad},
+                                     .points[1] = {.lon = -1.5*rad,
+                                                   .lat =  0.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1717,17 +1717,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1758,16 +1758,16 @@ int main (void) {
                             .coordinates_y = (double[]){intersection.lat,
                                                         intersection.lat},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 2},
                            {.coordinates_x = (double[]){ intersection.lon,
                                                         -intersection.lon},
                             .coordinates_y = (double[]){intersection.lat,
                                                         intersection.lat},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 2}},
       // number of reference cells
       2);
@@ -1799,17 +1799,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon = -19.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon = -19.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1840,16 +1840,16 @@ int main (void) {
                             .coordinates_y = (double[]){ 40.0*rad,
                                                         intersection.lat},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 2},
                            {.coordinates_x = (double[]){-20.0*rad,
                                                         intersection.lon},
                             .coordinates_y = (double[]){ 40.0*rad,
                                                         intersection.lat},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 2}},
       // number of reference cells
       2);
@@ -1881,29 +1881,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 19.0*rad,
-                                               .lat = 59.0*rad},
-                                 .points[1] = {.lon =  0.0*rad,
-                                               .lat = 80.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 19.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .points[1] = {.lon =  0.0*rad,
+                                                   .lat = 80.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  19.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon = -19.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  19.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon = -19.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -1942,12 +1942,12 @@ int main (void) {
                                                         60.0*rad,
                                                         59.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6},
                            {.coordinates_x = (double[]){19.0*rad,
                                                         intersections[0].lon,
@@ -1962,12 +1962,12 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6}},
       // number of reference cells
       2);
@@ -2000,29 +2000,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -19.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -19.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2055,9 +2055,9 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 3},
                            {.coordinates_x = (double[]){20.0*rad,
                                                         intersections[0].lon,
@@ -2068,10 +2068,10 @@ int main (void) {
                                                         60.0*rad,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       2);
@@ -2105,41 +2105,41 @@ int main (void) {
   {
     struct point intersections[3];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -19.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -19.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2174,10 +2174,10 @@ int main (void) {
                                                         intersections[2].lat,
                                                         60.0*rad},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       1);
@@ -2209,17 +2209,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2250,16 +2250,16 @@ int main (void) {
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 2},
                            {.coordinates_x = (double[]){intersection.lon,
                                                         -intersection.lon},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 2}},
       // number of reference cells
       2);
@@ -2291,41 +2291,41 @@ int main (void) {
   {
     struct point intersections[3];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  50.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon = -20.0*rad,
+                                                   .lat =  50.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  39.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  50.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = intersections[0].lon,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = intersections[0].lon,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                   intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+                                                   .lat =  39.0*rad},
+                                     .points[1] = {.lon = -20.0*rad,
+                                                   .lat =  50.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = intersections[0].lon,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = intersections[0].lon,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2360,10 +2360,10 @@ int main (void) {
                                                         40.0*rad,
                                                         intersections[2].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       1);
@@ -2421,16 +2421,16 @@ int main (void) {
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 2},
                            {.coordinates_x = (double[]){-20.0*rad,
                                                          20.0*rad},
                             .coordinates_y = (double[]){40.0*rad,
                                                         40.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 2}},
       // number of reference cells
       2);
@@ -2490,9 +2490,9 @@ int main (void) {
                                                         40.0*rad,
                                                         50.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -2552,9 +2552,9 @@ int main (void) {
                                                         60.0*rad,
                                                         50.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -2612,16 +2612,16 @@ int main (void) {
                             .coordinates_y = (double[]){60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 2},
                            {.coordinates_x = (double[]){-20.0*rad,
                                                          20.0*rad},
                             .coordinates_y = (double[]){60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[2*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 2}},
       // number of reference cells
       2);
@@ -2713,7 +2713,7 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
                                                .lat =  60.0*rad},
                                  .points[1] = {.lon =  14.9*rad,
                                                .lat =  60.0*rad},
@@ -2758,10 +2758,10 @@ int main (void) {
                                                         45.0*rad,
                                                         59.0*rad},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       1);
@@ -2790,29 +2790,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  58.5*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  58.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  58.5*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  58.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  58.5*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  58.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  58.5*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  58.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2847,10 +2847,10 @@ int main (void) {
                                                         60.0*rad,
                                                         59.0*rad},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       1);
@@ -2882,29 +2882,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 59.0*rad},
-                                 .points[1] = {.lon =  0.0*rad,
-                                               .lat = 80.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .points[1] = {.lon =  0.0*rad,
+                                                   .lat = 80.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  59.0*rad},
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon = -20.0*rad,
+                                                   .lat =  59.0*rad},
                                  .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+1))
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -2943,12 +2943,12 @@ int main (void) {
                                                         60.0*rad,
                                                         59.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6},
                            {.coordinates_x = (double[]){20.0*rad,
                                                         intersections[0].lon,
@@ -2963,12 +2963,12 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6}},
       // number of reference cells
       2);
@@ -3000,17 +3000,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 59.0*rad},
-                                 .points[1] = {.lon =-20.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .points[1] = {.lon =-20.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3047,11 +3047,11 @@ int main (void) {
                                                         50.0*rad,
                                                         59.0*rad},
                             .coordinates_xyz = (double[5*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 5}},
       // number of reference cells
       1);
@@ -3083,17 +3083,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon =-19.0*rad,
-                                               .lat = 19.0*rad},
-                                 .points[1] = {.lon = 19.0*rad,
-                                               .lat = 19.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  20.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  20.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =-19.0*rad,
+                                                   .lat = 19.0*rad},
+                                     .points[1] = {.lon = 19.0*rad,
+                                                   .lat = 19.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  20.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  20.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3138,14 +3138,14 @@ int main (void) {
                                                         -20.0*rad,
                                                         -19.0*rad},
                             .coordinates_xyz = (double[8*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 8}},
       // number of reference cells
       1);
@@ -3177,17 +3177,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon = -40.0*rad,
-                                               .lat =  45.0*rad},
-                                 .points[1] = {.lon =   0.0*rad,
-                                               .lat =  45.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                   &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -40.0*rad,
+                                                   .lat =  45.0*rad},
+                                     .points[1] = {.lon =   0.0*rad,
+                                                   .lat =  45.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3220,9 +3220,9 @@ int main (void) {
                                                         55.0*rad,
                                                         45.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -3283,9 +3283,9 @@ int main (void) {
                                                         50.0*rad,
                                                         40.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -3318,29 +3318,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  61.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  61.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  61.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  61.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3373,9 +3373,9 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -3407,29 +3407,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon =  0.0*rad,
-                                               .lat = 30.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon =  0.0*rad,
+                                                   .lat = 30.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = intersections[0].lat},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 30.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  40.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = intersections[0].lat},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 30.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  40.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3462,9 +3462,9 @@ int main (void) {
                                                          40.0*rad,
                                                          40.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -3496,53 +3496,53 @@ int main (void) {
   {
     struct point intersections[4];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 70.0*rad},
-                                 .points[1] = {.lon = 21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 70.0*rad},
+                                     .points[1] = {.lon = 21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 70.0*rad},
-                                 .points[1] = {.lon = 21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = -20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 70.0*rad},
+                                     .points[1] = {.lon = 21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = -20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .points[1] = {.lon =  20.0*rad,
+                                                   .lat =  60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+3))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+3))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3585,14 +3585,14 @@ int main (void) {
                                                         intersections[1].lat,
                                                         intersections[0].lat},
                             .coordinates_xyz = (double[8*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 8},
                            {.coordinates_x = (double[]){ 20.0*rad,
                                                          20.0*rad,
@@ -3615,16 +3615,16 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[10*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 10},
                            {.coordinates_x = (double[]){ 20.0*rad,
                                                          20.0*rad,
@@ -3643,14 +3643,14 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[8*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 8}},
       // number of reference cells
       3);
@@ -3683,41 +3683,41 @@ int main (void) {
   {
     struct point intersections[3];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 70.0*rad},
-                                 .points[1] = {.lon = 21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon = 25.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 70.0*rad},
+                                     .points[1] = {.lon = 21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon = 25.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon = 25.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon = 25.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = intersections[0].lon,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon = intersections[0].lon,
-                                               .lat = 40.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = intersections[0].lon,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon = intersections[0].lon,
+                                                   .lat = 40.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3756,12 +3756,12 @@ int main (void) {
                                                         60.0*rad,
                                                         intersections[2].lat},
                             .coordinates_xyz = (double[9*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6},
                            {.coordinates_x = (double[]){ intersections[2].lon,
                                                          intersections[0].lon,
@@ -3780,14 +3780,14 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[8*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 8},
                            {.coordinates_x = (double[]){ intersections[2].lon,
                                                          intersections[0].lon,
@@ -3802,12 +3802,12 @@ int main (void) {
                                                         60.0*rad,
                                                         60.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6}},
       // number of reference cells
       3);
@@ -3839,42 +3839,42 @@ int main (void) {
   {
     struct point intersections[3];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .points[1] = {.lon =-21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 60.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .points[1] = {.lon =-21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon = -21.0*rad,
-                                               .lat =  59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .points[1] = {.lon = -21.0*rad,
+                                                   .lat =  59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 50.0*rad},
-                                 .points[1] = {.lon = 21.0*rad,
-                                               .lat = 59.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 40.0*rad},
-                                 .points[1] = {.lon = 20.0*rad,
-                                               .lat = 60.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 50.0*rad},
+                                     .points[1] = {.lon = 21.0*rad,
+                                                   .lat = 59.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 20.0*rad,
+                                                   .lat = 40.0*rad},
+                                     .points[1] = {.lon = 20.0*rad,
+                                                   .lat = 60.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -3915,13 +3915,13 @@ int main (void) {
                                                         intersections[1].lat,
                                                         60.0*rad},
                             .coordinates_xyz = (double[7*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 7}},
       // number of reference cells
       1);
@@ -3962,11 +3962,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5},
                             {.coordinates_x = (double[]){  0.0*rad,
                                                           72.0*rad,
@@ -3979,11 +3979,11 @@ int main (void) {
                                                           80.0*rad,
                                                           80.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
@@ -3997,11 +3997,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5}},
       // number of reference cells
       1);
@@ -4043,11 +4043,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5},
                             {.coordinates_x = (double[]){  0.0*rad,
                                                           72.0*rad,
@@ -4060,11 +4060,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
@@ -4078,11 +4078,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5}},
       // number of reference cells
       1);
@@ -4124,11 +4124,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5},
                             {.coordinates_x = (double[]){  0.0*rad,
                                                           72.0*rad,
@@ -4141,11 +4141,11 @@ int main (void) {
                                                          -85.0*rad,
                                                          -85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = NULL,
@@ -4195,11 +4195,11 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5},
                             {.coordinates_x = (double[]){  0.0*rad,
                                                           60.0*rad,
@@ -4214,12 +4214,12 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[6*3]){-1},
-                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE},
                              .num_corners = 6}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x = (double[]){  0.0*rad,
@@ -4235,12 +4235,12 @@ int main (void) {
                                                          85.0*rad,
                                                          85.0*rad},
                             .coordinates_xyz = (double[6*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 6}},
       // number of reference cells
       1);
@@ -4273,29 +4273,29 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 85.5*rad},
-                                 .points[1] = {.lon = 30.0*rad,
-                                               .lat = 85.5*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 85.0*rad},
-                                 .points[1] = {.lon = 60.0*rad,
-                                               .lat = 85.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 85.5*rad},
+                                     .points[1] = {.lon = 30.0*rad,
+                                                   .lat = 85.5*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .points[1] = {.lon = 60.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 30.0*rad,
-                                               .lat = 85.5*rad},
-                                 .points[1] = {.lon = 60.0*rad,
-                                               .lat = 85.5*rad},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 85.0*rad},
-                                 .points[1] = {.lon = 60.0*rad,
-                                               .lat = 85.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 30.0*rad,
+                                                   .lat = 85.5*rad},
+                                     .points[1] = {.lon = 60.0*rad,
+                                                   .lat = 85.5*rad},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .points[1] = {.lon = 60.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4311,11 +4311,11 @@ int main (void) {
                                                           85.5*rad,
                                                           85.5*rad},
                              .coordinates_xyz = (double[5*3]){-1},
-                             .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE,
-                                                             LAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE,
+                                                                 LAT_CIRCLE},
                              .num_corners = 5},
                             {.coordinates_x = (double[]){  0.0*rad,
                                                           60.0*rad,
@@ -4330,12 +4330,12 @@ int main (void) {
                                                           85.0*rad,
                                                           85.0*rad},
                              .coordinates_xyz = (double[6*3]){-1},
-                             .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE,
-                                                             GREAT_CIRCLE},
+                             .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE,
+                                                                 GREAT_CIRCLE},
                              .num_corners = 6}},
       // reference cells
       (struct grid_cell[]){{.coordinates_x =
@@ -4364,18 +4364,18 @@ int main (void) {
                                                          85.5*rad,
                                                          85.5*rad},
                             .coordinates_xyz = (double[12*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 12}},
       // number of reference cells
       1);
@@ -4504,17 +4504,17 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon =  1.0*rad,
-                                               .lat = 90.0*rad},
-                                 .points[1] = {.lon =  1.0*rad,
-                                               .lat = 80.0*rad},
-                                 .edge_type = LON_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0*rad,
-                                               .lat = 85.0*rad},
-                                 .points[1] = {.lon =  5.0*rad,
-                                               .lat = 85.0*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     &intersection))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.0*rad,
+                                                   .lat = 90.0*rad},
+                                     .points[1] = {.lon =  1.0*rad,
+                                                   .lat = 80.0*rad},
+                                     .edge_type = LON_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .points[1] = {.lon =  5.0*rad,
+                                                   .lat = 85.0*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       &intersection))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4547,9 +4547,9 @@ int main (void) {
                                                         85.0*rad,
                                                         90.0*rad},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -4563,53 +4563,53 @@ int main (void) {
 
     struct point intersections[4];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                               .lat = -0.88357293382212931387},
-                                 .points[1] = {.lon =  0.49087385212340517437,
-                                               .lat = -0.88357293382212931387},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.47953965147452792817,
-                                               .lat = -0.90109638077934106626},
-                                 .points[1] = {.lon =  0.46519399935013672209,
-                                               .lat = -0.88122392525212978054},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
+                                                   .lat = -0.88357293382212931387},
+                                     .points[1] = {.lon =  0.49087385212340517437,
+                                                   .lat = -0.88357293382212931387},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.47953965147452792817,
+                                                   .lat = -0.90109638077934106626},
+                                     .points[1] = {.lon =  0.46519399935013672209,
+                                                   .lat = -0.88122392525212978054},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                               .lat = -0.88357293382212931387},
-                                 .points[1] = {.lon =  0.46633015951723494341,
-                                               .lat = -0.85902924121595902740},
-                                 .edge_type = LON_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.47953965147452792817,
-                                               .lat = -0.90109638077934106626},
-                                 .points[1] = {.lon =  0.46519399935013672209,
-                                               .lat = -0.88122392525212978054},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
+                                                   .lat = -0.88357293382212931387},
+                                     .points[1] = {.lon =  0.46633015951723494341,
+                                                   .lat = -0.85902924121595902740},
+                                     .edge_type = LON_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.47953965147452792817,
+                                                   .lat = -0.90109638077934106626},
+                                     .points[1] = {.lon =  0.46519399935013672209,
+                                                   .lat = -0.88122392525212978054},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
-                                               .lat = -0.88357293382212931387},
-                                 .points[1] = {.lon =  0.46633015951723494341,
-                                               .lat = -0.85902924121595902740},
-                                 .edge_type = LON_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.50100250912415544846,
-                                               .lat = -0.88440597750634275531},
-                                 .points[1] = {.lon =  0.46519399935013672209,
-                                               .lat = -0.88122392525212978054},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.46633015951723494341,
+                                                   .lat = -0.88357293382212931387},
+                                     .points[1] = {.lon =  0.46633015951723494341,
+                                                   .lat = -0.85902924121595902740},
+                                     .edge_type = LON_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.50100250912415544846,
+                                                   .lat = -0.88440597750634275531},
+                                     .points[1] = {.lon =  0.46519399935013672209,
+                                                   .lat = -0.88122392525212978054},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+2))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  0.49087385212340517437,
-                                               .lat = -0.88357293382212931387},
-                                 .points[1] = {.lon =  0.49087385212340517437,
-                                               .lat = -0.85902924121595902740},
-                                 .edge_type = LON_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.50100250912415544846,
-                                               .lat = -0.88440597750634275531},
-                                 .points[1] = {.lon =  0.46519399935013672209,
-                                               .lat = -0.88122392525212978054},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+3))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.49087385212340517437,
+                                                   .lat = -0.88357293382212931387},
+                                     .points[1] = {.lon =  0.49087385212340517437,
+                                                   .lat = -0.85902924121595902740},
+                                     .edge_type = LON_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.50100250912415544846,
+                                                   .lat = -0.88440597750634275531},
+                                     .points[1] = {.lon =  0.46519399935013672209,
+                                                   .lat = -0.88122392525212978054},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+3))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4646,11 +4646,11 @@ int main (void) {
                                                         intersections[2].lat,
                                                         intersections[3].lat},
                             .coordinates_xyz = (double[5*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 5}},
       // number of reference cells
       1);
@@ -4664,53 +4664,53 @@ int main (void) {
 
     struct point intersections[4];
 
-    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
-                                               .lat = -89.75*rad},
-                                 .points[1] = {.lon = 180.25*rad,
-                                               .lat = -89.50*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 180.2*rad,
-                                               .lat = -89.6*rad},
-                                 .points[1] = {.lon = 180.3*rad,
-                                               .lat = -89.6*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                                   .lat = -89.75*rad},
+                                     .points[1] = {.lon = 180.25*rad,
+                                                   .lat = -89.50*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 180.2*rad,
+                                                   .lat = -89.6*rad},
+                                     .points[1] = {.lon = 180.3*rad,
+                                                   .lat = -89.6*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
-                                               .lat = -89.75*rad},
-                                 .points[1] = {.lon = 180.25*rad,
-                                               .lat = -89.50*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 180.3*rad,
-                                               .lat = -89.5*rad},
-                                 .points[1] = {.lon = 180.2*rad,
-                                               .lat = -89.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                                   .lat = -89.75*rad},
+                                     .points[1] = {.lon = 180.25*rad,
+                                                   .lat = -89.50*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 180.3*rad,
+                                                   .lat = -89.5*rad},
+                                     .points[1] = {.lon = 180.2*rad,
+                                                   .lat = -89.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
                      intersections+1))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
-                                               .lat = -89.5*rad},
-                                 .points[1] = {.lon = 180.00*rad,
-                                               .lat = -89.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 180.3*rad,
-                                               .lat = -89.5*rad},
-                                 .points[1] = {.lon = 180.2*rad,
-                                               .lat = -89.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+2))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                                   .lat = -89.5*rad},
+                                     .points[1] = {.lon = 180.00*rad,
+                                                   .lat = -89.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 180.3*rad,
+                                                   .lat = -89.5*rad},
+                                     .points[1] = {.lon = 180.2*rad,
+                                                   .lat = -89.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                         intersections+2))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = 180.25*rad,
-                                               .lat = -89.5*rad},
-                                 .points[1] = {.lon = 180.00*rad,
-                                               .lat = -89.5*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon = 180.2*rad,
-                                               .lat = -89.5*rad},
-                                 .points[1] = {.lon = 180.2*rad,
-                                               .lat = -89.6*rad},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+3))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 180.25*rad,
+                                                   .lat = -89.5*rad},
+                                     .points[1] = {.lon = 180.00*rad,
+                                                   .lat = -89.5*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon = 180.2*rad,
+                                                   .lat = -89.5*rad},
+                                     .points[1] = {.lon = 180.2*rad,
+                                                   .lat = -89.6*rad},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+3))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4762,29 +4762,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
-                                               .lat = -0.76085447079128},
-                                 .points[1] = {.lon =  1.22718463030851,
-                                               .lat = -0.76085447079128},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  1.20552692320133,
-                                               .lat = -0.76075226373764},
-                                 .points[1] = {.lon =  1.30774719967050,
-                                               .lat = -0.76075226373764},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
+                                                   .lat = -0.76085447079128},
+                                     .points[1] = {.lon =  1.22718463030851,
+                                                   .lat = -0.76085447079128},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  1.20552692320133,
+                                                   .lat = -0.76075226373764},
+                                     .points[1] = {.lon =  1.30774719967050,
+                                                   .lat = -0.76075226373764},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
-                                               .lat = -0.76085447079128},
-                                 .points[1] = {.lon =  1.22718463030851,
-                                               .lat = -0.76085447079128},
-                                 .edge_type = LAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  1.20552692320133,
-                                               .lat = -0.76075226373764},
-                                 .points[1] = {.lon =  1.25663706143592,
-                                               .lat = -0.82925269516665},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.20264093770234,
+                                                   .lat = -0.76085447079128},
+                                     .points[1] = {.lon =  1.22718463030851,
+                                                   .lat = -0.76085447079128},
+                                     .edge_type = LAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  1.20552692320133,
+                                                   .lat = -0.76075226373764},
+                                     .points[1] = {.lon =  1.25663706143592,
+                                                   .lat = -0.82925269516665},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4818,9 +4818,9 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3},
                            {.coordinates_x = (double[]){1.20552692320133,
                                                         intersections[0].lon,
@@ -4831,10 +4831,10 @@ int main (void) {
                                                         -0.76085447079128,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       2);
@@ -4912,29 +4912,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  0.9682712007396151,
-                                               .lat = -1.5707963262077691},
-                                 .points[1] = {.lon =  3.1415926372157803,
-                                               .lat = -1.5418135425481947},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.1170489609836229,
-                                               .lat = -1.5462526341887264},
-                                 .points[1] = {.lon =  3.1415926535897931,
-                                               .lat = -1.5462526341887264},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  0.9682712007396151,
+                                                   .lat = -1.5707963262077691},
+                                     .points[1] = {.lon =  3.1415926372157803,
+                                                   .lat = -1.5418135425481947},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.1170489609836229,
+                                                   .lat = -1.5462526341887264},
+                                     .points[1] = {.lon =  3.1415926535897931,
+                                                   .lat = -1.5462526341887264},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -1.8849555862661402,
-                                               .lat = -1.5418135428532602},
-                                 .points[1] = {.lon =  3.1415926372157803,
-                                               .lat = -1.5418135425481947},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                               .lat = -1.5462526341887264},
-                                 .points[1] = {.lon =  3.1415926535897931,
-                                               .lat = -1.5217089415825560},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.8849555862661402,
+                                                   .lat = -1.5418135428532602},
+                                     .points[1] = {.lon =  3.1415926372157803,
+                                                   .lat = -1.5418135425481947},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
+                                                   .lat = -1.5462526341887264},
+                                     .points[1] = {.lon =  3.1415926535897931,
+                                                   .lat = -1.5217089415825560},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -4970,10 +4970,10 @@ int main (void) {
                                                         -1.5418135425481947,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       1);
@@ -4985,29 +4985,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
-                                               .lat =  1.5418206553283160},
-                                 .points[1] = {.lon =  1.2277260313871721,
-                                               .lat =  1.5707871564758291},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0000000000000000,
-                                               .lat =  1.5462526341887264},
-                                 .points[1] = {.lon =  0.0000000000000000,
-                                               .lat =  1.5707963267948966},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
+                                                   .lat =  1.5418206553283160},
+                                     .points[1] = {.lon =  1.2277260313871721,
+                                                   .lat =  1.5707871564758291},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0000000000000000,
+                                                   .lat =  1.5462526341887264},
+                                     .points[1] = {.lon =  0.0000000000000000,
+                                                   .lat =  1.5707963267948966},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
-                                               .lat =  1.5418206553283160},
-                                 .points[1] = {.lon =  1.2277260313871721,
-                                               .lat =  1.5707871564758291},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.0245436926061703,
-                                               .lat =  1.5462526341887264},
-                                 .points[1] = {.lon =  0.0245436926061703,
-                                               .lat =  1.5707963267948966},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -1.2564300972590368,
+                                                   .lat =  1.5418206553283160},
+                                     .points[1] = {.lon =  1.2277260313871721,
+                                                   .lat =  1.5707871564758291},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.0245436926061703,
+                                                   .lat =  1.5462526341887264},
+                                     .points[1] = {.lon =  0.0245436926061703,
+                                                   .lat =  1.5707963267948966},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5041,9 +5041,9 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -5055,29 +5055,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon = -2.1798479726998332,
-                                               .lat = -0.0311624518327736},
-                                 .points[1] = {.lon = -2.1991148570983681,
-                                               .lat =  0.0000000043633749},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  4.0742529726242633,
-                                               .lat =  0.0000000000000000},
-                                 .points[1] = {.lon =  4.0987966652304335,
-                                               .lat =  0.0000000000000000},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -2.1798479726998332,
+                                                   .lat = -0.0311624518327736},
+                                     .points[1] = {.lon = -2.1991148570983681,
+                                                   .lat =  0.0000000043633749},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  4.0742529726242633,
+                                                   .lat =  0.0000000000000000},
+                                     .points[1] = {.lon =  4.0987966652304335,
+                                                   .lat =  0.0000000000000000},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon = -2.2190472361409284,
-                                               .lat = -0.0338654325037920},
-                                 .points[1] = {.lon = -2.1991148570983681,
-                                               .lat =  0.0000000043633749},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  4.0742529726242633,
-                                               .lat =  0.0000000000000000},
-                                 .points[1] = {.lon =  4.0987966652304335,
-                                               .lat =  0.0000000000000000},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon = -2.2190472361409284,
+                                                   .lat = -0.0338654325037920},
+                                     .points[1] = {.lon = -2.1991148570983681,
+                                                   .lat =  0.0000000043633749},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  4.0742529726242633,
+                                                   .lat =  0.0000000000000000},
+                                     .points[1] = {.lon =  4.0987966652304335,
+                                                   .lat =  0.0000000000000000},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5111,9 +5111,9 @@ int main (void) {
                                                         0.0000000000000000,
                                                         0.0000000000000000},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){GREAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -5125,29 +5125,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
-                                               .lat = -0.9805860393425995},
-                                 .points[1] = {.lon =  3.1415926520689506,
-                                               .lat = -1.0172219678978514},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                               .lat = -1.0062913968529805},
-                                 .points[1] = {.lon =  3.1170489609836229,
-                                               .lat = -1.0062913968529805},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
+                                                   .lat = -0.9805860393425995},
+                                     .points[1] = {.lon =  3.1415926520689506,
+                                                   .lat = -1.0172219678978514},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
+                                                   .lat = -1.0062913968529805},
+                                     .points[1] = {.lon =  3.1170489609836229,
+                                                   .lat = -1.0062913968529805},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
-                                               .lat = -0.9805860393425995},
-                                 .points[1] = {.lon =  3.1415926520689506,
-                                               .lat = -1.0172219678978514},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.1415926535897931,
-                                               .lat = -0.9817477042468103},
-                                 .points[1] = {.lon =  3.1170489609836229,
-                                               .lat = -0.9817477042468103},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  3.1415926521557882,
+                                                   .lat = -0.9805860393425995},
+                                     .points[1] = {.lon =  3.1415926520689506,
+                                                   .lat = -1.0172219678978514},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.1415926535897931,
+                                                   .lat = -0.9817477042468103},
+                                     .points[1] = {.lon =  3.1170489609836229,
+                                                   .lat = -0.9817477042468103},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5183,10 +5183,10 @@ int main (void) {
                                                         -1.0062913968529805,
                                                         -0.9817477042468103},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LON_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LON_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LAT_CIRCLE},
                             .num_corners = 4},
                            {.coordinates_x = NULL,
                             .coordinates_y = NULL,
@@ -5279,29 +5279,29 @@ int main (void) {
   {
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
-                                               .lat =  1.54180416508220},
-                                 .points[1] = {.lon =  0.00031736492867,
-                                               .lat =  1.54181036404629},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.90811662642830,
-                                               .lat =  1.54625263418873},
-                                 .points[1] = {.lon =  0.93266031903447,
-                                               .lat =  1.54625263418873},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
+                                                   .lat =  1.54180416508220},
+                                     .points[1] = {.lon =  0.00031736492867,
+                                                   .lat =  1.54181036404629},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.90811662642830,
+                                                   .lat =  1.54625263418873},
+                                     .points[1] = {.lon =  0.93266031903447,
+                                                   .lat =  1.54625263418873},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
-                                               .lat =  1.54180416508220},
-                                 .points[1] = {.lon =  0.00031736492867,
-                                               .lat =  1.54181036404629},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  0.93266031903447,
-                                               .lat =  1.52170894158256},
-                                 .points[1] = {.lon =  0.93266031903447,
-                                               .lat =  1.54625263418873},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  1.25664579522418,
+                                                   .lat =  1.54180416508220},
+                                     .points[1] = {.lon =  0.00031736492867,
+                                                   .lat =  1.54181036404629},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  0.93266031903447,
+                                                   .lat =  1.52170894158256},
+                                     .points[1] = {.lon =  0.93266031903447,
+                                                   .lat =  1.54625263418873},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5335,9 +5335,9 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[3*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 3},
                            {.coordinates_x = (double[]){0.93266031903447,
                                                         0.90811662642830,
@@ -5348,10 +5348,10 @@ int main (void) {
                                                         intersections[0].lat,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            LAT_CIRCLE,
-                                                            GREAT_CIRCLE,
-                                                            LON_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                LAT_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
                             .num_corners = 4}},
       // number of reference cells
       2);
@@ -5396,7 +5396,7 @@ int main (void) {
                                                         -1.2885438618239387,
                                                         -1.2885438618239387},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
                                                             GREAT_CIRCLE,
                                                             LAT_CIRCLE,
                                                             LON_CIRCLE},
@@ -5412,29 +5412,29 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
-                                               .lat =  1.5494144670074232},
-                                 .points[1] = {.lon =  3.7699111843077517,
-                                               .lat =  1.5494144670074232},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.2637657012293961,
-                                               .lat =  1.5533430342749532},
-                                 .points[1] = {.lon =  3.2812189937493392,
-                                               .lat =  1.5533430342749532},
-                                 .edge_type = LAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
+                                                   .lat =  1.5494144670074232},
+                                     .points[1] = {.lon =  3.7699111843077517,
+                                                   .lat =  1.5494144670074232},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.2637657012293961,
+                                                   .lat =  1.5533430342749532},
+                                     .points[1] = {.lon =  3.2812189937493392,
+                                                   .lat =  1.5533430342749532},
+                                     .edge_type = LAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
-                                               .lat =  1.5494144670074232},
-                                 .points[1] = {.lon =  3.7699111843077517,
-                                               .lat =  1.5494144670074232},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  3.2812189937493392,
-                                               .lat =  1.5533430342749532},
-                                 .points[1] = {.lon =  3.2812189937493392,
-                                               .lat =  1.5358897417550099},
-                                 .edge_type = LON_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  2.5132741228718345,
+                                                   .lat =  1.5494144670074232},
+                                     .points[1] = {.lon =  3.7699111843077517,
+                                                   .lat =  1.5494144670074232},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  3.2812189937493392,
+                                                   .lat =  1.5533430342749532},
+                                     .points[1] = {.lon =  3.2812189937493392,
+                                                   .lat =  1.5358897417550099},
+                                     .edge_type = LON_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5474,9 +5474,9 @@ int main (void) {
                                                         1.5533430342749532,
                                                         intersections[1].lat},
                             .coordinates_xyz = (double[4*3]){-1},
-                            .edge_type = (enum edge_type[]){LAT_CIRCLE,
-                                                            LON_CIRCLE,
-                                                            GREAT_CIRCLE},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE},
                             .num_corners = 3}},
       // number of reference cells
       1);
@@ -5528,16 +5528,16 @@ int main (void) {
   {
     struct point intersection;
 
-    if (!intersect((struct edge){.points[0] = {.lon =  -1.9037843097448526,
-                                               .lat =  -0.4401294427665800},
-                                 .points[1] = {.lon =  -1.8849555925510342,
-                                               .lat =  -0.4636476094897370},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  -1.8849555921538759,
-                                               .lat =  -0.4636476090008059},
-                                 .points[1] = {.lon =  -1.9528559331227824,
-                                               .lat =  -0.4822665528104840},
-                                 .edge_type = GREAT_CIRCLE},
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.9037843097448526,
+                                                   .lat =  -0.4401294427665800},
+                                     .points[1] = {.lon =  -1.8849555925510342,
+                                                   .lat =  -0.4636476094897370},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  -1.8849555921538759,
+                                                   .lat =  -0.4636476090008059},
+                                     .points[1] = {.lon =  -1.9528559331227824,
+                                                   .lat =  -0.4822665528104840},
+                                     .edge_type = GREAT_CIRCLE},
                      &intersection))
       return EXIT_FAILURE;
 
@@ -5583,29 +5583,29 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
-                                               .lat =  -0.5535743588970451},
-                                 .points[1] = {.lon =  -1.1715639552378114,
-                                               .lat =  -0.5519553785110131},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  -1.2566370573287293,
-                                               .lat =  -0.5535743562505872},
-                                 .points[1] = {.lon =  -1.2346024154180213,
-                                               .lat =  -0.5882204740702072},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+0))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
+                                                   .lat =  -0.5535743588970451},
+                                     .points[1] = {.lon =  -1.1715639552378114,
+                                                   .lat =  -0.5519553785110131},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  -1.2566370573287293,
+                                                   .lat =  -0.5535743562505872},
+                                     .points[1] = {.lon =  -1.2346024154180213,
+                                                   .lat =  -0.5882204740702072},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+0))
       return EXIT_FAILURE;
-    if (!intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
-                                               .lat =  -0.5535743588970451},
-                                 .points[1] = {.lon =  -1.1715639552378114,
-                                               .lat =  -0.5519553785110131},
-                                 .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =  -1.2566370573287293,
-                                               .lat =  -0.5535743562505872},
-                                 .points[1] = {.lon =  -1.2786717012447690,
-                                               .lat =  -0.5882204751704803},
-                                 .edge_type = GREAT_CIRCLE},
-                     intersections+1))
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  -1.2566370614359172,
+                                                   .lat =  -0.5535743588970451},
+                                     .points[1] = {.lon =  -1.1715639552378114,
+                                                   .lat =  -0.5519553785110131},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =  -1.2566370573287293,
+                                                   .lat =  -0.5535743562505872},
+                                     .points[1] = {.lon =  -1.2786717012447690,
+                                                   .lat =  -0.5882204751704803},
+                                     .edge_type = GREAT_CIRCLE},
+                       intersections+1))
       return EXIT_FAILURE;
 
     test_clipping(
@@ -5648,8 +5648,8 @@ int main (void) {
       2);
   }
 
-  free_grid_cell(overlap_cell);
-  free_grid_cell(overlap_cell+1);
+  yac_free_grid_cell(overlap_cell);
+  yac_free_grid_cell(overlap_cell+1);
 
   return TEST_EXIT_CODE;
 }
@@ -5698,7 +5698,7 @@ void test_clipping(struct grid_cell cells[2],
   int order[2], start[2];
   double mem_dummy[2][2][128];
   double mem_dummy_[2][128*3];
-  enum edge_type edge_dummy[2][128];
+  enum yac_edge_type edge_dummy[2][128];
   struct grid_cell test_cells[2] ={{.coordinates_x = mem_dummy[0][0],
                                     .coordinates_y = mem_dummy[0][1],
                                     .coordinates_xyz = mem_dummy_[0],
@@ -5716,7 +5716,7 @@ void test_clipping(struct grid_cell cells[2],
       LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
               ref_cells[i].coordinates_xyz + j * 3);
 
-  init_grid_cell(&overlap_cell);
+  yac_init_grid_cell(&overlap_cell);
 
   for (order[0] = -1; order[0] <= 1; order[0] += 2) {
     for (order[1] = -1; order[1] <= 1; order[1] += 2) {
@@ -5736,7 +5736,7 @@ void test_clipping(struct grid_cell cells[2],
           }
 
           for (int k = 0; k <= 1; ++k) {
-            cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
+            yac_cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
             int match = 0;
             for (int i = 0; i < num_ref_cells; ++i)
               match |= !compare_cells(overlap_cell, ref_cells[i]);
@@ -5747,5 +5747,5 @@ void test_clipping(struct grid_cell cells[2],
       }
     }
   }
-  free_grid_cell(&overlap_cell);
+  yac_free_grid_cell(&overlap_cell);
 }

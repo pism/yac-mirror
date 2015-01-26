@@ -43,29 +43,29 @@
  * initialisation routines for target and source processes
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_mask(struct points *** points,
-                                 struct mask *** masks,
-                                 unsigned num_pointsets,
-                                 char const * field_config_name,
-                                 struct global_search * search,
-                                 const char * other_field_config_name,
-                                 unsigned is_source, unsigned is_target,
-                                 struct interpolation_method ** methods,
-                                 unsigned points_idx,
-                                 enum field_interpolation_tgt_mask_handling
-                                   mask_handling) {
+yac_new_field_interpolation_gen_mask(struct points *** points,
+                                     struct mask *** masks,
+                                     unsigned num_pointsets,
+                                     char const * field_config_name,
+                                     struct global_search * search,
+                                     const char * other_field_config_name,
+                                     unsigned is_source, unsigned is_target,
+                                     struct interpolation_method ** methods,
+                                     unsigned points_idx,
+                                     enum yac_field_interpolation_tgt_mask_handling
+                                     mask_handling) {
 
 
    if (is_source && is_target)
-      return new_field_interpolation_gen_src_tgt_mask(
+      return yac_new_field_interpolation_gen_src_tgt_mask(
         points, masks, num_pointsets, field_config_name, search,
         other_field_config_name, methods, points_idx, mask_handling);
    else if (is_source)
-      return new_field_interpolation_gen_src(
+      return yac_new_field_interpolation_gen_src(
         points, num_pointsets, field_config_name, search,
         other_field_config_name, methods);
    else if (is_target)
-      return new_field_interpolation_gen_tgt_mask(
+      return yac_new_field_interpolation_gen_tgt_mask(
         points, masks, num_pointsets, field_config_name, search,
         other_field_config_name, points_idx, mask_handling);
    else
@@ -76,30 +76,30 @@ new_field_interpolation_gen_mask(struct points *** points,
  * initialisation routines for target and source processes
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen(struct points *** points,
-                            unsigned num_pointsets,
-                            char const * field_config_name,
-                            struct global_search * search,
-                            const char * other_field_config_name,
-                            unsigned is_source, unsigned is_target,
-                            struct interpolation_method ** methods,
-                            unsigned points_idx) {
+yac_new_field_interpolation_gen(struct points *** points,
+                                unsigned num_pointsets,
+                                char const * field_config_name,
+                                struct global_search * search,
+                                const char * other_field_config_name,
+                                unsigned is_source, unsigned is_target,
+                                struct interpolation_method ** methods,
+                                unsigned points_idx) {
 
 
    if (is_source && is_target)
-      return new_field_interpolation_gen_src_tgt(points, num_pointsets,
+      return yac_new_field_interpolation_gen_src_tgt(points, num_pointsets,
+                                                     field_config_name, search,
+                                                     other_field_config_name,
+                                                     methods, points_idx);
+   else if (is_source)
+      return yac_new_field_interpolation_gen_src(points, num_pointsets,
+                                                 field_config_name, search,
+                                                 other_field_config_name, methods);
+   else if (is_target)
+      return yac_new_field_interpolation_gen_tgt(points, num_pointsets,
                                                  field_config_name, search,
                                                  other_field_config_name,
-                                                 methods, points_idx);
-   else if (is_source)
-      return new_field_interpolation_gen_src(points, num_pointsets,
-                                             field_config_name, search,
-                                             other_field_config_name, methods);
-   else if (is_target)
-      return new_field_interpolation_gen_tgt(points, num_pointsets,
-                                             field_config_name, search,
-                                             other_field_config_name,
-                                             points_idx);
+                                                 points_idx);
    else
       return NULL;
 }
@@ -107,14 +107,14 @@ new_field_interpolation_gen(struct points *** points,
 /**
  * enddef routine for source an target processes
  */
-void enddef_field_interpolation_gen
+void yac_enddef_field_interpolation_gen
   (struct field_interpolation_gen * interpolation_gen) {
 
    interpolation_gen->vtable->enddef(interpolation_gen);
 }
 
 struct field_interpolation *
-get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
+yac_get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
                         char const * local_field_name,
                         char const * remote_field_name) {
 
@@ -124,23 +124,23 @@ get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
                                                        remote_field_name);
 }
 
-void delete_field_interpolation_gen
+void yac_delete_field_interpolation_gen
   (struct field_interpolation_gen * interpolation_gen) {
 
    interpolation_gen->vtable->delete(interpolation_gen);
 }
 
-void put_field(struct field_interpolation * interpolation, double *** data) {
+void yac_put_field(struct field_interpolation * interpolation, double *** data) {
 
    interpolation->vtable->put(interpolation, data);
 }
 
-void get_field(struct field_interpolation * interpolation, double ** data) {
+void yac_get_field(struct field_interpolation * interpolation, double ** data) {
 
    interpolation->vtable->get(interpolation, data);
 }
 
-void delete_field_interpolation(struct field_interpolation * interpolation) {
+void yac_delete_field_interpolation(struct field_interpolation * interpolation) {
 
    interpolation->vtable->delete(interpolation);
 }

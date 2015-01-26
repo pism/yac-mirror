@@ -76,7 +76,7 @@ struct xyz_polygon {
   *
  **/
 
-void linear_gauss_legendre ( unsigned n, double * abscissa );
+void yac_linear_gauss_legendre ( unsigned n, double * abscissa );
 
 /**  Tables of abscissas for Gaussian Quadrature for triangles
   *
@@ -108,7 +108,7 @@ void linear_gauss_legendre ( unsigned n, double * abscissa );
   *
  **/
 
-void triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
+void yac_triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
 
 /**  Gaussian Quadrature points (abscissa) for 2D quads a particular order
   *
@@ -117,7 +117,7 @@ void triangle_gauss_legendre ( unsigned n, double * abscissa ) ;
   *
  **/
 
-void quad_2d_locations ( unsigned order, double * abscissa );
+void yac_quad_2d_locations ( unsigned order, double * abscissa );
 
 /**  Number of Gaussian Quadrature points (abscissa) for 2D triangle
   *
@@ -125,7 +125,7 @@ void quad_2d_locations ( unsigned order, double * abscissa );
   *
  **/
 
-unsigned get_number_of_quadrature_points ( unsigned order );
+unsigned yac_get_number_of_quadrature_points ( unsigned order );
 
 /**  Number of coefficients of the polynom
   *
@@ -133,7 +133,7 @@ unsigned get_number_of_quadrature_points ( unsigned order );
   *
  **/
 
-unsigned get_num_polynomial_coefficients ( unsigned order );
+unsigned yac_get_num_polynomial_coefficients ( unsigned order );
 
 /**  Conversion of Gaussian Quadrature points in 3D
   *
@@ -165,9 +165,9 @@ unsigned get_num_polynomial_coefficients ( unsigned order );
   *
  **/
 
-void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
-                                 double * reference_location,
-                                 double * transformed_location );
+void yac_reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triangle,
+                                     double * reference_location,
+                                     double * transformed_location );
 
 /**  The inverse operation to reference_to_triangle_3D
   *
@@ -193,9 +193,9 @@ void reference_to_xyz_triangle ( unsigned num_points, struct xyz_triangle triang
   *
  **/
 
-void xyz_triangle_to_reference ( unsigned num_points,  struct xyz_triangle triangle,
-                                 double * reference_location,
-                                 double * transformed_location );
+void yac_xyz_triangle_to_reference ( unsigned num_points,  struct xyz_triangle triangle,
+                                     double * reference_location,
+                                     double * transformed_location );
 
 /**  Transformation of Gaussian Quadrature points from unit squares into 2d-quadrilaterals
   *
@@ -220,9 +220,9 @@ void xyz_triangle_to_reference ( unsigned num_points,  struct xyz_triangle trian
   *
  **/
 
-void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
-                                     double * reference_location,
-                                     double * transformed_location );
+void yac_reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
+                                         double * reference_location,
+                                         double * transformed_location );
 
 /**  Transformation of Gaussian Quadrature points from unit squares into 3d-quadrilaterals
   *
@@ -241,9 +241,9 @@ void reference_to_xy_quadrilateral ( unsigned num_points, struct grid_cell cell,
   *
  **/
 
-void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
-                                      double * reference_location,
-                                      double * transformed_location );
+void yac_reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cell,
+                                          double * reference_location,
+                                          double * transformed_location );
 
 /**  Transformation of Gaussian Quadrature points from unit triangle into triangles of a 3d-polygon
   *
@@ -259,10 +259,10 @@ void reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell cel
   *
  **/
 
-void reference_to_xyz_polygon ( unsigned num_gauss_points,
-                                struct xyz_polygon polygon,
-                                double * reference_location,
-                                double * transformed_location );
+void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
+                                    struct xyz_polygon polygon,
+                                    double * reference_location,
+                                    double * transformed_location );
 
 /**  Set the polynomial terms x, y, z, xyz, etc.
   *
@@ -278,7 +278,7 @@ void reference_to_xyz_polygon ( unsigned num_gauss_points,
   *
  **/
 
-void set_polynomial_terms ( unsigned order, unsigned num_rows, double * coordinates, double * reference, double *PT );
+void yac_set_polynomial_terms ( unsigned order, unsigned num_rows, double * coordinates, double * reference, double *PT );
 
 /**  Determine the unknown coefficients used a least square fit
   *
@@ -294,7 +294,7 @@ void set_polynomial_terms ( unsigned order, unsigned num_rows, double * coordina
   *
  **/
 
-void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff, double *PT, double *a, double *b );
+void yac_get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff, double *PT, double *a, double *b );
 
 /**  Calculates the num_cells weights for a given target location in the patch
   *
@@ -308,7 +308,7 @@ void get_polynomial_coefficients ( unsigned num_points, unsigned num_coeff, doub
   *
  **/
 
-void patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *Pt, double *PT, double *weight );
+void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *Pt, double *PT, double *weight );
 
 /**  Optimised version of patch_P0weights.
   *
@@ -327,7 +327,7 @@ void patch_P0weights ( unsigned num_points, unsigned num_coeff, unsigned num_cel
   *
  **/
 
-void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *PT, double *weight );
+void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff, unsigned num_cells, unsigned * num_gausspoints, double *PT, double *weight );
 
 /**  Returns the value at a given target location in the patch
   *
@@ -340,7 +340,7 @@ void patch_P0weights_opt ( unsigned num_points, unsigned num_coeff, unsigned num
   *
  **/
 
-double patch_P0value ( unsigned num_cells, double *weight, double *fi );
+double yac_patch_P0value ( unsigned num_cells, double *weight, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -356,7 +356,7 @@ double patch_P0value ( unsigned num_cells, double *weight, double *fi );
   *
  **/
 
-double patch_value_alt1 ( unsigned num_points, unsigned num_coeff, double *Pt, double *PT, double *fi );
+double yac_patch_value_alt1 ( unsigned num_points, unsigned num_coeff, double *Pt, double *PT, double *fi );
 
 /**  Returns a value at a given location in the patch
   *
@@ -370,42 +370,6 @@ double patch_value_alt1 ( unsigned num_points, unsigned num_coeff, double *Pt, d
   *
  **/
 
-double patch_value_alt2 ( unsigned num_coeff, double *PT, double *a );
-
-/**  Linear algebra: calculates the inverse of a matrix a of dim n x n.
-  *
-  *  @param[in] A           transposed of matrix P containing the polynomial terms
-  *  @param[in] n           number of rows an columns of A
-  *
- **/
-
-void inverse ( double* A, int n );
-
-/**  Linear algebra: calculates the transposed matrix a of dim m x n.
-  *
-  *  @param[in]  A          matrix A
-  *  @param[out] B          transposed of A
-  *  @param[in]  m          number of rows (columns) of A (B)
-  *  @param[in]  n          number of columns (rows) of A (B)
-  *
- **/
-
-void transposed ( double* A, double* B, int m, int n );
-
-/**  Linear algebra: calculates the transposed matrix a of dim m x n.
-  *
-  *  @param[in]  A          matrix A
-  *  @param[in]  d_a1       number of rows of A
-  *  @param[in]  d_a2       number of columns of A, needs to be equal to d_b1
-  *  @param[in]  B          matrix A
-  *  @param[in]  d_b1       number of rows of B, needs to be equal to d_a2
-  *  @param[in]  d_b2       number of columns of B
-  *  @param[out] C          matrix C = A B
-  *  @param[in]  d_c1       number of rows of C, needs to be equal to d_a1
-  *  @param[in]  d_c2       number of columns of C, needs to be equal to d_b2
-  *
- **/
-
-int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
+double yac_patch_value_alt2 ( unsigned num_coeff, double *PT, double *a );
 
 #endif // PATCH_RECOVERY_H

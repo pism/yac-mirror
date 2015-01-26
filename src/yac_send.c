@@ -339,7 +339,7 @@ allocate_buffer:
    Otherwise, -1 is returned.
    ========================================================================= */
 
-int free_buffers (long long len_bytes, int free_memory)
+static int free_buffers (long long len_bytes, int free_memory)
 {
    int imin = -1;
    int ibeg = 0;

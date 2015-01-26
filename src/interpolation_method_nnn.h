@@ -64,14 +64,14 @@
  *          be able to do interpolation across process boundaries
  */
 struct interpolation_method *
-new_interpolation_method_nnn(struct global_search * search,
-                             struct domain * domain,
-                             char const * stack_name,
-                             struct points *** points,
-                             struct mask *** masks,
-                             unsigned num_pointsets,
-                             unsigned distance_weighted, unsigned n,
-                             unsigned points_idx);
+yac_new_interpolation_method_nnn(struct global_search * search,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 unsigned distance_weighted, unsigned n,
+                                 unsigned points_idx);
 
 /**
  * constructor for a interpolation method of type interpolation_method_nnn
@@ -92,14 +92,14 @@ new_interpolation_method_nnn(struct global_search * search,
  * \remarks halo points need to have valid mask values
  */
 struct interpolation_method *
-new_interpolation_method_nnn_mask(struct global_search * search,
-                                  struct domain * domain,
-                                  char const * stack_name,
-                                  struct points *** points,
-                                  struct mask *** masks,
-                                  unsigned num_pointsets,
-                                  unsigned distance_weighted, unsigned n,
-                                  unsigned points_idx,
-                                  unsigned use_source_mask);
+yac_new_interpolation_method_nnn_mask(struct global_search * search,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
+                                      unsigned distance_weighted, unsigned n,
+                                      unsigned points_idx,
+                                      unsigned use_source_mask);
 
 #endif // INTERPOLATION_METHOD_NNN_H

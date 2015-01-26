@@ -105,14 +105,14 @@ struct field_interpolation {
  * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen(struct points *** points,
-                            unsigned num_pointsets,
-                            char const * field_config_name,
-                            struct global_search * search,
-                            const char * other_field_config_name,
-                            unsigned is_source, unsigned is_target,
-                            struct interpolation_method ** methods,
-                            unsigned points_idx);
+yac_new_field_interpolation_gen(struct points *** points,
+                                unsigned num_pointsets,
+                                char const * field_config_name,
+                                struct global_search * search,
+                                const char * other_field_config_name,
+                                unsigned is_source, unsigned is_target,
+                                struct interpolation_method ** methods,
+                                unsigned points_idx);
 
 /**
  * generates a field interpolation generator
@@ -136,7 +136,7 @@ new_field_interpolation_gen(struct points *** points,
  * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_mask(struct points *** points,
+yac_new_field_interpolation_gen_mask(struct points *** points,
                                  struct mask *** masks,
                                  unsigned num_pointsets,
                                  char const * field_config_name,
@@ -145,22 +145,22 @@ new_field_interpolation_gen_mask(struct points *** points,
                                  unsigned is_source, unsigned is_target,
                                  struct interpolation_method ** methods,
                                  unsigned points_idx,
-                                 enum field_interpolation_tgt_mask_handling
+                                 enum yac_field_interpolation_tgt_mask_handling
                                    mask_handling);
 
-void enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
+void yac_enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 
 struct field_interpolation *
-get_field_interpolation(field_interpolation_gen interpolation_gen,
+yac_get_field_interpolation(field_interpolation_gen interpolation_gen,
                         char const * local_field_name,
                         char const * remote_field_name);
 
-void delete_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
+void yac_delete_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 
 // dimensions of data: [subdomain idx][points set idx]
-void put_field(struct field_interpolation * interpolation, double *** data);
-void get_field(struct field_interpolation * interpolation, double ** data);
+void yac_put_field(struct field_interpolation * interpolation, double *** data);
+void yac_get_field(struct field_interpolation * interpolation, double ** data);
 
-void delete_field_interpolation(struct field_interpolation * interpolation);
+void yac_delete_field_interpolation(struct field_interpolation * interpolation);
 
 #endif // FIELD_INTERPOLATION_GEN_H

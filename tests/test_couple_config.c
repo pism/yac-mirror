@@ -54,7 +54,7 @@ int main (void) {
 
   yac_world_comm = mpi_comm_new();
 
-  if (get_comm_size(yac_world_comm) != 3) {
+  if (yac_get_comm_size(yac_world_comm) != 3) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -65,23 +65,23 @@ int main (void) {
     yac_cdef_datetime ( NULL, NULL) ;
 
     { // no process defines a components
-      setup_couple_config(0, NULL, 0, NULL);
-      enddef_couple_config();
-      free_couple_config();
+      yac_setup_couple_config(0, NULL, 0, NULL);
+      yac_enddef_couple_config();
+      yac_free_couple_config();
     }
 
     { // first two process define component comp_1 and last defines comp_2
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[2] = {"comp_1", "comp_2"};
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank >> 1]);
-      component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank >> 1]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -89,8 +89,8 @@ int main (void) {
       double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
       double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
 
-      grid = reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
-                            num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
+                                num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [3][1] = {{0},{1},{0}};
@@ -98,42 +98,42 @@ int main (void) {
       int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
       unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,-1},{-1,-1,-1,-1}};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids[rank], corner_is_on_rank[rank],
-                              global_cell_ids[rank], &cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids[rank], corner_is_on_rank[rank],
+                                  global_cell_ids[rank], &cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank>>1]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank>>1]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x[rank],
+      yac_init_points(&points, grid, CORNER, coordinates_x[rank],
                   coordinates_y[rank]);
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
-      free_domain(&domain);
-      delete_grid(grid);
-      component_delete(components[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -146,16 +146,16 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -163,7 +163,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -171,44 +171,44 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[2];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
-      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
-                                              &domain, point_sets, NULL, 1);
-      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3], component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name[rank], component_id,
+                                                  &domain, point_sets, NULL, 1);
+      coupling_fields[1] = yac_coupling_field_new(field_name[(rank + 2) % 3], component_id,
+                                                  &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 2, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 2, coupling_fields);
+      yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      coupling_field_delete(coupling_fields[1]);
-      free_points(&points);
-      free_domain(&domain);
-      delete_grid(grid);
-      component_delete(components[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -221,16 +221,16 @@ int main (void) {
     { // each process has its own component and data exchange occurs in a
       // round robin fashion
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -238,7 +238,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -246,54 +246,54 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[4];
       char * field_name[6] = {"transient_1", "transient_2", "transient_3",
                               "transient_4", "transient_5", "transient_6"};
 
-      coupling_fields[0] = coupling_field_new(field_name[rank], component_id,
-                                              &domain, point_sets, NULL, 1);
-      coupling_fields[1] = coupling_field_new(field_name[(rank + 2) % 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
-      coupling_fields[2] = coupling_field_new(field_name[rank + 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
-      coupling_fields[3] = coupling_field_new(field_name[((rank + 2) % 3) + 3],
-                                              component_id, &domain, point_sets,
-                                              NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name[rank], component_id,
+                                                  &domain, point_sets, NULL, 1);
+      coupling_fields[1] = yac_coupling_field_new(field_name[(rank + 2) % 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
+      coupling_fields[2] = yac_coupling_field_new(field_name[rank + 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
+      coupling_fields[3] = yac_coupling_field_new(field_name[((rank + 2) % 3) + 3],
+                                                  component_id, &domain, point_sets,
+                                                  NULL, 1);
 
-      setup_couple_config(1, components, 4, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 4, coupling_fields);
+      yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      coupling_field_delete(coupling_fields[1]);
-      coupling_field_delete(coupling_fields[2]);
-      coupling_field_delete(coupling_fields[3]);
-      free_points(&points);
-      free_domain(&domain);
-      delete_grid(grid);
-      component_delete(components[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
+      yac_coupling_field_delete(coupling_fields[2]);
+      yac_coupling_field_delete(coupling_fields[3]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -307,16 +307,16 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -324,7 +324,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -332,41 +332,41 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CORNER, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
-      free_domain(&domain);
-      delete_grid(grid);
-      component_delete(components[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
@@ -380,16 +380,16 @@ int main (void) {
       // process one has one field that is to be sent to both other
       // processes in the same put
 
-      int rank = get_comm_rank(yac_world_comm);
+      int rank = yac_get_comm_rank(yac_world_comm);
 
       struct component * components[1];
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
       unsigned component_id;
       struct communicator * component_comm;
 
-      components[0] = component_new(component_names[rank]);
-      component_id = pointer_to_unique_id(components[0]);
-      component_comm = component_get_communicator(components[0]);
+      components[0] = yac_component_new(component_names[rank]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
 
       struct grid * grid;
       unsigned num_cells[2] = {1,1};
@@ -397,7 +397,7 @@ int main (void) {
       double coordinates_x[2] = {0,1};
       double coordinates_y[2] = {0,1};
 
-      grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+      grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
       struct subdomain subdomain;
       int global_cell_ids [1] = {0};
@@ -405,49 +405,49 @@ int main (void) {
       int global_corner_ids[4] = {0,1,2,3};
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
-      init_subdomain_unstruct(&subdomain, grid, component_comm,
-                              global_corner_ids, corner_is_on_rank,
-                              global_cell_ids, cell_is_on_rank,
-                              NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids, corner_is_on_rank,
+                                  global_cell_ids, cell_is_on_rank,
+                                  NULL, NULL);
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
       char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
 
-      init_domain(&domain, component_comm, subdomains, 1,
-                  domain_name[rank]);
-      enddef_domain(&domain);
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank]);
+      yac_enddef_domain(&domain);
 
       struct points points;
       struct points * points_per_subdomain[1] = {&points};
       struct points ** point_sets[1] = {points_per_subdomain};
 
-      init_points(&points, grid, CELL, coordinates_x, coordinates_y);
+      yac_init_points(&points, grid, CELL, coordinates_x, coordinates_y);
 
       struct coupling_field * coupling_fields[1];
       char * field_name = "transient_1";
 
-      coupling_fields[0] = coupling_field_new(field_name, component_id,
-                                              &domain, point_sets, NULL, 1);
+      coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
+                                                  &domain, point_sets, NULL, 1);
 
-      setup_couple_config(1, components, 1, coupling_fields);
-      enddef_couple_config();
+      yac_setup_couple_config(1, components, 1, coupling_fields);
+      yac_enddef_couple_config();
 
-      coupling_field_delete(coupling_fields[0]);
-      free_points(&points);
-      free_domain(&domain);
-      delete_grid(grid);
-      component_delete(components[0]);
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
 
-      free_couple_config();
+      yac_free_couple_config();
     }
 
     yac_xml_destroy_config_xml();
   }
 
-  free_communicator(yac_world_comm);
+  yac_free_communicator(yac_world_comm);
 
-  comm_finalize();
+  yac_comm_finalize();
 
   return TEST_EXIT_CODE;
 

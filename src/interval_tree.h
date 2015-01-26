@@ -55,7 +55,7 @@ struct interval_node
 };
 
 void
-generate_interval_tree(struct interval_node intervals[], size_t num_nodes);
+yac_generate_interval_tree(struct interval_node intervals[], size_t num_nodes);
 
 struct overlaps
 {
@@ -64,7 +64,7 @@ struct overlaps
 };
 
 void
-search_interval_tree(struct interval_node tree[], size_t num_nodes,
-                     struct interval query, struct overlaps *overlaps);
+yac_search_interval_tree(struct interval_node tree[], size_t num_nodes,
+                         struct interval query, struct overlaps *overlaps);
 
 #endif

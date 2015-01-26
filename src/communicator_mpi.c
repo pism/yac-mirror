@@ -73,17 +73,17 @@ struct mpi_communicator {
 static unsigned get_comm_size_mpi(struct communicator * comm);
 static unsigned get_comm_rank_mpi(struct communicator * comm);
 static void comm_bsend_mpi(void const * send_buffer, unsigned count,
-                           enum comm_data_type data_type, unsigned dest,
+                           enum yac_comm_data_type data_type, unsigned dest,
                            unsigned tag, struct communicator * comm);
 static void comm_recv_callback_mpi(unsigned count,
-                                   enum comm_data_type data_type,
+                                   enum yac_comm_data_type data_type,
                                    unsigned source, unsigned tag,
                                    struct communicator * comm, void * user_data,
                                    func_recv_callback recv_callback,
                                    func_recv_callback_cancel recv_callback_cancel,
-                                   enum message_priority priority);
+                                   enum yac_message_priority priority);
 static void comm_recv_mpi(void * recv_buffer, unsigned * count,
-                          enum comm_data_type data_type, unsigned source,
+                          enum yac_comm_data_type data_type, unsigned source,
                           unsigned tag, struct communicator * comm);
 static void comm_wait_mpi(struct communicator * comm, unsigned tag);
 static void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
@@ -91,11 +91,11 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
                                         char * identifier_string);
 static void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                                void * recv_buffer, unsigned recv_count,
-                               enum comm_data_type data_type,
+                               enum yac_comm_data_type data_type,
                                struct communicator * comm);
 static void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                                 void * recv_buffer, unsigned * recv_counts,
-                                enum comm_data_type data_type,
+                                enum yac_comm_data_type data_type,
                                 struct communicator * comm);
 static struct communicator * comm_dup_mpi(struct communicator * comm);
 static struct communicator * comm_split_mpi(struct communicator * comm,
@@ -106,15 +106,15 @@ static struct communicator * comm_split_intercomm_mpi(
 static unsigned get_comm_remote_size_mpi(struct communicator * comm);
 static void comm_abort_mpi(struct communicator * comm);
 static void free_communicator_mpi(struct communicator * comm);
-static int comm_pack_size_mpi(int count, enum comm_data_type type,
+static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
                               struct communicator * comm);
 static void comm_pack_mpi(void * in_buffer, int in_count,
-                          enum comm_data_type type, void * out_buffer,
+                          enum yac_comm_data_type type, void * out_buffer,
                           int out_buffer_size, int * position,
                           struct communicator * comm);
 static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
                             void * out_buffer, int out_count,
-                            enum comm_data_type type,
+                            enum yac_comm_data_type type,
                             struct communicator * comm);
 static void comm_translate_ranks_mpi(struct communicator * comm_a,
                                      struct communicator * comm_b,
@@ -157,7 +157,7 @@ struct mpi_communicator_message {
 
    struct comm_message message;
 
-   enum message_priority priority;
+   enum yac_message_priority priority;
    unsigned request_idx;
 };
 
@@ -226,16 +226,16 @@ static void init_mpi_env() {
       mpi_err_handler(MPI_Comm_get_attr(MPI_COMM_WORLD, MPI_TAG_UB, &attr,
                                         &flag), MPI_COMM_WORLD);
       if (!flag)
-        abort_message("ERROR: Could not retrieve MPI attribute MPI_TAG_UB.",
-                      __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR: Could not retrieve MPI attribute MPI_TAG_UB.",
+                                   __FILE__, __LINE__);
 
       mpi_tag_ub = *(int*)attr;
       if (mpi_tag_ub < 32767)
-        abort_message("ERROR: MPI attribute MPI_TAG_UB is invalid.",
-                      __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR: MPI attribute MPI_TAG_UB is invalid.",
+                                   __FILE__, __LINE__);
    }
 
-   add_comm_finalize_callback(comm_finalize_mpi);
+   yac_add_comm_finalize_callback(comm_finalize_mpi);
 }
 
 static struct communicator * mpi_comm_new_(MPI_Comm mpi_comm) {
@@ -297,7 +297,7 @@ static void free_mpi_message(unsigned message_idx) {
    global_messages[message_idx].request_idx = -1;
 }
 
-static MPI_Datatype get_mpi_datatype(enum comm_data_type type) {
+static MPI_Datatype get_mpi_datatype(enum yac_comm_data_type type) {
 
    switch (type) {
 
@@ -359,7 +359,7 @@ static int top_msg_prio_stack() {
       return msg_prio_stack[curr_msg_prio_stack_pos];
 }
 
-void pop_msg_prio_stack() {
+static void pop_msg_prio_stack() {
 
    --curr_msg_prio_stack_pos;
 }
@@ -442,12 +442,12 @@ static unsigned get_comm_rank_mpi(struct communicator * comm) {
    return ((struct mpi_communicator*)comm)->rank;
 }
 
-MPI_Comm get_comm_mpi(struct communicator * comm) {
+MPI_Comm yac_get_comm_mpi(struct communicator * comm) {
 
    return ((struct mpi_communicator*)comm)->comm;
 }
 
-static unsigned get_data_type_size(enum comm_data_type type) {
+static unsigned get_data_type_size(enum yac_comm_data_type type) {
 
    switch (type) {
 
@@ -465,7 +465,7 @@ static unsigned get_data_type_size(enum comm_data_type type) {
 }
 
 static unsigned get_free_request_handle(unsigned global_message_idx,
-                                        enum message_priority priority) {
+                                        enum yac_message_priority priority) {
 
    unsigned const inc_size = 128;
 
@@ -571,7 +571,7 @@ static unsigned get_free_message_handle() {
 }
 
 static void comm_bsend_mpi(void const * send_buffer, unsigned count,
-                           enum comm_data_type data_type, unsigned dest,
+                           enum yac_comm_data_type data_type, unsigned dest,
                            unsigned tag, struct communicator * comm) {
 
    yac_bsend((void*)send_buffer, count, get_mpi_datatype(data_type), dest, tag,
@@ -580,12 +580,12 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
    check_open_requests((struct mpi_communicator*)comm);
 }
 
-static void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type,
+static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_type,
                                    unsigned source, unsigned tag,
                                    struct communicator * comm, void * user_data,
                                    func_recv_callback recv_callback,
                                    func_recv_callback_cancel recv_callback_cancel,
-                                   enum message_priority priority) {
+                                   enum yac_message_priority priority) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
@@ -652,7 +652,7 @@ static void comm_recv_callback_mpi(unsigned count, enum comm_data_type data_type
 }
 
 static void comm_recv_mpi(void * recv_buffer, unsigned * count,
-                          enum comm_data_type data_type, unsigned source,
+                          enum yac_comm_data_type data_type, unsigned source,
                           unsigned tag, struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -675,8 +675,8 @@ static void comm_recv_mpi(void * recv_buffer, unsigned * count,
    
       fprintf(stderr, "MoHa: received_count %d count %d tag %d source %d\n",
               received_count, *count, tag, source);
-      abort_message ("ERROR: Amount of received data does not match.",
-                     __FILE__, __LINE__);
+      yac_internal_abort_message ("ERROR: Amount of received data does not match.",
+                                  __FILE__, __LINE__);
 
    }
 
@@ -706,8 +706,8 @@ static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
          if (msg_index != -1) {
 
             if (global_messages[msg_index].message_is_free)
-               abort_message("ERROR: invalid message index\n",
-                             __FILE__, __LINE__);
+               yac_internal_abort_message("ERROR: invalid message index\n",
+                                          __FILE__, __LINE__);
 
             if (global_messages[msg_index].message.tag == tag) {
 
@@ -783,19 +783,19 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
       if (i != mpi_comm->num_unique_tags)
          return mpi_comm->unique_tags[i].tag;
 
-      tag = hash(identifier_string)%(mpi_tag_ub+1);
+      tag = yac_hash(identifier_string)%(mpi_tag_ub+1);
 
       for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
          if (mpi_comm->unique_tags[i].tag == tag)
             break;
 
       if (i != mpi_comm->num_unique_tags) {
-         abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: tag is not unique\n", __FILE__, __LINE__);
          return -1;
       }
 
       if (tag == -1) {
-         abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: generate tag was invalid\n", __FILE__, __LINE__);
          return -1;
       }
 
@@ -813,7 +813,7 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
       }
 
       if (i == 100) {
-         abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: could not generate a unique tag", __FILE__, __LINE__);
          return -1;
       }
    }
@@ -840,7 +840,7 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
 
 static void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                                void * recv_buffer, unsigned recv_count, 
-                               enum comm_data_type data_type,
+                               enum yac_comm_data_type data_type,
                                struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -854,7 +854,7 @@ static void comm_allgather_mpi(void * send_buffer, unsigned send_count,
 
 static void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                                 void * recv_buffer, unsigned * recv_counts, 
-                                enum comm_data_type data_type,
+                                enum yac_comm_data_type data_type,
                                 struct communicator * comm){
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -967,8 +967,8 @@ static struct communicator * comm_split_intercomm_mpi(
 
       unsigned local_comm_size, remote_comm_size;
 
-      local_comm_size = get_comm_size(new_comm);
-      remote_comm_size = get_comm_remote_size(new_comm);
+      local_comm_size = yac_get_comm_size(new_comm);
+      remote_comm_size = yac_get_comm_remote_size(new_comm);
 
       unsigned max_size;
 
@@ -1048,7 +1048,7 @@ static void free_communicator_mpi(struct communicator * comm) {
    free(mpi_comm);
 }
 
-static int comm_pack_size_mpi(int count, enum comm_data_type type,
+static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
                               struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -1062,7 +1062,7 @@ static int comm_pack_size_mpi(int count, enum comm_data_type type,
 }
 
 static void comm_pack_mpi(void * in_buffer, int in_count,
-                          enum comm_data_type type, void * out_buffer,
+                          enum yac_comm_data_type type, void * out_buffer,
                           int out_buffer_size, int * position,
                           struct communicator * comm) {
 
@@ -1074,7 +1074,7 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
 
 static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
                             void * out_buffer, int out_count,
-                            enum comm_data_type type,
+                            enum yac_comm_data_type type,
                             struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -1136,8 +1136,8 @@ static void comm_finalize_mpi() {
 
 #else
 
-struct communicator * mpi_comm_new(struct communicator * comm) {
-   abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
+static struct communicator * mpi_comm_new(struct communicator * comm) {
+   yac_internal_abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return NULL;
 }
 #endif

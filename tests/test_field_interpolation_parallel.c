@@ -74,12 +74,12 @@ int main (void) {
 
    global_comm = mpi_comm_new();
 
-   if (get_comm_size(global_comm) == 4)
+   if (yac_get_comm_size(global_comm) == 4)
    {
 
       int my_global_rank;
 
-      my_global_rank = get_comm_rank(global_comm);
+      my_global_rank = yac_get_comm_rank(global_comm);
 
       // split processes into source an target
 
@@ -87,17 +87,17 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = comm_split(global_comm, target, 0);
+      comm = yac_comm_split(global_comm, target, 0);
 
       if (target)
          target_main(global_comm, comm);
       else
          source_main(global_comm, comm);
 
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
-   free_communicator(global_comm);
+   yac_free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -154,7 +154,7 @@ void source_main(struct communicator * global_comm,
 
    unsigned i, my_rank;
 
-   my_rank = get_comm_rank(source_comm);
+   my_rank = yac_get_comm_rank(source_comm);
 
    unsigned num_subdomains;
 
@@ -174,11 +174,11 @@ void source_main(struct communicator * global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         grid[i] = reg2d_grid_new(coordinates_x_p0[i], coordinates_y_p0[i],
-                                  num_cells_p0[i], cyclic);
+         grid[i] = yac_reg2d_grid_new(coordinates_x_p0[i], coordinates_y_p0[i],
+                                      num_cells_p0[i], cyclic);
    else
-      grid[0] = reg2d_grid_new(coordinates_x_p1, coordinates_y_p1,
-                               num_cells_p1, cyclic);
+      grid[0] = yac_reg2d_grid_new(coordinates_x_p1, coordinates_y_p1,
+                                   num_cells_p1, cyclic);
 
    struct subdomain subdomain[2];
 
@@ -206,50 +206,50 @@ void source_main(struct communicator * global_comm,
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_subdomain_unstruct(subdomain+i, grid[i], source_comm,
-                                 global_corner_ids_p0[i], corner_is_on_rank_p0[i],
-                                 global_cell_ids_p0[i], cell_is_on_rank_p0[i], NULL, NULL);
+         yac_init_subdomain_unstruct(subdomain+i, grid[i], source_comm,
+                                     global_corner_ids_p0[i], corner_is_on_rank_p0[i],
+                                     global_cell_ids_p0[i], cell_is_on_rank_p0[i], NULL, NULL);
    else
-      init_subdomain_unstruct(subdomain+0, grid[0], source_comm,
-                              global_corner_ids_p1, corner_is_on_rank_p1,
-                              global_cell_ids_p1, cell_is_on_rank_p1, NULL, NULL);
+      yac_init_subdomain_unstruct(subdomain+0, grid[0], source_comm,
+                                  global_corner_ids_p1, corner_is_on_rank_p1,
+                                  global_cell_ids_p1, cell_is_on_rank_p1, NULL, NULL);
 
    struct domain domain;
    struct subdomain * subdomains[2] = {subdomain+0, subdomain+1};
 
-   init_domain(&domain, source_comm, subdomains, num_subdomains, "source_domain");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, source_comm, subdomains, num_subdomains, "source_domain");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "target_domain", global_comm, 1, 0);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "target_domain", global_comm, 1, 0);
+   yac_enddef_global_search(search);
 
    struct points points[2];
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
-         init_points(points+i, grid[i], CORNER,
-                     coordinates_x_p0[i], coordinates_y_p0[i]);
+         yac_init_points(points+i, grid[i], CORNER,
+                         coordinates_x_p0[i], coordinates_y_p0[i]);
    else
-      init_points(points+0, grid[0], CORNER,
-                  coordinates_x_p1, coordinates_y_p1);
+      yac_init_points(points+0, grid[0], CORNER,
+                      coordinates_x_p1, coordinates_y_p1);
 
    struct coupling_field * field;
    struct points * points_per_subdomain[2][1] = {{points+0},{points+1}};
    struct points ** points_set[2] = {points_per_subdomain[0], points_per_subdomain[1]};
 
    if (my_rank == 0)
-      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
    else
-      field = coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
+      field = yac_coupling_field_new("source field", 0, &domain, points_set, NULL, 1);
 
    struct interpolation_method * method_fixed, * method_avg;
    double fixed_value = 1337;
 
-   method_fixed = new_interpolation_method_fixed(fixed_value, search);
-   method_avg = new_interpolation_method_avg(search, &domain, "avg stack",
-                                             points_set, NULL, 1, 0, 0);
+   method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
+   method_avg = yac_new_interpolation_method_avg(search, &domain, "avg stack",
+                                                 points_set, NULL, 1, 0, 0);
 
    //---------------------------
    // set up field interpolation
@@ -261,13 +261,13 @@ void source_main(struct communicator * global_comm,
                                                                  NULL};
 
    interpolation_gen =
-    new_field_interpolation_gen_src(points_set, 1, "source field", search,
-                                    "target field", interpolation_method_stack);
+    yac_new_field_interpolation_gen_src(points_set, 1, "source field", search,
+                                        "target field", interpolation_method_stack);
 
-   enddef_field_interpolation_gen(interpolation_gen);
+   yac_enddef_field_interpolation_gen(interpolation_gen);
 
    struct field_interpolation * interpolation =
-     get_field_interpolation(interpolation_gen, "source field", "target field");
+     yac_get_field_interpolation(interpolation_gen, "source field", "target field");
 
    //---------------------
    // do the interpolation
@@ -299,23 +299,23 @@ void source_main(struct communicator * global_comm,
       source_data[1] = NULL;
    }
 
-   put_field(interpolation, source_data);
+   yac_put_field(interpolation, source_data);
 
    //--------
    // cleanup
    //--------
 
-   delete_field_interpolation(interpolation);
-   delete_field_interpolation_gen(interpolation_gen);
-   delete_interpolation_method(method_avg);
-   delete_interpolation_method(method_fixed);
-   coupling_field_delete(field);
-   global_search_delete(search);
-   free_domain(&domain);
+   yac_delete_field_interpolation(interpolation);
+   yac_delete_field_interpolation_gen(interpolation_gen);
+   yac_delete_interpolation_method(method_avg);
+   yac_delete_interpolation_method(method_fixed);
+   yac_coupling_field_delete(field);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
-      delete_grid(grid[i]);
+      yac_delete_grid(grid[i]);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 /*
@@ -358,7 +358,7 @@ void target_main(struct communicator * global_comm,
 
    int my_rank;
 
-   my_rank = get_comm_rank(target_comm);
+   my_rank = yac_get_comm_rank(target_comm);
 
    struct grid * grid;
    unsigned num_cells[2] = {3,3};
@@ -373,8 +373,8 @@ void target_main(struct communicator * global_comm,
       }
    }
 
-   grid = reg2d_grid_new(coordinates_x[my_rank], coordinates_y,
-                         num_cells, cyclic);
+   grid = yac_reg2d_grid_new(coordinates_x[my_rank], coordinates_y,
+                             num_cells, cyclic);
 
    struct subdomain subdomain;
 
@@ -388,30 +388,30 @@ void target_main(struct communicator * global_comm,
    unsigned cell_is_on_rank[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
 
-   init_subdomain_unstruct(&subdomain, grid, target_comm,
-                           global_corner_ids[my_rank], corner_is_on_rank[my_rank],
-                           global_cell_ids[my_rank], cell_is_on_rank[my_rank], NULL, NULL);
+   yac_init_subdomain_unstruct(&subdomain, grid, target_comm,
+                               global_corner_ids[my_rank], corner_is_on_rank[my_rank],
+                               global_cell_ids[my_rank], cell_is_on_rank[my_rank], NULL, NULL);
 
    struct domain domain;
    struct subdomain * subdomains[1] = {&subdomain};
 
-   init_domain(&domain, target_comm, subdomains, 1, "target_domain");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, target_comm, subdomains, 1, "target_domain");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "source_domain", global_comm, 0, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "source_domain", global_comm, 0, 1);
+   yac_enddef_global_search(search);
 
    struct points points;
 
-   init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
+   yac_init_points(&points, grid, CORNER, coordinates_x[my_rank], coordinates_y);
 
    struct coupling_field * field;
    struct points * points_per_subdomain[1] = {&points};
    struct points ** points_set[1] = {points_per_subdomain};
 
-   field = coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
+   field = yac_coupling_field_new("target field", 1, &domain, points_set, NULL, 1);
 
    //---------------------------
    // set up field interpolation
@@ -420,14 +420,14 @@ void target_main(struct communicator * global_comm,
    struct field_interpolation_gen * interpolation_gen;
 
    interpolation_gen =
-    new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
-                                    "source field", 0);
+    yac_new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
+                                        "source field", 0);
 
-   enddef_field_interpolation_gen(interpolation_gen);
+   yac_enddef_field_interpolation_gen(interpolation_gen);
 
    struct field_interpolation * interpolation;
 
-   interpolation = get_field_interpolation(interpolation_gen, "target field",
+   interpolation = yac_get_field_interpolation(interpolation_gen, "target field",
                                            "source field");
 
    //---------------------
@@ -440,7 +440,7 @@ void target_main(struct communicator * global_comm,
                               -1,-1,-1,-1};
    double * target_data[1] = {target_field};
 
-   get_field(interpolation, target_data);
+   yac_get_field(interpolation, target_data);
 
    //----------------------------
    // check interpolation results
@@ -466,14 +466,14 @@ void target_main(struct communicator * global_comm,
    // clean up
    //---------
 
-   delete_field_interpolation_gen(interpolation_gen);
-   delete_field_interpolation(interpolation);
-   coupling_field_delete(field);
-   global_search_delete(search);
-   free_domain(&domain);
-   delete_grid(grid);
+   yac_delete_field_interpolation_gen(interpolation_gen);
+   yac_delete_field_interpolation(interpolation);
+   yac_coupling_field_delete(field);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
+   yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

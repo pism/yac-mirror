@@ -652,9 +652,9 @@ int main(void) {
    if ( equals_not ) PUT_ERR ("ERROR: lists should not be equal.\n");
 
    for (int i = 0; i < no_interpolations; i++) {
-      enum interpolation_list interpolation = yac_xml_get_interpolation_method(FIRST,
+      enum yac_interpolation_list interpolation = yac_xml_get_interpolation_method(FIRST,
             SECOND, i);
-      char * interpolation_name = interpolation_enum_to_string(interpolation);
+      char * interpolation_name = yac_interpolation_enum_to_string(interpolation);
 #ifdef VERBOSE
       printf("   Interpolation #%d: %s \n", i, interpolation_name);
 #endif

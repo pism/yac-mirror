@@ -64,9 +64,9 @@ int main (void) {
 #ifdef USE_XML2
 
   yac_world_comm = mpi_comm_new();
-  int rank = get_comm_rank(yac_world_comm);
+  int rank = yac_get_comm_rank(yac_world_comm);
 
-  if (get_comm_size(yac_world_comm) != 9) {
+  if (yac_get_comm_size(yac_world_comm) != 9) {
 
     PUT_ERR("ERROR: wrong number of processes\n");
     return TEST_EXIT_CODE;
@@ -131,10 +131,10 @@ int main (void) {
   int num_interpolation_method_stacks[2][2];
 
   for (unsigned i = 0; i < 2; ++i) {
-    interpolation_method_check_add_constructor_callback(
+    yac_interpolation_method_check_add_constructor_callback(
       check_constructor, &(num_interpolation_method_stacks[0][i]),
       check_constructor_key[i]);
-    interpolation_method_check_add_do_search_callback(
+    yac_interpolation_method_check_add_do_search_callback(
       check_do_search, &(num_interpolation_method_stacks[1][i]),
       check_do_search_key[i]);
   }
@@ -156,10 +156,10 @@ int main (void) {
       struct communicator * component_comm;
       int comp_rank;
 
-      component = component_new(component_names[rank % num_components]);
-      component_id = pointer_to_unique_id(component);
-      component_comm = component_get_communicator(component);
-      comp_rank = get_comm_rank(component_comm);
+      component = yac_component_new(component_names[rank % num_components]);
+      component_id = yac_pointer_to_unique_id(component);
+      component_comm = yac_component_get_communicator(component);
+      comp_rank = yac_get_comm_rank(component_comm);
 
       struct grid * grid[4];
       unsigned num_cells[2] = {1,1};
@@ -171,8 +171,8 @@ int main (void) {
       coordinates_x[1] = comp_rank + 1;
 
       for (unsigned i = 0; i < 4; ++i)
-        grid[i] = reg2d_grid_new(coordinates_x, coordinates_y[i], num_cells,
-                                 cyclic);
+        grid[i] = yac_reg2d_grid_new(coordinates_x, coordinates_y[i], num_cells,
+                                     cyclic);
 
       struct subdomain subdomain[2][4];
       int global_cell_ids = comp_rank;
@@ -182,16 +182,16 @@ int main (void) {
       unsigned corner_is_on_rank[4] = {-1,-1,-1,-1};
 
       for (unsigned i = 0; i < 4; ++i) {
-        init_subdomain_unstruct(&subdomain[0][i],
-                                grid[field_configuration[tgt_config][comp_rank][i]],
-                                component_comm, global_corner_ids,
-                                corner_is_on_rank, &global_cell_ids,
-                                &cell_is_on_rank, NULL, NULL);
-        init_subdomain_unstruct(&subdomain[1][i],
-                                grid[field_configuration[src_config][comp_rank][i]],
-                                component_comm, global_corner_ids,
-                                corner_is_on_rank, &global_cell_ids,
-                                &cell_is_on_rank, NULL, NULL);
+        yac_init_subdomain_unstruct(&subdomain[0][i],
+                                    grid[field_configuration[tgt_config][comp_rank][i]],
+                                    component_comm, global_corner_ids,
+                                    corner_is_on_rank, &global_cell_ids,
+                                    &cell_is_on_rank, NULL, NULL);
+        yac_init_subdomain_unstruct(&subdomain[1][i],
+                                    grid[field_configuration[src_config][comp_rank][i]],
+                                    component_comm, global_corner_ids,
+                                    corner_is_on_rank, &global_cell_ids,
+                                    &cell_is_on_rank, NULL, NULL);
       }
 
       struct domain domain[2][4];
@@ -209,18 +209,18 @@ int main (void) {
 
         sprintf(domain_names[0][i], "comp_%dgrid_%d_in",
                 (rank % num_components)+1, i+1);
-        init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
-                    domain_names[0][i]);
+        yac_init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
+                        domain_names[0][i]);
 
         sprintf(domain_names[1][i], "comp_%dgrid_%d_out",
                 (rank % num_components)+1, i+1);
-        init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
-                    domain_names[1][i]);
+        yac_init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
+                        domain_names[1][i]);
       }
 
       for (unsigned i = 0; i < 4; ++i) {
-        enddef_domain(&domain[0][i]);
-        enddef_domain(&domain[1][i]);
+        yac_enddef_domain(&domain[0][i]);
+        yac_enddef_domain(&domain[1][i]);
       }
 
       struct points points[4];
@@ -232,7 +232,7 @@ int main (void) {
                                            {points_per_subdomain[3]}};
 
       for (unsigned i = 0; i < 4; ++i)
-        init_points(&points[i], grid[i], CORNER, coordinates_x, coordinates_y[i]);
+        yac_init_points(&points[i], grid[i], CORNER, coordinates_x, coordinates_y[i]);
 
       char field_name_in[8][1024], field_name_out[8][1024];
 
@@ -257,17 +257,17 @@ int main (void) {
 
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
-          coupling_field_new(field_name_in[i], component_id, &domain[0][i&3],
-                             point_sets[field_configuration[tgt_config][comp_rank][i&3]],
-                             NULL, 1);
+          yac_coupling_field_new(field_name_in[i], component_id, &domain[0][i&3],
+                                 point_sets[field_configuration[tgt_config][comp_rank][i&3]],
+                                 NULL, 1);
         coupling_fields[1][i] =
-          coupling_field_new(field_name_out[i], component_id, &domain[1][i&3],
-                             point_sets[field_configuration[src_config][comp_rank][i&3]],
-                             NULL, 1);
+          yac_coupling_field_new(field_name_out[i], component_id, &domain[1][i&3],
+                                 point_sets[field_configuration[src_config][comp_rank][i&3]],
+                                 NULL, 1);
       }
 
-      setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
-      enddef_couple_config();
+      yac_setup_couple_config(1, &component, 16, &(coupling_fields[0][0]));
+      yac_enddef_couple_config();
 
       unsigned ref_num_unique_configs =
         get_num_unique_configurations(field_configuration[tgt_config],
@@ -280,31 +280,31 @@ int main (void) {
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 8; ++j)
-          coupling_field_delete(coupling_fields[i][j]);
+          yac_coupling_field_delete(coupling_fields[i][j]);
 
       for (unsigned i = 0; i < 4; ++i)
-        free_points(&points[i]);
+        yac_free_points(&points[i]);
 
       for (unsigned i = 0; i < 4; ++i) {
-        free_domain(&domain[0][i]);
-        free_domain(&domain[1][i]);
+        yac_free_domain(&domain[0][i]);
+        yac_free_domain(&domain[1][i]);
       }
 
       for (unsigned i = 0; i < 4; ++i)
-        delete_grid(grid[i]);
+        yac_delete_grid(grid[i]);
 
-      component_delete(component);
+      yac_component_delete(component);
 
-      free_couple_config();
+      yac_free_couple_config();
       yac_xml_destroy_config_xml();
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
     }
   }
 
-  free_communicator(yac_world_comm);
+  yac_free_communicator(yac_world_comm);
 
-  comm_finalize();
+  yac_comm_finalize();
 
   return TEST_EXIT_CODE;
 

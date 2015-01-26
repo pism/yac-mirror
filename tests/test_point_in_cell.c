@@ -53,7 +53,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 0;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -67,7 +67,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (simple inside test)\n")
    }
 
@@ -81,7 +81,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 1.5*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -95,7 +95,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (simple outside test)\n")
    }
 
@@ -109,7 +109,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 0, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -123,7 +123,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (test point on edge)\n")
    }
 
@@ -137,7 +137,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -151,7 +151,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell near the pole)\n")
    }
 
@@ -165,7 +165,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 22.5*rad, point.lat = 85.1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -179,7 +179,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell near the pole)\n")
    }
 
@@ -193,7 +193,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE, LAT_CIRCLE};
 
       point.lon = 45*rad, point.lat = 88.3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -207,7 +207,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (lon-lat cell on the pole)\n")
    }
 
@@ -221,7 +221,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 45*rad, point.lat = 88.3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -235,7 +235,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (great circle cell on the pole)\n")
    }
 
@@ -249,7 +249,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 1*rad, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -263,13 +263,13 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of lon-lat cell)\n")
 
       point.lon = 0.5*rad, point.lat = 0;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on edge of lon-lat cell)\n")
    }
 
@@ -283,7 +283,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       point.lon = 1*rad, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -297,25 +297,25 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
       point.lon = 0, point.lat = 2*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point on corner of great circle cell)\n")
 
       point.lon = 0, point.lat = 1*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
 
       point.lon = 0, point.lat = 3*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell (point in cell)\n")
    }
 
@@ -329,7 +329,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
+      enum yac_edge_type edge_type[] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
       point.lon = 1.5*rad, point.lat = 0.5*rad;
       LLtoXYZ(point.lon, point.lat, point_3d);
@@ -343,7 +343,7 @@ int main (void) {
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
-      if (point_in_cell(point, point_3d, cell))
+      if (yac_point_in_cell(point, point_3d, cell))
          PUT_ERR("error in point_in_cell\n")
    }
 
@@ -359,7 +359,7 @@ int main (void) {
 
       for (int i = 0; i < 2; ++i) {
          for (int j = 0; j < 3; ++j) {
-            enum edge_type edge_type[2][3] =
+            enum yac_edge_type edge_type[2][3] =
                {{GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
                 {LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -377,7 +377,7 @@ int main (void) {
               LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                       cell.coordinates_xyz + 3 * i);
 
-            if (!point_in_cell(point, point_3d, cell))
+            if (!yac_point_in_cell(point, point_3d, cell))
                PUT_ERR("error in point_in_cell\n")
          }
       }
@@ -395,7 +395,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+         enum yac_edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
          point.lon = 5.0*rad, point.lat = 10*rad;
          LLtoXYZ(point.lon, point.lat, point_3d);
@@ -409,7 +409,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -426,7 +426,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[3] =
+         enum yac_edge_type edge_type[3] =
             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
          point.lon = 5.0*rad, point.lat = 0*rad;
@@ -441,7 +441,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -457,7 +457,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[2][3] =
+         enum yac_edge_type edge_type[2][3] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -473,7 +473,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (point_in_cell(point, point_3d, cell))
+         if (yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -489,7 +489,7 @@ int main (void) {
       }
 
       for (int i = 0; i < 2; ++i) {
-         enum edge_type edge_type[2][4] =
+         enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
 
@@ -505,7 +505,7 @@ int main (void) {
            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                    cell.coordinates_xyz + 3 * i);
 
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -520,7 +520,7 @@ int main (void) {
          y_coords[i] *= rad;
       }
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
@@ -538,7 +538,7 @@ int main (void) {
 
          point.lon = x_coords[i], point.lat = y_coords[i];
          LLtoXYZ(point.lon, point.lat, point_3d);
-         if (!point_in_cell(point, point_3d, cell))
+         if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
       }
    }
@@ -552,7 +552,7 @@ int main (void) {
                            -0.8292526951666540,
                            -0.8955349680874748};
 
-      enum edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
       cell.coordinates_x = x_coords;
       cell.coordinates_y = y_coords;
@@ -566,7 +566,7 @@ int main (void) {
 
       point.lon = -2.5132741229357842, point.lat = -0.8511807007280388;
       LLtoXYZ(point.lon, point.lat, point_3d);
-      if (!point_in_cell(point, point_3d, cell))
+      if (!yac_point_in_cell(point, point_3d, cell))
             PUT_ERR("error in point_in_cell\n");
    }
 

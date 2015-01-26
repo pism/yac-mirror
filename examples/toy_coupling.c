@@ -106,7 +106,7 @@ int main (void) {
     break;
 
   default:
-    abort_message ("Too many processes have been launched", __FILE__, __LINE__ );
+    yac_internal_abort_message ("Too many processes have been launched", __FILE__, __LINE__ );
 
   }
 

@@ -46,20 +46,20 @@
  * This show how to work with events.
  */
 
-enum action_type {
+enum yac_action_type {
   NONE       = 0,
   COUPLING   = 1,
   RESTART    = 2,
   CHECKPOINT = 3,
 };
 
-enum reduction_type {
+enum yac_reduction_type {
   INSTANT      = 0,
   ACCUMULATE   = 1,
   TIME_AVERAGE = 2,
 };
 
-enum time_unit_type {
+enum yac_time_unit_type {
    C_MILLISECOND = 0,
    C_SECOND      = 1,
    C_MINUTE      = 2,
@@ -72,9 +72,9 @@ struct event {
   struct _timedelta *coupling_time_step;
   struct _timedelta *dummy_time_step;
   int lag;
-  enum reduction_type time_operation;
-  enum action_type action;
-  enum time_unit_type time_unit;
+  enum yac_reduction_type time_operation;
+  enum yac_action_type action;
+  enum yac_time_unit_type time_unit;
   struct _datetime *startdate;
   struct _datetime *stopdate;
   struct _datetime *currentdate;
@@ -88,7 +88,7 @@ extern int yac_number_of_events;
  * Initialise an event
  * @param[in]  event_id            event handle
  */
-void event_init ( int * event_id );
+void yac_event_init ( int * event_id );
 
 /**
   * Fill in the information for an event
@@ -102,12 +102,12 @@ void event_init ( int * event_id );
   * @param[in]  stop_date           end date of the job
   * @param[in]  offset              offset to the start_date for starting the time axis
   */
-void event_add ( int event_id,
+void yac_event_add ( int event_id,
                  int model_time_step,
                  int coupling_time_step,
-                 enum  time_unit_type time_unit,
+                 enum  yac_time_unit_type time_unit,
                  int lag, 
-                 enum reduction_type time_operation, 
+                 enum yac_reduction_type time_operation, 
                  const char * start_date,
                  const char * stop_date,
                  const char * offset );
@@ -116,44 +116,44 @@ void event_add ( int event_id,
  * Delete an event
  * @param[in]  event_id            event handle
  */
-void event_free ( int event_id );
+void yac_event_free ( int event_id );
 
 /**
  * Check for an event
  * @param[in]  event_id            event handle
  */
-int event_check ( int event_id );
+int yac_event_check ( int event_id );
 
 /**
  * Add delta time to an event
  * @param[in]  event_id            event handle
  */
-void event_update ( int event_id );
+void yac_event_update ( int event_id );
 
 /**
  * Get the time lag of an event
  * @param[in]  event_id            event handle
  */
-int get_event_lag ( int event_id );
+int yac_get_event_lag ( int event_id );
 
 /**
  * Get the time operation of an event
  * @param[in]  event_id            event handle
  */
-int get_event_time_operation ( int event_id );
+int yac_get_event_time_operation ( int event_id );
 
 /**
  * Get the coupling time step for an event
  * @param[in]  event_id            event handle
  * @param[in]  timedelta_str       string memory
  */
-char * get_event_coupling_timestep ( int event_id, char * timedelta_str );
+char * yac_get_event_coupling_timestep ( int event_id, char * timedelta_str );
 
 /**
  * Get the model time step for an event
  * @param[in]  event_id            event handle
  * @param[in]  timedelta_str       string memory
  */
-char * get_event_model_timestep ( int event_id, char * timedelta_str );
+char * yac_get_event_model_timestep ( int event_id, char * timedelta_str );
 
 #endif

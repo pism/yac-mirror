@@ -101,17 +101,17 @@ int main (void) {
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
 
-      comm_p1_src = local_comm_new();
-      comm_p2_src = local_comm_new();
-      comm_p1_tgt = local_comm_new();
+      comm_p1_src = yac_local_comm_new();
+      comm_p2_src = yac_local_comm_new();
+      comm_p1_tgt = yac_local_comm_new();
       
       // named comms for the domains on both processes
       struct communicator * comm_named_p1_src, * comm_named_p2_src,
                           * comm_named_p1_tgt;
 
-      comm_named_p1_src = named_local_comm_new(comm_p1_src, "src");
-      comm_named_p2_src = named_local_comm_new(comm_p2_src, "src");
-      comm_named_p1_tgt = named_local_comm_new(comm_p1_tgt, "tgt");
+      comm_named_p1_src = yac_named_local_comm_new(comm_p1_src, "src");
+      comm_named_p2_src = yac_named_local_comm_new(comm_p2_src, "src");
+      comm_named_p1_tgt = yac_named_local_comm_new(comm_p1_tgt, "tgt");
 
          // define domains on source
 
@@ -121,10 +121,10 @@ int main (void) {
          double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
          double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
-                                      num_cells_src, cyclic_src);
-         grid_p2_src = reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
-                                      num_cells_src, cyclic_src);
+         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+                                          num_cells_src, cyclic_src);
+         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+                                          num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
 
@@ -137,23 +137,23 @@ int main (void) {
          unsigned cell_is_on_rank_src[2][4] = {{-1,1,-1,-1},
                                                {-1,-1,0,-1}};
 
-         init_subdomain_unstruct(&subdomain_p1_src, grid_p1_src, comm_named_p1_src,
-                                 global_corner_ids_src[0], corner_is_on_rank_src[0],
-                                 global_cell_ids_src[0], cell_is_on_rank_src[0],
-                                 NULL, NULL);
+         yac_init_subdomain_unstruct(&subdomain_p1_src, grid_p1_src, comm_named_p1_src,
+                                     global_corner_ids_src[0], corner_is_on_rank_src[0],
+                                     global_cell_ids_src[0], cell_is_on_rank_src[0],
+                                     NULL, NULL);
 
-         init_subdomain_unstruct(&subdomain_p2_src, grid_p2_src, comm_named_p2_src,
-                                 global_corner_ids_src[1], corner_is_on_rank_src[1],
-                                 global_cell_ids_src[1], cell_is_on_rank_src[1],
-                                 NULL, NULL);
+         yac_init_subdomain_unstruct(&subdomain_p2_src, grid_p2_src, comm_named_p2_src,
+                                     global_corner_ids_src[1], corner_is_on_rank_src[1],
+                                     global_cell_ids_src[1], cell_is_on_rank_src[1],
+                                     NULL, NULL);
 
          struct domain l_domain_p1_src, l_domain_p2_src;
 
          struct subdomain * blocks_src[2][1] = {{&subdomain_p1_src},
                                                 {&subdomain_p2_src}};
 
-         init_domain(&l_domain_p1_src, comm_named_p1_src, blocks_src[0], 1, "domain_src");
-         init_domain(&l_domain_p2_src, comm_named_p2_src, blocks_src[1], 1, "domain_src");
+         yac_init_domain(&l_domain_p1_src, comm_named_p1_src, blocks_src[0], 1, "domain_src");
+         yac_init_domain(&l_domain_p2_src, comm_named_p2_src, blocks_src[1], 1, "domain_src");
 
          // define a domain on the target
 
@@ -163,8 +163,8 @@ int main (void) {
          double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
          double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
-                                   num_cells_tgt, cyclic_tgt);
+         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+                                       num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
 
@@ -173,21 +173,21 @@ int main (void) {
          int global_cell_ids_tgt[4] = {0,1,2,3};
          unsigned cell_is_on_rank_tgt[4] = {-1,-1,-1,-1};
 
-         init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_p1_tgt,
-                                 global_corner_ids_tgt, corner_is_on_rank_tgt,
-                                 global_cell_ids_tgt, cell_is_on_rank_tgt,
-                                 NULL, NULL);
+         yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_p1_tgt,
+                                     global_corner_ids_tgt, corner_is_on_rank_tgt,
+                                     global_cell_ids_tgt, cell_is_on_rank_tgt,
+                                     NULL, NULL);
 
          struct domain l_domain_tgt;
 
          struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
 
-         init_domain(&l_domain_tgt, comm_named_p1_tgt, blocks_tgt, 1, "domain_tgt");
+         yac_init_domain(&l_domain_tgt, comm_named_p1_tgt, blocks_tgt, 1, "domain_tgt");
 
          // finish domain definition
-         enddef_domain(&l_domain_p1_src);
-         enddef_domain(&l_domain_p2_src);
-         enddef_domain(&l_domain_tgt);
+         yac_enddef_domain(&l_domain_p1_src);
+         yac_enddef_domain(&l_domain_p2_src);
+         yac_enddef_domain(&l_domain_tgt);
 
          //-------------------------------------
          // init global search on both processes
@@ -195,17 +195,17 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
 
          //---------------------------------------
          // finish initialisation of global search
          //---------------------------------------
 
-         enddef_global_search(search[0]);
-         enddef_global_search(search[1]);
-         enddef_global_search(search[2]);
+         yac_enddef_global_search(search[0]);
+         yac_enddef_global_search(search[1]);
+         yac_enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -214,18 +214,18 @@ int main (void) {
       struct points corner_points_src[2];
       struct points cell_points_src[2];
 
-      init_points(corner_points_src+0, grid_p1_src, CORNER,
-                  coordiantes_x_src[0], coordiantes_y_src[0]);
-      init_points(corner_points_src+1, grid_p2_src, CORNER,
-                  coordiantes_x_src[1], coordiantes_y_src[1]);
+      yac_init_points(corner_points_src+0, grid_p1_src, CORNER,
+                      coordiantes_x_src[0], coordiantes_y_src[0]);
+      yac_init_points(corner_points_src+1, grid_p2_src, CORNER,
+                      coordiantes_x_src[1], coordiantes_y_src[1]);
 
       double cell_coordinates_x_src[2][2] = {{0.5,1.5},{1.5,2.5}};
       double cell_coordinates_y_src[2][2] = {{0.5,1.5},{0.5,1.5}};
 
-      init_points(cell_points_src+0, grid_p1_src, CELL,
-                  cell_coordinates_x_src[0], cell_coordinates_y_src[0]);
-      init_points(cell_points_src+1, grid_p2_src, CELL,
-                  cell_coordinates_x_src[1], cell_coordinates_y_src[1]);
+      yac_init_points(cell_points_src+0, grid_p1_src, CELL,
+                      cell_coordinates_x_src[0], cell_coordinates_y_src[0]);
+      yac_init_points(cell_points_src+1, grid_p2_src, CELL,
+                      cell_coordinates_x_src[1], cell_coordinates_y_src[1]);
 
       //-------------------------------------
       // set up point sets
@@ -247,14 +247,14 @@ int main (void) {
 
       unsigned user_data[2][2] = {{-1,-1},{-1,-1}};
 
-      method_avg[0] = new_interpolation_method_avg(search[0], &l_domain_p1_src, "avg stack", point_sets[0], NULL, 2, 0, 0);
-      method_avg[1] = new_interpolation_method_avg(search[1], &l_domain_p2_src, "avg stack", point_sets[1], NULL, 2, 0, 0);
-      method_fixed[0] = new_interpolation_method_fixed(1337, search[0]);
-      method_fixed[1] = new_interpolation_method_fixed(1337, search[1]);
-      method_check_a[0] = new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[0][0]), search[0]);
-      method_check_a[1] = new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[0][1]), search[1]);
-      method_check_b[0] = new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[1][0]), search[0]);
-      method_check_b[1] = new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[1][1]), search[1]);
+      method_avg[0] = yac_new_interpolation_method_avg(search[0], &l_domain_p1_src, "avg stack", point_sets[0], NULL, 2, 0, 0);
+      method_avg[1] = yac_new_interpolation_method_avg(search[1], &l_domain_p2_src, "avg stack", point_sets[1], NULL, 2, 0, 0);
+      method_fixed[0] = yac_new_interpolation_method_fixed(1337, search[0]);
+      method_fixed[1] = yac_new_interpolation_method_fixed(1337, search[1]);
+      method_check_a[0] = yac_new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[0][0]), search[0]);
+      method_check_a[1] = yac_new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[0][1]), search[1]);
+      method_check_b[0] = yac_new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[1][0]), search[0]);
+      method_check_b[1] = yac_new_interpolation_method_check(NULL, NULL, do_search_callback, &(user_data[1][1]), search[1]);
 
       //----------
       // do search
@@ -277,14 +277,14 @@ int main (void) {
       unsigned num_points = 9;
       unsigned num_interpolated_points[2][4];
 
-      do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
+      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], NULL, NULL, CORNER,
          num_points, num_interpolated_points[0], 2);
-      do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
+      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], NULL, NULL, CORNER,
          num_points, num_interpolated_points[1], 2);
-      enddef_interpolation_method(method_stack[0]);
-      enddef_interpolation_method(method_stack[1]);
+      yac_enddef_interpolation_method(method_stack[0]);
+      yac_enddef_interpolation_method(method_stack[1]);
 
       //---------------------
       // do the interpolation
@@ -300,8 +300,8 @@ int main (void) {
                                  {halo_in_data[1], subdomain_in_data[1]}};
       double send_buffer[2][9];
 
-      execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
-      execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0], in_data[0], send_buffer[0]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1], in_data[1], send_buffer[1]);
 
       //---------------------------------
       // testing results of interpolation
@@ -311,8 +311,8 @@ int main (void) {
       struct interpolation_method_data_request * data_request[2] = {data_request_[0],
                                                                     data_request_[1]};
 
-      get_source_exchange_data_interpolation_method(method_stack[0], data_request + 0, 2);
-      get_source_exchange_data_interpolation_method(method_stack[1], data_request + 1, 2);
+      yac_get_source_exchange_data_interpolation_method(method_stack[0], data_request + 0, 2);
+      yac_get_source_exchange_data_interpolation_method(method_stack[1], data_request + 1, 2);
 
       struct interpolation_method_data_request ref_data_request[2][4] =
          {{{0, NULL, NULL}, {0, NULL, NULL}}, {{0, NULL, NULL}, {0, NULL, NULL}}};
@@ -360,41 +360,41 @@ int main (void) {
          for (i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
-               delete_interpolation_method(method_stack[j][i]);
+               yac_delete_interpolation_method(method_stack[j][i]);
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
-            free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+            yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
          delete_interpolation_method_data_request_stack(data_request[j], 2);
       }
 
-      free_points(corner_points_src+0);
-      free_points(corner_points_src+1);
-      free_points(cell_points_src+0);
-      free_points(cell_points_src+1);
+      yac_free_points(corner_points_src+0);
+      yac_free_points(corner_points_src+1);
+      yac_free_points(cell_points_src+0);
+      yac_free_points(cell_points_src+1);
 
-      global_search_delete(search[0]);
-      global_search_delete(search[1]);
-      global_search_delete(search[2]);
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
+      yac_global_search_delete(search[2]);
 
-      free_domain(&l_domain_p1_src);
-      free_domain(&l_domain_p2_src);
-      free_domain(&l_domain_tgt);
+      yac_free_domain(&l_domain_p1_src);
+      yac_free_domain(&l_domain_p2_src);
+      yac_free_domain(&l_domain_tgt);
 
-      delete_grid(grid_p1_src);
-      delete_grid(grid_p2_src);
-      delete_grid(grid_tgt);
+      yac_delete_grid(grid_p1_src);
+      yac_delete_grid(grid_p2_src);
+      yac_delete_grid(grid_tgt);
 
-      free_communicator(comm_p1_src);
-      free_communicator(comm_p2_src);
-      free_communicator(comm_p1_tgt);
+      yac_free_communicator(comm_p1_src);
+      yac_free_communicator(comm_p2_src);
+      yac_free_communicator(comm_p1_tgt);
 
-      free_communicator(comm_named_p1_src);
-      free_communicator(comm_named_p2_src);
-      free_communicator(comm_named_p1_tgt);
+      yac_free_communicator(comm_named_p1_src);
+      yac_free_communicator(comm_named_p2_src);
+      yac_free_communicator(comm_named_p1_tgt);
 
-      reset_interpolation_method();
+      yac_reset_interpolation_method();
    }
 
 

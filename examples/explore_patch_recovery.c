@@ -220,7 +220,7 @@ int main () {
   reference_tmp[1] = node_coordinates[4*2+1];
   reference_tmp[2] = 0.0;
 
-  reference_to_xyz_triangle ( 1, cell[7], reference_tmp, reference );
+  yac_reference_to_xyz_triangle ( 1, cell[7], reference_tmp, reference );
 
   /* Initialise error */
 
@@ -233,7 +233,7 @@ int main () {
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
      for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
 
-        nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_points = yac_get_number_of_quadrature_points (gauss_order);
 
         for ( i = 0; i < num_cells; ++i )
            nbr_total_gauss_points[i] = nbr_points;
@@ -242,7 +242,7 @@ int main () {
 
         nbr_sampling_points = num_cells * nbr_points;
 
-        triangle_gauss_legendre ( gauss_order, abscissa );
+        yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
         /* Get the gauss integration points (triangle_location)
            for each cell in the patch.
@@ -261,7 +261,7 @@ int main () {
         }
 
         for ( i = 0; i < num_cells; ++ i )
-           reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
+           yac_reference_to_xyz_triangle ( nbr_points, cell[i], abscissa_3d, &triangle_location[i*3*nbr_points] );
 
         free (abscissa_3d);
 
@@ -269,7 +269,7 @@ int main () {
 
         count = 0;
 
-        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
 
         rms = 0.0;
 
@@ -281,7 +281,7 @@ int main () {
 
            double *PT = malloc ( nbr_sampling_points*nbr_coeff * sizeof(*PT) );
 
-           set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, PT );
+           yac_set_polynomial_terms ( polynom_order, nbr_sampling_points, triangle_location, reference, PT );
 
            double *target_pterm = malloc ( nbr_coeff * sizeof(*target_pterm) );
 
@@ -314,13 +314,13 @@ int main () {
 
                     /* 2nd) Get the P for the target point */
 
-                    set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
+                    yac_set_polynomial_terms ( polynom_order, 1, target_location, reference, target_pterm );
 
                     /* 3rd) Get the new value at the target point */
 
-                    patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_total_gauss_points, target_pterm, PT, weights );
+                    yac_patch_P0weights ( nbr_sampling_points, nbr_coeff, num_cells, nbr_total_gauss_points, target_pterm, PT, weights );
 
-                    double value = patch_P0value ( num_cells, weights, cell_value );
+                    double value = yac_patch_P0value ( num_cells, weights, cell_value );
 
                     error_rel = fabs(value-ref_value) / ref_value * 100.0;
 
@@ -353,11 +353,11 @@ int main () {
   for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
      for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
 
-        nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_points = yac_get_number_of_quadrature_points (gauss_order);
         nbr_sampling_points = num_cells * nbr_points;
         if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 
@@ -387,11 +387,11 @@ int main () {
   for ( polynom_order = polynom_order_start; polynom_order <= polynom_order_end; ++polynom_order ) {
      for ( gauss_order = gauss_order_start; gauss_order <= gauss_order_end; ++gauss_order ) {
 
-        nbr_points = get_number_of_quadrature_points (gauss_order);
+        nbr_points = yac_get_number_of_quadrature_points (gauss_order);
         nbr_sampling_points = num_cells * nbr_points;
         if ( gauss_order == 0 ) nbr_sampling_points = num_cells - 1;
 
-        unsigned nbr_coeff = get_num_polynomial_coefficients ( polynom_order );
+        unsigned nbr_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
 
         if ( nbr_sampling_points >= 2 * nbr_coeff ) {
 

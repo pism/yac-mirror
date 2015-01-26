@@ -57,9 +57,9 @@ struct interpolation_plan_element {
  * @param[in]     num_points  number of points to be interpolated
  * @param[in]     fixed_value fixed value to be assigned to each point
  */
-void init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan,
-                                           unsigned num_points,
-                                           double fixed_value);
+void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan,
+                                               unsigned num_points,
+                                               double fixed_value);
 
 /**
  * generates an interpolation plan element that assigns a weighted sum
@@ -81,14 +81,14 @@ void init_interpolation_plan_element_fixed(struct interpolation_plan_element * p
  *
  * \remarks src_indices has size 3*SUM(num_src_per_tgt[0..num_interpolated_points-1]),
  *          each entry contains three values, which are the indices to the
- *          input_data argument of routine \ref execute_interpolation_plan_element
+ *          input_data argument of routine \ref yac_execute_interpolation_plan_element
  */
-void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
-                                               unsigned num_interpolated_points,
-                                               unsigned * src_indices,
-                                               unsigned * num_src_per_tgt, double * weights,
-                                               unsigned * num_remote_points_per_points_set,
-                                               unsigned num_pointsets);
+void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
+                                                   unsigned num_interpolated_points,
+                                                   unsigned * src_indices,
+                                                   unsigned * num_src_per_tgt, double * weights,
+                                                   unsigned * num_remote_points_per_points_set,
+                                                   unsigned num_pointsets);
 
 /**
  * does an interpolation based on interpolation plans on the stack
@@ -102,12 +102,12 @@ void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element
  * param[out] output_data interpolated points/cells, the order is specified by the
  *                        interpolation method that generated the respective plan
  */
-void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
-                                        double *** input_data, double * output_data);
+void yac_execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
+                                            double *** input_data, double * output_data);
 
 /**
  * frees all memory that is allocated within the given interpolation plan
  */
-void free_interpolation_plan_element(struct interpolation_plan_element * plan);
+void yac_free_interpolation_plan_element(struct interpolation_plan_element * plan);
 
 #endif // INTERPLOATION_PLAN_H

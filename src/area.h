@@ -42,7 +42,7 @@
   *
   **/
 
-double area_tol();
+double yac_area_tol();
 
 /** \brief Calculate the area of a cell on a unit sphere
   *
@@ -96,7 +96,7 @@ double area_tol();
   *
  **/
 
-double cell_approx_area ( struct grid_cell cell );
+double yac_cell_approx_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a triangle on a unit sphere
   *
@@ -130,7 +130,7 @@ double cell_approx_area ( struct grid_cell cell );
   *
   **/
 
-double triangle_area ( struct grid_cell cell );
+double yac_triangle_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a cell on a unit sphere
   *
@@ -159,7 +159,7 @@ double triangle_area ( struct grid_cell cell );
   *
   **/
 
-double cell_area ( struct grid_cell cell );
+double yac_cell_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a cell on a unit sphere
   *
@@ -201,7 +201,7 @@ double cell_area ( struct grid_cell cell );
   *  @return area of the cell
   *
   **/
-double girards_area ( struct grid_cell cell );
+double yac_girards_area ( struct grid_cell cell );
 
 /** \brief Calculate the area of a cell in a 3d plane on a unit sphere
   *
@@ -219,7 +219,7 @@ double girards_area ( struct grid_cell cell );
   *
   **/
 
-double cell3d_area( struct grid_cell cell );
+double yac_cell3d_area( struct grid_cell cell );
 
 /** \brief Calculate the area of a cell on a unit sphere
   *
@@ -236,7 +236,7 @@ double cell3d_area( struct grid_cell cell );
   *
   * \todo enable routine to be able to handle latitude circle edges
   */
-double pole_area ( struct grid_cell cell );
+double yac_pole_area ( struct grid_cell cell );
 
 /**
   * \brief Area calculation on a unit sphere taken from ESMF based on L'Huilier's Theorem
@@ -250,6 +250,6 @@ double pole_area ( struct grid_cell cell );
   * the area of the cell. L'Huilier's Theorem is used to compute the area of
   * the triangles.
   */
-double huiliers_area(struct grid_cell cell);
+double yac_huiliers_area(struct grid_cell cell);
 
 #endif // AREA_H

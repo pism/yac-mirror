@@ -49,7 +49,7 @@ struct component {
   struct communicator * communicator;
 };
 
-struct component * component_new(char const * name) {
+struct component * yac_component_new(char const * name) {
 
    struct component * comp;
 
@@ -66,7 +66,7 @@ struct component * component_new(char const * name) {
 
    if ( (int) comp->global_comp_id == -1 ) {
      fprintf (stderr, "Check def_comp call and xml file for %s!\n", name);
-     abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
    }
 #else
    comp->global_comp_id = hash(name);
@@ -76,32 +76,32 @@ struct component * component_new(char const * name) {
    printf ("global component id is %u \n", comp->global_comp_id);
 #endif
 
-   if (is_local_comm(yac_world_comm))
-      comp->communicator = named_local_comm_new(yac_world_comm, name);
+   if (yac_is_local_comm(yac_world_comm))
+      comp->communicator = yac_named_local_comm_new(yac_world_comm, name);
    else
-      comp->communicator = comm_split (yac_world_comm, comp->global_comp_id, 0);
+      comp->communicator = yac_comm_split (yac_world_comm, comp->global_comp_id, 0);
 
    return comp;
 }
 
-const char * component_get_name(struct component * comp) {
+const char * yac_component_get_name(struct component * comp) {
 
   return comp->name;
 }
 
-unsigned int component_get_global_id(struct component * comp) {
+unsigned int yac_component_get_global_id(struct component * comp) {
 
    return comp->global_comp_id;
 }
 
-struct communicator * component_get_communicator(struct component * comp) {
+struct communicator * yac_component_get_communicator(struct component * comp) {
 
    return comp->communicator;
 }
 
-void component_delete(struct component * comp) {
+void yac_component_delete(struct component * comp) {
 
   free(comp->name);
-  free_communicator(comp->communicator);
+  yac_free_communicator(comp->communicator);
   free(comp);
 }
