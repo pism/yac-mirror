@@ -58,7 +58,6 @@ public class Dom {
 		public static final String COMPONENT_REF = "component_ref";
 		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 		public static final String OPERATION = "operation";
-		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
 		public static final String USE_SOURCE_MASK = "use_source_mask";
 		public static final String USE_TARGET_MASK = "use_target_mask";
 		public static final String METHOD = "method";

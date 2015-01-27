@@ -11,17 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JRadioButton;
 import javax.swing.border.EmptyBorder;
 
 import model.Connection;
 import model.Model.DataCollection;
-import util.Align;
 import xml.interpolation.Interpolation;
 import controller.GuiController;
 
@@ -36,21 +33,14 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	private JPanel interpltnsContainerPanel;
 	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
 	
-	private String componentNameLeft;
-	private String componentNameRight;
-	
 	private int interpNumber = 0;
 
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
 
-	public InterpolationTabPanel(Collector collector, Connection connection,
-			WindowSizeListener listener, String transientStandardName, String gridNameLeft,
-			String gridNameRight, String componentNameLeft, String componentNameRight, 
-			DataCollection collection) {
+	public InterpolationTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
+			String transientStandardName, String gridNameLeft, String gridNameRight, DataCollection collection) {
 		super(collector, connection, listener, transientStandardName, gridNameLeft,	gridNameRight, collection);
-		this.componentNameLeft = componentNameLeft;
-		this.componentNameRight = componentNameRight;
 		createLayout();
 	}
 
@@ -77,10 +67,6 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		// center
 		JPanel center = createCenterPanel();
 		
-		// center: interpolation done by
-		JPanel interpolationDoneBy = createInterpolationDoneByPanel();
-		center.add(interpolationDoneBy);
-
 		// center: interpolation methods
 		JPanel interpolationMethods = createInterpolationPanels();
 		center.add(interpolationMethods);
@@ -94,52 +80,6 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		pack();
 	}
 	
-	private JPanel createInterpolationDoneByPanel() {
-		// the panel and its layout
-		JPanel interpolationDoneByPanel = new JPanel();
-		interpolationDoneByPanel.setLayout(new BoxLayout(
-				interpolationDoneByPanel, BoxLayout.Y_AXIS));
-		
-		// label
-		JLabel instructionLabel = new JLabel("Which component does the interpolation?");
-		instructionLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		interpolationDoneByPanel.add(instructionLabel);
-		
-		// intermediate panel to hold the 2 checkboxes horizontally
-		JPanel intermediatePanel = new JPanel();
-		
-		// option: left component
-		String labelLeft = (connection.getSourceAlign() == Align.LEFT) 
-				? (componentNameLeft + " (source)")
-				: (componentNameLeft + " (target)");
-		JRadioButton left = new JRadioButton(labelLeft);
-		intermediatePanel.add(left);
-		
-		// option: right component
-		String labelRight = (connection.getSourceAlign() == Align.RIGHT) 
-				? (componentNameRight + " (source)") 
-				: (componentNameRight + " (target)");
-		JRadioButton right = new JRadioButton(labelRight);
-		intermediatePanel.add(right);
-		
-		// group them
-		ButtonGroup group = new ButtonGroup();
-	    group.add(left);
-	    group.add(right);
-	    
-	    // check them according to the model data
-	    switch (collection.interpolationDoneBy) {
-	    case 1:
-	    	left.setSelected(true);
-	    	break;
-	    case 2:
-	    	right.setSelected(true);
-	    }
-		
-		interpolationDoneByPanel.add(intermediatePanel);
-		return interpolationDoneByPanel;
-	}
-
 	private JPanel createInterpolationPanels() {
 		// intermediate JPanel to hold the label and "more" Button
 		JPanel intermediatePanel = new JPanel();

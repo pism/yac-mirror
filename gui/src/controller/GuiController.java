@@ -656,7 +656,7 @@ public class GuiController {
 				index);
 		DataCollection collection = model.getCouplingData(connection);
 		CouplingDialog dialog = new CouplingDialog(connection, transientStandardName, gridNameLeft,
-				gridNameRight, componentNameLeft, componentNameRight, timestepUnit, collection);
+				gridNameRight, timestepUnit, collection);
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
 	}
