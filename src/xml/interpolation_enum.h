@@ -33,7 +33,7 @@
 #ifndef INTERPOLATION_ENUM_H_
 #define INTERPOLATION_ENUM_H_
 
-enum interpolation_list {
+enum yac_interpolation_list {
    BILINEAR           = 0,
    BICUBIC            = 1,
    AVERAGE            = 2,
@@ -46,11 +46,11 @@ enum interpolation_list {
    CHECK              = 9
 };
 
-char * interpolation_enum_to_string(const enum interpolation_list interpolation);
+char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation);
 
-char * interpolation_int_to_string(const int interpolation);
+char * yac_interpolation_int_to_string(const int interpolation);
 
-enum interpolation_list interpolation_enum_from_string(const char * interpolation);
+enum yac_interpolation_list yac_interpolation_enum_from_string(const char * interpolation);
 
 /**
  * Verifies if interpolation string matches one of the given interpolation
@@ -58,6 +58,6 @@ enum interpolation_list interpolation_enum_from_string(const char * interpolatio
  *
  * @return the interpolation string, or "user_defined" if string doesn't match
  */
-char * verified_interpolation(const char * interpolation);
+char * yac_verified_interpolation(const char * interpolation);
 
 #endif /* INTERPOLATION_ENUM_H_ */

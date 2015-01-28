@@ -212,7 +212,7 @@ void test_results_vec(double p[3], double q[3], int ret_val,
 
 void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
                   double lon_c, double lat_c, double lon_d, double lat_d,
-                  enum edge_type edge_type_a, enum edge_type edge_type_b,
+                  enum yac_edge_type edge_type_a, enum yac_edge_type edge_type_b,
                   double lon_ref_p, double lat_ref_p,
                   double lon_ref_q, double lat_ref_q, int ref_ret_val,
                   int (*intersect_func)(struct edge, struct edge,
@@ -246,13 +246,13 @@ void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
          edge_b.points[(i>>1)^1].lat = lat_d;
          edge_b.edge_type = edge_type_b;
 
-         if (do_intersect(edge_a, edge_a_vec[0], edge_a_vec[1],
-                          edge_b, edge_b_vec[0], edge_b_vec[1]) ^
+         if (yac_do_intersect(edge_a, edge_a_vec[0], edge_a_vec[1],
+                              edge_b, edge_b_vec[0], edge_b_vec[1]) ^
              ((((ref_ret_val & mask_p) == mask_p) ||
                ((ref_ret_val & mask_q) == mask_q)) && (ref_ret_val != -1)))
             PUT_ERR("error in do_intersect");
-         if (do_intersect(edge_b, edge_b_vec[0], edge_b_vec[1],
-                          edge_a, edge_a_vec[0], edge_a_vec[1]) ^
+         if (yac_do_intersect(edge_b, edge_b_vec[0], edge_b_vec[1],
+                              edge_a, edge_a_vec[0], edge_a_vec[1]) ^
              ((((ref_ret_val & mask_p) == mask_p) ||
                ((ref_ret_val & mask_q) == mask_q)) && (ref_ret_val != -1)))
             PUT_ERR("error in do_intersect");
@@ -312,7 +312,7 @@ void test_cxc_rad(double lon_a, double lat_a, double lon_b, double lat_b,
 
 void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
               double lon_c, double lat_c, double lon_d, double lat_d,
-              enum edge_type edge_type_a, enum edge_type edge_type_b,
+              enum yac_edge_type edge_type_a, enum yac_edge_type edge_type_b,
               double lon_ref_p, double lat_ref_p,
               double lon_ref_q, double lat_ref_q, int ref_ret_val,
               int (*intersect_func)(struct edge, struct edge,

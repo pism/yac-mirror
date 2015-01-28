@@ -70,8 +70,8 @@ int main (void) {
          B_y [i] *= rad;
       }
 
-      enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                     GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                         GREAT_CIRCLE, GREAT_CIRCLE};
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -93,10 +93,10 @@ int main (void) {
 
       //---------------
       // testing
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 1\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 1\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 1\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 1\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 1\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 1\n")
+      if (!yac_check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 1\n")
+      if (!yac_check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 1\n")
    }
 
    {
@@ -116,8 +116,8 @@ int main (void) {
          B_y [i] *= rad;
       }
 
-      enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                     GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                         GREAT_CIRCLE, GREAT_CIRCLE};
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -140,10 +140,10 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 2\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 2\n")
-      if (check_overlap_cells(A,B))  PUT_ERR("error in check_overlap_cells(A,B) 2\n")
-      if (check_overlap_cells(B,A))  PUT_ERR("error in check_overlap_cells(B,A) 2\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 2\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 2\n")
+      if (yac_check_overlap_cells(A,B))  PUT_ERR("error in check_overlap_cells(A,B) 2\n")
+      if (yac_check_overlap_cells(B,A))  PUT_ERR("error in check_overlap_cells(B,A) 2\n")
    }
 
    { // checks a very mean case: these cells only overlap if your use greate circles for
@@ -164,8 +164,8 @@ int main (void) {
          B_y [i] *= rad;
       }
 
-      enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                     GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                         GREAT_CIRCLE, GREAT_CIRCLE};
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -188,10 +188,10 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 3\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 3\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 3\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 3\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 3\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 3\n")
+      if (!yac_check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 3\n")
+      if (!yac_check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 3\n")
    }
 
    { // check a cased that failed in an icon-gauss example
@@ -207,16 +207,16 @@ int main (void) {
                                      28.126432046539517,
                                      28.126432046539499},
          .coordinates_xyz = (double[3*3]){-1},
-         .edge_type = (enum edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE,
-                                         GREAT_CIRCLE},
+         .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE, GREAT_CIRCLE,
+                                             GREAT_CIRCLE},
          .num_corners = 3};
 
       struct grid_cell B = (struct grid_cell) {
          .coordinates_x = (double[]){0, 1.40625, 1.40625, 0},
          .coordinates_y = (double[]){29.53125, 29.53125, 30.9375, 30.9375},
          .coordinates_xyz = (double[4*3]){-1},
-         .edge_type = (enum edge_type[]){LAT_CIRCLE, LON_CIRCLE,
-                                         LAT_CIRCLE, LON_CIRCLE},
+         .edge_type = (enum yac_edge_type[]){LAT_CIRCLE, LON_CIRCLE,
+                                             LAT_CIRCLE, LON_CIRCLE},
          .num_corners = 4};
 
       for (unsigned i = 0; i < A.num_corners; ++i ) {
@@ -236,10 +236,10 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 4\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 4\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 4\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 4\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 4\n")
+      if (!yac_check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 4\n")
+      if (!yac_check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 4\n")
    }
 
    { // checks a cyclic problem case
@@ -259,8 +259,8 @@ int main (void) {
          B_y [i] *= rad;
       }
 
-      enum edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
-                                     GREAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
+                                         GREAT_CIRCLE, GREAT_CIRCLE};
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -283,10 +283,10 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 5\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 5\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 5\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 5\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 5\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 5\n")
+      if (!yac_check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 5\n")
+      if (!yac_check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 5\n")
    }
 
    { // checks a simple problem
@@ -306,8 +306,8 @@ int main (void) {
          B_y [i] *= rad;
       }
 
-      enum edge_type edge_type[4] = {LAT_CIRCLE, GREAT_CIRCLE,
-                                     LAT_CIRCLE, GREAT_CIRCLE};
+      enum yac_edge_type edge_type[4] = {LAT_CIRCLE, GREAT_CIRCLE,
+                                         LAT_CIRCLE, GREAT_CIRCLE};
 
       A.coordinates_x = A_x;
       A.coordinates_y = A_y;
@@ -330,10 +330,10 @@ int main (void) {
       //---------------
       // testing
       //---------------
-      if (!check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 6\n")
-      if (!check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 6\n")
-      if (!check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 6\n")
-      if (!check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 6\n")
+      if (!yac_check_overlap_cells(A,A)) PUT_ERR("error in check_overlap_cells(A,A) 6\n")
+      if (!yac_check_overlap_cells(B,B)) PUT_ERR("error in check_overlap_cells(B,B) 6\n")
+      if (!yac_check_overlap_cells(A,B)) PUT_ERR("error in check_overlap_cells(A,B) 6\n")
+      if (!yac_check_overlap_cells(B,A)) PUT_ERR("error in check_overlap_cells(B,A) 6\n")
    }
 
    return TEST_EXIT_CODE;

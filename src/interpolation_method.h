@@ -105,8 +105,8 @@ struct interpolation_method {
  *                                     each subdomain
  */
 void
-free_interpolation_method_data_request(struct interpolation_method_data_request * request,
-                                       unsigned num_pointsets);
+yac_free_interpolation_method_data_request(struct interpolation_method_data_request * request,
+                                           unsigned num_pointsets);
 
 /**
  * initialises the generation of an interpolation plan
@@ -132,18 +132,18 @@ free_interpolation_method_data_request(struct interpolation_method_data_request 
  *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
- *          needs to be finalised by a call to \ref enddef_interpolation_method.
+ *          needs to be finalised by a call to \ref yac_enddef_interpolation_method.
  * \remarks It is valid to pass \c NULL as arguments for x_coordinates and y_coordinates,
  *          some interpolations might not be able to handle this case and just all points
  *          to the next interpolation on the method stack.
  */
-void do_search_interpolation_method(struct interpolation_method ** method,
-                                    struct interpolation_plan_element ** plan_stack,
-                                    int * global_ids, double * x_coordinates,
-                                    double * y_coordinates, enum location location,
-                                    unsigned num_points,
-                                    unsigned * num_interpolated_points,
-                                    unsigned num_pointsets);
+void yac_do_search_interpolation_method(struct interpolation_method ** method,
+                                        struct interpolation_plan_element ** plan_stack,
+                                        int * global_ids, double * x_coordinates,
+                                        double * y_coordinates, enum yac_location location,
+                                        unsigned num_points,
+                                        unsigned * num_interpolated_points,
+                                        unsigned num_pointsets);
 
 /**
  * initialises the generation of an interpolation plan.
@@ -173,27 +173,29 @@ void do_search_interpolation_method(struct interpolation_method ** method,
  *                                         each subdomain
  *
  * \remarks This routine only initialises the generation of the interpolation plan. It
- *          needs to be finalised by a call to \ref enddef_interpolation_method.
+ *          needs to be finalised by a call to \ref yac_enddef_interpolation_method.
  * \remarks It is valid to pass \c NULL as arguments for x_coordinates and y_coordinates,
  *          some interpolations might not be able to handle this case and just all points
  *          to the next interpolation on the method stack.
+ *
+ *          \todo remove yac_do_search_interpolation_method_deg as it is not used
  */
-void do_search_interpolation_method_deg(struct interpolation_method ** method,
-                                        struct interpolation_plan_element ** plan_stack,
-                                        int * global_ids, double * x_coordinates,
-                                        double * y_coordinates, enum location location,
-                                        unsigned num_points,
-                                        unsigned * num_interpolated_points,
-                                        unsigned num_pointsets);
+void yac_do_search_interpolation_method_deg(struct interpolation_method ** method,
+                                            struct interpolation_plan_element ** plan_stack,
+                                            int * global_ids, double * x_coordinates,
+                                            double * y_coordinates, enum yac_location location,
+                                            unsigned num_points,
+                                            unsigned * num_interpolated_points,
+                                            unsigned num_pointsets);
 
 /**
  * waits until the interpolation plan is successfully generated
  *
  * @param[in] method interpolation_method array that was used in a call to
- *                   \ref do_search_interpolation_method.
+ *                   \ref yac_do_search_interpolation_method.
  */
 
-void enddef_interpolation_method(struct interpolation_method ** method);
+void yac_enddef_interpolation_method(struct interpolation_method ** method);
 
 /**
  * returns an interpolation_method_data_request object containing data points
@@ -201,7 +203,7 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  *
  * @param[in]  method                   interpolation_method array that was used
  *                                      in a call to
- *                                      \ref do_search_interpolation_method.
+ *                                      \ref yac_do_search_interpolation_method.
  * @param[out] data_request             contains points required from other
  *                                      source processes, which are required for
  *                                      the interpolation
@@ -209,12 +211,12 @@ void enddef_interpolation_method(struct interpolation_method ** method);
  *                                      each subdomain
  *
  * \remarks it needs to be ensured that an interpolation is already generated, this
- *          is done be a call to \ref enddef_interpolation_method, otherwise the behaviour
+ *          is done be a call to \ref yac_enddef_interpolation_method, otherwise the behaviour
  *          is undefined
  * \remarks it can only be called once for each method stack, otherwise the behaviour
  *          is undefined
  */
-void get_source_exchange_data_interpolation_method(
+void yac_get_source_exchange_data_interpolation_method(
    struct interpolation_method ** method,
    struct interpolation_method_data_request ** data_request,
    unsigned num_pointsets);
@@ -227,26 +229,26 @@ void get_source_exchange_data_interpolation_method(
  * @param[in] callback  callback routine pointer
  * @param[in] user_data pointer that is passed to callback
  */
-void set_finish_callback_interpolation_method(struct interpolation_method ** method,
-                                              void (*callback)(void * user_data),
-                                              void * user_data);
+void yac_set_finish_callback_interpolation_method(struct interpolation_method ** method,
+                                                  void (*callback)(void * user_data),
+                                                  void * user_data);
 
 /**
  * Frees all memory associated to an interpolation method.
  * @param[in] method interpolation method
  **/
-void delete_interpolation_method(struct interpolation_method * method);
+void yac_delete_interpolation_method(struct interpolation_method * method);
 
 /**
  * Every interpolation method constructor needs to call this routine. This
- * ensures that calls to \ref exchange_results_init from different
+ * ensures that calls to \ref yac_exchange_results_init from different
  * interpolation methods do not interfere with each other.
  *
  * @param[in] method interpolation method
  * @param[in] search global search object used in the interpolation method
  */
-void init_interpolation_method(struct interpolation_method * method,
-                               struct global_search * search);
+void yac_init_interpolation_method(struct interpolation_method * method,
+                                   struct global_search * search);
 
 /**
  * Returns a id that is unique for the global search that is used in the
@@ -254,10 +256,10 @@ void init_interpolation_method(struct interpolation_method * method,
  *
  * @param[in] method interpolation method
  *
- * @remarks the method must have called \ref init_interpolation_method in order
+ * @remarks the method must have called \ref yac_init_interpolation_method in order
  *          for this routine not to generate an error
  */
- int get_unique_id_interpolation_method(struct interpolation_method * method);
+ int yac_get_unique_id_interpolation_method(struct interpolation_method * method);
  
 /**
  * Exchanges search results of an interpolation method between the source
@@ -284,32 +286,32 @@ void init_interpolation_method(struct interpolation_method * method,
  * @param[in]     user_data               pointer that is passed to the callback
  *                                        routine
  */
-void exchange_results_init(struct interpolation_method * method,
-                           int * global_ids,
-                           unsigned num_interpolated_points,
-                           unsigned num_points,
-                           unsigned tag,
-                           struct communicator * comm,
-                           void (*do_search_continue)(
-                              void * user_data,
-                              int * global_ids_to_remove,
-                              unsigned num_global_ids),
-                           void * user_data);
+void yac_exchange_results_init(struct interpolation_method * method,
+                               int * global_ids,
+                               unsigned num_interpolated_points,
+                               unsigned num_points,
+                               unsigned tag,
+                               struct communicator * comm,
+                               void (*do_search_continue)(
+                                  void * user_data,
+                                  int * global_ids_to_remove,
+                                  unsigned num_global_ids),
+                               void * user_data);
 
 /**
- * Ensures that the exchange initiated by \ref exchange_results_init is
+ * Ensures that the exchange initiated by \ref yac_exchange_results_init is
  * complete and that the callback routine do_search_continue was called.
  * @param[in] method interpolation method
- * @param[in] tag    tag that was provided to \ref exchange_results_init
+ * @param[in] tag    tag that was provided to \ref yac_exchange_results_init
  * @param[in] comm   communicator that contains all source processes
  */
-void exchange_results_finish(struct interpolation_method * method,
-                             unsigned tag, struct communicator * comm);
+void yac_exchange_results_finish(struct interpolation_method * method,
+                                 unsigned tag, struct communicator * comm);
 
 /**
  * This routine is only needed by by some tests that need to reset the internal
  * state of interpolation method at the end of each test.
  */
-void reset_interpolation_method(void);
+void yac_reset_interpolation_method(void);
 
 #endif //INTERPOLATION_METHOD_H

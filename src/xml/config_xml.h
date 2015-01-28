@@ -164,6 +164,10 @@ void yac_xml_destroy_config_xml();
 
 //* interface functions for \<components\> ************************************/
 
+/**
+ * @returns 1 if redirect_stdout is existing and set to true, 0 otherwise.
+ */
+int yac_xml_redirect_stdout();
 
 /**
  * @returns number of \<component\> elements
@@ -1007,7 +1011,7 @@ int yac_xml_compare_interpolation_lists(const int couple_index_1,
  * @param interpolation_index    index specifying a \<interpolation\> element [0,k]
  * @returns enum value of method attribute of \<interpolation\> element
  */
-enum interpolation_list yac_xml_get_interpolation_method(const int couple_index,
+enum yac_interpolation_list yac_xml_get_interpolation_method(const int couple_index,
       const int transient_couple_index, const int interpolation_index);
 
 /**

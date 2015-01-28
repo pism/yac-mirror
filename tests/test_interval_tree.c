@@ -56,13 +56,13 @@ do_test(struct interval_node *tree, size_t num_nodes,
   unsigned i;
   for (i = 0; i < num_nodes; ++i)
     tree[i].range = rand_interval();
-  generate_interval_tree(tree, num_nodes);
+  yac_generate_interval_tree(tree, num_nodes);
   for (i = 0; i < ntests; ++i)
   {
     struct interval iv;
     iv = rand_interval();
     overlaps->num_overlaps = 0;
-    search_interval_tree(tree, num_nodes, iv, overlaps);
+    yac_search_interval_tree(tree, num_nodes, iv, overlaps);
     for (j = 0; j < overlaps->num_overlaps; ++j)
       if (!overlap_test(iv, tree[overlaps->overlap_iv[j]].range))
         PUT_ERR("overlap result does not overlap\n");

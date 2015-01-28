@@ -33,7 +33,7 @@
 #ifndef FIELD_INTERPOLATION_GEN_TGT_H
 #define FIELD_INTERPOLATION_GEN_TGT_H
 
-enum field_interpolation_tgt_mask_handling {
+enum yac_field_interpolation_tgt_mask_handling {
 
    TGT_IGNORE_MASK, //!< ignores the mask (this is the default)
    TGT_NO_INTERP,   //!< masked target points will no be
@@ -53,7 +53,7 @@ enum field_interpolation_tgt_mask_handling {
  * @return field interpolation generator
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_tgt(struct points *** points,
+yac_new_field_interpolation_gen_tgt(struct points *** points,
                                 unsigned num_pointsets,
                                 char const * field_config_name,
                                 struct global_search * search,
@@ -75,14 +75,14 @@ new_field_interpolation_gen_tgt(struct points *** points,
  * @return field interpolation generator
  */
 struct field_interpolation_gen *
-new_field_interpolation_gen_tgt_mask(struct points *** points,
+yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
                                      struct mask *** masks,
                                      unsigned num_pointsets,
                                      char const * field_config_name,
                                      struct global_search * search,
                                      const char * other_field_config_name,
                                      unsigned points_idx,
-                                     enum field_interpolation_tgt_mask_handling
+                                     enum yac_field_interpolation_tgt_mask_handling
                                       mask_handling);
 
 #endif // FIELD_INTERPOLATION_GEN_TGT_H

@@ -49,13 +49,13 @@ struct mask {
   * @param[in]     mask_values contains for each point the mask value
   * @param[in]     points      points set the mask is associated with
   */
-void init_mask(struct mask * mask, unsigned const * mask_values,
-               struct points * points);
+void yac_init_mask(struct mask * mask, unsigned const * mask_values,
+                   struct points * points);
 
 /**
  * frees all memory associated with the given mask object
  * @param[in] mask
  */
-void free_mask(struct mask * mask);
+void yac_free_mask(struct mask * mask);
 
 #endif // MASK_H

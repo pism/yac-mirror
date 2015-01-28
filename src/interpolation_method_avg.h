@@ -60,14 +60,14 @@ unsigned AVG_ALLOW_PARTIAL_ELEMENT;  //!< if masked source information shall be 
  * \remark masks is only used if use_source_mask is true
  */
 struct interpolation_method *
-new_interpolation_method_avg(struct global_search * search,
-                             struct domain * domain,
-                             char const * stack_name,
-                             struct points *** points,
-                             struct mask *** masks,
-                             unsigned num_pointsets,
-                             unsigned points_idx,
-                             unsigned partial_coverage);
+yac_new_interpolation_method_avg(struct global_search * search,
+                                 struct domain * domain,
+                                 char const * stack_name,
+                                 struct points *** points,
+                                 struct mask *** masks,
+                                 unsigned num_pointsets,
+                                 unsigned points_idx,
+                                 unsigned partial_coverage);
 
 /**
  * constructor for a interpolation method of type interpolation_method_avg
@@ -84,14 +84,14 @@ new_interpolation_method_avg(struct global_search * search,
  * @param[in] partial_coverage specifies how to handle masked source points
  */
 struct interpolation_method *
-new_interpolation_method_avg_mask(struct global_search * search,
-                                  struct domain * domain,
-                                  char const * stack_name,
-                                  struct points *** points,
-                                  struct mask *** masks,
-                                  unsigned num_pointsets,
-                                  unsigned points_idx,
-                                  unsigned use_source_mask,
-                                  unsigned partial_coverage);
+yac_new_interpolation_method_avg_mask(struct global_search * search,
+                                      struct domain * domain,
+                                      char const * stack_name,
+                                      struct points *** points,
+                                      struct mask *** masks,
+                                      unsigned num_pointsets,
+                                      unsigned points_idx,
+                                      unsigned use_source_mask,
+                                      unsigned partial_coverage);
 
 #endif // INTERPOLATION_METHOD_AVG_H

@@ -35,14 +35,14 @@
 
 #include "interpolation_plan.h"
 
-void execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
-                                        double *** input_data, double * output_data) {
+void yac_execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
+                                            double *** input_data, double * output_data) {
 
    if (plan_stack[0] != NULL)
       plan_stack[0]->do_interpolation(plan_stack, input_data, output_data);
 }
 
-void free_interpolation_plan_element(struct interpolation_plan_element * plan) {
+void yac_free_interpolation_plan_element(struct interpolation_plan_element * plan) {
 
    if (plan == NULL)
       return;
@@ -81,8 +81,8 @@ static void free_interpolation_plan_element_basic(struct interpolation_plan_elem
    free(plan->child_data);
 }
 
-void init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
-                                           double fixed_value) {
+void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
+                                               double fixed_value) {
 
    struct interpolation_plan_element_fixed * plan_fixed;
 
@@ -158,12 +158,12 @@ static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_
    free(plan_wp);
 }
 
-void init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
-                                               unsigned num_interpolated_points,
-                                               unsigned * src_indices,
-                                               unsigned * num_src_per_tgt, double * weights,
-                                               unsigned * num_remote_points_per_points_set,
-                                               unsigned num_pointsets) {
+void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
+                                                   unsigned num_interpolated_points,
+                                                   unsigned * src_indices,
+                                                   unsigned * num_src_per_tgt, double * weights,
+                                                   unsigned * num_remote_points_per_points_set,
+                                                   unsigned num_pointsets) {
 
    struct interpolation_plan_element_wpointsum * plan_wp;
 

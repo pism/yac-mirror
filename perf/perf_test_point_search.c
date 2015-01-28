@@ -29,7 +29,7 @@ struct grid * generate_grid(double offset[2], double range[2][2],
       coords_y[i] = range[1][0] + dy * (double)i + offset[0];
    }
 
-   return reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
+   return yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 }
 
 int main (void) {
@@ -56,11 +56,11 @@ int main (void) {
       struct grid_search * search;
       struct dep_list deps;
 
-      search = bucket_search_new(big_grid_a);
+      search = yac_bucket_search_new(big_grid_a);
 
-      do_point_search_p(search, big_grid_b, &deps);
+      yac_do_point_search_p(search, big_grid_b, &deps);
 
-      delete_grid_search(search);
+      yac_delete_grid_search(search);
    }
 
    return (EXIT_SUCCESS);

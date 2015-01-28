@@ -77,9 +77,9 @@ int main (void) {
 
    global_comm = mpi_comm_new();
 
-   if (get_comm_size(global_comm) == 5)
+   if (yac_get_comm_size(global_comm) == 5)
    { 
-      int my_global_rank = get_comm_rank(global_comm);
+      int my_global_rank = yac_get_comm_rank(global_comm);
 
       // split processes into source and target
 
@@ -87,17 +87,17 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = comm_split(global_comm, target, 0);
+      comm = yac_comm_split(global_comm, target, 0);
 
       if (target)
          target_main(global_comm, comm);
       else
          source_main(global_comm, comm);
 
-      free_communicator(comm);
+      yac_free_communicator(comm);
    }
 
-   free_communicator(global_comm);
+   yac_free_communicator(global_comm);
 
    MPI_Finalize();
 
@@ -184,7 +184,7 @@ void source_main(struct communicator * global_comm,
    // set up global search
    //--------------------
 
-   int my_source_rank = get_comm_rank(source_comm);
+   int my_source_rank = yac_get_comm_rank(source_comm);
 
    // define a domain on P1
 
@@ -203,7 +203,7 @@ void source_main(struct communicator * global_comm,
       }
    }
 
-   grid = reg2d_grid_new(coordinates_x[my_source_rank], coordinates_y[my_source_rank],
+   grid = yac_reg2d_grid_new(coordinates_x[my_source_rank], coordinates_y[my_source_rank],
                          num_cells[my_source_rank], cyclic);
 
    struct subdomain subdomain;
@@ -280,37 +280,37 @@ void source_main(struct communicator * global_comm,
                                         3, 3, 3, 3, 3, 3, 3,
                                         3, 3, 3, 3, 3, 3, 3}};
 
-   init_subdomain_unstruct(&subdomain, grid, source_comm,
-                           global_corner_ids[my_source_rank],
-                           corner_is_on_rank[my_source_rank],
-                           global_cell_ids[my_source_rank],
-                           cell_is_on_rank[my_source_rank], NULL, NULL);
+   yac_init_subdomain_unstruct(&subdomain, grid, source_comm,
+                               global_corner_ids[my_source_rank],
+                               corner_is_on_rank[my_source_rank],
+                               global_cell_ids[my_source_rank],
+                               cell_is_on_rank[my_source_rank], NULL, NULL);
 
    struct domain domain;
 
    struct subdomain * blocks[1] = {&subdomain};
 
-   init_domain(&domain, source_comm, blocks, 1, "source_domain");
+   yac_init_domain(&domain, source_comm, blocks, 1, "source_domain");
 
    // finish domain definition
-   enddef_domain(&domain);
+   yac_enddef_domain(&domain);
 
    // init global search on both processes
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "target_domain", global_comm, 1,0);
+   search = yac_global_search_new(&domain, "target_domain", global_comm, 1,0);
 
    // finish initialisation of global search
 
-   enddef_global_search(search);
+   yac_enddef_global_search(search);
 
    // points
 
    struct points points;
 
-   init_points(&points, grid, CORNER, coordinates_x[my_source_rank],
-               coordinates_y[my_source_rank]);
+   yac_init_points(&points, grid, CORNER, coordinates_x[my_source_rank],
+                   coordinates_y[my_source_rank]);
 
    // masks
 
@@ -337,7 +337,7 @@ void source_main(struct communicator * global_comm,
                                    0,0,0,0,0,0,1,0,
                                    0,0,0,0,0,0,0,1}};
 
-   init_mask(&mask, mask_values[my_source_rank], &points);
+   yac_init_mask(&mask, mask_values[my_source_rank], &points);
 
    // point sets
 
@@ -353,10 +353,10 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method * method_1nn, * method_5nn;
 
    method_1nn =
-    new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
+    yac_new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
                                       masks_set, 1, 0, 1, 0, 1);
    method_5nn =
-    new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
+    yac_new_interpolation_method_nnn_mask(search, &domain, "nnn stack", points_set,
                                       masks_set, 1, 0, 5, 0, 1);
 
    //----------
@@ -420,11 +420,11 @@ void source_main(struct communicator * global_comm,
    }
 
    for (i = 0; i < 2; ++i)
-      do_search_interpolation_method(interpolation_method_stack[i],
+      yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i], coordinates_x_tgt[i],
          coordinates_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
    for (i = 0; i < 2; ++i)
-      enddef_interpolation_method(interpolation_method_stack[i]);
+      yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
    //------------------------------------
    // get information on requested points
@@ -435,7 +435,7 @@ void source_main(struct communicator * global_comm,
       {{data_request_+0},{data_request_+1}};
 
    for (i = 0; i < 2; ++i)
-      get_source_exchange_data_interpolation_method(interpolation_method_stack[i],
+      yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i],
                                                     data_request[i], 1);
 
    //---------------------
@@ -479,8 +479,8 @@ void source_main(struct communicator * global_comm,
          output[i][j] = -1;
 
    for (i = 0; i < 2; ++i)
-      execute_interpolation_plan_element(interpolation_plan_element_stack[i],
-                                         input[i], output[i]);
+      yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
+                                             input[i], output[i]);
 
    //---------------------------------
    // testing results of interpolation
@@ -543,25 +543,25 @@ void source_main(struct communicator * global_comm,
    // cleanup
    //---------------
 
-   delete_interpolation_method(method_1nn);
-   delete_interpolation_method(method_5nn);
+   yac_delete_interpolation_method(method_1nn);
+   yac_delete_interpolation_method(method_5nn);
 
    for (j = 0; j < 2; ++j) {
       for (i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
                       sizeof(interpolation_plan_element_stack[0][0]); ++i) {
-         free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
+         yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
          free(interpolation_plan_element_stack[j][i]);
       }
       delete_interpolation_method_data_request_stack(data_request_+j, 1);
    }
 
-   global_search_delete(search);
-   free_domain(&domain);
-   free_mask(&mask);
-   free_points(&points);
-   delete_grid(grid);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
+   yac_free_mask(&mask);
+   yac_free_points(&points);
+   yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void target_main(struct communicator * global_comm,
@@ -578,7 +578,7 @@ void target_main(struct communicator * global_comm,
       coordinates_y[i] *= rad;
    }
 
-   grid = reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
+   grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
 
    struct subdomain subdomain;
 
@@ -617,26 +617,26 @@ void target_main(struct communicator * global_comm,
        -1,-1,-1,-1,-1,-1,-1,
        -1,-1,-1,-1,-1,-1,-1};
 
-   init_subdomain_unstruct(&subdomain, grid, target_comm,
-                           global_corner_ids, corner_is_on_rank,
-                           global_cell_ids, cell_is_on_rank, NULL, NULL);
+   yac_init_subdomain_unstruct(&subdomain, grid, target_comm,
+                               global_corner_ids, corner_is_on_rank,
+                               global_cell_ids, cell_is_on_rank, NULL, NULL);
 
    struct domain domain;
    struct subdomain * subdomains[1] = {&subdomain};
 
-   init_domain(&domain, target_comm, subdomains, 1, "target_domain");
-   enddef_domain(&domain);
+   yac_init_domain(&domain, target_comm, subdomains, 1, "target_domain");
+   yac_enddef_domain(&domain);
 
    struct global_search * search;
 
-   search = global_search_new(&domain, "source_domain", global_comm, 0, 1);
-   enddef_global_search(search);
+   search = yac_global_search_new(&domain, "source_domain", global_comm, 0, 1);
+   yac_enddef_global_search(search);
 
-   global_search_delete(search);
-   free_domain(&domain);
-   delete_grid(grid);
+   yac_global_search_delete(search);
+   yac_free_domain(&domain);
+   yac_delete_grid(grid);
 
-   reset_interpolation_method();
+   yac_reset_interpolation_method();
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

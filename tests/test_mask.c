@@ -47,11 +47,11 @@ int main (void) {
 
    { // set up data structures required for the testing the mask
 
-      grid[0] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
-      init_points(&points_corner, grid[0], CORNER, NULL, NULL);
+      grid[0] = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      yac_init_points(&points_corner, grid[0], CORNER, NULL, NULL);
 
-      grid[1] = reg2d_grid_new(NULL, NULL, num_cells, cyclic);
-      init_points(&points_cell, grid[1], CELL, NULL, NULL);
+      grid[1] = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+      yac_init_points(&points_cell, grid[1], CELL, NULL, NULL);
    }
 
    {
@@ -59,9 +59,9 @@ int main (void) {
 
       unsigned mask_values[] = {0,1,0,1};
 
-      init_mask(&mask, mask_values, &points_cell);
+      yac_init_mask(&mask, mask_values, &points_cell);
 
-      free_mask(&mask);
+      yac_free_mask(&mask);
    }
 
    {
@@ -69,16 +69,16 @@ int main (void) {
 
       unsigned mask_values[] = {0,0,0,1,1,1,0,0,0};
 
-      init_mask(&mask, mask_values, &points_corner);
+      yac_init_mask(&mask, mask_values, &points_corner);
 
-      free_mask(&mask);
+      yac_free_mask(&mask);
    }
 
    // clean up
-   free_points(&points_cell);
-   free_points(&points_corner);
-   delete_grid(grid[0]);
-   delete_grid(grid[1]);
+   yac_free_points(&points_cell);
+   yac_free_points(&points_corner);
+   yac_delete_grid(grid[0]);
+   yac_delete_grid(grid[1]);
 
    return TEST_EXIT_CODE;
 }

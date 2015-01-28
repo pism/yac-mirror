@@ -75,7 +75,7 @@ struct source_search_results {
 
 /**
  * generates and starts the initialisation of a global search object for two global
- * domains \n the initialisation is asynchronous, a call to \ref enddef_global_search
+ * domains \n the initialisation is asynchronous, a call to \ref yac_enddef_global_search
  * is necessary to ensure that the global search is finished
  * @param[in] local_domain %domain of the local process
  * @param[in] remote_domain_name name of the remote %domain
@@ -88,17 +88,17 @@ struct source_search_results {
  * \remark it is valid to specify that the local %domain is both source an target
  * \remark the values for local_domain_is_source and local_domain_is_target must match with the values provided on the remote %domain
  */
-struct global_search * global_search_new(struct domain * local_domain,
-                                         char * remote_domain_name,
-                                         struct communicator * comm,
-                                         unsigned local_domain_is_source,
-                                         unsigned local_domain_is_target);
+struct global_search * yac_global_search_new(struct domain * local_domain,
+                                             char * remote_domain_name,
+                                             struct communicator * comm,
+                                             unsigned local_domain_is_source,
+                                             unsigned local_domain_is_target);
 
 /**
  * blocks until the global search is finished
  * @param[in] search
  */
-void enddef_global_search(struct global_search * search);
+void yac_enddef_global_search(struct global_search * search);
 
 /**
  * returns the grid search object for a given %subdomain (only available on domains
@@ -107,7 +107,7 @@ void enddef_global_search(struct global_search * search);
  * @param[in] subdomain_idx index of the respective %subdomain
  * @return grid search objext for the grid of the specified %subdomain
  */
-struct grid_search * get_subdomain_grid_search(struct global_search * search, unsigned subdomain_idx);
+struct grid_search * yac_get_subdomain_grid_search(struct global_search * search, unsigned subdomain_idx);
 
 /**
  * determines whether the local source process has an overlap with a potential
@@ -117,8 +117,8 @@ struct grid_search * get_subdomain_grid_search(struct global_search * search, un
  * @return 0 if the other process is no target or has no overlap with the
  *         local process
  */
-int source_process_has_overlap_with(struct global_search * search,
-                                    int rank);
+int yac_source_process_has_overlap_with(struct global_search * search,
+                                        int rank);
 
 /**
  * determines whether the local target process has an overlap with a potential
@@ -128,8 +128,8 @@ int source_process_has_overlap_with(struct global_search * search,
  * @return 0 if the other process is no source or has no overlap with the
  *         local process
  */
-int target_process_has_overlap_with(struct global_search * search,
-                                    int rank);
+int yac_target_process_has_overlap_with(struct global_search * search,
+                                        int rank);
 
 /**
  * returns a dependency list that contains for each local subdomain the local cell
@@ -141,8 +141,8 @@ int target_process_has_overlap_with(struct global_search * search,
  *                   ids of each subdomain \n
  *                   NULL if there is no overlap with the given process
  */
-struct dep_list const * get_matching_local_cell_ids(struct global_search * search,
-                                                    unsigned rank);
+struct dep_list const * yac_get_matching_local_cell_ids(struct global_search * search,
+                                                        unsigned rank);
 
 /**
  * results the search results for a given target cell
@@ -151,7 +151,7 @@ struct dep_list const * get_matching_local_cell_ids(struct global_search * searc
  * @returns search results for the given target cell\n
  *          NULL if there matching local source cells were found
  */
-struct source_search_results const * get_search_results_for_tgt_cell (
+struct source_search_results const * yac_get_search_results_for_tgt_cell (
    struct global_search * search, int global_cell_id);
 
 /**
@@ -166,7 +166,7 @@ struct source_search_results const * get_search_results_for_tgt_cell (
  * @remark the user needs to provide for results an array that is big enough to
  *         hold at least num_global_cell_ids entries
  */
-void get_search_results_for_tgt_cells (
+void yac_get_search_results_for_tgt_cells (
    struct global_search * search, int * global_cell_ids,
    unsigned num_global_cell_ids,
    struct source_search_results const ** results);
@@ -176,7 +176,7 @@ void get_search_results_for_tgt_cells (
  * @param[in] search
  * @return %communicator associated to search
  */
-struct communicator * get_communicator(struct global_search * search);
+struct communicator * yac_get_communicator(struct global_search * search);
 
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
@@ -185,7 +185,7 @@ struct communicator * get_communicator(struct global_search * search);
  * @return lowest rank of a process in the search %communicator that is part of
  *         the same global %domain as the local process
  */
-unsigned get_lowest_local_domain_rank(struct global_search * search);
+unsigned yac_get_lowest_local_domain_rank(struct global_search * search);
 
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
@@ -194,7 +194,7 @@ unsigned get_lowest_local_domain_rank(struct global_search * search);
  * @return lowest rank of a process in the search %communicator that is part of
  *         the remote global %domain
  */
-unsigned get_lowest_remote_domain_rank(struct global_search * search);
+unsigned yac_get_lowest_remote_domain_rank(struct global_search * search);
 
 /**
  * gets number of processes in the remote %domain within the search
@@ -202,7 +202,7 @@ unsigned get_lowest_remote_domain_rank(struct global_search * search);
  * @param[in] search
  * @return number of processes in the remote domain
  */
-unsigned get_num_remote_domain_ranks(struct global_search * search);
+unsigned yac_get_num_remote_domain_ranks(struct global_search * search);
 
 /**
  * gets ranks of processes of the remote %domain within the search
@@ -210,28 +210,28 @@ unsigned get_num_remote_domain_ranks(struct global_search * search);
  * @param[in] search
  * @return ranks of the remote domain processes
  */
-unsigned const * get_remote_domain_ranks(struct global_search * search);
+unsigned const * yac_get_remote_domain_ranks(struct global_search * search);
 
 /**
  * get the name of the local domain
  * @param[in] search
  * @return name of the local domain
  */
-char const * get_local_domain_name(struct global_search * search);
+char const * yac_get_local_domain_name(struct global_search * search);
 
 /**
  * returns the local domain
  * @param[in] search
  * @return local domain
  */
-struct domain * get_local_domain(struct global_search * search);
+struct domain * yac_get_local_domain(struct global_search * search);
 
 /**
  * get the name of the remote domain
  * @param[in] search
  * @return name of the remote domain
  */
-char const * get_remote_domain_name(struct global_search * search);
+char const * yac_get_remote_domain_name(struct global_search * search);
 
 /**
  * after enddef_global_search was called for the given global search object,
@@ -243,13 +243,13 @@ char const * get_remote_domain_name(struct global_search * search);
  * @remarks the returned domain may only contain the cells of the remote domain
  *          that overlap with the local data
  */
-struct domain * get_remote_domain(struct global_search * search,
-                                  unsigned remote_domain_rank);
+struct domain * yac_get_remote_domain(struct global_search * search,
+                                      unsigned remote_domain_rank);
 
 /**
  * frees all memory associated to the global search object
  * @param[in] search
  */
-void global_search_delete(struct global_search * search);
+void yac_global_search_delete(struct global_search * search);
 
 #endif // GLOBAL_SEARCH_H

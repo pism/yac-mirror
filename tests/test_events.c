@@ -49,8 +49,8 @@ int main (void) {
   int coupling_time_step;
   int lag;
 
-  enum reduction_type time_operation;
-  enum time_unit_type time_unit;
+  enum yac_reduction_type time_operation;
+  enum yac_time_unit_type time_unit;
 
   int i;
   int action;
@@ -65,13 +65,13 @@ int main (void) {
   if ( set_calendar == CALENDAR_NOT_SET )
      initCalendar(my_calendar);
   else if ( set_calendar != my_calendar ) {
-     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+     yac_internal_abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
      PUT_ERR("wrong action\n");
   }
 
   /* --------------- First event ------------------ */
 
-  event_init ( &event_id[0] );
+  yac_event_init ( &event_id[0] );
 
   model_time_step    = 5000;
   coupling_time_step = 15000;
@@ -79,15 +79,15 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MILLISECOND;
 
-  event_add ( event_id[0], model_time_step, coupling_time_step,
-		      time_unit, lag, time_operation,
-		      "1850-01-01T00:00:00",
-		      "1850-01-01T00:01:00",
-		      NULL );
+  yac_event_add ( event_id[0], model_time_step, coupling_time_step,
+		  time_unit, lag, time_operation,
+                  "1850-01-01T00:00:00",
+                  "1850-01-01T00:01:00",
+                  NULL );
 
   /* --------------- Second event ----------------- */
 
-  event_init ( &event_id[1] );
+  yac_event_init ( &event_id[1] );
 
   model_time_step    = 30;
   coupling_time_step = 60;
@@ -95,11 +95,11 @@ int main (void) {
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MINUTE;
 
-  event_add ( event_id[1], model_time_step, coupling_time_step,
-		      time_unit, lag, time_operation,
-		      "1850-01-01T00:00:00",
-		      "1850-01-01T06:00:00",
-		      NULL );
+  yac_event_add ( event_id[1], model_time_step, coupling_time_step,
+                 time_unit, lag, time_operation,
+                 "1850-01-01T00:00:00",
+                 "1850-01-01T06:00:00",
+                 NULL );
 
   /* --------------- Check what's inside ---------- */
 
@@ -110,8 +110,8 @@ int main (void) {
   /* Event 0 : 60 seconds run time, 5 seconds per time step -> 12 time steps*/
 
   for ( i = 0; i < 12; i++ ) {
-     event_update ( event_id[0] );
-     action = event_check ( event_id[0] );
+     yac_event_update ( event_id[0] );
+     action = yac_event_check ( event_id[0] );
 #ifdef VERBOSE
      if ( action == COUPLING )
        printf ("event check: time for coupling for event %d \n", event_id[0]);
@@ -128,8 +128,8 @@ int main (void) {
 #endif
 
   for ( i = 0; i < 12; i++ ) {
-     event_update ( event_id[1] );
-     action = event_check ( event_id[1] );
+     yac_event_update ( event_id[1] );
+     action = yac_event_check ( event_id[1] );
 #ifdef VERBOSE
      if ( action == COUPLING )
        printf ("event check: time for coupling for event %d \n", event_id[1]);
@@ -140,10 +140,10 @@ int main (void) {
   }
 
   for ( i = 0; i < 2; i++ )
-     event_free ( event_id[i] );
+     yac_event_free ( event_id[i] );
 
   freeCalendar();
-  free_pointer_unique_lookup();
+  yac_free_pointer_unique_lookup();
 
   return TEST_EXIT_CODE;
 }

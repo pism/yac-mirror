@@ -51,7 +51,7 @@
   *
  **/
 
-void quicksort_index ( int * a, int n, int * idx) {
+void yac_quicksort_index ( int * a, int n, int * idx) {
 
   int pointer_inc = 64;
   int pointer_size;

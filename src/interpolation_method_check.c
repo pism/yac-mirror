@@ -51,7 +51,7 @@ static void
 get_source_exchange_data_interpolation_method_check(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
-void delete_interpolation_method_check(struct interpolation_method * method);
+static void delete_interpolation_method_check(struct interpolation_method * method);
 static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
@@ -79,7 +79,7 @@ struct interpolation_method_check {
 };
 
 struct interpolation_method *
-new_interpolation_method_check(func_constructor constructor_callback,
+yac_new_interpolation_method_check(func_constructor constructor_callback,
                                void * constructor_user_data,
                                func_do_search do_search_callback,
                                void * do_search_user_data,
@@ -100,7 +100,7 @@ new_interpolation_method_check(func_constructor constructor_callback,
    if (constructor_callback != NULL)
       constructor_callback(constructor_user_data);
 
-   init_interpolation_method((struct interpolation_method *)method, search);
+   yac_init_interpolation_method((struct interpolation_method *)method, search);
 
    return (struct interpolation_method *)method;
 }
@@ -210,9 +210,9 @@ static void interpolation_method_check_add_callback(
         (callback_lookup_table[i].type == type)) {
       if ((callback_lookup_table[i].value.callback != callback) ||
           (callback_lookup_table[i].value.user_data != user_data))
-        abort_message("ERROR(interpolation_method_check_add_do_search_callback)"
-                      "identical key has been set before with different "
-                      "value(s)\n", __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR(interpolation_method_check_add_do_search_callback)"
+                                   "identical key has been set before with different "
+                                   "value(s)\n", __FILE__, __LINE__);
       return;
     }
   }
@@ -246,28 +246,28 @@ static void interpolation_method_get_callback(char const * key,
   *user_data = NULL;
 }
 
-void interpolation_method_check_add_constructor_callback(
+void yac_interpolation_method_check_add_constructor_callback(
   func_constructor constructor_callback, void * user_data, char const * key) {
 
   interpolation_method_check_add_callback((func_dummy)constructor_callback,
                                           CONSTRUCTOR, user_data, key);
 }
 
-void interpolation_method_get_constructor_callback(
+void yac_interpolation_method_get_constructor_callback(
   char const * key, func_constructor * constructor_callback, void ** user_data) {
 
   interpolation_method_get_callback(key, (func_dummy*)constructor_callback,
                                     CONSTRUCTOR, user_data);
 }
 
-void interpolation_method_check_add_do_search_callback(
+void yac_interpolation_method_check_add_do_search_callback(
   func_do_search do_search_callback, void * user_data, char const * key) {
 
   interpolation_method_check_add_callback((func_dummy)do_search_callback,
                                           DO_SEARCH, user_data, key);
 }
 
-void interpolation_method_get_do_search_callback(
+void yac_interpolation_method_get_do_search_callback(
   char const * key, func_do_search * do_search_callback, void ** user_data) {
 
   interpolation_method_get_callback(key, (func_dummy*)do_search_callback,

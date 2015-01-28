@@ -47,34 +47,32 @@
  * @param[in] components      array of locally defined components
  * @param[in] num_fields      number of locally defined fields
  * @param[in] coupling_fields array of locally defined fields
- * \remarks a call to \ref enddef_couple_config is required to finish the
+ * \remarks a call to \ref yac_enddef_couple_config is required to finish the
  *          generation of the data structures
  * \remarks this routine can only be called once
- * \see enddef_couple_config
+ * \see yac_enddef_couple_config
  */
-void setup_couple_config(unsigned num_components,
-                         struct component * components[num_components],
-                         unsigned num_fields,
-                         struct coupling_field * coupling_fields[num_fields]);
+void yac_setup_couple_config(unsigned num_components,
+                             struct component * components[num_components],
+                             unsigned num_fields,
+                             struct coupling_field * coupling_fields[num_fields]);
 
 /**
  * Finishes the generation of the data structures required for coupling
  * \remarks this routine can only be called once
- * \remarks this routine must be called after generate_couple_config
- * \see generate_couple_config
- * \see free_couple_config
+ * \see yac_free_couple_config
  */
-void enddef_couple_config();
+void yac_enddef_couple_config();
 
 /**
  * frees all memory allocated for the coupling configuration
  * \remarks this routine can only be called once
- * \remarks this routine must be called after \ref enddef_couple_config
+ * \remarks this routine must be called after \ref yac_enddef_couple_config
  * \remarks the couple configuration generates communicators for all
  *          active component pairs, this routine can only be called once
  *          it is guaranteed that non of these will be used anymore
- * \see enddef_couple_config
+ * \see yac_enddef_couple_config
  */
-void free_couple_config();
+void yac_free_couple_config();
 
 #endif // COUPLE_CONFIG_H

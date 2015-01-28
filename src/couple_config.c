@@ -96,36 +96,36 @@ struct transient {
       union { // every interpolation type needs to have the entry type as first
               // entry in order to be able to compare them using memcmp
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
         } general;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           unsigned partial_coverage;
         } average;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           int nn;
           unsigned distance_weighted;
         } n_nearest_neighbor;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           int enforced_conserv;
           int partial_cov;
-          enum interpolation_method_conserv_normalisation normalisation;
+          enum yac_interpolation_method_conserv_normalisation normalisation;
         } conservative;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           unsigned p_order;
           unsigned g_order;
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           double value;
         } fixed;
         struct {
-          enum interpolation_list type;
+          enum yac_interpolation_list type;
           func_constructor constructor_callback;
           void * constructor_user_data;
           func_do_search do_search_callback;
@@ -138,7 +138,7 @@ struct transient {
     } src;
 
     struct {
-      enum field_interpolation_tgt_mask_handling mask_handling;
+      enum yac_field_interpolation_tgt_mask_handling mask_handling;
     } tgt;
   } data;
 
@@ -195,7 +195,7 @@ static struct {
                    .component_pairs = NULL,
                    .num_component_pairs = 0};
 
-void check_status(enum couple_status desired_status) {
+static void check_status(enum couple_status desired_status) {
 
   if (couple_config.status != desired_status) {
 
@@ -203,13 +203,13 @@ void check_status(enum couple_status desired_status) {
                                 "but should be %d\n";
     char msg[sizeof(msg_template)];
     sprintf(msg, msg_template, couple_config.status, desired_status);
-    abort_message(msg, __FILE__, __LINE__);
+    yac_internal_abort_message(msg, __FILE__, __LINE__);
     exit(EXIT_FAILURE);
   }
 }
 
-void check_status_or(enum couple_status desired_status_a,
-                     enum couple_status desired_status_b) {
+static void check_status_or(enum couple_status desired_status_a,
+                            enum couple_status desired_status_b) {
 
   if (couple_config.status != desired_status_a &&
       couple_config.status != desired_status_b) {
@@ -219,7 +219,7 @@ void check_status_or(enum couple_status desired_status_a,
     char msg[sizeof(msg_template)];
     sprintf(msg, msg_template, couple_config.status, desired_status_a,
             desired_status_b);
-    abort_message(msg, __FILE__, __LINE__);
+    yac_internal_abort_message(msg, __FILE__, __LINE__);
     exit(EXIT_FAILURE);
   }
 }
@@ -242,8 +242,8 @@ generate_interpolation_method_stack(
       case (AVERAGE):
       {
         interp_method =
-          new_interpolation_method_avg(
-            search, get_coupling_field_domain(transient->field),
+          yac_new_interpolation_method_avg(
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
             transient->data.src.interpolation_methods[i]
@@ -253,8 +253,8 @@ generate_interpolation_method_stack(
       case (N_NEAREST_NEIGHBOR):
       {
         interp_method =
-          new_interpolation_method_nnn_mask(
-            search,  get_coupling_field_domain(transient->field),
+          yac_new_interpolation_method_nnn_mask(
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
@@ -267,8 +267,8 @@ generate_interpolation_method_stack(
       case (CONSERVATIVE):
       {
         interp_method =
-          new_interpolation_method_conserv(
-            search, get_coupling_field_domain(transient->field),
+          yac_new_interpolation_method_conserv(
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
             transient->data.src.interpolation_methods[i]
@@ -282,8 +282,8 @@ generate_interpolation_method_stack(
       case (PATCH_RECOVERY):
       {
         interp_method =
-          new_interpolation_method_patch_mask(
-            search, get_coupling_field_domain(transient->field),
+          yac_new_interpolation_method_patch_mask(
+            search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
@@ -299,13 +299,13 @@ generate_interpolation_method_stack(
       }
       case (FIXED_VALUE):
       {
-        interp_method = new_interpolation_method_fixed(
+        interp_method = yac_new_interpolation_method_fixed(
           transient->data.src.interpolation_methods[i].fixed.value, search);
         break;
       }
       case (CHECK):
       {
-        interp_method = new_interpolation_method_check(
+        interp_method = yac_new_interpolation_method_check(
           transient->data.src.interpolation_methods[i].check.constructor_callback,
           transient->data.src.interpolation_methods[i].check.constructor_user_data,
           transient->data.src.interpolation_methods[i].check.do_search_callback,
@@ -323,6 +323,7 @@ generate_interpolation_method_stack(
   return interpolation_method_stack;
 }
 
+static
 void generate_transient_src(struct transient * transient) {
 
   int num_interpolations =
@@ -344,13 +345,13 @@ void generate_transient_src(struct transient * transient) {
     switch (transient->data.src.interpolation_methods[i].general.type) {
 
       case (BILINEAR): {
-        abort_message("ERROR: start_search: bilinear interpolation not yet "
-                      "implemented!", __FILE__, __LINE__ );
+        yac_internal_abort_message("ERROR: start_search: bilinear interpolation not yet "
+                                   "implemented!", __FILE__, __LINE__ );
         break;
       }
       case (BICUBIC): {
-        abort_message("ERROR: start_search: bicubic interpolation not yet "
-                      "implemented!", __FILE__, __LINE__ );
+        yac_internal_abort_message("ERROR: start_search: bicubic interpolation not yet "
+                                   "implemented!", __FILE__, __LINE__ );
         break;
       }
       case (AVERAGE): {
@@ -374,8 +375,8 @@ void generate_transient_src(struct transient * transient) {
                        !strcmp(partial_cov_str, "False") ||
                        !strcmp(partial_cov_str, "FALSE"))) {
 
-            abort_message("ERROR: invalid value for average remapping "
-                          "XML parameter partial_coverage", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid value for average remapping "
+                                       "XML parameter partial_coverage", __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(partial_cov_str);
@@ -391,8 +392,8 @@ void generate_transient_src(struct transient * transient) {
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
                                                 "n") == 0)
-          abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
-                        __FILE__, __LINE__ );
+          yac_internal_abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
+                                     __FILE__, __LINE__ );
 
         nn =
           yac_xml_get_interpolation_parameter_value_int(
@@ -426,7 +427,7 @@ void generate_transient_src(struct transient * transient) {
       case (CONSERVATIVE): {
         int enforced_conserv = 0;
         int partial_cov = 0;
-        enum interpolation_method_conserv_normalisation
+        enum yac_interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
@@ -445,8 +446,9 @@ void generate_transient_src(struct transient * transient) {
                        !strcmp(enforced_conserv_str, "False") ||
                        !strcmp(enforced_conserv_str, "FALSE"))) {
 
-            abort_message("ERROR: invalid value for conservative remapping "
-            "XML parameter enforced_conservation", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid value for conservative remapping "
+                                       "XML parameter enforced_conservation",
+                                       __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(enforced_conserv_str);
@@ -470,8 +472,8 @@ void generate_transient_src(struct transient * transient) {
                        !strcmp(partial_cov_str, "False") ||
                        !strcmp(partial_cov_str, "FALSE"))) {
 
-            abort_message("ERROR: invalid value for conservative remapping "
-                          "XML parameter partial_coverage", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid value for conservative remapping "
+                                       "XML parameter partial_coverage", __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(partial_cov_str);
@@ -494,8 +496,8 @@ void generate_transient_src(struct transient * transient) {
           } else if (!(!strcmp(normalisation_str, "destarea") ||
                        !strcmp(normalisation_str, "DESTAREA"))) {
 
-            abort_message("ERROR: invalid value for conservative remapping "
-                          "XML parameter normalisation", __FILE__, __LINE__);
+            yac_internal_abort_message("ERROR: invalid value for conservative remapping "
+                                       "XML parameter normalisation", __FILE__, __LINE__);
           }
 
           yac_xml_free_xml_string(normalisation_str);
@@ -510,8 +512,8 @@ void generate_transient_src(struct transient * transient) {
         break;
       }
       case (INDEX_BASED): {
-        abort_message("ERROR: start_search: index based repartitioning not "
-                      "yet implemented!", __FILE__, __LINE__ );
+        yac_internal_abort_message("ERROR: start_search: index based repartitioning not "
+                                   "yet implemented!", __FILE__, __LINE__ );
         break;
       }
       case (PATCH_RECOVERY):
@@ -579,8 +581,8 @@ void generate_transient_src(struct transient * transient) {
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
                                                 "user_value" ) == 0)
-          abort_message("ERROR: start_search: FIXED_VALUE requires a value "
-                         "defined by the user!", __FILE__, __LINE__);
+          yac_internal_abort_message("ERROR: start_search: FIXED_VALUE requires a value "
+                                     "defined by the user!", __FILE__, __LINE__);
 
         fixed_value =
           yac_xml_get_interpolation_parameter_value_double(
@@ -590,8 +592,8 @@ void generate_transient_src(struct transient * transient) {
         break;
       }
       case (USER_DEFINED): {
-        abort_message("ERROR: start_search: user defined interpolation not "
-                      "yet implemented!", __FILE__, __LINE__ );
+        yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
+                                   "yet implemented!", __FILE__, __LINE__ );
         break;
       }
       case (CHECK):
@@ -610,7 +612,7 @@ void generate_transient_src(struct transient * transient) {
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "constructor_key");
-          interpolation_method_get_constructor_callback(constructor_key,
+          yac_interpolation_method_get_constructor_callback(constructor_key,
                                                         &constructor_callback,
                                                         &constructor_user_data);
           yac_xml_free_xml_string(constructor_key);
@@ -625,7 +627,7 @@ void generate_transient_src(struct transient * transient) {
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "do_search_key");
-          interpolation_method_get_do_search_callback(do_search_key,
+          yac_interpolation_method_get_do_search_callback(do_search_key,
                                                       &do_search_callback,
                                                       &do_search_user_data);
           yac_xml_free_xml_string(do_search_key);
@@ -643,8 +645,8 @@ void generate_transient_src(struct transient * transient) {
         break;
       }
       default:
-        abort_message ( "ERROR: start_search: unknown interpolation!",
-                        __FILE__, __LINE__ );
+        yac_internal_abort_message ( "ERROR: start_search: unknown interpolation!",
+                                     __FILE__, __LINE__ );
     };
   }
 
@@ -663,6 +665,7 @@ void generate_transient_src(struct transient * transient) {
     transient->data.src.use_source_mask = 1; // default
 }
 
+static
 void generate_transient_tgt(struct transient * transient) {
 
   int use_target_mask = 0;
@@ -678,6 +681,7 @@ void generate_transient_tgt(struct transient * transient) {
     (use_target_mask)?TGT_NO_INTERP:TGT_IGNORE_MASK;
 }
 
+static
 void generate_transient(struct domain_pair_couple * domain_pair,
                         enum transient_type type, int couple_idx,
                         int transient_idx, unsigned num_fields,
@@ -690,8 +694,8 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   else if (type == TGT)
     domain_pair->local_is_target = 1;
   else
-    abort_message("ERROR(generate_transient): invalid transient_type",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR(generate_transient): invalid transient_type",
+                               __FILE__, __LINE__);
 
   domain_pair->transients =
     realloc(domain_pair->transients,
@@ -710,7 +714,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   for (int i = 0; i < num_fields; ++i) {
 
     if (strcmp(transient_name,
-               get_coupling_field_name(coupling_fields[i])) == 0) {
+               yac_get_coupling_field_name(coupling_fields[i])) == 0) {
       curr_transient->field = coupling_fields[i];
       break;
     }
@@ -718,8 +722,8 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   if (curr_transient->field == NULL) {
     printf ("no corresponding field for %s \n", transient_name );
-    abort_message("ERROR: could not find field for current transient\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: could not find field for current transient\n",
+                               __FILE__, __LINE__);
   }
   int local_comp_id;
   int transient_grid_ref_id;
@@ -733,11 +737,11 @@ void generate_transient(struct domain_pair_couple * domain_pair,
      transient_grid_ref_id = yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
   }
   else
-     abort_message ( "ERROR in xml configuration file: unsupported transient unit", __FILE__, __LINE__ );
+     yac_internal_abort_message ( "ERROR in xml configuration file: unsupported transient unit", __FILE__, __LINE__ );
 
   unsigned collection_size = yac_xml_get_transient_collection_size ( local_comp_id, transient_grid_ref_id );
 
-  set_coupling_field_collection_size ( curr_transient->field , collection_size );
+  yac_set_coupling_field_collection_size ( curr_transient->field , collection_size );
 
   curr_transient->search = NULL;
   curr_transient->couple_idx = couple_idx;
@@ -746,12 +750,12 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
   curr_transient->interpolation_gen = NULL;
 
-  curr_transient->points = get_coupling_field_pointsets(curr_transient->field);
-  curr_transient->masks = get_coupling_field_masks(curr_transient->field);
+  curr_transient->points = yac_get_coupling_field_pointsets(curr_transient->field);
+  curr_transient->masks = yac_get_coupling_field_masks(curr_transient->field);
   curr_transient->num_pointsets =
-    get_coupling_field_num_pointsets(curr_transient->field);
+    yac_get_coupling_field_num_pointsets(curr_transient->field);
 
-  enum reduction_type reduction_operation;
+  enum yac_reduction_type reduction_operation;
 
   switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
     case (T_AVERAGE):
@@ -765,7 +769,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
   };
 
-  enum time_unit_type time_unit;
+  enum yac_time_unit_type time_unit;
 
   switch ( yac_xml_get_timestep_unit() ) {
     case (T_MILLISECOND):
@@ -782,7 +786,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       break;
     default:
       time_unit = 0;
-      abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
   };
 
   // make sure that the calendar is defined and consistent
@@ -793,7 +797,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   if ( set_calendar == CALENDAR_NOT_SET )
      initCalendar(my_calendar);
   else if ( set_calendar != my_calendar )
-     abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
+     yac_internal_abort_message("ERROR: different calendars in use! Reconfigure model setup.\n",  __FILE__, __LINE__);
 
   // generate an event
 
@@ -805,12 +809,12 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   else
       timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
 
-  event_init(&(curr_transient->event_id));
+  yac_event_init(&(curr_transient->event_id));
 
-  event_add(curr_transient->event_id, timestep, period, time_unit,
-            yac_xml_get_coupling_lag(couple_idx, transient_idx),
-            reduction_operation,
-            yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+  yac_event_add(curr_transient->event_id, timestep, period, time_unit,
+                yac_xml_get_coupling_lag(couple_idx, transient_idx),
+                reduction_operation,
+                yac_get_start_datetime(), yac_get_end_datetime(), NULL );
 
   yac_xml_free_xml_string(transient_name);
 
@@ -826,15 +830,16 @@ get_local_domain_(const char * domain_name, unsigned num_fields,
 
   for (unsigned i = 0; i < num_fields; ++i) {
 
-    struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
+    struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
 
-    if (strcmp(domain_name, get_domain_name(domain)) == 0)
+    if (strcmp(domain_name, yac_get_domain_name(domain)) == 0)
       return domain;
   }
 
   return NULL;
 }
 
+static
 int compare_transients_by_config(const void * a, const void * b) {
 
   struct transient * t_a = (struct transient *)a,
@@ -852,9 +857,9 @@ int compare_transients_by_config(const void * a, const void * b) {
 
   {
     unsigned num_subdomains_a =
-      get_num_subdomains(get_coupling_field_domain(t_a->field));
+      yac_get_num_subdomains(yac_get_coupling_field_domain(t_a->field));
     unsigned num_subdomains_b =
-      get_num_subdomains(get_coupling_field_domain(t_b->field));
+      yac_get_num_subdomains(yac_get_coupling_field_domain(t_b->field));
     if (num_subdomains_a != num_subdomains_b)
       return num_subdomains_a - num_subdomains_b;
 
@@ -935,12 +940,13 @@ int compare_transients_by_config(const void * a, const void * b) {
       break;
 
     default:
-      abort_message("ERROR: ", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: ", __FILE__, __LINE__);
   };
 
   return 0;
 }
 
+static
 int compare_transients_by_index(const void * a, const void * b) {
 
   struct transient * t_a = (struct transient *)a,
@@ -956,6 +962,7 @@ int compare_transients_by_index(const void * a, const void * b) {
   return 0;
 }
 
+static
 void generate_domain_pairs(struct component_pair_couple * comp_pair,
                            int couple_idx, int local_global_component_id,
                            unsigned num_fields,
@@ -964,7 +971,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
   int num_transients = yac_xml_get_number_of_transient_couples(couple_idx);
 
   const char * local_component_name =
-    component_get_name(comp_pair->local_component);
+    yac_component_get_name(comp_pair->local_component);
   const char * remote_component_name =
     comp_pair->remote_component_name;
 
@@ -976,8 +983,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     max_comp_name_length = strlen(remote_component_name);
 
   if (max_comp_name_length > 1023)
-    abort_message("ERROR: component name is too long\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: component name is too long\n",
+                               __FILE__, __LINE__);
 
   char local_domain_name[1024];
   char remote_domain_name[1024];
@@ -989,8 +996,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     int target_comp_id = yac_xml_get_target_component_id(couple_idx, transient_idx);
 
     if (source_comp_id == target_comp_id)
-      abort_message("ERROR: source and target component are the same for a "
-                    "transient\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: source and target component are the same for a "
+                                 "transient\n", __FILE__, __LINE__);
 
     enum transient_type transient_type;
 
@@ -999,8 +1006,8 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     else if (target_comp_id == local_global_component_id)
       transient_type = TGT;
     else {
-      abort_message("ERROR: local component is neither source nor target\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: local component is neither source nor target\n",
+                                 __FILE__, __LINE__);
       exit(EXIT_FAILURE);
     }
 
@@ -1021,7 +1028,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
     if ((max_comp_name_length + strlen(source_grid_name) > 1023) ||
         (max_comp_name_length + strlen(target_grid_name) > 1023))
-      abort_message("ERROR: grid name is too long\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: grid name is too long\n", __FILE__, __LINE__);
 
     strcpy(local_domain_name, local_component_name);
     strcpy(remote_domain_name, remote_component_name);
@@ -1040,7 +1047,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     for (int i = 0; i < comp_pair->num_domain_pairs; ++i) {
 
       char const * curr_local_domain_name =
-        get_domain_name(comp_pair->domain_pairs[i].local_domain);
+        yac_get_domain_name(comp_pair->domain_pairs[i].local_domain);
       char const * curr_remote_domain_name =
         comp_pair->domain_pairs[i].remote_domain_name;
 
@@ -1069,14 +1076,14 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
-        struct domain * domain = get_coupling_field_domain(coupling_fields[i]);
-        fprintf ( stderr, "- Field %d domain name: %s\n", i, get_domain_name(domain) );
+        struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
+        fprintf ( stderr, "- Field %d domain name: %s\n", i, yac_get_domain_name(domain) );
       }
       fprintf ( stderr, "The domain name was generated from component and grid name.\n");
       fprintf ( stderr, "Thus, either your domain name or grid name is inconsistent.\n");
 
-      abort_message("ERROR: could not find matching local domain\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: could not find matching local domain\n",
+                                 __FILE__, __LINE__);
     }
 
     for (int i = 0; i < 2; ++i) {
@@ -1123,12 +1130,13 @@ get_local_component(int global_comp_id, unsigned num_components,
                     struct component * components[num_components]) {
 
   for (unsigned i = 0; i < num_components; ++i)
-    if (component_get_global_id(components[i]) == global_comp_id)
+    if (yac_component_get_global_id(components[i]) == global_comp_id)
       return components[i];
 
   return NULL;
 }
 
+static
 void generate_component_pairs(unsigned num_components,
                               struct component * components[num_components],
                               unsigned num_fields,
@@ -1150,8 +1158,8 @@ void generate_component_pairs(unsigned num_components,
                               yac_xml_get_second_component_id(couple_idx)};
 
     if (global_comp_ids[0] == global_comp_ids[1])
-      abort_message("ERROR: both global component ids are identical\n",
-                    __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: both global component ids are identical\n",
+                                 __FILE__, __LINE__);
 
     int found = 0;
 
@@ -1183,14 +1191,14 @@ void generate_component_pairs(unsigned num_components,
 
     struct communicator * comm;
 
-    comm = comm_split(yac_world_comm, (local_component[0] != NULL ||
+    comm = yac_comm_split(yac_world_comm, (local_component[0] != NULL ||
                       local_component[1] != NULL)?1:-1, 0);
 
     if (local_component[0] == NULL && local_component[1] == NULL) {
 
       // none of the components is available locally
       // -> we do not need a component pair for this
-      free_communicator(comm);
+      yac_free_communicator(comm);
       continue;
     }
 
@@ -1229,6 +1237,7 @@ void generate_component_pairs(unsigned num_components,
             sizeof(*(couple_config.component_pairs)));
 }
 
+static
 void generate_global_search_information() {
 
   for (int component_pair_idx = 0;
@@ -1246,11 +1255,11 @@ void generate_global_search_information() {
         curr_comp_pair->domain_pairs + domain_pair_idx;
 
       curr_domain_pair->search =
-        global_search_new(curr_domain_pair->local_domain,
-                          curr_domain_pair->remote_domain_name,
-                          curr_comp_pair->comm,
-                          curr_domain_pair->local_is_source,
-                          curr_domain_pair->local_is_target);
+        yac_global_search_new(curr_domain_pair->local_domain,
+                              curr_domain_pair->remote_domain_name,
+                              curr_comp_pair->comm,
+                              curr_domain_pair->local_is_source,
+                              curr_domain_pair->local_is_target);
     }
   }
 
@@ -1268,7 +1277,7 @@ void generate_global_search_information() {
       struct domain_pair_couple * curr_domain_pair =
         curr_comp_pair->domain_pairs + domain_pair_idx;
 
-      enddef_global_search(curr_domain_pair->search);
+      yac_enddef_global_search(curr_domain_pair->search);
     }
   }
 }
@@ -1280,7 +1289,8 @@ struct local_remote_index {
   unsigned idx;
 };
 
-int compare_local_remote_index(const void * a, const void * b) {
+static int
+compare_local_remote_index(const void * a, const void * b) {
 
   struct local_remote_index * i_a, * i_b;
 
@@ -1316,9 +1326,9 @@ recv_field_interpolation_config_idx_callback (struct communicator * comm,
           (recv_buffer[4*j+1] != transients[j].transient_idx) ||
           (recv_buffer[4*j+2] == transients[j].type)) {
 
-        abort_message("ERROR(recv_field_interpolation_config_idx_callback): "
-                      "remote component does not have the same setup of "
-                      "coupling fields", __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR(recv_field_interpolation_config_idx_callback): "
+                                   "remote component does not have the same setup of "
+                                   "coupling fields", __FILE__, __LINE__);
       }
     }
 
@@ -1366,7 +1376,8 @@ struct transient_field_interpolation_config_idx {
   int * field_interpolation_config_idxs;
 };
 
-int compare_field_interpolation_config_idxs(const void * a, const void * b) {
+static int
+compare_field_interpolation_config_idxs(const void * a, const void * b) {
 
   struct transient_field_interpolation_config_idx
     * t_a = (struct transient_field_interpolation_config_idx *)a,
@@ -1374,9 +1385,9 @@ int compare_field_interpolation_config_idxs(const void * a, const void * b) {
 
   if (t_a->num_field_interpolation_config_idxs !=
       t_a->num_field_interpolation_config_idxs)
-    abort_message("ERROR: internal error in "
-                  "compare_field_interpolation_config_idxs\n",
-                  __FILE__, __LINE__);
+    yac_internal_abort_message("ERROR: internal error in "
+                               "compare_field_interpolation_config_idxs\n",
+                               __FILE__, __LINE__);
 
   for (unsigned i = 0; i < t_a->num_field_interpolation_config_idxs; ++i)
     if (t_a->field_interpolation_config_idxs[i] !=
@@ -1447,8 +1458,8 @@ static void determine_unique_field_interpolation_configs() {
     struct component_pair_couple * curr_comp_pair =
       couple_config.component_pairs + i;
     struct communicator * comp_comm =
-      component_get_communicator(curr_comp_pair->local_component);
-    unsigned comp_size = get_comm_size(comp_comm);
+      yac_component_get_communicator(curr_comp_pair->local_component);
+    unsigned comp_size = yac_get_comm_size(comp_comm);
 
     // sort transients -> transients with identical configuration are next to
     // each other
@@ -1493,7 +1504,7 @@ static void determine_unique_field_interpolation_configs() {
 
     // collect all field_interpolation_config_idx from all processes of the same
     // component
-    comm_allgather(send_buffer, 4 * curr_comp_pair->num_transients,
+    yac_comm_allgather(send_buffer, 4 * curr_comp_pair->num_transients,
                    recv_buffer, 4 * curr_comp_pair->num_transients,
                    COMM_INT, comp_comm);
 
@@ -1509,9 +1520,9 @@ static void determine_unique_field_interpolation_configs() {
             (recv_buffer[4*j+2] !=
              recv_buffer[4*curr_comp_pair->num_transients*i + 4*j+2])) {
 
-          abort_message("ERROR(determine_unique_field_interpolation_configs): "
-                        "not all processes of local component have same setup "
-                        "of coupling fields", __FILE__, __LINE__);
+          yac_internal_abort_message("ERROR(determine_unique_field_interpolation_configs): "
+                                     "not all processes of local component have same setup "
+                                     "of coupling fields", __FILE__, __LINE__);
         }
       }
     }
@@ -1520,9 +1531,9 @@ static void determine_unique_field_interpolation_configs() {
 
       struct global_search * search =
         curr_comp_pair->transients[0].search;
-      struct communicator * comm = get_communicator(search);
-      unsigned remote_comp_root_rank = get_lowest_remote_domain_rank(search);
-      unsigned local_comp_root_rank = get_lowest_local_domain_rank(search);
+      struct communicator * comm = yac_get_communicator(search);
+      unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
+      unsigned local_comp_root_rank = yac_get_lowest_local_domain_rank(search);
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
@@ -1577,39 +1588,39 @@ static void determine_unique_field_interpolation_configs() {
         struct global_search * search =
           curr_comp_pair->transients[0].search;
 
-        comm = get_communicator(search);
+        comm = yac_get_communicator(search);
         comp_pair_comm[i] = comm;
 
         char tag_str[1024];
 
         if (send_buffer[4*0+2] == SRC) {
           sprintf(tag_str, "couple config %s%s",
-                  component_get_name(curr_comp_pair->local_component),
+                  yac_component_get_name(curr_comp_pair->local_component),
                   curr_comp_pair->remote_component_name);
         } else {
           sprintf(tag_str, "couple config %s%s",
                   curr_comp_pair->remote_component_name,
-                  component_get_name(curr_comp_pair->local_component));
+                  yac_component_get_name(curr_comp_pair->local_component));
         }
 
-        comp_pair_tags[i] = get_unique_comm_tag(comm, tag_str);
+        comp_pair_tags[i] = yac_get_unique_comm_tag(comm, tag_str);
       }
 
-      if (local_comp_root_rank == get_comm_rank(comm)) {
+      if (local_comp_root_rank == yac_get_comm_rank(comm)) {
 
-        unsigned num_remote_ranks = get_num_remote_domain_ranks(search);
-        unsigned const * remote_ranks = get_remote_domain_ranks(search);
+        unsigned num_remote_ranks = yac_get_num_remote_domain_ranks(search);
+        unsigned const * remote_ranks = yac_get_remote_domain_ranks(search);
 
         // send field_interpolation_config_idx's of local component to all ranks
         // of other component
         for (unsigned j = 0; j < num_remote_ranks; ++j)
-          comm_bsend(send_buffer, 4 * curr_comp_pair->num_transients, COMM_INT,
+          yac_comm_bsend(send_buffer, 4 * curr_comp_pair->num_transients, COMM_INT,
                      remote_ranks[j], comp_pair_tags[i], comm);
       }
 
       // set up receive_callback for field_interpolation_config_idx's from
       // the other component (source is root of other component)
-      comm_recv_callback(4 * curr_comp_pair->num_transients, COMM_INT,
+      yac_comm_recv_callback(4 * curr_comp_pair->num_transients, COMM_INT,
                          remote_comp_root_rank, comp_pair_tags[i], comm,
                          curr_comp_pair,
                          recv_field_interpolation_config_idx_callback, NULL,
@@ -1622,7 +1633,7 @@ static void determine_unique_field_interpolation_configs() {
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
     if (couple_config.component_pairs[i].num_transients > 0)
-      comm_wait(comp_pair_comm[i], comp_pair_tags[i]);
+      yac_comm_wait(comp_pair_comm[i], comp_pair_tags[i]);
   }
 
   free(recv_buffer);
@@ -1635,65 +1646,70 @@ generate_interpolations() {
 
   determine_unique_field_interpolation_configs();
 
-  // for all component pairs
-  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+  enum transient_type curr_type[2] = {TGT, SRC};
 
-    struct component_pair_couple * curr_comp_pair =
-      couple_config.component_pairs + i;
+  for (int type = 0; type < 2; ++type) {
 
-    struct field_interpolation_gen *
-      interpolation_gen_buffer[curr_comp_pair->num_transients];
+    // for all component pairs
+    for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      interpolation_gen_buffer[i] = NULL;
+      struct component_pair_couple * curr_comp_pair =
+        couple_config.component_pairs + i;
 
-    // for all transients
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+      struct field_interpolation_gen *
+        interpolation_gen_buffer[curr_comp_pair->num_transients];
 
-      struct transient * curr_transient =
-        curr_comp_pair->transients + k;
+      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
+        interpolation_gen_buffer[i] = NULL;
 
-      int field_interpolation_config_idx =
-        curr_transient->field_interpolation_config_idx;
+      // for all transients
+      for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
 
-      if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
+        struct transient * curr_transient =
+          curr_comp_pair->transients + k;
 
-        curr_transient->interpolation_gen =
-          interpolation_gen_buffer[field_interpolation_config_idx];
+        int field_interpolation_config_idx =
+          curr_transient->field_interpolation_config_idx;
 
-      } else {
-
-        if (curr_transient->type == SRC) {
-
-          // generate interpolation method stack
-          curr_transient->data.src.interpolation_method_stack =
-            generate_interpolation_method_stack(curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient);
-
-          // generate field_interpolation_gen
-          curr_transient->interpolation_gen =
-            new_field_interpolation_gen_src(
-              curr_transient->points, curr_transient->num_pointsets,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->data.src.interpolation_method_stack);
-        } else {
+        if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
 
           curr_transient->interpolation_gen =
-            new_field_interpolation_gen_tgt_mask(
-              curr_transient->points, curr_transient->masks,
-              curr_transient->num_pointsets,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              get_coupling_field_name(curr_transient->field),
-              curr_transient->points_idx,
-              curr_transient->data.tgt.mask_handling);
+            interpolation_gen_buffer[field_interpolation_config_idx];
+
+        } else if (curr_transient->type == curr_type[type]) {
+
+          if (curr_transient->type == SRC) {
+
+            // generate interpolation method stack
+            curr_transient->data.src.interpolation_method_stack =
+              generate_interpolation_method_stack(curr_transient->search,
+                yac_get_coupling_field_name(curr_transient->field),
+                curr_transient);
+
+            // generate field_interpolation_gen
+            curr_transient->interpolation_gen =
+              yac_new_field_interpolation_gen_src(
+                curr_transient->points, curr_transient->num_pointsets,
+                yac_get_coupling_field_name(curr_transient->field),
+                curr_transient->search,
+                yac_get_coupling_field_name(curr_transient->field),
+                curr_transient->data.src.interpolation_method_stack);
+          } else {
+
+            curr_transient->interpolation_gen =
+              yac_new_field_interpolation_gen_tgt_mask(
+                curr_transient->points, curr_transient->masks,
+                curr_transient->num_pointsets,
+                yac_get_coupling_field_name(curr_transient->field),
+                curr_transient->search,
+                yac_get_coupling_field_name(curr_transient->field),
+                curr_transient->points_idx,
+                curr_transient->data.tgt.mask_handling);
+          }
+
+          interpolation_gen_buffer[field_interpolation_config_idx] =
+            curr_transient->interpolation_gen;
         }
-
-        interpolation_gen_buffer[field_interpolation_config_idx] =
-          curr_transient->interpolation_gen;
       }
     }
   }
@@ -1724,7 +1740,7 @@ finalise_interpolations() {
     // finalise generation of interpolation gens
     for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
       if (interpolation_gen_buffer[i] != NULL)
-        enddef_field_interpolation_gen(interpolation_gen_buffer[i]);
+        yac_enddef_field_interpolation_gen(interpolation_gen_buffer[i]);
 
     // for all transients
     for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
@@ -1733,13 +1749,13 @@ finalise_interpolations() {
 
       if (curr_transient->type == SRC) {
 
-        set_coupling_field_put_op(curr_transient->field,
+        yac_set_coupling_field_put_op(curr_transient->field,
                                   curr_transient->event_id,
-                                  get_field_interpolation(
+                                  yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field),
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field)));
 
         free(curr_transient->data.src.interpolation_methods);
@@ -1747,13 +1763,13 @@ finalise_interpolations() {
         curr_transient->data.src.num_interpolations = 0;
 
       } else
-        set_coupling_field_get_op(curr_transient->field,
+        yac_set_coupling_field_get_op(curr_transient->field,
                                   curr_transient->event_id,
-                                  get_field_interpolation(
+                                  yac_get_field_interpolation(
                                     curr_transient->interpolation_gen,
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field),
-                                    get_coupling_field_name(
+                                    yac_get_coupling_field_name(
                                       curr_transient->field)));
 
       curr_transient->event_id = -1;
@@ -1770,7 +1786,7 @@ finalise_interpolations() {
         for (int i = 0;
              curr_transient->data.src.interpolation_method_stack[i] != NULL;
              ++i)
-          delete_interpolation_method(
+          yac_delete_interpolation_method(
             curr_transient->data.src.interpolation_method_stack[i]);
 
         free(curr_transient->data.src.interpolation_method_stack);
@@ -1783,14 +1799,14 @@ finalise_interpolations() {
     // clean up interpolation gens
     for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k)
       if (interpolation_gen_buffer[k] != NULL)
-        delete_field_interpolation_gen(interpolation_gen_buffer[k]);
+        yac_delete_field_interpolation_gen(interpolation_gen_buffer[k]);
   }
 }
 
-void setup_couple_config(unsigned num_components,
-                         struct component * components[num_components],
-                         unsigned num_fields,
-                         struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(unsigned num_components,
+                             struct component * components[num_components],
+                             unsigned num_fields,
+                             struct coupling_field * coupling_fields[num_fields]) {
 
   check_status(FREED);
 
@@ -1803,7 +1819,7 @@ void setup_couple_config(unsigned num_components,
   couple_config.status = INITIALISED;
 }
 
-void enddef_couple_config() {
+void yac_enddef_couple_config() {
 
   check_status(INITIALISED);
 
@@ -1827,7 +1843,7 @@ static void
 free_domain_pair(struct domain_pair_couple * domain_pair) {
 
   free(domain_pair->remote_domain_name);
-  global_search_delete(domain_pair->search);
+  yac_global_search_delete(domain_pair->search);
 }
 
 static void
@@ -1844,10 +1860,10 @@ free_component_pair(struct component_pair_couple * comp_pair) {
       free_transient(comp_pair->transients + i);
   free(comp_pair->transients);
 
-  free_communicator(comp_pair->comm);
+  yac_free_communicator(comp_pair->comm);
 }
 
-void free_couple_config() {
+void yac_free_couple_config() {
 
   check_status_or(FINALIZED, FREED);
 
@@ -1866,15 +1882,15 @@ void free_couple_config() {
 
 #else // USE_XML2
 
-void setup_couple_config(unsigned num_components,
-                         struct component * components[num_components],
-                         unsigned num_fields,
-                         struct coupling_field * coupling_fields[num_fields]) {
+void yac_setup_couple_config(unsigned num_components,
+                             struct component * components[num_components],
+                             unsigned num_fields,
+                             struct coupling_field * coupling_fields[num_fields]) {
 #ifdef VERBOSE
   fprintf (stderr, "WARNING: Compiled without xml support!\n");
 #endif
 }
-void enddef_couple_config() {return;}
-void free_couple_config() {return;}
+void yac_enddef_couple_config() {return;}
+void yac_free_couple_config() {return;}
 
 #endif // USE_XML2

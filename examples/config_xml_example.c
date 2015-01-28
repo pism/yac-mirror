@@ -657,9 +657,9 @@ int main(void) {
    printf("Interpolations of couple %d, transient couple %d: \n", FIRST,
          SECOND);
    for (i = 0; i < no_interpolations; i++) {
-      enum interpolation_list interpolation = yac_xml_get_interpolation_method(FIRST,
+      enum yac_interpolation_list interpolation = yac_xml_get_interpolation_method(FIRST,
             SECOND, i);
-      char * interpolation_name = interpolation_enum_to_string(interpolation);
+      char * interpolation_name = yac_interpolation_enum_to_string(interpolation);
       printf("   Interpolation #%d: %s \n", i, interpolation_name);
    }
 

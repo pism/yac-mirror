@@ -47,13 +47,13 @@ int main (void) {
       unsigned num_points = 5;
       unsigned fixed_value = 1337.0;
 
-      init_interpolation_plan_element_fixed(&plan, num_points, fixed_value);
+      yac_init_interpolation_plan_element_fixed(&plan, num_points, fixed_value);
 
       struct interpolation_plan_element *plan_stack[] = {&plan, NULL};
 
       double output_data[] = {-1, -1, -1, -1, -1, -1};
 
-      execute_interpolation_plan_element(plan_stack, NULL, output_data);
+      yac_execute_interpolation_plan_element(plan_stack, NULL, output_data);
 
       double ref_output_data[] = {fixed_value, fixed_value, fixed_value,
                                   fixed_value, fixed_value, -1};
@@ -62,7 +62,7 @@ int main (void) {
          if (ref_output_data[i] != output_data[i])
             PUT_ERR("error in output_data\n");
 
-      free_interpolation_plan_element(&plan);
+      yac_free_interpolation_plan_element(&plan);
    }
 
    {
@@ -75,15 +75,15 @@ int main (void) {
       double weights[] = {1, 0.5,0.5, 0.25,0.25,0.25, 0.5,0.5, 1};
       unsigned num_remote_points = 3;
 
-      init_interpolation_plan_element_wpointsum(&plan_1, num_points_1,
-                                                (unsigned*)src_indices,
-                                                num_src_per_tgt, weights,
-                                                &num_remote_points, 1);
+      yac_init_interpolation_plan_element_wpointsum(&plan_1, num_points_1,
+                                                    (unsigned*)src_indices,
+                                                    num_src_per_tgt, weights,
+                                                    &num_remote_points, 1);
 
       unsigned num_points_2 = 3;
       unsigned fixed_value = 1337.0;
 
-      init_interpolation_plan_element_fixed(&plan_2, num_points_2, fixed_value);
+      yac_init_interpolation_plan_element_fixed(&plan_2, num_points_2, fixed_value);
 
       struct interpolation_plan_element *plan_stack[] = {&plan_1, &plan_2, NULL};
 
@@ -92,7 +92,7 @@ int main (void) {
       double **input_data[] = {subdomain_input_data[0], subdomain_input_data[1]};
       double output_data[] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
-      execute_interpolation_plan_element(plan_stack, input_data, output_data);
+      yac_execute_interpolation_plan_element(plan_stack, input_data, output_data);
 
       double ref_output_data[] = {1, 1.5, 1.5, 4.5, 4, fixed_value, fixed_value, fixed_value, -1};
 
@@ -100,8 +100,8 @@ int main (void) {
          if (ref_output_data[i] != output_data[i])
             PUT_ERR("error in output_data\n");
 
-      free_interpolation_plan_element(&plan_1);
-      free_interpolation_plan_element(&plan_2);
+      yac_free_interpolation_plan_element(&plan_1);
+      yac_free_interpolation_plan_element(&plan_2);
    }
 
    return TEST_EXIT_CODE;

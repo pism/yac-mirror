@@ -50,7 +50,7 @@ static void
 get_source_exchange_data_interpolation_method_fixed(
    struct interpolation_method ** method,
    struct interpolation_method_data_request *** data_request);
-void delete_interpolation_method_fixed(struct interpolation_method * method);
+static void delete_interpolation_method_fixed(struct interpolation_method * method);
 static struct global_search *
 get_global_search(struct interpolation_method * method);
 static void
@@ -83,12 +83,13 @@ struct interpolation_method_fixed {
    struct interpolation_method_fixed_tags tags;
 };
 
-static void generate_tag_string(char * buf, size_t buffer_size,
-                                char const * tag_base_str,
-                                char const * source_domain_name,
-                                char const * target_domain_name,
-                                int unique_interpolation_method_id,
-                                char const * tag_str) {
+static void
+generate_tag_string(char * buf, size_t buffer_size,
+                    char const * tag_base_str,
+                    char const * source_domain_name,
+                    char const * target_domain_name,
+                    int unique_interpolation_method_id,
+                    char const * tag_str) {
 
    int ret_val;
    ret_val = snprintf(buf, buffer_size, "%s%s%s%d%s", tag_base_str,
@@ -96,7 +97,7 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
 static void
@@ -111,13 +112,13 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
    struct communicator * comm;
 
-   comm = get_communicator(search);
+   comm = yac_get_communicator(search);
 
    char const * source_domain_name;
    char const * target_domain_name;
 
-   source_domain_name = get_local_domain_name(search);
-   target_domain_name = get_remote_domain_name(search);
+   source_domain_name = yac_get_local_domain_name(search);
+   target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -136,16 +137,16 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name,
-                       get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange);
-   method->tags.global_id_exchange = get_unique_comm_tag(comm, str_buf);
+   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
 
 struct interpolation_method *
-new_interpolation_method_fixed(double fixed_value,
-                               struct global_search * search) {
+yac_new_interpolation_method_fixed(double fixed_value,
+                                   struct global_search * search) {
 
    struct interpolation_method_fixed * method;
 
@@ -153,12 +154,12 @@ new_interpolation_method_fixed(double fixed_value,
 
    method->fixed_value = fixed_value;
    method->search = search;
-   method->comm = get_domain_comm(get_local_domain(search));;
+   method->comm = yac_get_domain_comm(yac_get_local_domain(search));;
    method->vtable = &interpolation_method_fixed_vtable;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
 
-   init_interpolation_method((struct interpolation_method *)method, search);
+   yac_init_interpolation_method((struct interpolation_method *)method, search);
    generate_interpolation_method_fixed_tag(method);
 
    return (struct interpolation_method *)method;
@@ -176,9 +177,10 @@ struct search_data_fixed {
    unsigned * num_interpolated_points;
 };
 
-static void do_search_continue_fixed(void * user_data,
-                                     int * global_ids_to_remove,
-                                     unsigned num_global_ids) {
+static void
+do_search_continue_fixed(void * user_data,
+                         int * global_ids_to_remove,
+                         unsigned num_global_ids) {
 
    struct search_data_fixed * data;
 
@@ -234,8 +236,8 @@ static void do_search_continue_fixed(void * user_data,
 
       plan = malloc(1 * sizeof(*plan));
 
-      init_interpolation_plan_element_fixed(plan, *(data->num_interpolated_points),
-                                    method_fixed->fixed_value);
+      yac_init_interpolation_plan_element_fixed(plan, *(data->num_interpolated_points),
+                                                method_fixed->fixed_value);
 
       data->plan_stack[0] = plan;
       data->plan_stack++;
@@ -283,9 +285,9 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    data->num_interpolated_points = num_interpolated_points;
 
    // exchange results with other source processes
-   exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points, method_fixed->tags.global_id_exchange,
-                         method_fixed->comm, do_search_continue_fixed, data);
+   yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
+                             num_points, method_fixed->tags.global_id_exchange,
+                             method_fixed->comm, do_search_continue_fixed, data);
 
    return;
 }
@@ -297,8 +299,8 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    method_fixed = (struct interpolation_method_fixed *)(method[0]);
 
-   exchange_results_finish(method[0], method_fixed->tags.global_id_exchange,
-                           method_fixed->comm);
+   yac_exchange_results_finish(method[0], method_fixed->tags.global_id_exchange,
+                               method_fixed->comm);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

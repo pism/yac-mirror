@@ -192,11 +192,11 @@ struct grid * read_mpiom_grid(char * filename) {
 
    struct dep_list cell_to_vertex_dep_list;
 
-   set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
-                    (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
+   yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
+                        (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
 
-   return unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                            cell_to_vertex_dep_list);
+   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
+                                cell_to_vertex_dep_list);
 }
 
 static void open_mpiom_file (int *ncid, const char *filename) {
@@ -514,6 +514,13 @@ static void get_mpiom_cell_mask ( int ncid,
 
     status = nc_get_vara (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
     if (status != NC_NOERR) handle_error(status);
+
+    if ( mask_ndims == 4 ) {
+      for ( int i = 0; i < *nbr_cells; ++i ) {
+         if (temp_cell_mask[i] == 1) temp_cell_mask[i] = 0;
+         else temp_cell_mask[i] = 1;
+      }
+    }
 
     *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
 
