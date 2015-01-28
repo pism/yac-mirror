@@ -26,6 +26,10 @@ public class Coupling {
 	private Dates dates;
 
 	private TimestepUnit timestepUnit;
+	
+	private boolean stdoutRedirect;
+	
+	private boolean rootRedirect;
 
 	/** "component1Id-component2Id" : Couple */
 	private Map<String, Couple> couples;
@@ -39,7 +43,7 @@ public class Coupling {
 		couples = new HashMap<String, Couple>();
 	}
 
-	public Coupling(Map<Integer, Component> components,
+	public Coupling(boolean stdoutRedirect, boolean rootRedirect, Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
 			Dates dates, TimestepUnit timestepUnit, Map<String, Couple> couples) {
 		this.components = components;
@@ -48,6 +52,8 @@ public class Coupling {
 		this.dates = dates;
 		this.timestepUnit = timestepUnit;
 		this.couples = couples;
+		this.stdoutRedirect = stdoutRedirect;
+		this.rootRedirect = rootRedirect;
 	}
 	
 	public boolean isEmpty() {
@@ -230,6 +236,22 @@ public class Coupling {
 	 */
 	public void setDates(Dates dates) {
 		this.dates = dates;
+	}
+
+	public boolean isStdoutRedirect() {
+		return stdoutRedirect;
+	}
+
+	public void setStdoutRedirect(boolean stdoutRedirect) {
+		this.stdoutRedirect = stdoutRedirect;
+	}
+
+	public boolean isRootRedirect() {
+		return rootRedirect;
+	}
+
+	public void setRootRedirect(boolean rootRedirect) {
+		this.rootRedirect = rootRedirect;
 	}
 
 	/**

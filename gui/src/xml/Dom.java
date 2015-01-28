@@ -10,6 +10,7 @@ package xml;
 public class Dom {
 	
 	public static final String COUPLING = "coupling";
+	public static final String REDIRECT = "redirect";
 	public static final String COMPONENTS = "components";
 	public static final String TRANSIENTS = "transients";
 	public static final String TRANSIENT_GRID_REFS = "transient_grid_refs";
@@ -47,6 +48,9 @@ public class Dom {
 		public static final String XMLNS = "xmlns";
 		public static final String XMLNS_XSI = "xmlns:xsi";
 		public static final String XSI_SCHEMALOCATION = "xsi:schemaLocation";
+		
+		public static final String REDIRECT_STDOUT = "redirect_stdout";
+		public static final String REDIRECT_OF_ROOT = "redirect_of_root";
 		public static final String ID = "id";
 		public static final String TRANSIENT_REF = "transient_ref";
 		public static final String GRID_REF = "grid_ref";

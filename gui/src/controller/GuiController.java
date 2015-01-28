@@ -282,6 +282,8 @@ public class GuiController {
 		fileStatus = new FileStatus(gui);
 		try {
 			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+			model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+			model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
 			
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
 			
@@ -302,6 +304,8 @@ public class GuiController {
 		} else {
 			try {
 				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+				model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+				model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
 
 				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
 				
@@ -507,7 +511,8 @@ public class GuiController {
 		componentPanelRight.repaint();
 		
 		SettingsPanel settingsPanel = gui.getSettingsPanel();
-		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit());
+		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit(),
+				model.getCoupling().isStdoutRedirect(), model.getCoupling().isRootRedirect());
 	}
 
 	private void updateGlassPaneWithConnections() {
