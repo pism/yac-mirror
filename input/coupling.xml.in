@@ -6,6 +6,8 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
+	<redirect redirect_of_root="false" redirect_stdout="false"/>
+
 	<components>
 		<component id="1"> 
 			<name>ICON-ocean</name>
