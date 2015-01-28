@@ -632,15 +632,6 @@ int main(void) {
    //   int error_lag = get_coupling_lag(FOURTH, SECOND);
    //   int error_lag = get_coupling_lag(FIRST, FOURTH);
 
-   int id = yac_xml_get_component_id_of_interpolation_done_by(FIRST, SECOND);
-   printf(
-         "Get component ID of interpolation done by (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, id);
-
-   // expected error: index out of bounds
-   //   int error1_id = get_component_id_of_interpolation_done_by(FOURTH, SECOND);
-   //   int error2_id = get_component_id_of_interpolation_done_by(FIRST, FOURTH);
-
    int no_interpolations = yac_xml_get_number_of_interpolations(FIRST, SECOND);
    printf("Number of interpolations (of couple %d, transient couple %d): %d \n",
          FIRST, SECOND, no_interpolations);

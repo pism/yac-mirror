@@ -84,7 +84,6 @@ static const char COUPLING_PERIOD[] = "coupling_period";
 static const char OPERATION[] = "operation";
 static const char LAG[] = "lag";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
-static const char INTERPOLATION_DONE_BY[] = "interpolation_done_by";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char MASK_VALUE[] = "mask_value";
@@ -1200,35 +1199,6 @@ int yac_xml_get_coupling_lag(const int couple_index,
 
    check_numeric_value(value, __LINE__);
    return atoi(value);
-}
-
-int yac_xml_get_component_id_of_interpolation_done_by(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr interpolation_requirements_node = get_node_by_name(
-         transient_couple_node, INTERPOLATION_REQUIREMENTS);
-   char * value = (char *) xmlGetProp(interpolation_requirements_node,
-         (const xmlChar *) INTERPOLATION_DONE_BY);
-
-   check_numeric_value(value, __LINE__);
-   int local_id = atoi(value);
-   xmlFree(value);
-   int global_component_id;
-   switch (local_id) {
-   case (1):
-      global_component_id = yac_xml_get_first_component_id(couple_index);
-      break;
-   case (2):
-      global_component_id = yac_xml_get_second_component_id(couple_index);
-      break;
-   default:
-      global_component_id = -1;
-      break;
-   }
-   return global_component_id;
 }
 
 int yac_xml_get_number_of_interpolations(const int couple_index,

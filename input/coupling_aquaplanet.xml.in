@@ -95,7 +95,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
@@ -123,7 +123,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
@@ -150,7 +150,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -176,7 +176,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -202,7 +202,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -228,7 +228,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -256,7 +256,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -283,7 +283,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -309,7 +309,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -336,7 +336,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="2" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"

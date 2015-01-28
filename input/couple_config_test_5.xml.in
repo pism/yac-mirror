@@ -65,7 +65,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements 
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="conservative"
                                                        enforced_conservation="true" />
 				</interpolation_requirements>
@@ -93,7 +93,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements 
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="patch_recovery"
                                                        polynomial_order="3"
                                                        gauss_order="2"/>
