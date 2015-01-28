@@ -80,10 +80,10 @@
 }
 \title{A Graphical User Interface for configuring YAC}
 
-\author[1]{Maxim Yastremsky}
-\author[1]{Ren\'e Redler}
+\author{Maxim Yastremsky}
+\author{Ren\'e Redler}
 
-\affil[2]{Max-Planck-Institut für Meteorologie, Hamburg}
+\affil{Max-Planck-Institut für Meteorologie, Hamburg}
 
 \date{
   \textsf{\today}
@@ -141,9 +141,11 @@ hidden behind this particular field name, sometimes also referred to
 as bundles.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[width=0.8\textwidth]{img/Fig_1_GuiMain.png}
 \caption{YAC xml configuration GUI start window.}
 \label{fig1}
+\end{center}
 \end{figure}
 
 \section{New coupling}
@@ -161,9 +163,11 @@ coupling, from the source to the target. Both directions of coupling
 are possible: from the left component to the right one and vice versa.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[width=0.8\textwidth]{img/Fig_2_ExamplesOfCouples.png}
 \caption{Example of a coupling configuration.}
 \label{fig2}
+\end{center}
 \end{figure}
 
 \section{Basic settings}
@@ -173,7 +177,7 @@ Time settings of coupling can be specified in the Basic settings panel
 of the main window. The parameter \texttt{Calender} has 3 options: \texttt{
   Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
 either the proleptic-greogorian
-calendar\footnote{\url{https://en.wikipedia.org/wiki/Proleptic_Julian_calendar}},
+calendar\footnote{\url{http://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar}},
 a calendar with an equal length of all months (30 days), or a
 calendar without any leap years. Specific dates of coupling can be
 set manually in the fields \texttt{Start date} and \texttt{End date}.
@@ -202,9 +206,11 @@ parameters dialog will appear after that. This dialog has 3 tabs:
 Interpolation, Timestep and More.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[width=0.4\textwidth]{img/Fig_3_CouplingInterpolationParameters.png}
 \caption{Coupling interpolation parameters window.}
 \label{fig3}
+\end{center}
 \end{figure}
 
 \subsubsection{Interpolation parameters tab}
@@ -238,9 +244,11 @@ The units of these parameters are controlled in the main window of the
 application in the Basic settings panel described earlier in Sec \ref{BasicSettings}.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[width=0.4\textwidth]{img/Fig_4_CouplingTimestepParameter.png}
 \caption{Coupling timestep parameters window.}
 \label{fig4}
+\end{center}
 \end{figure}
 
 \subsubsection{Other coupling parameters }
@@ -251,9 +259,11 @@ and \texttt{Mask value} (optional). Note that these are not yet interpreted by
 the YAC library.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[width=0.4\textwidth]{img/Fig_5_OtherCouplingParameters.png}
 \caption{Other coupling parameters.}
 \label{fig5}
+\end{center}
 \end{figure}
 
 \subsection{Interpolation specific parameters}
@@ -340,10 +350,11 @@ the YAC library.
 
   \begin{table*}[h]
     \begin{center}
-      \begin{tabular}{cp{3cm}p{3.5cm}}
+      \begin{tabular}{c c c}
+      
 
-Gauss Order & Number of fix points in triangle & Number of fix points in polygons \\[5mm]
-
+Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \parbox{35mm}{\raggedright Number of fix points in polygons} \\[2mm]
+      \hline
     1       &    1    &  1 $\times \#$ edges  \\
     2       &    3    &  3 $\times \#$ edges  \\
     3       &    4    &  4 $\times \#$ edges  \\
@@ -485,9 +496,11 @@ to be provided for each transient.
 A coupling xml file as it was produced by the GUI is shown in Fig. \ref{figB1}.
 
 \begin{figure}[ht]
+\begin{center}
 \includegraphics[height=0.7\textheight]{img/Fig_B1_coupling_xml.png}
 \caption{Example of a coupling xml file}
 \label{figB1}
+\end{center}
 \end{figure}
 
 For each component we have a list of N \texttt{transient\_grid\_refs}
@@ -496,21 +509,26 @@ ID may have a different \texttt{collection\_size}, \texttt{grid\_ref} and
 \texttt{transient\_ref} (Fig. \ref{figB2}).
 
 \begin{figure}[h]
+\begin{center}
 \includegraphics{img/Fig_B2_transient.png}
 \caption{List of transient grid reference IDs}
 \label{figB2}
+\end{center}
 \end{figure}
 
-This list is more or less copied from the componet xml description
-(see Appendix \ref{Appendix:A}) but for the
-\texttt{grid\_ref}. Typically we will have at least two entries in the
+These lists are copied from the componet xml descriptions. The \texttt{grid\_ref} 
+and \texttt{transient\_ref} ids get updated (see Appendix \ref{Appendix:A}). 
+Typically we will have at least two entries in the
 \texttt{grid} element (Fig. \ref{figB2a}), thus \texttt{grid\_ref}
-becomes either 1 or 2 in this case.
+becomes either 1 or 2 in this case. In the same way the \texttt{transient\_ref} ids
+point to the appropriate entries in the transient list.
 
 \begin{figure}[h]
+\begin{center}
 \includegraphics{img/Fig_B2_grids.png}
 \caption{List of grids}
 \label{figB2a}
+\end{center}
 \end{figure}
 
 In the couple (Fig. \ref{figB3}) the two components are listed
@@ -520,9 +538,11 @@ its respective transient grid reference ID and the transient grid
 reference ID of the target.
 
 \begin{figure}[h]
+\begin{center}
 \includegraphics{img/Fig_B3_couple_transient.png}
 \caption{Coupling dependencies}
 \label{figB3}
+\end{center}
 \end{figure}
 
 \end{document}
