@@ -176,7 +176,7 @@ are possible: from the left component to the right one and vice versa.
 Time settings of coupling can be specified in the Basic settings panel
 of the main window. The parameter \texttt{Calender} has 3 options: \texttt{
   Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
-either the proleptic-greogorian
+either the Proleptic-Gregorian
 calendar\footnote{\url{http://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar}},
 a calendar with an equal length of all months (30 days), or a
 calendar without any leap years. Specific dates of coupling can be
@@ -191,8 +191,18 @@ helps to select any date with a few clicks. This widget will disappear
 after selecting the day of the chosen year and month or with the
 starting of any user interactions in the date edit field.
 
-The \texttt{Timestep} unit parameter indicates which time units are to be used
-in the timestep parameter tab described in Sec. \ref{TimestepParameterTab}.
+The \texttt{Timestep} unit parameter indicates which time units are to
+be used in the timestep parameter tab described in Sec.
+\ref{TimestepParameterTab}.
+
+Further the user can request the redirection of stdout and stderr by
+checking \texttt{Stdout redirect}. When this is activated, output will
+be redirected after the application has called yac\_finit or
+yac\_cinit. The output file name gets the name of the respective
+component followed by the local MPI process ID. When \texttt{Stdout
+  redirect} is activated the user has the additional choice to let
+only the component root processes redirect their output rather than
+letting each process write into its own file.
 
 \section{Subpanels}
 
@@ -215,11 +225,10 @@ Interpolation, Timestep and More.
 
 \subsubsection{Interpolation parameters tab}
 
-Among the interpolation parameters that can be specified for the
-coupling are the component which does the interpolation, and the
+Interpolation parameters that can be specified for the
+coupling are the mask handling, i.e. whether the source and/or target masks shall be considerd, and the
 sequence of interpolation methods which will be used for the
-interpolation. Additionally the user can indicate whether it is
-necessary to consider a source and/or target mask. The specification
+interpolation. The specification
 of interpolation methods is organized in a list. The default number of
 interpolation methods which can be specified is three, but additional
 method options will appear after clicking on the \texttt{Add more interpolations}

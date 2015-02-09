@@ -1,6 +1,14 @@
 /**
  * \page version_info Condensed release information
 
+\section version_103 Version 1.0.3 (5 Feb 2015)
+
+- priority given to targets sending grid info to source processes (see commit 92ee8eb6)
+- yac_ prefix for all external symbols 
+- update of GUI plus minor revision of coupling.xsd
+- first version of GUI user manual
+
+
 \section version_102 Version 1.0.2 (30 Oct 2014)
 
 - users are allowed to pass job start/end dates via F90/C API
