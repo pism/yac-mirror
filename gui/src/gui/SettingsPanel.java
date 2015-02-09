@@ -5,8 +5,11 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
 
 import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -18,6 +21,8 @@ import xml.Dates;
 import xml.TimestepUnit;
 
 import com.toedter.calendar.JDateChooser;
+
+import controller.GuiController;
 
 public class SettingsPanel extends JPanel {
 
@@ -33,6 +38,9 @@ public class SettingsPanel extends JPanel {
 	private static final String START_DATE = "Start date:";
 	private static final String END_DATE = "End date:";
 	private static final String TIMESTEP_UNIT = "Timestep unit:";
+
+	private static final String REDIRECT_STDOUT = "Stdout redirect";
+	private static final String REDIRECT_OF_ROOT = "Root redirect";
 	
 	private JLabel startDateLabel;
 	private JDateChooser startDateChooser;
@@ -45,6 +53,9 @@ public class SettingsPanel extends JPanel {
 	
 	private JLabel timestepUnitLabel;
 	private JComboBox<TimestepUnit> timestepUnitComboBox;
+
+	private JCheckBox stdoutRedirectCheckBox;
+	private JCheckBox rootRedirectCheckBox;
 
 	public SettingsPanel() {
 		createLayout();
@@ -80,6 +91,30 @@ public class SettingsPanel extends JPanel {
 		
 		timestepUnitLabel = new JLabel(TIMESTEP_UNIT);
 		timestepUnitComboBox = new JComboBox<TimestepUnit>(TimestepUnit.values());		
+		timestepUnitComboBox.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				TimestepUnit unit = (TimestepUnit) timestepUnitComboBox.getSelectedItem();
+				GuiController.getInstance().setTimestepUnit(unit);
+			}
+		});
+		
+		stdoutRedirectCheckBox = new JCheckBox(REDIRECT_STDOUT);
+		rootRedirectCheckBox = new JCheckBox(REDIRECT_OF_ROOT);
+		rootRedirectCheckBox.setEnabled(false);
+		
+		stdoutRedirectCheckBox.addItemListener(new ItemListener() {
+			@Override
+			public void itemStateChanged(ItemEvent e) {
+				if (stdoutRedirectCheckBox.isSelected()) {
+					rootRedirectCheckBox.setEnabled(true);
+				} else {
+					rootRedirectCheckBox.setEnabled(false);
+					rootRedirectCheckBox.setSelected(false);
+				}
+			}
+		});
 		
 		GridBagConstraints c = new GridBagConstraints();
 		c.insets = new Insets(5,5,0,5);  //top, left and right
@@ -123,7 +158,7 @@ public class SettingsPanel extends JPanel {
 		c.gridx = 3;
 		c.gridy = 0;
 		c.weightx = 0.0;
-		c.anchor = GridBagConstraints.EAST;
+		c.anchor = GridBagConstraints.WEST;
 		add(timestepUnitLabel, c);
 		
 		c.gridx = 4;
@@ -132,10 +167,22 @@ public class SettingsPanel extends JPanel {
 		c.anchor = GridBagConstraints.WEST;
 		add(timestepUnitComboBox, c);
 		
+		c.gridx = 3;
+		c.gridy = 1;
+		c.weightx = 0.0;
+		c.anchor = GridBagConstraints.WEST;
+		add(stdoutRedirectCheckBox, c);
+		
+		c.gridx = 3;
+		c.gridy = 2;
+		c.weightx = 0.0;
+		c.anchor = GridBagConstraints.WEST;
+		add(rootRedirectCheckBox, c);
+		
 		setSize(getPreferredSize());
 	}
 	
-	public void setSettingsValue(Dates dates, TimestepUnit timestepUnit) {
+	public void setSettingsValue(Dates dates, TimestepUnit timestepUnit, boolean redirectStdout, boolean redirectOfRoot) {
 		calendarComboBox.setSelectedItem(dates.getCalendar());
 		startDateChooser.setFormattedDateString(dates.getStartDate());
 		startDateChooser.setYACCalendar(dates.getCalendar());
@@ -143,6 +190,10 @@ public class SettingsPanel extends JPanel {
 		endDateChooser.setYACCalendar(dates.getCalendar());
 		
 		timestepUnitComboBox.setSelectedItem(timestepUnit);
+
+		//set first the value of rootRedirectCheckBox, then the value of stdoutRedirectCheckBox will correct previous
+		rootRedirectCheckBox.setSelected(redirectOfRoot);
+		stdoutRedirectCheckBox.setSelected(redirectStdout);
 	}
 	
 	public Dates getDates() {
@@ -152,5 +203,13 @@ public class SettingsPanel extends JPanel {
 	
 	public TimestepUnit getTimestepUnit() {
 		return (TimestepUnit) timestepUnitComboBox.getSelectedItem();
+	}
+	
+	public boolean isStdoutRedirect() {
+		return stdoutRedirectCheckBox.isSelected();
+	}
+	
+	public boolean isRootRedirect() {
+		return rootRedirectCheckBox.isSelected();
 	}
 }

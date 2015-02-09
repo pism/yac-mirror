@@ -335,7 +335,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertSame(tc1.getTimestep().getCouplingOperation(),
 					CouplingOperation.ACCUMULATE);
 			assertTrue(tc1.getTimestep().getLag() == 60);
-			assertTrue(tc1.getInterpolationDoneBy() == 1);
 			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
 			assertTrue(interpolations.get(0) instanceof BilinearInterpolation);
@@ -358,7 +357,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc2.getTimestep().getCouplingPeriod() == 60);
 			assertSame(tc2.getTimestep().getCouplingOperation(), CouplingOperation.ACCUMULATE);
 			assertTrue(tc2.getTimestep().getLag() == 30);
-			assertTrue(tc2.getInterpolationDoneBy() == 2);
 			interpolations = tc2.getInterpolations();
 			assertTrue(interpolations.size() == 3);
 			assertTrue(interpolations.get(0) instanceof AverageInterpolation);

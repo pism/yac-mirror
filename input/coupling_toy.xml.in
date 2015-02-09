@@ -6,7 +6,9 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
         
-        <components>
+        <redirect redirect_of_root="false" redirect_stdout="false"/>
+
+	<components>
                 <component id="1"> 
                         <name>ATMOS</name>
                         <model>some_model...</model>
@@ -64,7 +66,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -89,7 +91,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"
@@ -114,7 +116,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -139,7 +141,7 @@
                                         <lag>0</lag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="patch_recovery"
                                                 polynomial_order="3"

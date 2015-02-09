@@ -6,6 +6,8 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
+	<redirect redirect_of_root="false" redirect_stdout="false"/>
+
 	<components>
 		<component id="1"> 
 			<name>ICON-ocean</name>
@@ -88,7 +90,7 @@
 					<lag>60</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="false">
+					use_source_mask="true" use_target_mask="false">
 					<interpolation method="bilinear"/>
 					<interpolation method="bicubic"/>
 				</interpolation_requirements>
@@ -109,7 +111,7 @@
 					<lag>30</lag>
 				</timestep>				
 				<interpolation_requirements
-					interpolation_done_by="2" use_source_mask="false" use_target_mask="true">
+					use_source_mask="false" use_target_mask="true">
 					<interpolation method="average"
 						mask_handling="partial_average"/>
 					<interpolation method="n-nearest_neighbor" 

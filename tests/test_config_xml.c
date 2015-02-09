@@ -621,14 +621,6 @@ int main(void) {
 #endif
    if ( lag != 30 ) PUT_ERR ("ERROR: wrong ID.\n");
 
-   int id = yac_xml_get_component_id_of_interpolation_done_by(FIRST, SECOND);
-#ifdef VERBOSE
-   printf(
-         "Get component ID of interpolation done by (of couple %d, transient couple %d): %d \n",
-         FIRST, SECOND, id);
-#endif
-   if ( id != 2 ) PUT_ERR ("ERROR: wrong ID.\n");
-
    int no_interpolations = yac_xml_get_number_of_interpolations(FIRST, SECOND);
 #ifdef VERBOSE
    printf("Number of interpolations (of couple %d, transient couple %d): %d \n",

@@ -46,7 +46,6 @@ public class Model {
 	protected Coupling coupling;
 
 	protected Timestep defaultTimestep = Timestep.getDefault();
-	protected int defaultInterpolationDoneBy = 1;
 	protected boolean defaultUseSourceMask = true;
 	protected boolean defaultUseTargetMask = true;
 	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
@@ -75,12 +74,13 @@ public class Model {
 			resetData(align);
 		}
 
+		Component updatedComponent = coupling.addComponent(component);
+
 		// create and set up Half
 		Half half = new Half();
-		half.component = component;
-		loadTransientGridRefs(half, component);
+		half.component = updatedComponent;
+		loadTransientGridRefs(half, updatedComponent);
 		setHalf(align, half);
-		coupling.addComponent(component);
 	}
 
 	/**
@@ -572,7 +572,6 @@ public class Model {
 		public boolean useSourceMask;
 		public boolean useTargetMask;
 		public List<Interpolation> interpolations;
-		public int interpolationDoneBy;
 		public Timestep timestep;
 		public Double maskValue;
 		public DebugMode debugMode;
@@ -589,7 +588,6 @@ public class Model {
 		collection.useSourceMask = transientCouple.getUseSourceMask();
 		collection.useTargetMask = transientCouple.getUseTargetMask();
 		collection.interpolations = transientCouple.getInterpolations();
-		collection.interpolationDoneBy = transientCouple.getInterpolationDoneBy();
 		collection.timestep = transientCouple.getTimestep();
 		collection.maskValue = transientCouple.getMaskValue();
 		collection.debugMode = transientCouple.getDebugMode();
@@ -810,7 +808,7 @@ public class Model {
 		int targetTransienGridtRefId = targetTgr.getId();
 		TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef,
 				sourceTransientGridRefId, targetTransienGridtRefId, defaultTimestep,
-				defaultInterpolationDoneBy, defaultUseSourceMask, defaultUseTargetMask,
+				defaultUseSourceMask, defaultUseTargetMask,
 				defaultInterpolations, defaultMaskValue, defaultDebugMode,
 				defaultEnforceWriteRestart);
 		transientCouples.add(transientCouple);

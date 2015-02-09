@@ -48,12 +48,20 @@ public class TransientGridRef {
 	public int getTransientRef() {
 		return transientRef;
 	}
+	
+	public void setTransientRef(int transientRef) {
+		this.transientRef = transientRef;
+	}
 
 	/**
 	 * @return gridRef: ID of referenced Grid.
 	 */
 	public int getGridRef() {
 		return gridRef;
+	}
+	
+	public void setGridRef(int gridRef) {
+		this.gridRef = gridRef;
 	}
 	
 	/**

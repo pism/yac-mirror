@@ -5,6 +5,8 @@
 	xmlns="http://www.w3schools.com"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+	
+	<redirect redirect_of_root="false" redirect_stdout="false"/>
 
 	<components>
 		<component id="1">
@@ -153,7 +155,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_2"
 						do_search_key="check_do_search_1_to_2"/>
@@ -176,7 +178,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_2"
 						do_search_key="check_do_search_1_to_2"/>
@@ -199,7 +201,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_2"
 						do_search_key="check_do_search_1_to_2"/>
@@ -222,7 +224,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_2"
 						do_search_key="check_do_search_1_to_2"/>
@@ -245,7 +247,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_1"
 						do_search_key="check_do_search_2_to_1"/>
@@ -268,7 +270,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_1"
 						do_search_key="check_do_search_2_to_1"/>
@@ -291,7 +293,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_1"
 						do_search_key="check_do_search_2_to_1"/>
@@ -314,7 +316,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_1"
 						do_search_key="check_do_search_2_to_1"/>
@@ -341,7 +343,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_3"
 						do_search_key="check_do_search_1_to_3"/>
@@ -364,7 +366,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_3"
 						do_search_key="check_do_search_1_to_3"/>
@@ -387,7 +389,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_3"
 						do_search_key="check_do_search_1_to_3"/>
@@ -410,7 +412,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_1_to_3"
 						do_search_key="check_do_search_1_to_3"/>
@@ -433,7 +435,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_1"
 						do_search_key="check_do_search_3_to_1"/>
@@ -456,7 +458,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_1"
 						do_search_key="check_do_search_3_to_1"/>
@@ -479,7 +481,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_1"
 						do_search_key="check_do_search_3_to_1"/>
@@ -502,7 +504,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_1"
 						do_search_key="check_do_search_3_to_1"/>
@@ -529,7 +531,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_3"
 						do_search_key="check_do_search_2_to_3"/>
@@ -552,7 +554,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_3"
 						do_search_key="check_do_search_2_to_3"/>
@@ -575,7 +577,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_3"
 						do_search_key="check_do_search_2_to_3"/>
@@ -598,7 +600,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_2_to_3"
 						do_search_key="check_do_search_2_to_3"/>
@@ -621,7 +623,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_2"
 						do_search_key="check_do_search_3_to_2"/>
@@ -644,7 +646,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_2"
 						do_search_key="check_do_search_3_to_2"/>
@@ -667,7 +669,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_2"
 						do_search_key="check_do_search_3_to_2"/>
@@ -690,7 +692,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="check"
 						constructor_key="check_constructor_3_to_2"
 						do_search_key="check_do_search_3_to_2"/>

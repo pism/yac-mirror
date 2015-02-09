@@ -31,9 +31,6 @@ public class TransientCouple {
 	/** time step */
 	private Timestep timestep;
 	
-	/** first or second component: {1,2} */
-	private int interpolationDoneBy;
-	
 	/** use source mask: {true, false} */
 	private boolean useSourceMask;
 	
@@ -68,7 +65,7 @@ public class TransientCouple {
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,
-			Timestep timestep, int interpolationDoneBy, boolean useSourceMask,
+			Timestep timestep, boolean useSourceMask,
 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
@@ -85,11 +82,6 @@ public class TransientCouple {
 		this.sourceTransientGridRefId = sourceTransientGridRefId;
 		this.targetTransientGridRefId = targetTransienGridtRefId;
 		this.timestep = timestep;
-		if (interpolationDoneBy == 1 || interpolationDoneBy == 2) {
-			this.interpolationDoneBy = interpolationDoneBy;
-		} else {
-			throw new IllegalArgumentException("interpolationDoneBy must be 1 or 2");
-		}		
 		this.useSourceMask = useSourceMask;
 		this.useTargetMask = useTargetMask;
 		this.interpolations = interpolations;
@@ -126,10 +118,6 @@ public class TransientCouple {
 		this.timestep = timestep;
 	}
 
-	public int getInterpolationDoneBy() {
-		return interpolationDoneBy;
-	}
-	
 	public boolean getUseSourceMask() {
 		return useSourceMask;
 	}
@@ -187,7 +175,6 @@ public class TransientCouple {
 		int result = 1;
 		result = prime * result + ((debugMode == null) ? 0 : debugMode.hashCode());
 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
-		result = prime * result + interpolationDoneBy;
 		result = prime * result + ((interpolations == null) ? 0 : interpolations.hashCode());
 		result = prime * result + ((maskValue == null) ? 0 : maskValue.hashCode());
 		result = prime * result + sourceComponentRef;
@@ -222,9 +209,6 @@ public class TransientCouple {
 			return false;
 		}
 		if (enforceWriteRestart != other.enforceWriteRestart) {
-			return false;
-		}
-		if (interpolationDoneBy != other.interpolationDoneBy) {
 			return false;
 		}
 		if (interpolations == null) {

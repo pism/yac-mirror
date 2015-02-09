@@ -171,18 +171,16 @@ public class GuiController {
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
 				DialogOption option = gui.showSaveOverwriteCancelDialog();
-				// YES = "Save"
+
 				if (option == DialogOption.YES) {
 					saveCoupling();
-				}
-				// CANCEL = "Cancel"
-				else if (option == DialogOption.CANCEL) {
+				} else if (option == DialogOption.CANCEL) {
 					return;
 				}
 				// NO = "Overwrite"
 			} else {
 				DialogOption option = gui.showConfirmChangeDialog();
-				// NO = "Cancel"
+
 				if (option == DialogOption.NO) {
 					return;
 				}
@@ -191,9 +189,8 @@ public class GuiController {
 			// reset(align);
 			goToStateEmpty();
 			reset();
-		}
-
-		else if (align.isLeft()) {
+		
+		} else if (align.isLeft()) {
 			// LEFT_LOADED -> LEFT_LOADED
 			if (state == GuiState.LEFT_LOADED) {
 				DialogOption option = gui.showConfirmChangeDialog();
@@ -284,9 +281,9 @@ public class GuiController {
 		saveFileInfo(destination);
 		fileStatus = new FileStatus(gui);
 		try {
-			
-			model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
 			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+			model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+			model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
 			
 			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
 			
@@ -306,8 +303,9 @@ public class GuiController {
 			saveCouplingAs();
 		} else {
 			try {
-				model.getCoupling().setTimestepUnit(gui.getSettingsPanel().getTimestepUnit());
 				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+				model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+				model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
 
 				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
 				
@@ -317,6 +315,10 @@ public class GuiController {
 				return;
 			}
 		}
+	}
+	
+	public void setTimestepUnit(TimestepUnit unit) {
+		model.getCoupling().setTimestepUnit(unit);
 	}
 
 	public boolean isStateFullyLoaded() {
@@ -356,6 +358,8 @@ public class GuiController {
 
 	public void uncheckCheckBox(Align align, int index) {
 		fileStatus.edit();
+		
+		//TODO discuss with Rene the need of if statement
 
 		// if source has been checked again
 		if (model.isSource(align, index) && model.hasSeveral(align.getOther(), index)) {
@@ -507,7 +511,8 @@ public class GuiController {
 		componentPanelRight.repaint();
 		
 		SettingsPanel settingsPanel = gui.getSettingsPanel();
-		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit());
+		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit(),
+				model.getCoupling().isStdoutRedirect(), model.getCoupling().isRootRedirect());
 	}
 
 	private void updateGlassPaneWithConnections() {
@@ -656,7 +661,7 @@ public class GuiController {
 				index);
 		DataCollection collection = model.getCouplingData(connection);
 		CouplingDialog dialog = new CouplingDialog(connection, transientStandardName, gridNameLeft,
-				gridNameRight, componentNameLeft, componentNameRight, timestepUnit, collection);
+				gridNameRight, timestepUnit, collection);
 		dialog.setLocationRelativeTo(parent);
 		dialog.setVisible(true);
 	}

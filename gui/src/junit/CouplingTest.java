@@ -119,7 +119,9 @@ public class CouplingTest {
 		Dates dates = new Dates("start", "end", Calendar.PROLEPTIC_GREGORIAN);
 		TimestepUnit timestepUnit = TimestepUnit.DAY;
 		Map<String, Couple> couples = new HashMap<String, Couple>();
-		Coupling coupling = new Coupling(components, transients, grids, dates,
+		boolean stdoutRedirect = false;
+		boolean rootRedirect = false;
+		Coupling coupling = new Coupling(stdoutRedirect, rootRedirect, components, transients, grids, dates,
 				timestepUnit, couples);
 		return coupling;
 	}

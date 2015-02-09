@@ -8,7 +8,7 @@
  * @date March 2013
  *
  * @note USAGE: Compile this rl file and generate iso8601.c file. 
-	  Compile the iso8601.c file using gcc. iso8601.h file needs to be edited seperately. 
+	  Compile the iso8601.c file using a C compiler. iso8601.h file needs to be edited seperately. 
           match_found = 1 => DATE/DATETIME. match_found = 2 => Duration. Else non-compliant string and hence REJECT.
 	  Due to application requirements, current implementation allows year in the range 2147483647 and -2147483648 only!
  */
@@ -19,14 +19,15 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 
 #include "mtime_iso8601.h"
 
 #define MAX_BUFFER_LENGTH 132
 
-#define YEAR_UPPER_BOUND 2147483647
-#define YEAR_LOWER_BOUND -2147483648
+#define YEAR_UPPER_BOUND 2147483647L
+#define YEAR_LOWER_BOUND -2147483648L
 
 //#define SECOND_UPPER_BOUND 86399 
 
@@ -37,7 +38,7 @@ bool RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = false;
 bool RAISE_SECOND_UPPER_LIMIT_EXCEPTION = false;
 
 
-#line 41 "mtime_iso8601.c"
+#line 42 "mtime_iso8601.c"
 static const char _date_machine_actions[] = {
 	0, 1, 0, 1, 1, 1, 2, 1, 
 	3, 1, 6, 1, 7, 1, 8, 1, 
@@ -291,7 +292,7 @@ static const int date_machine_error = 0;
 static const int date_machine_en_main = 1;
 
 
-#line 40 "mtime_iso8601.rl"
+#line 41 "mtime_iso8601.rl"
 
 
 
@@ -320,12 +321,12 @@ date_machine( char *str, ISO8601_STATUS* stat, struct internal_datetime* dtObj, 
     RAISE_SECOND_UPPER_LIMIT_EXCEPTION = false;	
 
     
-#line 324 "mtime_iso8601.c"
+#line 325 "mtime_iso8601.c"
 	{
 	cs = date_machine_start;
 	}
 
-#line 329 "mtime_iso8601.c"
+#line 330 "mtime_iso8601.c"
 	{
 	int _klen;
 	unsigned int _trans;
@@ -400,43 +401,43 @@ _match:
 		switch ( *_acts++ )
 		{
 	case 0:
-#line 69 "mtime_iso8601.rl"
+#line 70 "mtime_iso8601.rl"
 	{
 	    ts = p;
 	  }
 	break;
 	case 1:
-#line 74 "mtime_iso8601.rl"
+#line 75 "mtime_iso8601.rl"
 	{
 	    *stat = DATETIME_MATCH;
 	  }
 	break;
 	case 2:
-#line 79 "mtime_iso8601.rl"
+#line 80 "mtime_iso8601.rl"
 	{
 	    *stat = DURATION_MATCH_STD;
 	  }
 	break;
 	case 3:
-#line 84 "mtime_iso8601.rl"
+#line 85 "mtime_iso8601.rl"
 	{
             *stat = DURATION_MATCH_LONG;
           }
 	break;
 	case 4:
-#line 89 "mtime_iso8601.rl"
+#line 90 "mtime_iso8601.rl"
 	{
 	    dtObj->sign_of_year = (*p);
 	  }
 	break;
 	case 5:
-#line 94 "mtime_iso8601.rl"
+#line 95 "mtime_iso8601.rl"
 	{
 	    duObj->sign = (*p);
 	  }
 	break;
 	case 6:
-#line 99 "mtime_iso8601.rl"
+#line 100 "mtime_iso8601.rl"
 	{
 	    te = p+1; 
 	    /* Reset ts to point to begining of string. */
@@ -450,19 +451,41 @@ _match:
 	    if ( _year[0] == '$')
 	      _year[0] = '-';
 
+            long _yearl;
 	    char *end;
-	    dtObj->year = strtol(_year,&end, 10);
-	    
-            //TODO on LUIS: Should we have similar range checks on duration long strings now that we support arbitrariry strigs like PT1000202S?
-	    /* Year might be too large. */
-	    if ((errno == ERANGE) || (dtObj->year > YEAR_UPPER_BOUND) || (dtObj->year < YEAR_LOWER_BOUND))
-	      {
-		RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = true;
-	      }
+	    _yearl = strtol(_year, &end, 10);
+	                
+           if (end == _year)
+              {
+                // fprintf(stderr, "%s: not a decimal number\n", _year);                
+              }
+            /*
+             * Ignore this case, as a - is trailing alwyas.
+             *
+             * else if ('\0' != *end)
+             *   {
+             *     fprintf(stderr, "%s: extra characters at end of input: %s\n", _year, end);
+             *   }
+             */
+            else if ((LONG_MIN == _yearl || LONG_MAX == _yearl) && ERANGE == errno)
+              {
+                // fprintf(stderr, "%s out of range of type long\n", _year);
+                RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = true;
+              }
+            else if ((_yearl > YEAR_UPPER_BOUND) || (_yearl < YEAR_LOWER_BOUND))
+              {
+                // fprintf(stderr, "%s out of range of user defined year range\n", _year);
+                RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = true;
+              }
+            else
+              {
+                // fprintf(stderr, "Correct year %s \n", _year);
+                dtObj->year = (int64_t) _yearl;
+              }
 	  }
 	break;
 	case 7:
-#line 124 "mtime_iso8601.rl"
+#line 147 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _month[MAX_BUFFER_LENGTH] = {'\0'};
@@ -472,7 +495,7 @@ _match:
 	  }
 	break;
 	case 8:
-#line 133 "mtime_iso8601.rl"
+#line 156 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _day[MAX_BUFFER_LENGTH] = {'\0'};
@@ -482,7 +505,7 @@ _match:
 	  }
 	break;
 	case 9:
-#line 142 "mtime_iso8601.rl"
+#line 165 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _hour[MAX_BUFFER_LENGTH] = {'\0'};
@@ -492,7 +515,7 @@ _match:
 	  }
 	break;
 	case 10:
-#line 151 "mtime_iso8601.rl"
+#line 174 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _minute[MAX_BUFFER_LENGTH] = {'\0'};
@@ -502,7 +525,7 @@ _match:
 	  }
 	break;
 	case 11:
-#line 160 "mtime_iso8601.rl"
+#line 183 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _second[MAX_BUFFER_LENGTH] = {'\0'};
@@ -512,7 +535,7 @@ _match:
 	  }
 	break;
 	case 12:
-#line 169 "mtime_iso8601.rl"
+#line 192 "mtime_iso8601.rl"
 	{
 	    te = p+1;
 	    char _ms[8] = {'\0'};
@@ -522,23 +545,48 @@ _match:
 	  }
 	break;
 	case 13:
-#line 179 "mtime_iso8601.rl"
+#line 202 "mtime_iso8601.rl"
 	{
 	    te = p;                 
 	    char _du_year[MAX_BUFFER_LENGTH] = {'\0'};
 	    strncpy( _du_year, ts, (size_t)(te-ts));
 	    _du_year[MAX_BUFFER_LENGTH-1] = '\0';
 
+            long _yearl;
 	    char *end;
-            duObj->year = strtol(_du_year,&end, 10);
+            _yearl = strtol(_du_year,&end, 10);
 
-            if ((errno == ERANGE) || ((duObj->sign == '$') && (duObj->year > (-1*YEAR_LOWER_BOUND))) || ((duObj->year > YEAR_UPPER_BOUND) && (duObj->sign != '$')))
+            if (end == _du_year)
+              {
+                // fprintf(stderr, "%s: not a decimal number\n", _du_year);                
+              }
+            /*
+             * Ignore this case, as a - is trailing alwyas.
+             *
+             * else if ('\0' != *end)
+             *   {
+             *     fprintf(stderr, "%s: extra characters at end of input: %s\n", _du_year, end);
+             *   }
+             */
+            else if ((LONG_MIN == _yearl || LONG_MAX == _yearl) && ERANGE == errno)
+              {
+                // fprintf(stderr, "%s out of range of type long\n", _du_year);
                 RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = true;
-
+              }
+            else if (_yearl > (YEAR_UPPER_BOUND + 1)) // abs(YEAR_LOWER_BOUND) ...
+              {
+                // fprintf(stderr, "%s out of range of user defined year range\n", _du_year);
+                RAISE_YEAR_OUT_OF_BOUND_EXCEPTION = true;
+              }
+            else
+              {
+                // fprintf(stderr, "Correct year %s \n", _du_year);
+                duObj->year = (int64_t) _yearl;
+              }
 	  }
 	break;
 	case 14:
-#line 194 "mtime_iso8601.rl"
+#line 242 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_month[MAX_BUFFER_LENGTH] = {'\0'};
@@ -548,7 +596,7 @@ _match:
 	  }
 	break;
 	case 15:
-#line 203 "mtime_iso8601.rl"
+#line 251 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_day[MAX_BUFFER_LENGTH] = {'\0'};
@@ -558,7 +606,7 @@ _match:
 	  }
 	break;
 	case 16:
-#line 212 "mtime_iso8601.rl"
+#line 260 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_hour[MAX_BUFFER_LENGTH] = {'\0'};
@@ -568,7 +616,7 @@ _match:
 	  }
 	break;
 	case 17:
-#line 221 "mtime_iso8601.rl"
+#line 269 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_minute[MAX_BUFFER_LENGTH] = {'\0'};
@@ -578,7 +626,7 @@ _match:
 	  }
 	break;
 	case 18:
-#line 230 "mtime_iso8601.rl"
+#line 278 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_second[MAX_BUFFER_LENGTH] = {'\0'};
@@ -607,7 +655,7 @@ _match:
 	      }               
 	  }
 	break;
-#line 611 "mtime_iso8601.c"
+#line 659 "mtime_iso8601.c"
 		}
 	}
 
@@ -620,7 +668,7 @@ _again:
 	_out: {}
 	}
 
-#line 494 "mtime_iso8601.rl"
+#line 542 "mtime_iso8601.rl"
 
     
 }

@@ -26,6 +26,12 @@ import xml.interpolation.NNearestNeighborInterpolation;
 import xml.interpolation.NNearestNeighborInterpolation.Weighted;
 import xml.interpolation.PatchRecoveryInterpolation;
 
+/**
+ * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
+ * selected interpolation has any.
+ * 
+ * @author Maxim Yastremsky maxim.yastremsky@mpimet.mpg.de
+ */
 public class InterpolationPanel extends JPanel {
 
 	private static final long serialVersionUID = 4936278751187365696L;
@@ -33,20 +39,18 @@ public class InterpolationPanel extends JPanel {
 	private static final String NONE_SELECTED = "none selected";
 	private static final String OPTION = "Option ";
 	
-	//for average
-	//TODO: I had to make it this way, cause parameterComponents needs to distinguish it with partial coverage from conservative
-	private static final String LABEL_AVERAGE_PARTIAL_COVERAGE = "partial coverage (average): ";
-	
 	//for n-nearest neighbor
 	private static final String LABEL_N = "n: ";
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
-	//for conservative
+	//for conservative and average
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation: ";
 	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage: ";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
 	
 	//for patch-recovery
+	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation: ";
+	private static final String LABEL_EXTEND_SOURCE_PATCH = "extend source patch: ";
 	private static final String LABEL_POLYNOMIAL_ORDER = "polynomial order: ";
 	private static final String LABEL_GAUSS_ORDER = "gauss order: ";
 	
@@ -119,12 +123,12 @@ public class InterpolationPanel extends JPanel {
 		add(comboBoxPanel);
 
 		if (interpolation != null) {
-			comboBox.setSelectedIndex(getIndexForMethod(interpolation.getMethod()));
+			comboBox.setSelectedItem(interpolation.getMethod());
 			
 			JPanel interptnParametersPanel = createParametersPanel();
 			if (interptnParametersPanel != null) {
 				add(interptnParametersPanel);
-				updateParametersWithInterpolation();
+				updateUIWithInterpolation();
 			}
 		}
 		
@@ -177,10 +181,10 @@ public class InterpolationPanel extends JPanel {
 			
 			//average partial coverage
 			JPanel averagePartialCoveragePanel = new JPanel();
-			averagePartialCoveragePanel.add(new JLabel(LABEL_AVERAGE_PARTIAL_COVERAGE));
+			averagePartialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
 			JCheckBox averagePartialCoverageCheckBox = new JCheckBox();
 			averagePartialCoveragePanel.add(averagePartialCoverageCheckBox);
-			parameterComponents.put(LABEL_AVERAGE_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
+			parameterComponents.put(LABEL_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
 			parametersPanel.add(averagePartialCoveragePanel);
 			break;
 		case N_NEAREST_NEIGHBOR:
@@ -242,30 +246,46 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
-			JPanel first = new JPanel(); // TODO: remove all this sequence variables, go for sensible names
-			JPanel second = new JPanel();
+			//allow extrapolation
+			JPanel allowExtrapolPanel = new JPanel();
+			allowExtrapolPanel.add(new JLabel(LABEL_ALLOW_EXTRAPOLATION));
+			JCheckBox allowExtrapolCheckBox = new JCheckBox();
+			allowExtrapolPanel.add(allowExtrapolCheckBox);
+			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowExtrapolCheckBox);
+			parametersPanel.add(allowExtrapolPanel);
+			
+			//extend Source Patch
+			JPanel extendSourcePatchPanel = new JPanel();
+			extendSourcePatchPanel.add(new JLabel(LABEL_EXTEND_SOURCE_PATCH));
+			JFormattedTextField extendSourcePatchField = new JFormattedTextField();
+			extendSourcePatchField.setColumns(5);
+			extendSourcePatchField.setValue(new Integer(Default.INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH));
+			extendSourcePatchField.setHorizontalAlignment(JTextField.RIGHT);
+			extendSourcePatchPanel.add(extendSourcePatchField);
+			parameterComponents.put(LABEL_EXTEND_SOURCE_PATCH, extendSourcePatchField);
+			parametersPanel.add(extendSourcePatchPanel);
 			
 			// polynomial order
-			JLabel pOLabel = new JLabel(LABEL_POLYNOMIAL_ORDER);
-			JFormattedTextField pOInputField = new JFormattedTextField();
-			pOInputField.setColumns(5);
-			pOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
-			pOInputField.setHorizontalAlignment(JTextField.RIGHT);
-			first.add(pOLabel);
-			first.add(pOInputField);
-			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, pOInputField);
+			JPanel polynomialOrderPanel = new JPanel();
+			polynomialOrderPanel.add(new JLabel(LABEL_POLYNOMIAL_ORDER));
+			JFormattedTextField polynomialOrderField = new JFormattedTextField();
+			polynomialOrderField.setColumns(5);
+			polynomialOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_POLYNOMIAL_ORDER));
+			polynomialOrderField.setHorizontalAlignment(JTextField.RIGHT);
+			polynomialOrderPanel.add(polynomialOrderField);
+			parameterComponents.put(LABEL_POLYNOMIAL_ORDER, polynomialOrderField);
+			parametersPanel.add(polynomialOrderPanel);
 			
 			// gauss order
-			JLabel gOLabel = new JLabel(LABEL_GAUSS_ORDER);
-			JFormattedTextField gOInputField = new JFormattedTextField();
-			gOInputField.setColumns(5);
-			gOInputField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
-			gOInputField.setHorizontalAlignment(JTextField.RIGHT);
-			second.add(gOLabel);
-			second.add(gOInputField);
-			parameterComponents.put(LABEL_GAUSS_ORDER, gOInputField);
-			parametersPanel.add(first);
-			parametersPanel.add(second);
+			JPanel gaussOrder = new JPanel();
+			gaussOrder.add(new JLabel(LABEL_GAUSS_ORDER));
+			JFormattedTextField gaussOrderField = new JFormattedTextField();
+			gaussOrderField.setColumns(5);
+			gaussOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_GAUSS_ORDER));
+			gaussOrderField.setHorizontalAlignment(JTextField.RIGHT);
+			gaussOrder.add(gaussOrderField);
+			parameterComponents.put(LABEL_GAUSS_ORDER, gaussOrderField);
+			parametersPanel.add(gaussOrder);
 			break;
 		case FIXED_VALUE:
 			parametersPanel = new JPanel();
@@ -296,7 +316,7 @@ public class InterpolationPanel extends JPanel {
 		// according to the method, get the parameter values
 		switch (method) {
 		case AVERAGE:
-			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
 			interpolation = new AverageInterpolation(averagePartialCoverage);
 			break;
@@ -313,10 +333,10 @@ public class InterpolationPanel extends JPanel {
 			break;
 		case CONSERVATIVE:
 			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
-			boolean enforcedConservation = (enforcedConsrvnCheckBox.isSelected());
+			boolean enforcedConservation = enforcedConsrvnCheckBox.isSelected();
 			
 			JCheckBox partialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
-			boolean partialCoverage = (partialCoverageCheckBox.isSelected());
+			boolean partialCoverage = partialCoverageCheckBox.isSelected();
 			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
@@ -327,11 +347,20 @@ public class InterpolationPanel extends JPanel {
 					partialCoverage, normalisation);
 			break;
 		case PATCH_RECOVERY:
-			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			String pOValue = pOInputField.getText();
-			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			String gOValue = gOInputField.getText();
-			interpolation = new PatchRecoveryInterpolation(Integer.valueOf(pOValue), Integer.valueOf(gOValue));
+			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
+			boolean allowExtrapolation = allowExtrapolationCheckBox.isSelected();
+			
+			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
+			String extendSourcePatchValue = extendSourcePatchField.getText();
+			
+			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
+			String polynomialOrderValue = polynomialOrderField.getText();
+			
+			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
+			String gaussOrderValue = gaussOrderField.getText();
+			
+			interpolation = new PatchRecoveryInterpolation(allowExtrapolation, Integer.valueOf(extendSourcePatchValue), 
+					Integer.valueOf(polynomialOrderValue), Integer.valueOf(gaussOrderValue));
 			break;
 		case FIXED_VALUE:
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
@@ -343,14 +372,14 @@ public class InterpolationPanel extends JPanel {
 		}
 	}
 	
-	private void updateParametersWithInterpolation() {
+	private void updateUIWithInterpolation() {
 		InterpolationMethod method = interpolation.getMethod();
 		
 		// according to the method, set the parameter values
 		switch (method) {
 		case AVERAGE:
 			AverageInterpolation average = (AverageInterpolation) interpolation;
-			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_AVERAGE_PARTIAL_COVERAGE);
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
 			break;
 		case N_NEAREST_NEIGHBOR:
@@ -359,6 +388,7 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
 			
+			@SuppressWarnings("unchecked")
 			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
 			break;
@@ -377,13 +407,22 @@ public class InterpolationPanel extends JPanel {
 			break;
 		case PATCH_RECOVERY:
 			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
-			JFormattedTextField pOInputField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			pOInputField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
-			JFormattedTextField gOInputField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			gOInputField.setText(String.valueOf(patchRecovery.getGaussOrder()));
+			
+			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
+			allowExtrapolationCheckBox.setSelected(patchRecovery.isAllowExtrapolation());
+			
+			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
+			extendSourcePatchField.setText(String.valueOf(patchRecovery.getExtendSourcePatch()));
+			
+			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
+			polynomialOrderField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
+			
+			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
+			gaussOrderField.setText(String.valueOf(patchRecovery.getGaussOrder()));
 			break;
 		case FIXED_VALUE:
 			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
+			
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
 			break;

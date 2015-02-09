@@ -33,6 +33,7 @@ import xml.Coupling;
 import xml.Dates;
 import xml.DebugMode;
 import xml.Dom;
+import xml.Dom.Attribute;
 import xml.Dom.Schema;
 import xml.Grid;
 import xml.interpolation.Interpolation;
@@ -172,7 +173,17 @@ public class XmlDomHandler {
 			ConsoleErrorHandler.error(message);
 			throw new XmlDomHandlerException(message);
 		}
-
+		
+		// <redirect properties>
+		Element redirectElement = (Element) dom.getElementsByTagName(Dom.REDIRECT).item(0);
+		boolean stdoutRedirect = false;
+		boolean rootRedirect = false;
+		
+		if (redirectElement != null) {
+			stdoutRedirect = Boolean.parseBoolean(redirectElement.getAttribute(Attribute.REDIRECT_STDOUT));
+			rootRedirect = Boolean.parseBoolean(redirectElement.getAttribute(Attribute.REDIRECT_OF_ROOT));
+		}
+		
 		// <components>
 		NodeList componentNodes = dom.getElementsByTagName(Dom.COMPONENT);
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
@@ -321,8 +332,6 @@ public class XmlDomHandler {
 				// <interpolation_requirements>
 				Element interpolationRequirementsElement = (Element) transientCoupleElement
 						.getElementsByTagName(Dom.INTERPOLATION_REQUIREMENTS).item(0);
-				int interpolationDoneBy = Integer.parseInt(interpolationRequirementsElement
-						.getAttribute(Dom.Attribute.INTERPOLATION_DONE_BY));
 				boolean useSourceMask = Boolean.parseBoolean(interpolationRequirementsElement
 						.getAttribute(Dom.Attribute.USE_SOURCE_MASK));
 				boolean useTargetMask = Boolean.parseBoolean(interpolationRequirementsElement
@@ -387,10 +396,8 @@ public class XmlDomHandler {
 				boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement
 								.getTextContent());
 
-				TransientCouple transientCouple = new TransientCouple(
-						transientId, sourceComponentRef,
-						sourceTransientGridRef, targetTransientGridRef,
-						timestep, interpolationDoneBy, useSourceMask, useTargetMask, interpolations,
+				TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef, sourceTransientGridRef, 
+						targetTransientGridRef, timestep, useSourceMask, useTargetMask, interpolations,
 						maskValue, debugMode, enforceWriteRestart);
 				transientCouples.add(transientCouple);
 			}
@@ -398,8 +405,8 @@ public class XmlDomHandler {
 			Couple couple = new Couple(component1Id, component2Id, transientCouples);
 			couples.put(Helper.createCoupleId(component1Id, component2Id), couple);
 		}
-
-		Coupling coupling = new Coupling(components, transients, grids, dates, timestepUnit, couples);
+		
+		Coupling coupling = new Coupling(stdoutRedirect, rootRedirect, components, transients, grids, dates, timestepUnit, couples);
 		return coupling;
 	}
 
@@ -433,10 +440,12 @@ public class XmlDomHandler {
 			rootElement.setAttribute(Dom.Attribute.XMLNS, Dom.Value.XMLNS);
 			rootElement.setAttribute(Dom.Attribute.XMLNS_XSI, Dom.Value.XMLNS_XSI);
 			rootElement.setAttribute(Dom.Attribute.XSI_SCHEMALOCATION, Dom.Value.XSI_SCHEMALOCATION);
-
+			
 			// first level elements:
-			// <components>, <transients>, <grids>, <dates>, <timestep_unit>,
+			// <redirect>, <components>, <transients>, <grids>, <dates>, <timestep_unit>,
 			// <couples>
+			Element redirectElement = doc.createElement(Dom.REDIRECT);
+			rootElement.appendChild(redirectElement);
 			Element componentsElement = doc.createElement(Dom.COMPONENTS);
 			rootElement.appendChild(componentsElement);
 			Element transientsElement = doc.createElement(Dom.TRANSIENTS);
@@ -450,6 +459,10 @@ public class XmlDomHandler {
 			Element couplesElement = doc.createElement(Dom.COUPLES);
 			rootElement.appendChild(couplesElement);
 
+			//redirect
+			redirectElement.setAttribute(Dom.Attribute.REDIRECT_STDOUT, String.valueOf(coupling.isStdoutRedirect()));
+			redirectElement.setAttribute(Dom.Attribute.REDIRECT_OF_ROOT, String.valueOf(coupling.isRootRedirect()));
+			
 			// <component>
 			List<Component> components = new ArrayList<Component>(coupling.getComponents().values());
 			Helper.sortByComponentId(components);
@@ -620,9 +633,6 @@ public class XmlDomHandler {
 					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);
 					transientCoupleElement.appendChild(interpolationRequirementsElement);
 					
-					int interpolationDoneBy = transientCouple.getInterpolationDoneBy();
-					interpolationRequirementsElement.setAttribute(Dom.Attribute.INTERPOLATION_DONE_BY,
-							String.valueOf(interpolationDoneBy));
 					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_SOURCE_MASK,
 							String.valueOf(transientCouple.getUseSourceMask()));
 					interpolationRequirementsElement.setAttribute(Dom.Attribute.USE_TARGET_MASK,

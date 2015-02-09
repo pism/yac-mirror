@@ -10,6 +10,7 @@ package xml;
 public class Dom {
 	
 	public static final String COUPLING = "coupling";
+	public static final String REDIRECT = "redirect";
 	public static final String COMPONENTS = "components";
 	public static final String TRANSIENTS = "transients";
 	public static final String TRANSIENT_GRID_REFS = "transient_grid_refs";
@@ -47,6 +48,9 @@ public class Dom {
 		public static final String XMLNS = "xmlns";
 		public static final String XMLNS_XSI = "xmlns:xsi";
 		public static final String XSI_SCHEMALOCATION = "xsi:schemaLocation";
+		
+		public static final String REDIRECT_STDOUT = "redirect_stdout";
+		public static final String REDIRECT_OF_ROOT = "redirect_of_root";
 		public static final String ID = "id";
 		public static final String TRANSIENT_REF = "transient_ref";
 		public static final String GRID_REF = "grid_ref";
@@ -58,7 +62,6 @@ public class Dom {
 		public static final String COMPONENT_REF = "component_ref";
 		public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 		public static final String OPERATION = "operation";
-		public static final String INTERPOLATION_DONE_BY = "interpolation_done_by";
 		public static final String USE_SOURCE_MASK = "use_source_mask";
 		public static final String USE_TARGET_MASK = "use_target_mask";
 		public static final String METHOD = "method";
@@ -71,8 +74,11 @@ public class Dom {
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";
 		
+		public static final String ALLOW_EXTRAPOLATION = "allow_extrapolation";
+		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
 		public static final String POLYNOMIAL_ORDER = "polynomial_order";
 		public static final String GAUSS_ORDER = "gauss_order";
+		
 		public static final String USER_VALUE = "user_value";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";

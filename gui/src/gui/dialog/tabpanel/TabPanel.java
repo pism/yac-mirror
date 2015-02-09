@@ -1,5 +1,7 @@
 package gui.dialog.tabpanel;
 
+import gui.CouplingGui;
+import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 
 import java.awt.event.ActionEvent;
@@ -17,6 +19,9 @@ import model.Model.DataCollection;
 public abstract class TabPanel extends JPanel implements TabPanelInterface {
 
 	private static final long serialVersionUID = 2049961763853894034L;
+
+	private static final String LABEL_SAVE = "Save";
+	private static final String LABEL_CLOSE = "Close";
 	
 	protected Collector collector;
 	
@@ -56,14 +61,22 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	
 	protected JPanel createBottomPanel() {
 		JPanel bottom = new JPanel();
-		final JButton button = new JButton("Save");
-		button.addActionListener(new ActionListener() {
+		final JButton saveButton = new JButton(LABEL_SAVE);
+		saveButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				saveButtonActionPerformed();
 			}
 		});
-		bottom.add(button);
+		bottom.add(saveButton);
+		final JButton closeButton = new JButton(LABEL_CLOSE);
+		closeButton.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				((CouplingDialog) TabPanel.this.windowSizeListener).dispose();
+			}
+		});
+		bottom.add(closeButton);
 		return bottom;
 	}
 	

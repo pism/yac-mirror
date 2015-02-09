@@ -1,6 +1,7 @@
 package xml;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import util.Default;
@@ -9,7 +10,7 @@ import util.Helper;
 /**
  * Java representation of main element - {@code <coupling>} xml element.
  * 
- * @author Teresa Holfeld, Maxim Yastremsky
+ * @author Maxim Yastremsky
  */
 public class Coupling {
 
@@ -25,6 +26,10 @@ public class Coupling {
 	private Dates dates;
 
 	private TimestepUnit timestepUnit;
+	
+	private boolean stdoutRedirect;
+	
+	private boolean rootRedirect;
 
 	/** "component1Id-component2Id" : Couple */
 	private Map<String, Couple> couples;
@@ -38,7 +43,7 @@ public class Coupling {
 		couples = new HashMap<String, Couple>();
 	}
 
-	public Coupling(Map<Integer, Component> components,
+	public Coupling(boolean stdoutRedirect, boolean rootRedirect, Map<Integer, Component> components,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids,
 			Dates dates, TimestepUnit timestepUnit, Map<String, Couple> couples) {
 		this.components = components;
@@ -47,6 +52,8 @@ public class Coupling {
 		this.dates = dates;
 		this.timestepUnit = timestepUnit;
 		this.couples = couples;
+		this.stdoutRedirect = stdoutRedirect;
+		this.rootRedirect = rootRedirect;
 	}
 	
 	public boolean isEmpty() {
@@ -59,7 +66,8 @@ public class Coupling {
 	}
 
 	/**
-	 * Adds given Component to the Coupling.
+	 * Adds given Component to the Coupling and updates transient_refs and grid_refs fields of 
+	 * transient_grid_ref according new sets of transients and grids.
 	 * 
 	 * <p>
 	 * The Component object will be added to this Coupling's 
@@ -71,31 +79,98 @@ public class Coupling {
 	 * their respective transient standard name or alias name.
 	 * 
 	 * @param component	component to be added
+	 * @return  component updated componet
 	 */
-	public void addComponent(Component component) {
+	public Component addComponent(Component component) {
 		int id = component.getId();
 		String name = component.getName();
 		String model = component.getModel();
 		String simulated = component.getSimulated();
-		Map<Integer, TransientGridRef> transientGridRefs = component
-				.getTransientGridRefs();
-		Component toBeAdded = new Component(id, name, model, simulated,
-				transientGridRefs);
-		components.put(id, toBeAdded);
-
+		
+		Map<Integer, TransientGridRef> transientGridRefs = component.getTransientGridRefs();
+		
+		//we need to have another pool of already updated transientGridRefs to avoid updating them twice
+		Map<Integer, TransientGridRef> updatedPool = new HashMap<>();
+		
+		//load new transients
 		for (Transient t : component.getTransients().values()) {
+			int oldTransientId = t.getId();
 			String transientStandardName = t.getTransientStandardName();
+			
+			int newTransientId = -1;
 			if (!transientsContain(transientStandardName)) {
-				this.transients.put(this.transients.size() + 1, t);
+				newTransientId = this.transients.size() + 1; 
+				t.setId(newTransientId);
+				this.transients.put(newTransientId, t);
+			} else {
+				for (Transient existingTr : transients.values()) {
+					if (existingTr.getTransientStandardName().equals(transientStandardName)) {
+						newTransientId = existingTr.getId();
+						break;
+					}
+				}
 			}
-		}
+			
+			if (oldTransientId != newTransientId) {
+				for (Iterator<Map.Entry<Integer, TransientGridRef>> it = transientGridRefs.entrySet().iterator(); it.hasNext(); ) {
+					Map.Entry<Integer, TransientGridRef> mapEntry = it.next();
+					
+					TransientGridRef transGridRef = mapEntry.getValue();
 
-		for (Grid g : component.getGrids().values()) {
-			String aliasName = g.getAliasName();
-			if (!gridsContain(aliasName)) {
-				this.grids.put(this.grids.size() + 1, g);
+					if (transGridRef.getTransientRef() == oldTransientId) {
+						transGridRef.setTransientRef(newTransientId);
+						
+						updatedPool.put(transGridRef.getId(), transGridRef);
+						it.remove();
+					}
+				}
 			}
 		}
+		
+		//combine all transientsGridRefs again and make the same for grids
+		updatedPool.putAll(transientGridRefs);
+		transientGridRefs.clear();
+		
+		for (Grid g : component.getGrids().values()) {
+			int oldGridId = g.getId();
+			String aliasName = g.getAliasName();
+			
+			int newGridId = -1;
+			if (!gridsContain(aliasName)) {
+				newGridId = this.grids.size() + 1;
+				g.setId(newGridId);
+				this.grids.put(newGridId, g);
+			} else {
+				for (Grid existingGrid : grids.values()) {
+					if (existingGrid.getAliasName().equals(aliasName)) {
+						newGridId = existingGrid.getId();
+						break;
+					}
+				}
+			}
+			
+			if (oldGridId != newGridId) {
+				for(Iterator<Map.Entry<Integer, TransientGridRef>> it = updatedPool.entrySet().iterator(); it.hasNext();) {
+					Map.Entry<Integer, TransientGridRef> mapEntry = it.next();
+					
+					TransientGridRef transGridRef = mapEntry.getValue();
+					
+					if (transGridRef.getGridRef() == oldGridId) {
+						transGridRef.setGridRef(newGridId);
+						
+						transientGridRefs.put(transGridRef.getId(), transGridRef);
+						it.remove();
+					}
+				}
+			}
+		}
+		
+		transientGridRefs.putAll(updatedPool);
+		
+		
+		Component componentToBeAdded = new Component(id, name, model, simulated, transientGridRefs);
+		components.put(id, componentToBeAdded);
+		return componentToBeAdded;
 	}
 
 	public void addCouple(Couple couple) {
@@ -161,6 +236,22 @@ public class Coupling {
 	 */
 	public void setDates(Dates dates) {
 		this.dates = dates;
+	}
+
+	public boolean isStdoutRedirect() {
+		return stdoutRedirect;
+	}
+
+	public void setStdoutRedirect(boolean stdoutRedirect) {
+		this.stdoutRedirect = stdoutRedirect;
+	}
+
+	public boolean isRootRedirect() {
+		return rootRedirect;
+	}
+
+	public void setRootRedirect(boolean rootRedirect) {
+		this.rootRedirect = rootRedirect;
 	}
 
 	/**

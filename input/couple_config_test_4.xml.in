@@ -6,6 +6,8 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
 	
+	<redirect redirect_of_root="false" redirect_stdout="false"/>
+
 	<components>
 		<component id="1"> 
 			<name>comp_1</name>
@@ -65,7 +67,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements 
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
@@ -92,7 +94,7 @@
 					<lag>60</lag>
 				</timestep>
 				<interpolation_requirements 
-					interpolation_done_by="1" use_source_mask="true" use_target_mask="true">
+					use_source_mask="true" use_target_mask="true">
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
