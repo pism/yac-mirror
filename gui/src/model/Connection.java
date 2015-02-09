@@ -8,6 +8,7 @@ public class Connection {
 	private Align targetAlign;
 	private int sourceIndex;
 	private int targetIndex;
+	private boolean hasInterpolations;
 	
 	/**
 	 * Creates a new Connection.
@@ -16,11 +17,8 @@ public class Connection {
 	 * @param sourceIndex	index of source transient panel
 	 * @param targetIndex	index of target transient panel
 	 */
-	public Connection(Align sourceAlign, int sourceIndex, int targetIndex) {
-		this.sourceAlign = sourceAlign;
-		this.targetAlign = sourceAlign.getOther();
-		this.sourceIndex = sourceIndex;
-		this.targetIndex = targetIndex;
+	public Connection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation) {
+		this(sourceAlign, sourceAlign.getOther(), sourceIndex, targetIndex, hasInterpolation);
 	}
 	
 	/**
@@ -37,7 +35,7 @@ public class Connection {
 	 * @throws IllegalArgumentException
 	 *             if targetAlign is not different from sourceAlign
 	 */
-	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex) {
+	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex, boolean hasInterpolations) {
 		this.sourceAlign = sourceAlign;
 		if (targetAlign != sourceAlign.getOther()) {
 			throw new IllegalArgumentException("Parameter Align targetAlign has to be other than sourceAlign.");
@@ -45,6 +43,7 @@ public class Connection {
 		this.targetAlign = targetAlign;
 		this.sourceIndex = sourceIndex;
 		this.targetIndex = targetIndex;
+		this.hasInterpolations = hasInterpolations;
 	}
 	
 	/**
@@ -73,6 +72,14 @@ public class Connection {
 	 */
 	public int getTargetIndex() {
 		return targetIndex;
+	}
+	
+	public boolean hasInterpolations() {
+		return hasInterpolations;
+	}
+	
+	public void setHavingInterpolations(boolean hasInterp) {
+		hasInterpolations = hasInterp;
 	}
 	
 	/**

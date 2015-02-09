@@ -48,6 +48,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	protected void collect() {
 		// list of all interpolations with their parameters
 		List<Interpolation> interpolations = getInterpolations();
+		connection.setHavingInterpolations(!interpolations.isEmpty());
 		
 		boolean useSourceMaskParameter = useSourceMaskCheckBox.isSelected();
 		boolean useTargetMastParameter = useTargetMaskCheckBox.isSelected();

@@ -339,7 +339,7 @@ public class GuiController {
 			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			model.setConnection(sourceAlign, sourceIndex, index);
-			glassPane.drawArrow(sourceAlign, align, sourceIndex, index);
+			glassPane.drawArrow(sourceAlign, align, sourceIndex, index, false);
 			resetLastSelectedTransientPanelIndices();
 			enableAllCheckBoxes();
 		}
@@ -389,6 +389,7 @@ public class GuiController {
 		if (state != GuiState.FULLY_LOADED) {
 			return;
 		}
+		
 		if (model.isConnected(align, index)) {
 			List<Connection> connections = model.getConnectionsAt(align, index);
 			if (connections.size() > 1) {
@@ -416,6 +417,7 @@ public class GuiController {
 			boolean useTargetMask, List<Interpolation> interpolations) {
 		fileStatus.edit();
 		model.setCouplingData(connection, useSourceMask, useTargetMask, interpolations);
+		updateGlassPaneWithConnections();
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {
@@ -529,8 +531,7 @@ public class GuiController {
 				for (Connection c : model.getConnections()) {
 					check(c.getSourceAlign(), c.getSourceIndex());
 					check(c.getTargetAlign(), c.getTargetIndex());
-					glassPane.drawArrow(c.getSourceAlign(), c.getTargetAlign(),
-							c.getSourceIndex(), c.getTargetIndex());
+					glassPane.drawArrow(c.getSourceAlign(), c.getTargetAlign(), c.getSourceIndex(), c.getTargetIndex(), c.hasInterpolations());
 				}
 			}
 		});		

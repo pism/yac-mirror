@@ -1,6 +1,5 @@
 package gui.dialog.tabpanel;
 
-import gui.CouplingGui;
 import gui.dialog.CouplingDialog;
 import gui.dialog.collector.Collector;
 

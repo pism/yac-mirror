@@ -163,6 +163,7 @@ public class Model {
 
 		// connections
 		for (TransientCouple transientCouple : couple.getTransientCouples()) {
+			
 			// sourceAlign
 			int sourceComponentRef = transientCouple.getSourceComponentRef();
 			Align sourceAlign = (sourceComponentRef == 1) ? Align.LEFT : Align.RIGHT;
@@ -183,7 +184,7 @@ public class Model {
 
 			// create connection
 			try {
-				connections.addConnection(sourceAlign, sourceIndex, targetIndex);
+				connections.addConnection(sourceAlign, sourceIndex, targetIndex, !transientCouple.getInterpolations().isEmpty());
 			} catch (IllegalConnectionException e) {
 				ConsoleErrorHandler.error(e);
 			}
@@ -210,6 +211,7 @@ public class Model {
 
 		// set new data
 		this.coupling = coupling;
+		
 		if (!coupling.getCouples().isEmpty()) {
 			String first = Helper.getAlphabeticallyFirst(coupling.getCouples());
 			Couple couple = coupling.getCouples().get(first);
@@ -532,7 +534,7 @@ public class Model {
 	public void setConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
 		checkIndex(sourceAlign, sourceIndex);
 		try {
-			connections.addConnection(sourceAlign, sourceIndex, targetIndex);
+			connections.addConnection(sourceAlign, sourceIndex, targetIndex, false);
 			List<TransientCouple> updatedTransientCouples = createTransientCouplesFromConnections();
 			updateCouple(updatedTransientCouples);
 		} catch (IllegalConnectionException e) {
@@ -554,8 +556,8 @@ public class Model {
 		updateCouple(updatedTransientCouples);
 	}
 
-	public void setCouplingData(Connection connection, boolean useSourceMask,
-			boolean useTargetMask, List<Interpolation> interpolations) {
+	public void setCouplingData(Connection connection, boolean useSourceMask, boolean useTargetMask, 
+			List<Interpolation> interpolations) {
 		updateTransientCouple(connection, useSourceMask, useTargetMask, interpolations);
 	}
 	
@@ -728,6 +730,7 @@ public class Model {
 			//TODO: awful copy-past, good refactoring is needed
 	private void updateTransientCouple(Connection connection, boolean useSourceMask,
 			Boolean useTargetMask, List<Interpolation> interpolations) {
+		
 		// TODO check if activeCoupleId != null
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
@@ -829,8 +832,7 @@ public class Model {
 	 *            to search for
 	 * @return index of corresponding TransientCouple element in the list
 	 */
-	private int getTransientCoupleIndex(List<TransientCouple> transientCouples,
-			Connection connection) {
+	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
 
 		int sourceIndex = connection.getSourceIndex();
 		int targetIndex = connection.getTargetIndex();

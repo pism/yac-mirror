@@ -123,7 +123,7 @@ public class InterpolationPanel extends JPanel {
 		add(comboBoxPanel);
 
 		if (interpolation != null) {
-			comboBox.setSelectedItem(interpolation.getMethod());
+			comboBox.setSelectedItem(interpolation.getMethod().getName());
 			
 			JPanel interptnParametersPanel = createParametersPanel();
 			if (interptnParametersPanel != null) {

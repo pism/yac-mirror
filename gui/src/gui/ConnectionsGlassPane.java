@@ -1,6 +1,9 @@
 package gui;
 
+import java.awt.BasicStroke;
+import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Point;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -27,8 +30,12 @@ public class ConnectionsGlassPane extends JComponent {
 		return (arrows.isEmpty());
 	}
 	
-	public void drawArrow(Align sourceAlign, Align align, int sourceIndex, int destIndex) {
-		arrows.add(new Arrow(sourceAlign, sourceIndex, destIndex));
+	public void drawArrow(Align sourceAlign, Align align, int sourceIndex, int destIndex, boolean hasInterpolations) {
+		Arrow arrow = new Arrow(sourceAlign, sourceIndex, destIndex);
+		if (hasInterpolations) {
+			arrow.setArrowColor(Color.GREEN);
+		}
+		arrows.add(arrow);
 		repaint();
 	}
 	
@@ -44,6 +51,15 @@ public class ConnectionsGlassPane extends JComponent {
 			}
 		}
 		repaint();
+	}
+	
+	public void updateArrowColorForTransient(Align align, int index, Color color) {
+		for (Arrow arrow : arrows) {
+			if (arrow.destIndex == index || arrow.sourceIndex == index) {
+				arrow.setArrowColor(color);
+				break;
+			}
+		}
 	}
 	
 	public void removeAll() {
@@ -68,8 +84,7 @@ public class ConnectionsGlassPane extends JComponent {
         	boolean arrowVisible = false;
         	
     		arrowVisible = gui.getComponentPanel(a.sourceAlign).isCheckBoxVisible(a.sourceIndex);
-    		arrowVisible = arrowVisible && gui.getComponentPanel(a.sourceAlign.getOther()).
-    				isCheckBoxVisible(a.destIndex);
+    		arrowVisible = arrowVisible && gui.getComponentPanel(a.sourceAlign.getOther()).isCheckBoxVisible(a.destIndex);
         	
         	if (arrowVisible) {
         		a.paint(graphics);
@@ -82,9 +97,13 @@ public class ConnectionsGlassPane extends JComponent {
 		private static final int BLADE_WIDTH = 12;
 		private static final double BLADES_ANGLE = Math.PI/8;
 		
+		private static final int ARROW_STROKE_WIDTH = 5;
+		
 		protected Align sourceAlign;
 		protected int sourceIndex;
 		protected int destIndex;
+		
+		private Color color;
 		
 		// line
 		private Point sourcePos;
@@ -94,10 +113,16 @@ public class ConnectionsGlassPane extends JComponent {
 		private Point lbPos;
 		private Point rbPos;
 
+		
 		public Arrow(Align sourceAlign, int sourceIndex, int destIndex) {
+			this(sourceAlign, sourceIndex, destIndex, Color.RED);
+		}
+		
+		public Arrow(Align sourceAlign, int sourceIndex, int destIndex, Color color) {
 			this.sourceAlign = sourceAlign;
 	        this.sourceIndex = sourceIndex;
 	        this.destIndex = destIndex;
+	        this.color = color;
 	    }
 		
 		public void paint(Graphics g) {
@@ -107,6 +132,16 @@ public class ConnectionsGlassPane extends JComponent {
 					getRelativeCheckBoxArrowPosition(sourceIndex, ConnectionsGlassPane.this);
 			destPos = gui.getComponentPanel(sourceAlign.getOther()).
 					getRelativeCheckBoxArrowPosition(destIndex, ConnectionsGlassPane.this);
+			
+			
+			Graphics2D g2d = (Graphics2D) g;
+			g2d.setStroke(new BasicStroke(ARROW_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+			
+			
+			//draw body
+			int ovalRadius = ARROW_STROKE_WIDTH * 2;
+			g2d.setColor(color);
+			g.fillOval(sourcePos.x - ovalRadius/2, sourcePos.y - ovalRadius/2, ovalRadius, ovalRadius);
 	    	g.drawLine(sourcePos.x, sourcePos.y, destPos.x, destPos.y);
 	    	
 	    	//drawing the blades
@@ -127,5 +162,9 @@ public class ConnectionsGlassPane extends JComponent {
 	    	
 	    	g.drawLine(destPos.x, destPos.y, lbPos.x, lbPos.y);
 	    }
+		
+		public void setArrowColor(Color color) {
+			this.color = color;
+		}
 	}
 }

@@ -34,6 +34,8 @@ public class TransientPanel extends JPanel implements ActionListener {
 	private static final String GRID_LABEL_PREFIX = "Grid: ";
 	private static final String COLL_SIZE_PREFIX = "collect. size: ";
 
+	private static final int ARROW_OFFSET = 10;
+
 	private JCheckBox checkBox;
 
 	private Align align;
@@ -211,13 +213,9 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return checkBox.isEnabled();
 	}
 
-	public Point getCheckBoxArrowPosition() {
-		int x = checkBox.getX();
-		int y = checkBox.getY();
-		y += checkBox.getHeight() / 2;
-		if (align.isLeft()) {
-			x += checkBox.getWidth();
-		}
+	public Point getArrowPosition() {
+		int x = checkBox.getX() + checkBox.getWidth() / 2;
+		int y = checkBox.getY() + checkBox.getHeight() + ARROW_OFFSET;
 		return new Point(x, y);
 	}
 	

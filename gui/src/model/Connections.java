@@ -79,9 +79,9 @@ public class Connections {
 	 * @throws IllegalConnectionException
 	 *             if unwanted combination or duplication occurs
 	 */
-	public void addConnection(Align sourceAlign, int sourceIndex, int targetIndex)
+	public void addConnection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation)
 			throws IllegalConnectionException {
-		Connection connection = new Connection(sourceAlign, sourceIndex, targetIndex);
+		Connection connection = new Connection(sourceAlign, sourceIndex, targetIndex, hasInterpolation);
 		addConnection(connection);
 	}
 

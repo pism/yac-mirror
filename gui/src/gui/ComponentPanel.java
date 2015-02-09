@@ -89,8 +89,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames,
 			List<Integer> collectionSizes) {
 		transientPanels.clear();
-		if (transientStandardNames.size() != gridNames.size()
-				|| gridNames.size() != collectionSizes.size()) {
+		if (transientStandardNames.size() != gridNames.size() || gridNames.size() != collectionSizes.size()) {
 			ConsoleErrorHandler.error("Lists transientStandardNames, gridNames and collectionSizes are expected to be of equal size.");
 			return;
 		}
@@ -148,7 +147,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	}
 	
 	public Point getRelativeCheckBoxArrowPosition(int index, ConnectionsGlassPane glassPane) {
-		Point arrowPos = transientPanels.get(index).getCheckBoxArrowPosition();
+		Point arrowPos = transientPanels.get(index).getArrowPosition();
 		return SwingUtilities.convertPoint(transientPanels.get(index), arrowPos, glassPane);
 	}
 	
@@ -241,5 +240,4 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		
 		return visibleRect.contains(checkBoxPosInPanel);
 	}
-
 }
