@@ -13,24 +13,24 @@ default:
 # Compte Rendu (short version as MPI-M report)
 #
 pdf:
-	#pdflatex cr2015_02_01_cimd_no6_doc
-	#bibtex   cr2015_02_01_cimd_no6_doc
-	pdflatex cr2015_02_01_cimd_no6_doc
-	pdflatex cr2015_02_01_cimd_no6_doc
-	thumbpdf cr2015_02_01_cimd_no6_doc
+	#pdflatex cr2015_02_10_cimd_no6
+	#bibtex   cr2015_02_10_cimd_no6
+	pdflatex cr2015_02_10_cimd_no6
+	pdflatex cr2015_02_10_cimd_no6
+	thumbpdf cr2015_02_10_cimd_no6
 #
 # Make the DVI File
 #
 dvi: clean
-	#latex  cr2015_02_01_cimd_no6_doc
-	#bibtex cr2015_02_01_cimd_no6_doc
-	latex  cr2015_02_01_cimd_no6_doc
-	latex  cr2015_02_01_cimd_no6_doc
+	#latex  cr2015_02_10_cimd_no6
+	#bibtex cr2015_02_10_cimd_no6
+	latex  cr2015_02_10_cimd_no6
+	latex  cr2015_02_10_cimd_no6
 #
 # Make an ordinary PS File
 #
 ps: dvi
-	dvips -o cr2015_02_01_cimd_no6_doc.ps cr2015_02_01_cimd_no6_doc
+	dvips -o cr2015_02_101_cimd_no6.ps cr2015_02_10_cimd_no6
 #
 # Clean PSMILe documentation directory
 #

@@ -175,34 +175,6 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    }
 }
 
-unsigned yac_get_num_halo_points(struct subdomain subdomain, enum yac_location data_location,
-                                 unsigned rank) {
-
-   struct dep_list * halo_points;
-
-   switch (data_location) {
-
-      case (CORNER):
-         halo_points = &(subdomain.corner.halo_points);
-         break;
-      case (CELL):
-         halo_points = &(subdomain.cell.halo_points);
-         break;
-      case (EDGE):
-         halo_points = &(subdomain.edge.halo_points);
-         break;
-      default:
-         yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
-                                    __FILE__, __LINE__);
-         exit(EXIT_FAILURE);
-   };
-
-   if (halo_points->num_elements == 0)
-      return 0;
-
-   return halo_points->num_deps_per_element[rank];
-}
-
 unsigned yac_get_num_total_halo_points(struct domain * domain,
                                        unsigned subdomain_idx,
                                        enum yac_location data_location) {
@@ -478,92 +450,6 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
 
    // routine will never reach this points
    exit(EXIT_FAILURE);
-}
-
-// returns the min and max of the global ids of the given subdomain
-static
-void get_global_id_subdomain_ranges(struct subdomain subdomain, int * range,
-                                    enum yac_location data_location) {
-
-   int const * global_ids;
-   unsigned num_global_ids;
-
-   switch (data_location) {
-      case CORNER:
-         num_global_ids = yac_get_num_grid_corners(subdomain.grid);
-         global_ids = subdomain.corner.global_ids;
-         break;
-      case CELL:
-         num_global_ids = yac_get_num_grid_cells(subdomain.grid);
-         global_ids = subdomain.cell.global_ids;
-         break;
-      case EDGE:
-         num_global_ids = yac_get_num_grid_edges(subdomain.grid);
-         global_ids = subdomain.edge.global_ids;
-         break;
-      default:
-         yac_internal_abort_message("ERROR: invalid data location (get_global_id_subdomain_ranges)\n",
-                                    __FILE__, __LINE__);
-         exit(EXIT_FAILURE);
-   };
-
-   unsigned i;
-
-   range[0] = global_ids[0], range[1] = global_ids[0];
-
-   for (i = 1; i < num_global_ids; ++i) {
-
-      if (global_ids[i] > range[1]) range[1] = global_ids[i];
-      else if (global_ids[i] < range[0]) range[0] = global_ids[i];
-   }
-}
-
-void yac_get_global_id_ranges(struct domain * domain, int * ranges,
-                              enum yac_location data_location) {
-
-   unsigned i;
-
-   for (i = 0; i < domain->num_subdomains; ++i) {
-
-      get_global_id_subdomain_ranges(*(domain->subdomains[i]),
-                                     ranges + 2 * i, data_location);
-   }
-}
-
-void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                 enum yac_location data_location, int * index_range,
-                                 int ** buffer, unsigned buffer_offset,
-                                 unsigned * data_size, unsigned * buffer_size,
-                                 unsigned include_remote_points) {
-
-   int const * global_ids;
-   struct dep_list halo_points;
-   unsigned num_global_ids;
-
-   global_ids = yac_get_global_ids(domain, subdomain_idx, data_location);
-   halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
-   num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx, data_location);
-
-   unsigned i, num_matching_indices;
-
-   num_matching_indices = 0;
-
-   for (i = 0; i < num_global_ids; ++i) {
-
-      if (include_remote_points ||
-          !yac_list_contains_dependency(halo_points, i)) {
-   
-         if (global_ids[i] >= index_range[0] && global_ids[i] <= index_range[1]) {
-
-            ENSURE_ARRAY_SIZE(*buffer, *buffer_size,
-                              buffer_offset + num_matching_indices + 1);
-
-            (*buffer)[buffer_offset + num_matching_indices++] = global_ids[i];
-         }
-      }
-   }
-
-   *data_size = num_matching_indices;
 }
 
 void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
