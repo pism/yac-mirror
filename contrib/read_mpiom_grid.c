@@ -476,9 +476,6 @@ static void get_mpiom_cell_mask ( int ncid,
 
   switch(mask_ndims) {
 
-  float * temp_cell_mask;
-
-
   case 3:
 
     for (int i = 0; i < mask_ndims; ++i) {
