@@ -41,17 +41,23 @@
 #include "geometry.h"
 #include "ensure_array_size.h"
 
+static int compare_uint (const void * a, const void * b) {
+  return ( *(unsigned*)a - *(unsigned*)b );
+}
+
+
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
 static
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
                     int const * global_ids, unsigned data_size,
-                    struct dep_list * halo_data) {
+                    struct dep_list * halo_data, unsigned ** all_halo_points) {
 
    unsigned * num_halo_points_per_rank;
 
-   num_halo_points_per_rank = calloc(num_total_ranks, sizeof(*num_halo_points_per_rank));
+   num_halo_points_per_rank = calloc(num_total_ranks,
+                                     sizeof(*num_halo_points_per_rank));
 
    unsigned i;
    unsigned num_total_halo_poins;
@@ -82,7 +88,8 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    unsigned * rank_to_point_dependency;
 
-   rank_to_point_dependency = malloc(num_total_halo_poins * sizeof(*rank_to_point_dependency));
+   rank_to_point_dependency = malloc(num_total_halo_poins *
+                                     sizeof(*rank_to_point_dependency));
 
    // store the local ids for the halo points
    for (i = 0; i < data_size; ++i) {
@@ -97,7 +104,15 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
 
    // generate the dependency list
    yac_set_dependencies(halo_data, num_total_ranks,
-                    num_halo_points_per_rank, rank_to_point_dependency);
+                        num_halo_points_per_rank, rank_to_point_dependency);
+
+   *all_halo_points = malloc(num_total_halo_poins *
+                            sizeof(**all_halo_points));
+   memcpy(*all_halo_points, rank_to_point_dependency,
+          num_total_halo_poins * sizeof(**all_halo_points));
+
+   qsort(*all_halo_points, num_total_halo_poins, sizeof(**all_halo_points),
+         compare_uint);
 }
 
 static
@@ -116,6 +131,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    yac_init_dep_list(&(subdomain->corner.halo_points));
    yac_init_dep_list(&(subdomain->cell.halo_points));
    yac_init_dep_list(&(subdomain->edge.halo_points));
+   subdomain->corner.all_halo_points = NULL;
+   subdomain->cell.all_halo_points = NULL;
+   subdomain->edge.all_halo_points = NULL;
    subdomain->corner.global_ranks = NULL;
    subdomain->cell.global_ranks = NULL;
    subdomain->edge.global_ranks = NULL;
@@ -139,7 +157,8 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
 
       init_halo_data(corner_is_on_rank, yac_get_comm_size(comm), global_corner_ids,
                      yac_get_num_grid_corners(grid),
-                     &(subdomain->corner.halo_points));
+                     &(subdomain->corner.halo_points),
+                     &(subdomain->corner.all_halo_points));
       subdomain->corner.global_ranks =
          malloc(yac_get_num_grid_corners(grid) *
                 sizeof(*subdomain->corner.global_ranks));
@@ -152,7 +171,8 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, yac_get_comm_size(comm), global_cell_ids,
-                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points));
+                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points),
+                     &(subdomain->cell.all_halo_points));
       subdomain->cell.global_ranks =
          malloc(yac_get_num_grid_cells(grid) *
                 sizeof(*subdomain->cell.global_ranks));
@@ -165,7 +185,8 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
       init_halo_data(edge_is_on_rank, yac_get_comm_size(comm), global_edge_ids,
-                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points));
+                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points),
+                     &(subdomain->edge.all_halo_points));
       subdomain->edge.global_ranks =
          malloc(yac_get_num_grid_edges(grid) *
                 sizeof(*subdomain->edge.global_ranks));
@@ -213,25 +234,31 @@ struct communicator * yac_get_domain_comm(struct domain * domain) {
    return domain->comm;
 }
 
-void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_location,
-                         int * global_ids, unsigned * local_ids, unsigned rank) {
+void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
+                         enum yac_location data_location, int * global_ids,
+                         unsigned * local_ids, unsigned rank) {
+
+   struct subdomain * subdomain;
+
+   subdomain = domain->subdomains[subdomain_idx];
 
    struct global_mapping mapping;
 
    switch (data_location) {
 
       case (CORNER):
-         mapping = subdomain.corner;
+         mapping = subdomain->corner;
          break;
       case (CELL):
-         mapping = subdomain.cell;
+         mapping = subdomain->cell;
          break;
       case (EDGE):
-         mapping = subdomain.edge;
+         mapping = subdomain->edge;
          break;
       default:
-         yac_internal_abort_message("ERROR: invalid data location (get_halo_points)\n",
-                                    __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: invalid data location "
+                                    "(yac_get_halo_points)\n", __FILE__,
+                                    __LINE__);
          exit(EXIT_FAILURE);
    };
 
@@ -243,13 +270,62 @@ void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_loca
 
    unsigned i;
 
+   if (local_ids != NULL)
+     memcpy(local_ids, halo_points, num_halo_points * sizeof(*local_ids));
+
    for (i = 0; i < num_halo_points; ++i) {
 
       if (global_ids != NULL)
          global_ids[i] = mapping.global_ids[halo_points[i]];
-      if (local_ids != NULL)
-         local_ids[i] = halo_points[i];
    }
+}
+
+void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
+                             enum yac_location data_location, int * global_ids) {
+
+   struct subdomain * subdomain;
+
+   subdomain = domain->subdomains[subdomain_idx];
+
+   struct global_mapping mapping;
+
+   switch (data_location) {
+
+      case (CORNER):
+         mapping = subdomain->corner;
+         break;
+      case (CELL):
+         mapping = subdomain->cell;
+         break;
+      case (EDGE):
+         mapping = subdomain->edge;
+         break;
+      default:
+         yac_internal_abort_message("ERROR: invalid data location "
+                                    "(yac_get_halo_points)\n", __FILE__,
+                                    __LINE__);
+         exit(EXIT_FAILURE);
+   };
+
+   unsigned * all_halo_points = mapping.all_halo_points;
+   unsigned num_halo_points =
+    yac_get_total_num_dependencies(mapping.halo_points);
+   int * all_global_ids = mapping.global_ids;
+   unsigned num_points = yac_get_subdomain_data_size(domain, subdomain_idx,
+                                                     data_location);
+
+   unsigned i, j, k;
+   for (i = 0, j = 0, k = 0;
+        (i < num_points) && (j < num_halo_points); ++i) {
+
+      if (i != all_halo_points[j])
+         global_ids[k++] = all_global_ids[i];
+      else
+         ++j;
+   }
+
+   memcpy(global_ids + k, all_global_ids + i,
+          (num_points - i) * sizeof(*global_ids));
 }
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
@@ -523,6 +599,10 @@ void free_subdomain(struct subdomain * subdomain) {
    yac_free_dep_list(&(subdomain->corner.halo_points));
    yac_free_dep_list(&(subdomain->cell.halo_points));
    yac_free_dep_list(&(subdomain->edge.halo_points));
+
+   free(subdomain->corner.all_halo_points);
+   free(subdomain->cell.all_halo_points);
+   free(subdomain->edge.all_halo_points);
 
    free(subdomain->corner.global_ranks);
    free(subdomain->cell.global_ranks);

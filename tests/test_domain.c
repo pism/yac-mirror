@@ -231,6 +231,120 @@ int main (void) {
             }
          }
 
+         { // yac_get_halo_points and yac_get_non_halo_points test
+
+            { // corner
+               int tmp_global_ids[2][16];
+               unsigned tmp_local_ids[16];
+
+               yac_get_halo_points(&domain, 0, CORNER, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 0, CORNER, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 16; ++i) {
+
+                  if (corner_is_on_rank_a[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_corner_ids_a[i])
+                        PUT_ERR("error in get_halo_points global corner a\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local corner a\n");
+                  } else if (tmp_global_ids[1][k++] != global_corner_ids_a[i])
+                      PUT_ERR("error in get_non_halo_points global corner a\n");
+               }
+
+               yac_get_halo_points(&domain, 1, CORNER, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 1, CORNER, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 16; ++i) {
+
+                  if (corner_is_on_rank_b[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_corner_ids_b[i])
+                        PUT_ERR("error in get_halo_points global corner b\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local corner b\n");
+                  } else if (tmp_global_ids[1][k++] != global_corner_ids_b[i])
+                      PUT_ERR("error in get_non_halo_points global corner b\n");
+               }
+            }
+
+            { // cell
+               int tmp_global_ids[2][9];
+               unsigned tmp_local_ids[9];
+
+               yac_get_halo_points(&domain, 0, CELL, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 0, CELL, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+
+                  if (cell_is_on_rank_a[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_cell_ids_a[i])
+                        PUT_ERR("error in get_halo_points global cell a\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local cell a\n");
+                  } else if (tmp_global_ids[1][k++] != global_cell_ids_a[i])
+                      PUT_ERR("error in get_non_halo_points global cell a\n");
+               }
+
+               yac_get_halo_points(&domain, 1, CELL, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 1, CELL, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+
+                  if (cell_is_on_rank_b[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_cell_ids_b[i])
+                        PUT_ERR("error in get_halo_points global cell b\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local cell b\n");
+                  } else if (tmp_global_ids[1][k++] != global_cell_ids_b[i])
+                      PUT_ERR("error in get_non_halo_points global cell b\n");
+               }
+            }
+
+            { // edge
+               int tmp_global_ids[2][9];
+               unsigned tmp_local_ids[9];
+
+               yac_get_halo_points(&domain, 0, EDGE, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 0, EDGE, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+
+                  if (edge_is_on_rank_a[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_edge_ids_a[i])
+                        PUT_ERR("error in get_halo_points global edge a\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local edge a\n");
+                  } else if (tmp_global_ids[1][k++] != global_edge_ids_a[i])
+                      PUT_ERR("error in get_non_halo_points global edge a\n");
+               }
+
+               yac_get_halo_points(&domain, 1, EDGE, tmp_global_ids[0],
+                                   tmp_local_ids, 0);
+               yac_get_non_halo_points(&domain, 1, EDGE, tmp_global_ids[1]);
+
+               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+
+                  if (edge_is_on_rank_b[i] != -1) {
+
+                     if (tmp_global_ids[0][j] != global_edge_ids_b[i])
+                        PUT_ERR("error in get_halo_points global edge b\n");
+                     if (tmp_local_ids[j++] != i)
+                        PUT_ERR("error in get_halo_points local edge b\n");
+                  } else if (tmp_global_ids[1][k++] != global_edge_ids_b[i])
+                      PUT_ERR("error in get_non_halo_points global edge b\n");
+               }
+            }
+         }
+
          //---------------
          // cleanup
          //---------------
