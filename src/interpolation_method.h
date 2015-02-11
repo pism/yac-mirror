@@ -146,49 +146,6 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         unsigned num_pointsets);
 
 /**
- * initialises the generation of an interpolation plan.
- *
- * This routine is similar to do_search_interpolation_method but accepts
- * x_coordinates and y_corrdiantes in degree and converts it into radian
- * for further usage within the library.
- *
- * @param[in]     method                   Contains an array of interpolation_method pointers.
- *                                         These methods are used to interpolate the given
- *                                         points. For each point only one method is used. If
- *                                         a method fails for a number of points, the next
- *                                         method in the array is applied.
- * @param[out]    plan_stack               plan stack that does the actual interpolation
- * @param[in,out] global_ids               Global ids of the points to be interpolated. Points
- *                                         that are not interpolated (because they are by
- *                                         another process or because they cannot be interpolated)
- *                                         are moved to the end of this array.
- * @param[in,out] x_coordinates            x coordinates in degree of the points to be interpolated.
- * @param[in,out] y_coordinates            y coordinates in degree of the points to be interpolated.
- * @param[in]     location                 location(CELL, CORNER, EDGE) of the target points
- * @param[in]     num_points               number of points in global_ids, x_coordinates and
- *                                         y_coordinates.
- * @param[out]    num_interpolated_points  Each method returns in this array the number of
- *                                         points that it interpolates.
- * @param[in]     num_pointsets number of struct points available for
- *                                         each subdomain
- *
- * \remarks This routine only initialises the generation of the interpolation plan. It
- *          needs to be finalised by a call to \ref yac_enddef_interpolation_method.
- * \remarks It is valid to pass \c NULL as arguments for x_coordinates and y_coordinates,
- *          some interpolations might not be able to handle this case and just all points
- *          to the next interpolation on the method stack.
- *
- *          \todo remove yac_do_search_interpolation_method_deg as it is not used
- */
-void yac_do_search_interpolation_method_deg(struct interpolation_method ** method,
-                                            struct interpolation_plan_element ** plan_stack,
-                                            int * global_ids, double * x_coordinates,
-                                            double * y_coordinates, enum yac_location location,
-                                            unsigned num_points,
-                                            unsigned * num_interpolated_points,
-                                            unsigned num_pointsets);
-
-/**
  * waits until the interpolation plan is successfully generated
  *
  * @param[in] method interpolation_method array that was used in a call to
