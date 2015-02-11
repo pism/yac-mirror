@@ -585,7 +585,7 @@ int main (void) {
         double h_area = yac_huiliers_area(Quad)      * EarthRadius * EarthRadius * 1.0e6;
 
 #ifndef VERBOSE
-        if (1)
+        if (0)
 #endif
           printf (" %.8e m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m|%.8e sqr m\n",
                   edge_length_m, g_area, p_area, t_area, s_area, h_area);
