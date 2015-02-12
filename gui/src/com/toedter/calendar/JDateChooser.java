@@ -604,9 +604,9 @@ public class JDateChooser extends JPanel implements ActionListener,
 		return null;
 	}
 
-	public void setYACCalendar(xml.Calendar cal) {
+	public void setYACCalendar(de.mpg.mpimet.yacgui.xml.Calendar cal) {
 		//show calendar button only for Proleptic Gregorian Calendar
-		boolean showCalendarButton = cal.equals(xml.Calendar.PROLEPTIC_GREGORIAN);
+		boolean showCalendarButton = cal.equals(de.mpg.mpimet.yacgui.xml.Calendar.PROLEPTIC_GREGORIAN);
 		calendarButton.setVisible(showCalendarButton);
 		
 		if (dateEditor instanceof JTextFieldDateEditor) {

@@ -1,0 +1,364 @@
+package de.mpg.mpimet.yacgui.ui;
+
+import java.awt.BorderLayout;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+
+import javax.swing.BorderFactory;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
+
+import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.utils.Align;
+
+/**
+ * Main application window.
+ */
+public class CouplingGui extends JFrame {
+
+	private static final long serialVersionUID = -3574101729200493910L;
+	
+	// window size: we use the standard of SVGA (800x600)
+	private static final int WIDTH = 800;
+	private static final int HEIGHT = 600;
+	
+	// menu indices
+	private static final int MENU_FILE_INDEX = 0;
+	private static final int MENU_OPEN_INDEX = 0;
+	private static final int MENU_SAVE_INDEX = 1;
+	private static final int MENU_SAVE_AS_INDEX = 2;
+	private static final int MENU_EXIT_INDEX = 4;
+	
+	// menu labels
+	private static final String MENU_FILE = "File";
+	private static final String MENU_OPEN = "Open...";
+	private static final String MENU_SAVE = "Save";
+	private static final String MENU_SAVE_AS = "Save as...";
+	private static final String MENU_EXIT = "Exit";
+	private static final String MENU_OPEN_TOOLTIP = "Open component XML";
+	private static final String MENU_SAVE_TOOLTIP = "Save current coupling";
+	private static final String MENU_SAVE_AS_TOOLTIP = "Save coupling as...";
+	private static final String MENU_EXIT_TOOLTIP = "Exit application";
+	
+	// GUI properties
+	private static final String TITLE = "Coupling GUI";
+	private static final int MARGIN = 10;
+	
+	private MenuPanel menuPanel;
+	private JPanel contentPanel;
+	private SettingsPanel settingsPanel;
+	private ComponentPanel leftComponentPanel;
+	private ComponentPanel rightComponentPanel;
+	private ConnectionsGlassPane glassPane;
+	private GuiController guiController;
+	
+	/**
+	 * Enum for YES_NO_CANCEL Dialog return type.
+	 */
+	public enum DialogOption {
+		YES, NO, CANCEL;
+		public static DialogOption fromInt(int n) {
+			switch (n) {
+			case 0: return YES;
+			case 1: return NO;
+			case 2: return CANCEL;
+			default: return CANCEL;
+			}
+		}
+	}
+
+	/**
+	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
+	 */
+	public void createAndShowGui() {
+		
+		// init base panel
+		JPanel base = new JPanel();
+		base.setLayout(new BorderLayout());
+		setContentPane(base);
+		
+		// init window
+		setTitle(TITLE);
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setSize(WIDTH, HEIGHT);
+		setLocationRelativeTo(null);
+		
+		// init menu panel
+		menuPanel = new MenuPanel();
+		base.add(menuPanel, BorderLayout.PAGE_START);
+		
+		// init content panel
+		contentPanel = new JPanel();
+		contentPanel.setLayout(new GridLayout(1, 2, MARGIN, MARGIN));
+		contentPanel.setBorder(BorderFactory.createEmptyBorder(MARGIN, MARGIN, MARGIN, MARGIN));
+		base.add(contentPanel, BorderLayout.CENTER);
+		
+		// init component panels
+		leftComponentPanel = new ComponentPanel(Align.LEFT);
+		rightComponentPanel = new ComponentPanel(Align.RIGHT);
+		contentPanel.add(leftComponentPanel);
+		contentPanel.add(rightComponentPanel);
+		
+		// init settings panel
+		settingsPanel = new SettingsPanel();
+		base.add(settingsPanel, BorderLayout.PAGE_END);
+		
+		// init glass pane
+		glassPane = new ConnectionsGlassPane();
+		setGlassPane(glassPane);
+		glassPane.setVisible(true);
+		
+		// init model and controller
+		guiController = GuiController.getInstance();
+		guiController.registerCouplingGui(this);
+		initMenuBar();
+		
+		// show
+		setVisible(true);
+	}
+	
+	/**
+	 * Resets both left and right component panel.
+	 */
+	public void resetComponentPanels() {
+		contentPanel.removeAll();
+		leftComponentPanel = new ComponentPanel(Align.LEFT);
+		rightComponentPanel = new ComponentPanel(Align.RIGHT);		
+		contentPanel.add(leftComponentPanel);
+		contentPanel.add(rightComponentPanel);
+	}
+	
+	/**
+	 * Resets component panel at side given by align.
+	 * 
+	 * @param align - the side which to reset
+	 */
+	public void resetComponentPanel(Align align) {
+		if (align.isLeft()) {
+			leftComponentPanel = new ComponentPanel(Align.LEFT);
+		} else {
+			rightComponentPanel = new ComponentPanel(Align.RIGHT);
+		}
+	}
+	
+	/**
+	 * Resets the GlassPane, removing all drawn items.
+	 */
+	public void resetGlassPane() {
+		glassPane.removeAll();
+	}
+
+	/**
+	 * Shows confirm dialog, asking the user whether they want to save the 
+	 * current coupling, overwrite it, or cancel the action.
+	 * 
+	 * @return DialogOption: YES (save), NO (overwrite), or CANCEL
+	 */
+	public DialogOption showSaveOverwriteCancelDialog() {
+		// custom button text
+		Object[] options = { "Save", "Overwrite without saving", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"You are about to create a new coupling. Do you want "
+						+ "to save your current coupling first?",
+				"Save current coupling?", JOptionPane.YES_NO_CANCEL_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[2]);
+		return DialogOption.fromInt(n);
+	}
+	
+	/**
+	 * Shows confirm dialog, asking the user whether they want to overwrite the 
+	 * current setup or cancel the action.
+	 * 
+	 * @return DialogOption: YES (overwrite) or NO (cancel)
+	 */
+	public DialogOption showOverwriteCancelDialog() {
+		// custom button text
+		Object[] options = { "Overwrite", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"Do you want to overwrite your current setup?",
+				"Overwrite current setup?", JOptionPane.YES_NO_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+		return DialogOption.fromInt(n);
+	}
+	
+	/**
+	 * Shows confirm dialog, asking the user whether they want to change the 
+	 * current setup to a different coupling or cancel the action.
+	 * 
+	 * @return DialogOption: YES (change) or NO (cancel)
+	 */
+	public DialogOption showConfirmChangeDialog() {
+		// custom button text
+		Object[] options = { "Yes", "Cancel" };
+		int n = JOptionPane.showOptionDialog(this,
+				"Do you want to change your current setup to a different coupling?",
+				"Change to other coupling?", JOptionPane.YES_NO_OPTION,
+				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
+		return DialogOption.fromInt(n);
+	}
+	
+	public ConnectionsGlassPane getGlassPane() {
+		return glassPane;
+	}
+	
+	/**
+	 * @return JPanel that holds all children GUI elements
+	 */
+	public JPanel getContentPanel() {
+		return contentPanel;
+	}
+	
+	public ComponentPanel getComponentPanel(Align align) {
+		if (align.isLeft()) {
+			return leftComponentPanel;
+		}
+		return rightComponentPanel;
+	}
+	
+	public SettingsPanel getSettingsPanel() {
+		return settingsPanel;
+	}
+	
+	/**
+	 * Enables or disables menu entry 'save'.
+	 * 
+	 * @param enabled	true: enabled, false: disabled
+	 */
+	public void setMenuFileSaveEnabled(boolean enabled) {
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).setEnabled(enabled);
+	}
+	
+	/**
+	 * Enables or disables menu entry 'save as'.
+	 * 
+	 * @param enabled	true: enabled, false: disabled
+	 */
+	public void setMenuFileSaveAsEnabled(boolean enabled) {
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).setEnabled(enabled);
+	}
+	
+	/**
+	 * Checks if menu entry 'save' is enabled.
+	 * 
+	 * @return	true if it is enabled
+	 */
+	public boolean isMenuFileSaveEnabled() {
+		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).isEnabled();
+	}
+	
+	/**
+	 * Checks if menu entry 'save as' is enabled.
+	 * 
+	 * @return	true if it is enabled
+	 */
+	public boolean isMenuFileSaveAsEnabled() {
+		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).isEnabled();
+	}
+	
+	public void setTitleSaved() {
+		setTitle(TITLE);
+	}
+	
+	public void setTitleUnsaved() {
+		setTitle("*" + TITLE);
+	}
+	
+	public void setHint(String fileName) {
+		menuPanel.setHint(fileName);
+	}
+	
+	//TODO: do we need that functionality? 
+	public void setSettingsPanelEnabled(boolean enabled) {
+//		settingsPanel.setEnabled(enabled);
+	}
+	
+	/**
+	 * Launches GUI.
+	 */
+	public static void main(String[] args) {
+		SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				CouplingGui gui = new CouplingGui();
+				gui.createAndShowGui();
+			}
+		});
+	}
+	
+	/**
+	 * Defines menu entries.
+	 */
+	private void initMenuBar() {
+		JMenuBar menuBar = new JMenuBar();
+		
+		// Main menu entries
+		JMenu fileMenu = new JMenu(MENU_FILE);
+		fileMenu.setMnemonic(KeyEvent.VK_F);
+		
+		// File -> Open
+		JMenuItem fileOpen = new JMenuItem(MENU_OPEN);
+		fileOpen.setToolTipText(MENU_OPEN_TOOLTIP);
+		fileOpen.setMnemonic(KeyEvent.VK_O);
+		fileOpen.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_O, ActionEvent.CTRL_MASK));
+		fileOpen.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				guiController.openCoupling(null);
+			}
+		});
+		
+		// File -> Save
+		JMenuItem fileSave = new JMenuItem(MENU_SAVE);
+		fileSave.setToolTipText(MENU_SAVE_TOOLTIP);
+		fileSave.setMnemonic(KeyEvent.VK_S);
+		fileSave.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
+		fileSave.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				guiController.saveCoupling();
+			}
+		});
+		fileSave.setEnabled(false);
+		
+		// File -> Save as
+		JMenuItem fileSaveAs = new JMenuItem(MENU_SAVE_AS);
+		fileSaveAs.setToolTipText(MENU_SAVE_AS_TOOLTIP);
+		fileSaveAs.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				guiController.saveCouplingAs();
+			}
+		});
+		fileSaveAs.setEnabled(false);
+		
+		// File -> Exit
+		JMenuItem fileExit = new JMenuItem(MENU_EXIT);
+		fileExit.setMnemonic(KeyEvent.VK_C);
+		fileExit.setToolTipText(MENU_EXIT_TOOLTIP);
+		fileExit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, ActionEvent.CTRL_MASK));
+		fileExit.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent event) {
+				System.exit(0);
+			}
+		});
+		
+		fileMenu.add(fileOpen, MENU_OPEN_INDEX);
+		fileMenu.add(fileSave, MENU_SAVE_INDEX);
+		fileMenu.add(fileSaveAs, MENU_SAVE_AS_INDEX);
+		fileMenu.addSeparator();
+		fileMenu.add(fileExit, MENU_EXIT_INDEX);
+
+		menuBar.add(fileMenu, MENU_FILE_INDEX);
+		setJMenuBar(menuBar);
+	}
+	
+}
