@@ -11,6 +11,7 @@ import java.util.List;
 
 import javax.swing.JComponent;
 
+import de.mpg.mpimet.yacgui.model.Connection;
 import de.mpg.mpimet.yacgui.utils.Align;
 
 /**
@@ -30,17 +31,20 @@ public class ConnectionsGlassPane extends JComponent {
 		return (arrows.isEmpty());
 	}
 	
-	public void drawArrow(Align sourceAlign, Align align, int sourceIndex, int destIndex, boolean hasInterpolations) {
-		Arrow arrow = new Arrow(sourceAlign, sourceIndex, destIndex);
-		if (hasInterpolations) {
+	public void addConnectionArrow(Connection connection) {
+		
+		if (connection == null) {
+			return;
+		}
+		
+		Arrow arrow = new Arrow(connection.getSourceAlign(), connection.getSourceIndex(), connection.getTargetIndex());
+		if (connection.hasInterpolations()) {
 			arrow.setArrowColor(Color.GREEN);
 		}
 		arrows.add(arrow);
 		repaint();
 	}
 	
-	//TODO: Probably no, but to make sure: check with Rene whether it is possible having two coupling for
-	// the same transient: one in, other out. If yes we can not delete arrow this way
 	public void removeArrowForTransient(Align align, int index) {
 		Iterator<Arrow> iterator = arrows.iterator();
 		while (iterator.hasNext()) {
@@ -53,13 +57,14 @@ public class ConnectionsGlassPane extends JComponent {
 		repaint();
 	}
 	
-	public void updateArrowColorForTransient(Align align, int index, Color color) {
+	public void updateConnectionArrow(Connection connection) {
 		for (Arrow arrow : arrows) {
-			if (arrow.destIndex == index || arrow.sourceIndex == index) {
-				arrow.setArrowColor(color);
+			if (arrow.sourceIndex == connection.getSourceIndex()) {
+				arrow.setArrowColor(connection.hasInterpolations() ? Color.GREEN : Color.RED);
 				break;
 			}
 		}
+		repaint();
 	}
 	
 	public void removeAll() {
@@ -67,9 +72,6 @@ public class ConnectionsGlassPane extends JComponent {
 		repaint();
 	}
 
-	/* (non-Javadoc)
-	 * @see javax.swing.JComponent#paintComponent(java.awt.Graphics)
-	 */
 	@Override
 	protected void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
@@ -83,8 +85,8 @@ public class ConnectionsGlassPane extends JComponent {
         	
         	boolean arrowVisible = false;
         	
-    		arrowVisible = gui.getComponentPanel(a.sourceAlign).isCheckBoxVisible(a.sourceIndex);
-    		arrowVisible = arrowVisible && gui.getComponentPanel(a.sourceAlign.getOther()).isCheckBoxVisible(a.destIndex);
+    		arrowVisible = gui.getComponentPanel(a.sourceAlign).isArrowPointVisible(a.sourceIndex);
+    		arrowVisible = arrowVisible && gui.getComponentPanel(a.sourceAlign.getOther()).isArrowPointVisible(a.destIndex);
         	
         	if (arrowVisible) {
         		a.paint(graphics);
@@ -136,7 +138,6 @@ public class ConnectionsGlassPane extends JComponent {
 			
 			Graphics2D g2d = (Graphics2D) g;
 			g2d.setStroke(new BasicStroke(ARROW_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-			
 			
 			//draw body
 			int ovalRadius = ARROW_STROKE_WIDTH * 2;

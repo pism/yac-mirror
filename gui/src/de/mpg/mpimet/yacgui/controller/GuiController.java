@@ -3,7 +3,6 @@
  */
 package de.mpg.mpimet.yacgui.controller;
 
-import java.awt.Point;
 import java.io.File;
 import java.util.List;
 
@@ -16,9 +15,9 @@ import de.mpg.mpimet.yacgui.model.Model.DataCollection;
 import de.mpg.mpimet.yacgui.ui.ComponentPanel;
 import de.mpg.mpimet.yacgui.ui.ConnectionsGlassPane;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
+import de.mpg.mpimet.yacgui.ui.CouplingGui.DialogOption;
 import de.mpg.mpimet.yacgui.ui.SettingsPanel;
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
-import de.mpg.mpimet.yacgui.ui.CouplingGui.DialogOption;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
@@ -32,6 +31,8 @@ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 /**
+ * Main controller  including most of the logic to build a couple from two components
+ * 
  * @author Teresa Holfeld, Maxim Yastremsky
  */
 public class GuiController {
@@ -51,7 +52,10 @@ public class GuiController {
 	 * The GUI will only have its full functionality if it is fully loaded.
 	 */
 	protected enum GuiState {
-		EMPTY, LEFT_LOADED, RIGHT_LOADED, FULLY_LOADED
+		EMPTY,
+		LEFT_LOADED,
+		RIGHT_LOADED,
+		FULLY_LOADED;
 	}
 
 	protected GuiController() {
@@ -146,6 +150,7 @@ public class GuiController {
 		model.loadCoupling(coupling);
 		updateGuiWithCoupling();
 		updateGlassPaneWithConnections();
+		
 		saveFileInfo(couplingFile);
 		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
 
@@ -337,8 +342,8 @@ public class GuiController {
 		if (model.hasLastSelectedTransient(align.getOther())) {
 			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
-			model.setConnection(sourceAlign, sourceIndex, index);
-			glassPane.drawArrow(sourceAlign, align, sourceIndex, index, false);
+			Connection connection = model.setConnection(sourceAlign, sourceIndex, index);
+			glassPane.addConnectionArrow(connection);
 			resetLastSelectedTransientPanelIndices();
 			enableAllCheckBoxes();
 		}
@@ -416,7 +421,7 @@ public class GuiController {
 			boolean useTargetMask, List<Interpolation> interpolations) {
 		fileStatus.edit();
 		model.setCouplingData(connection, useSourceMask, useTargetMask, interpolations);
-		updateGlassPaneWithConnections();
+		glassPane.updateConnectionArrow(connection);
 	}
 	
 	public void setCouplingData(Connection connection, Timestep timestep) {
@@ -430,8 +435,6 @@ public class GuiController {
 		model.setCouplingData(connection, maskValue, debugMode, enforceWriteRestart);
 	}
 	
-//	public void setCouplingData()
-
 	private void reset() {
 		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
 		model = new Model();
@@ -440,8 +443,7 @@ public class GuiController {
 	}
 
 	private void reset(Align align) {
-		ConsoleErrorHandler.warning("Component on " + align.toString()
-				+ " side will be overwritten.");
+		ConsoleErrorHandler.warning("Component on " + align.toString() + " side will be overwritten.");
 		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
@@ -451,21 +453,18 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelEnabled(false);
 		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
 		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
-		gui.setSettingsPanelEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
@@ -475,7 +474,6 @@ public class GuiController {
 		gui.setMenuFileSaveAsEnabled(true);
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
-		gui.setSettingsPanelEnabled(true);
 		state = GuiState.FULLY_LOADED;
 	}
 	
@@ -530,7 +528,7 @@ public class GuiController {
 				for (Connection c : model.getConnections()) {
 					check(c.getSourceAlign(), c.getSourceIndex());
 					check(c.getTargetAlign(), c.getTargetIndex());
-					glassPane.drawArrow(c.getSourceAlign(), c.getTargetAlign(), c.getSourceIndex(), c.getTargetIndex(), c.hasInterpolations());
+					glassPane.addConnectionArrow(c);
 				}
 			}
 		});		

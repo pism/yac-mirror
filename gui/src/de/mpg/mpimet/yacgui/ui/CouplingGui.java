@@ -65,6 +65,7 @@ public class CouplingGui extends JFrame {
 	 */
 	public enum DialogOption {
 		YES, NO, CANCEL;
+		
 		public static DialogOption fromInt(int n) {
 			switch (n) {
 			case 0: return YES;
@@ -85,6 +86,8 @@ public class CouplingGui extends JFrame {
 		base.setLayout(new BorderLayout());
 		setContentPane(base);
 		
+		initMenuBar();
+
 		// init window
 		setTitle(TITLE);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -119,7 +122,6 @@ public class CouplingGui extends JFrame {
 		// init model and controller
 		guiController = GuiController.getInstance();
 		guiController.registerCouplingGui(this);
-		initMenuBar();
 		
 		// show
 		setVisible(true);
@@ -273,11 +275,6 @@ public class CouplingGui extends JFrame {
 	
 	public void setHint(String fileName) {
 		menuPanel.setHint(fileName);
-	}
-	
-	//TODO: do we need that functionality? 
-	public void setSettingsPanelEnabled(boolean enabled) {
-//		settingsPanel.setEnabled(enabled);
 	}
 	
 	/**

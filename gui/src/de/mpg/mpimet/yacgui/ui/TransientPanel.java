@@ -36,11 +36,12 @@ public class TransientPanel extends JPanel implements ActionListener {
 
 	private static final int ARROW_OFFSET = 10;
 
+	private GuiController guiController;
+
 	private JCheckBox checkBox;
 
 	private Align align;
 	private int index;
-	private GuiController guiController;
 
 	public TransientPanel(Align align, int index, String transientStandardName, String gridName,
 			Integer collectionSize) {
@@ -147,8 +148,6 @@ public class TransientPanel extends JPanel implements ActionListener {
 
 		basePanel.addMouseListener(new TransientPanelMouseListener(this));
 		checkBox.addActionListener(this);
-		checkBox.validate();
-		validate();
 	}
 	
 	public Align getAlign() {
@@ -159,28 +158,6 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return index;
 	}
 
-	public void expand() {
-		JPanel expandingPanel = new JPanel();
-		expandingPanel.setLayout(new BoxLayout(expandingPanel, BoxLayout.LINE_AXIS));
-		expandingPanel.setBackground(TRANSIENT_BACKGROUND);
-		JCheckBox checkBox = new JCheckBox();
-		checkBox.setBackground(TRANSIENT_BACKGROUND);
-		if (align.isLeft()) {
-			// fill space to the right
-			expandingPanel.add(Box.createHorizontalGlue());
-			// checkbox
-			expandingPanel.add(checkBox);
-		} else {
-			// checkbox
-			expandingPanel.add(checkBox);
-			// gap
-			expandingPanel.add(Box.createRigidArea(new Dimension(TRANSIENT_GAP, 0)));
-			// fill space to the right
-			expandingPanel.add(Box.createHorizontalGlue());
-		}
-		add(expandingPanel);
-	}
-	
 	public void setChecked(boolean checked) {
 		if (checked) {
 			check();
@@ -219,11 +196,6 @@ public class TransientPanel extends JPanel implements ActionListener {
 		return new Point(x, y);
 	}
 	
-	public Point getCheckBoxCenterPosition() {
-		return new Point(checkBox.getX() + checkBox.getHeight() / 2 ,
-				checkBox.getY() + checkBox.getWidth() / 2);
-	}
-
 	@Override
 	public void actionPerformed(ActionEvent actionEvent) {
 

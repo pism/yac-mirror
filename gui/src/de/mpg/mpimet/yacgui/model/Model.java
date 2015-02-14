@@ -46,9 +46,11 @@ public class Model {
 	protected Coupling coupling;
 
 	protected Timestep defaultTimestep = Timestep.getDefault();
+	
 	protected boolean defaultUseSourceMask = true;
 	protected boolean defaultUseTargetMask = true;
 	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
+	
 	protected Double defaultMaskValue = null;
 	protected DebugMode defaultDebugMode = DebugMode.getDefault();
 	protected boolean defaultEnforceWriteRestart = false;
@@ -531,15 +533,17 @@ public class Model {
 	 * @param targetIndex
 	 *            of target component panel
 	 */
-	public void setConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
+	public Connection setConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
 		checkIndex(sourceAlign, sourceIndex);
+		Connection con = null;
 		try {
-			connections.addConnection(sourceAlign, sourceIndex, targetIndex, false);
+			con = connections.addConnection(sourceAlign, sourceIndex, targetIndex, false);
 			List<TransientCouple> updatedTransientCouples = createTransientCouplesFromConnections();
 			updateCouple(updatedTransientCouples);
 		} catch (IllegalConnectionException e) {
 			ConsoleErrorHandler.error(e);
 		}
+		return con;
 	}
 
 	/**
@@ -574,10 +578,12 @@ public class Model {
 		public boolean useSourceMask;
 		public boolean useTargetMask;
 		public List<Interpolation> interpolations;
+		
 		public Timestep timestep;
-		public Double maskValue;
+		
 		public DebugMode debugMode;
 		public boolean enforceWriteRestart;
+		public Double maskValue;
 	}
 	
 	public DataCollection getCouplingData(Connection connection) {

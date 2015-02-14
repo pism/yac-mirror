@@ -8,7 +8,7 @@ import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.utils.Helper;
 
 /**
- * Java representation of main element - {@code <coupling>} xml element.
+ * Java representation of main {@code <coupling>} xml element.
  * 
  * @author Maxim Yastremsky
  */

@@ -32,7 +32,7 @@ import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 
 /**
- * Panel that contains component data and the button above to open new component 
+ * Panel that contains component's data and the button above to open new component 
  * 
  * @author Maxim Yastremsky
  */
@@ -151,10 +151,6 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		return SwingUtilities.convertPoint(transientPanels.get(index), arrowPos, glassPane);
 	}
 	
-	public void expandTransientPanel(int index) {
-		transientPanels.get(index).expand();
-	}
-
 	@Override
 	public void paintComponent(Graphics graphics) {
 		super.paintComponent(graphics);
@@ -224,20 +220,20 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		guiController.repaintGlassPane();
 	}
 	
-	public boolean isCheckBoxVisible(int index) {
+	public boolean isArrowPointVisible(int index) {
 		if (transientPanels.isEmpty()) {
 			return false;
 		}
 		
 		TransientPanel chosenTransientPanel = transientPanels.get(index); 
-		Point checkBoxCenterPos = chosenTransientPanel.getCheckBoxCenterPosition();
+		Point arrowPointPos = chosenTransientPanel.getArrowPosition();
 		
-		//get point of checkBox's center position in the main ComponentPanel
-		Point checkBoxPosInPanel = SwingUtilities.convertPoint(chosenTransientPanel, checkBoxCenterPos, bodyPanel);
+		//get point of arrow position in the main ComponentPanel
+		Point arrowPosInPanel = SwingUtilities.convertPoint(chosenTransientPanel, arrowPointPos, bodyPanel);
 		
 		Rectangle visibleRect = viewPort.getVisibleRect();
 		visibleRect.setLocation(viewPort.getViewPosition());
 		
-		return visibleRect.contains(checkBoxPosInPanel);
+		return visibleRect.contains(arrowPosInPanel);
 	}
 }
