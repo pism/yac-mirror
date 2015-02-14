@@ -270,7 +270,7 @@ double yac_girards_area ( struct grid_cell cell  ) {
                              cell.coordinates_x[(m+2)%M], cell.coordinates_y[(m+2)%M],
                              cell.coordinates_x[m%M], cell.coordinates_y[m%M]);
      if ( theta[m] < tol ) {
-       area = yac_cell3d_area ( cell );
+       area = yac_planar_3dcell_area ( cell );
        return area;
      }
   }
@@ -288,110 +288,12 @@ double yac_girards_area ( struct grid_cell cell  ) {
 
   free ( theta );
 
-  if ( area <= 0.0 ) area = yac_cell3d_area ( cell );
+  if ( area <= 0.0 ) area = yac_planar_3dcell_area ( cell );
 
   return area;
 }
 
 /* ----------------------------------- */
-
-double yac_cell3d_area ( struct grid_cell cell ) {
-
-   /* http://geomalgorithms.com/a01-_area.html */
-
-   int const M = cell.num_corners;
-   double area = 0.0;
-
-   if (M < 3) return 0.0;  // a degenerated cell
-
-   double an, ax, ay, az; // abs value of normal and its coords
-
-   int  coord;           // coord to ignore: 1=x[1], 2=x[2], 3=x[3]
-
-   double * V[cell.num_corners];
-   double Norm[3];
-   double edge[2][3];
-
-   for (int i = 0; i < cell.num_corners; ++i)
-      V[i] = cell.coordinates_xyz + i * 3;
-
-   /* compute normal vector */
-   edge[0][0] = V[0][0] - V[1][0];
-   edge[0][1] = V[0][1] - V[1][1];
-   edge[0][2] = V[0][2] - V[1][2];
-   edge[1][0] = V[0][0] - V[2][0];
-   edge[1][1] = V[0][1] - V[2][1];
-   edge[1][2] = V[0][2] - V[2][2];
-
-   crossproduct_ld(edge[0], edge[1], Norm);
-
-   /* select largest abs coordinate to ignore for projection */
-   ax = (Norm[0]>0 ? Norm[0] : -Norm[0]);    // abs x-coord
-   ay = (Norm[1]>0 ? Norm[1] : -Norm[1]);    // abs y-coord
-   az = (Norm[2]>0 ? Norm[2] : -Norm[2]);    // abs z-coord
-
-   coord = 3;                    // ignore z-coord x[2]
-   if (ax > ay) {
-       if (ax > az) coord = 1;   // ignore x-coord x[0]
-   }
-   else if (ay > az) coord = 2;  // ignore y-coord x[1]
-
-   /* compute area of the 2D projection
-
-      fabs is used to remain independent from
-      cyclic or anticyclic ordering of vertices */
-
-   for (int i = 1; i<M; i++) {
-        switch (coord) {
-          case 1:
-            area += fabs(V[i%M][1] * (V[(i+1)%M][2] - V[(i-1)%M][2]));
-            continue;
-          case 2:
-            area += fabs(V[i%M][0] * (V[(i+1)%M][2] - V[(i-1)%M][2]));
-            continue;
-          case 3:
-            area += fabs(V[i%M][0] * (V[(i+1)%M][1] - V[(i-1)%M][1]));
-            continue;
-        }
-    }
-    switch (coord) {    // wrap-around term
-      case 1:
-        area += fabs(V[0][1] * (V[1][2] - V[M-1][2]));
-        break;
-      case 2:
-        area += fabs(V[0][0] * (V[1][2] - V[M-1][2]));
-        break;
-      case 3:
-        area += fabs(V[0][0] * (V[1][1] - V[M-1][1]));
-        break;
-    }
-
-    /* scale to get area before projection */
-    an = sqrt( ax*ax + ay*ay + az*az); // length of normal vector
-    switch (coord) {
-      case 1:
-        if ( ax > 0 )
-                area *= (an / (2*ax));
-        else
-          area = 0.0;
-              break;
-      case 2:
-        if ( ay > 0 )
-          area *= (an / (2*ay));
-        else
-          area = 0.0;
-              break;
-      case 3:
-        if ( az > 0 )
-          area *= (an / (2*az));
-        else
-          area = 0.0;
-        break;
-    }
-
-    // return area * EarthRadius * EarthRadius;
-    return area;
-}
 
 /** area of a spherical triangle based on L'Huilier's Theorem
   *
@@ -453,6 +355,8 @@ tri_area(double u[3], double v[3], double w[3]) {
 
   return fabs(4.0 * atan(sqrt(fabs(t))));
 }
+
+/* ----------------------------------- */
 
 static inline int compute_norm_vector(double a[], double b[], double norm[]) {
 
@@ -610,6 +514,29 @@ double yac_pole_area ( struct grid_cell cell ) {
   // return fabs(area) * EarthRadius * EarthRadius;
   return fabs(area);
 }
+
+double yac_planar_3dcell_area (struct grid_cell cell) {
+
+ /*
+  * source code is originally based on http://gaim.umbc.edu/2010/06/03/polygon-area/
+  *
+  */
+
+  double area = 0.0;
+  double norm[3] = {0,0,0};
+
+  if (cell.num_corners < 3) return area;
+
+  for ( int i0=cell.num_corners-1, i1=0;  i1<cell.num_corners; i0=i1, ++i1) {
+    norm[0] += cell.coordinates_xyz[1+i0*3]*cell.coordinates_xyz[2+i1*3] - cell.coordinates_xyz[1+i1*3]*cell.coordinates_xyz[2+i0*3];
+    norm[1] += cell.coordinates_xyz[2+i0*3]*cell.coordinates_xyz[0+i1*3] - cell.coordinates_xyz[2+i1*3]*cell.coordinates_xyz[0+i0*3];
+    norm[2] += cell.coordinates_xyz[0+i0*3]*cell.coordinates_xyz[1+i1*3] - cell.coordinates_xyz[0+i1*3]*cell.coordinates_xyz[1+i0*3];
+  };
+
+  return area = 0.5 * sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2] );
+
+};
+
 
  /*
   * source code is originally based on code by Robert Oehmke of Earth System Modeling

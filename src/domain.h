@@ -159,25 +159,11 @@ unsigned yac_get_num_subdomains(struct domain * domain);
 struct communicator * yac_get_domain_comm(struct domain * domain);
 
 /**
- * gets the range of the global ids of a domain
- * @param[in] domain
- * @param[out] ranges lower and upper bound of global ids for all subdomains
- * @param[in] data_location indicates whether the user wants the global id ranges of the corners, cells, or edges
- *
- * \remark the user must ensure that the array associated with ranges has at least a size of 2*num_subdomains
- * \todo check and erase
- */
-void yac_get_global_id_ranges(struct domain * domain, int * ranges,
-                              enum yac_location data_location);
-
-/**
  * gets the number of points of a subdomain
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] data_location indicates whether the user wants the number of corners, cells, or edges
  * @return number of points
- *
- * \todo check and erase
  */
 unsigned yac_get_subdomain_data_size(struct domain * domain, unsigned subdomain_idx,
                                      enum yac_location data_location);
@@ -226,27 +212,6 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
                            enum yac_location location, unsigned local_id, unsigned * rank);
 
 /**
- * searches for values (on points or cells) in a subdomain that have global ids matching a given index range
- * @param[in] domain
- * @param[in] subdomain_idx index of the respective %subdomain
- * @param[in] data_location indicates whether the user want the points of the corners, cell, or edges
- * @param[in] index_range array containing the global id range (index_rank[0] <= global_id <= index_range[1])
- * @param[in,out] buffer matching global ids are written to this buffer (if required the buffer is reallocated)
- * @param[in] buffer_offset number of elements already in the buffer (this data is not overwritten by this routine)
- * @param[out] data_size number of elements added to the buffer by this routine
- * @param[in,out] buffer_size size of buffer (this is adjusted in case this routine reallocates buffer)
- * @param[in] include_remote_points indicates whether this routine is supposed to take halo points into account
- *
- * \remark *buffer == NULL and *buffer_size = 0 are valid values
- * \todo check and erase
- */
-void yac_get_matching_global_ids(struct domain * domain, unsigned subdomain_idx,
-                                 enum yac_location data_location, int * index_range,
-                                 int ** buffer, unsigned buffer_offset,
-                                 unsigned * data_size, unsigned * buffer_size,
-                                 unsigned include_remote_points);
-
-/**
  * matches a set of given global ids with the ones available in a subdomains
  * @param[in] domain
  * @param[in] subdomain_idx index of the respective %subdomain
@@ -275,20 +240,6 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
  * @see yac_init_domain
  */
 void yac_enddef_domain(struct domain * domain);
-
-/**
- * gets the number of halo points of a subdomain for a given rank
- * @param[in] subdomain
- * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
- * @param[in] rank the rank of a process in the domain communicator
- * @return number of halo points that are located on the process with the given rank
- * @see yac_get_halo_points
- *
- * \todo check and erase
- *
- */
-unsigned yac_get_num_halo_points(struct subdomain subdomain, enum yac_location data_location,
-                                 unsigned rank);
 
 /**
  * gets the number of halo points of a subdomain

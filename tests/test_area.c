@@ -31,7 +31,6 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -579,11 +578,11 @@ int main (void) {
           LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
                   Quad.coordinates_xyz+i*3);
 
-        double t_area = edge_length_m           * edge_length_m;
-        double g_area = yac_girards_area(Quad)  * EarthRadius * EarthRadius * 1.0e6;
-        double p_area = yac_cell3d_area(Quad)   * EarthRadius * EarthRadius * 1.0e6;
-        double s_area = yac_pole_area(Quad)     * EarthRadius * EarthRadius * 1.0e6;
-        double h_area = yac_huiliers_area(Quad) * EarthRadius * EarthRadius * 1.0e6;
+        double t_area = edge_length_m                * edge_length_m;
+        double g_area = yac_girards_area(Quad)       * EarthRadius * EarthRadius * 1.0e6;
+        double p_area = yac_planar_3dcell_area(Quad) * EarthRadius * EarthRadius * 1.0e6;
+        double s_area = yac_pole_area(Quad)          * EarthRadius * EarthRadius * 1.0e6;
+        double h_area = yac_huiliers_area(Quad)      * EarthRadius * EarthRadius * 1.0e6;
 
 #ifndef VERBOSE
         if (0)

@@ -76,25 +76,4 @@ void yac_copy_grid_cell(struct grid_cell in_cell, struct grid_cell * out_cell);
  */
 void yac_free_grid_cell(struct grid_cell * cell);
 
-/**
- * \todo yac_pack_grid_cell not yet used
- */
-void yac_pack_grid_cell(struct grid_cell cell, double ** dble_buf,
-                        unsigned dble_buf_offset, unsigned * dble_buf_data_size,
-                        unsigned * dble_buf_size, unsigned ** uint_buf,
-                        unsigned uint_buf_offset, unsigned * uint_buf_data_size,
-                        unsigned * uint_buf_size);
-
-/**
- * \todo yac_unpack_grid_cell not yet used
- */
-void yac_unpack_grid_cell(struct grid_cell * cell, double * dble_buf,
-                          unsigned * dble_buf_data_size, unsigned * uint_buf,
-                          unsigned * uint_buf_data_size);
-
-/**
- * \todo yac_print_grid_cell not yet used
- */
-void yac_print_grid_cell(FILE * stream, struct grid_cell cell, char * name);
-
 #endif // GRID_CELL_H
