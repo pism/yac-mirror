@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- WARNING: Eclipse auto-generated file.
-              Any modifications will be overwritten.
-              To include a user specific buildfile here, simply create one in the same
-              directory with the processing instruction <?eclipse.ant.import?>
-              as the first entry and export the buildfile again. --><project basedir="." default="build" name="CouplingGUI">
+<project basedir="." default="build" name="CouplingGUI">
     <property environment="env"/>
-    <property name="ECLIPSE_HOME" value="/opt/eclipse"/>
     <property name="junit.output.dir" value="junit"/>
     <property name="debuglevel" value="source,lines,vars"/>
     <property name="target" value="1.7"/>
@@ -35,18 +30,13 @@
             </fileset>
         </copy>
     </target>
+    
     <target name="clean">
         <delete dir="bin"/>
         <delete file="./CouplingGui.jar" />
     </target>
     
-    <target depends="clean" name="cleanall"/>
-    
-    <target depends="build-subprojects,build-project" name="build"/>
-    
-    <target name="build-subprojects"/>
-    
-    <target depends="init" name="build-project">
+    <target depends="init" name="build">
         <echo message="${ant.project.name}: ${ant.file}"/>
         <javac debug="true" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false" source="${source}" target="${target}">
             <src path="src"/>
@@ -55,18 +45,10 @@
         </javac>
     </target>
     
-    <target description="Build all projects which reference this project. Useful to propagate changes." name="build-refprojects"/>
-    
-    <target name="JSpinField">
-        <java classname="com.toedter.components.JSpinField" failonerror="true" fork="yes">
-            <classpath refid="CouplingGUI.classpath"/>
-        </java>
-    </target>
-    
     <target name="create_run_jar" depends="build">
    		<jar destfile= "./CouplingGui.jar" >
        		<manifest>
-           		<attribute name="Main-Class" value="gui.CouplingGui"/>
+           		<attribute name="Main-Class" value="de.mpg.mpimet.yacgui.ui.CouplingGui"/>
 	        </manifest>
 	        <fileset dir="./bin"/>
 	        <zipfileset dir="./lib"/>
@@ -75,7 +57,7 @@
 	</target>
     
     <target name="CouplingGui">
-        <java classname="gui.CouplingGui" failonerror="true" fork="yes">
+        <java classname="de.mpg.mpimet.yacgui.ui.CouplingGui" failonerror="true" fork="yes">
             <jvmarg line="-Dsun.awt.disablegrab=true"/>
             <classpath refid="CouplingGUI.classpath"/>
         </java>
