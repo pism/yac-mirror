@@ -17,6 +17,9 @@ public class XmlFileChooser {
 	private static final String FILTER_DESCRIPTION = "XML files";
 	private static final String FILTER_FILE_EXTENSION = "xml";
 	private static final String CANCEL_LOG = "File choosing action has been cancelled.";
+	
+	private static File lastUsedDirectory = null;
+	private static String lastUsedFileName = "coupling.xml";
 
 	/**
 	 * Creates JFileChooser for opening a File.
@@ -30,13 +33,17 @@ public class XmlFileChooser {
 	 * @return File chosen by user
 	 */
 	public static File chooseFileOpen(JPanel parentPanel) {
-		JFileChooser fileChooser = new JFileChooser();
+		JFileChooser fileChooser = new JFileChooser(lastUsedDirectory);
 		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, FILTER_FILE_EXTENSION);
 		fileChooser.addChoosableFileFilter(filter);
 		int status = fileChooser.showOpenDialog(parentPanel);
+		
 		File file = null;
 		if (status == JFileChooser.APPROVE_OPTION) {
 			file = fileChooser.getSelectedFile();
+			if (file != null) {
+				lastUsedDirectory = file.getParentFile();
+			}
 		} else if (status == JFileChooser.CANCEL_OPTION) {
 			ConsoleErrorHandler.verbose(CANCEL_LOG);
 		}
@@ -49,15 +56,20 @@ public class XmlFileChooser {
 	 * @return File chosen by user
 	 */
 	public static File chooseFileSave(JPanel parentPanel) {
-		File destination = null;
-		JFileChooser fileChooser = new JFileChooser();
-		fileChooser.setSelectedFile(new File("coupling.xml"));
+		JFileChooser fileChooser = new JFileChooser(lastUsedDirectory);
+		fileChooser.setSelectedFile(new File(lastUsedFileName));
 		int status = fileChooser.showSaveDialog(parentPanel);
+		
+		File destinationFile = null;
 		if (status == JFileChooser.APPROVE_OPTION) {
-			destination = fileChooser.getSelectedFile();
+			destinationFile = fileChooser.getSelectedFile();
+			if (destinationFile != null) {
+				lastUsedDirectory = destinationFile.getParentFile();
+				lastUsedFileName =  destinationFile.getName();
+			}
 		} else if (status == JFileChooser.CANCEL_OPTION) {
 			ConsoleErrorHandler.verbose(CANCEL_LOG);
 		}
-		return destination;
+		return destinationFile;
 	}
 }
