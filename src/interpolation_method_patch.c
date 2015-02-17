@@ -47,9 +47,6 @@
  *    |||;
  *  \endmsc
  *
- *
- *  \todo implement mask handling
- *
  */
 
 #include <stdlib.h>

@@ -52,9 +52,6 @@
  *    |||;
  *  \endmsc
  *
- *
- *  \todo implement mask handling
- *
  */
 
 #include <stdlib.h>
@@ -993,8 +990,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
 
       double target_cell_area_diff = weight_provenance[n].target_cell_area;
       double area_tol = weight_provenance[n].target_cell_area * 1e-8;
-
-      //! \todo consider masks as well
 
       for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
