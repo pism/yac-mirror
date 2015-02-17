@@ -65,7 +65,7 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = mpi_comm_new();
+      comm = yac_mpi_comm_new();
 
       // split if there is more than one process
       if (yac_get_comm_size(comm) > 1) {
@@ -312,7 +312,7 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = mpi_comm_new();
+      comm = yac_mpi_comm_new();
 
       // split if there are more than two process
       if (yac_get_comm_size(comm) > 2) {
@@ -480,7 +480,7 @@ int main (void) {
 
       struct communicator * comm;
 
-      comm = mpi_comm_new();
+      comm = yac_mpi_comm_new();
 
       // split if there is more than one process
       if (yac_get_comm_size(comm) > 1) {
@@ -552,7 +552,7 @@ int main (void) {
       //---------------
       struct communicator * comm;
 
-      comm = mpi_comm_new();
+      comm = yac_mpi_comm_new();
 
       int rank;
 
@@ -624,7 +624,7 @@ int main (void) {
 
    if (TEST_EXIT_CODE) {
       struct communicator * comm;
-      comm = mpi_comm_new();
+      comm = yac_mpi_comm_new();
       yac_comm_abort(comm);
    }
 
