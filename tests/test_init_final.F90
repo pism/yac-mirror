@@ -47,8 +47,15 @@ program test_init_finalize
   character(len=YAC_MAX_CHARLEN) :: schema_name
 
   integer  :: comp_id
+#ifdef VERBOSE
+  integer  :: npes, mype
+#endif
+#ifdef USE_MPI
   integer  :: ierror
-  integer  :: npes, mype, local_communicator
+#ifdef VERBOSE
+  integer  :: local_communicator
+#endif
+#endif
 
   call start_test("yac_init and yac_finalize")
 
@@ -59,21 +66,17 @@ program test_init_finalize
   comp_name = 'ICON-ocean'
   call yac_fdef_comp ( comp_name, comp_id )
 
+#ifdef VERBOSE
 #ifdef USE_MPI
   call yac_fget_localcomm ( local_communicator, comp_id )
 
   call MPI_COMM_SIZE ( local_communicator, npes, ierror )
   call MPI_COMM_RANK ( local_communicator, mype, ierror )
-
-#ifdef VERBOSE
-  print *, mype, ':', ' we are running on ', npes, ' processors.'
-#endif
 #else
   mype = 0
   npes = 1
-#ifdef VERBOSE
-  print *, mype, ':', ' we are running on ', npes, ' processors.'
 #endif
+  print *, mype, ':', ' we are running on ', npes, ' processors.'
 #endif
 
   call yac_ffinalize ( )

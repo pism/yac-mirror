@@ -43,15 +43,10 @@ program test_def_datetime
   include 'mpif.h'
 #endif
 
-  character(len=YAC_MAX_CHARLEN) :: comp_name
   character(len=YAC_MAX_CHARLEN) :: xml_name
   character(len=YAC_MAX_CHARLEN) :: schema_name
   character(len=YAC_MAX_CHARLEN) :: start_datetime
   character(len=YAC_MAX_CHARLEN) :: end_datetime
-
-  integer  :: comp_id
-  integer  :: ierror
-  integer  :: npes, mype, local_communicator
 
   call start_test("yac_def_datetime")
 
