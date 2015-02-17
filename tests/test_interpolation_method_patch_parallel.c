@@ -77,7 +77,7 @@ int main (void) {
 
    struct communicator * global_comm;
 
-   global_comm = mpi_comm_new();
+   global_comm = yac_mpi_comm_new();
 
    if (yac_get_comm_size(global_comm) == 8)
    { 

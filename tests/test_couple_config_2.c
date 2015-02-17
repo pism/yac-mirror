@@ -63,7 +63,7 @@ int main (void) {
 
 #ifdef USE_XML2
 
-  yac_world_comm = mpi_comm_new();
+  yac_world_comm = yac_mpi_comm_new();
   int rank = yac_get_comm_rank(yac_world_comm);
 
   if (yac_get_comm_size(yac_world_comm) != 9) {
