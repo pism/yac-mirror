@@ -67,6 +67,7 @@ struct userInput {
 
 int verbose = 0;
 
+#ifdef HAVE_C_NETCDF
 static void init_vtk_output_file       ( struct grid * grid, VTK_FILE * fileId );
 
 static void write_vtk_restart          ( struct grid * grid, struct userInput userInput );
@@ -78,6 +79,7 @@ static void get_grid_cell_data         ( struct grid * grid, unsigned * cell_dat
 static void get_grid_xyz_coordinates   ( struct grid * grid, double * vertices );
 
 static void print_help();
+#endif
 
 /* ---------------------------------------------------------------- */
 

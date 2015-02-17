@@ -69,10 +69,22 @@ conftest_C(int i, float v, int *p, float *q)
 
 FCALLSCFUN4(FLOAT,conftest_C,CONFTEST_C,conftest_c,INT,FLOAT,PINT,PFLOAT)
 
+/* test string returns */
+static const char *
+conftest_str_C(void)
+{
+  static const char msg@<:@100@:>@ = "aaaaaaaaaaaaaaaaaaaa"
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+  return msg;
+}
+
+FCALLSCFUN0(STRING,conftest_str_C,CONFTEST_STR_C,conftest_str_c)
+
 /* This function is required simply because some Fortran compilers
  * won't stop with exit code n when encountering STOP n */
 static void
-errExit()
+errExit(void)
 {
   exit(1);
 }
@@ -113,37 +125,50 @@ FCALLSCSUB0(errExit,ERR_EXIT,err_exit)
          REAL, INTENT(out) :: q
          REAL :: f
        END FUNCTION conftest_c
+       FUNCTION conftest_str_c() result(s)
+         CHARACTER(99) :: s
+       END FUNCTION conftest_str_c
       END INTERFACE
       REAL, PARAMETER :: eps = 10e-6
       REAL :: foo, boo, too
-      INTEGER :: bar, baz
+      INTEGER :: bar, baz, i
+      CHARACTER(99) :: aaaaaa
       bar = 5
       foo = 0.3
       too = conftest_c(bar, foo, baz, boo)
       IF (ABS(baz - NINT(bar * foo)) /= 0) THEN
-        WRITE (0, *) "error checking, when baz, baz=", baz, &
+        WRITE (0, '(2(a,i0))') "error checking, when baz, baz=", baz, &
              ", NINT(bar * foo) =", NINT(bar * foo)
         FLUSH(0)
         CALL err_exit
       END IF
-      IF (ABS(ri - 1.0 / (bar * foo)) > eps)  THEN
-        WRITE (0, *) "error checking ri, ri=", ri, ", 1.0 / (bar * foo) = ", &
-             1.0 / (bar * foo)
+      IF (ABS((ri - 1.0 / (bar * foo))/100.0) > eps)  THEN
+        WRITE (0, '(2(a,g24.15))') "error checking ri, ri=", ri, ", 1.0 / &
+             &(bar * foo) = ", 1.0 / (bar * foo)
         FLUSH(0)
         CALL err_exit
       END IF
-      IF (ABS(boo - (bar * foo * 100.0)) > eps)  THEN
-        WRITE (0, *) "error checking boo, boo=", boo, &
+      IF (ABS((boo - (bar * foo * 100.0))/100.0) > eps)  THEN
+        WRITE (0, '(2(a,g24.15))') "error checking boo, boo=", boo, &
              ", bar * foo * 100.0 = ", bar * foo * 100.0
         FLUSH(0)
         CALL err_exit
       END IF
-      IF (too /= boo)  THEN
-        WRITE (0, *) "error checking too vs. boo, too=", too, &
+      IF (too /= boo) THEN
+        WRITE (0, '(2(a,g24.15))') "error checking too vs. boo, too=", too, &
              ", boo = ", boo
         FLUSH(0)
         CALL err_exit
-      END IF])],
+      END IF
+      aaaaaa = conftest_str_c()
+      DO i = 1, 99
+        IF (aaaaaa(i:i) /= 'a') THEN
+          WRITE (0, '(a,i0,a)') "error checking aaaaaa(", i, ")=", &
+              aaaaaa(i:i)
+          FLUSH(0)
+          CALL err_exit
+        END IF
+      END DO])],
            [acx_cv_cfortran_works=yes],
            [acx_cv_cfortran_works="error"],
            [AC_MSG_NOTICE([Skipping run test for cfortran.h in cross-compilation mode,])

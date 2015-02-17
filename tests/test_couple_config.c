@@ -52,7 +52,7 @@ int main (void) {
 
 #ifdef USE_XML2
 
-  yac_world_comm = mpi_comm_new();
+  yac_world_comm = yac_mpi_comm_new();
 
   if (yac_get_comm_size(yac_world_comm) != 3) {
 

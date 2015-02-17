@@ -47,9 +47,9 @@ void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
 #ifdef USE_MPI 
   /* calling MPI_Init if required and returning a copy of MPI_COMM_WORLD */
-  yac_world_comm = mpi_comm_new();
+  yac_world_comm = yac_mpi_comm_new();
 #else
-  yac_world_comm = local_comm_new();
+  yac_world_comm = yac_local_comm_new();
 #endif
 
   return;

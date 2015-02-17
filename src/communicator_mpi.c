@@ -262,7 +262,7 @@ static struct communicator * mpi_comm_new_(MPI_Comm mpi_comm) {
    return (struct communicator *)comm;
 }
 
-struct communicator * mpi_comm_new() {
+struct communicator * yac_mpi_comm_new() {
 
    init_mpi_env();
 
@@ -1136,7 +1136,7 @@ static void comm_finalize_mpi() {
 
 #else
 
-static struct communicator * mpi_comm_new(struct communicator * comm) {
+struct communicator * yac_mpi_comm_new(struct communicator * comm) {
    yac_internal_abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
    return NULL;
 }

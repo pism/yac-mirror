@@ -535,8 +535,7 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
 
   return area = 0.5 * sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2] );
 
-};
-
+}
 
  /*
   * source code is originally based on code by Robert Oehmke of Earth System Modeling

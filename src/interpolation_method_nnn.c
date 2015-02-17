@@ -81,8 +81,6 @@
 #include "geometry.h"
 #include "grid.h"
 
-#define MIN(a,b) ((a) < (b) ? (a) : (b))
-
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
