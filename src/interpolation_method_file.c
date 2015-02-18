@@ -205,7 +205,7 @@ struct search_data_file {
   unsigned num_io_procs;      //!< number of io processes
   unsigned io_proc_step;      //!< stride between io process ranks (first rank is 0)
 
-  //! \TODO put this into intermediate search_data?
+  //! \todo put this into intermediate search_data?
   unsigned * local_src_ids;
   unsigned * subdomain_ids;
 

@@ -56,7 +56,7 @@
  * @param[in] points_idx    which points set of the field is to be used for the
  *                          interpolation
  * @param[in] location      location of the data points
- * @param[in] filenname     name of file that contains the link and weights
+ * @param[in] file_name     name of file that contains the link and weights
  *                          information
  */
 struct interpolation_method *

@@ -823,8 +823,8 @@ static void inverse ( double* A, int n ) {
   *
   *  @param[in]  A          matrix A
   *  @param[out] B          transposed of A
-  *  @param[in]  m          number of rows (columns) of A (B)
-  *  @param[in]  n          number of columns (rows) of A (B)
+  *  @param[in]  M          number of rows (columns) of A (B)
+  *  @param[in]  N          number of columns (rows) of A (B)
   *
  **/
 
