@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <project basedir="." default="build" name="CouplingGUI">
+    
     <property environment="env"/>
+    <property name="source.dir" location="src"/>
+  	<property name="build.dir" location="bin"/>
+  	<property name="doc.dir" location="doc"/>
+  	<property name="main.class" value="de.mpg.mpimet.yacgui.ui.CouplingGui"/>
+  	
+  	<!-- javadoc packages -->
+	<property name="packages" value="de.mpg.mpimet.yacgui.*"/>
+    
+    
     <property name="junit.output.dir" value="junit"/>
     <property name="debuglevel" value="source,lines,vars"/>
     <property name="target" value="1.7"/>
@@ -48,7 +58,7 @@
     <target name="create_run_jar" depends="build">
    		<jar destfile= "./CouplingGui.jar" >
        		<manifest>
-           		<attribute name="Main-Class" value="de.mpg.mpimet.yacgui.ui.CouplingGui"/>
+           		<attribute name="Main-Class" value="${main.class}"/>
 	        </manifest>
 	        <fileset dir="./bin"/>
 	        <zipfileset dir="./lib"/>
@@ -57,10 +67,19 @@
 	</target>
     
     <target name="CouplingGui">
-        <java classname="de.mpg.mpimet.yacgui.ui.CouplingGui" failonerror="true" fork="yes">
+        <java classname="${main.class}" failonerror="true" fork="yes">
             <jvmarg line="-Dsun.awt.disablegrab=true"/>
             <classpath refid="CouplingGUI.classpath"/>
         </java>
+    </target>
+    
+    <target name="generate_javadoc" depends="clean_javadoc" description="generate documentation">
+        <mkdir dir="${doc.dir}"/>
+        <javadoc sourcepath="${source.dir}" destdir="${doc.dir}" version="true" classpathref="CouplingGUI.classpath" packagenames="${packages}" access="private"/>
+    </target>
+    
+    <target name="clean_javadoc">
+        <delete dir="${doc.dir}"/>
     </target>
     
 </project>
