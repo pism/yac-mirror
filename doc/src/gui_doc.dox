@@ -28,7 +28,25 @@
  * java -jar CouplingGui.jar
  * \endcode
  *
+ * or with help of ant:
+ *
+ * \code
+ * ant CouplingGui
+ * \endcode
+ *
  * These commands should build and run the project without errors. If everything
  * works as expected, a Java Swing panel should show up.
+ *
+ * To generate updated javadoc documentation based on the current code, run the command:
+ *
+ * \code
+ * ant generate_javadoc
+ * \endcode
+ * 
+ * or direct command
+ *
+ * \code
+ * javadoc -version -private -d doc -classpath lib/junit-4.8.1.jar -sourcepath src -subpackages de.mpg.mpimet.yacgui
+ * \endcode
  *
  */
