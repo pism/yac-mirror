@@ -373,10 +373,11 @@ int main (void) {
       unlink(file_name);
    }
 
-   { // simple weight file interpolation (multiple links per target point) with
-     // two source processes and a single target process the source fields have
-     // two struct points per subdomain (the test check how the interpolation
-     // methods handle NULL target coordinates )
+   { // simple weight file interpolation (multiple links per target point, not
+     // all required source points are available) with two source processes and
+     // a single target process the source fields have two struct points per
+     // subdomain (the test check how the interpolation methods handle NULL
+     // target coordiantes)
 
       // the global domain is a 4x2 grid:
       //       08--14--09--15--10--16--11
@@ -413,20 +414,23 @@ int main (void) {
                             2, 2, 2, 2,
                             3, 3, 3, 3,
                             4, 4, 4, 4,
-                            5, 5, 5, 5};
+                            5, 5, 5, 5,
+                            6, 6, 6, 6};
       int src_indices[] = { 0, 1, 4, 5,
                             1, 2, 5, 6,
                             2, 3, 6, 7,
                             4, 5, 8, 9,
                             5, 6, 9,10,
-                            6, 7,10,11};
+                            6, 7,10,11,
+                            7, 8,12,11};
       double weights[] = {0.1,0.2,0.3,0.4,
                           0.5,0.6,0.7,0.8,
                           0.9,1.0,1.1,1.2,
                           1.3,1.4,1.5,1.6,
                           1.7,1.8,1.9,2.0,
-                          2.1,2.2,2.3,2.4};
-      unsigned num_links = 24;
+                          2.1,2.2,2.3,2.4,
+                          2.5,2.6,2.7,2.8};
+      unsigned num_links = 28;
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links);
@@ -566,8 +570,8 @@ int main (void) {
                                                            NULL}};
       struct interpolation_plan_element * interpolation_plan_element_stack[2][2] =
         {{NULL, NULL}, {NULL, NULL}};
-      int global_ids[2][3] = {{0,3,4}, {1,2,5}};
-      unsigned num_points = 3;
+      int global_ids[2][4] = {{0,3,4,6}, {1,2,5,6}};
+      unsigned num_points = 4;
       unsigned num_interpolated_points[2];
 
       yac_do_search_interpolation_method(method_stack[0],
