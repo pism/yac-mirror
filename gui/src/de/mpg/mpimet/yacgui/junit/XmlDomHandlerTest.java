@@ -387,11 +387,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 		}
 	}
 
-	/**
-	 * Test method for
-	 * {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#writeCouplingToFile(java.io.File, de.mpg.mpimet.yacgui.model.Model)}
-	 * .
-	 */
 	@Test
 	public void testWriteCouplingToFile() {
 		try {

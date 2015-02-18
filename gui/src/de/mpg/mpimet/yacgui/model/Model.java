@@ -772,8 +772,6 @@ public class Model {
 	 * Takes given Connections and transforms its data into a list of
 	 * TransientCouples.
 	 * 
-	 * @param connections
-	 *            Connections to transform into TransientCouples
 	 * @return list of TransientCouple
 	 */
 	private List<TransientCouple> createTransientCouplesFromConnections() {
@@ -788,7 +786,6 @@ public class Model {
 	 * Creates TransientCouples for the given Connection. As values, the default
 	 * values will be used:<br>
 	 * {@link Model#defaultTimestep}<br>
-	 * {@link Model#defaultInterpolationDoneBy}<br>
 	 * {@link Model#defaultInterpolations}<br>
 	 * {@link Model#defaultMaskValue}<br>
 	 * {@link Model#defaultDebugMode}<br>

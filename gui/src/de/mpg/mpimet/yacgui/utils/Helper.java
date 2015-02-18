@@ -129,9 +129,10 @@ public class Helper {
 		return names.isEmpty();
 	}
 	
-	/** 
-	 * @returns ImageIcon, or null if the path was invalid. 
-	 */
+    /**
+     * @param path
+     * @return ImageIcon, or null if the path was invalid.
+     */
     public static ImageIcon createImageIcon(String path) {
         java.net.URL imgURL = MenuPanel.class.getResource(path);
         if (imgURL != null) {

@@ -74,10 +74,12 @@ public class Connections {
 	 * <p>
 	 * Takes care of preventing duplicate entries and unwanted combinations.
 	 * 
-	 * @param connection
-	 *            to be added
+	 * @param sourceAlign
+	 * @param sourceIndex
+	 * @param targetIndex
+	 * @param hasInterpolation
+	 * @return connection
 	 * @throws IllegalConnectionException
-	 *             if unwanted combination or duplication occurs
 	 */
 	public Connection addConnection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation)
 			throws IllegalConnectionException {

@@ -6,7 +6,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 
 /**
- * Java representation of {@code<transient_couple>} xml element.
+ * Java representation of {@code <transient_couple>} xml element.
  * 
  * @author Maxim Yastremsky, Teresa Holfeld
  *
@@ -52,16 +52,17 @@ public class TransientCouple {
 	/**
 	 * Creates a new TransientCouple object with all member variables.
 	 * 
-	 * @param transientId ID referencing same Transient on both sides
-	 * @param sourceComponentRef sourceComponentRef component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
-	 * @param sourceTransientGridRefId ID referencing TransientGridRef on sourceComponentRef side
-	 * @param targetTransientGridRefId ID referencing TransientGridRef on targetComponentRef side
-	 * @param timestep time step
-	 * @param interpolationDoneBy first or second component, can be 1 or 2, otherwise an IllegalArgumentException is thrown
-	 * @param interpolations Interpolation sequence
-	 * @param maskValue mask value (optional, can be null)
-	 * @param debugMode DebugMode describing where the output will be done
-	 * @param enforceWriteRestart enforce write restart
+	 * @param transientId
+	 * @param sourceComponentRef
+	 * @param sourceTransientGridRefId
+	 * @param targetTransienGridtRefId
+	 * @param timestep
+	 * @param useSourceMask
+	 * @param useTargetMask
+	 * @param interpolations
+	 * @param maskValue
+	 * @param debugMode
+	 * @param enforceWriteRestart
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef,
 			int sourceTransientGridRefId, int targetTransienGridtRefId,

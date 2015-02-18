@@ -70,12 +70,9 @@ public class Component {
 	 * @param name
 	 * @param model
 	 * @param simulated
-	 * @param timestep
-	 * @param timestepUnit
 	 * @param transientGridRefs
 	 */
-	public Component(int id, String name, String model, String simulated,
-			Map<Integer, TransientGridRef> transientGridRefs) {
+	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs) {
 		this.schema = Schema.COUPLING;
 		this.id = id;
 		this.name = name;
