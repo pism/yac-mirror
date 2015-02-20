@@ -130,7 +130,7 @@ noinst_PROGRAMS =                                      \
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
-        test_interpolation_method_file.x    \ 
+        test_interpolation_method_file.x    \
         test_dummy_coupling.x               \
         test_dummy_coupling_c.x
 endif
