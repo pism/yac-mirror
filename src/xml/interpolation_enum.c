@@ -99,7 +99,7 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
    } else if (strcmp(interpolation, check) == 0) {
       return CHECK;
    } else {
-      return USER_FILE;
+      return UNDEFINED;
    }
 }
 
@@ -119,6 +119,6 @@ char * yac_verified_interpolation(const char * interpolation) {
    } else if (strcmp(interpolation, check) == 0) {
       return check;
    } else {
-      return user_file;
+      return NULL;
    }
 }

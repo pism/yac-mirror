@@ -34,6 +34,7 @@
 #define INTERPOLATION_ENUM_H_
 
 enum yac_interpolation_list {
+   UNDEFINED          = -1,
    AVERAGE            = 0,
    N_NEAREST_NEIGHBOR = 1,
    CONSERVATIVE       = 2,
