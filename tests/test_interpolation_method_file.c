@@ -60,6 +60,7 @@
 #ifdef HAVE_C_NETCDF
 
 double const tol = 1e-7;
+double const err_tol = 1e-14;
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -79,7 +80,7 @@ int main (void) {
    { // simple weight file interpolation (one link per target point) with two
      // source processes and a single target process the source fields have two
      // struct points per subdomain (the test check how the interpolation
-     // methods handle NULL target coordiantes )
+     // methods handle NULL target coordinates )
 
       // the global domain is a 4x2 grid:
       //       08--14--09--15--10--16--11
@@ -139,12 +140,12 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         grid_p1_src = yac_reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                           num_cells_src, cyclic_src);
-         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = yac_reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                           num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -181,10 +182,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5,1.5,2.5};
+         double coordinates_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -375,7 +376,7 @@ int main (void) {
    { // simple weight file interpolation (multiple links per target point) with
      // two source processes and a single target process the source fields have
      // two struct points per subdomain (the test check how the interpolation
-     // methods handle NULL target coordiantes )
+     // methods handle NULL target coordinates )
 
       // the global domain is a 4x2 grid:
       //       08--14--09--15--10--16--11
@@ -450,12 +451,12 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         grid_p1_src = yac_reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                           num_cells_src, cyclic_src);
-         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = yac_reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                           num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -492,10 +493,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5,1.5,2.5};
+         double coordinates_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -636,7 +637,7 @@ int main (void) {
             if (ref_global_ids[i][j] != global_ids[i][j])
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (fabs(send_buffer[i][j]-ref_out_data[i][j]) > err_tol)
                PUT_ERR("wrong result buffer\n");
          }
 
