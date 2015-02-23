@@ -123,6 +123,7 @@ struct transient {
         } patch_recovery;
         struct {
           enum yac_interpolation_list type;
+          enum yac_location location;
           char * filename;
         } user_file;
         struct {
@@ -599,23 +600,63 @@ void generate_transient_src(struct transient * transient) {
         yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
                                    "yet implemented!", __FILE__, __LINE__ );
 
+        /* test the location */
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "location" ) == 1) {
+            char const * point_location = NULL;
+
+            point_location =
+                yac_xml_get_interpolation_parameter_value_string(
+                  transient->couple_idx, transient->transient_idx, i, "location" );
+
+            if (strcmp(point_location,"CELL") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = CELL;
+            else if (strcmp(point_location,"CORNER") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = CORNER;
+            else if (strcmp(point_location,"EDGE") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = EDGE;
+            else
+              yac_internal_abort_message("ERROR: couple configuration: location not supported for "
+                                         "user defined weights!", __FILE__, __LINE__);
+
+            yac_xml_free_xml_string(point_location);
+
+            if ( transient->points != NULL &&
+                 transient->points[0] != NULL &&
+                 transient->points[0][transient->points_idx] != NULL ) {
+
+               enum yac_location test_location = transient->points[0][transient->points_idx]->location;
+
+               if ( transient->points[0][transient->points_idx]->location !=
+                    transient->data.src.interpolation_methods[i].user_file.location )
+
+                  yac_internal_abort_message("ERROR: couple configuration: locations "
+                                             "user defined weights!", __FILE__, __LINE__);
+            }
+        }
+
+        /* get the filename containing the weights */
+
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                  transient->transient_idx, i,
                                                  "filename" ) == 0)
-           yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
+
+          yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
                                       "containing weights defined by the user!", __FILE__, __LINE__);
 
         char const * filename = NULL;
 
-         filename =
-           yac_xml_get_interpolation_parameter_value_string(
-             transient->couple_idx, transient->transient_idx, i, "filename" );
+        filename =
+             yac_xml_get_interpolation_parameter_value_string(
+               transient->couple_idx, transient->transient_idx, i, "filename" );
 
-         transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
+        transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
 
-         strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
+        strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
 
-         yac_xml_free_xml_string(filename);
+        yac_xml_free_xml_string(filename);
 
         break;
       }
