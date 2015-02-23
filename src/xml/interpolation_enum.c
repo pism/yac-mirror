@@ -64,19 +64,19 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
 
 char * yac_interpolation_int_to_string(const int interpolation) {
    switch (interpolation) {
-   case (0):
-         return average;
    case (1):
-         return n_nearest_neighbor;
+         return average;
    case (2):
-         return conservative;
+         return n_nearest_neighbor;
    case (3):
-         return patch_recovery;
+         return conservative;
    case (4):
-         return fixed_value;
+         return patch_recovery;
    case (5):
-         return user_file;
+         return fixed_value;
    case (6):
+         return user_file;
+   case (7):
          return check;
    default:
       return NULL;
