@@ -267,6 +267,7 @@
         <xs:attribute name="user_value" type="xs:double" use="optional" />
         <xs:attribute name="constructor_key" type="xs:string" use="optional" />
         <xs:attribute name="do_search_key" type="xs:string" use="optional" />
+        <xs:attribute name="filename" type="xs:string" use="optional" />
       </xs:complexType>
     </xs:element>
   </xs:sequence>

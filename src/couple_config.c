@@ -52,6 +52,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
@@ -120,6 +121,10 @@ struct transient {
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
+        struct {
+          enum yac_interpolation_list type;
+          char * filename;
+        } user_file;
         struct {
           enum yac_interpolation_list type;
           double value;
@@ -295,6 +300,18 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .patch_recovery.extrapolation, transient->points_idx,
             transient->data.src.use_source_mask);
+        break;
+      }
+      case (USER_FILE):
+      {
+        interp_method =
+          yac_new_interpolation_method_file(
+            search, yac_get_coupling_field_domain(transient->field),
+            method_stack_name,
+            transient->num_pointsets,
+            transient->points_idx,
+            CELL, // transient->data.src.interpolation_methods[i].points[0][transient->points_idx]->location,
+            transient->data.src.interpolation_methods[i].user_file.filename);
         break;
       }
       case (FIXED_VALUE):
@@ -560,7 +577,8 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extrapolation = extrapolation;
         break;
       }
-      case (FIXED_VALUE): {
+      case (FIXED_VALUE):
+      {
         double fixed_value;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
@@ -576,9 +594,29 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i].fixed.value = fixed_value;
         break;
       }
-      case (USER_FILE): {
+      case (USER_FILE):
+      {
         yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
                                    "yet implemented!", __FILE__, __LINE__ );
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                 transient->transient_idx, i,
+                                                 "filename" ) == 0)
+           yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
+                                      "containing weights defined by the user!", __FILE__, __LINE__);
+
+        char const * filename = NULL;
+
+         filename =
+           yac_xml_get_interpolation_parameter_value_string(
+             transient->couple_idx, transient->transient_idx, i, "filename" );
+
+         transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
+
+         strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
+
+         yac_xml_free_xml_string(filename);
+
         break;
       }
       case (CHECK):
