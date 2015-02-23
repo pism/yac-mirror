@@ -60,12 +60,12 @@
  *                          information
  */
 struct interpolation_method *
-new_interpolation_method_file(struct global_search * search,
-                              struct domain * domain,
-                              char const * stack_name,
-                              unsigned num_pointsets,
-                              unsigned points_idx,
-                              enum yac_location location,
-                              char const * file_name);
+yac_new_interpolation_method_file(struct global_search * search,
+                                  struct domain * domain,
+                                  char const * stack_name,
+                                  unsigned num_pointsets,
+                                  unsigned points_idx,
+                                  enum yac_location location,
+                                  char const * file_name);
 
 #endif // INTERPOLATION_METHOD_FILE_H

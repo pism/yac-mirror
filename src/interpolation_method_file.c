@@ -1421,13 +1421,13 @@ setup_dist_src_indices(struct domain * domain,
  * constructor for interpolation method file
  */
 struct interpolation_method *
-new_interpolation_method_file(struct global_search * search,
-                              struct domain * domain,
-                              char const * stack_name,
-                              unsigned num_pointsets,
-                              unsigned points_idx,
-                              enum yac_location location,
-                              char const * file_name) {
+yac_new_interpolation_method_file(struct global_search * search,
+                                  struct domain * domain,
+                                  char const * stack_name,
+                                  unsigned num_pointsets,
+                                  unsigned points_idx,
+                                  enum yac_location location,
+                                  char const * file_name) {
 
   struct interpolation_method_file * method_file =
     malloc(1 * sizeof(*method_file));

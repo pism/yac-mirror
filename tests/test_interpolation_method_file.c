@@ -240,11 +240,11 @@ int main (void) {
       struct interpolation_method * method_fixed[2];
 
       method_file[0] =
-        new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
+                                          2, 0, CORNER, file_name);
       method_file[1] =
-        new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
+                                          2, 0, CORNER, file_name);
       method_fixed[0] = yac_new_interpolation_method_fixed(1337, search[0]);
       method_fixed[1] = yac_new_interpolation_method_fixed(1337, search[1]);
 
@@ -550,11 +550,11 @@ int main (void) {
       struct interpolation_method * method_file[2];
 
       method_file[0] =
-        new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
+                                          2, 0, CORNER, file_name);
       method_file[1] =
-        new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
+                                          2, 0, CORNER, file_name);
 
       //----------
       // do search
