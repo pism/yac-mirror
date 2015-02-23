@@ -38,7 +38,7 @@ static char n_nearest_neighbor[] = "n-nearest_neighbor";
 static char conservative[]       = "conservative";
 static char patch_recovery[]     = "patch_recovery";
 static char fixed_value[]        = "fixed_value";
-static char user_defined[]       = "user_defined";
+static char user_file[]          = "user_file";
 static char check[]              = "check";
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation) {
@@ -53,8 +53,8 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
          return patch_recovery;
    case (FIXED_VALUE):
          return fixed_value;
-   case (USER_DEFINED):
-         return user_defined;
+   case (USER_FILE):
+         return user_file;
    case (CHECK):
          return check;
    default:
@@ -75,7 +75,7 @@ char * yac_interpolation_int_to_string(const int interpolation) {
    case (4):
          return fixed_value;
    case (5):
-         return user_defined;
+         return user_file;
    case (6):
          return check;
    default:
@@ -94,12 +94,12 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
       return PATCH_RECOVERY;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return FIXED_VALUE;
-   } else if (strcmp(interpolation, user_defined) == 0) {
-      return USER_DEFINED;
+   } else if (strcmp(interpolation, user_file) == 0) {
+      return USER_FILE;
    } else if (strcmp(interpolation, check) == 0) {
       return CHECK;
    } else {
-      return USER_DEFINED;
+      return USER_FILE;
    }
 }
 
@@ -114,11 +114,11 @@ char * yac_verified_interpolation(const char * interpolation) {
       return patch_recovery;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return fixed_value;
-   } else if (strcmp(interpolation, user_defined) == 0) {
-      return user_defined;
+   } else if (strcmp(interpolation, user_file) == 0) {
+      return user_file;
    } else if (strcmp(interpolation, check) == 0) {
       return check;
    } else {
-      return user_defined;
+      return user_file;
    }
 }

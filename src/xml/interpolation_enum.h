@@ -39,7 +39,7 @@ enum yac_interpolation_list {
    CONSERVATIVE       = 2,
    PATCH_RECOVERY     = 3,
    FIXED_VALUE        = 4,
-   USER_DEFINED       = 5,
+   USER_FILE          = 5,
    CHECK              = 6
 };
 

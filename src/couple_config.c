@@ -576,7 +576,7 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i].fixed.value = fixed_value;
         break;
       }
-      case (USER_DEFINED): {
+      case (USER_FILE): {
         yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
                                    "yet implemented!", __FILE__, __LINE__ );
         break;
