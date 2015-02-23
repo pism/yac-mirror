@@ -41,25 +41,25 @@ EXTRA_DIST=             \
 	dummy_ocean_c.c       \
 	toy_coupling.c
 
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
+LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-toy_reg2d_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+toy_reg2d_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-toy_reg2d_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+toy_reg2d_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-toy_icon_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+toy_icon_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-toy_woa_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
+toy_woa_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB) $(NETCDF_C_LIB)
 

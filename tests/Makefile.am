@@ -244,7 +244,7 @@ test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c
 
 test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c tests.c
-test_interpolation_method_file_x_LDADD = $(LDADD) $(NETCDF_C_LIB)
+test_interpolation_method_file_x_LDADD = $(LDADD)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c
 
@@ -278,7 +278,7 @@ AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
             -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \
             -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
+LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
@@ -288,7 +288,7 @@ endif
 
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
-FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB)
+FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)
