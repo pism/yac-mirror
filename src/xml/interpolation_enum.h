@@ -34,16 +34,13 @@
 #define INTERPOLATION_ENUM_H_
 
 enum yac_interpolation_list {
-   BILINEAR           = 0,
-   BICUBIC            = 1,
-   AVERAGE            = 2,
-   N_NEAREST_NEIGHBOR = 3,
-   CONSERVATIVE       = 4,
-   INDEX_BASED        = 5,
-   PATCH_RECOVERY     = 6,
-   FIXED_VALUE        = 7,
-   USER_DEFINED       = 8,
-   CHECK              = 9
+   AVERAGE            = 0,
+   N_NEAREST_NEIGHBOR = 1,
+   CONSERVATIVE       = 2,
+   PATCH_RECOVERY     = 3,
+   FIXED_VALUE        = 4,
+   USER_DEFINED       = 5,
+   CHECK              = 6
 };
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation);

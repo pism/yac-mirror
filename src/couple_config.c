@@ -344,16 +344,6 @@ void generate_transient_src(struct transient * transient) {
 
     switch (transient->data.src.interpolation_methods[i].general.type) {
 
-      case (BILINEAR): {
-        yac_internal_abort_message("ERROR: start_search: bilinear interpolation not yet "
-                                   "implemented!", __FILE__, __LINE__ );
-        break;
-      }
-      case (BICUBIC): {
-        yac_internal_abort_message("ERROR: start_search: bicubic interpolation not yet "
-                                   "implemented!", __FILE__, __LINE__ );
-        break;
-      }
       case (AVERAGE): {
         unsigned partial_cov = 0;
 
@@ -509,11 +499,6 @@ void generate_transient_src(struct transient * transient) {
           .conservative.partial_cov = partial_cov;
         transient->data.src.interpolation_methods[i]
           .conservative.normalisation = normalisation;
-        break;
-      }
-      case (INDEX_BASED): {
-        yac_internal_abort_message("ERROR: start_search: index based repartitioning not "
-                                   "yet implemented!", __FILE__, __LINE__ );
         break;
       }
       case (PATCH_RECOVERY):

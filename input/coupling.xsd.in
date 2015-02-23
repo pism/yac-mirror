@@ -222,15 +222,13 @@
         <xs:attribute name="method" use="required">
           <xs:simpleType>
             <xs:restriction base="xs:string">
-              <xs:enumeration value="bilinear"/>
-              <xs:enumeration value="bicubic"/>
+              <xs:enumeration value="undefined"/>
               <xs:enumeration value="average"/>
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
-              <xs:enumeration value="index_based"/>
               <xs:enumeration value="patch_recovery"/>
               <xs:enumeration value="fixed_value"/>
-              <xs:enumeration value="user_defined"/>
+              <xs:enumeration value="user_file"/>
               <xs:enumeration value="check"/>
             </xs:restriction>
           </xs:simpleType>
