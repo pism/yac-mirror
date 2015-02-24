@@ -84,6 +84,8 @@ char * yac_interpolation_int_to_string(const int interpolation) {
 }
 
 enum yac_interpolation_list yac_interpolation_enum_from_string(const char * interpolation) {
+   if ( interpolation == NULL ) return UNDEFINED;
+
    if (strcmp(interpolation, average) == 0) {
       return AVERAGE;
    } else if (strcmp(interpolation, n_nearest_neighbor) == 0) {

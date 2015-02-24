@@ -358,7 +358,9 @@ void generate_transient_src(struct transient * transient) {
       yac_xml_get_interpolation_method(transient->couple_idx,
                                        transient->transient_idx, i);
 
-
+    if ( transient->data.src.interpolation_methods[i].general.type == UNDEFINED )
+      yac_internal_abort_message("ERROR: couple config: unsupported or undefined interpolation in xml file!",
+                                 __FILE__, __LINE__ );
 
     switch (transient->data.src.interpolation_methods[i].general.type) {
 
