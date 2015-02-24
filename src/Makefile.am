@@ -101,6 +101,8 @@ libyac_a_SOURCES =                              \
         interpolation_method_avg.h              \
         interpolation_method_conserv.c          \
         interpolation_method_conserv.h          \
+        interpolation_method_file.c             \
+        interpolation_method_file.h             \
         interpolation_method_fixed.c            \
         interpolation_method_fixed.h            \
         interpolation_method_nnn.c              \
@@ -139,7 +141,7 @@ libyac_a_SOURCES =                              \
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
-AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include $(XML2_C_INCLUDE)
+AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE)
 
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)

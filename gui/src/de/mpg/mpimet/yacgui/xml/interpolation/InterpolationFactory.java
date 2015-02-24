@@ -1,0 +1,215 @@
+package de.mpg.mpimet.yacgui.xml.interpolation;
+
+import java.util.List;
+
+import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
+import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+
+public class InterpolationFactory {
+	
+	
+	//TODO: refactor not sufficient methods
+	//TODO: why do we throw Errors not Exceptions?
+	
+	public static Interpolation createInterpolation(String method, List<String[]> attributes) {
+		if (!InterpolationMethod.isValidName(method)) {
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
+		}
+		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
+		
+		switch (interpolationMethod) {
+		case BILINEAR:
+			return createBilinear();
+		case BICUBIC:
+			return createBicubic();
+		case AVERAGE:
+			return createAverage(attributes);
+		case N_NEAREST_NEIGHBOR:
+			return createNNearestNeighbor(attributes);
+		case CONSERVATIVE:
+			return createConservative(attributes);
+		case INDEX_BASED:
+			return createIndexBased();
+		case PATCH_RECOVERY:
+			return createPatchRecovery(attributes);
+		case FIXED_VALUE:
+			return createFixedValue(attributes);
+		case USER_DEFINED:
+			return createUserDefined();
+		case CHECK:
+			return createCheck();
+		default:
+			throw new IllegalArgumentException("'" + method + "' is not a valid method");
+		}
+	}
+
+	private static BilinearInterpolation createBilinear() {
+		return new BilinearInterpolation();
+	}
+	
+	private static BicubicInterpolation createBicubic() {
+		return new BicubicInterpolation();
+	}
+	
+	private static AverageInterpolation createAverage(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 1);
+			
+			String[] attribute = attributes.get(0);
+			checkAttributeLength(attribute);
+			checkAttributeName(attribute, Dom.Attribute.PARTIAL_COVERAGE);
+			boolean partialCoverage = Boolean.parseBoolean(attribute[1]);
+			
+			return new AverageInterpolation(partialCoverage);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
+	}
+	
+	private static NNearestNeighborInterpolation createNNearestNeighbor(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 2);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.N);
+			
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			
+			int n = Integer.parseInt(attribute1[1]);
+			if (n < 1) {
+				throw new IllegalArgumentException("n must be bigger than 0");
+			}
+			if (!Weighted.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("Weighted String invalid");
+			}
+			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			
+			return new NNearestNeighborInterpolation(n, weighted);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
+	}
+	
+	//TODO: Due to the order of element attributes is not specified by XML standard
+	// we DO NOT have to assume proper order of attributes in coming list
+	// HUGE refactoring of all methods is needed
+	
+	//FIXME hot fix was made to check them in proper order, fix it later
+	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 3);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.ENFORCED_CONSERVATION);
+			
+			String[] attribute2 = attributes.get(2);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.PARTIAL_COVERAGE);
+			
+			String[] attribute3 = attributes.get(1);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.NORMALISATION);
+			
+			boolean enforcedConservation = Boolean.parseBoolean(attribute1[1]);
+			boolean partialCoverage = Boolean.parseBoolean(attribute2[1]);
+			
+			if (!Normalisation.isValidString(attribute3[1])) {
+				throw new IllegalArgumentException("Normalisation String invalid");
+			}
+			Normalisation normalisation = Normalisation.objectFromString(attribute3[1]);
+			return new ConservativeInterpolation(enforcedConservation, partialCoverage, normalisation);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
+	}
+	
+	private static IndexBasedInterpolation createIndexBased() {
+		return new IndexBasedInterpolation();
+	}
+	
+	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 4);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.ALLOW_EXTRAPOLATION);
+			
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.EXTEND_SOURCE_PATCH);
+			checkPositiveInteger(attribute2[1]);
+			
+			String[] attribute3 = attributes.get(3);
+			checkAttributeLength(attribute3);
+			checkAttributeName(attribute3, Dom.Attribute.POLYNOMIAL_ORDER);
+			checkPositiveInteger(attribute3[1]);
+			
+			String[] attribute4 = attributes.get(2);
+			checkAttributeLength(attribute4);
+			checkAttributeName(attribute4, Dom.Attribute.GAUSS_ORDER);
+			checkPositiveInteger(attribute4[1]);
+			
+			boolean allowExtrapolation = Boolean.parseBoolean(attribute1[1]);
+			int extendSourcePatch = Integer.parseInt(attribute2[1]);
+			int gaussOrder = Integer.parseInt(attribute3[1]);
+			int polynomialOrder = Integer.parseInt(attribute4[1]);
+			
+			return new PatchRecoveryInterpolation(allowExtrapolation, extendSourcePatch, polynomialOrder, gaussOrder);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
+	}
+	
+	private static FixedValueInterpolation createFixedValue(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 1);
+			String[] attribute = attributes.get(0);
+			checkAttributeLength(attribute);
+			checkAttributeName(attribute, Dom.Attribute.USER_VALUE);
+			double userValue = Double.parseDouble(attribute[1]);
+			return new FixedValueInterpolation(userValue);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
+	}
+	
+	private static UserDefinedInterpolation createUserDefined() {
+		return new UserDefinedInterpolation();
+	}
+	
+	private static CheckInterpolation createCheck() {
+		return new CheckInterpolation();
+	}
+	
+	private static void checkAttributesSize(List<String[]> attributes, int expectation) 
+			throws IllegalArgumentException {
+		if (attributes.size() != expectation) {
+			throw new IllegalArgumentException("attributes must be of size " + expectation);
+		}
+	}
+	
+	private static void checkAttributeLength(String[] attribute) throws IllegalArgumentException {
+		if (attribute.length != 2) {
+			throw new IllegalArgumentException("attribute must be of size 2");
+		}
+	}
+	
+	private static void checkAttributeName(String[] attribute, String expectation) {
+		if (!attribute[0].equals(expectation)) {
+			throw new IllegalArgumentException("attribute[0] must be " + expectation);
+		}
+	}
+	
+	private static void checkPositiveInteger(String attribute) {
+		int posInt = Integer.parseInt(attribute);
+		if (posInt < 1) {
+			throw new IllegalArgumentException("attribute must be positive integer");
+		}
+	}
+}

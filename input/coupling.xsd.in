@@ -222,15 +222,13 @@
         <xs:attribute name="method" use="required">
           <xs:simpleType>
             <xs:restriction base="xs:string">
-              <xs:enumeration value="bilinear"/>
-              <xs:enumeration value="bicubic"/>
+              <xs:enumeration value="undefined"/>
               <xs:enumeration value="average"/>
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
-              <xs:enumeration value="index_based"/>
               <xs:enumeration value="patch_recovery"/>
               <xs:enumeration value="fixed_value"/>
-              <xs:enumeration value="user_defined"/>
+              <xs:enumeration value="user_file"/>
               <xs:enumeration value="check"/>
             </xs:restriction>
           </xs:simpleType>
@@ -269,6 +267,8 @@
         <xs:attribute name="user_value" type="xs:double" use="optional" />
         <xs:attribute name="constructor_key" type="xs:string" use="optional" />
         <xs:attribute name="do_search_key" type="xs:string" use="optional" />
+        <xs:attribute name="filename" type="xs:string" use="optional" />
+        <xs:attribute name="location" type="xs:string" use="optional" />
       </xs:complexType>
     </xs:element>
   </xs:sequence>

@@ -254,18 +254,36 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
 
 /**
  * gets the halo points of a subdomain for a given rank
- * @param[in] subdomain
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
  * @param[out] global_ids array containing the global ids of points the are located on the process with the given rank
  * @param[out] local_ids array containing the local ids of points the are located on the process with the given rank
  * @param[in] rank the rank of a process in the domain communicator
- * @see get_num_halo_points
+ * @see yac_get_num_total_halo_points
  *
  * \remark the user is responsible for providing arrays that are big enough for global_ids and local_ids
  * \remark the user can provide NULL for global_ids and local_ids, in that case the respective information is not returned
  */
-void yac_get_halo_points(struct subdomain subdomain, enum yac_location data_location,
+void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
+                         enum yac_location data_location,
                          int * global_ids, unsigned * local_ids, unsigned rank);
+
+/**
+ * gets the non-halo points of a subdomain for a given rank
+ * @param[in] domain
+ * @param[in] subdomain_idx index of the respective %subdomain
+ * @param[in] data_location indicates whether the user wants the non-halo points
+ *                          of the corners, cell, or edges
+ * @param[out] global_ids   array containing the global ids of points the are
+ *                          located on the local process
+ * @see yac_get_num_total_halo_points
+ *
+ * \remark the user is responsible for providing arrays that are big enough for
+ *         global_ids
+ */
+void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
+                             enum yac_location data_location, int * global_ids);
 
 /**
  * gets the extents of a subdomain

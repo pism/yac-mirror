@@ -78,7 +78,7 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 	private int millis;
 
 	private Calendar calendar;
-	private xml.Calendar yacCalendar = util.Default.CALENDAR;
+	private de.mpg.mpimet.yacgui.xml.Calendar yacCalendar = de.mpg.mpimet.yacgui.utils.Default.CALENDAR;
 
 	public JTextFieldDateEditor() {
 		this(false, null, null, ' ');
@@ -446,7 +446,7 @@ public class JTextFieldDateEditor extends JFormattedTextField implements IDateEd
 	}
 
 	// YAC specific code begins
-	public void setYACCalendar(xml.Calendar cal) {
+	public void setYACCalendar(de.mpg.mpimet.yacgui.xml.Calendar cal) {
 		yacCalendar = cal;
 		
 		switch (cal) {
