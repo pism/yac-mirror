@@ -311,7 +311,7 @@ generate_interpolation_method_stack(
             method_stack_name,
             transient->num_pointsets,
             transient->points_idx,
-            CELL, // transient->data.src.interpolation_methods[i].points[0][transient->points_idx]->location,
+            transient->data.src.interpolation_methods[i].user_file.location,
             transient->data.src.interpolation_methods[i].user_file.filename);
         break;
       }
@@ -599,9 +599,6 @@ void generate_transient_src(struct transient * transient) {
       }
       case (USER_FILE):
       {
-        yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
-                                   "yet implemented!", __FILE__, __LINE__ );
-
         /* test the location */
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
@@ -628,8 +625,6 @@ void generate_transient_src(struct transient * transient) {
             if ( transient->points != NULL &&
                  transient->points[0] != NULL &&
                  transient->points[0][transient->points_idx] != NULL ) {
-
-               enum yac_location test_location = transient->points[0][transient->points_idx]->location;
 
                if ( transient->points[0][transient->points_idx]->location !=
                     transient->data.src.interpolation_methods[i].user_file.location )
@@ -993,7 +988,6 @@ int compare_transients_by_config(const void * a, const void * b) {
       if ((t_a->data.tgt.mask_handling == TGT_NO_INTERP) &&
           ((t_a->masks != NULL) || (t_b->masks != NULL))) {
 
-        
         if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
           for (unsigned i = 0; i < num_subdomains; ++i)
             for (unsigned j = 0; j < num_pointsets; ++j)
