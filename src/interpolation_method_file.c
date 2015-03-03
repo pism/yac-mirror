@@ -1576,12 +1576,13 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
  * for all local source indices the respective rank is set to -1
  * the subdomain_ids of remote source indices is set to -1
  */
-void lookup_local_global_src_ids(int * src_indices, unsigned * ranks,
-                                 unsigned num_src_indices, unsigned rank,
-                                 struct domain * domain,
-                                 enum yac_location location,
-                                 unsigned * subdomain_ids,
-                                 unsigned * local_src_ids) {
+static void
+lookup_local_global_src_ids(int * src_indices, unsigned * ranks,
+                            unsigned num_src_indices, unsigned rank,
+                            struct domain * domain,
+                            enum yac_location location,
+                            unsigned * subdomain_ids,
+                            unsigned * local_src_ids) {
 
   int * sorted_src_indices = malloc(num_src_indices *
                                     sizeof(*sorted_src_indices));
@@ -1737,7 +1738,7 @@ generate_interpolation_plan(struct search_data_file * search_data) {
 
   for (unsigned i = 0; i < method_file->num_pointsets; ++i)
     num_remote_points_per_points_set[i] = 0;
-  num_remote_points_per_points_set[method_file->num_pointsets] =
+  num_remote_points_per_points_set[method_file->points_idx] =
     num_remote_points;
 
   yac_init_interpolation_plan_element_wpointsum(
@@ -1771,7 +1772,6 @@ static void do_search_continue_file(void * user_data,
     yac_comm_cancel_recv(comm, search_data->tags.link_data_request_header);
     yac_comm_cancel_recv(comm, search_data->tags.src_indices_request_header);
   }
-
   //--------------------------------------------------------------
   // remove the points that are to be interpolated by another process
   //--------------------------------------------------------------
@@ -1869,7 +1869,7 @@ static void recv_link_data_callback(struct communicator * comm,
 
   if (--(search_data->num_open_msgs) == 0) {
 
-    unsigned * num_src_per_tgt = malloc(search_data->num_points *
+    unsigned * num_src_per_tgt = calloc(search_data->num_points,
                                         sizeof(*search_data->num_src_per_tgt));
 
     int * src_indices = NULL;
@@ -1945,6 +1945,10 @@ static void recv_link_data_callback(struct communicator * comm,
                                     sizeof(*tmp_global_ids));
       memcpy(tmp_global_ids, search_data->global_ids,
              search_data->num_points * sizeof(*tmp_global_ids));
+      int * tmp_num_src_per_tgt =
+        malloc(search_data->num_points * sizeof(*tmp_num_src_per_tgt));
+      memcpy(tmp_num_src_per_tgt, num_src_per_tgt,
+             search_data->num_points * sizeof(*tmp_num_src_per_tgt));
 
       double * tmp_x_coordinates = NULL;
       double * tmp_y_coordinates = NULL;
@@ -1964,7 +1968,7 @@ static void recv_link_data_callback(struct communicator * comm,
       for (unsigned i = 0, j = 0, k = num_interpolated_points;
            i < search_data->num_points; ++i) {
 
-        if (num_src_per_tgt[i] > 0) {
+        if (tmp_num_src_per_tgt[i] > 0) {
 
           if (i != j) {
             search_data->global_ids[j] = tmp_global_ids[i];
@@ -1972,7 +1976,7 @@ static void recv_link_data_callback(struct communicator * comm,
               search_data->x_coordinates[j] = tmp_x_coordinates[i];
               search_data->y_coordinates[j] = tmp_y_coordinates[i];
             }
-            num_src_per_tgt[j] = num_src_per_tgt[i];
+            num_src_per_tgt[j] = tmp_num_src_per_tgt[i];
           }
           j++;
         } else {
@@ -1982,11 +1986,13 @@ static void recv_link_data_callback(struct communicator * comm,
               search_data->x_coordinates[k] = tmp_x_coordinates[i];
               search_data->y_coordinates[k] = tmp_y_coordinates[i];
             }
+            num_src_per_tgt[k] = 0;
           }
           k++;
         }
       }
 
+      free(tmp_num_src_per_tgt);
       free(tmp_global_ids);
       free(tmp_x_coordinates);
       free(tmp_y_coordinates);

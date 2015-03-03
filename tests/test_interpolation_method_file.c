@@ -54,7 +54,6 @@
 #include "domain.h"
 #include "global_search.h"
 #include "interpolation_method_file.h"
-#include "interpolation_method_fixed.h"
 #include "utils.h"
 
 #ifdef HAVE_C_NETCDF
@@ -237,39 +236,34 @@ int main (void) {
       //----------------------------------------
 
       struct interpolation_method * method_file[2];
-      struct interpolation_method * method_fixed[2];
 
       method_file[0] =
-        yac_new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                          2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
+                                          "file stack", 2, 0, CORNER, file_name);
       method_file[1] =
-        yac_new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                          2, 0, CORNER, file_name);
-      method_fixed[0] = yac_new_interpolation_method_fixed(1337, search[0]);
-      method_fixed[1] = yac_new_interpolation_method_fixed(1337, search[1]);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
+                                          "file stack", 2, 0, CORNER, file_name);
 
       //----------
       // do search
       //----------
 
-      struct interpolation_method * method_stack[2][3] = {{method_file[0],
-                                                           method_fixed[0],
+      struct interpolation_method * method_stack[2][2] = {{method_file[0],
                                                            NULL},
                                                           {method_file[1],
-                                                           method_fixed[1],
                                                            NULL}};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2][3] = {{NULL, NULL, NULL},
-                                                                    {NULL, NULL, NULL}};
+      struct interpolation_plan_element *
+        interpolation_plan_element_stack[2][2] = {{NULL, NULL}, {NULL, NULL}};
       int global_ids[2][9] = {{0,1,2,3,4,5,6,7,8}, {0,1,2,3,4,5,6,7,8}};
       unsigned num_points = 9;
-      unsigned num_interpolated_points[2][2];
+      unsigned num_interpolated_points[2];
 
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[0], 2);
+         num_points, num_interpolated_points+0, 2);
       yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[1], 2);
+         num_points, num_interpolated_points+1, 2);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -308,17 +302,15 @@ int main (void) {
       check_data_request(data_request[0], ref_data_request[0], 2);
       check_data_request(data_request[1], ref_data_request[1], 2);
 
-      unsigned ref_num_interpolated_points[2][2] = {{0,0},{9,0}};
+      unsigned ref_num_interpolated_points[2] = {0,9};
       unsigned ref_num_interpolated_points_per_process[2] =
-         {ref_num_interpolated_points[0][0] + ref_num_interpolated_points[0][1],
-          ref_num_interpolated_points[1][0] + ref_num_interpolated_points[1][1]};
+         {ref_num_interpolated_points[0], ref_num_interpolated_points[1]};
       int ref_global_ids[2][9] = {{0},{0,1,2,3,4,5,6,7,8}};
       double ref_out_data[2][9] = {{0},{0*0,1*1,2*2,3*3,4*4,5*5,6*6,7*7,8*8}};
 
       for (unsigned i = 0; i < 2; ++i)
-         for (unsigned j = 0; j < 2; ++j)
-            if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
-               PUT_ERR("wrong number of interpolated points\n");
+         if (ref_num_interpolated_points[i] != num_interpolated_points[i])
+            PUT_ERR("wrong number of interpolated points\n");
 
       for (unsigned i = 0; i < 2; ++i)
          for (unsigned j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
@@ -554,11 +546,11 @@ int main (void) {
       struct interpolation_method * method_file[2];
 
       method_file[0] =
-        yac_new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                          2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
+                                          "file stack", 2, 0, CORNER, file_name);
       method_file[1] =
-        yac_new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                          2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
+                                          "file stack", 2, 0, CORNER, file_name);
 
       //----------
       // do search
