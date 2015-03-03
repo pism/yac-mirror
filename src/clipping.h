@@ -71,6 +71,14 @@ void yac_cell_clipping (unsigned N,
                         struct grid_cell target_cell,
                         struct grid_cell * overlap_buffer);
 
+/** \example test_partial_areas.c
+ * This contains examples on how to use \ref yac_compute_overlap_areas.
+ */
+
+/** \example test_compute_overlap_area.c
+ * This contains examples on how to use \ref yac_compute_overlap_areas.
+ */
+
 /**
   * \brief calculates partial areas for all overlapping parts of the source
   *        cells with triangular target cells. This is required for

@@ -37,14 +37,9 @@
 
 #include "interpolation_method.h"
 
- /** \example test_interpolation_method_file.c
- * This shows how the file interpolation works
- */
-
-/** \example test_interpolation_method_file_parallel.c
- * This contains a parallel example for the file interpolation method. The
- * example uses four source processes and one target process.
- */
+/** \example test_interpolation_method_file.c
+* This shows how the file interpolation works
+*/
  
 /**
  * constructor for a interpolation method of type interpolation_method_file

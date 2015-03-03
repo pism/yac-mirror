@@ -53,6 +53,32 @@
  * \ref test_field_interpolation_parallel.c the data distribution is more
  * complex and it makes use of masks.
  */
+
+/**
+ * \example test_field_interpolation_parallel3.c
+ * This contains a parallel example for the usage of field interpolation. The
+ * example uses two source and two target processes. In addition to
+ * \ref test_field_interpolation_parallel.c the data distribution is more
+ * complex, it makes use of masks and has multiple points per subdomain.
+ */
+
+/**
+ * \example test_field_interpolation_parallel4.c
+ * This contains a parallel example for the usage of field interpolation. The
+ * example uses two source and two target processes. In addition to
+ * \ref test_field_interpolation_parallel.c the data distribution is more
+ * complex, it makes use of masks and has multiple points per subdomain.
+ * However, for the points no coordinates are provided.
+ */
+
+/**
+ * \example test_field_interpolation_parallel5.c
+ * This contains a parallel example for the usage of field interpolation and
+ * how to write an interpolation stack to a file. The example uses four source
+ * and four target processes. For the interpolation a previously generated
+ * weight file is used in combination with an average interpolation. The
+ * combination of both interpolations is written to a weight file.
+ */
  
 typedef struct field_interpolation_gen * field_interpolation_gen;
 typedef struct field_interpolation * field_interpolation;

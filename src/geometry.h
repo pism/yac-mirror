@@ -37,6 +37,10 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+/** \example test_geometry.c
+ * This contains some tests for basic routines of \ref geometry.h.
+ */
+
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
 
@@ -115,10 +119,6 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
  */
 int yac_point_in_cell (struct point point, double point_coords[3],
                        struct grid_cell cell);
-
-/** \example test_point_in_cell.c
- * This contains examples on how to use point_in_cell.
- */
 
 /**
  * checks whether a given point is within a given cell \n

@@ -61,7 +61,9 @@
  * \ref config_xml_example_doc
  */
 
-
+/** \example test_config_xml.c
+ * This example shows how to use the XML interface routines
+ */
 
 //* typedefs, enums ***********************************************************/
 
