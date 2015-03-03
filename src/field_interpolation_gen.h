@@ -97,12 +97,16 @@ struct field_interpolation {
  * @param[in] methods                 interpolation methods that are to be used
  *                                    for the interpolation
  * @param[in] points_idx              which points set of the domain is to be
- *                                     interpolated
+ *                                    interpolated
+ * @param[in] weight_file_name        if != NULL the result of the interpolation
+ *                                    will be written to the file
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
  * \remarks - methods argument is ignored on processes that are no source
  * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
+ * \remarks - not all interpolations support the writing of the result to file
+ *            (e.g. interpolation method fixed)
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen(struct points *** points,
@@ -112,7 +116,8 @@ yac_new_field_interpolation_gen(struct points *** points,
                                 const char * other_field_config_name,
                                 unsigned is_source, unsigned is_target,
                                 struct interpolation_method ** methods,
-                                unsigned points_idx);
+                                unsigned points_idx,
+                                char const * weight_file_name);
 
 /**
  * generates a field interpolation generator
@@ -129,11 +134,15 @@ yac_new_field_interpolation_gen(struct points *** points,
  *                                    interpolation
  * @param[in] points_idx              which points set is to of the domain is to interpolated
  * @param[in] mask_handling           how to handle masked target points
+ * @param[in] weight_file_name        if != NULL the result of the interpolation
+ *                                    will be written to the file
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
  * \remarks - methods argument is ignored on processes that are no source
  * \remarks - points_idx and mask_handling arguments are ignored on processes that are no target
+ * \remarks - not all interpolations support the writing of the result to file
+ *            (e.g. interpolation method fixed)
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_mask(struct points *** points,
@@ -146,7 +155,8 @@ yac_new_field_interpolation_gen_mask(struct points *** points,
                                  struct interpolation_method ** methods,
                                  unsigned points_idx,
                                  enum yac_field_interpolation_tgt_mask_handling
-                                   mask_handling);
+                                   mask_handling,
+                                 char const * weight_file_name);
 
 void yac_enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 

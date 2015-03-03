@@ -1369,7 +1369,7 @@ setup_dist_src_indices(struct domain * domain,
 
     pre_dist_src_indices->tags = tags;
     pre_dist_src_indices->num_open_msgs =
-      MIN((unsigned)sqrtf((float)comm_size), comm_size - comm_rank);
+      MIN(io_proc_step, comm_size - comm_rank);
     pre_dist_src_indices->num_io_procs = num_io_procs;
     pre_dist_src_indices->num_src_indices_per_rank =
       calloc(pre_dist_src_indices->num_open_msgs,
@@ -1407,10 +1407,10 @@ setup_dist_src_indices(struct domain * domain,
 
     if (total_num_src_indices > 0)
       yac_comm_bsend(src_indices, total_num_src_indices, COMM_INT,
-                     comm_rank - (comm_rank%(unsigned)sqrtf((float)comm_size)),
+                     comm_rank - (comm_rank%io_proc_step),
                      tags.dist_src_indices_1, comm);
     yac_comm_bsend(&total_num_src_indices, 1, COMM_UINT,
-                   comm_rank - (comm_rank%(unsigned)sqrtf((float)comm_size)),
+                   comm_rank - (comm_rank%io_proc_step),
                    tags.dist_src_indices_1_header, comm);
 
     free(src_indices);

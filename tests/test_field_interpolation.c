@@ -42,7 +42,6 @@
 #include "global_search.h"
 #include "fields.h"
 #include "interpolation_method_fixed.h"
-#include "interpolation_method_avg.h"
 #include "field_interpolation_gen.h"
 #include "utils.h"
 
@@ -190,10 +189,10 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0);
+                                        interpolation_method_stack, 0, NULL);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0);
+                                        "source field", 0, 1, NULL, 0, NULL);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
@@ -405,10 +404,10 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0);
+                                        interpolation_method_stack, 0, NULL);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0);
+                                        "source field", 0, 1, NULL, 0, NULL);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 

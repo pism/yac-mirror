@@ -30,6 +30,14 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#ifdef HAVE_C_NETCDF
+#include <netcdf.h>
+#endif
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -65,6 +73,8 @@ struct field_interpolation_gen_src_tags {
    unsigned halo_recv;
    unsigned halo_data_send;
    unsigned halo_data_recv;
+   unsigned halo_exchange_send;
+   unsigned halo_exchange_recv;
    unsigned tgt_point_location_recv;
 };
 
@@ -82,7 +92,7 @@ static struct field_interpolation_vtable field_interpolation_src_vtable = {
                                        field_interpolation_src_get,
                                        field_interpolation_src_delete};
 
-//! \todo check which tags are acutually needed
+//! \todo check which tags are actually needed
 struct field_interpolation_src_tags {
 
    unsigned halo_exchange_send;
@@ -103,6 +113,49 @@ struct field_interpolation_gen_request {
    enum yac_location point_location;
 
    unsigned rank;
+};
+
+struct link {
+
+  int src_index;
+  int tgt_index;
+  double * weights;
+};
+
+struct temp_link_data_tags {
+
+  unsigned link_reorder;
+  unsigned link_reorder_header;
+  unsigned link_gather;
+  unsigned link_gather_header;
+  unsigned min_max;
+};
+
+struct temp_link_data {
+
+  struct temp_link_data_tags tags;
+
+  char * weight_file_name;
+
+  unsigned num_open_msgs;
+
+  unsigned num_io_procs;
+  unsigned io_proc_step;
+
+  unsigned total_num_links;
+  unsigned max_num_weights_per_link;
+
+  int min_tgt_index;
+  int max_tgt_index;
+
+  unsigned * num_links_per_proc;
+  int ** src_indices_per_proc;
+  int ** tgt_indices_per_proc;
+  double ** weights_per_proc;
+  unsigned * max_num_weights_per_link_per_proc;
+
+  unsigned * total_num_links_per_io_proc;
+  unsigned * num_links_per_io_proc;
 };
 
 struct field_interpolation_data_src {
@@ -152,7 +205,14 @@ struct field_interpolation_gen_src {
    struct global_search * search;
    struct interpolation_method ** methods;
 
+   char * weight_file_name;
+   unsigned * num_interpolated_points_per_method;
+   int * collected_global_ids;
+   enum yac_location * locations;
+   unsigned num_interpolation_methods;
+
    struct field_interpolation_gen_src_tags tags;
+   struct temp_link_data_tags link_data_tags;
 
    struct field_interpolation_data_src * interp_data;
 };
@@ -220,8 +280,15 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    char const * str_point_data_header          = "point data header";
    char const * str_halo                       = "halo init header";
    char const * str_halo_data                  = "halo init data";
+   char const * str_halo_exchange              = "halo init data exchange";
    char const * str_point_data                 = "point data";
    char const * str_tgt_point_location_recv    = "tgt point location";
+
+   char const * str_link_reorder               = "link reorder";
+   char const * str_link_reorder_header        = "link reorder header";
+   char const * str_link_gather                = "link gather";
+   char const * str_link_gather_header         = "link gather header";
+   char const * str_min_max                    = "min max";
 
    struct global_search * search;
 
@@ -244,7 +311,7 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_tgt_point_location_recv);
+   max_tag_strlen = strlen(str_halo_exchange);
 
    unsigned max_str_buf_size;
 
@@ -284,9 +351,36 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
                        remote_field_name, local_field_name, str_halo_data);
    interp_src->tags.halo_data_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
 
+   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_halo_exchange);
+   interp_src->tags.halo_exchange_send = yac_get_unique_comm_tag(halo_comm, str_buf);
+   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_halo_exchange);
+   interp_src->tags.halo_exchange_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
+
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
                        local_field_name, remote_field_name, str_tgt_point_location_recv);
    interp_src->tags.tgt_point_location_recv = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_link_reorder);
+   interp_src->link_data_tags.link_reorder = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_link_reorder_header);
+   interp_src->link_data_tags.link_reorder_header = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_link_gather);
+   interp_src->link_data_tags.link_gather = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_link_gather_header);
+   interp_src->link_data_tags.link_gather_header = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_min_max);
+   interp_src->link_data_tags.min_max = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -368,6 +462,8 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
 
    search_data->collected_global_ids = malloc(search_data->total_num_points *
       sizeof(*(search_data->collected_global_ids)));
+   search_data->interp_src->collected_global_ids =
+      search_data->collected_global_ids;
    if (point_coordinates_are_available) {
       search_data->collected_x_coordinates = malloc(search_data->total_num_points *
          sizeof(*(search_data->collected_x_coordinates)));
@@ -627,6 +723,10 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
       interp_src->interp_data->send_ranks[i] = target_requests[i].rank;
    }
 
+   // bring collected_global_ids into original order
+   yac_quicksort_index(global_id_idx, total_num_interpolated_points,
+                       collected_global_ids);
+
    free(global_id_idx);
 }
 
@@ -738,6 +838,883 @@ send_halo_requests(struct field_interpolation_gen_src * interp_src,
    free(send_buffer);
 }
 
+static void
+cleanup_search_data(struct temp_point_search_data * search_data) {
+
+   // free search_data
+   for (unsigned i = 0; i < search_data->num_target_requests; ++i) {
+      free(search_data->target_requests[i].x_coordinates);
+      free(search_data->target_requests[i].y_coordinates);
+      free(search_data->target_requests[i].global_ids);
+   }
+   free(search_data->target_requests);
+   free(search_data->collected_x_coordinates);
+   free(search_data->collected_y_coordinates);
+   free(search_data);
+}
+
+#ifdef HAVE_C_NETCDF
+static void handle_error(int status) {
+  const char *err_string;
+  err_string = nc_strerror(status);
+  printf ("%s \n", err_string);
+  if (status != NC_NOERR) {
+    exit(EXIT_FAILURE);
+  }
+}
+
+/**
+ * write link data to file
+ */
+static void
+write_links_to_file(char const * file_name, struct link * links,
+                    unsigned num_links, unsigned num_weights_per_link,
+                    unsigned file_link_offset) {
+
+  int ncid, status;
+
+  // create file
+  status = nc_open(file_name, NC_WRITE | NC_SHARE, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  // inquire variable ids
+
+  int var_src_add_id, var_dst_add_id, var_weight_id;
+  status = nc_inq_varid(ncid, "src_address", &var_src_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_varid(ncid, "dst_address", &var_dst_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_varid(ncid, "remap_matrix", &var_weight_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  // write mapping data
+
+  int * src_address = malloc(num_links * sizeof(*src_address));
+  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+  double * weights =
+    malloc(num_links * num_weights_per_link * sizeof(*weights));
+
+  for (unsigned i = 0; i < num_links; i++) {
+    src_address[i] = links[i].src_index + 1;
+    tgt_address[i] = links[i].tgt_index + 1;
+    memcpy(weights + i * num_weights_per_link, links[i].weights,
+           num_weights_per_link * sizeof(*weights));
+  }
+
+  size_t start[2] = {file_link_offset, 0};
+  size_t count[2] = {num_links, num_weights_per_link};
+  status = nc_put_vara_int(ncid, var_src_add_id, start, count, src_address);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_put_vara_int(ncid, var_dst_add_id, start, count, tgt_address);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_put_vara_double(ncid, var_weight_id, start, count, weights);
+  if (status != NC_NOERR) handle_error(status);
+
+  free(src_address);
+  free(tgt_address);
+  free(weights);
+
+  // close file
+  status = nc_close(ncid);
+  if (status != NC_NOERR) handle_error(status);
+}
+#else
+static void
+write_links_to_file(char const * file_name, struct link * links,
+                    unsigned num_links, unsigned num_weights_per_link,
+                    unsigned file_link_offset) {
+
+  yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
+                             __FILE__, __LINE__);
+}
+#endif // HAVE_C_NETCDF
+
+static int compare_links (const void * a, const void * b)
+{
+  struct link * link_a = (struct link*)a;
+  struct link * link_b = (struct link*)b;
+
+  if (link_a->tgt_index != link_b->tgt_index)
+    return ( link_a->tgt_index - link_b->tgt_index );
+  else
+    return ( link_a->src_index - link_b->src_index );
+}
+
+/**
+ * receives link data from other io processes
+ * once all link data is received, it is sorted among the io processes
+ */
+static void
+reorder_link_data_callback(struct communicator * comm,
+                           struct comm_message msg, void * user_data) {
+
+  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+
+  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
+
+  for (unsigned i = 0; i < temp_link_data->num_io_procs; ++i)
+    temp_link_data->total_num_links_per_io_proc[i] += num_links_per_io_proc[i];
+
+  unsigned recv_buffer_size =
+    num_links_per_io_proc[temp_link_data->num_io_procs];
+  void * recv_buffer = malloc(recv_buffer_size);
+
+  if (recv_buffer_size > 0)
+    yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
+                  temp_link_data->tags.link_reorder, comm);
+
+  unsigned num_links =
+    num_links_per_io_proc[msg.dst_rank / temp_link_data->io_proc_step];
+
+  unsigned idx = msg.src_rank / temp_link_data->io_proc_step;
+
+  int position = 0;
+
+  temp_link_data->src_indices_per_proc[idx] =
+    malloc(num_links * sizeof(**temp_link_data->src_indices_per_proc));
+  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+                  temp_link_data->src_indices_per_proc[idx], num_links,
+                  COMM_INT, comm);
+  temp_link_data->tgt_indices_per_proc[idx] =
+    malloc(num_links * sizeof(**temp_link_data->tgt_indices_per_proc));
+  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+                  temp_link_data->tgt_indices_per_proc[idx], num_links,
+                  COMM_INT, comm);
+  temp_link_data->weights_per_proc[idx] =
+    malloc(num_links * temp_link_data->max_num_weights_per_link *
+           sizeof(**temp_link_data->weights_per_proc));
+  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+                  temp_link_data->weights_per_proc[idx], num_links *
+                  temp_link_data->max_num_weights_per_link, COMM_DBLE, comm);
+  temp_link_data->num_links_per_io_proc[idx] = num_links;
+
+  free(recv_buffer);
+
+  // if all link data has been receive
+  if (!--(temp_link_data->num_open_msgs)) {
+
+    unsigned idx = msg.dst_rank / temp_link_data->io_proc_step;
+    unsigned num_links = temp_link_data->total_num_links_per_io_proc[idx];
+
+    double * weights =
+      malloc(num_links * temp_link_data->max_num_weights_per_link *
+             sizeof(*weights));
+    struct link * links = malloc(num_links * sizeof(*links));
+
+    for (unsigned i = 0, j = 0; i < temp_link_data->num_io_procs; ++i) {
+
+      for (unsigned k = 0; k < temp_link_data->num_links_per_io_proc[i]; ++k, ++j) {
+
+        links[j].src_index = temp_link_data->src_indices_per_proc[i][k];
+        links[j].tgt_index = temp_link_data->tgt_indices_per_proc[i][k];
+        links[j].weights =
+          weights + j * temp_link_data->max_num_weights_per_link;
+        memcpy(links[j].weights, temp_link_data->weights_per_proc[i] + k,
+               temp_link_data->max_num_weights_per_link * sizeof(*weights));
+      }
+
+      free(temp_link_data->src_indices_per_proc[i]);
+      free(temp_link_data->tgt_indices_per_proc[i]);
+      free(temp_link_data->weights_per_proc[i]);
+    }
+
+    free(temp_link_data->num_links_per_io_proc);
+    free(temp_link_data->src_indices_per_proc);
+    free(temp_link_data->tgt_indices_per_proc);
+    free(temp_link_data->weights_per_proc);
+
+    qsort(links, num_links, sizeof(*links), compare_links);
+
+    unsigned file_link_offset = 0;
+
+    for (unsigned i = 0; i < msg.dst_rank / temp_link_data->io_proc_step; ++i)
+      file_link_offset += temp_link_data->total_num_links_per_io_proc[i];
+    free(temp_link_data->total_num_links_per_io_proc);
+
+    // write link data to file
+    write_links_to_file(temp_link_data->weight_file_name, links, num_links,
+                        temp_link_data->max_num_weights_per_link,
+                        file_link_offset);
+
+    free(temp_link_data);
+    free(links);
+    free(weights);
+  } else {
+
+    // set up new receive for the link data from the other io processes
+    yac_comm_recv_callback(temp_link_data->num_io_procs + 1, COMM_UINT,
+                           COMM_ANYSOURCE,
+                           temp_link_data->tags.link_reorder_header, comm,
+                           temp_link_data, reorder_link_data_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  }
+}
+
+#ifdef HAVE_C_NETCDF
+/**
+ * create a link file with basic meta data
+ */
+static void
+create_link_file(char const * file_name, unsigned num_links,
+                 unsigned num_weights_per_link) {
+
+  int ncid, status;
+
+  // create file
+  status = nc_create(file_name, NC_CLOBBER, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  int dim_weight_id[2];
+
+  // define map size dimensions
+  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "num_wgts", num_weights_per_link,
+                      &dim_weight_id[1]);
+  if (status != NC_NOERR) handle_error(status);
+
+  int var_src_add_id, var_dst_add_id, var_weight_id;
+
+  // define mapping array
+  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  // end definition
+  status = nc_enddef(ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  // close file
+  status = nc_close(ncid);
+  if (status != NC_NOERR) handle_error(status);
+}
+#else
+
+static void
+create_link_file(char const * file_name, unsigned num_links,
+                 unsigned max_num_weights_per_link) {
+
+  yac_internal_abort_message("ERROR(create_link_file): NETCDF not available",
+                             __FILE__, __LINE__);
+}
+
+#endif // HAVE_C_NETCDF
+
+/**
+ * receives the minimum and maximum target index values of all links gathered on
+ * the io processes
+ */
+static void
+recv_min_max_callback(struct communicator * comm,
+                      struct comm_message msg, void * user_data) {
+
+  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+
+  int min_tgt_index = ((int*)(msg.buffer))[0];
+  int max_tgt_index = ((int*)(msg.buffer))[1];
+  unsigned total_num_links = ((unsigned*)(msg.buffer))[2];
+  unsigned max_num_weights_per_link = ((unsigned*)(msg.buffer))[3];
+
+  if (temp_link_data->total_num_links == 0) {
+    temp_link_data->min_tgt_index = min_tgt_index;
+    temp_link_data->max_tgt_index = max_tgt_index;
+  } else if (total_num_links > 0) {
+    temp_link_data->min_tgt_index = MIN(min_tgt_index,
+                                        temp_link_data->min_tgt_index);
+    temp_link_data->max_tgt_index = MAX(max_tgt_index,
+                                        temp_link_data->max_tgt_index);
+  }
+
+  temp_link_data->total_num_links += total_num_links;
+  temp_link_data->max_num_weights_per_link =
+    MAX(temp_link_data->max_num_weights_per_link, max_num_weights_per_link);
+
+  // if min/max from all io processes has been receive
+  if (!--(temp_link_data->num_open_msgs)) {
+
+    // if this is the io process with rank 0
+    if (msg.dst_rank == 0) {
+
+      // generate link file (this has to be done before the links to the other
+      // io processes is sent -> file exists before other processes start
+      // writing to is)
+
+      create_link_file(temp_link_data->weight_file_name,
+                       temp_link_data->total_num_links,
+                       temp_link_data->max_num_weights_per_link);
+    }
+
+    // redistribute link data among io processes and distribute the total number
+    // of points per io process
+
+    
+    unsigned min_tgt_index = temp_link_data->min_tgt_index;
+    unsigned max_tgt_index = temp_link_data->max_tgt_index;
+    unsigned num_link_step = (max_tgt_index - min_tgt_index) /
+                             temp_link_data->num_io_procs + 1;
+
+    unsigned * num_links_per_io_proc = calloc(temp_link_data->num_io_procs + 1,
+                                              sizeof(*num_links_per_io_proc));
+
+    unsigned num_link_msgs =
+      MIN(temp_link_data->io_proc_step,
+          yac_get_comm_size(comm) - yac_get_comm_rank(comm));
+
+    for (unsigned i = 0; i < num_link_msgs; ++i) {
+
+      for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
+
+        ++num_links_per_io_proc[(temp_link_data->tgt_indices_per_proc[i][j] -
+                                 min_tgt_index) / num_link_step];
+      }
+    }
+
+    unsigned * prefix_sum = malloc(temp_link_data->num_io_procs *
+                                   sizeof(*prefix_sum));
+
+    prefix_sum[0] = 0;
+    for (unsigned i = 1; i < temp_link_data->num_io_procs; ++i)
+      prefix_sum[i] = prefix_sum[i-1] + num_links_per_io_proc[i-1];
+
+    unsigned total_num_links =
+      prefix_sum[temp_link_data->num_io_procs - 1] +
+      num_links_per_io_proc[temp_link_data->num_io_procs - 1];
+    unsigned max_num_weights_per_link =
+      temp_link_data->max_num_weights_per_link;
+
+    int * src_indices = malloc(total_num_links * sizeof(*src_indices));
+    int * tgt_indices = malloc(total_num_links * sizeof(*tgt_indices));
+    double * weights = malloc(total_num_links * max_num_weights_per_link *
+                              sizeof(*weights));
+
+    for (unsigned i = 0; i < num_link_msgs; ++i) {
+
+      for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
+
+        unsigned idx = prefix_sum[(temp_link_data->tgt_indices_per_proc[i][j] -
+                                   min_tgt_index) / num_link_step]++;
+
+        src_indices[idx] = temp_link_data->src_indices_per_proc[i][j];
+        tgt_indices[idx] = temp_link_data->tgt_indices_per_proc[i][j];
+        unsigned k = 0;
+        for (;k < temp_link_data->max_num_weights_per_link_per_proc[i]; ++k)
+          weights[idx * max_num_weights_per_link + k] =
+            temp_link_data->weights_per_proc[i][j *
+              temp_link_data->max_num_weights_per_link_per_proc[i] + k];
+
+        for (; k < max_num_weights_per_link; ++k)
+          weights[idx * max_num_weights_per_link + k] = 0.0;
+      }
+
+      free(temp_link_data->src_indices_per_proc[i]);
+      free(temp_link_data->tgt_indices_per_proc[i]);
+      free(temp_link_data->weights_per_proc[i]);
+    }
+    free(temp_link_data->max_num_weights_per_link_per_proc);
+    free(temp_link_data->num_links_per_proc);
+    free(prefix_sum);
+
+    char * send_buffer = NULL;
+    unsigned send_buffer_size = 0;
+
+    // pack and send data for/to each io process
+    for (unsigned i = 0, offset = 0; i < temp_link_data->num_io_procs;
+         offset += num_links_per_io_proc[i++]) {
+
+      unsigned send_size = 0;
+
+      if (num_links_per_io_proc[i] != 0) {
+
+        send_size =
+          yac_comm_pack_size(2 * num_links_per_io_proc[i], COMM_INT, comm) +
+          yac_comm_pack_size(num_links_per_io_proc[i] * max_num_weights_per_link,
+                             COMM_DBLE, comm);
+
+        ENSURE_ARRAY_SIZE(send_buffer, send_buffer_size, send_size);
+
+        int position = 0;
+
+        yac_comm_pack(src_indices + offset, num_links_per_io_proc[i], COMM_INT,
+                      send_buffer, send_buffer_size, &position, comm);
+        yac_comm_pack(tgt_indices + offset, num_links_per_io_proc[i], COMM_INT,
+                      send_buffer, send_buffer_size, &position, comm);
+        yac_comm_pack(weights + offset * max_num_weights_per_link,
+                      num_links_per_io_proc[i] * max_num_weights_per_link,
+                      COMM_DBLE, send_buffer, send_buffer_size, &position, comm);
+      }
+
+      num_links_per_io_proc[temp_link_data->num_io_procs] = send_size;
+
+      unsigned rank = i * temp_link_data->io_proc_step;
+
+      if (send_size > 0)
+        yac_comm_bsend(send_buffer, send_size, COMM_PACKED, rank,
+                       temp_link_data->tags.link_reorder, comm);
+
+      yac_comm_bsend(num_links_per_io_proc, temp_link_data->num_io_procs + 1,
+                     COMM_UINT, rank, temp_link_data->tags.link_reorder_header,
+                     comm);
+    }
+
+    free(src_indices);
+    free(tgt_indices);
+    free(weights);
+
+    temp_link_data->src_indices_per_proc =
+      realloc(temp_link_data->src_indices_per_proc,
+              temp_link_data->num_io_procs *
+              sizeof(*(temp_link_data->src_indices_per_proc)));
+    temp_link_data->tgt_indices_per_proc =
+      realloc(temp_link_data->tgt_indices_per_proc,
+              temp_link_data->num_io_procs *
+              sizeof(*(temp_link_data->tgt_indices_per_proc)));
+    temp_link_data->weights_per_proc =
+      realloc(temp_link_data->weights_per_proc,
+              temp_link_data->num_io_procs *
+              sizeof(*(temp_link_data->weights_per_proc)));
+    temp_link_data->total_num_links_per_io_proc =
+      calloc(temp_link_data->num_io_procs,
+             sizeof(*(temp_link_data->total_num_links_per_io_proc)));
+    temp_link_data->num_links_per_io_proc = num_links_per_io_proc;
+    temp_link_data->num_open_msgs = temp_link_data->num_io_procs;
+
+    free(send_buffer);
+
+    // set up receive for the link data from the other io processes
+    yac_comm_recv_callback(temp_link_data->num_io_procs + 1, COMM_UINT,
+                           COMM_ANYSOURCE,
+                           temp_link_data->tags.link_reorder_header, comm,
+                           temp_link_data, reorder_link_data_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  }
+}
+
+/**
+ * gathers link data on io processes
+ */
+static void
+gather_link_data_callback(struct communicator * comm,
+                          struct comm_message msg, void * user_data) {
+
+  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+
+  unsigned num_links = ((unsigned*)(msg.buffer))[0];
+  unsigned max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
+  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
+
+  void * buffer = malloc(buffer_size);
+
+  if (buffer_size > 0)
+    yac_comm_recv(buffer, &buffer_size, COMM_PACKED, msg.src_rank,
+                  temp_link_data->tags.link_gather, comm);
+
+  unsigned idx = msg.src_rank - msg.dst_rank;
+  int position = 0;
+
+  temp_link_data->num_links_per_proc[idx] = num_links;
+  temp_link_data->max_num_weights_per_link_per_proc[idx] =
+    max_num_weights_per_link;
+  temp_link_data->src_indices_per_proc[idx] =
+    malloc(num_links * sizeof(**(temp_link_data->src_indices_per_proc)));
+  yac_comm_unpack(buffer, buffer_size, &position,
+                  temp_link_data->src_indices_per_proc[idx], num_links,
+                  COMM_INT, comm);
+  temp_link_data->tgt_indices_per_proc[idx] =
+    malloc(num_links * sizeof(**(temp_link_data->tgt_indices_per_proc)));
+  yac_comm_unpack(buffer, buffer_size, &position,
+                  temp_link_data->tgt_indices_per_proc[idx], num_links,
+                  COMM_INT, comm);
+  temp_link_data->weights_per_proc[idx] =
+    malloc(num_links * max_num_weights_per_link *
+           sizeof(**(temp_link_data->weights_per_proc)));
+  yac_comm_unpack(buffer, buffer_size, &position,
+                  temp_link_data->weights_per_proc[idx],
+                  num_links * max_num_weights_per_link, COMM_DBLE, comm);
+
+  // if all messages have been received
+  if (!--(temp_link_data->num_open_msgs)) {
+
+    unsigned num_msgs = MIN(temp_link_data->io_proc_step,
+                            yac_get_comm_size(comm) - yac_get_comm_rank(comm));
+
+    unsigned total_num_links = 0, max_num_weights_per_link = 0;
+    int min_tgt_index = 0, max_tgt_index = 0;
+
+    for (unsigned i = 0; i < num_msgs; ++i) {
+
+      total_num_links += temp_link_data->num_links_per_proc[i];
+
+      if (temp_link_data->num_links_per_proc[i] > 0) {
+
+        min_tgt_index = temp_link_data->tgt_indices_per_proc[i][0];
+        max_tgt_index = temp_link_data->tgt_indices_per_proc[i][0];
+      }
+    }
+
+    if (total_num_links > 0){
+
+      // find min and max target index
+      for (unsigned i = 0; i < num_msgs; ++i) {
+
+        max_num_weights_per_link =
+          MAX(max_num_weights_per_link,
+              temp_link_data->max_num_weights_per_link_per_proc[i]);
+
+        for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
+
+          min_tgt_index = MIN(min_tgt_index,
+                              temp_link_data->tgt_indices_per_proc[i][j]);
+          max_tgt_index = MAX(max_tgt_index,
+                              temp_link_data->tgt_indices_per_proc[i][j]);
+        }
+      }
+    }
+
+    temp_link_data->min_tgt_index = min_tgt_index;
+    temp_link_data->max_tgt_index = max_tgt_index;
+    temp_link_data->max_num_weights_per_link = max_num_weights_per_link;
+    temp_link_data->total_num_links = 0;
+    temp_link_data->num_open_msgs = temp_link_data->num_io_procs;
+
+    int min_max_msg[4] = {min_tgt_index, max_tgt_index, total_num_links,
+                          max_num_weights_per_link};
+
+    for (unsigned i = 0; i < temp_link_data->num_io_procs; ++i) {
+
+      unsigned rank = i * temp_link_data->io_proc_step;
+
+      yac_comm_bsend(min_max_msg, 4, COMM_INT, rank,
+                     temp_link_data->tags.min_max, comm);
+      yac_comm_recv_callback(4, COMM_INT, rank, temp_link_data->tags.min_max,
+                             comm, temp_link_data, recv_min_max_callback,
+                             NULL, MSG_PRIO_MIDDLE);
+    }
+  } else {
+
+    // set up receive for gathering of link data
+    yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
+                           temp_link_data->tags.link_gather_header, comm,
+                           temp_link_data, gather_link_data_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  }
+
+  free(buffer);
+}
+
+/**
+ * exchanges required halo data between source processes in the put operation
+ */
+static void
+exchange_halo_data(struct field_interpolation_data_src * interp_data,
+                   unsigned halo_send_tag, unsigned halo_recv_tag,
+                   void *** extended_data, enum yac_comm_data_type data_type) {
+
+   if ((data_type != COMM_DBLE) && (data_type != COMM_INT))
+      yac_internal_abort_message("ERROR(exchange_halo_data): invalid data type",
+                                 __FILE__, __LINE__);
+
+   unsigned max_send_buffer_size = 0;
+   unsigned max_recv_buffer_size = 0;
+   size_t data_size;
+
+   if (data_type == COMM_DBLE) data_size = sizeof(double);
+   else data_size = sizeof(int);
+
+   for (unsigned i = 0; i < interp_data->num_halo_send_messages; ++i)
+      if (interp_data->num_halo_send_points_per_msg[i] >
+          max_send_buffer_size)
+         max_send_buffer_size = interp_data->num_halo_send_points_per_msg[i];
+
+   for (unsigned i = 0; i < interp_data->num_halo_recv_messages; ++i)
+      if (interp_data->num_halo_recv_points_per_msg[i] >
+          max_recv_buffer_size)
+         max_recv_buffer_size = interp_data->num_halo_recv_points_per_msg[i];
+
+
+   unsigned halo_send_point_id = 0;
+
+   // send halo data
+   void * send_buffer = malloc(max_send_buffer_size * data_size);
+
+   for (unsigned i = 0; i < interp_data->num_halo_send_messages; ++i) {
+
+      if (interp_data->num_halo_send_points_per_msg[i] == 0)
+         continue;
+   
+      for (unsigned j = 0; j < interp_data->num_halo_send_points_per_msg[i];
+           ++j) {
+
+         unsigned subdomain_idx =
+           interp_data->halo_send_points[halo_send_point_id].subdomain_idx;
+         unsigned local_id =
+           interp_data->halo_send_points[halo_send_point_id].local_id;
+         unsigned points_set_idx =
+           interp_data->halo_send_points[halo_send_point_id].points_set_idx;
+         halo_send_point_id++;
+
+         if (data_type == COMM_DBLE)
+            ((double*)send_buffer)[j] =
+               ((double***)extended_data)[1 + subdomain_idx][points_set_idx][local_id];
+         else
+            ((int*)send_buffer)[j] =
+               ((int***)extended_data)[1 + subdomain_idx][points_set_idx][local_id];
+      }
+
+      yac_comm_bsend(send_buffer,
+                     interp_data->num_halo_send_points_per_msg[i], data_type,
+                     interp_data->halo_send_ranks[i], halo_send_tag,
+                     interp_data->halo_comm);
+   }
+   free(send_buffer);
+
+   unsigned halo_recv_point_id = 0;
+
+   // recv halo data
+   void * recv_buffer = malloc(max_recv_buffer_size * data_size);
+
+   for (unsigned i = 0; i < interp_data->num_halo_recv_messages; ++i) {
+
+      unsigned num_points_to_recv = interp_data->num_halo_recv_points_per_msg[i];
+
+      if (num_points_to_recv > 0) {
+
+         yac_comm_recv(recv_buffer, &num_points_to_recv, data_type,
+                       interp_data->halo_recv_ranks[i], halo_recv_tag,
+                       interp_data->halo_comm);
+
+         for (unsigned j = 0; j < interp_data->num_halo_recv_points_per_msg[i];
+              ++j) {
+
+            unsigned position =
+              interp_data->halo_recv_points[halo_recv_point_id].position;
+            unsigned points_set_idx =
+              interp_data->halo_recv_points[halo_recv_point_id].points_set_idx;
+            halo_recv_point_id++;
+
+            if (data_type == COMM_DBLE)
+               ((double***)extended_data)[0][points_set_idx][position] =
+                  ((double*)recv_buffer)[j];
+            else
+               ((int***)extended_data)[0][points_set_idx][position] =
+                  ((int*)recv_buffer)[j];
+         }
+      }
+   }
+   free(recv_buffer);
+}
+
+static void
+write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
+
+  //--------------------------------------------------------------------------
+  // create input data for interpolation plan containing global source indices
+  //--------------------------------------------------------------------------
+
+  int *** global_indices =
+    malloc((interp_src->interp_data->num_subdomains + 1) *
+           sizeof(*global_indices));
+  global_indices[0] =
+    malloc(interp_src->interp_data->num_pointsets *
+           sizeof(**global_indices));
+  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
+     if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
+        global_indices[0][i] =
+          malloc(
+           interp_src->interp_data->num_halo_recv_points_per_points_set[i] *
+           sizeof(***global_indices));
+     else
+        global_indices[0][i] = NULL;
+
+  struct domain * local_domain = yac_get_local_domain(interp_src->search);
+
+  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
+
+     global_indices[i+1] = malloc(interp_src->interp_data->num_pointsets *
+                                  sizeof(**global_indices));
+
+     for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
+        global_indices[i+1][j] =
+           (int*)yac_get_global_ids(local_domain, i, interp_src->locations[j]);
+  }
+
+  exchange_halo_data(interp_src->interp_data,
+                     interp_src->tags.halo_exchange_send,
+                     interp_src->tags.halo_exchange_recv,
+                     (void***)global_indices, COMM_INT);
+
+  //----------------------------------
+  // get links from interpolation plan
+  //----------------------------------
+
+  unsigned num_interpolation_plans = 0;
+  while (interp_src->interp_data->plans[++num_interpolation_plans] != NULL);
+
+  unsigned * num_links_per_plan =
+    calloc(num_interpolation_plans, sizeof(*num_links_per_plan));
+  unsigned * num_weights_per_link_per_plan =
+    calloc(num_interpolation_plans, sizeof(*num_weights_per_link_per_plan));
+  unsigned ** num_links_per_tgt_per_plan =
+    calloc(num_interpolation_plans, sizeof(*num_links_per_tgt_per_plan));
+  int ** src_indices_per_plan = 
+    calloc(num_interpolation_plans, sizeof(*src_indices_per_plan));
+  double ** weights_per_plan = 
+    calloc(num_interpolation_plans, sizeof(*weights_per_plan));
+
+  yac_get_link_data(interp_src->interp_data->plans, global_indices,
+                    num_links_per_plan, num_weights_per_link_per_plan,
+                    num_links_per_tgt_per_plan, src_indices_per_plan,
+                    weights_per_plan);
+
+  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
+    free(global_indices[0][i]);
+  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
+    free(global_indices[i]);
+  free(global_indices);
+
+  //-----------------------
+  // gather local link data
+  //-----------------------
+
+  unsigned num_links = 0, max_num_weights_per_link = 0;
+
+  for (unsigned i = 0; i < num_interpolation_plans; ++i) {
+    num_links += num_links_per_plan[i];
+    max_num_weights_per_link = MAX(max_num_weights_per_link,
+                                   num_weights_per_link_per_plan[i]);
+  }
+
+  int * src_indices = malloc(num_links * sizeof(*src_indices));
+  int * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
+  double * weights = malloc(num_links * max_num_weights_per_link *
+                            sizeof(*weights));
+
+  for (unsigned i = 0, tgt_offset = 0, link_idx = 0;
+       i < num_interpolation_plans; ++i) {
+
+    unsigned curr_link_idx = 0;
+    unsigned curr_tgt_idx = 0;
+
+    while (curr_link_idx < num_links_per_plan[i]) {
+
+      for (unsigned k = 0; k < num_links_per_tgt_per_plan[i][curr_tgt_idx];
+           ++k, ++link_idx, ++curr_link_idx) {
+
+        src_indices[link_idx] = src_indices_per_plan[i][curr_link_idx];
+        tgt_indices[link_idx] = interp_src->collected_global_ids[tgt_offset];
+        unsigned m = 0;
+        for (; m < num_weights_per_link_per_plan[i]; ++m)
+          weights[link_idx * max_num_weights_per_link + m] =
+            weights_per_plan[i][curr_link_idx *
+                                num_weights_per_link_per_plan[i] + m];
+
+        for (; m < max_num_weights_per_link; ++m)
+          weights[link_idx * max_num_weights_per_link + m] = 0.0;
+      }
+      tgt_offset++;
+      curr_tgt_idx++;
+    }
+
+    free(num_links_per_tgt_per_plan[i]);
+    free(src_indices_per_plan[i]);
+    free(weights_per_plan[i]);
+  }
+
+  free(num_links_per_plan);
+  free(num_weights_per_link_per_plan);
+  free(num_links_per_tgt_per_plan);
+  free(src_indices_per_plan);
+  free(weights_per_plan);
+
+  //------------------------------
+  // reorder link data on io procs
+  //------------------------------
+
+  struct communicator * halo_comm =
+    interp_src->interp_data->halo_comm;
+
+  unsigned comm_size = yac_get_comm_size(halo_comm);
+  unsigned comm_rank = yac_get_comm_rank(halo_comm);
+  
+  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  unsigned is_io_proc = !(comm_rank % io_proc_step);
+
+  if (is_io_proc) {
+
+    // collect link data on io processes
+
+    struct temp_link_data * temp_link_data =
+      malloc(1 * sizeof(*temp_link_data));
+
+    temp_link_data->tags = interp_src->link_data_tags;
+    temp_link_data->num_open_msgs = MIN(io_proc_step, comm_size - comm_rank);
+    temp_link_data->io_proc_step = io_proc_step;
+    temp_link_data->num_io_procs = num_io_procs;
+    temp_link_data->num_links_per_proc =
+      calloc(temp_link_data->num_open_msgs,
+             sizeof(*temp_link_data->num_links_per_proc));
+    temp_link_data->max_num_weights_per_link_per_proc =
+      calloc(temp_link_data->num_open_msgs,
+             sizeof(*temp_link_data->max_num_weights_per_link_per_proc));
+    temp_link_data->src_indices_per_proc =
+      calloc(temp_link_data->num_open_msgs,
+             sizeof(*temp_link_data->src_indices_per_proc));
+    temp_link_data->tgt_indices_per_proc =
+      calloc(temp_link_data->num_open_msgs,
+             sizeof(*temp_link_data->tgt_indices_per_proc));
+    temp_link_data->weights_per_proc =
+      calloc(temp_link_data->num_open_msgs,
+             sizeof(*temp_link_data->weights_per_proc));
+    temp_link_data->weight_file_name =
+      interp_src->weight_file_name;
+
+    // set up receive for gathering of link data
+    yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
+                           temp_link_data->tags.link_gather_header, halo_comm,
+                           temp_link_data, gather_link_data_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  }
+
+  // send links to the io process responsible for the local process
+  {
+    int buffer_size =
+      yac_comm_pack_size(2 * num_links, COMM_INT, halo_comm) +
+      yac_comm_pack_size(num_links * max_num_weights_per_link, COMM_DBLE,
+                         halo_comm);
+
+    void * buffer = malloc(buffer_size);
+
+    int position = 0;
+
+    yac_comm_pack(src_indices, num_links, COMM_INT, buffer, buffer_size,
+                  &position, halo_comm);
+    yac_comm_pack(tgt_indices, num_links, COMM_INT, buffer, buffer_size,
+                  &position, halo_comm);
+    yac_comm_pack(weights, num_links * max_num_weights_per_link, COMM_DBLE,
+                  buffer, buffer_size, &position, halo_comm);
+
+    unsigned io_proc_rank = comm_rank - (comm_rank%io_proc_step);
+
+    if (buffer_size > 0)
+      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, io_proc_rank,
+                     interp_src->link_data_tags.link_gather, halo_comm);
+
+    unsigned header[3] = {num_links, max_num_weights_per_link, buffer_size};
+
+    yac_comm_bsend(header, 3, COMM_UINT, io_proc_rank,
+                   interp_src->link_data_tags.link_gather_header, halo_comm);
+
+    free(buffer);
+  }
+
+  free(src_indices);
+  free(tgt_indices);
+  free(weights);
+}
+
 /**
  * routine is called automatically once the processing of the
  * interpolation method stack is finished
@@ -763,24 +1740,11 @@ static void method_finish_callback(void * data) {
                                search_data->num_target_requests,
                                search_data->target_requests,
                                search_data->collected_global_ids);
-   free(search_data->num_interpolated_points_per_method);
 
    // send halo requests to other source processes and set up local halo receive list
    send_halo_requests(search_data->interp_src, search_data->methods);
 
-   unsigned i;
-   
-   // free search_data
-   for (i = 0; i < search_data->num_target_requests; ++i) {
-      free(search_data->target_requests[i].x_coordinates);
-      free(search_data->target_requests[i].y_coordinates);
-      free(search_data->target_requests[i].global_ids);
-   }
-   free(search_data->target_requests);
-   free(search_data->collected_global_ids);
-   free(search_data->collected_x_coordinates);
-   free(search_data->collected_y_coordinates);
-   free(search_data);
+   cleanup_search_data(search_data);
 }
 
 /**
@@ -823,7 +1787,6 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    if (total_num_points_to_recv == 0) {
 
-      free(halo_search_data->locations);
       free(halo_search_data);
       return;
    }
@@ -902,9 +1865,11 @@ receive_interpolation_halo_callback(struct communicator * comm,
    }
 
    if (total_num_matching_global_ids != total_num_points_to_recv)
-      yac_internal_abort_message("ERROR: could not find all received global ids in local "
-                                 "data (receive_interpolation_halo_callback)\n",
-                                 __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: could not find all received global "
+                                 "ids in local data "
+                                 "(receive_interpolation_halo_callback) (Is "
+                                 "halo data defined correctly?)\n", __FILE__,
+                                 __LINE__);
 
    interp_src->interp_data->num_halo_send_points_per_msg[
      interp_src->interp_data->num_halo_send_messages] = total_num_points_to_recv;
@@ -916,7 +1881,6 @@ receive_interpolation_halo_callback(struct communicator * comm,
    free(matching_global_ids_idx);
    free(global_ids_sort_idx);
    free(global_ids);
-   free(halo_search_data->locations);
    free(halo_search_data);
 }
 
@@ -955,10 +1919,17 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     char const * field_config_name,
                                     struct global_search * search,
                                     const char * other_field_config_name,
-                                    struct interpolation_method ** methods) {
+                                    struct interpolation_method ** methods,
+                                    char const * weight_file_name) {
 
    if (points == NULL)
       yac_internal_abort_message("ERROR: no point set defined", __FILE__, __LINE__);
+
+   unsigned num_interpolation_methods;
+   
+   for (num_interpolation_methods = 0;
+        methods[num_interpolation_methods] != NULL;
+        num_interpolation_methods++);
 
    struct field_interpolation_gen_src * interp_src;
 
@@ -974,29 +1945,39 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    interp_src->interp_data->halo_comm =
      yac_get_domain_comm(yac_get_local_domain(search));
    interp_src->methods = methods;
+
    generate_field_interpolation_gen_tag(interp_src, field_config_name,
                                         other_field_config_name);
    interp_src->interp_data->total_num_interpolated_points = 0;
    yac_init_dep_list(&interp_src->interp_data->send_list);
    interp_src->interp_data->send_ranks = NULL;
    interp_src->interp_data->reference_counter = 1;
+   interp_src->num_interpolated_points_per_method =
+      calloc(num_interpolation_methods,
+             sizeof(*(interp_src->num_interpolated_points_per_method)));
+   interp_src->collected_global_ids = NULL;
+   interp_src->locations =
+      malloc(num_pointsets * sizeof(*interp_src->locations));
+   interp_src->num_interpolation_methods = num_interpolation_methods;
+   for (unsigned i = 0; i < num_pointsets; ++i)
+      interp_src->locations[i] = points[0][i]->location;
+   if (weight_file_name != NULL) {
+     size_t str_size = strlen(weight_file_name)+1;
+     interp_src->weight_file_name = malloc(str_size);
+     memcpy(interp_src->weight_file_name, weight_file_name, str_size);
+   } else
+     interp_src->weight_file_name = NULL;
+   interp_src->interp_data->plans = malloc((num_interpolation_methods + 1)*
+                                           sizeof(*(interp_src->interp_data->plans)));
+   for (unsigned i = 0; i < num_interpolation_methods+1; ++i)
+      interp_src->interp_data->plans[i] = NULL;
 
-   unsigned i, j, comm_size;
+   unsigned comm_size;
 
    comm_size = yac_get_comm_size(interp_src->interp_data->comm);
 
-   unsigned num_interpolation_methods;
-   
-   for (num_interpolation_methods = 0;
-        methods[num_interpolation_methods] != NULL;
-        num_interpolation_methods++);
-   interp_src->interp_data->plans = malloc((num_interpolation_methods + 1)*
-                                           sizeof(*(interp_src->interp_data->plans)));
-   for (i = 0; i < num_interpolation_methods+1; ++i)
-      interp_src->interp_data->plans[i] = NULL;
-
    unsigned num_open_target_requests = 0;
-   for (i = 0; i < comm_size; ++i)
+   for (unsigned i = 0; i < comm_size; ++i)
       if (yac_source_process_has_overlap_with(interp_src->search, i))
          num_open_target_requests++;
 
@@ -1005,11 +1986,11 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    search_data->methods = methods;
    search_data->interp_src = interp_src;
    search_data->num_interpolation_methods = num_interpolation_methods;
-   search_data->num_interpolated_points_per_method = calloc(
-      num_interpolation_methods, sizeof(*(search_data->num_interpolated_points_per_method)));
+   search_data->num_interpolated_points_per_method =
+      interp_src->num_interpolated_points_per_method;
 
    yac_set_finish_callback_interpolation_method(methods, method_finish_callback,
-                                            search_data);
+                                                search_data);
 
    search_data->num_open_target_requests = num_open_target_requests;
    search_data->num_target_requests = 0;
@@ -1054,7 +2035,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                              tgt_point_location_recv_callback_dummy,
                              NULL, MSG_PRIO_HIGH);
 
-      for (i = 0; i < comm_size; ++i)
+      for (unsigned i = 0; i < comm_size; ++i)
          if (yac_source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
@@ -1074,17 +2055,13 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                              NULL, MSG_PRIO_HIGH);
    }
 
-   for (i = 0; i < halo_comm_size; ++i)
+   for (unsigned i = 0; i < halo_comm_size; ++i)
       if (i != halo_comm_rank) {
 
          struct temp_halo_search_data * halo_search_data;
 
          halo_search_data = malloc(1 * sizeof(*halo_search_data));
-         halo_search_data->locations =
-           malloc(interp_src->interp_data->num_pointsets *
-                  sizeof(*(halo_search_data->locations)));
-         for (j = 0; j < interp_src->interp_data->num_pointsets; ++j)
-            halo_search_data->locations[j] = points[0][j]->location;
+         halo_search_data->locations = interp_src->locations;
          halo_search_data->local_domain = yac_get_local_domain(interp_src->search);
          halo_search_data->interp_src = interp_src;
 
@@ -1115,6 +2092,18 @@ field_interpolation_gen_src_enddef(
    yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
    yac_enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;
+
+   if (interp_src->weight_file_name != NULL) {
+
+      write_interpolation_to_file(interp_src);
+
+      yac_comm_wait(interp_src->interp_data->halo_comm,
+                    interp_src->link_data_tags.link_gather_header);
+      yac_comm_wait(interp_src->interp_data->halo_comm,
+                    interp_src->link_data_tags.min_max);
+      yac_comm_wait(interp_src->interp_data->halo_comm,
+                    interp_src->link_data_tags.link_reorder_header);
+   }
 }
 
 static struct field_interpolation *
@@ -1140,99 +2129,6 @@ field_interpolation_gen_src_get_field_interpolation
                                    local_field_name, remote_field_name);
 
   return (struct field_interpolation *)interp_src;
-}
-
-/**
- * exchanges required halo data between source processes in the put operation
- */
-static
-void exchange_halo_data(struct field_interpolation_src * interp_src,
-                        double *** extended_data) {
-
-   unsigned i, j;
-
-   double * send_buffer;
-   unsigned max_send_buffer_size = 0;
-   double * recv_buffer;
-   unsigned max_recv_buffer_size = 0;
-
-   for (i = 0; i < interp_src->interp_data->num_halo_send_messages; ++i)
-      if (interp_src->interp_data->num_halo_send_points_per_msg[i] >
-          max_send_buffer_size)
-         max_send_buffer_size = interp_src->interp_data->num_halo_send_points_per_msg[i];
-
-   for (i = 0; i < interp_src->interp_data->num_halo_recv_messages; ++i)
-      if (interp_src->interp_data->num_halo_recv_points_per_msg[i] >
-          max_recv_buffer_size)
-         max_recv_buffer_size =
-           interp_src->interp_data->num_halo_recv_points_per_msg[i];
-
-   send_buffer = malloc(max_send_buffer_size * sizeof(*send_buffer));
-   recv_buffer = malloc(max_recv_buffer_size * sizeof(*recv_buffer));
-
-   unsigned halo_send_point_id = 0;
-
-   // send halo data
-
-   for (i = 0; i < interp_src->interp_data->num_halo_send_messages; ++i) {
-
-      if (interp_src->interp_data->num_halo_send_points_per_msg[i] > 0) {
-   
-         for (j = 0; j < interp_src->interp_data->num_halo_send_points_per_msg[i]; ++j) {
-
-            unsigned subdomain_idx =
-              interp_src->interp_data->halo_send_points[halo_send_point_id].subdomain_idx;
-            unsigned local_id =
-              interp_src->interp_data->halo_send_points[halo_send_point_id].local_id;
-            unsigned points_set_idx =
-              interp_src->interp_data->halo_send_points[halo_send_point_id].points_set_idx;
-            halo_send_point_id++;
-
-            send_buffer[j] = extended_data[1 + subdomain_idx][points_set_idx][local_id];
-         }
-
-         yac_comm_bsend(send_buffer,
-                        interp_src->interp_data->num_halo_send_points_per_msg[i],
-                        COMM_DBLE,
-                        interp_src->interp_data->halo_send_ranks[i],
-                        interp_src->tags.halo_exchange_send,
-                        interp_src->interp_data->halo_comm);
-      }
-   }
-
-   unsigned halo_recv_point_id = 0;
-
-   // recv halo data
-
-   for (i = 0; i < interp_src->interp_data->num_halo_recv_messages; ++i) {
-
-      unsigned num_points_to_recv =
-        interp_src->interp_data->num_halo_recv_points_per_msg[i];
-
-      if (num_points_to_recv > 0) {
-
-         yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
-                       interp_src->interp_data->halo_recv_ranks[i],
-                       interp_src->tags.halo_exchange_recv,
-                       interp_src->interp_data->halo_comm);
-
-         for (j = 0;
-              j < interp_src->interp_data->num_halo_recv_points_per_msg[i];
-              ++j) {
-
-            unsigned position =
-              interp_src->interp_data->halo_recv_points[halo_recv_point_id].position;
-            unsigned points_set_idx =
-              interp_src->interp_data->halo_recv_points[halo_recv_point_id].points_set_idx;
-            halo_recv_point_id++;
-
-            extended_data[0][points_set_idx][position] = recv_buffer[j];
-         }
-      }
-   }
-
-   free(send_buffer);
-   free(recv_buffer);
 }
 
 static void
@@ -1270,7 +2166,11 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       extended_data[i+1] = data[i];
 
    // do pre interpolation communication
-   exchange_halo_data(interp_src, extended_data);
+   exchange_halo_data(interp_src->interp_data,
+                      interp_src->tags.halo_exchange_send,
+                      interp_src->tags.halo_exchange_recv,
+                      (void***)extended_data,
+                      COMM_DBLE);
 
    // execute interpolation plan
    yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
@@ -1361,6 +2261,10 @@ field_interpolation_gen_src_delete
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    field_interpolation_data_src_delete(interp_src->interp_data);
+   free(interp_src->weight_file_name);
+   free(interp_src->num_interpolated_points_per_method);
+   free(interp_src->locations);
+   free(interp_src->collected_global_ids);
 
    free(interpolation_gen);
 }
@@ -1376,3 +2280,4 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
 
    free(interpolation);
 }
+

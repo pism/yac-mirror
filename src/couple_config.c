@@ -1753,7 +1753,8 @@ generate_interpolations() {
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->data.src.interpolation_method_stack);
+                curr_transient->data.src.interpolation_method_stack,
+                NULL);
           } else {
 
             curr_transient->interpolation_gen =

@@ -45,7 +45,12 @@
  *                                    used for the interpolation
  * @param[in] points_idx              which points set is to of the domain is to
  *                                    interpolated
+ * @param[in] weight_file_name        if != NULL the result of the interpolation
+ *                                    will be written to the file
  * @return field interpolation generator
+ *
+ * \remarks - not all interpolations support the writing of the result to file
+ *            (e.g. interpolation method fixed)
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_src_tgt(struct points *** points,
@@ -54,7 +59,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                     struct global_search * search,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
-                                    unsigned points_idx);
+                                    unsigned points_idx,
+                                    char const * weight_file_name);
 
 /**
  * constructor for a field_interpolation_gen where both sides are source and target
@@ -71,7 +77,12 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
  * @param[in] points_idx              which points set of the domain is to
  *                                    interpolated
  * @param[in] mask_handling           how to handle masked target points
+ * @param[in] weight_file_name        if != NULL the result of the interpolation
+ *                                    will be written to the file
  * @return field interpolation generator
+ *
+ * \remarks - not all interpolations support the writing of the result to file
+ *            (e.g. interpolation method fixed)
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
@@ -83,6 +94,7 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                          struct interpolation_method ** methods,
                                          unsigned points_idx,
                                          enum yac_field_interpolation_tgt_mask_handling
-                                           mask_handling);
+                                           mask_handling,
+                                         char const * weight_file_name);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H
