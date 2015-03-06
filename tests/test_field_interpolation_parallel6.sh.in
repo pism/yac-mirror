@@ -1,0 +1,3 @@
+#! @SHELL@
+
+@MPI_LAUNCH@ -n 5 ./test_field_interpolation_parallel6.x

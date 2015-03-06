@@ -1,5 +1,5 @@
 /**
- * @file test_field_interpolation_parallel4.c
+ * @file test_field_interpolation_parallel5.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
