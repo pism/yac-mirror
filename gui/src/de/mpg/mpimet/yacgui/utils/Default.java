@@ -67,6 +67,8 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_GAUSS_ORDER = "1";
 	
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
+	
+	public static final String INTERPOLATION_ATTR_YAC_LOCATION = Dom.Value.CELL;
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
@@ -86,10 +88,6 @@ public class Default {
 		List<String[]> attributes = null;
 
 		switch (interpolationMethod) {
-		case BILINEAR:
-			break;
-		case BICUBIC:
-			break;
 		case AVERAGE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
@@ -105,8 +103,6 @@ public class Default {
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
-		case INDEX_BASED:
-			break;
 		case PATCH_RECOVERY:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.ALLOW_EXTRAPOLATION, INTERPOLATION_ATTR_ALLOW_EXTRAPOLATION});
@@ -118,7 +114,10 @@ public class Default {
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] { Dom.Attribute.USER_VALUE, INTERPOLATION_ATTR_USER_VALUE });
 			break;
-		case USER_DEFINED:
+		case USER_FILE:
+			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] { Dom.Attribute.FILENAME, null }); //TODO: after figuring out the parameter, check the default value for it
+			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION }); //TODO: after figuring out the parameter, check the default value for it
 			break;
 		case CHECK:
 			break;

@@ -364,8 +364,7 @@ public class XmlDomHandler {
 						}
 					}
 
-					Interpolation interpolation = InterpolationFactory
-							.createInterpolation(method, attributes);
+					Interpolation interpolation = InterpolationFactory.createInterpolation(method, attributes);
 					interpolations.add(interpolation);
 				}
 

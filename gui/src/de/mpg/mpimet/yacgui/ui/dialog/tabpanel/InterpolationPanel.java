@@ -1,11 +1,14 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
+import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -15,16 +18,19 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
+import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.FixedValueInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
  * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
@@ -57,8 +63,14 @@ public class InterpolationPanel extends JPanel {
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "user value: ";
 	
+	//for user file
+	private static final String LABEL_FILE = "file: ";
+	private static final String LABEL_YAC_LOCATION = "YAC location: ";
+	
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
+	private static final String LABEL_BROWSE = "Browse";
+	
 	private static String[] comboBoxValues;
 	
 	static {
@@ -299,6 +311,39 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(userValueInputField);
 			parameterComponents.put(LABEL_USER_VALUE, userValueInputField);
 			break;
+		case USER_FILE:
+			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+			
+			//file name
+			JPanel filenamePanel = new JPanel();
+			filenamePanel.add(new JLabel(LABEL_FILE));
+			final JTextField filenameField = new JTextField(20);
+			filenamePanel.add(filenameField);
+			JButton browseButton = new JButton(LABEL_BROWSE);
+			filenamePanel.add(browseButton);
+			browseButton.addActionListener(new ActionListener() {
+				
+				@Override
+				public void actionPerformed(ActionEvent e) {
+					File file = XmlFileChooser.chooseFileOpen(InterpolationPanel.this);
+					if (file != null) {
+						filenameField.setText(file.getAbsolutePath()); //TODO finish after discuss with Rene, how file logic should work
+					}
+				}
+			});
+			
+			parametersPanel.add(filenamePanel);
+			parameterComponents.put(LABEL_FILE, filenameField);
+			
+			JPanel yacLocationPanel = new JPanel();
+			yacLocationPanel.add(new JLabel(LABEL_YAC_LOCATION));
+			JComboBox<String> yacLocationComboBox = new JComboBox<String>(new String[] {
+					YacLocation.CELL.toString(), YacLocation.EDGE.toString(), YacLocation.CORNER.toString()});
+			yacLocationPanel.add(yacLocationComboBox);
+			parameterComponents.put(LABEL_YAC_LOCATION, yacLocationComboBox);
+			parametersPanel.add(yacLocationPanel);
+			break;
 		default:
 			break;
 		}
@@ -367,6 +412,32 @@ public class InterpolationPanel extends JPanel {
 			String userValue = userValueInputField.getText();
 			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
 			break;
+		case USER_FILE:
+			JTextField fileField = (JTextField) parameterComponents.get(LABEL_FILE);
+			String filePath = fileField.getText();
+			
+			File fileToCheck = new File(filePath);	//TODO: finish logic with loading file here.
+			String message = null;
+			Color color = null;
+			if (fileToCheck.exists()) {
+				message = "File has been loaded";
+				color = Color.GREEN;
+			} else {
+				message = "File is not available";
+				color = Color.RED;
+			}
+			JLabel messageLabel = new JLabel(message);
+			messageLabel.setForeground(color);
+			parametersPanel.add(messageLabel, 1);
+			listener.onInterpolationUpdate();
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
+			String yacLocationValue = (String) yacLocationComboBox.getSelectedItem();
+			
+			YacLocation yacLocation = YacLocation.objectFromString(yacLocationValue);
+			interpolation = new UserFileInterpolation(filePath, yacLocation);
+			break;
 		default:
 			break;
 		}
@@ -426,17 +497,18 @@ public class InterpolationPanel extends JPanel {
 			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
 			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
 			break;
+		case USER_FILE:
+			UserFileInterpolation userFileInterpolation = (UserFileInterpolation) interpolation;
+			
+			JTextField fileField = (JTextField) parameterComponents.get(LABEL_FILE);
+			fileField.setText(userFileInterpolation.getFilename());
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
+			yacLocationComboBox.setSelectedItem(userFileInterpolation.getYacLocation().toString());
+			break;
 		default:
 			break;
 		}
-	}
-	
-	private static int getIndexForMethod(InterpolationMethod method) {
-		for (int i = 0; i < comboBoxValues.length; i++) {
-			if (comboBoxValues[i].equals(method.getName())) {
-				return i;
-			}
-		}
-		return 0;
 	}
 }
