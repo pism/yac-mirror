@@ -53,17 +53,20 @@ yac_new_field_interpolation_gen_mask(struct points *** points,
                                      struct interpolation_method ** methods,
                                      unsigned points_idx,
                                      enum yac_field_interpolation_tgt_mask_handling
-                                     mask_handling) {
+                                     mask_handling,
+                                     char const * weight_file_name) {
 
 
    if (is_source && is_target)
       return yac_new_field_interpolation_gen_src_tgt_mask(
         points, masks, num_pointsets, field_config_name, search,
-        other_field_config_name, methods, points_idx, mask_handling);
+        other_field_config_name, methods, points_idx, mask_handling,
+        weight_file_name);
    else if (is_source)
       return yac_new_field_interpolation_gen_src(
         points, num_pointsets, field_config_name, search,
-        other_field_config_name, methods);
+        other_field_config_name, methods,
+        weight_file_name);
    else if (is_target)
       return yac_new_field_interpolation_gen_tgt_mask(
         points, masks, num_pointsets, field_config_name, search,
@@ -83,18 +86,21 @@ yac_new_field_interpolation_gen(struct points *** points,
                                 const char * other_field_config_name,
                                 unsigned is_source, unsigned is_target,
                                 struct interpolation_method ** methods,
-                                unsigned points_idx) {
+                                unsigned points_idx,
+                                char const * weight_file_name) {
 
 
    if (is_source && is_target)
       return yac_new_field_interpolation_gen_src_tgt(points, num_pointsets,
                                                      field_config_name, search,
                                                      other_field_config_name,
-                                                     methods, points_idx);
+                                                     methods, points_idx,
+                                                     weight_file_name);
    else if (is_source)
       return yac_new_field_interpolation_gen_src(points, num_pointsets,
                                                  field_config_name, search,
-                                                 other_field_config_name, methods);
+                                                 other_field_config_name, methods,
+                                                 weight_file_name);
    else if (is_target)
       return yac_new_field_interpolation_gen_tgt(points, num_pointsets,
                                                  field_config_name, search,

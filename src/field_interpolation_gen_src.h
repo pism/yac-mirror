@@ -43,6 +43,8 @@
  *                                    field
  * @param[in] methods                 interpolation method stack that is to be
  *                                    used for the interpolation
+ * @param[in] weight_file_name        if != NULL the result of the interpolation
+ *                                    will be written to the file
  * @return field interpolation generator
  *
  * @remarks The interpolation starts by applying the first entry in methods to the points
@@ -50,6 +52,8 @@
  *          are passed to next interpolation in methods. This is done recursively until
  *          until the last entry in methods is reached.
  * @remarks the last entry in methods has to be NULL
+ * @remarks not all interpolations support the writing of the result to file
+ *          (e.g. interpolation method fixed)
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_src(struct points *** points,
@@ -57,6 +61,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     char const * field_config_name,
                                     struct global_search * search,
                                     const char * other_field_config_name,
-                                    struct interpolation_method ** methods);
+                                    struct interpolation_method ** methods,
+                                    char const * weight_file_name);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H

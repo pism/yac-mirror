@@ -59,6 +59,8 @@ test_SCRIPTS_ =						\
         test_field_interpolation_parallel2.sh		\
         test_field_interpolation_parallel3.sh		\
         test_field_interpolation_parallel4.sh		\
+        test_field_interpolation_parallel5.sh		\
+        test_field_interpolation_parallel6.sh		\
         test_dummy_coupling.sh				\
         test_dummy_coupling_c.sh			\
         test_mpi_communicator.sh			\
@@ -122,6 +124,8 @@ noinst_PROGRAMS =                                      \
         test_field_interpolation_parallel2.x           \
         test_field_interpolation_parallel3.x           \
         test_field_interpolation_parallel4.x           \
+        test_field_interpolation_parallel5.x           \
+        test_field_interpolation_parallel6.x           \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
@@ -238,6 +242,10 @@ test_sphere_part_x_SOURCES = test_sphere_part.c tests.c
 test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
+
+test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c
+
+test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c tests.c
 
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c
 

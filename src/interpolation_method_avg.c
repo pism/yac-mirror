@@ -118,7 +118,8 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                       points_idx, unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
-      yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR(generate_tag_string): truncation",
+                                 __FILE__, __LINE__);
 }
 
 static void
@@ -765,6 +766,12 @@ do_search_continue_avg(void * user_data,
       remote_point_ranks = malloc(num_remote_points * sizeof(*remote_point_ranks));
    else
       remote_point_ranks = NULL;
+
+   for (unsigned i = 0; i < num_other_subdomain_points; ++i)
+      if (other_subdomain_indices[i] == -1)
+         yac_internal_abort_message("ERROR(do_search_continue_avg): halo "
+                                    "information between subdomains does not"
+                                    " match", __FILE__, __LINE__);
 
    //----------------------------------------------------------
    // generate a interpolation plan based on the collected data
