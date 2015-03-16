@@ -50,7 +50,8 @@ test_PROGRAMS_ =                                    \
         test_mergesort.x
 
 if USE_C_NETCDF
-test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
+test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
+                  test_read_fesom.x
 endif
 
 test_SCRIPTS_ =						\
@@ -140,7 +141,8 @@ noinst_PROGRAMS +=                          \
 endif
 
 if USE_C_NETCDF
-noinst_PROGRAMS += test_read_icon.x test_read_mpiom.x
+noinst_PROGRAMS += test_read_icon.x test_read_mpiom.x \
+                   test_read_fesom.x
 endif
 
 # the following is needed for conditionally compiled programs
@@ -223,6 +225,9 @@ test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c
 test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_read_fesom_x_SOURCES = test_read_fesom.c tests.c
+test_read_fesom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_interpolation_plan_x_SOURCES = test_interpolation_plan.c tests.c
 
