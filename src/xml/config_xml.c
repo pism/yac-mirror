@@ -2093,10 +2093,33 @@ static int is_numeric(const char * s) {
 
 #else
 
+static const char NO_XML_SUPPORT[] = "YAC configured without XML support";
+
 void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
 #ifdef VERBOSE
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
+}
+
+const char * yac_xml_get_start_date() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return NO_XML_SUPPORT;
+}
+
+const char * yac_xml_get_end_date() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return NO_XML_SUPPORT;
+}
+
+int yac_xml_redirect_stdout() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return 0;
 }
 
 #endif

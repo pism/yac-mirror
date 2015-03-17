@@ -140,7 +140,9 @@ AS_IF([test x"$enable_netcdf" != xno],
       AS_IF([test x"$enable_netcdf" = xyes],
         [AC_MSG_FAILURE([Requested package NetCDF unavailable.])])
      ])
-  ])
+   AC_SUBST([HAVE_C_NETCDF],[1])
+  ],
+  [AC_SUBST([HAVE_C_NETCDF],[0])])
 AM_CONDITIONAL([USE_C_NETCDF],[test x"$have_NetCDF_c_bindings" = xyes])
 
 dnl
@@ -152,7 +154,9 @@ ACX_C_PACKAGE([xml2],[libxml/xmlversion.h],,,
   [AC_MSG_NOTICE([cannot link xml2 library])])
 AM_CONDITIONAL([USE_C_XML2],[test x$have_xml2_c_bindings = xyes])
 AS_IF([test x"$have_xml2_c_bindings" = xyes],
-  [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])])
+  [AC_DEFINE([USE_XML2],[1],[enable library parts making use of xml2])
+   AC_SUBST([HAVE_XML],[1])],
+  [AC_SUBST([HAVE_XML],[0])])
 
 dnl
 dnl ----------------------------------------------------------------------
