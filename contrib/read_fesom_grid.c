@@ -84,6 +84,25 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
          for (int j = 0; j < nbr_vertices_per_cell; ++j, ++k)
             (*cell_to_vertex)[k] = old_to_new_id[k];
 
+      int new_size_cell_to_vertex = 0;
+
+      // remove duplicated corners in each cell
+      for (int i = 0; i < *nbr_cells; ++i) {
+        (*cell_to_vertex)[new_size_cell_to_vertex++] =
+              (*cell_to_vertex)[i * nbr_vertices_per_cell];
+        for (int j = 1; j < nbr_vertices_per_cell; ++j)
+          if ((*cell_to_vertex)[i * nbr_vertices_per_cell + j] !=
+              (*cell_to_vertex)[i * nbr_vertices_per_cell + j - 1])
+            (*cell_to_vertex)[new_size_cell_to_vertex++] =
+              (*cell_to_vertex)[i * nbr_vertices_per_cell + j];
+          else
+            (*num_vertices_per_cell)[i]--;
+      }
+
+      *cell_to_vertex = realloc(*cell_to_vertex, new_size_cell_to_vertex *
+                                sizeof(**cell_to_vertex));
+      
+
       free(old_to_new_id);
 
    }
