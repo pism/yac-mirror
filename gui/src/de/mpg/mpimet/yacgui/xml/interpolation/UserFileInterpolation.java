@@ -38,7 +38,7 @@ public class UserFileInterpolation extends Interpolation {
 		}
 	}
 	
-	private String filename;			//TODO: finish discussing with Rene about this parameter
+	private String filename;
 	private YacLocation yacLocation;
 	
 	public UserFileInterpolation(String fileName, YacLocation yacLocation) {
