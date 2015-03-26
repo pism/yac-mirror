@@ -40,6 +40,16 @@
 #include "fields.h"
 #include "component.h"
 
+/** \example test_couple_config.c
+ * This example show how to set up a couple configuration. It uses three
+ * processes.
+ */
+
+/** \example test_couple_config_2.c
+ * This example show how to set up a couple configuration. It uses nine
+ * processes.
+ */
+
 /**
  * reads coupling configuration from configuration xml file and initiates
  * the generation of all data structures required for interpolation

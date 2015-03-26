@@ -45,6 +45,11 @@
 #include <mpi.h>
 #endif
 
+/** \example test_dummy_coupling_c.c
+ * This example simulates a whole model setup with three components (ocean,
+ * atmosphere, io). It uses one process for each component.
+ */
+
 /* -----------------------------------------------------------------------------
 
     C and Fortran description of the user API

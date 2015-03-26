@@ -30,6 +30,10 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+/** \example test_interval_tree.c
+ * This contains a test of the interval_tree.
+ */
+
 #ifndef INTERVAL_TREE_H
 #define INTERVAL_TREE_H
 

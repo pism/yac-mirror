@@ -205,7 +205,7 @@ struct search_data_file {
   unsigned num_io_procs;      //!< number of io processes
   unsigned io_proc_step;      //!< stride between io process ranks (first rank is 0)
 
-  //! \TODO put this into intermediate search_data?
+  //! \todo put this into intermediate search_data?
   unsigned * local_src_ids;
   unsigned * subdomain_ids;
 
@@ -453,6 +453,7 @@ recv_dist_link_data_request_callback_cancel(struct communicator * comm,
 /**
  * receive request for link data and sends answer containing the data if
  * available
+ 
  * each target point can be requested only once
  */
 static void
@@ -1369,7 +1370,7 @@ setup_dist_src_indices(struct domain * domain,
 
     pre_dist_src_indices->tags = tags;
     pre_dist_src_indices->num_open_msgs =
-      MIN((unsigned)sqrtf((float)comm_size), comm_size - comm_rank);
+      MIN(io_proc_step, comm_size - comm_rank);
     pre_dist_src_indices->num_io_procs = num_io_procs;
     pre_dist_src_indices->num_src_indices_per_rank =
       calloc(pre_dist_src_indices->num_open_msgs,
@@ -1407,10 +1408,10 @@ setup_dist_src_indices(struct domain * domain,
 
     if (total_num_src_indices > 0)
       yac_comm_bsend(src_indices, total_num_src_indices, COMM_INT,
-                     comm_rank - (comm_rank%(unsigned)sqrtf((float)comm_size)),
+                     comm_rank - (comm_rank%io_proc_step),
                      tags.dist_src_indices_1, comm);
     yac_comm_bsend(&total_num_src_indices, 1, COMM_UINT,
-                   comm_rank - (comm_rank%(unsigned)sqrtf((float)comm_size)),
+                   comm_rank - (comm_rank%io_proc_step),
                    tags.dist_src_indices_1_header, comm);
 
     free(src_indices);
@@ -1421,13 +1422,13 @@ setup_dist_src_indices(struct domain * domain,
  * constructor for interpolation method file
  */
 struct interpolation_method *
-new_interpolation_method_file(struct global_search * search,
-                              struct domain * domain,
-                              char const * stack_name,
-                              unsigned num_pointsets,
-                              unsigned points_idx,
-                              enum yac_location location,
-                              char const * file_name) {
+yac_new_interpolation_method_file(struct global_search * search,
+                                  struct domain * domain,
+                                  char const * stack_name,
+                                  unsigned num_pointsets,
+                                  unsigned points_idx,
+                                  enum yac_location location,
+                                  char const * file_name) {
 
   struct interpolation_method_file * method_file =
     malloc(1 * sizeof(*method_file));
@@ -1576,12 +1577,13 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
  * for all local source indices the respective rank is set to -1
  * the subdomain_ids of remote source indices is set to -1
  */
-void lookup_local_global_src_ids(int * src_indices, unsigned * ranks,
-                                 unsigned num_src_indices, unsigned rank,
-                                 struct domain * domain,
-                                 enum yac_location location,
-                                 unsigned * subdomain_ids,
-                                 unsigned * local_src_ids) {
+static void
+lookup_local_global_src_ids(int * src_indices, unsigned * ranks,
+                            unsigned num_src_indices, unsigned rank,
+                            struct domain * domain,
+                            enum yac_location location,
+                            unsigned * subdomain_ids,
+                            unsigned * local_src_ids) {
 
   int * sorted_src_indices = malloc(num_src_indices *
                                     sizeof(*sorted_src_indices));
@@ -1630,14 +1632,18 @@ void lookup_local_global_src_ids(int * src_indices, unsigned * ranks,
   free(orig_pos);
 }
 
-static void generate_data_request(struct search_data_file * search_data) {
+static void generate_data_request(struct search_data_file * search_data,
+                                  unsigned * num_remote_points) {
 
   unsigned total_remote_src_indices = 0;
 
   for (unsigned i = 0; i < search_data->num_src_indices; ++i)
     if (search_data->ranks[i] != -1) ++total_remote_src_indices;
 
-  if (total_remote_src_indices == 0) return;
+  if (total_remote_src_indices == 0) {
+    *num_remote_points = 0;
+    return;
+  }
 
   // initialise data request
   struct interpolation_method_file * method;
@@ -1700,6 +1706,8 @@ static void generate_data_request(struct search_data_file * search_data) {
                                      sizeof(*data_request->global_ids));
   data_request->ranks = realloc(ranks, num_unique_src_indices *
                                 sizeof(*data_request->global_ids));
+
+  *num_remote_points = num_unique_src_indices;
 }
 
 /**
@@ -1707,7 +1715,8 @@ static void generate_data_request(struct search_data_file * search_data) {
  * uses a wpointsum as for the interpolation plan
  */
 static struct interpolation_plan_element *
-generate_interpolation_plan(struct search_data_file * search_data) {
+generate_interpolation_plan(struct search_data_file * search_data,
+                            unsigned num_remote_points) {
 
   if (*(search_data->num_interpolated_points) == 0) return NULL;
 
@@ -1717,12 +1726,7 @@ generate_interpolation_plan(struct search_data_file * search_data) {
   unsigned * src_indices = malloc(3 * search_data->num_src_indices *
                                   sizeof(*src_indices));
 
-  unsigned num_remote_points = 0;
-
   for (unsigned i = 0; i < search_data->num_src_indices; ++i) {
-
-    if (search_data->subdomain_ids[i] == -1)
-      num_remote_points++;
 
     // for remote points subdomain_ids is -1 and local_src_ids contains
     // an entry matching the data_request
@@ -1737,8 +1741,7 @@ generate_interpolation_plan(struct search_data_file * search_data) {
 
   for (unsigned i = 0; i < method_file->num_pointsets; ++i)
     num_remote_points_per_points_set[i] = 0;
-  num_remote_points_per_points_set[method_file->num_pointsets] =
-    num_remote_points;
+  num_remote_points_per_points_set[method_file->points_idx] = num_remote_points;
 
   yac_init_interpolation_plan_element_wpointsum(
     plan, *(search_data->num_interpolated_points), src_indices,
@@ -1771,7 +1774,6 @@ static void do_search_continue_file(void * user_data,
     yac_comm_cancel_recv(comm, search_data->tags.link_data_request_header);
     yac_comm_cancel_recv(comm, search_data->tags.src_indices_request_header);
   }
-
   //--------------------------------------------------------------
   // remove the points that are to be interpolated by another process
   //--------------------------------------------------------------
@@ -1798,11 +1800,13 @@ static void do_search_continue_file(void * user_data,
   //--------------------------------------------------------------------
   // generate data request and prepare local indices
   //--------------------------------------------------------------------
-  generate_data_request(search_data);
+  unsigned num_remote_points;
+  generate_data_request(search_data, &num_remote_points);
   //--------------------------------------------------------------------
   // generate interpolation plan
   //--------------------------------------------------------------------
-  search_data->plan_stack[0] = generate_interpolation_plan(search_data);
+  search_data->plan_stack[0] =
+    generate_interpolation_plan(search_data, num_remote_points);
   if (search_data->plan_stack[0] != NULL) search_data->plan_stack++;
 
 
@@ -1869,7 +1873,7 @@ static void recv_link_data_callback(struct communicator * comm,
 
   if (--(search_data->num_open_msgs) == 0) {
 
-    unsigned * num_src_per_tgt = malloc(search_data->num_points *
+    unsigned * num_src_per_tgt = calloc(search_data->num_points,
                                         sizeof(*search_data->num_src_per_tgt));
 
     int * src_indices = NULL;
@@ -1937,7 +1941,6 @@ static void recv_link_data_callback(struct communicator * comm,
 
     { // reorder target points (points that can be interpolated to the front)
 
-
       unsigned have_coordinates = (search_data->x_coordinates != NULL) &&
                                   (search_data->y_coordinates != NULL);
 
@@ -1945,6 +1948,10 @@ static void recv_link_data_callback(struct communicator * comm,
                                     sizeof(*tmp_global_ids));
       memcpy(tmp_global_ids, search_data->global_ids,
              search_data->num_points * sizeof(*tmp_global_ids));
+      int * tmp_num_src_per_tgt =
+        malloc(search_data->num_points * sizeof(*tmp_num_src_per_tgt));
+      memcpy(tmp_num_src_per_tgt, num_src_per_tgt,
+             search_data->num_points * sizeof(*tmp_num_src_per_tgt));
 
       double * tmp_x_coordinates = NULL;
       double * tmp_y_coordinates = NULL;
@@ -1964,7 +1971,7 @@ static void recv_link_data_callback(struct communicator * comm,
       for (unsigned i = 0, j = 0, k = num_interpolated_points;
            i < search_data->num_points; ++i) {
 
-        if (num_src_per_tgt[i] > 0) {
+        if (tmp_num_src_per_tgt[i] > 0) {
 
           if (i != j) {
             search_data->global_ids[j] = tmp_global_ids[i];
@@ -1972,7 +1979,7 @@ static void recv_link_data_callback(struct communicator * comm,
               search_data->x_coordinates[j] = tmp_x_coordinates[i];
               search_data->y_coordinates[j] = tmp_y_coordinates[i];
             }
-            num_src_per_tgt[j] = num_src_per_tgt[i];
+            num_src_per_tgt[j] = tmp_num_src_per_tgt[i];
           }
           j++;
         } else {
@@ -1982,11 +1989,13 @@ static void recv_link_data_callback(struct communicator * comm,
               search_data->x_coordinates[k] = tmp_x_coordinates[i];
               search_data->y_coordinates[k] = tmp_y_coordinates[i];
             }
+            num_src_per_tgt[k] = 0;
           }
           k++;
         }
       }
 
+      free(tmp_num_src_per_tgt);
       free(tmp_global_ids);
       free(tmp_x_coordinates);
       free(tmp_y_coordinates);
@@ -2109,7 +2118,8 @@ do_search_interpolation_method_file(struct interpolation_method ** method,
   search_data->io_proc_step = io_proc_step;
   search_data->num_io_procs = num_io_procs;
 
-  for (unsigned i = 0, offset = 0; i < num_io_procs; ++i) {
+  for (unsigned i = 0, offset = 0; i < num_io_procs;
+       offset += num_points_per_bucket[i++]) {
 
     unsigned rank = i * (unsigned)sqrtf((float)comm_size);
 

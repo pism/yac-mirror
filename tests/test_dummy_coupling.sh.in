@@ -1,7 +1,6 @@
 #! @SHELL@
-USE_MPI=@USE_MPI@
-if [ "x$USE_MPI" = xyes ]; then
-  @MPI_LAUNCH@ -n 3 ./test_dummy_coupling.x
-else
-  exit 77
-fi
+
+test @HAVE_C_NETCDF@ -eq 1 || exit 77
+test @HAVE_MPI@ -eq 1 || exit 77
+test @HAVE_XML@ -eq 1 || exit 77
+@MPI_LAUNCH@ -n 3 ./test_dummy_coupling.x

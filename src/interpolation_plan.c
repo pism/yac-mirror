@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "utils.h"
 #include "interpolation_plan.h"
 
 void yac_execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
@@ -81,6 +82,19 @@ static void free_interpolation_plan_element_basic(struct interpolation_plan_elem
    free(plan->child_data);
 }
 
+static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
+                                int *** global_indices,
+                                unsigned * num_links_per_plan,
+                                unsigned * num_weights_per_link_per_plan,
+                                unsigned ** num_links_per_tgt_per_plan,
+                                int ** src_indices_per_plan,
+                                double ** weights_per_plan) {
+
+  yac_internal_abort_message("ERROR(get_link_data_fixed): interpolation plan"
+                             " fixed does not support get_link_data", __FILE__,
+                             __LINE__);
+}
+
 void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
                                                double fixed_value) {
 
@@ -93,6 +107,7 @@ void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element
 
    plan->child_data = plan_fixed;
    plan->do_interpolation = do_interpolation_fixed;
+   plan->get_link_data = get_link_data_fixed;
    plan->free_interpolation_plan_element = free_interpolation_plan_element_basic;
 }
 
@@ -158,6 +173,61 @@ static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_
    free(plan_wp);
 }
 
+static void
+get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
+                        int *** global_indices,
+                        unsigned * num_links_per_plan,
+                        unsigned * num_weights_per_link_per_plan,
+                        unsigned ** num_links_per_tgt_per_plan,
+                        int ** src_indices_per_plan,
+                        double ** weights_per_plan) {
+
+  struct interpolation_plan_element_wpointsum * plan =
+    plan_stack[0]->child_data;
+
+  unsigned total_num_links = 0;
+
+  for (unsigned i = 0; i < plan->num_interpolated_points; ++i)
+    total_num_links += plan->num_src_per_tgt[i];
+
+  *num_links_per_plan = total_num_links;
+  *num_weights_per_link_per_plan = 1;
+  *num_links_per_tgt_per_plan =
+    malloc(plan->num_interpolated_points *
+           sizeof(**num_links_per_tgt_per_plan));
+  memcpy(*num_links_per_tgt_per_plan, plan->num_src_per_tgt,
+         plan->num_interpolated_points *
+         sizeof(**num_links_per_tgt_per_plan));
+  *src_indices_per_plan =
+    malloc(total_num_links * sizeof(**src_indices_per_plan));
+  *weights_per_plan = malloc(total_num_links * sizeof(**weights_per_plan));
+  memcpy(*weights_per_plan, plan->weights,
+         total_num_links * sizeof(**weights_per_plan));
+
+  for (unsigned i = 0, k = 0; i < plan->num_interpolated_points; ++i)
+    for (unsigned j = 0; j < plan->num_src_per_tgt[i]; ++j, ++k)
+      (*src_indices_per_plan)[k] =
+        global_indices[plan->src_indices[k*3+0]]
+                      [plan->src_indices[k*3+1]]
+                      [plan->src_indices[k*3+2]];
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      global_indices[0][i] += plan->num_remote_points_per_points_set[i];
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_link_data(plan_stack+1, global_indices,
+                                 num_links_per_plan+1,
+                                 num_weights_per_link_per_plan+1,
+                                 num_links_per_tgt_per_plan+1,
+                                 src_indices_per_plan+1,
+                                 weights_per_plan+1);
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      global_indices[0][i] -= plan->num_remote_points_per_points_set[i];
+}
+
 void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
                                                    unsigned num_interpolated_points,
                                                    unsigned * src_indices,
@@ -190,5 +260,22 @@ void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_ele
 
    plan->child_data = plan_wp;
    plan->do_interpolation = do_interpolation_wpointsum;
+   plan->get_link_data = get_link_data_wpointsum;
    plan->free_interpolation_plan_element = free_interpolation_plan_element_wpointsum;
+}
+
+void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
+                       int *** global_indices,
+                       unsigned * num_links_per_plan,
+                       unsigned * num_weights_per_link_per_plan,
+                       unsigned ** num_links_per_tgt_per_plan,
+                       int ** src_indices_per_plan,
+                       double ** weights_per_plan) {
+
+   if (plan_stack[0] != NULL)
+      plan_stack[0]->get_link_data(plan_stack, global_indices,
+                                   num_links_per_plan,
+                                   num_weights_per_link_per_plan,
+                                   num_links_per_tgt_per_plan,
+                                   src_indices_per_plan, weights_per_plan);
 }

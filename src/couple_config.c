@@ -52,6 +52,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
@@ -120,6 +121,11 @@ struct transient {
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
+        struct {
+          enum yac_interpolation_list type;
+          enum yac_location location;
+          char * filename;
+        } user_file;
         struct {
           enum yac_interpolation_list type;
           double value;
@@ -297,6 +303,18 @@ generate_interpolation_method_stack(
             transient->data.src.use_source_mask);
         break;
       }
+      case (USER_FILE):
+      {
+        interp_method =
+          yac_new_interpolation_method_file(
+            search, yac_get_coupling_field_domain(transient->field),
+            method_stack_name,
+            transient->num_pointsets,
+            transient->points_idx,
+            transient->data.src.interpolation_methods[i].user_file.location,
+            transient->data.src.interpolation_methods[i].user_file.filename);
+        break;
+      }
       case (FIXED_VALUE):
       {
         interp_method = yac_new_interpolation_method_fixed(
@@ -340,20 +358,12 @@ void generate_transient_src(struct transient * transient) {
       yac_xml_get_interpolation_method(transient->couple_idx,
                                        transient->transient_idx, i);
 
-
+    if ( transient->data.src.interpolation_methods[i].general.type == UNDEFINED )
+      yac_internal_abort_message("ERROR: couple config: unsupported or undefined interpolation in xml file!",
+                                 __FILE__, __LINE__ );
 
     switch (transient->data.src.interpolation_methods[i].general.type) {
 
-      case (BILINEAR): {
-        yac_internal_abort_message("ERROR: start_search: bilinear interpolation not yet "
-                                   "implemented!", __FILE__, __LINE__ );
-        break;
-      }
-      case (BICUBIC): {
-        yac_internal_abort_message("ERROR: start_search: bicubic interpolation not yet "
-                                   "implemented!", __FILE__, __LINE__ );
-        break;
-      }
       case (AVERAGE): {
         unsigned partial_cov = 0;
 
@@ -511,11 +521,6 @@ void generate_transient_src(struct transient * transient) {
           .conservative.normalisation = normalisation;
         break;
       }
-      case (INDEX_BASED): {
-        yac_internal_abort_message("ERROR: start_search: index based repartitioning not "
-                                   "yet implemented!", __FILE__, __LINE__ );
-        break;
-      }
       case (PATCH_RECOVERY):
       {
         unsigned p_order;
@@ -575,7 +580,8 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extrapolation = extrapolation;
         break;
       }
-      case (FIXED_VALUE): {
+      case (FIXED_VALUE):
+      {
         double fixed_value;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
@@ -591,9 +597,64 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i].fixed.value = fixed_value;
         break;
       }
-      case (USER_DEFINED): {
-        yac_internal_abort_message("ERROR: start_search: user defined interpolation not "
-                                   "yet implemented!", __FILE__, __LINE__ );
+      case (USER_FILE):
+      {
+        /* test the location */
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "location" ) == 1) {
+            char const * point_location = NULL;
+
+            point_location =
+                yac_xml_get_interpolation_parameter_value_string(
+                  transient->couple_idx, transient->transient_idx, i, "location" );
+
+            if (strcmp(point_location,"CELL") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = CELL;
+            else if (strcmp(point_location,"CORNER") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = CORNER;
+            else if (strcmp(point_location,"EDGE") == 0)
+              transient->data.src.interpolation_methods[i].user_file.location = EDGE;
+            else
+              yac_internal_abort_message("ERROR: couple configuration: location not supported for "
+                                         "user defined weights!", __FILE__, __LINE__);
+
+            yac_xml_free_xml_string(point_location);
+
+            if ( transient->points != NULL &&
+                 transient->points[0] != NULL &&
+                 transient->points[0][transient->points_idx] != NULL ) {
+
+               if ( transient->points[0][transient->points_idx]->location !=
+                    transient->data.src.interpolation_methods[i].user_file.location )
+
+                  yac_internal_abort_message("ERROR: couple configuration: locations "
+                                             "user defined weights!", __FILE__, __LINE__);
+            }
+        }
+
+        /* get the filename containing the weights */
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                 transient->transient_idx, i,
+                                                 "filename" ) == 0)
+
+          yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
+                                      "containing weights defined by the user!", __FILE__, __LINE__);
+
+        char const * filename = NULL;
+
+        filename =
+             yac_xml_get_interpolation_parameter_value_string(
+               transient->couple_idx, transient->transient_idx, i, "filename" );
+
+        transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
+
+        strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
+
+        yac_xml_free_xml_string(filename);
+
         break;
       }
       case (CHECK):
@@ -927,7 +988,6 @@ int compare_transients_by_config(const void * a, const void * b) {
       if ((t_a->data.tgt.mask_handling == TGT_NO_INTERP) &&
           ((t_a->masks != NULL) || (t_b->masks != NULL))) {
 
-        
         if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
           for (unsigned i = 0; i < num_subdomains; ++i)
             for (unsigned j = 0; j < num_pointsets; ++j)
@@ -1693,7 +1753,8 @@ generate_interpolations() {
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->data.src.interpolation_method_stack);
+                curr_transient->data.src.interpolation_method_stack,
+                NULL);
           } else {
 
             curr_transient->interpolation_gen =

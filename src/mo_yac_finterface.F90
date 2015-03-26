@@ -61,6 +61,10 @@
 ! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
+!> \example test_dummy_coupling.F90
+!! This example simulates a whole model setup with three components (ocean,
+!! atmosphere, io). It uses one process for each component.
+
 module mo_yac_finterface
 
   !----------------------------------------------------------------------
@@ -190,6 +194,9 @@ module mo_yac_finterface
      end subroutine yac_cdef_comp
 
   end interface
+
+  !> \example test_def_datetime.F90
+  !! This shows how to use yac_fdef_datetime.
 
   !----------------------------------------------------------------------
   !>

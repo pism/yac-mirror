@@ -50,7 +50,8 @@ test_PROGRAMS_ =                                    \
         test_mergesort.x
 
 if USE_C_NETCDF
-test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x
+test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
+                  test_read_fesom.x
 endif
 
 test_SCRIPTS_ =						\
@@ -59,6 +60,8 @@ test_SCRIPTS_ =						\
         test_field_interpolation_parallel2.sh		\
         test_field_interpolation_parallel3.sh		\
         test_field_interpolation_parallel4.sh		\
+        test_field_interpolation_parallel5.sh		\
+        test_field_interpolation_parallel6.sh		\
         test_dummy_coupling.sh				\
         test_dummy_coupling_c.sh			\
         test_mpi_communicator.sh			\
@@ -122,6 +125,8 @@ noinst_PROGRAMS =                                      \
         test_field_interpolation_parallel2.x           \
         test_field_interpolation_parallel3.x           \
         test_field_interpolation_parallel4.x           \
+        test_field_interpolation_parallel5.x           \
+        test_field_interpolation_parallel6.x           \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
@@ -130,13 +135,14 @@ noinst_PROGRAMS =                                      \
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
-        test_interpolation_method_file.x    \ 
+        test_interpolation_method_file.x    \
         test_dummy_coupling.x               \
         test_dummy_coupling_c.x
 endif
 
 if USE_C_NETCDF
-noinst_PROGRAMS += test_read_icon.x test_read_mpiom.x
+noinst_PROGRAMS += test_read_icon.x test_read_mpiom.x \
+                   test_read_fesom.x
 endif
 
 # the following is needed for conditionally compiled programs
@@ -220,6 +226,9 @@ test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c
 test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
+test_read_fesom_x_SOURCES = test_read_fesom.c tests.c
+test_read_fesom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
 test_interpolation_plan_x_SOURCES = test_interpolation_plan.c tests.c
 
 test_interpolation_method_x_SOURCES = test_interpolation_method.c tests.c
@@ -239,12 +248,16 @@ test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c
 
+test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c
+
+test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c tests.c
+
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c
 
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c
 
 test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c tests.c
-test_interpolation_method_file_x_LDADD = $(LDADD) $(NETCDF_C_LIB)
+test_interpolation_method_file_x_LDADD = $(LDADD)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c
 
@@ -278,7 +291,7 @@ AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
             -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \
             -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 
-LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB)
+LDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_C_LIB) $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 AM_FCFLAGS = -I../src $(MPI_FC_INCLUDE)
 
@@ -288,7 +301,7 @@ endif
 
 TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
 
-FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB)
+FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = utest.$(OBJEXT) $(FCLDADD)

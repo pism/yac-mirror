@@ -29,6 +29,11 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+/** \example test_sphere_part.c
+* This contains a test of the sphere_part grid search algorithm.
+*/
+
+
 #ifndef SPHERE_PART_H
 #define SPHERE_PART_H
 

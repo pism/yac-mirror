@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <interpolations>
-	<interpolation method="bilinear"/>
-	<interpolation method="bicubic"/>
 	<interpolation method="average">
 		<parameter name="mask_handling" type="string/enum" default="none">
 			<option>none</option>
@@ -21,11 +19,14 @@
 			<option>c</option>
 		</parameter>
 	</interpolation>
-	<interpolation method="index_based"/>
 	<interpolation method="patch_recovery">
 		<parameter name="polynomial_order" type="positiveInteger" default="1"/>
 		<parameter name="gauss_order" type="positiveInteger" default="1"/>
 	</interpolation>
+	<interpolation method="user_file">
+                <parameter filename="testfile" type="string"/>
+                <parameter location="CELL" type="string/enum"/>
+        </interpolation>
 	<interpolation method="fixed_value">
 		<parameter name="user_value" type="double" default="0.0"/>
 	</interpolation>

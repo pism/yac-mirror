@@ -106,7 +106,7 @@ int main (void) {
 }
 
 /*
- * The source domain is distributed among 2 processes, of which on process has
+ * The source domain is distributed among 2 processes, of which one process has
  * one and the other two subdomains.
  *
  * The global source domain is a 5x4 grid:
@@ -262,7 +262,8 @@ void source_main(struct communicator * global_comm,
 
    interpolation_gen =
     yac_new_field_interpolation_gen_src(points_set, 1, "source field", search,
-                                        "target field", interpolation_method_stack);
+                                        "target field",
+                                        interpolation_method_stack, NULL);
 
    yac_enddef_field_interpolation_gen(interpolation_gen);
 

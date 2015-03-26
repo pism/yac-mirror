@@ -54,12 +54,12 @@
 #include "domain.h"
 #include "global_search.h"
 #include "interpolation_method_file.h"
-#include "interpolation_method_fixed.h"
 #include "utils.h"
 
 #ifdef HAVE_C_NETCDF
 
 double const tol = 1e-7;
+double const err_tol = 1e-14;
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -79,7 +79,7 @@ int main (void) {
    { // simple weight file interpolation (one link per target point) with two
      // source processes and a single target process the source fields have two
      // struct points per subdomain (the test check how the interpolation
-     // methods handle NULL target coordiantes )
+     // methods handle NULL target coordinates )
 
       // the global domain is a 4x2 grid:
       //       08--14--09--15--10--16--11
@@ -139,12 +139,12 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         grid_p1_src = yac_reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                           num_cells_src, cyclic_src);
-         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = yac_reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                           num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -181,10 +181,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5,1.5,2.5};
+         double coordinates_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -236,39 +236,34 @@ int main (void) {
       //----------------------------------------
 
       struct interpolation_method * method_file[2];
-      struct interpolation_method * method_fixed[2];
 
       method_file[0] =
-        new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
+                                          "file stack", 2, 0, CORNER, file_name);
       method_file[1] =
-        new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                      2, 0, CORNER, file_name);
-      method_fixed[0] = yac_new_interpolation_method_fixed(1337, search[0]);
-      method_fixed[1] = yac_new_interpolation_method_fixed(1337, search[1]);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
+                                          "file stack", 2, 0, CORNER, file_name);
 
       //----------
       // do search
       //----------
 
-      struct interpolation_method * method_stack[2][3] = {{method_file[0],
-                                                           method_fixed[0],
+      struct interpolation_method * method_stack[2][2] = {{method_file[0],
                                                            NULL},
                                                           {method_file[1],
-                                                           method_fixed[1],
                                                            NULL}};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2][3] = {{NULL, NULL, NULL},
-                                                                    {NULL, NULL, NULL}};
+      struct interpolation_plan_element *
+        interpolation_plan_element_stack[2][2] = {{NULL, NULL}, {NULL, NULL}};
       int global_ids[2][9] = {{0,1,2,3,4,5,6,7,8}, {0,1,2,3,4,5,6,7,8}};
       unsigned num_points = 9;
-      unsigned num_interpolated_points[2][2];
+      unsigned num_interpolated_points[2];
 
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[0], 2);
+         num_points, num_interpolated_points+0, 2);
       yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
          global_ids[1], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[1], 2);
+         num_points, num_interpolated_points+1, 2);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -307,17 +302,15 @@ int main (void) {
       check_data_request(data_request[0], ref_data_request[0], 2);
       check_data_request(data_request[1], ref_data_request[1], 2);
 
-      unsigned ref_num_interpolated_points[2][2] = {{0,0},{9,0}};
+      unsigned ref_num_interpolated_points[2] = {0,9};
       unsigned ref_num_interpolated_points_per_process[2] =
-         {ref_num_interpolated_points[0][0] + ref_num_interpolated_points[0][1],
-          ref_num_interpolated_points[1][0] + ref_num_interpolated_points[1][1]};
+         {ref_num_interpolated_points[0], ref_num_interpolated_points[1]};
       int ref_global_ids[2][9] = {{0},{0,1,2,3,4,5,6,7,8}};
       double ref_out_data[2][9] = {{0},{0*0,1*1,2*2,3*3,4*4,5*5,6*6,7*7,8*8}};
 
       for (unsigned i = 0; i < 2; ++i)
-         for (unsigned j = 0; j < 2; ++j)
-            if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
-               PUT_ERR("wrong number of interpolated points\n");
+         if (ref_num_interpolated_points[i] != num_interpolated_points[i])
+            PUT_ERR("wrong number of interpolated points\n");
 
       for (unsigned i = 0; i < 2; ++i)
          for (unsigned j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
@@ -372,10 +365,11 @@ int main (void) {
       unlink(file_name);
    }
 
-   { // simple weight file interpolation (multiple links per target point) with
-     // two source processes and a single target process the source fields have
-     // two struct points per subdomain (the test check how the interpolation
-     // methods handle NULL target coordiantes )
+   { // simple weight file interpolation (multiple links per target point, not
+     // all required source points are available) with two source processes and
+     // a single target process the source fields have two struct points per
+     // subdomain (the test check how the interpolation methods handle NULL
+     // target coordiantes)
 
       // the global domain is a 4x2 grid:
       //       08--14--09--15--10--16--11
@@ -412,20 +406,23 @@ int main (void) {
                             2, 2, 2, 2,
                             3, 3, 3, 3,
                             4, 4, 4, 4,
-                            5, 5, 5, 5};
+                            5, 5, 5, 5,
+                            6, 6, 6, 6};
       int src_indices[] = { 0, 1, 4, 5,
                             1, 2, 5, 6,
                             2, 3, 6, 7,
                             4, 5, 8, 9,
                             5, 6, 9,10,
-                            6, 7,10,11};
+                            6, 7,10,11,
+                            7, 8,12,11};
       double weights[] = {0.1,0.2,0.3,0.4,
                           0.5,0.6,0.7,0.8,
                           0.9,1.0,1.1,1.2,
                           1.3,1.4,1.5,1.6,
                           1.7,1.8,1.9,2.0,
-                          2.1,2.2,2.3,2.4};
-      unsigned num_links = 24;
+                          2.1,2.2,2.3,2.4,
+                          2.5,2.6,2.7,2.8};
+      unsigned num_links = 28;
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links);
@@ -450,12 +447,12 @@ int main (void) {
          struct grid * grid_p1_src, * grid_p2_src;
          unsigned num_cells_src[2] = {2,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordiantes_x_src[2][3] = {{0,1,2}, {1,2,3}};
-         double coordiantes_y_src[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
+         double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         grid_p1_src = yac_reg2d_grid_new(coordiantes_x_src[0], coordiantes_y_src[0],
+         grid_p1_src = yac_reg2d_grid_new(coordinates_x_src[0], coordinates_y_src[0],
                                           num_cells_src, cyclic_src);
-         grid_p2_src = yac_reg2d_grid_new(coordiantes_x_src[1], coordiantes_y_src[1],
+         grid_p2_src = yac_reg2d_grid_new(coordinates_x_src[1], coordinates_y_src[1],
                                           num_cells_src, cyclic_src);
 
          struct subdomain subdomain_p1_src, subdomain_p2_src;
@@ -492,10 +489,10 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordiantes_x_tgt[5] = {0.5,1.5,2.5};
-         double coordiantes_y_tgt[3] = {0.5,1.5,2.5};
+         double coordinates_x_tgt[5] = {0.5,1.5,2.5};
+         double coordinates_y_tgt[3] = {0.5,1.5,2.5};
 
-         grid_tgt = yac_reg2d_grid_new(coordiantes_x_tgt, coordiantes_y_tgt,
+         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
 
          struct subdomain subdomain_tgt;
@@ -549,11 +546,11 @@ int main (void) {
       struct interpolation_method * method_file[2];
 
       method_file[0] =
-        new_interpolation_method_file(search[0], &l_domain_p1_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
+                                          "file stack", 2, 0, CORNER, file_name);
       method_file[1] =
-        new_interpolation_method_file(search[1], &l_domain_p2_src, "file stack",
-                                      2, 0, CORNER, file_name);
+        yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
+                                          "file stack", 2, 0, CORNER, file_name);
 
       //----------
       // do search
@@ -565,8 +562,8 @@ int main (void) {
                                                            NULL}};
       struct interpolation_plan_element * interpolation_plan_element_stack[2][2] =
         {{NULL, NULL}, {NULL, NULL}};
-      int global_ids[2][3] = {{0,3,4}, {1,2,5}};
-      unsigned num_points = 3;
+      int global_ids[2][4] = {{0,3,4,6}, {1,2,5,6}};
+      unsigned num_points = 4;
       unsigned num_interpolated_points[2];
 
       yac_do_search_interpolation_method(method_stack[0],
@@ -636,7 +633,7 @@ int main (void) {
             if (ref_global_ids[i][j] != global_ids[i][j])
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (fabs(send_buffer[i][j]-ref_out_data[i][j]) > err_tol)
                PUT_ERR("wrong result buffer\n");
          }
 

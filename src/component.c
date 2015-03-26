@@ -69,7 +69,7 @@ struct component * yac_component_new(char const * name) {
      yac_internal_abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
    }
 #else
-   comp->global_comp_id = hash(name);
+   comp->global_comp_id = yac_hash(name);
 #endif
 
 #ifdef DEBUG
