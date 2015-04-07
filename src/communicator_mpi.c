@@ -176,6 +176,8 @@ static struct {
 
 static unsigned max_priority = -1;
 
+static unsigned comm_wait_is_active = 0;
+
 static struct mpi_communicator_message * global_messages = NULL;
 static unsigned num_global_messages = 0;
 
@@ -366,7 +368,7 @@ static void pop_msg_prio_stack() {
 
 static void check_open_requests(struct mpi_communicator * mpi_comm) {
 
-   if (max_priority == (unsigned)-1) return;
+   if ((max_priority == (unsigned)-1) || (!comm_wait_is_active)) return;
 
    MPI_Status status;
    int flag, index;
@@ -691,6 +693,10 @@ static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    if (mpi_comm->num_open_messages == 0) return;
 
+   unsigned comm_wait_is_active_buffer = comm_wait_is_active;
+
+   comm_wait_is_active = 1;
+
    // TODO: this does not yet include the requests of bsends; only recv_callback
 
    unsigned flag;
@@ -721,6 +727,8 @@ static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
    } while (flag);
 
    check_open_requests((struct mpi_communicator *)comm);
+
+   comm_wait_is_active = comm_wait_is_active_buffer;
 }
 
 static void cancel_recv_callback_message(unsigned message_idx) {
