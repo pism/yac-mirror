@@ -46,6 +46,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <unistd.h>
 
 #include "tests.h"
 #include "read_fesom_grid.h"
