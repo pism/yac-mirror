@@ -306,8 +306,11 @@ static MPI_Datatype get_mpi_datatype(enum yac_comm_data_type type) {
       case(COMM_DBLE):
          return MPI_DOUBLE;
       case(COMM_UINT):
+         return MPI_UNSIGNED;
       case(COMM_INT):
          return MPI_INT;
+      case(COMM_BYTE):
+         return MPI_BYTE;
       case(COMM_PACKED):
          return MPI_PACKED;
       default:
@@ -459,6 +462,7 @@ static unsigned get_data_type_size(enum yac_comm_data_type type) {
          return sizeof(unsigned);
       case(COMM_INT):
          return sizeof(int);
+      case(COMM_BYTE):
       case(COMM_PACKED):
          return 1;
       default:

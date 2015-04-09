@@ -307,6 +307,7 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
          buffer_size = 1;
          break;
@@ -489,6 +490,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
         buffer_size = sizeof(double);
         break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
         buffer_size = 1;
         break;
@@ -723,6 +725,7 @@ static int comm_pack_size_local(int count, enum yac_comm_data_type type,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
          buffer_size = 1;
          break;
