@@ -275,10 +275,10 @@ static enum Yac_xml_time_operation operation_enum_from_string(
       const char * operation_str);
 
 static enum Yac_xml_time_unit time_unit_enum_from_string(
-		const char * time_unit_str);
+    const char * time_unit_str);
 
 static enum Yac_xml_calendar calendar_enum_from_string(
-		const char * calendar_str);
+    const char * calendar_str);
 
 static int is_numeric(const char * s);
 
@@ -991,12 +991,12 @@ const char * yac_xml_get_end_date() {
 }
 
 yac_xml_calendar yac_xml_get_calendar() {
-	check_init(__LINE__);
-	xmlNodePtr dates_node = get_node_by_name(coupling, DATES);
-	xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
-	char * calendar_str = (char *) calendar_node->children->content;
-	yac_xml_calendar calendar_value = calendar_enum_from_string(calendar_str);
-	return calendar_value;
+  check_init(__LINE__);
+  xmlNodePtr dates_node = get_node_by_name(coupling, DATES);
+  xmlNodePtr calendar_node = get_node_by_name(dates_node, CALENDAR);
+  char * calendar_str = (char *) calendar_node->children->content;
+  yac_xml_calendar calendar_value = calendar_enum_from_string(calendar_str);
+  return calendar_value;
 }
 
 //* interface functions for \<timestep_unit\> *********************************/
@@ -1623,26 +1623,26 @@ int yac_xml_enforce_write_restart(const int couple_index,
 
 int yac_xml_get_transient_collection_size(const int component_id, const int transient_grid_ref_id) {
 
-	check_init(__LINE__);
+  check_init(__LINE__);
 
-	xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
-	xmlNodePtr component_node = get_child_element_by_id_attribute(
-			components_node, component_id);
-	check_component_id(component_node, component_id, __LINE__);
+  xmlNodePtr components_node = get_node_by_name(coupling, COMPONENTS);
+  xmlNodePtr component_node = get_child_element_by_id_attribute(
+      components_node, component_id);
+  check_component_id(component_node, component_id, __LINE__);
 
-	xmlNodePtr transient_grid_refs_node = get_node_by_name(component_node,
-			TRANSIENT_GRID_REFS);
-	xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
-			transient_grid_refs_node, transient_grid_ref_id);
-	check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
-			__LINE__);
+  xmlNodePtr transient_grid_refs_node = get_node_by_name(component_node,
+      TRANSIENT_GRID_REFS);
+  xmlNodePtr transient_grid_ref_node = get_child_element_by_id_attribute(
+      transient_grid_refs_node, transient_grid_ref_id);
+  check_transient_grid_ref_id(transient_grid_ref_node, transient_grid_ref_id,
+      __LINE__);
 
-	char * size_value = (char *) xmlGetProp(transient_grid_ref_node,
-	         (const xmlChar *) COLLECTION_SIZE);
-	check_numeric_value(size_value, __LINE__);
-	int collection_size = atoi(size_value);
-	xmlFree(size_value);
-	return collection_size;
+  char * size_value = (char *) xmlGetProp(transient_grid_ref_node,
+           (const xmlChar *) COLLECTION_SIZE);
+  check_numeric_value(size_value, __LINE__);
+  int collection_size = atoi(size_value);
+  xmlFree(size_value);
+  return collection_size;
 }
 
 
@@ -2070,16 +2070,16 @@ static enum Yac_xml_time_unit time_unit_enum_from_string(
 }
 
 static enum Yac_xml_calendar calendar_enum_from_string(
-		const char * calendar_str) {
-	if (strcmp(calendar_str, PROLEPTIC_GREGORIAN_STR) == 0) {
-		return C_PROLEPTIC_GREGORIAN;
-	} else if (strcmp(calendar_str, REGULAR_360D_STR) == 0) {
-		return C_REGULAR_360D;
-	} else if (strcmp(calendar_str, REGULAR_365D_STR) == 0) {
-		return C_REGULAR_365D;
-	} else {
-		return C_PROLEPTIC_GREGORIAN;
-	}
+    const char * calendar_str) {
+  if (strcmp(calendar_str, PROLEPTIC_GREGORIAN_STR) == 0) {
+    return C_PROLEPTIC_GREGORIAN;
+  } else if (strcmp(calendar_str, REGULAR_360D_STR) == 0) {
+    return C_REGULAR_360D;
+  } else if (strcmp(calendar_str, REGULAR_365D_STR) == 0) {
+    return C_REGULAR_365D;
+  } else {
+    return C_PROLEPTIC_GREGORIAN;
+  }
 }
 
 static int is_numeric(const char * s) {
@@ -2093,10 +2093,33 @@ static int is_numeric(const char * s) {
 
 #else
 
+static const char NO_XML_SUPPORT[] = "YAC configured without XML support";
+
 void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
 #ifdef VERBOSE
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
+}
+
+const char * yac_xml_get_start_date() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return NO_XML_SUPPORT;
+}
+
+const char * yac_xml_get_end_date() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return NO_XML_SUPPORT;
+}
+
+int yac_xml_redirect_stdout() {
+#ifdef VERBOSE
+  printf ( "WARNING: Compiled without xml support!\n");
+#endif
+  return 0;
 }
 
 #endif

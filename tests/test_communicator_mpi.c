@@ -54,6 +54,10 @@ unsigned num_canceled_messages = 0;
 void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
 void recv_callback_cancel(struct communicator * comm, void * orig_data);
 
+// callback functions to test message priorities
+void prio_recv_callback(struct communicator * comm, struct comm_message message,
+                        void * user_data);
+
 int main (void) {
 
    { // tests with a single process in comm (if the program was started with more, then
@@ -462,6 +466,93 @@ int main (void) {
                   PUT_ERR("error in packing/unpacking (uint)\n");
             }
          }
+
+        {
+          if (rank == 0) {
+
+            unsigned prio_buffer[3] = {-1, -1, -1};
+            unsigned * prio_buffer_p = prio_buffer;
+
+            yac_comm_recv_callback(1, COMM_UINT, 1, MSG_PRIO_HIGH, comm,
+                                   &prio_buffer_p, prio_recv_callback,
+                                   NULL, MSG_PRIO_HIGH);
+            yac_comm_recv_callback(1, COMM_UINT, 1, MSG_PRIO_MIDDLE, comm,
+                                   &prio_buffer_p, prio_recv_callback,
+                                   NULL, MSG_PRIO_MIDDLE);
+            yac_comm_recv_callback(1, COMM_UINT, 1, MSG_PRIO_LOW, comm,
+                                   &prio_buffer_p, prio_recv_callback,
+                                   NULL, MSG_PRIO_LOW);
+
+            yac_comm_wait(comm, MSG_PRIO_LOW);
+            yac_comm_wait(comm, MSG_PRIO_MIDDLE);
+            yac_comm_wait(comm, MSG_PRIO_HIGH);
+
+            unsigned ref_prio_buffer[3] =
+              {MSG_PRIO_MIDDLE, MSG_PRIO_HIGH, MSG_PRIO_LOW};
+
+            for (unsigned i = 0; i < 3; ++i)
+              if (prio_buffer[i] != ref_prio_buffer[i])
+                PUT_ERR("error in message priority handling\n");
+
+          } else { // rank == 1
+
+            unsigned dummy_buffer = -1;
+            unsigned data_size = 1;
+
+            // send initial messge
+            unsigned msg_prio = MSG_PRIO_MIDDLE;
+            yac_comm_bsend(&msg_prio, 1, COMM_UINT, 0, MSG_PRIO_MIDDLE, comm);
+
+            // wait for first answer from middle prio
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0,
+                          MSG_PRIO_MIDDLE, comm);
+
+            // other rank is now in prio_recv_callback with middle prio waiting
+            // for data
+
+            // send low priority message (this should not interrupt middle prio
+            // prio_recv_callback call)
+            msg_prio = MSG_PRIO_LOW;
+            yac_comm_bsend(&msg_prio, 1, COMM_UINT, 0,
+                           MSG_PRIO_LOW, comm);
+
+            // send first data set for remote callbacks
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_HIGH+10,
+                           comm);
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_MIDDLE+10,
+                           comm);
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_LOW+10,
+                           comm);
+
+            // wait for second answer from middle prio
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0,
+                          MSG_PRIO_MIDDLE, comm);
+
+            // send high priority message (this should interrupt middle prio
+            // prio_recv_callback call)
+            msg_prio = MSG_PRIO_HIGH;
+            yac_comm_bsend(&msg_prio, 1, COMM_UINT, MSG_PRIO_HIGH,
+                           MSG_PRIO_HIGH, comm);
+
+            // send second data set for remote callbacks
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_HIGH+10,
+                           comm);
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_MIDDLE+10,
+                           comm);
+            yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 0, MSG_PRIO_LOW+10,
+                           comm);
+
+            // wait for remaining answers
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0, MSG_PRIO_HIGH,
+                          comm);
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0, MSG_PRIO_LOW,
+                          comm);
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0, MSG_PRIO_HIGH,
+                          comm);
+            yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 0, MSG_PRIO_LOW,
+                          comm);
+          }
+        }
       }
 
       //---------------
@@ -518,6 +609,9 @@ int main (void) {
          yac_comm_cancel_recv(comm, 1);
          yac_comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, comm);
 
+         yac_comm_wait(comm, 1);
+         yac_comm_wait(comm, 2);
+
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
          if (num_canceled_messages != 1)
@@ -528,6 +622,9 @@ int main (void) {
 
          yac_comm_bsend(send_data[1], 4, COMM_UINT, 0, 3, comm);
          yac_comm_cancel_recv(comm, 4);
+
+         yac_comm_wait(comm, 3);
+         yac_comm_wait(comm, 4);
 
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
@@ -655,6 +752,23 @@ void recv_callback(struct communicator * comm, struct comm_message message,
 void recv_callback_cancel(struct communicator * comm, void * orig_data) {
 
    num_canceled_messages++;
+}
+
+void prio_recv_callback(struct communicator * comm, struct comm_message msg,
+                        void * user_data) {
+
+  unsigned ** prio_buffer = (unsigned**)user_data;
+  unsigned msg_prio = *((unsigned*)(msg.buffer));
+
+  **prio_buffer = msg_prio;
+  ++*prio_buffer;
+
+  unsigned dummy_buffer = -1;
+  unsigned data_size = 1;
+  yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 1, msg_prio, comm);
+  yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 1, msg_prio+10, comm);
+  yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 1, msg_prio, comm);
+  yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 1, msg_prio+10, comm);
 }
 
 #else

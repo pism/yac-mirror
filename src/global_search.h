@@ -145,7 +145,7 @@ struct dep_list const * yac_get_matching_local_cell_ids(struct global_search * s
                                                         unsigned rank);
 
 /**
- * results the search results for a given target cell
+ * returns the search results for a given target cell
  * @param[in] search
  * @param[in] global_cell_id global id of target cell
  * @returns search results for the given target cell\n
@@ -155,14 +155,14 @@ struct source_search_results const * yac_get_search_results_for_tgt_cell (
    struct global_search * search, int global_cell_id);
 
 /**
- * results the search results for a given target cell
+ * returns the search results for a given target cell
  * @param[in] search
  * @param[in] global_cell_ids global ids of target cells
  * @param[in] num_global_cell_ids number of ids in global_cell_ids
  * @param[in,out] results search results for the given target cells\n
  *                NULL for target cells, for which no matching local
  *                source cells were found
- * @remark entries in global_cell_ids have to sorted in ascending order
+ * @remark entries in global_cell_ids have to be sorted in ascending order
  * @remark the user needs to provide for results an array that is big enough to
  *         hold at least num_global_cell_ids entries
  */

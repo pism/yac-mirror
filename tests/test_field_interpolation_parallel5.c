@@ -378,8 +378,8 @@ void submain_tgt(struct communicator * global_comm,
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 6; ++j)
-          if (target_field[i][j] != ref_target_field[i][j])
-            PUT_ERR("wrong interpolation result\n")
+          if (fabs(target_field[i][j] - ref_target_field[i][j]) > 1e-14)
+            PUT_ERR("wrong interpolation result\n");
 
       //--------
       // cleanup
