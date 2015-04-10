@@ -122,10 +122,8 @@ module mo_yac_finterface
 
      subroutine yac_finit ( xml_filename, schema_filename )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent(in) :: xml_filename    !< [IN] xml description
-       character(len=YAC_MAX_CHARLEN), intent(in) :: schema_filename !< [IN] xml schema
+       character(len=*), intent(in) :: xml_filename    !< [IN] xml description
+       character(len=*), intent(in) :: schema_filename !< [IN] xml schema
 
      end subroutine yac_finit
 
@@ -172,9 +170,7 @@ module mo_yac_finterface
 
      subroutine yac_fdef_comp ( comp_name, comp_id )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent(in) :: comp_name !< [IN]   comp name
+       character(len=*), intent(in) :: comp_name !< [IN]   comp name
        integer, intent(out)                       :: comp_id   !< [OUT]  component identifier
 
      end subroutine yac_fdef_comp
@@ -208,10 +204,8 @@ module mo_yac_finterface
 
      subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent(in), optional :: start_datetime !< [IN] start datetime of job
-       character(len=YAC_MAX_CHARLEN), intent(in), optional :: end_datetime   !< [IN] end datetime of job
+       character(len=*), intent(in), optional :: start_datetime !< [IN] start datetime of job
+       character(len=*), intent(in), optional :: end_datetime   !< [IN] end datetime of job
 
      end subroutine yac_fdef_datetime
 
@@ -246,10 +240,8 @@ module mo_yac_finterface
        &                             grid_name,  &
        &                             subdomain_id )
 
-       import :: YAC_MAX_CHARLEN
-
        integer, intent(in)                        :: comp_id      !< [IN]  component identifier
-       character(len=YAC_MAX_CHARLEN), intent(in) :: grid_name    !< [IN]  grid name
+       character(len=*), intent(in) :: grid_name    !< [IN]  grid name
        integer, intent(out)                       :: subdomain_id !< [OUT] subdomain ID
 
      end subroutine yac_fdef_subdomain
@@ -736,9 +728,7 @@ module mo_yac_finterface
                                  num_points_per_subdomain, &
                                  field_id )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent (in) :: field_name !< [IN] short name of the field
+       character(len=*), intent (in) :: field_name !< [IN] short name of the field
        integer, intent (in)          :: component_id             !< [IN] component identifier
        integer, intent (in)          :: domain_id                !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
@@ -1279,9 +1269,7 @@ module mo_yac_finterface
 
      subroutine yac_fget_field_id_from_name ( field_name, field_id )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent (in) :: field_name
+       character(len=*), intent (in) :: field_name
        integer, intent (out)                       :: field_id
 
      end subroutine yac_fget_field_id_from_name
@@ -1309,10 +1297,8 @@ module mo_yac_finterface
 
      subroutine yac_fget_field_name_from_id ( field_id, field_name )
 
-       import :: YAC_MAX_CHARLEN
-
        integer, intent (in)                         :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (out) :: field_name
+       character(len=*), intent (out) :: field_name
 
      end subroutine yac_fget_field_name_from_id
 
@@ -1339,8 +1325,6 @@ module mo_yac_finterface
 
     subroutine yac_fget_role_of_field_by_id ( field_id, role )
 
-      import :: YAC_MAX_CHARLEN
-
       integer, intent (in)  :: field_id
       integer, intent (out) :: role
 
@@ -1350,9 +1334,7 @@ module mo_yac_finterface
 
     subroutine yac_fget_role_of_field_by_name ( field_name, role )
 
-      import :: YAC_MAX_CHARLEN
-
-      character (len=YAC_MAX_CHARLEN), intent (in)    :: field_name
+      character (len=*), intent (in)    :: field_name
       integer, intent (out)                           :: role
 
      end subroutine yac_fget_role_of_field_by_name
@@ -1391,10 +1373,8 @@ module mo_yac_finterface
 
      subroutine yac_fget_model_timestep_id ( field_id, string )
 
-       import :: YAC_MAX_CHARLEN
-
        integer, intent (in)                         :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (out) :: string
+       character(len=*), intent (out) :: string
 
      end subroutine yac_fget_model_timestep_id
 
@@ -1402,10 +1382,8 @@ module mo_yac_finterface
 
      subroutine yac_fget_model_timestep_name ( field_name, string )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent (in)  :: field_name
-       character(len=YAC_MAX_CHARLEN), intent (out) :: string
+       character(len=*), intent (in)  :: field_name
+       character(len=*), intent (out) :: string
 
      end subroutine yac_fget_model_timestep_name
 
@@ -1443,10 +1421,8 @@ module mo_yac_finterface
 
      subroutine yac_fget_coupling_timestep_id ( field_id, string )
 
-       import :: YAC_MAX_CHARLEN
-
        integer, intent (in)                         :: field_id
-       character(len=YAC_MAX_CHARLEN), intent (out) :: string
+       character(len=*), intent (out) :: string
 
      end subroutine yac_fget_coupling_timestep_id
 
@@ -1454,10 +1430,8 @@ module mo_yac_finterface
 
      subroutine yac_fget_coupling_timestep_name ( field_name, string )
 
-       import :: YAC_MAX_CHARLEN
-
-       character(len=YAC_MAX_CHARLEN), intent (in)  :: field_name
-       character(len=YAC_MAX_CHARLEN), intent (out) :: string
+       character(len=*), intent (in)  :: field_name
+       character(len=*), intent (out) :: string
 
      end subroutine yac_fget_coupling_timestep_name
 
