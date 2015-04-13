@@ -20,8 +20,7 @@ public class Timestep {
 		this.source = source;
 		this.target = target;
 		this.couplingPeriod = couplingPeriod;
-		this.couplingOperation = CouplingOperation
-				.objectFromString(couplingOperation);
+		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
 		this.lag = lag;
 	}
 	
@@ -91,8 +90,7 @@ public class Timestep {
 	 * @param couplingOperation the couplingOperation to set
 	 */
 	public void setCouplingOperation(String couplingOperation) {
-		this.couplingOperation = CouplingOperation
-				.objectFromString(couplingOperation);
+		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
 	}
 	/**
 	 * @param lag the lag to set

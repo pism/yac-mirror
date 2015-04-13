@@ -1,6 +1,5 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -70,7 +69,6 @@ public class InterpolationPanel extends JPanel {
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
 	private static final String LABEL_BROWSE = "Browse";
-	private static final String FILE_NOT_AVAILABLE = "File is not available";
 	
 	private static String[] comboBoxValues;
 	
@@ -100,7 +98,6 @@ public class InterpolationPanel extends JPanel {
 	private InterpolationUpdateListener listener;
 
 	private JPanel parametersPanel;
-	private JLabel filenameMessageLabel;
 	
 	public InterpolationPanel(InterpolationUpdateListener listener, int index) {
 		this(listener, index, null);
@@ -331,21 +328,11 @@ public class InterpolationPanel extends JPanel {
 					File file = XmlFileChooser.chooseFileOpen(InterpolationPanel.this);
 					if (file != null) {
 						filenameField.setText(file.getAbsolutePath());
-						if (filenameMessageLabel.isVisible()) {
-							filenameMessageLabel.setVisible(false);
-							listener.onInterpolationUpdate();
-						}
 					}
 				}
 			});
 			
 			parametersPanel.add(filenamePanel);
-
-			filenameMessageLabel = new JLabel(FILE_NOT_AVAILABLE);
-			parametersPanel.add(filenameMessageLabel);
-			filenameMessageLabel.setVisible(false);
-			filenameMessageLabel.setForeground(Color.RED);
-			
 			parameterComponents.put(LABEL_FILE, filenameField);
 			
 			JPanel yacLocationPanel = new JPanel();
@@ -425,8 +412,6 @@ public class InterpolationPanel extends JPanel {
 			
 			fileField.setText(filename);
 			
-			checkFileExistence(filename);
-			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
 			yacLocationComboBox.setSelectedItem(userFileInterpolation.getYacLocation().toString());
@@ -436,30 +421,6 @@ public class InterpolationPanel extends JPanel {
 		}
 	}
 	
-	/**
-	 * Checks the existence of the file and reports if file is not available
-	 * 
-	 * @param filename - path to the file
-	 */
-	private void checkFileExistence(String filename) {
-		if (filenameMessageLabel == null) {
-			return;
-		}
-		
-		if (filename == null || !(new File(filename).exists())) {
-			if (!filenameMessageLabel.isVisible()) {
-				filenameMessageLabel.setVisible(true);
-				listener.onInterpolationUpdate();
-			}
-		} else {
-			if (filenameMessageLabel.isVisible()) {
-				filenameMessageLabel.setVisible(false);
-				listener.onInterpolationUpdate();
-			}
-		}
-		
-	}
-
 	private void collectInterpolationParameters() {
 		if (interpolation == null) { //no interpolation is selected, just return
 			return; 
@@ -524,8 +485,6 @@ public class InterpolationPanel extends JPanel {
 		case USER_FILE:
 			JTextField fileField = (JTextField) parameterComponents.get(LABEL_FILE);
 			String filePath = fileField.getText();
-			
-			checkFileExistence(filePath);
 			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);

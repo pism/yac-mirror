@@ -4,7 +4,7 @@ import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.DataCollection;
+import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.TabPanelCollectEventListener;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationTabPanel;
@@ -23,24 +23,23 @@ public class CouplingDialog extends JDialog implements WindowSizeListener {
 	
 	protected Connection connection;
 
-	public CouplingDialog(Connection connection, String transientStandardName, String gridNameLeft, String gridNameRight,
-			TimestepUnit timestepUnit, DataCollection collection) {
+	public CouplingDialog(String dialogCaption, String dialogDescription, Connection connection,
+			TimestepUnit timestepUnit, CouplingData couplingData) {
 		super((JDialog) null, true);
 		
 		this.connection = connection;
 		
-		setTitle("Coupling " + transientStandardName);
+		setTitle(dialogCaption);
 		
 		Collector collector = new Collector();
 		
 		InterpolationTabPanel interpolationTab = new InterpolationTabPanel(collector, connection,
-				this, transientStandardName, gridNameLeft, gridNameRight, collection);
+				this, dialogDescription, couplingData);
 		
 		TimestepTabPanel timestepTab = new TimestepTabPanel(collector, connection, this, 
-				transientStandardName, gridNameLeft, gridNameRight, timestepUnit, collection);
+				dialogDescription, timestepUnit, couplingData);
 		
-		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this, transientStandardName,
-				gridNameLeft, gridNameRight, collection);
+		MoreTabPanel moreTab = new MoreTabPanel(collector, connection, this, dialogDescription, couplingData);
 		
 		collector.addCollectEventListener(new TabPanelCollectEventListener(interpolationTab));
 		collector.addCollectEventListener(new TabPanelCollectEventListener(timestepTab));

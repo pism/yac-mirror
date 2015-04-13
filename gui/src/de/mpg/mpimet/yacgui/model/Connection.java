@@ -138,5 +138,15 @@ public class Connection {
 		}
 		return true;
 	}
+	
+	@Override
+	public String toString() {
+		StringBuffer buf = new StringBuffer("[");
+		buf.append(sourceAlign).append(":");
+		buf.append(sourceIndex).append("]->[");
+		buf.append(targetAlign).append(":");
+		buf.append(targetIndex).append("]");
+		return buf.toString();
+	}
 
 }

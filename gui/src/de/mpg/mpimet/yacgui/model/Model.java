@@ -574,7 +574,7 @@ public class Model {
 		updateTransientCouple(connection, maskValue, debugMode, enforceWriteRestart);
 	}
 	
-	public class DataCollection {
+	public class CouplingData {
 		public boolean useSourceMask;
 		public boolean useTargetMask;
 		public List<Interpolation> interpolations;
@@ -586,21 +586,23 @@ public class Model {
 		public Double maskValue;
 	}
 	
-	public DataCollection getCouplingData(Connection connection) {
+	public CouplingData getCouplingData(Connection connection) {
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
 		int index = getTransientCoupleIndex(transientCouples, connection);
 		TransientCouple transientCouple = transientCouples.get(index);
 		
-		DataCollection collection = new DataCollection();
-		collection.useSourceMask = transientCouple.getUseSourceMask();
-		collection.useTargetMask = transientCouple.getUseTargetMask();
-		collection.interpolations = transientCouple.getInterpolations();
-		collection.timestep = transientCouple.getTimestep();
-		collection.maskValue = transientCouple.getMaskValue();
-		collection.debugMode = transientCouple.getDebugMode();
-		collection.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
-		return collection;
+		CouplingData data = new CouplingData();
+		data.useSourceMask = transientCouple.getUseSourceMask();
+		data.useTargetMask = transientCouple.getUseTargetMask();
+		data.interpolations = transientCouple.getInterpolations();
+		
+		data.timestep = transientCouple.getTimestep();
+		
+		data.maskValue = transientCouple.getMaskValue();
+		data.debugMode = transientCouple.getDebugMode();
+		data.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
+		return data;
 	}
 
 	/**

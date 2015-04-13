@@ -64,9 +64,8 @@ public class TransientCouple {
 	 * @param debugMode
 	 * @param enforceWriteRestart
 	 */
-	public TransientCouple(int transientId, int sourceComponentRef,
-			int sourceTransientGridRefId, int targetTransienGridtRefId,
-			Timestep timestep, boolean useSourceMask,
+	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
+			int targetTransienGridtRefId, Timestep timestep, boolean useSourceMask,
 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		

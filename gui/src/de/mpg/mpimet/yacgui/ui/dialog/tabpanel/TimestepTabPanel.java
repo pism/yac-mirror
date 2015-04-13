@@ -16,7 +16,7 @@ import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.DataCollection;
+import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
@@ -26,8 +26,6 @@ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 public class TimestepTabPanel extends TabPanel {
 
 	private static final long serialVersionUID = 1287116936937629062L;
-
-	private static final String TITLE_TIMESTEP = "Timestep";
 
 	private Timestep timestep = Default.TIMESTEP;
 	
@@ -43,21 +41,19 @@ public class TimestepTabPanel extends TabPanel {
 	
 	private JFormattedTextField lagInputField;
 
-	public TimestepTabPanel(Collector collector, Connection connection,
-			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2, TimestepUnit timestepUnit, 
-			DataCollection collection) {
-		super(collector, connection, listener, transientStandardName, grid1,
-				grid2, collection);
+	public TimestepTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
+			String dialogDescription, TimestepUnit timestepUnit, 
+			CouplingData couplingData) {
+		super(collector, connection, listener, dialogDescription, couplingData);
 		this.timestepUnit = timestepUnit.toString() + "s";
-		this.timestep = collection.timestep;
+		this.timestep = couplingData.timestep;
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
 		saveData();
-		GuiController.getInstance().setCouplingData(connection, timestep);
+		GuiController.getInstance().setCouplingData(timestep);
 	}
 
 	@Override
@@ -65,7 +61,7 @@ public class TimestepTabPanel extends TabPanel {
 		setLayout(new BorderLayout(5, 5));
 
 		// top: headline
-		JPanel top = createHeadlinePanel(TITLE_TIMESTEP);
+		JPanel top = createHeadlinePanel();
 
 		// center
 		JPanel center = createCenterPanel();
@@ -196,16 +192,13 @@ public class TimestepTabPanel extends TabPanel {
 	
 	private void saveData() {
 		// save source timestep
-		int sourceValue = ((Number) sourceTimestepInputField.getValue())
-				.intValue();
+		int sourceValue = ((Number) sourceTimestepInputField.getValue()).intValue();
 		timestep.setSource(sourceValue);
 		// save target timestep
-		int targetValue = ((Number) targetTimestepInputField.getValue())
-				.intValue();
+		int targetValue = ((Number) targetTimestepInputField.getValue()).intValue();
 		timestep.setTarget(targetValue);
 		// save coupling period
-		int couplingPeriodtValue = ((Number) couplingPeriodInputField
-				.getValue()).intValue();
+		int couplingPeriodtValue = ((Number) couplingPeriodInputField.getValue()).intValue();
 		timestep.setCouplingPeriod(couplingPeriodtValue);
 		// save coupling operation
 		timestep.setCouplingOperation((String) operationList.getSelectedItem());

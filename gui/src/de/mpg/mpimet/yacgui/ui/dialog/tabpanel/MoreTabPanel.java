@@ -19,7 +19,7 @@ import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.DataCollection;
+import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
@@ -28,7 +28,6 @@ public class MoreTabPanel extends TabPanel {
 
 	private static final long serialVersionUID = -4615817689584953223L;
 
-	private static final String TITLE_MORE = "More";
 	private static final String LABEL_DEBUG_MODE = "Debug mode: ";
 	private static final String LABEL_ENFORCE_WRITE_RESTART = "Enforce write restart: ";
 	private static final String LABEL_MASK_VALUE = "Mask value (optional): ";
@@ -44,22 +43,19 @@ public class MoreTabPanel extends TabPanel {
 	private JCheckBox maskValueCheckBox;
 	private JFormattedTextField maskValueTextField;
 
-	public MoreTabPanel(Collector collector, Connection connection,
-			WindowSizeListener listener, String transientStandardName,
-			String grid1, String grid2, DataCollection collection) {
-		super(collector, connection, listener, transientStandardName, grid1,
-				grid2, collection);
-		this.maskValue = collection.maskValue;
-		this.debugMode = collection.debugMode;
-		this.enforceWriteRestart = collection.enforceWriteRestart;
+	public MoreTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
+			String dialogDescription, CouplingData couplingData) {
+		super(collector, connection, listener, dialogDescription, couplingData);
+		this.maskValue = couplingData.maskValue;
+		this.debugMode = couplingData.debugMode;
+		this.enforceWriteRestart = couplingData.enforceWriteRestart;
 		createLayout();
 	}
 
 	@Override
 	protected void collect() {
 		saveMaskValue();
-		GuiController.getInstance().setCouplingData(connection, maskValue,
-				debugMode, enforceWriteRestart);
+		GuiController.getInstance().setCouplingData(maskValue, debugMode, enforceWriteRestart);
 	}
 
 	@Override
@@ -67,7 +63,7 @@ public class MoreTabPanel extends TabPanel {
 		setLayout(new BorderLayout(5, 5));
 
 		// top: headline
-		JPanel top = createHeadlinePanel(TITLE_MORE);
+		JPanel top = createHeadlinePanel();
 
 		// center
 		JPanel center = createCenterPanel();
@@ -89,8 +85,7 @@ public class MoreTabPanel extends TabPanel {
 		
 		// debug mode
 		JPanel debugModePanel = new JPanel();
-		debugModePanel.setLayout(new BoxLayout(debugModePanel,
-				BoxLayout.PAGE_AXIS));
+		debugModePanel.setLayout(new BoxLayout(debugModePanel, BoxLayout.PAGE_AXIS));
 		JLabel debugModeLabel = new JLabel(LABEL_DEBUG_MODE);
 		debugModeLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		debugModeLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -99,12 +94,9 @@ public class MoreTabPanel extends TabPanel {
 		// at source before interpolation
 		final JCheckBox atSourceBeforeInterpolationCheckBox = 
 				new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
-		atSourceBeforeInterpolationCheckBox.setAlignmentX(
-				Component.CENTER_ALIGNMENT);
-		atSourceBeforeInterpolationCheckBox.setSelected(debugMode
-				.isAtSourceBeforeInterpolation());
-		atSourceBeforeInterpolationCheckBox.addActionListener(
-				new ActionListener() {
+		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceBeforeInterpolationCheckBox.setSelected(debugMode.isAtSourceBeforeInterpolation());
+		atSourceBeforeInterpolationCheckBox.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				debugMode.setAtSourceBeforeInterpolation(
@@ -114,14 +106,10 @@ public class MoreTabPanel extends TabPanel {
 		debugModePanel.add(atSourceBeforeInterpolationCheckBox);
 		
 		// at source after interpolation
-		final JCheckBox atSourceAfterInterpolationCheckBox = 
-				new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
-		atSourceAfterInterpolationCheckBox.setAlignmentX(
-				Component.CENTER_ALIGNMENT);
-		atSourceAfterInterpolationCheckBox.setSelected(debugMode
-				.isAtSourceAfterInterpolation());
-		atSourceAfterInterpolationCheckBox.addActionListener(
-				new ActionListener() {			
+		final JCheckBox atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
+		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
+		atSourceAfterInterpolationCheckBox.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				debugMode.setAtSourceAfterInterpolation(
@@ -146,12 +134,10 @@ public class MoreTabPanel extends TabPanel {
 		JPanel enforceWriteRestartPanel = new JPanel();
 		enforceWriteRestartPanel.setLayout(new BoxLayout(
 				enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
-		JLabel enforceWriteRestartLabel = 
-				new JLabel(LABEL_ENFORCE_WRITE_RESTART);
+		JLabel enforceWriteRestartLabel = new JLabel(LABEL_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		enforceWriteRestartPanel.add(enforceWriteRestartLabel);
-		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(
-				CHECKBOX_ENFORCE_WRITE_RESTART);
+		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(CHECKBOX_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
 		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {

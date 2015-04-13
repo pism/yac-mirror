@@ -86,16 +86,14 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	 * @param transientStandardNames
 	 * @param gridNames
 	 */
-	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames,
-			List<Integer> collectionSizes) {
+	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames, List<Integer> collectionSizes) {
 		transientPanels.clear();
 		if (transientStandardNames.size() != gridNames.size() || gridNames.size() != collectionSizes.size()) {
 			ConsoleErrorHandler.error("Lists transientStandardNames, gridNames and collectionSizes are expected to be of equal size.");
 			return;
 		}
 		for (int i = 0; i < transientStandardNames.size(); i++) {
-			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i), 
-					gridNames.get(i), collectionSizes.get(i));
+			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i),  gridNames.get(i), collectionSizes.get(i));
 			transientPanels.put(i, panel);
 		}
 	}
@@ -114,7 +112,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		}
 	}
 	
-	public boolean allCheckBoxesAreEnabled() {
+	public boolean areAllCheckBoxesEnabled() {
 		for (TransientPanel panel : transientPanels.values()) {
 			if (!panel.isCheckBoxEnabled()) {
 				return false;
@@ -123,7 +121,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		return true;
 	}
 	
-	public boolean allCheckBoxesAreDisabled() {
+	public boolean areAllCheckBoxesDisabled() {
 		for (TransientPanel panel : transientPanels.values()) {
 			if (panel.isCheckBoxEnabled()) {
 				return false;
@@ -144,6 +142,10 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	
 	public void setCheckBoxChecked(int index, boolean checked) {
 		transientPanels.get(index).setChecked(checked);
+	}
+	
+	public TransientPanel getTransientPanel(int index) {
+		return transientPanels.get(index);
 	}
 	
 	public Point getRelativeCheckBoxArrowPosition(int index, ConnectionsGlassPane glassPane) {
@@ -173,8 +175,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 				// leave some space
 				c.gridx = 0;
 				c.gridy = i * 2 + 1;
-				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)),
-						c);
+				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)), c);
 			}
 			
 			// fill space on bottom to make transients start on top

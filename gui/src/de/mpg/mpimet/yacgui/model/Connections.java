@@ -5,8 +5,10 @@ import java.util.List;
 
 import de.mpg.mpimet.yacgui.utils.Align;
 
+/**
+ * List wrapper above connections with auxiliary methods
+ */
 public class Connections {
-
 	
 	//TODO: to think about refactoring of this class
 	private List<Connection> connections;
@@ -99,35 +101,13 @@ public class Connections {
 	public void removeConnection(Align align, int index) {
 		List<Connection> toBeRemoved = new ArrayList<Connection>();
 		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.getSourceIndex() == index) {
-				toBeRemoved.add(connection);
-			} else if (connection.getTargetAlign() == align
-					&& connection.getTargetIndex() == index) {
+			if (connection.getSourceAlign() == align && connection.getSourceIndex() == index
+					|| connection.getTargetAlign() == align && connection.getTargetIndex() == index) {
 				toBeRemoved.add(connection);
 			}
 		}
 		connections.removeAll(toBeRemoved);
 	}
-
-	/**
-	 * Checks if there is a connection with source at align and index.
-	 * 
-	 * @param sourceAlign
-	 *            side of source (LEFT or RIGHT)
-	 * @param sourceIndex
-	 *            index of source
-	 * @return true if connection exists
-	 */
-//	public boolean containsSource(Align sourceAlign, int sourceIndex) {
-//		for (Connection connection : connections) {
-//			if (!connection.getSourceAlign().equals(sourceAlign))
-//				continue;
-//			if (connection.containsAsSource(sourceIndex))
-//				return true;
-//		}
-//		return false;
-//	}
 
 	/**
 	 * Returns a list of those Connections that have the specified Align and 
@@ -142,37 +122,13 @@ public class Connections {
 	public List<Connection> getConnectionsAt(Align align, int index) {
 		List<Connection> connectionsAt = new ArrayList<Connection>();
 		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.getSourceIndex() == index) {
-				connectionsAt.add(connection);
-			} else if (connection.getTargetAlign() == align
-					&& connection.getTargetIndex() == index) {
+			if (connection.getSourceAlign() == align && connection.getSourceIndex() == index
+					|| connection.getTargetAlign() == align && connection.getTargetIndex() == index) {
 				connectionsAt.add(connection);
 			}
 		}
 		return connectionsAt;
 	}
-
-	/**
-	 * Returns the Connection that has the specified sourceAlign and sourceIndex
-	 * values.
-	 * 
-	 * @param sourceAlign
-	 *            side of source (LEFT or RIGHT)
-	 * @param sourceIndex
-	 *            index of source
-	 * @return connection with given attributes, or null if it does not exist
-	 */
-//	public Connection getBySource(Align sourceAlign, int sourceIndex) {
-//		Connection toReturn = null;
-//		for (Connection connection : connections) {
-//			if (!connection.getSourceAlign().equals(sourceAlign))
-//				continue;
-//			if (connection.containsAsSource(sourceIndex))
-//				toReturn = connection;
-//		}
-//		return toReturn;
-//	}
 
 	/**
 	 * Checks if Connection exists that is either source or target at given
@@ -186,11 +142,8 @@ public class Connections {
 	 */
 	public boolean hasConnectionAt(Align align, int index) {
 		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.getSourceIndex() == index) {
-				return true;
-			} else if (connection.getTargetAlign() == align
-					&& connection.getTargetIndex() == index) {
+			if (connection.getSourceAlign() == align && connection.getSourceIndex() == index
+					|| connection.getTargetAlign() == align && connection.getTargetIndex() == index) {
 				return true;
 			}
 		}
@@ -209,23 +162,16 @@ public class Connections {
 	 */
 	public boolean hasSourceAt(Align align, int index) {
 		for (Connection connection : connections) {
-			if (connection.getSourceAlign() == align
-					&& connection.getSourceIndex() == index) {
+			if (connection.getSourceAlign() == align && connection.getSourceIndex() == index) {
 				return true;
 			}
 		}
 		return false;
 	}
 
-	/**
-	 * @return list of connections
-	 */
 	public List<Connection> getConnections() {
 		return connections;
 	}
-
-	// TODO new ones -> sort
-	// anything has to be public?
 
 	/**
 	 * Checks if collection contains given connection.

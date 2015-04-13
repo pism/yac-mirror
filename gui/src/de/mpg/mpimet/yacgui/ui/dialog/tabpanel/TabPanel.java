@@ -10,7 +10,7 @@ import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.DataCollection;
+import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 
@@ -24,11 +24,8 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	protected Collector collector;
 	
 	protected Connection connection;
-	protected String transientStandardName;
-	protected String grid1;
-	protected String grid2;
-	protected String grids;
-	protected DataCollection collection;
+	protected String dialogDescription;
+	protected CouplingData couplingData;
 	
 	public interface WindowSizeListener {
 		public void updateWindowSize();
@@ -37,15 +34,12 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	protected WindowSizeListener windowSizeListener;
 
 	public TabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
-			String transientStandardName, String grid1, String grid2, DataCollection collection) {
+			String dialogDescription, CouplingData couplingData) {
 		this.collector = collector;
 		this.connection = connection;
 		this.windowSizeListener = listener;
-		this.transientStandardName = transientStandardName;
-		this.grid1 = grid1;
-		this.grid2 = grid2;
-		this.grids = grid1 + " --> " + grid2;
-		this.collection = collection; //TODO come up with more sensible name
+		this.dialogDescription = dialogDescription;
+		this.couplingData = couplingData;
 	}
 	
 	@Override
@@ -82,14 +76,12 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		collector.collectAll();
 	}
 	
-	protected JPanel createHeadlinePanel(String title) {
+	protected JPanel createHeadlinePanel() {
 		JPanel headlinePanel = new JPanel();
 		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
 		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-		JLabel label = new JLabel(title + " for transient \n'" + transientStandardName + "'");
-		JLabel gridsLabel = new JLabel("with grids " + grids);
+		JLabel label = new JLabel(convertToMultiline(dialogDescription));
 		headlinePanel.add(label);
-		headlinePanel.add(gridsLabel);
 		return headlinePanel;
 	}	
 	
@@ -102,5 +94,9 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	
 	protected void pack() {
 		windowSizeListener.updateWindowSize();
+	}
+	
+	public static String convertToMultiline(String orig) {
+	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
 	}
 }

@@ -4,19 +4,20 @@
 package de.mpg.mpimet.yacgui.ui;
 
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Point;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.Timer;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.utils.Align;
@@ -25,11 +26,16 @@ import de.mpg.mpimet.yacgui.utils.Align;
  * Panel to show TransientsGridRef content
  * 
  */
-public class TransientPanel extends JPanel implements ActionListener {
+public class TransientPanel extends JPanel implements ActionListener, MouseListener {
 
 	private static final long serialVersionUID = 4825501860818004826L;
 
-	private static final Color TRANSIENT_BACKGROUND = Color.white;
+	public static final Color BACKGROUND_DEFAULT = Color.WHITE;
+	public static final Color BACKGROUND_UNDER_MOUSE = new Color(225, 225, 225);
+	
+	public static final Color BACKGROUND_SELECTED_STATE = new Color(210, 210, 210);
+	public static final Color BACKGROUND_SELECTED_UNDER_MOUSE = Color.LIGHT_GRAY;
+
 	private static final int TRANSIENT_GAP = 5;
 	private static final String GRID_LABEL_PREFIX = "Grid: ";
 	private static final String COLL_SIZE_PREFIX = "collect. size: ";
@@ -43,8 +49,15 @@ public class TransientPanel extends JPanel implements ActionListener {
 	private Align align;
 	private int index;
 
-	public TransientPanel(Align align, int index, String transientStandardName, String gridName,
-			Integer collectionSize) {
+	private TransientPanel pairedPanel;
+	
+	private boolean isSelectedState;
+
+	private Color backgroundColor = BACKGROUND_DEFAULT;
+
+	private boolean wasDoubleClick = false;
+	
+	public TransientPanel(Align align, int index, String transientStandardName, String gridName, Integer collectionSize) {
 
 		// init members
 		this.index = index;
@@ -52,13 +65,10 @@ public class TransientPanel extends JPanel implements ActionListener {
 		guiController = GuiController.getInstance();
 
 		// init layout
-		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
-		setBackground(TRANSIENT_BACKGROUND);
+		setLayout(new GridBagLayout());
+		setBackground(BACKGROUND_DEFAULT);
 
-		JPanel basePanel = new JPanel();
-		basePanel.setLayout(new GridBagLayout());
 		GridBagConstraints c = new GridBagConstraints();
-		basePanel.setBackground(TRANSIENT_BACKGROUND);
 		
 		// label: transient standard name
 		JLabel label = new JLabel(transientStandardName);
@@ -71,7 +81,7 @@ public class TransientPanel extends JPanel implements ActionListener {
 		
 		// checkbox
 		checkBox = new JCheckBox();
-		checkBox.setBackground(TRANSIENT_BACKGROUND);
+		checkBox.setBackground(BACKGROUND_DEFAULT);
 		checkBox.setEnabled(false);
 		
 		//collection_size
@@ -87,28 +97,28 @@ public class TransientPanel extends JPanel implements ActionListener {
 			c.weightx = 1;
 			c.gridx = 0;
 			c.gridy = 0;
-			basePanel.add(label, c);
+			add(label, c);
 			
 			// checkbox
 			c.anchor = GridBagConstraints.LINE_END;
 			c.weightx = 0;
 			c.gridx = 1;
 			c.gridy = 0;
-			basePanel.add(checkBox, c);
+			add(checkBox, c);
 			
 			// grid
 			c.anchor = GridBagConstraints.LINE_START;
 			c.weightx = 1;
 			c.gridx = 0;
 			c.gridy = 1;
-			basePanel.add(gridLabel, c);
+			add(gridLabel, c);
 			
 			//collection_size
 			c.anchor = GridBagConstraints.LINE_START;
 			c.weightx = 1;
 			c.gridx = 0;
 			c.gridy = 2;
-			basePanel.add(collSizeLabel, c);
+			add(collSizeLabel, c);
 		} 
 		
 		// arrange: right side
@@ -120,34 +130,32 @@ public class TransientPanel extends JPanel implements ActionListener {
 			c.weightx = 0;
 			c.gridx = 0;
 			c.gridy = 0;
-			basePanel.add(checkBox, c);
+			add(checkBox, c);
 			
 			// label
 			c.anchor = GridBagConstraints.LINE_START;
 			c.weightx = 1;
 			c.gridx = 1;
 			c.gridy = 0;
-			basePanel.add(label, c);
+			add(label, c);
 			
 			// grid
 			c.anchor = GridBagConstraints.LINE_START;
 			c.weightx = 1;
 			c.gridx = 1;
 			c.gridy = 1;
-			basePanel.add(gridLabel, c);
+			add(gridLabel, c);
 			
 			//collection_size
 			c.anchor = GridBagConstraints.LINE_START;
 			c.weightx = 1;
 			c.gridx = 1;
 			c.gridy = 2;
-			basePanel.add(collSizeLabel, c);
+			add(collSizeLabel, c);
 		}
 
-		add(basePanel);
-
-		basePanel.addMouseListener(new TransientPanelMouseListener(this));
 		checkBox.addActionListener(this);
+		addMouseListener(this);
 	}
 	
 	public Align getAlign() {
@@ -212,4 +220,64 @@ public class TransientPanel extends JPanel implements ActionListener {
 			guiController.uncheckCheckBox(align, index);
 		}
 	}
+
+	public void setPairedWith(TransientPanel panel) {
+		pairedPanel = panel;
+	}
+	
+	public TransientPanel getPairedPanel() {
+		return pairedPanel;
+	}
+	
+	public void setSelectedState(boolean selected) {
+		isSelectedState = selected;
+		setBackground(backgroundColor = selected ? BACKGROUND_SELECTED_STATE : BACKGROUND_DEFAULT);
+	}
+
+	@Override
+	public void mouseClicked(final MouseEvent e) {
+		
+		//workaround to skip single click, if the user makes double click
+		if (e.getClickCount() == 2) {
+			wasDoubleClick  = true;
+			guiController.onTransientPanelDoubleClick(this);
+		} else {
+			Integer timerinterval = (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+            Timer timer = new Timer(timerinterval.intValue(), new ActionListener() {
+
+                public void actionPerformed(ActionEvent evt) {
+                    if (wasDoubleClick) {
+                        wasDoubleClick = false; // reset flag
+                    } else {
+                    	guiController.onTransientPanelSingleClick(TransientPanel.this, e.isControlDown());
+                    }
+                }
+            });
+            timer.setRepeats(false);
+            timer.start();
+		}
+	}
+
+	@Override
+	public void mouseEntered(MouseEvent e) {
+		setBackground(isSelectedState ? BACKGROUND_SELECTED_UNDER_MOUSE : BACKGROUND_UNDER_MOUSE);
+		if (pairedPanel != null) {
+			pairedPanel.setBackground(isSelectedState ? BACKGROUND_SELECTED_UNDER_MOUSE : BACKGROUND_UNDER_MOUSE);
+		}
+	}
+
+	@Override
+	public void mouseExited(MouseEvent e) {
+		setBackground(backgroundColor);
+		if (pairedPanel != null) {
+			pairedPanel.setBackground(backgroundColor);
+		}
+	}
+
+	@Override
+	public void mousePressed(MouseEvent e) {}
+	
+	@Override
+	public void mouseReleased(MouseEvent e) {}
+
 }

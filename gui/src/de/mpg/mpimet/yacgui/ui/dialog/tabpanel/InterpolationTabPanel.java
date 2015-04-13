@@ -16,7 +16,7 @@ import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.DataCollection;
+import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
@@ -25,7 +25,6 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 
 	private static final long serialVersionUID = -7108123285574614990L;
 
-	private static final String TITLE_INTERPOLATION = "Interpolation";
 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
 	private static final String LABEL_USE_TARGET_MASK = "Use target mask: ";
 
@@ -38,8 +37,8 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	private JCheckBox useTargetMaskCheckBox;
 
 	public InterpolationTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
-			String transientStandardName, String gridNameLeft, String gridNameRight, DataCollection collection) {
-		super(collector, connection, listener, transientStandardName, gridNameLeft,	gridNameRight, collection);
+			String dialogDescription, CouplingData couplingData) {
+		super(collector, connection, listener, dialogDescription, couplingData);
 		createLayout();
 	}
 
@@ -47,14 +46,11 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	protected void collect() {
 		// list of all interpolations with their parameters
 		List<Interpolation> interpolations = getInterpolations();
-		connection.setHavingInterpolations(!interpolations.isEmpty());
 		
 		boolean useSourceMaskParameter = useSourceMaskCheckBox.isSelected();
 		boolean useTargetMastParameter = useTargetMaskCheckBox.isSelected();
-		GuiController.getInstance().setCouplingData(connection, useSourceMaskParameter, 
-				useTargetMastParameter, interpolations);
-		
-		//TODO fix updating values of all components of panel (interpolationDoneBy is not updated for sure)
+		GuiController.getInstance().setCouplingData(useSourceMaskParameter, useTargetMastParameter,
+				interpolations);
 	}
 
 	@Override
@@ -62,7 +58,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		setLayout(new BorderLayout(5, 5));
 
 		// top: headline
-		JPanel top = createHeadlinePanel(TITLE_INTERPOLATION);
+		JPanel top = createHeadlinePanel();
 
 		// center
 		JPanel center = createCenterPanel();
@@ -88,14 +84,14 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		// label
 		JLabel chooseLabel = new JLabel("Choose preferred interpolation method.");
 		chooseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		chooseLabel.setBorder(new EmptyBorder(5, 5, 0, 5));
+		chooseLabel.setBorder(new EmptyBorder(0, 5, 0, 5));
 		intermediatePanel.add(chooseLabel);
 		
 		// use source mask parameter
 		JPanel useSourceMaskPanel = new JPanel();
 		useSourceMaskPanel.add(new JLabel(LABEL_USE_SOURCE_MASK));
 		this.useSourceMaskCheckBox = new JCheckBox();
-		useSourceMaskCheckBox.setSelected(collection.useSourceMask);
+		useSourceMaskCheckBox.setSelected(couplingData.useSourceMask);
 		useSourceMaskPanel.add(useSourceMaskCheckBox);
 		intermediatePanel.add(useSourceMaskPanel);
 		
@@ -103,7 +99,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		JPanel useTargetMaskPanel = new JPanel();
 		useTargetMaskPanel.add(new JLabel(LABEL_USE_TARGET_MASK));
 		this.useTargetMaskCheckBox = new JCheckBox();
-		useTargetMaskCheckBox.setSelected(collection.useTargetMask);
+		useTargetMaskCheckBox.setSelected(couplingData.useTargetMask);
 		useTargetMaskPanel.add(useTargetMaskCheckBox);
 		intermediatePanel.add(useTargetMaskPanel);
 		
@@ -112,8 +108,8 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		interpltnsContainerPanel = new JPanel();
 		interpltnsContainerPanel.setLayout(new BoxLayout(interpltnsContainerPanel, BoxLayout.PAGE_AXIS));
 		
-		if (collection.interpolations != null && collection.interpolations.size() > 0) {
-			for (Interpolation interpolation : collection.interpolations) {
+		if (couplingData.interpolations != null && couplingData.interpolations.size() > 0) {
+			for (Interpolation interpolation : couplingData.interpolations) {
 				addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++, interpolation));
 			}
 		} 
