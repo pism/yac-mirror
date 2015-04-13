@@ -632,30 +632,45 @@ _match:
 	    char _du_second[MAX_BUFFER_LENGTH] = {'\0'};
 	    char* _du_ms;
 	    int _ms;
-
-	    
-	    strncpy( _du_second, ts, (size_t)(te-ts));
-	    _du_second[MAX_BUFFER_LENGTH-1] = '\0';
-            duObj->second = atoi(_du_second);
-
-	    if(strstr(_du_second,"."))
+            int _seconds;            
+            div_t _split;
+            
+            if (strstr(_du_second,"."))
 	      {
 		_du_ms = (strstr(_du_second,".")+1);
-		if(_du_ms[0] == '-')
+		if (_du_ms[0] == '-')
 		  _du_ms = _du_ms + 1;
 
 		_ms = atoi(_du_ms);
 
-		if(strlen(_du_ms) == 1)
-		  duObj->ms = _ms*100;
-		else if(strlen(_du_ms) == 2)
-		  duObj->ms = _ms*10;
+		if (strlen(_du_ms) == 1)
+		  duObj->ms += _ms*100;
+		else if (strlen(_du_ms) == 2)
+		  duObj->ms += _ms*10;
 		else
-		  duObj->ms = _ms;        
-	      }               
+		  duObj->ms += _ms;
+              }               
+
+            if (duObj->ms > 999)
+              {             
+                _split = div(duObj->ms, 1000);
+                duObj->second += _split.quot;
+                duObj->ms = _split.rem;
+              }
+
+	    strncpy( _du_second, ts, (size_t)(te-ts));
+	    _du_second[MAX_BUFFER_LENGTH-1] = '\0';
+            _seconds = atoi(_du_second);
+            _seconds += duObj->day * 86400 + duObj->hour * 3600 + duObj->minute * 60 + duObj->second; 
+            duObj->day = _seconds / 86400;
+            _seconds -= duObj->day * 86400;
+            duObj->hour = _seconds / 3600;
+            _seconds -= duObj->hour * 3600;
+            duObj->minute = _seconds / 60;
+            duObj->second = _seconds - duObj->minute * 60;
 	  }
 	break;
-#line 659 "mtime_iso8601.c"
+#line 674 "mtime_iso8601.c"
 		}
 	}
 
@@ -668,7 +683,7 @@ _again:
 	_out: {}
 	}
 
-#line 542 "mtime_iso8601.rl"
+#line 557 "mtime_iso8601.rl"
 
     
 }

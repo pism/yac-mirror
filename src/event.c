@@ -147,7 +147,7 @@ void yac_event_add ( int event_id,
   calendarType set_calender = getCalendarType ();
 
   if ( set_calender == CALENDAR_NOT_SET )
-	 yac_internal_abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
+         yac_internal_abort_message("ERROR: Calender is not set.\n",  __FILE__, __LINE__);
 
   event->startdate = newDateTime(startdate);
   if ( event->startdate == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
@@ -165,7 +165,7 @@ void yac_event_add ( int event_id,
 
   if ( event->coupling == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
-  #ifdef VERBOSE
+#ifdef VERBOSE
   char datetime_str[MAX_DATETIME_STR_LEN];
   printf ("event add for event ID %d \n", event_id );
   printf ("- start   date:    %s\n", datetimeToString(event->startdate,datetime_str) );
@@ -239,9 +239,9 @@ int yac_event_check ( int event_id ) {
   /* Detect a coupling event */
 
   if ( isCurrentEventActive ( event->coupling,
-		                      event->currentdate,
-		                      event->dummy_time_step,
-		                      event->dummy_time_step ) != 0 ) {
+                              event->currentdate,
+                              event->dummy_time_step,
+                              event->dummy_time_step ) != 0 ) {
 
 #ifdef VERBOSE
      printf ("event check for event ID %d delivers COUPLING\n", event_id );
