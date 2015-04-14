@@ -1094,21 +1094,6 @@ void yac_cput ( int const field_id,
       return;
     }
 
-    /* ------------------------------------------------------------------
-       Prepare the sending of interpolated fields
-       ------------------------------------------------------------------ */
-
-    if (num_points == NULL) {
-
-      num_points = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
-
-      for ( i = 0; i < num_subdomains; i++) {
-        for ( j = 0; j < num_pointsets; j++ ) {
-          num_points[i*num_pointsets+j] = yac_get_data_size(*(points[i][j]));
-        }
-      }
-    }
-
     struct field_interpolation * interpolation =
       yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
@@ -1126,9 +1111,22 @@ void yac_cput ( int const field_id,
       *info = MAX (*info, COUPLING);
       *ierr = 0;
 
-      free(num_points);
-
       continue;
+    }
+
+    /* ------------------------------------------------------------------
+       Prepare the sending of interpolated fields
+       ------------------------------------------------------------------ */
+
+    if (num_points == NULL) {
+
+      num_points = malloc(num_subdomains * num_pointsets * sizeof(*num_points));
+
+      for ( i = 0; i < num_subdomains; i++) {
+        for ( j = 0; j < num_pointsets; j++ ) {
+          num_points[i*num_pointsets+j] = yac_get_data_size(*(points[i][j]));
+        }
+      }
     }
 
     /* ------------------------------------------------------------------
@@ -1199,7 +1197,9 @@ void yac_cput ( int const field_id,
 
     yac_init_coupling_field_put_op_send_field_acc(cpl_field, put_idx, 0.0);
     yac_set_coupling_field_put_op_time_accumulation_count(cpl_field, put_idx, 0);
+
   }
+
   free (num_points);
 
   *ierr = 0;
