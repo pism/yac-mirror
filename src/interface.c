@@ -1098,9 +1098,6 @@ void yac_cput ( int const field_id,
 
     if ( time_operation == INSTANT ) {
 
-      printf ("Rene instant yac_cput\n");
-      fflush(stdout);
-
       for (unsigned i = 0; i < collection_size; ++i)
         yac_put_field ( interpolation, send_field[i] );
 
@@ -1151,9 +1148,11 @@ void yac_cput ( int const field_id,
      Check whether we have to perform the coupling in this call
      -------------------------------------------------------------------- */
 
-    if ( action == COUPLING || action == PUT_FOR_RESTART )
+    if ( action == NONE ) {
       yac_set_coupling_field_put_op_time_accumulation_count(
         cpl_field, put_idx, time_accumulation_count);
+      continue;
+    }
 
   /* --------------------------------------------------------------------
      Average data if required
