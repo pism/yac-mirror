@@ -47,10 +47,13 @@
  */
 
 enum yac_action_type {
-  NONE       = 0,
-  COUPLING   = 1,
-  RESTART    = 2,
-  CHECKPOINT = 3,
+  NONE               = 0,
+  COUPLING           = 1,
+  RESTART            = 2,
+  GET_FOR_RESTART    = 3,
+  PUT_FOR_RESTART    = 4,
+  GET_FOR_CHECKPOINT = 5,
+  PUT_FOR_CHECKPOINT = 6,
 };
 
 enum yac_reduction_type {

@@ -844,7 +844,7 @@ void yac_cget ( int const field_id,
   struct coupling_field *cpl_field;
 
   *ierr = -1;
-  *info = 0;
+  *info = NONE;
 
   cpl_field = yac_unique_id_to_pointer(field_id);
 
@@ -860,7 +860,7 @@ void yac_cget ( int const field_id,
 
   int event_id = yac_get_coupling_field_get_op_event_id(cpl_field);
 
-  int action = yac_event_check   ( event_id );
+  int action = yac_event_check ( event_id );
 
   /* --------------------------------------------------------------------
      add one model time step (as provided in coupling.xml) to the current event date
@@ -873,11 +873,13 @@ void yac_cget ( int const field_id,
      -------------------------------------------------------------------- */
 
   if ( action == NONE ) {
-    *info = 0;
+    *info = action;
     *ierr = 0;
 
     return;
   }
+
+  if ( action == RESTART ) action = GET_FOR_RESTART;
 
   struct field_interpolation * interpolation =
     yac_get_coupling_field_get_op_interpolation(cpl_field);
@@ -885,7 +887,7 @@ void yac_cget ( int const field_id,
   for (int i = 0; i < collection_size; ++i)
     yac_get_field(interpolation, recv_field[i]);
 
-  *info = 1;
+  *info = action;
   *ierr = 0;
 
   return;
@@ -1036,9 +1038,7 @@ void yac_cput ( int const field_id,
 
   unsigned i, j, m;
 
-  static int lag;
   static int action;
-  static int end_of_run = 0;
 
   cpl_field = yac_unique_id_to_pointer(field_id);
 
@@ -1076,22 +1076,17 @@ void yac_cput ( int const field_id,
        start actions
        ------------------------------------------------------------------ */
 
-    lag    = yac_get_event_lag ( event_id );
+    int time_operation = yac_get_event_time_operation(event_id);
 
-    if ( action == NONE ) continue;
+    if ( action == NONE && time_operation == INSTANT ) continue;
 
     /* ------------------------------------------------------------------
-       If it is time for restart, set appropriate flags and return
+       If it is time for restart, set appropriate flags and continue
        ------------------------------------------------------------------ */
 
     if ( action == RESTART ) {
-
-      *info = MAX (*info, RESTART);
+      *info = MAX (*info, PUT_FOR_RESTART);
       *ierr = 0;
-
-      if ( num_points != NULL ) free(num_points);
-
-      return;
     }
 
     struct field_interpolation * interpolation =
@@ -1101,9 +1096,10 @@ void yac_cput ( int const field_id,
        First deal with instant sends
        ------------------------------------------------------------------ */
 
-    if ( yac_get_event_time_operation(event_id) == INSTANT ) {
+    if ( time_operation == INSTANT ) {
 
-      // if ( action == COUPLING && end_of_run == 1 && lag > 0 ) coupling = 0;
+      printf ("Rene instant yac_cput\n");
+      fflush(stdout);
 
       for (unsigned i = 0; i < collection_size; ++i)
         yac_put_field ( interpolation, send_field[i] );
@@ -1115,8 +1111,10 @@ void yac_cput ( int const field_id,
     }
 
     /* ------------------------------------------------------------------
-       Prepare the sending of interpolated fields
+       Accumulation & Averaging
        ------------------------------------------------------------------ */
+
+    /* prepare for accumulation */
 
     if (num_points == NULL) {
 
@@ -1128,10 +1126,6 @@ void yac_cput ( int const field_id,
         }
       }
     }
-
-    /* ------------------------------------------------------------------
-       Accumulation & Averaging
-       ------------------------------------------------------------------ */
 
     /* accumulate data */
 
@@ -1157,18 +1151,15 @@ void yac_cput ( int const field_id,
      Check whether we have to perform the coupling in this call
      -------------------------------------------------------------------- */
 
-    if ( action == COUPLING && end_of_run == 1 && lag > 0 ) {
-      // coupling = 0;
+    if ( action == COUPLING || action == PUT_FOR_RESTART )
       yac_set_coupling_field_put_op_time_accumulation_count(
         cpl_field, put_idx, time_accumulation_count);
-      continue;
-    }
 
   /* --------------------------------------------------------------------
      Average data if required
      -------------------------------------------------------------------- */
 
-    if ( yac_get_event_time_operation(event_id) == TIME_AVERAGE ) {
+    if ( time_operation == TIME_AVERAGE ) {
       double weight = 1.0 / time_accumulation_count;
 
       for (unsigned h = 0; h < collection_size; ++h) {
