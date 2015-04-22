@@ -6,7 +6,10 @@ package de.mpg.mpimet.yacgui.controller;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import de.mpg.mpimet.yacgui.model.Connection;
@@ -235,6 +238,22 @@ public class GuiController {
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
 			return;
+		}
+		
+		if (model.getCoupling().getComponents().size() > 0) {
+			Map<Integer, Component> componentsMap = model.getCoupling().getComponents();
+			
+			for (Map.Entry<Integer, Component> entry : componentsMap.entrySet()) {
+				
+				if (entry.getValue().getName().equals(component.getName())) {
+					JOptionPane.showMessageDialog(gui, "The name of chosen component is identical to one of "
+							+ "the components loaded before. Please load new component.", "Warning", JOptionPane.WARNING_MESSAGE);
+					return;
+				} else if (entry.getValue().getId() == component.getId()) {
+						//TODO check whether we need to consider only similar names.
+				}
+			}
+			
 		}
 
 		model.loadComponent(component, align);

@@ -7,8 +7,7 @@ public enum InterpolationMethod {
 	CONSERVATIVE("conservative"),
 	PATCH_RECOVERY("patch_recovery"),
 	FIXED_VALUE("fixed_value"),
-	USER_FILE("user_file"),
-	CHECK("check");
+	USER_FILE("user_file");
 	
 	private final String name;
 	
@@ -31,8 +30,7 @@ public enum InterpolationMethod {
 				|| CONSERVATIVE.equalsName(name)
 				|| PATCH_RECOVERY.equalsName(name)
 				|| FIXED_VALUE.equalsName(name)
-				|| USER_FILE.equalsName(name)
-				|| CHECK.equalsName(name))
+				|| USER_FILE.equalsName(name))
 			return true;
 		return false;
 	}
@@ -46,7 +44,6 @@ public enum InterpolationMethod {
 		else if (PATCH_RECOVERY.equalsName(name)) return PATCH_RECOVERY;
 		else if (FIXED_VALUE.equalsName(name)) return FIXED_VALUE;
 		else if (USER_FILE.equalsName(name)) return USER_FILE;
-		else if (CHECK.equalsName(name)) return CHECK;
 		return null;
 	}
 	

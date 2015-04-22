@@ -167,7 +167,6 @@ public class Coupling {
 		
 		transientGridRefs.putAll(updatedPool);
 		
-		
 		Component componentToBeAdded = new Component(id, name, model, simulated, transientGridRefs);
 		components.put(id, componentToBeAdded);
 		return componentToBeAdded;

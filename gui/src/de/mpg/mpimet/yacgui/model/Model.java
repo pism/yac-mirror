@@ -71,11 +71,11 @@ public class Model {
 	 *            which side (LEFT or RIGHT)
 	 */
 	public void loadComponent(Component component, Align align) {
-		// will existing component be overwritten?
+		// will existing component be overwritten? //TODO check if we really need this check
 		if (checkComponentOverwrite(align)) {
 			resetData(align);
 		}
-
+		
 		Component updatedComponent = coupling.addComponent(component);
 
 		// create and set up Half

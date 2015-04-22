@@ -119,8 +119,6 @@ public class Default {
 			attributes.add(new String[] { Dom.Attribute.FILENAME, null }); //TODO: after figuring out the parameter, check the default value for it
 			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION }); //TODO: after figuring out the parameter, check the default value for it
 			break;
-		case CHECK:
-			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}

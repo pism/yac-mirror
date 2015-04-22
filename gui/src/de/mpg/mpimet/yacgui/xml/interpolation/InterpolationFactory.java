@@ -10,7 +10,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 public class InterpolationFactory {
 	
 	
-	//TODO: refactor not sufficient methods
+	//TODO: refactor not efficient methods
 	//TODO: why do we throw Errors not Exceptions?
 	
 	public static Interpolation createInterpolation(String method, List<String[]> attributes) {
@@ -32,8 +32,6 @@ public class InterpolationFactory {
 			return createFixedValue(attributes);
 		case USER_FILE:
 			return createUserFile(attributes);
-		case CHECK:
-			return createCheck();
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
@@ -184,10 +182,6 @@ public class InterpolationFactory {
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}
-	}
-	
-	private static CheckInterpolation createCheck() {
-		return new CheckInterpolation();
 	}
 	
 	private static void checkAttributesSize(List<String[]> attributes, int expectation) 
