@@ -98,7 +98,7 @@ int main () {
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "ICON-ocean", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "ECHAM", comp_id );
 #endif
 
   MPI_Comm local_comm;
