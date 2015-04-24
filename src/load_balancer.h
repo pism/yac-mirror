@@ -36,6 +36,10 @@
 
 #include "communicator.h"
 
+/** \example test_load_balancer.c
+ * This shows how to use the load balancing functionality
+ */
+
 struct yac_balance_load_handle;
 
 typedef void (*yac_process_data_package_callback)(void * data,

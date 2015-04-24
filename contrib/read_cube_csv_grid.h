@@ -1,5 +1,9 @@
 #include "grid.h"
 
+/** \example test_read_cube_csv.c
+ * This contains examples for read_cube_csv_grid.
+ */
+
 /**
  * reads in an cube sphere grid csv file and generates a struct %grid from it
  * @param[in] filename name of the cube sphere grid csv file
