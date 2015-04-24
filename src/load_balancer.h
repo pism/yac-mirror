@@ -54,7 +54,7 @@ typedef void (*yac_finish_processing_callback)
  * distributes given load among all processes of in comm
  * @param[in] num_data_packages number of data packages this process will
  *                              provide to the call of
- *                              \ref process_data_package_callback
+ *                              process_data_package_callback
  * @param[in] data_package_size size in byte for each data package
  * @param[in] result_size       size in byte for each result of the processing
  *                              of each data package
@@ -101,6 +101,6 @@ yac_balance_load(unsigned num_data_packages,
  *         \ref yac_balance_load), even if the local process has no data
  * \remark handle is deallocated by this routine
  **/
-void yac_balance_load_finish(struct yac_balance_load_handle * handle);
+void yac_balance_load_finish(struct yac_balance_load_handle * load_handle);
 
 #endif //LOAD_BALANCER_H

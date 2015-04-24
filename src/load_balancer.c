@@ -847,7 +847,7 @@ yac_balance_load(unsigned num_data_packages,
   return load_handle;
 }
 
-/**
+/*
  * blocks until all data has been processed and the finish callback routine has
  * been called
  * deallocates the handle at the end
