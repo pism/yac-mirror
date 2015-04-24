@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file task_list.c
+ * @file ICON_toy_unstruct_2.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
