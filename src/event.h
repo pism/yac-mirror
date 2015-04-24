@@ -54,6 +54,7 @@ enum yac_action_type {
   PUT_FOR_RESTART    = 4,
   GET_FOR_CHECKPOINT = 5,
   PUT_FOR_CHECKPOINT = 6,
+  OUT_OF_BOUND       = 7,
 };
 
 enum yac_reduction_type {

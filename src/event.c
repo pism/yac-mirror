@@ -220,9 +220,11 @@ int yac_event_check ( int event_id ) {
   /* Return value action:
      --------------------
 
-     action = 0 : no action to be performed
-     action = 1 : coupling action required
-     action = 2 : restart file needs to be written
+     action = 0  : no action to be performed
+     action = 1  : coupling action required
+     action = 2  : restart file needs to be written
+     action = 3-6: last put/get for restart
+     action = 7  : date is out of bound, beyond restart
 
      -------------------------------------------------------------------- */
 
@@ -236,12 +238,19 @@ int yac_event_check ( int event_id ) {
 
   /* Detect a restart event */
 
-  if ( compareDatetime(event->currentdate,event->stopdate) >= 0 ) {
+  if ( compareDatetime(event->currentdate,event->stopdate) == 0 ) {
 #ifdef VERBOSE
      printf ("event check for event ID %d delivers RESTART\n", event_id );
 #endif
      event->action = RESTART;
      return RESTART;
+
+  } else if ( compareDatetime(event->currentdate,event->stopdate) > 0 ) {
+#ifdef VERBOSE
+     printf ("event check for event ID %d delivers OUT_OF_BOUND\n", event_id );
+#endif
+     event->action = OUT_OF_BOUND;
+     return OUT_OF_BOUND;
   }
 
   /* Detect a coupling event */
