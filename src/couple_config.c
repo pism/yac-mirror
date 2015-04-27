@@ -864,17 +864,20 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
   int timestep;
+  int timelag;
 
-  if ( curr_transient->type == SRC )
+  if ( curr_transient->type == SRC ) {
       timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
-  else
+      timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
+  } else {
       timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+      timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
+  }
 
   yac_event_init(&(curr_transient->event_id));
 
   yac_event_add(curr_transient->event_id, timestep, period, time_unit,
-                yac_xml_get_coupling_lag(couple_idx, transient_idx),
-                reduction_operation,
+                timelag, reduction_operation,
                 yac_get_start_datetime(), yac_get_end_datetime(), NULL );
 
   yac_xml_free_xml_string(transient_name);

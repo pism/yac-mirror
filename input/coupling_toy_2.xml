@@ -61,7 +61,8 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
                                         interpolation_done_by="1" use_source_mask="true"
@@ -86,7 +87,8 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
                                         interpolation_done_by="1" use_source_mask="true"
@@ -110,7 +112,8 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
                                         interpolation_done_by="1" use_source_mask="true"
@@ -135,7 +138,8 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
                                         interpolation_done_by="1" use_source_mask="true"

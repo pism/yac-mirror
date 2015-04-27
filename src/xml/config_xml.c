@@ -85,7 +85,8 @@ static const char TRANSIENT_STANDARD_NAME[] = "transient_standard_name";
 static const char ALIAS_NAME[] = "alias_name";
 static const char COUPLING_PERIOD[] = "coupling_period";
 static const char OPERATION[] = "operation";
-static const char LAG[] = "lag";
+static const char SOURCE_TIMELAG[] = "source_timelag";
+static const char TARGET_TIMELAG[] = "target_timelag";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
@@ -1215,14 +1216,28 @@ yac_xml_operation yac_xml_get_coupling_period_operation(const int couple_index,
    return ret;
 }
 
-int yac_xml_get_coupling_lag(const int couple_index,
+int yac_xml_get_source_timelag(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
          transient_couple_index);
    xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
-   xmlNodePtr lag_node = get_node_by_name(timestep_node, LAG);
+   xmlNodePtr lag_node = get_node_by_name(timestep_node, SOURCE_TIMELAG);
+   char * value = (char *) lag_node->children->content;
+
+   check_numeric_value(value, __LINE__);
+   return atoi(value);
+}
+
+int yac_xml_get_target_timelag(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
+   xmlNodePtr lag_node = get_node_by_name(timestep_node, TARGET_TIMELAG);
    char * value = (char *) lag_node->children->content;
 
    check_numeric_value(value, __LINE__);
