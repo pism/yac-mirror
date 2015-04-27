@@ -814,9 +814,12 @@ static void inverse ( double* A, int n ) {
    double work[lwork];
 
    info = LAPACKE_dgetrf(LAPACK_COL_MAJOR, n, n, A, n, ipiv);
-   if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+   if ( info != 0 )
+       yac_internal_abort_message("internal ERROR: dgetrf", __FILE__, __LINE__);
+
    info = LAPACKE_dgetri_work(LAPACK_COL_MAJOR, n, A, n, ipiv, work, lwork);
-   if ( info != 0 ) yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
+   if ( info != 0 )
+       yac_internal_abort_message("internal ERROR: dgetri", __FILE__, __LINE__);
 
 }
 /**  Linear algebra: calculates the transposed matrix a of dim m x n.

@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file task_list.c
+ * @file ICON_toy_reg2d.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -98,7 +98,7 @@ int main () {
 
   yac_cdef_comp ( comp_name, &comp_id );
 #ifdef VERBOSE
-  printf ( ". main: defined %s with local comp ID %i \n", "ICON-ocean", comp_id );
+  printf ( ". main: defined %s with local comp ID %i \n", "ECHAM", comp_id );
 #endif
 
   MPI_Comm local_comm;
