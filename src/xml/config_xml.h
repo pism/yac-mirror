@@ -901,7 +901,7 @@ yac_xml_operation yac_xml_get_coupling_period_operation(const int couple_index,
       const int transient_couple_index);
 
 /**
- * Gets coupling lag of given transient couple in given couple.
+ * Gets coupling time lag for a source of given transient couple in given couple.
  *
  * Make sure that couple_index is in range of [0,n) where n is the number of
  * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
@@ -914,9 +914,28 @@ yac_xml_operation yac_xml_get_coupling_period_operation(const int couple_index,
  *
  * @param couple_index           index specifying a \<couple\> element, [0,n)
  * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<lag\> element in \<timestep\> element
+ * @returns content of \<source_timelag\> element in \<timestep\> element
  */
-int yac_xml_get_coupling_lag(const int couple_index,
+int yac_xml_get_source_timelag(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets coupling time lag for a target of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns content of \<target_timelag\> element in \<timestep\> element
+ */
+int yac_xml_get_target_timelag(const int couple_index,
       const int transient_couple_index);
 
 /**

@@ -6,23 +6,26 @@ public class Timestep {
 	private int target;	
 	private int couplingPeriod;	
 	private CouplingOperation couplingOperation;	
-	private int lag;
+	private int sourceTimeLag;
+	private int targetTimeLag;
 	
 	/**
 	 * @param source
 	 * @param target
 	 * @param couplingPeriod
 	 * @param couplingOperation
-	 * @param lag
+	 * @param sourceTimeLag
+	 * @param targetTimeLag
 	 */
 	public Timestep(int source, int target, int couplingPeriod,
-			String couplingOperation, int lag) {
+			String couplingOperation, int sourceTimeLag, int targetTimeLag) {
 		this.source = source;
 		this.target = target;
 		this.couplingPeriod = couplingPeriod;
 		this.couplingOperation = CouplingOperation
 				.objectFromString(couplingOperation);
-		this.lag = lag;
+		this.sourceTimeLag = sourceTimeLag;
+		this.targetTimeLag = targetTimeLag;
 	}
 	
 	/**
@@ -31,12 +34,13 @@ public class Timestep {
 	 * target: <b>10</b><br>
 	 * couplingPeriod: <b>60</b><br>
 	 * couplingOperation: <b>accumulate</b><br>
-	 * lag: <b>60</b><br>
+	 * sourceTimeLag: <b>0</b><br>
+	 * targetTimeLag: <b>0</b><br>
 	 * 
 	 * @return Timestep with default values.
 	 */
 	public static Timestep getDefault() {
-		return new Timestep(10, 10, 60, "accumulate", 60);
+		return new Timestep(10, 10, 60, "accumulate", 0, 0);
 	}
 	
 	/**
@@ -64,10 +68,16 @@ public class Timestep {
 		return couplingOperation;
 	}
 	/**
-	 * @return the lag
+	 * @return the source timelag
 	 */
-	public int getLag() {
-		return lag;
+	public int getSourceTimeLag() {
+		return sourceTimeLag;
+	}
+	/**
+	 * @return the target timelag
+	 */
+	public int getTargetTimeLag() {
+		return targetTimeLag;
 	}
 	/**
 	 * @param source the source to set
@@ -95,10 +105,18 @@ public class Timestep {
 				.objectFromString(couplingOperation);
 	}
 	/**
-	 * @param lag the lag to set
+	 * @param sourceTimeLag the source timelag to set
 	 */
-	public void setLag(int lag) {
-		this.lag = lag;
+	public void setSourceTimeLag(int SourceTimeLag) {
+		this.sourceTimeLag = sourceTimeLag;
+	}
+	
+	/**
+	 * @param targetTimeLag the target timelag to set
+	 */
+	public void setTargetTimeLag(int TargetTimeLag) {
+
+		this.targetTimeLag = TargetTimeLag;
 	}
 	
 	/* (non-Javadoc)
@@ -113,7 +131,8 @@ public class Timestep {
 				+ ((couplingOperation == null) ? 0 : couplingOperation
 						.hashCode());
 		result = prime * result + couplingPeriod;
-		result = prime * result + lag;
+		result = prime * result + sourceTimeLag;
+		result = prime * result + targetTimeLag;
 		result = prime * result + source;
 		result = prime * result + target;
 		return result;
@@ -139,7 +158,10 @@ public class Timestep {
 		if (couplingPeriod != other.couplingPeriod) {
 			return false;
 		}
-		if (lag != other.lag) {
+		if (sourceTimeLag != other.sourceTimeLag) {
+			return false;
+		}
+		if (targetTimeLag != other.targetTimeLag) {
 			return false;
 		}
 		if (source != other.source) {

@@ -36,9 +36,10 @@ public class Default {
 	public static final int TIMESTEP_TARGET = 10;
 	public static final int COUPLING_PERIOD = 60;
 	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.NONE;
-	public static final int LAG = 60;
+	public static final int SOURCE_TIMELAG = 0;
+	public static final int TARGET_TIMELAG = 0;
 	public static final Timestep TIMESTEP = new Timestep(TIMESTEP_SOURCE, TIMESTEP_TARGET,
-			COUPLING_PERIOD, COUPLING_OPERATION.toString(), LAG);
+			COUPLING_PERIOD, COUPLING_OPERATION.toString(), SOURCE_TIMELAG, TARGET_TIMELAG);
 
 	public static final int INTERPOLATION_DONE_BY = 1;
 

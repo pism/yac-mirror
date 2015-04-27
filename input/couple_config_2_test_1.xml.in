@@ -152,7 +152,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -175,7 +176,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -198,7 +200,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -221,7 +224,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -244,7 +248,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -267,7 +272,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -290,7 +296,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -313,7 +320,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -340,7 +348,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -363,7 +372,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -386,7 +396,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -409,7 +420,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -432,7 +444,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -455,7 +468,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -478,7 +492,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -501,7 +516,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -528,7 +544,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -551,7 +568,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -574,7 +592,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -597,7 +616,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -620,7 +640,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -643,7 +664,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -666,7 +688,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">
@@ -689,7 +712,8 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+          <source_timelag>60</source_timelag>
+          <target_timelag>60</target_timelag>
 				</timestep>
 				<interpolation_requirements
 					use_source_mask="true" use_target_mask="true">

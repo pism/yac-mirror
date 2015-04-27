@@ -614,12 +614,19 @@ int main(void) {
 #endif
    if (o != T_ACCUMULATE) PUT_ERR ("ERROR: unexpected time operation.\n");
 
-   int lag = yac_xml_get_coupling_lag(FIRST, SECOND);
+   int sourcelag = yac_xml_get_source_timelag(FIRST, SECOND);
 #ifdef VERBOSE
-   printf("Get coupling lag (of couple %d, transient couple %d): %d \n", FIRST,
-         SECOND, lag);
+   printf("Get source timelag (of couple %d, transient couple %d): %d \n", FIRST,
+         SECOND, sourcelag);
 #endif
-   if ( lag != 30 ) PUT_ERR ("ERROR: wrong ID.\n");
+   if ( sourcelag != 0 ) PUT_ERR ("ERROR: wrong ID.\n");
+
+   int targetlag = yac_xml_get_target_timelag(FIRST, SECOND);
+#ifdef VERBOSE
+   printf("Get target timelag (of couple %d, transient couple %d): %d \n", FIRST,
+         SECOND, targetlag);
+#endif
+   if ( targetlag != 0 ) PUT_ERR ("ERROR: wrong ID.\n");
 
    int no_interpolations = yac_xml_get_number_of_interpolations(FIRST, SECOND);
 #ifdef VERBOSE
