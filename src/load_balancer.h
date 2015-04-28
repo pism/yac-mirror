@@ -96,7 +96,7 @@ yac_balance_load(unsigned num_data_packages,
 /**
  * ensures that all data passed to \ref yac_balance_load has been processed and
  * that finish_callback (see \ref yac_balance_load) has been called
- * @param[in] handle handle returned by yac_balance_load
+ * @param[in] load_handle handle returned by yac_balance_load
  * \remark this needs to be called for all processes in comm (see
  *         \ref yac_balance_load), even if the local process has no data
  * \remark handle is deallocated by this routine
