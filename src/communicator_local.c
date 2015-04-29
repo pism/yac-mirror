@@ -307,6 +307,7 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
          buffer_size = 1;
          break;
@@ -338,8 +339,8 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
    }
 
    if (recv_comm == NULL)
-      yac_internal_abort_message ("ERROR: Failed to identify a proper receiver.",
-                                   __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: Failed to identify a proper receiver.",
+                                  __FILE__, __LINE__);
 
    struct local_comm_message * recv_msg, * send_msg;
 
@@ -489,6 +490,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
         buffer_size = sizeof(double);
         break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
         buffer_size = 1;
         break;
@@ -525,7 +527,7 @@ static void comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      yac_internal_abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR(comm_wait_local): There should not be any open receive messages.", __FILE__, __LINE__ );
     else
       msg = msg->next;
 
@@ -533,7 +535,7 @@ static void comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      yac_internal_abort_message ( "ERROR: A message with this tag was already recieved.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR(comm_wait_local): There should not be any open send message.", __FILE__, __LINE__ );
     else
       msg = msg->next;
 }
@@ -723,6 +725,7 @@ static int comm_pack_size_local(int count, enum yac_comm_data_type type,
          buffer_size = sizeof(double);
          break;
       }
+      case COMM_BYTE:
       case COMM_PACKED: {
          buffer_size = 1;
          break;

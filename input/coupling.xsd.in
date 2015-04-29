@@ -211,7 +211,8 @@
     <xs:element name="source" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="target" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="coupling_period" type="time_type" minOccurs="1" maxOccurs="1" />
-    <xs:element name="lag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="source_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="target_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
   </xs:sequence>
 </xs:complexType>
 

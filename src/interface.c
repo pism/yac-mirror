@@ -868,6 +868,21 @@ void yac_cget ( int const field_id,
 
   yac_event_update ( event_id );
 
+  /* ------------------------------------------------------------------
+     return in case we are already beyond the end of the run
+     ------------------------------------------------------------------ */
+
+  if ( action == OUT_OF_BOUND ) {
+
+      fprintf (stderr, "WARNING: yac get action is beyond end of run date!\n");
+      fprintf (stdout, "WARNING: yac get action is beyond end of run date!\n");
+
+      *info = action;
+      *ierr = 0;
+
+      return;
+  }
+
   /* --------------------------------------------------------------------
      start actions
      -------------------------------------------------------------------- */
@@ -1071,6 +1086,21 @@ void yac_cput ( int const field_id,
        ------------------------------------------------------------------ */
 
     yac_event_update ( event_id );
+
+    /* ------------------------------------------------------------------
+       return in case we are already beyond the end of the run
+       ------------------------------------------------------------------ */
+
+    if ( action == OUT_OF_BOUND ) {
+
+        fprintf (stderr, "WARNING: put action is beyond end of run date!\n");
+        fprintf (stdout, "WARNING: put action is beyond end of run date!\n");
+
+        *info = action;
+        *ierr = 0;
+
+        return;
+    }
 
     /* ------------------------------------------------------------------
        start actions

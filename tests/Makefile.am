@@ -47,7 +47,9 @@ test_PROGRAMS_ =                                    \
         test_polecover.x                            \
         test_quicksort.x                            \
         test_sphere_part.x                          \
-        test_mergesort.x
+        test_mergesort.x                            \
+	test_load_balancer.x                        \
+	test_read_cube_csv.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
@@ -130,8 +132,10 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x				\
-        test_couple_config_2.x
+        test_couple_config.x			       \
+        test_couple_config_2.x                         \
+	test_load_balancer.x                           \
+	test_read_cube_csv.x
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
@@ -286,6 +290,11 @@ test_events_x_SOURCES = test_events.c tests.c
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c
+
+test_load_balancer_x_SOURCES = test_load_balancer.c tests.c
+
+test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c
+test_read_cube_csv_x_LDADD = ../contrib/libgridio.a $(LDADD)
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
             -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \

@@ -1990,7 +1990,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                int edge_type[num_corners];
 
                for ( int inum = 0; inum < num_corners; ++inum )
-        	 edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
+                  edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
                yac_comm_pack(edge_type, num_corners, COMM_INT,
                              send_msg[index].cbuffer, send_msg[index].buffer_size,

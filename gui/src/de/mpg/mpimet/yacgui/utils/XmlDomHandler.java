@@ -322,12 +322,15 @@ public class XmlDomHandler {
 						.getAttribute(Dom.Attribute.OPERATION);
 				int couplingPeriod = Integer.parseInt(couplingPeriodElement
 						.getTextContent());
-				Element lagElement = (Element) timestepElement
-						.getElementsByTagName(Dom.LAG).item(0);
-				int lag = Integer.parseInt(lagElement.getTextContent());
+				Element sourceTimeLagElement = (Element) timestepElement
+						.getElementsByTagName(Dom.SOURCE_TIMELAG).item(0);
+				Element targetTimeLagElement = (Element) timestepElement
+						.getElementsByTagName(Dom.TARGET_TIMELAG).item(0);
+				int sourceTimeLag = Integer.parseInt(sourceTimeLagElement.getTextContent());
+				int targetTimeLag = Integer.parseInt(targetTimeLagElement.getTextContent());
 				Timestep timestep = new Timestep(sourceTimestep,
 						targetTimestep, couplingPeriod,
-						couplingPeriodOperation, lag);
+						couplingPeriodOperation, sourceTimeLag, targetTimeLag);
 
 				// <interpolation_requirements>
 				Element interpolationRequirementsElement = (Element) transientCoupleElement
@@ -623,10 +626,16 @@ public class XmlDomHandler {
 					int couplingPeriod = timestep.getCouplingPeriod();
 					couplingPeriodElement.setTextContent(String.valueOf(couplingPeriod));
 					timestepElement.appendChild(couplingPeriodElement);
-					Element lagElement = doc.createElement(Dom.LAG);
-					int lag = timestep.getLag();
-					lagElement.setTextContent(String.valueOf(lag));
-					timestepElement.appendChild(lagElement);
+
+					Element sourceTimeLagElement = doc.createElement(Dom.SOURCE_TIMELAG);
+					int sourceTimeLag = timestep.getSourceTimeLag();
+					sourceTimeLagElement.setTextContent(String.valueOf(sourceTimeLag));
+					timestepElement.appendChild(sourceTimeLagElement);
+
+					Element targetTimeLagElement = doc.createElement(Dom.TARGET_TIMELAG);
+					int targetTimeLag = timestep.getTargetTimeLag();
+					targetTimeLagElement.setTextContent(String.valueOf(targetTimeLag));
+					timestepElement.appendChild(targetTimeLagElement);
 					
 					// <interpolation_requirements>
 					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);

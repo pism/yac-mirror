@@ -624,13 +624,13 @@ int main(void) {
    //   yac_xml_operation error_o = get_coupling_period_operation(FOURTH, SECOND);
    //   yac_xml_operation error_o = get_coupling_period_operation(FIRST, FOURTH);
 
-   int lag = yac_xml_get_coupling_lag(FIRST, SECOND);
-   printf("Get coupling lag (of couple %d, transient couple %d): %d \n", FIRST,
+   int lag = yac_xml_get_source_timelag(FIRST, SECOND);
+   printf("Get source time lag (of couple %d, transient couple %d): %d \n", FIRST,
          SECOND, lag);
 
    // expected error: index out of bounds
-   //   int error_lag = get_coupling_lag(FOURTH, SECOND);
-   //   int error_lag = get_coupling_lag(FIRST, FOURTH);
+   //   int error_lag = get_source_timelag(FOURTH, SECOND);
+   //   int error_lag = get_source_timelag(FIRST, FOURTH);
 
    int no_interpolations = yac_xml_get_number_of_interpolations(FIRST, SECOND);
    printf("Number of interpolations (of couple %d, transient couple %d): %d \n",

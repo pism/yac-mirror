@@ -243,6 +243,9 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 			guiController.onTransientPanelDoubleClick(this);
 		} else {
 			Integer timerinterval = (Integer) Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+			if (timerinterval == null) {
+				timerinterval = new Integer(400); //in millisec
+			}
             Timer timer = new Timer(timerinterval.intValue(), new ActionListener() {
 
                 public void actionPerformed(ActionEvent evt) {

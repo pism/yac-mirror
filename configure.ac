@@ -213,7 +213,8 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
         input/mesh_compA_convex.txt                          \
-        input/mesh_compA_exact.txt],[as_dir=examples; as_fn_mkdir_p examples
+        input/mesh_compA_exact.txt                           \
+	input/cube_10x10.csv],[as_dir=examples; as_fn_mkdir_p examples
 as_dir=tests; as_fn_mkdir_p
 ln -s -f ../"$ac_file" examples/
 ln -s -f ../"$ac_file" tests/])

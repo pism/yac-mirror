@@ -37,7 +37,8 @@ public class Dom {
 	public static final String SOURCE = "source";
 	public static final String TARGET = "target";
 	public static final String COUPLING_PERIOD = "coupling_period";
-	public static final String LAG = "lag";
+	public static final String SOURCE_TIMELAG = "source_timelag";
+	public static final String TARGET_TIMELAG = "target_timelag";
 	public static final String INTERPOLATION_REQUIREMENTS = "interpolation_requirements";
 	public static final String INTERPOLATION = "interpolation";
 	public static final String MASK_VALUE = "mask_value";
