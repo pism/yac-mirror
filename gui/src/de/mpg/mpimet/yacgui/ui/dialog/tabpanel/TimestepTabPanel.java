@@ -153,7 +153,7 @@ public class TimestepTabPanel extends TabPanel {
 		JLabel operationLabel = new JLabel("Operation: ");
 		operationPanel.add(operationLabel);
 		operationList = new JComboBox<String>(CouplingOperation.toStringArray());
-		operationList.setSelectedIndex(0);
+		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
 		operationList.setBorder(new EmptyBorder(5, 5, 5, 5));
 		operationList.addActionListener(new ActionListener() {
 			@Override
