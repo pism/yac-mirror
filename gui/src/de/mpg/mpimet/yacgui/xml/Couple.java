@@ -6,7 +6,6 @@ import java.util.List;
  * Java representation of {@code <couple>} xml element.
  * 
  * @author Maxim Yastremsky, Teresa Holfeld
- *
  */
 public class Couple {
 	
@@ -49,9 +48,7 @@ public class Couple {
 		int result = 1;
 		result = prime * result + component1Id;
 		result = prime * result + component2Id;
-		result = prime
-				* result
-				+ ((transientCouples == null) ? 0 : transientCouples.hashCode());
+		result = prime * result + ((transientCouples == null) ? 0 : transientCouples.hashCode());
 		return result;
 	}
 

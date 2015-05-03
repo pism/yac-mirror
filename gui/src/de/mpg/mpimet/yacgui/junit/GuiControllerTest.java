@@ -1089,8 +1089,8 @@ public class GuiControllerTest extends GuiController {
 	public void testFileStatus_editCoupling() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
-		checkCheckBox(Align.LEFT, 0);
-		checkCheckBox(Align.RIGHT, 1);
+		onTransientCheckBoxCheck(Align.LEFT, 0);
+		onTransientCheckBoxCheck(Align.RIGHT, 1);
 		assertFalse(fileStatus.isSaved());
 		assertTrue(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1101,8 +1101,8 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		checkCheckBox(Align.LEFT, 0);
-		checkCheckBox(Align.RIGHT, 1);
+		onTransientCheckBoxCheck(Align.LEFT, 0);
+		onTransientCheckBoxCheck(Align.RIGHT, 1);
 		assertFalse(fileStatus.isSaved());
 		assertTrue(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());

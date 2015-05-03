@@ -1,5 +1,6 @@
 package de.mpg.mpimet.yacgui.xml;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
@@ -69,7 +70,7 @@ public class TransientCouple {
 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
 		
-		this.transientId = transientId;
+		this.transientId = transientId; //TODO check here for multiple component task
 		if (sourceComponentRef == 1) {
 			this.sourceComponentRef = 1;
 			this.targetComponentRef = 2;
@@ -88,6 +89,35 @@ public class TransientCouple {
 		this.maskValue = maskValue;
 		this.debugMode = debugMode;
 		this.enforceWriteRestart = enforceWriteRestart;
+	}
+
+	/**
+	 * Copy constructor
+	 * 
+	 * @param transientCouple
+	 */
+	public TransientCouple(TransientCouple transientCouple) {
+		this.transientId = transientCouple.transientId; //TODO check here for multiple component task
+		this.sourceComponentRef = transientCouple.sourceComponentRef;
+		this.targetComponentRef = transientCouple.targetComponentRef;
+		this.sourceTransientGridRefId = transientCouple.sourceTransientGridRefId;
+		this.targetTransientGridRefId = transientCouple.targetTransientGridRefId;
+		
+		Timestep step = transientCouple.timestep;
+		this.timestep = new Timestep(step.getSource(), step.getTarget(), step.getCouplingPeriod(), 
+				new String(step.getCouplingOperation().toString()), step.getSourceTimeLag(), step.getTargetTimeLag());
+
+		this.useSourceMask = transientCouple.getUseSourceMask();
+		this.useTargetMask = transientCouple.getUseTargetMask();
+		this.interpolations = new ArrayList<Interpolation>(transientCouple.getInterpolations());
+		
+		if (transientCouple.maskValue != null) {
+			this.maskValue = new Double(transientCouple.maskValue.doubleValue());
+		}
+		this.debugMode = new DebugMode(transientCouple.getDebugMode().isAtSourceBeforeInterpolation(),
+				transientCouple.getDebugMode().isAtSourceAfterInterpolation(), 
+				transientCouple.getDebugMode().isAtTarget());
+		this.enforceWriteRestart = transientCouple.enforceWriteRestart;
 	}
 
 	public int getTransientId() {

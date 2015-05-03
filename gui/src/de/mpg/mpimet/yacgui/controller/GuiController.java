@@ -9,12 +9,10 @@ import java.util.List;
 import java.util.Map;
 
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
 import de.mpg.mpimet.yacgui.model.Connection;
 import de.mpg.mpimet.yacgui.model.Model;
-import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.ComponentPanel;
 import de.mpg.mpimet.yacgui.ui.ConnectionsGlassPane;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
@@ -32,6 +30,7 @@ import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
+import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 /**
@@ -355,10 +354,14 @@ public class GuiController {
 	}
 
 	/**
-	 * @param align
-	 * @param index	 TODO: add java doc here
+	 * Callback to be called when the user checks any of checkboxes of transient panels.
+	 * Here is implemented the logic of setting up a new connection and keeping track 
+	 * already marked checkboxes
+	 * 
+	 * @param align - left of right
+	 * @param index - the index of transient panel
 	 */
-	public void checkCheckBox(Align align, int index) {
+	public void onTransientCheckBoxCheck(Align align, int index) {
 		fileStatus.edit();
 		model.setLastSelectedTransientPanelIndex(align, index);
 
@@ -376,7 +379,7 @@ public class GuiController {
 			
 			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
-			Connection connection = model.setConnection(sourceAlign, sourceIndex, index);
+			Connection connection = model.addConnection(sourceAlign, sourceIndex, index);
 			
 			glassPane.addConnectionArrow(connection);
 			pairTransientPanels(connection);
@@ -402,27 +405,19 @@ public class GuiController {
 		panel2.setPairedWith(null);
 	}
 
-	public void uncheckCheckBox(Align align, int index) {
+	/**
+	 * Callback to be called when the user unchecks any of checkboxes of transient panels.
+	 * Here is implemented the logic of removing the connection if it was there and keeping
+	 * track already marked checkboxes
+	 * 
+	 * @param align - left or right
+	 * @param index - the index of transient panel
+	 */
+	public void onTransientCheckBoxUncheck(Align align, int index) {
 		fileStatus.edit();
 		
-		if (model.isConnected(align, index)) {
-		
-			// if source has been checked again
-			if (model.isSource(align, index) && model.hasSeveral(align.getOther(), index)) {
-				
-				String transientStandardName = model.getTransientStandardName(align, index);
-				
-				int connectionsAt = model.getConnectionsAt(align, index).size();
-				int transientPanels = getNumberOfTransientPanels(align.getOther(), transientStandardName);
-				
-				if (connectionsAt < transientPanels) {
-					checkCheckBox(align, index);
-					return;
-				}
-			}
-
-			List<Connection> connections = model.getConnectionsAt(align, index);
-			Connection connection = connections.get(0);
+		if (model.isConnectedAt(align, index)) {
+			Connection connection = model.getConnectionAt(align, index);
 			
 			if (selectedConnections.contains(connection)) { 
 				selectedConnections.remove(connection);
@@ -449,9 +444,8 @@ public class GuiController {
 		Align align = transPanel.getAlign();
 		int index = transPanel.getIndex();
 		
-		if (model.isConnected(align, index)) {
-			List<Connection> connections = model.getConnectionsAt(align, index);
-			Connection connection = connections.get(0);
+		if (model.isConnectedAt(align, index)) {
+			Connection connection = model.getConnectionAt(align, index);
 			
 			//if the user double-clicked any connection not selected already, 
 			// then clear the list and add only this new connection.
@@ -462,11 +456,11 @@ public class GuiController {
 				setTransientsSelectedState(true, align, index);
 			}
 
-			showCouplingDialog(connection, model.getTimestepUnit());
+			showCouplingDialog(connection);
 		}
 	}
 	
-	private void showCouplingDialog(Connection clickedConnection, TimestepUnit timestepUnit) {
+	private void showCouplingDialog(Connection clickedConnection) {
 		
 		StringBuilder dialogCaption = new StringBuilder();
 		StringBuilder dialogDescription = new StringBuilder();
@@ -490,10 +484,10 @@ public class GuiController {
 		dialogCaption.insert(0, "Coupling for ");
 		dialogDescription.insert(0, "Coupling parameters for:\n");
 		
-		CouplingData couplingData = model.getCouplingData(clickedConnection);
+		TransientCouple transientCouple = model.getTransientCouple(clickedConnection);
 		
 		CouplingDialog dialog = new CouplingDialog(dialogCaption.toString(), dialogDescription.toString(),
-				clickedConnection, timestepUnit, couplingData);
+				transientCouple);
 		dialog.setLocationRelativeTo(gui);
 		dialog.setVisible(true);
 	}
@@ -525,9 +519,8 @@ public class GuiController {
 			clearSelectedTransients();
 		}
 		
-		if (model.isConnected(align, index)) {
-			List<Connection> connections = model.getConnectionsAt(align, index);
-			Connection connection = connections.get(0);
+		if (model.isConnectedAt(align, index)) {
+			Connection connection = model.getConnectionAt(align, index);
 			
 			selectedConnections.add(connection);
 			setTransientsSelectedState(true, align, index);
@@ -542,31 +535,16 @@ public class GuiController {
 		panel2.setSelectedState(selected);
 	}
 
-	public void setCouplingData(boolean useSourceMask, boolean useTargetMask,
-			List<Interpolation> interpolations) {
+	public void setTransientCoupleData(TransientCouple transientCouple) {
 		fileStatus.edit();
 		
 		for (Connection con : selectedConnections) {
 			
-			con.setHavingInterpolations(!interpolations.isEmpty());
-			model.setCouplingData(con, useSourceMask, useTargetMask, interpolations);
+			TransientCouple transientCoupleCopy = new TransientCouple(transientCouple);
+			
+			con.setHavingInterpolations(!transientCoupleCopy.getInterpolations().isEmpty());
+			model.setTransientCoupleData(con, transientCoupleCopy);
 			glassPane.updateConnectionArrow(con);
-		}
-	}
-	
-	public void setCouplingData(Timestep timestep) {
-		fileStatus.edit();
-		
-		for (Connection con : selectedConnections) {
-			model.setCouplingData(con, timestep);
-		}
-	}
-	
-	public void setCouplingData(Double maskValue, DebugMode debugMode, boolean enforceWriteRestart) {
-		fileStatus.edit();
-		
-		for (Connection con : selectedConnections) {
-			model.setCouplingData(con, maskValue, debugMode, enforceWriteRestart);
 		}
 	}
 	
@@ -711,7 +689,7 @@ public class GuiController {
 	 */
 	private void uncheckUnconnectedTransientCheckBoxes(Align align) {
 		for (int i = 0; i < model.getSize(align); i++) {
-			if (!model.isConnected(align, i)) {
+			if (!model.isConnectedAt(align, i)) {
 				uncheck(align, i);
 			}
 		}
@@ -730,7 +708,7 @@ public class GuiController {
 		for (int i = 0; i < model.getSize(align); i++) {
 			if (model.getTransientStandardName(align, i).equals(transientStandardName)
 					&& model.getCollectionSize(align, i) == collectionSize
-					&& !model.isConnected(align, i)) {
+					&& !model.isConnectedAt(align, i)) {
 				gui.getComponentPanel(align).setCheckBoxEnabled(i, true);
 			} else {
 				gui.getComponentPanel(align).setCheckBoxEnabled(i, false);
@@ -756,27 +734,6 @@ public class GuiController {
 	private void enableAllCheckBoxes() {
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
 		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(true);
-	}
-
-	/**
-	 * Counts how many transient panels contain given transient standard name at
-	 * given align.
-	 * 
-	 * @param align
-	 *            LEFT or RIGHT
-	 * @param transientStandardName
-	 *            to count
-	 * @return number of items with transientStandardName at align
-	 */
-	private int getNumberOfTransientPanels(Align align, String transientStandardName) {
-		int number = 0;
-		for (int i = 0; i < model.getSize(align); i++) {
-			if (model.getTransientStandardName(align, i).equals(
-					transientStandardName)) {
-				number++;
-			}
-		}
-		return number;
 	}
 
 	public void repaintGlassPane() {

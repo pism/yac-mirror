@@ -14,15 +14,12 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
-import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.CouplingData;
-import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
+import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 public class InterpolationTabPanel extends TabPanel implements InterpolationUpdateListener {
-
+	
 	private static final long serialVersionUID = -7108123285574614990L;
 
 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
@@ -36,21 +33,16 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
 
-	public InterpolationTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
-			String dialogDescription, CouplingData couplingData) {
-		super(collector, connection, listener, dialogDescription, couplingData);
+	public InterpolationTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
+			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
 		createLayout();
 	}
 
-	@Override
-	protected void collect() {
-		// list of all interpolations with their parameters
-		List<Interpolation> interpolations = getInterpolations();
-		
-		boolean useSourceMaskParameter = useSourceMaskCheckBox.isSelected();
-		boolean useTargetMastParameter = useTargetMaskCheckBox.isSelected();
-		GuiController.getInstance().setCouplingData(useSourceMaskParameter, useTargetMastParameter,
-				interpolations);
+	public void collectData() {
+		transientCouple.setUseSourceMask(useSourceMaskCheckBox.isSelected());
+		transientCouple.setUseTargetMask(useTargetMaskCheckBox.isSelected());
+		transientCouple.setInterpolations(getInterpolations());
 	}
 
 	@Override
@@ -91,7 +83,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		JPanel useSourceMaskPanel = new JPanel();
 		useSourceMaskPanel.add(new JLabel(LABEL_USE_SOURCE_MASK));
 		this.useSourceMaskCheckBox = new JCheckBox();
-		useSourceMaskCheckBox.setSelected(couplingData.useSourceMask);
+		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
 		useSourceMaskPanel.add(useSourceMaskCheckBox);
 		intermediatePanel.add(useSourceMaskPanel);
 		
@@ -99,7 +91,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		JPanel useTargetMaskPanel = new JPanel();
 		useTargetMaskPanel.add(new JLabel(LABEL_USE_TARGET_MASK));
 		this.useTargetMaskCheckBox = new JCheckBox();
-		useTargetMaskCheckBox.setSelected(couplingData.useTargetMask);
+		useTargetMaskCheckBox.setSelected(transientCouple.getUseTargetMask());
 		useTargetMaskPanel.add(useTargetMaskCheckBox);
 		intermediatePanel.add(useTargetMaskPanel);
 		
@@ -108,8 +100,8 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		interpltnsContainerPanel = new JPanel();
 		interpltnsContainerPanel.setLayout(new BoxLayout(interpltnsContainerPanel, BoxLayout.PAGE_AXIS));
 		
-		if (couplingData.interpolations != null && couplingData.interpolations.size() > 0) {
-			for (Interpolation interpolation : couplingData.interpolations) {
+		if (transientCouple.getInterpolations() != null && transientCouple.getInterpolations().size() > 0) {
+			for (Interpolation interpolation : transientCouple.getInterpolations()) {
 				addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++, interpolation));
 			}
 		} 

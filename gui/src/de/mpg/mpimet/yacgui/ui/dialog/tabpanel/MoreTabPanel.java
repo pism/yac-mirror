@@ -17,12 +17,9 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.CouplingData;
-import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
+import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 public class MoreTabPanel extends TabPanel {
 
@@ -43,19 +40,18 @@ public class MoreTabPanel extends TabPanel {
 	private JCheckBox maskValueCheckBox;
 	private JFormattedTextField maskValueTextField;
 
-	public MoreTabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
-			String dialogDescription, CouplingData couplingData) {
-		super(collector, connection, listener, dialogDescription, couplingData);
-		this.maskValue = couplingData.maskValue;
-		this.debugMode = couplingData.debugMode;
-		this.enforceWriteRestart = couplingData.enforceWriteRestart;
+	public MoreTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
+			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+		this.maskValue = transientCouple.getMaskValue();
+		this.debugMode = transientCouple.getDebugMode();
+		this.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
 		createLayout();
 	}
 
-	@Override
-	protected void collect() {
+	public void collectData() {
 		saveMaskValue();
-		GuiController.getInstance().setCouplingData(maskValue, debugMode, enforceWriteRestart);
+		
 	}
 
 	@Override
@@ -179,8 +175,7 @@ public class MoreTabPanel extends TabPanel {
 		});
 		
 		// mask value input action listener
-		maskValueTextField.addPropertyChangeListener(
-				new PropertyChangeListener() {
+		maskValueTextField.addPropertyChangeListener(new PropertyChangeListener() {
 			@Override
 			public void propertyChange(PropertyChangeEvent event) {
 				saveMaskValue();

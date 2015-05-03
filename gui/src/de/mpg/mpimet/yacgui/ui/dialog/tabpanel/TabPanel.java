@@ -9,23 +9,24 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
-import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.model.Model.CouplingData;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
-import de.mpg.mpimet.yacgui.ui.dialog.collector.Collector;
+import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
-public abstract class TabPanel extends JPanel implements TabPanelInterface {
+public abstract class TabPanel extends JPanel {
+	
+	public interface OnSaveButtonClickListener {
+		void onSaveButtonClick();
+	}
 
 	private static final long serialVersionUID = 2049961763853894034L;
 
 	private static final String LABEL_SAVE = "Save";
 	private static final String LABEL_CLOSE = "Close";
 	
-	protected Collector collector;
+	protected OnSaveButtonClickListener onSaveButtonClickListener;
 	
-	protected Connection connection;
 	protected String dialogDescription;
-	protected CouplingData couplingData;
+	protected TransientCouple transientCouple;
 	
 	public interface WindowSizeListener {
 		public void updateWindowSize();
@@ -33,21 +34,13 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 	
 	protected WindowSizeListener windowSizeListener;
 
-	public TabPanel(Collector collector, Connection connection, WindowSizeListener listener, 
-			String dialogDescription, CouplingData couplingData) {
-		this.collector = collector;
-		this.connection = connection;
+	public TabPanel(OnSaveButtonClickListener saveButtonListener, WindowSizeListener listener, 
+			String dialogDescription, TransientCouple transientCouple) {
+		this.onSaveButtonClickListener = saveButtonListener;
 		this.windowSizeListener = listener;
 		this.dialogDescription = dialogDescription;
-		this.couplingData = couplingData;
+		this.transientCouple = transientCouple;
 	}
-	
-	@Override
-	public final void onCollect() {
-		collect();
-	}
-	
-	protected abstract void collect();
 	
 	protected abstract void createLayout();
 	
@@ -57,7 +50,9 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		saveButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
-				saveButtonActionPerformed();
+				if (onSaveButtonClickListener != null) {
+					onSaveButtonClickListener.onSaveButtonClick();
+				}
 			}
 		});
 		bottom.add(saveButton);
@@ -70,10 +65,6 @@ public abstract class TabPanel extends JPanel implements TabPanelInterface {
 		});
 		bottom.add(closeButton);
 		return bottom;
-	}
-	
-	protected void saveButtonActionPerformed() {
-		collector.collectAll();
 	}
 	
 	protected JPanel createHeadlinePanel() {

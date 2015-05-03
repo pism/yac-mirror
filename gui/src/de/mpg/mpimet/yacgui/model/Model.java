@@ -38,26 +38,28 @@ public class Model {
 		}
 	}
 
-	protected Half left;
-	protected Half right;
+	protected Half leftHalf;
+	protected Half rightHalf;
 	protected Connections connections;
 	protected String activeCoupleId;
 
 	protected Coupling coupling;
 
-	protected Timestep defaultTimestep = Timestep.getDefault();
-	
+	//default values for new couple
 	protected boolean defaultUseSourceMask = true;
 	protected boolean defaultUseTargetMask = true;
 	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
 	
-	protected Double defaultMaskValue = null;
+	protected Timestep defaultTimestep = Timestep.getDefault();
+	
 	protected DebugMode defaultDebugMode = DebugMode.getDefault();
 	protected boolean defaultEnforceWriteRestart = false;
+	protected Double defaultMaskValue = null;
+	//end of default value set
 
 	public Model() {
-		left = new Half();
-		right = new Half();
+		leftHalf = new Half();
+		rightHalf = new Half();
 		connections = new Connections();
 		coupling = new Coupling();
 	}
@@ -71,7 +73,7 @@ public class Model {
 	 *            which side (LEFT or RIGHT)
 	 */
 	public void loadComponent(Component component, Align align) {
-		// will existing component be overwritten? //TODO check if we really need this check
+		// will existing component be overwritten?
 		if (checkComponentOverwrite(align)) {
 			resetData(align);
 		}
@@ -106,17 +108,16 @@ public class Model {
 	 * merges it into an empty new couple.
 	 * 
 	 * <p>
-	 * This function will be called by GuiController. It is assumed that, at the
-	 * time this function is called, both sides (align LEFT and RIGHT) have
-	 * components loaded.
+	 * It is assumed that, at the time this function is called, both sides 
+	 * (align LEFT and RIGHT) have components loaded.
 	 */
 	public void loadNewCouple() {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 
 		// new empty couple
-		int component1Id = left.component.getId();
-		int component2Id = right.component.getId();
+		int component1Id = leftHalf.component.getId();
+		int component2Id = rightHalf.component.getId();
 		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
 		Couple couple = new Couple(component1Id, component2Id, transientCouples);
 		coupling.addCouple(couple);
@@ -124,30 +125,7 @@ public class Model {
 		// activeCoupleId
 		activeCoupleId = Helper.createCoupleId(component1Id, component2Id);
 	}
-
-	/**
-	 * Updates current {@link Couple} with connection information.
-	 * 
-	 * <p>
-	 * Gathers data from {@link #connections}, transforms them and saves it in
-	 * {@link #coupling}.
-	 * 
-	 * <p>
-	 * This function will be called by GuiController. It is assumed that, at the
-	 * time this function is called, both sides (align LEFT and RIGHT) have
-	 * components loaded.
-	 */
-	public void loadCouple() {
-		// if not both components are loaded, error will be thrown
-		checkBothComponentsLoaded();
-		// if list of couples is empty, load a new couple
-		if (!isCoupleLoaded()) {
-			loadNewCouple();
-		}
-		List<TransientCouple> transientCouples = createTransientCouplesFromConnections();
-		updateCouple(transientCouples);
-	}
-
+	
 	/**
 	 * Takes a Couple and updates the data with it.
 	 * 
@@ -157,20 +135,20 @@ public class Model {
 	public void loadCouple(Couple couple) {
 		// left
 		int id1 = couple.getComponent1Id();
-		left.component = coupling.getComponents().get(id1);
-		loadTransientGridRefs(left, left.component);
+		leftHalf.component = coupling.getComponents().get(id1);
+		loadTransientGridRefs(leftHalf, leftHalf.component);
 
 		// right
 		int id2 = couple.getComponent2Id();
-		right.component = coupling.getComponents().get(id2);
-		loadTransientGridRefs(right, right.component);
+		rightHalf.component = coupling.getComponents().get(id2);
+		loadTransientGridRefs(rightHalf, rightHalf.component);
 
 		// connections
 		for (TransientCouple transientCouple : couple.getTransientCouples()) {
 			
 			// sourceAlign
 			int sourceComponentRef = transientCouple.getSourceComponentRef();
-			Align sourceAlign = (sourceComponentRef == 1) ? Align.LEFT : Align.RIGHT;
+			Align sourceAlign = (sourceComponentRef == 1) ? Align.LEFT : Align.RIGHT; //TODO this won't work for multiple components
 			Half sourceHalf = getHalf(sourceAlign);
 			Half targetHalf = getHalf(sourceAlign.getOther());
 
@@ -194,7 +172,6 @@ public class Model {
 			}
 		}
 
-		// activeCoupleId
 		activeCoupleId = Helper.createCoupleId(id1, id2);
 	}
 
@@ -218,13 +195,13 @@ public class Model {
 		
 		if (!coupling.getCouples().isEmpty()) {
 			String first = Helper.getAlphabeticallyFirst(coupling.getCouples());
-			Couple couple = coupling.getCouples().get(first);
+			Couple couple = coupling.getCouples().get(first); //TODO: check while doing the multiple components task
 			loadCouple(couple);
 		} else {
 			int first = Helper.getKeyAtSortedPosition(coupling.getComponents(), 0);
 			int second = Helper.getKeyAtSortedPosition(coupling.getComponents(), 1);
-			left.component = coupling.getComponents().get(first);
-			right.component = coupling.getComponents().get(second);
+			leftHalf.component = coupling.getComponents().get(first);
+			rightHalf.component = coupling.getComponents().get(second);
 			loadNewCouple();
 		}
 	}
@@ -234,8 +211,8 @@ public class Model {
 	 */
 	public void resetData() {
 		ConsoleErrorHandler.warning("Resetting model data.");
-		left = new Half();
-		right = new Half();
+		leftHalf = new Half();
+		rightHalf = new Half();
 		connections = new Connections();
 		activeCoupleId = null;
 		coupling = new Coupling();
@@ -244,9 +221,9 @@ public class Model {
 	public void resetData(Align align) {
 		ConsoleErrorHandler.warning("Resetting model data on the " + align + ".");
 		if (align.isLeft()) {
-			left = new Half();
+			leftHalf = new Half();
 		} else {
-			right = new Half();
+			rightHalf = new Half();
 		}
 		connections = new Connections();
 		activeCoupleId = null;
@@ -254,7 +231,7 @@ public class Model {
 	}
 
 	public boolean isEmpty() {
-		return (left.isEmpty() && right.isEmpty() && connections.isEmpty()
+		return (leftHalf.isEmpty() && rightHalf.isEmpty() && connections.isEmpty()
 				&& activeCoupleId == null && coupling.isEmpty());
 	}
 
@@ -339,29 +316,6 @@ public class Model {
 			colSizeArray.add(collectionSize);
 		}
 		return colSizeArray;
-	}
-
-	/**
-	 * Checks if the Transient at index is referenced more than once in the
-	 * TransientGridRefs of given half.
-	 * 
-	 * @param align
-	 *            at which side (LEFT or RIGHT)
-	 * @param index
-	 *            referencing TransientGridRef
-	 * @return true if Transient is referenced more than once
-	 */
-	public boolean hasSeveral(Align align, int index) {
-		checkIndex(align, index);
-		List<TransientGridRef> transientGridRefs = getHalf(align).transientGridRefs;
-		int transientId = transientGridRefs.get(index).getTransientRef();
-		int number = 0;
-		for (TransientGridRef transientGridRef : transientGridRefs) {
-			if (transientGridRef.getTransientRef() == transientId) {
-				++number;
-			}
-		}
-		return (number > 1);
 	}
 
 	/**
@@ -478,6 +432,13 @@ public class Model {
 	}
 
 	/**
+	 * @return all connections of active Couple
+	 */
+	public List<Connection> getConnections() {
+		return connections.getConnections();
+	}
+
+	/**
 	 * Checks if there is an incoming or outgoing connection at given align at
 	 * given index.
 	 * 
@@ -487,12 +448,27 @@ public class Model {
 	 *            index of TransientGridRef
 	 * @return true if connection exists
 	 */
-	public boolean isConnected(Align align, int index) {
+	public boolean isConnectedAt(Align align, int index) {
 		return connections.hasConnectionAt(align, index);
 	}
 
 	/**
+	 * Returns a connection starting or ending at given Align and index if present.
+	 * 
+	 * @param align
+	 *            which side (LEFT or RIGHT)
+	 * @param index
+	 *            index of TransientGridRef
+	 * @return connection at given align and index
+	 */
+	public Connection getConnectionAt(Align align, int index) {
+		return connections.getConnectionAt(align, index);
+	}
+
+	/**
 	 * Checks if a connection at given align and given index is a source.
+	 * 
+	 * Used for tests
 	 * 
 	 * @param align
 	 *            which side (LEFT or RIGHT)
@@ -505,27 +481,6 @@ public class Model {
 	}
 
 	/**
-	 * @return all connections of active Couple
-	 */
-	public List<Connection> getConnections() {
-		return connections.getConnections();
-	}
-
-	/**
-	 * Returns a list of all Connections starting or ending at given Align and
-	 * index.
-	 * 
-	 * @param align
-	 *            which side (LEFT or RIGHT)
-	 * @param index
-	 *            index of TransientGridRef
-	 * @return connection at given align and index
-	 */
-	public List<Connection> getConnectionsAt(Align align, int index) {
-		return connections.getConnectionsAt(align, index);
-	}
-
-	/**
 	 * Creates and saves new Connection.
 	 * 
 	 * @param sourceAlign
@@ -535,13 +490,15 @@ public class Model {
 	 * @param targetIndex
 	 *            of target component panel
 	 */
-	public Connection setConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
+	public Connection addConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
 		checkIndex(sourceAlign, sourceIndex);
 		Connection con = null;
 		try {
 			con = connections.addConnection(sourceAlign, sourceIndex, targetIndex, false);
-			List<TransientCouple> updatedTransientCouples = createTransientCouplesFromConnections();
-			updateCouple(updatedTransientCouples);
+			TransientCouple transientCouple = createDefaultTransientCouple(con);
+			
+			Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+			activeCouple.getTransientCouples().add(transientCouple);
 		} catch (IllegalConnectionException e) {
 			ConsoleErrorHandler.error(e);
 		}
@@ -557,56 +514,65 @@ public class Model {
 	 *            index where to remove
 	 */
 	public void removeConnection(Align align, int index) {
+		
+		Connection connection = getConnectionAt(align, index);
+		
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
+		int transientCoupleIndex = getTransientCoupleIndex(transientCouples, connection);
+		transientCouples.remove(transientCoupleIndex);
+		
 		connections.removeConnection(align, index);
-		List<TransientCouple> updatedTransientCouples = createTransientCouplesFromConnections();
-		updateCouple(updatedTransientCouples);
 	}
 
-	public void setCouplingData(Connection connection, boolean useSourceMask, boolean useTargetMask, 
-			List<Interpolation> interpolations) {
-		updateTransientCouple(connection, useSourceMask, useTargetMask, interpolations);
+	public TransientCouple getTransientCouple(Connection con) {
+		// TODO check if activeCoupleId != null
+		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
+		int index = getTransientCoupleIndex(transientCouples, con);
+		return transientCouples.get(index);
 	}
 	
-	public void setCouplingData(Connection connection, Timestep timestep) {
-		updateTransientCouple(connection, timestep);
+	/**
+	 * Determines which of the {@link TransientCouple} elements in
+	 * transientCouples corresponds to given {@link Connection}.
+	 * 
+	 * <p>
+	 * Returns -1 if a corresponding TransientCouple could not be found.
+	 * 
+	 * @param transientCouples
+	 *            list to search in
+	 * @param connection
+	 *            to search for
+	 * @return index of corresponding TransientCouple element in the list
+	 */
+	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
+
+		int sourceIndex = connection.getSourceIndex();
+		int targetIndex = connection.getTargetIndex();
+		Align sourceAlign = connection.getSourceAlign();
+		Align targetAlign = connection.getTargetAlign();
+
+		for (TransientCouple transientCouple : transientCouples) {
+			TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
+			TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
+			if (transientCouple.getSourceTransientGridRefId() == sourceTgr.getId()
+					&& transientCouple.getTargetTransientGridRefIf() == targetTgr.getId()) {
+				return transientCouples.indexOf(transientCouple);
+			}
+		}
+		return -1;
 	}
 	
-	public void setCouplingData(Connection connection, Double maskValue,
-			DebugMode debugMode, boolean enforceWriteRestart) {
-		updateTransientCouple(connection, maskValue, debugMode, enforceWriteRestart);
-	}
-	
-	public class CouplingData {
-		public boolean useSourceMask;
-		public boolean useTargetMask;
-		public List<Interpolation> interpolations;
+	//TODO to check if is possible to optimize these methods (without getting always the index and so on)
+	public void setTransientCoupleData(Connection connection, TransientCouple transientCouple) {
 		
-		public Timestep timestep;
-		
-		public DebugMode debugMode;
-		public boolean enforceWriteRestart;
-		public Double maskValue;
-	}
-	
-	public CouplingData getCouplingData(Connection connection) {
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
 		int index = getTransientCoupleIndex(transientCouples, connection);
-		TransientCouple transientCouple = transientCouples.get(index);
-		
-		CouplingData data = new CouplingData();
-		data.useSourceMask = transientCouple.getUseSourceMask();
-		data.useTargetMask = transientCouple.getUseTargetMask();
-		data.interpolations = transientCouple.getInterpolations();
-		
-		data.timestep = transientCouple.getTimestep();
-		
-		data.maskValue = transientCouple.getMaskValue();
-		data.debugMode = transientCouple.getDebugMode();
-		data.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
-		return data;
+		activeCouple.getTransientCouples().set(index, transientCouple);
 	}
-
+	
 	/**
 	 * Checks if component exists at given Align. If yes, a warning will be
 	 * printed by ConsoleErrorHandler.
@@ -627,11 +593,11 @@ public class Model {
 	 * be printed by ConsoleErrorHandler.
 	 */
 	private void checkOverwrite() {
-		if (left.component != null && right.component != null) {
+		if (leftHalf.component != null && rightHalf.component != null) {
 			ConsoleErrorHandler.warning("Overriding existing Coupling.");
-		} else if (left.component != null) {
+		} else if (leftHalf.component != null) {
 			ConsoleErrorHandler.warning("Overriding left Component.");
-		} else if (right.component != null) {
+		} else if (rightHalf.component != null) {
 			ConsoleErrorHandler.warning("Overriding right Component.");
 		}
 	}
@@ -643,7 +609,7 @@ public class Model {
 	 * @throws Error
 	 */
 	private void checkBothComponentsLoaded() {
-		if (left.component == null || right.component == null) {
+		if (leftHalf.component == null || rightHalf.component == null) {
 			throw new Error("Not both components are loaded");
 		}
 	}
@@ -679,20 +645,11 @@ public class Model {
 		}
 	}
 
-	/**
-	 * Checks if there is at least one Couple loaded in {@link #coupling}.
-	 * 
-	 * @return true if list of couples is not empty
-	 */
-	private boolean isCoupleLoaded() {
-		return !coupling.getCouples().isEmpty();
-	}
-
 	private Half getHalf(Align align) {
 		if (align.isLeft()) {
-			return left;
+			return leftHalf;
 		}
-		return right;
+		return rightHalf;
 	}
 
 	/**
@@ -705,9 +662,9 @@ public class Model {
 	 */
 	private void setHalf(Align align, Half half) {
 		if (align.isLeft()) {
-			left = half;
+			leftHalf = half;
 		} else {
-			right = half;
+			rightHalf = half;
 		}
 	}
 
@@ -720,70 +677,9 @@ public class Model {
 	 * @param component
 	 *            where to take transientGridRefs from
 	 */
-	private static void loadTransientGridRefs(Half half, Component component) {
+	private void loadTransientGridRefs(Half half, Component component) {
 		half.transientGridRefs = new ArrayList<TransientGridRef>(component.getTransientGridRefs().values());
 		half.transientGridRefs = Helper.sortByTransientRef(half.transientGridRefs);
-	}
-
-	/**
-	 * Updates the TransientCouples of active Couple.
-	 * 
-	 * @param transientCouples
-	 *            the transientCouples to set
-	 */
-	private void updateCouple(List<TransientCouple> transientCouples) {
-		// TODO check if activeCoupleId != null
-		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
-		activeCouple.setTransientCouples(transientCouples);
-		coupling.getCouples().put(activeCoupleId, activeCouple);
-	}
-			//TODO: awful copy-past, good refactoring is needed
-	private void updateTransientCouple(Connection connection, boolean useSourceMask,
-			Boolean useTargetMask, List<Interpolation> interpolations) {
-		
-		// TODO check if activeCoupleId != null
-		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
-		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
-		int index = getTransientCoupleIndex(transientCouples, connection);
-		TransientCouple couple = transientCouples.get(index); 
-		couple.setInterpolations(interpolations);
-		couple.setUseSourceMask(useSourceMask);
-		couple.setUseTargetMask(useTargetMask);
-//		coupling.getCouples().put(activeCoupleId, activeCouple);
-	}
-	
-	private void updateTransientCouple(Connection connection, Timestep timestep) {
-		// TODO check if activeCoupleId != null
-		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
-		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
-		int index = getTransientCoupleIndex(transientCouples, connection);
-		transientCouples.get(index).setTimestep(timestep);
-//		coupling.getCouples().put(activeCoupleId, activeCouple);
-	}
-	
-	private void updateTransientCouple(Connection connection, Double maskValue,
-			DebugMode debugMode, boolean enforceWriteRestart) {
-		// TODO check if activeCoupleId != null
-		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
-		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
-		int index = getTransientCoupleIndex(transientCouples, connection);
-		transientCouples.get(index).setMaskValue(maskValue);
-		transientCouples.get(index).setDebugMode(debugMode);
-		transientCouples.get(index).setEnforceWriteRestart(enforceWriteRestart);
-	}
-
-	/**
-	 * Takes given Connections and transforms its data into a list of
-	 * TransientCouples.
-	 * 
-	 * @return list of TransientCouple
-	 */
-	private List<TransientCouple> createTransientCouplesFromConnections() {
-		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
-		for (Connection connection : connections.getConnections()) {
-			transientCouples.add(createDefaultTransientCouple(connection));
-		}
-		return transientCouples;
 	}
 
 	/**
@@ -810,7 +706,7 @@ public class Model {
 		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
 		
-		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);
+		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);  //TODO check with multiple component task
 		int sourceTransientGridRefId = sourceTgr.getId();
 		int targetTransienGridtRefId = targetTgr.getId();
 		TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef,
@@ -819,37 +715,5 @@ public class Model {
 				defaultInterpolations, defaultMaskValue, defaultDebugMode,
 				defaultEnforceWriteRestart);
 		return transientCouple;
-	}
-
-	/**
-	 * Determines which of the {@link TransientCouple} elements in
-	 * transientCouples corresponds to given {@link Connection}.
-	 * 
-	 * <p>
-	 * Returns -1 if a corresponding TransientCouple could not be found.
-	 * 
-	 * @param transientCouples
-	 *            list to search in
-	 * @param connection
-	 *            to search for
-	 * @return index of corresponding TransientCouple element in the list
-	 */
-	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
-
-		int sourceIndex = connection.getSourceIndex();
-		int targetIndex = connection.getTargetIndex();
-		Align sourceAlign = connection.getSourceAlign();
-		Align targetAlign = connection.getTargetAlign();
-
-		for (TransientCouple transientCouple : transientCouples) {
-			TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
-			TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
-			if (transientCouple.getSourceTransientGridRefId() == sourceTgr.getId()
-					&& transientCouple.getTargetTransientGridRefIf() == targetTgr.getId()) {
-				return transientCouples.indexOf(transientCouple);
-			}
-		}
-
-		return -1;
 	}
 }

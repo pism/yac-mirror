@@ -110,24 +110,23 @@ public class Connections {
 	}
 
 	/**
-	 * Returns a list of those Connections that have the specified Align and 
-	 * index values either at source or at target.
+	 * Returns a Connection that have the specified Align and 
+	 * index values either at source or at target if present.
 	 * 
 	 * @param align
 	 *            side (LEFT or RIGHT) of source or target
 	 * @param index
 	 *            index of source or target
-	 * @return connection with given attributes
+	 * @return connection with given attributes, null otherwise
 	 */
-	public List<Connection> getConnectionsAt(Align align, int index) {
-		List<Connection> connectionsAt = new ArrayList<Connection>();
+	public Connection getConnectionAt(Align align, int index) {
 		for (Connection connection : connections) {
 			if (connection.getSourceAlign() == align && connection.getSourceIndex() == index
 					|| connection.getTargetAlign() == align && connection.getTargetIndex() == index) {
-				connectionsAt.add(connection);
+				return connection;
 			}
 		}
-		return connectionsAt;
+		return null;
 	}
 
 	/**

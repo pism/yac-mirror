@@ -214,10 +214,10 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 		
 		if (checkBox.isSelected()) {
 			// checkbox has been checked
-			guiController.checkCheckBox(align, index);
+			guiController.onTransientCheckBoxCheck(align, index);
 		} else {
 			// checkbox has been unchecked
-			guiController.uncheckCheckBox(align, index);
+			guiController.onTransientCheckBoxUncheck(align, index);
 		}
 	}
 
