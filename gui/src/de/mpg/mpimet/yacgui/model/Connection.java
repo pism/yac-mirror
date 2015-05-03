@@ -94,51 +94,43 @@ public class Connection {
 		}
 		return targetIndex;
 	}
-
-	/* (non-Javadoc)
-	 * @see java.lang.Object#hashCode()
-	 */
+	
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result + ((sourceAlign == null) ? 0 : sourceAlign.hashCode());
+		result = prime * result + (hasInterpolations ? 1231 : 1237);
+		result = prime * result
+				+ ((sourceAlign == null) ? 0 : sourceAlign.hashCode());
 		result = prime * result + sourceIndex;
-		result = prime * result + ((targetAlign == null) ? 0 : targetAlign.hashCode());
+		result = prime * result
+				+ ((targetAlign == null) ? 0 : targetAlign.hashCode());
 		result = prime * result + targetIndex;
 		return result;
 	}
 
-	/* (non-Javadoc)
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
 	@Override
 	public boolean equals(Object obj) {
-		if (this == obj) {
+		if (this == obj)
 			return true;
-		}
-		if (obj == null) {
+		if (obj == null)
 			return false;
-		}
-		if (!(obj instanceof Connection)) {
+		if (getClass() != obj.getClass())
 			return false;
-		}
 		Connection other = (Connection) obj;
-		if (sourceAlign != other.sourceAlign) {
+		if (hasInterpolations != other.hasInterpolations)
 			return false;
-		}
-		if (sourceIndex != other.sourceIndex) {
+		if (sourceAlign != other.sourceAlign)
 			return false;
-		}
-		if (targetAlign != other.targetAlign) {
+		if (sourceIndex != other.sourceIndex)
 			return false;
-		}
-		if (targetIndex != other.targetIndex) {
+		if (targetAlign != other.targetAlign)
 			return false;
-		}
+		if (targetIndex != other.targetIndex)
+			return false;
 		return true;
 	}
-	
+
 	@Override
 	public String toString() {
 		StringBuffer buf = new StringBuffer("[");

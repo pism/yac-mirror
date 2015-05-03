@@ -71,8 +71,7 @@ public class Coupling {
 	 * 
 	 * <p>
 	 * The Component object will be added to this Coupling's 
-	 * <code>Map&lt;Integer, Component&gt;</code>. If given Component already 
-	 * exists (with equal ID), it will be overwritten. The Component's 
+	 * <code>Map&lt;Integer, Component&gt;</code>. The Component's 
 	 * transients and grids will be added to this Coupling's 
 	 * <code>Map&lt;Integer, Transient&gt;</code> and 
 	 * <code>Map&lt;Integer, Grid&gt;</code>, if they do not exist yet with 
@@ -82,7 +81,6 @@ public class Coupling {
 	 * @return  component updated componet
 	 */
 	public Component addComponent(Component component) {
-		int id = component.getId();
 		String name = component.getName();
 		String model = component.getModel();
 		String simulated = component.getSimulated();
@@ -167,8 +165,12 @@ public class Coupling {
 		
 		transientGridRefs.putAll(updatedPool);
 		
-		Component componentToBeAdded = new Component(id, name, model, simulated, transientGridRefs);
-		components.put(id, componentToBeAdded);
+		int newId = 1;
+		while (components.get(newId) != null) {
+			newId++;
+		}
+		Component componentToBeAdded = new Component(newId, name, model, simulated, transientGridRefs);
+		components.put(newId, componentToBeAdded);
 		return componentToBeAdded;
 	}
 

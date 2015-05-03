@@ -87,7 +87,9 @@ public class Model {
 
 	/**
 	 * Loads given Component into the model without assigning it to one side of
-	 * the GUI.
+	 * the GUI. 
+	 * 
+	 * Used for tests.
 	 * 
 	 * @param component
 	 *            component to be loaded
@@ -779,13 +781,13 @@ public class Model {
 	private List<TransientCouple> createTransientCouplesFromConnections() {
 		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
 		for (Connection connection : connections.getConnections()) {
-			transientCouples.addAll(createTransientCouple(connection));
+			transientCouples.add(createDefaultTransientCouple(connection));
 		}
 		return transientCouples;
 	}
 
 	/**
-	 * Creates TransientCouples for the given Connection. As values, the default
+	 * Creates TransientCouple for the given Connection. As values, the default
 	 * values will be used:<br>
 	 * {@link Model#defaultTimestep}<br>
 	 * {@link Model#defaultInterpolations}<br>
@@ -795,22 +797,19 @@ public class Model {
 	 * 
 	 * @param connection
 	 *            representing TransientCouple
-	 * @return List of TransientCouple with default values
+	 * @return TransientCouple with default values
 	 */
-	private List<TransientCouple> createTransientCouple(Connection connection) {
+	private TransientCouple createDefaultTransientCouple(Connection connection) {
 
 		int sourceIndex = connection.getSourceIndex();
 		int targetIndex = connection.getTargetIndex();
 		Align sourceAlign = connection.getSourceAlign();
 		Align targetAlign = connection.getTargetAlign();
 
-		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
-
 		TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
 		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
-		// TODO check if sourceTgr.getTransientRef() ==
-		// targetTgr.getTransientRef()
+		
 		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);
 		int sourceTransientGridRefId = sourceTgr.getId();
 		int targetTransienGridtRefId = targetTgr.getId();
@@ -819,9 +818,7 @@ public class Model {
 				defaultUseSourceMask, defaultUseTargetMask,
 				defaultInterpolations, defaultMaskValue, defaultDebugMode,
 				defaultEnforceWriteRestart);
-		transientCouples.add(transientCouple);
-
-		return transientCouples;
+		return transientCouple;
 	}
 
 	/**
