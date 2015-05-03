@@ -50,8 +50,7 @@ public class Component {
 	 * @param transients
 	 * @param grids
 	 */
-	public Component(int id, String name, String model, String simulated, 
-			Map<Integer, TransientGridRef> transientGridRefs,
+	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids) {
 		this.schema = Schema.COMPONENT;
 		this.id = id;

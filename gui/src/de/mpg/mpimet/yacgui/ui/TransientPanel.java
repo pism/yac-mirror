@@ -223,6 +223,9 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 
 	public void setPairedWith(TransientPanel panel) {
 		pairedPanel = panel;
+		if (panel == null && isSelectedState) {
+			setSelectedState(false);
+		}
 	}
 	
 	public TransientPanel getPairedPanel() {
@@ -252,7 +255,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
                     if (wasDoubleClick) {
                         wasDoubleClick = false; // reset flag
                     } else {
-                    	guiController.onTransientPanelSingleClick(TransientPanel.this, e.isControlDown());
+                    	guiController.onTransientPanelSingleClick(TransientPanel.this, e.isControlDown() || e.isMetaDown());
                     }
                 }
             });

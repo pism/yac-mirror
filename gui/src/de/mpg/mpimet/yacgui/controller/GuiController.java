@@ -247,13 +247,10 @@ public class GuiController {
 				
 				if (entry.getValue().getName().equals(component.getName())) {
 					JOptionPane.showMessageDialog(gui, "The name of chosen component is identical to one of "
-							+ "the components loaded before. Please load new component.", "Warning", JOptionPane.WARNING_MESSAGE);
+							+ "the components loaded before.\nPlease load new component.", "Warning", JOptionPane.WARNING_MESSAGE);
 					return;
-				} else if (entry.getValue().getId() == component.getId()) {
-						//TODO check whether we need to consider only similar names.
 				}
 			}
-			
 		}
 
 		model.loadComponent(component, align);
@@ -424,7 +421,13 @@ public class GuiController {
 				}
 			}
 
-			// if unchecked
+			List<Connection> connections = model.getConnectionsAt(align, index);
+			Connection connection = connections.get(0);
+			
+			if (selectedConnections.contains(connection)) { 
+				selectedConnections.remove(connection);
+			}
+			
 			model.removeConnection(align, index);
 			
 			glassPane.removeArrowForTransient(align, index);
