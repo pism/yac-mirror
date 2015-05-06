@@ -128,8 +128,8 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  //char * filename = "iconR2B03-grid.nc";
-  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "iconR2B03-grid.nc";
+  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
 
   int num_vertices;
