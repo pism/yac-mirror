@@ -3246,7 +3246,7 @@ double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
     yac_get_point_coordinates(src_points, src_idx[i], src_coord_2d);
     LLtoXYZ(src_coord_2d[0], src_coord_2d[1], src_coord_3d);
 
-    distances[i] = get_vector_angle(tgt_coord_3d, src_coord_3d);
+    distances[i] = 1.0 / get_vector_angle(tgt_coord_3d, src_coord_3d);
     distances_sum += distances[i];
   }
 
