@@ -1463,27 +1463,50 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
 
    if ( distance_weighted ) {
-     for (i = 0; i < num_interpolated_points; ++i) {
 
-       if (tgt_results[i].num_found_points > 0 ) {
+       for (i = 0; i < num_interpolated_points; ++i) {
 
-         double distance_sum = 0.0;
+           if (tgt_results[i].num_found_points > 0) {
 
-         for (j = 0; j < tgt_results[i].num_found_points; ++j)
-            distance_sum += tgt_results[i].results[j].distance;
+               double distance_sum = 0.0;
 
-         distance_sum = 1.0 / distance_sum;
+               for (j = 0; j < tgt_results[i].num_found_points; ++j)
+                 distance_sum += 1.0 / tgt_results[i].results[j].distance;
 
-         for (j = 0; j < tgt_results[i].num_found_points; ++j)
-            weights[i*num_src_per_tgt+j] = tgt_results[i].results[j].distance * distance_sum;
+               distance_sum = 1.0 / distance_sum;
+
+               for (j = 0; j < tgt_results[i].num_found_points; ++j) {
+                   if ( tgt_results[i].results[j].distance > 0.0 ) {
+                       weights[i*num_src_per_tgt+j] =
+                           1.0 / tgt_results[i].results[j].distance * distance_sum;
+                   } else {
+                       // special case: source and target at same location
+                       break;
+                   }
+               }
+
+               // special case: source and target at same location
+
+               if ( j < tgt_results[i].num_found_points ) {
+
+                   for ( int jj = 0; jj < tgt_results[i].num_found_points; ++jj )
+                     weights[i*num_src_per_tgt+jj] = 0.0;
+
+                   weights[i*num_src_per_tgt+j] = 1.0;
+
+               }
+           }
+
+           for (j = tgt_results[i].num_found_points; j < num_src_per_tgt; ++j)
+             weights[i*num_src_per_tgt+j] = 0.0;
        }
-       for (j = tgt_results[i].num_found_points; j < num_src_per_tgt; ++j)
-         weights[i*num_src_per_tgt+j] = 0.0;
-     }
-   }
-   else {
-     for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
-        weights[i] = 1.0 / (double)num_src_per_tgt;
+
+   } else {
+
+       // arithmetic average
+
+       for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
+         weights[i] = 1.0 / (double)num_src_per_tgt;
    }
 
    for (i = 0; i < num_interpolated_points; ++i)
