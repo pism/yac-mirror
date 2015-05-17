@@ -27,11 +27,8 @@ import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Coupling;
-import de.mpg.mpimet.yacgui.xml.DebugMode;
-import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
-import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 /**
  * Main controller  including most of the logic to build a couple from two components
@@ -268,7 +265,7 @@ public class GuiController {
 		case LEFT_LOADED:
 			if (align.isRight()) {
 				// LEFT_LOADED -> FULLY_LOADED
-				model.loadNewCouple();
+				model.createNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
@@ -276,14 +273,14 @@ public class GuiController {
 		case RIGHT_LOADED:
 			if (align.isLeft()) {
 				// RIGHT_LOADED -> FULLY_LOADED
-				model.loadNewCouple();
+				model.createNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
 			break;
 		case FULLY_LOADED:
 			// FULLY_LOADED -> FULLY_LOADED
-			model.loadNewCouple();
+			model.createNewCouple();
 			goToStateFullyLoaded();
 			fileStatus.edit();
 			break;
@@ -450,6 +447,7 @@ public class GuiController {
 			//if the user double-clicked any connection not selected already, 
 			// then clear the list and add only this new connection.
 			if (!selectedConnections.contains(connection)) { 
+				
 				clearSelectedTransients();
 
 				selectedConnections.add(connection);
@@ -493,6 +491,11 @@ public class GuiController {
 	}
 
 	private void clearSelectedTransients() {
+		
+		if (selectedConnections.isEmpty()) {
+			return;
+		}
+		
 		for (Connection c : selectedConnections) {
 			setTransientsSelectedState(false, c.getSourceAlign(), c.getSourceIndex());
 		}
@@ -532,18 +535,23 @@ public class GuiController {
 		TransientPanel panel2 = panel1.getPairedPanel();
 		
 		panel1.setSelectedState(selected);
-		panel2.setSelectedState(selected);
+		if (panel2 != null) {
+			panel2.setSelectedState(selected);
+		}
 	}
 
+	/**
+	 * Method is called by CouplingDialog inner logic to save the Transient Couple info specified
+	 * by user in the dialog.
+	 * 
+	 * @param transientCouple
+	 */
 	public void setTransientCoupleData(TransientCouple transientCouple) {
 		fileStatus.edit();
 		
 		for (Connection con : selectedConnections) {
-			
-			TransientCouple transientCoupleCopy = new TransientCouple(transientCouple);
-			
-			con.setHavingInterpolations(!transientCoupleCopy.getInterpolations().isEmpty());
-			model.setTransientCoupleData(con, transientCoupleCopy);
+			con.setHavingInterpolations(!transientCouple.getInterpolations().isEmpty());
+			model.updateTransientCoupleParameters(con, transientCouple);
 			glassPane.updateConnectionArrow(con);
 		}
 	}
@@ -598,29 +606,14 @@ public class GuiController {
 	private void updateGuiWithComponent(Align align) {
 		ComponentPanel componentPanel = gui.getComponentPanel(align);
 		componentPanel.setButtonTitle(model.getComponentName(align));
-		componentPanel.loadTransientPanels(model.getTransientStandardNames(align), 
-				model.getGridNames(align), model.getCollectionSizeArray(align));
+		componentPanel.loadTransientPanelsData(model.getTransientPanelsData(align));
 		componentPanel.repaint();
 	}
 
 	private void updateGuiWithCoupling() {
-		// set up component panels, transient panels
-		ComponentPanel componentPanelLeft = gui.getComponentPanel(Align.LEFT);
-		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
 		
-		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
-		componentPanelRight.setButtonTitle(model.getComponentName(Align.RIGHT));
-		
-		componentPanelLeft.loadTransientPanels(model.getTransientStandardNames(Align.LEFT),
-				model.getGridNames(Align.LEFT), model.getCollectionSizeArray(Align.LEFT));
-		componentPanelRight.loadTransientPanels(model.getTransientStandardNames(Align.RIGHT),
-				model.getGridNames(Align.RIGHT), model.getCollectionSizeArray(Align.RIGHT));
-		
-		componentPanelLeft.doLayout();
-		componentPanelRight.doLayout();
-		
-		componentPanelLeft.repaint();
-		componentPanelRight.repaint();
+		updateGuiWithComponent(Align.LEFT);
+		updateGuiWithComponent(Align.RIGHT);
 		
 		SettingsPanel settingsPanel = gui.getSettingsPanel();
 		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit(),

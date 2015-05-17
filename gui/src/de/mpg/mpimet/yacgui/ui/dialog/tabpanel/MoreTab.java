@@ -1,11 +1,8 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.text.NumberFormat;
 
 import javax.swing.Box;
@@ -17,30 +14,37 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
-public class MoreTabPanel extends TabPanel {
+public class MoreTab extends AbstractTab {
 
 	private static final long serialVersionUID = -4615817689584953223L;
 
 	private static final String LABEL_DEBUG_MODE = "Debug mode: ";
-	private static final String LABEL_ENFORCE_WRITE_RESTART = "Enforce write restart: ";
+	private static final String LABEL_ENFORCE_WRITE_RESTART = "Enforce write restart";
 	private static final String LABEL_MASK_VALUE = "Mask value (optional): ";
+	
 	private static final String CHECKBOX_BEFORE_INTERPOLATION = " at source before interpolation";
 	private static final String CHECKBOX_AFTER_INTERPOLATION = " at source after interpolation";
 	private static final String CHECKBOX_AT_TARGET = " at target";
-	private static final String CHECKBOX_ENFORCE_WRITE_RESTART = " enforce write-restart";
-
-	private Double maskValue = Default.MASK_VALUE;
-	private DebugMode debugMode = Default.DEBUG_MODE;
-	private boolean enforceWriteRestart = Default.ENFORCE_WRITE_RESTART;
 	
+	private static final int DEFAULT_COLUMN_NUM = 7;
+
+	private Double maskValue;
+	private DebugMode debugMode;
+	private boolean enforceWriteRestart;
+	
+	private JCheckBox atSourceBeforeInterpolationCheckBox;
+	private JCheckBox atSourceAfterInterpolationCheckBox;
+	private JCheckBox atTargetCheckBox;
+
+	private JCheckBox enforceWriteRestartCheckBox;
+
 	private JCheckBox maskValueCheckBox;
 	private JFormattedTextField maskValueTextField;
 
-	public MoreTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
+	public MoreTab(OnSaveButtonClickListener onSaveButtonClickListener, 
 			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
 		this.maskValue = transientCouple.getMaskValue();
@@ -50,34 +54,24 @@ public class MoreTabPanel extends TabPanel {
 	}
 
 	public void collectData() {
-		saveMaskValue();
+		debugMode.setAtSourceBeforeInterpolation(atSourceBeforeInterpolationCheckBox.isSelected());
+		debugMode.setAtSourceAfterInterpolation(atSourceAfterInterpolationCheckBox.isSelected());
+		debugMode.setAtTarget(atTargetCheckBox.isSelected());
 		
+		transientCouple.setEnforceWriteRestart(enforceWriteRestartCheckBox.isSelected());
+		
+		if (maskValueCheckBox.isSelected()) {
+			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
+			transientCouple.setMaskValue(new Double(maskValue));
+		} else {
+			transientCouple.setMaskValue(null);
+		}
 	}
 
 	@Override
-	protected void createLayout() {
-		setLayout(new BorderLayout(5, 5));
-
-		// top: headline
-		JPanel top = createHeadlinePanel();
-
-		// center
-		JPanel center = createCenterPanel();
-		JPanel timestepOptionsPanel = createMoreOptionsPanel();
-		center.add(timestepOptionsPanel);
-
-		// bottom
-		JPanel bottom = createBottomPanel();
-
-		add(top, BorderLayout.PAGE_START);
-		add(center, BorderLayout.CENTER);
-		add(bottom, BorderLayout.PAGE_END);
-	}
-
-	private JPanel createMoreOptionsPanel() {
+	protected JPanel createCenterPanel() {
 		JPanel moreOptionsPanel = new JPanel();
-		moreOptionsPanel.setLayout(new BoxLayout(moreOptionsPanel,
-				BoxLayout.PAGE_AXIS));
+		moreOptionsPanel.setLayout(new BoxLayout(moreOptionsPanel, BoxLayout.PAGE_AXIS));
 		
 		// debug mode
 		JPanel debugModePanel = new JPanel();
@@ -88,60 +82,29 @@ public class MoreTabPanel extends TabPanel {
 		debugModePanel.add(debugModeLabel);
 		
 		// at source before interpolation
-		final JCheckBox atSourceBeforeInterpolationCheckBox = 
-				new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
+		atSourceBeforeInterpolationCheckBox = new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
 		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		atSourceBeforeInterpolationCheckBox.setSelected(debugMode.isAtSourceBeforeInterpolation());
-		atSourceBeforeInterpolationCheckBox.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				debugMode.setAtSourceBeforeInterpolation(
-						atSourceBeforeInterpolationCheckBox.isSelected());
-			}
-		});
 		debugModePanel.add(atSourceBeforeInterpolationCheckBox);
 		
 		// at source after interpolation
-		final JCheckBox atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
+		atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
 		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
-		atSourceAfterInterpolationCheckBox.addActionListener(new ActionListener() {			
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				debugMode.setAtSourceAfterInterpolation(
-						atSourceAfterInterpolationCheckBox.isSelected());
-			}
-		});
 		debugModePanel.add(atSourceAfterInterpolationCheckBox);
 		
 		// at target
-		final JCheckBox atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
+		atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
 		atTargetCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		atTargetCheckBox.setSelected(debugMode.isAtTarget());
-		atTargetCheckBox.addActionListener(new ActionListener() {			
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				debugMode.setAtTarget(atTargetCheckBox.isSelected());
-			}
-		});
 		debugModePanel.add(atTargetCheckBox);
 
 		// enforce write-restart
 		JPanel enforceWriteRestartPanel = new JPanel();
-		enforceWriteRestartPanel.setLayout(new BoxLayout(
-				enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
-		JLabel enforceWriteRestartLabel = new JLabel(LABEL_ENFORCE_WRITE_RESTART);
-		enforceWriteRestartLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-		enforceWriteRestartPanel.add(enforceWriteRestartLabel);
-		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(CHECKBOX_ENFORCE_WRITE_RESTART);
+		enforceWriteRestartPanel.setLayout(new BoxLayout(enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
+		enforceWriteRestartCheckBox = new JCheckBox(LABEL_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
-		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				enforceWriteRestart = enforceWriteRestartCheckBox.isSelected();
-			}
-		});
 		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
 		
 		// mask value checkbox
@@ -154,7 +117,7 @@ public class MoreTabPanel extends TabPanel {
 		NumberFormat format = NumberFormat.getNumberInstance();
 		format.setMinimumFractionDigits(1);
 		maskValueTextField = new JFormattedTextField(format);
-		maskValueTextField.setColumns(10);
+		maskValueTextField.setColumns(DEFAULT_COLUMN_NUM);
 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
 		if (maskValue != null) {
 			maskValueTextField.setValue(new Double(maskValue));
@@ -170,15 +133,6 @@ public class MoreTabPanel extends TabPanel {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				maskValueTextField.setEnabled(maskValueCheckBox.isSelected());
-				saveMaskValue();
-			}
-		});
-		
-		// mask value input action listener
-		maskValueTextField.addPropertyChangeListener(new PropertyChangeListener() {
-			@Override
-			public void propertyChange(PropertyChangeEvent event) {
-				saveMaskValue();
 			}
 		});
 		
@@ -188,13 +142,5 @@ public class MoreTabPanel extends TabPanel {
 		moreOptionsPanel.add(Box.createVerticalGlue());
 		moreOptionsPanel.add(maskPanel);
 		return moreOptionsPanel;
-	}
-
-	private void saveMaskValue() {
-		if (maskValueCheckBox.isSelected()) {
-			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
-		} else {
-			maskValue = null;
-		}
 	}
 }

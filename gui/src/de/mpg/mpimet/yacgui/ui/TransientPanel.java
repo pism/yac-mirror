@@ -39,6 +39,18 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 	private static final int TRANSIENT_GAP = 5;
 	private static final String GRID_LABEL_PREFIX = "Grid: ";
 	private static final String COLL_SIZE_PREFIX = "collect. size: ";
+	
+	public static class TransientPanelData {
+		String transientStandardName;
+		String gridName;
+		int collectionSize;
+		
+		public TransientPanelData(String stardName, String gridName, int colSize) {
+			this.transientStandardName = stardName;
+			this.gridName = gridName;
+			this.collectionSize = colSize;
+		}
+	}
 
 	private static final int ARROW_OFFSET = 10;
 
@@ -57,7 +69,8 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 
 	private boolean wasDoubleClick = false;
 	
-	public TransientPanel(Align align, int index, String transientStandardName, String gridName, Integer collectionSize) {
+	
+	public TransientPanel(Align align, int index, TransientPanelData data) {
 
 		// init members
 		this.index = index;
@@ -71,12 +84,12 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 		GridBagConstraints c = new GridBagConstraints();
 		
 		// label: transient standard name
-		JLabel label = new JLabel(transientStandardName);
+		JLabel label = new JLabel(data.transientStandardName);
 		label.setBorder(BorderFactory.createEmptyBorder(TRANSIENT_GAP,
 				TRANSIENT_GAP, TRANSIENT_GAP, TRANSIENT_GAP));
 		
 		// label: grid name
-		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + gridName);
+		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + data.gridName);
 		gridLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
 		
 		// checkbox
@@ -85,7 +98,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 		checkBox.setEnabled(false);
 		
 		//collection_size
-		JLabel collSizeLabel = new JLabel(COLL_SIZE_PREFIX + collectionSize);
+		JLabel collSizeLabel = new JLabel(COLL_SIZE_PREFIX + data.collectionSize);
 		collSizeLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
 		
 		// arrange: left side

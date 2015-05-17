@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -19,6 +20,7 @@ import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.utils.Default;
+import de.mpg.mpimet.yacgui.utils.Helper;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
@@ -93,11 +95,14 @@ public class InterpolationPanel extends JPanel {
 
 	public interface InterpolationUpdateListener {
 		public void onInterpolationUpdate();
+		public void onInterpolationRemoved(InterpolationPanel panel);
 	}
 
 	private InterpolationUpdateListener listener;
 
 	private JPanel parametersPanel;
+
+	private JLabel optionNumberLabel;
 	
 	public InterpolationPanel(InterpolationUpdateListener listener, int index) {
 		this(listener, index, null);
@@ -119,18 +124,37 @@ public class InterpolationPanel extends JPanel {
 		// set up a vertical layout
 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
 
-		// JComboBox selector
 		JPanel comboBoxPanel = new JPanel();
 
 		// label
-		JLabel label = new JLabel(OPTION + String.valueOf(index));
-		comboBoxPanel.add(label);
+		optionNumberLabel = new JLabel(OPTION + String.valueOf(index));
+		comboBoxPanel.add(optionNumberLabel);
 
 		// combo box for user selection
 		comboBox = new JComboBox<String>(comboBoxValues);
 		comboBox.setBorder(new EmptyBorder(5, 5, 5, 5));
 		
 		comboBoxPanel.add(comboBox);
+		
+		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
+		JButton clearButton = new JButton(clearIcon);
+		clearButton.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (interpolation != null) {
+					comboBox.setSelectedItem(NONE_SELECTED);
+	
+					interpolation = null;
+	
+					showParametersPanel(false);
+				}
+
+				listener.onInterpolationRemoved(InterpolationPanel.this);
+			}
+		});
+		comboBoxPanel.add(clearButton);
+		
 		add(comboBoxPanel);
 
 		if (interpolation != null) {
@@ -159,6 +183,13 @@ public class InterpolationPanel extends JPanel {
 				}
 			}
 		});
+	}
+	
+	public void setNewIndex(int index) {
+		this.index = index;
+		if (optionNumberLabel != null) {
+			optionNumberLabel.setText(OPTION + String.valueOf(index));
+		}
 	}
 
 	protected void showParametersPanel(boolean showPanel) {

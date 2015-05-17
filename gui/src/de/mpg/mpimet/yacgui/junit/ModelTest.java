@@ -375,7 +375,7 @@ public class ModelTest extends Model {
 			loadComponent(component2, RIGHT);
 
 			// load coupling
-			loadNewCouple();
+			createNewCouple();
 
 			// tests
 			String coupleId = String.valueOf(component1.getId()) + "-"
@@ -396,7 +396,7 @@ public class ModelTest extends Model {
 		thrown.expect(Error.class);
 		thrown.expectMessage("Not both components are loaded");
 
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -408,7 +408,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, LEFT);
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -420,7 +420,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, RIGHT);
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -617,38 +617,6 @@ public class ModelTest extends Model {
 	}
 
 	@Test
-	public void testGetTransientStandardNames() {
-		loadCouplingXml();
-		List<String> transientStandardNamesLeft = 
-				getTransientStandardNames(LEFT);
-		List<String> transientStandardNamesRight = 
-				getTransientStandardNames(RIGHT);
-		assertTrue(transientStandardNamesLeft.size() == 5);
-		assertTrue(transientStandardNamesRight.size() == 5);
-		assertTrue(transientStandardNamesLeft.equals(Arrays.asList(
-				"sea_surface_temperature", "sea_surface_temperature",
-				"water_flux_into_sea_water", "grid_eastward_wind",
-				"grid_northward_wind")));
-		assertTrue(transientStandardNamesRight.equals(Arrays.asList(
-				"sea_surface_temperature", "wind_speed",
-				"water_flux_into_sea_water", "grid_eastward_wind",
-				"grid_northward_wind")));
-	}
-
-	@Test
-	public void testGetGridNames() {
-		loadCouplingXml();
-		List<String> gridNamesLeft = getGridNames(LEFT);
-		List<String> gridNamesRight = getGridNames(RIGHT);
-		assertTrue(gridNamesLeft.size() == 5);
-		assertTrue(gridNamesRight.size() == 5);
-		assertTrue(gridNamesLeft.equals(Arrays.asList("grid1", "grid2",
-				"grid3", "grid4", "grid5")));
-		assertTrue(gridNamesRight.equals(Arrays.asList("grid2", "grid2",
-				"grid2", "grid6", "grid6")));
-	}
-
-	@Test
 	public void testGetTransientStandardName() {
 		loadCouplingXml();
 		assertTrue(getTransientStandardName(LEFT, 0).equals(
@@ -712,24 +680,6 @@ public class ModelTest extends Model {
 		loadCouplingXml();
 		assertTrue(getTransientGridRefs(LEFT).equals(transientGridRefLeft));
 		assertTrue(getTransientGridRefs(RIGHT).equals(transientGridRefRight));
-	}
-
-	@Test
-	public void testGetComponentTransientGridRefs() {
-		loadCouplingXml();
-		Map<Integer, TransientGridRef> componentTransientGridRefs = 
-				new HashMap<Integer, TransientGridRef>();
-		for (TransientGridRef tgr : transientGridRefLeft) {
-			componentTransientGridRefs.put(tgr.getId(), tgr);
-		}
-		assertTrue(getComponentTransientGridRefs(LEFT).equals(
-				componentTransientGridRefs));
-		componentTransientGridRefs.clear();
-		for (TransientGridRef tgr : transientGridRefRight) {
-			componentTransientGridRefs.put(tgr.getId(), tgr);
-		}
-		assertTrue(getComponentTransientGridRefs(RIGHT).equals(
-				componentTransientGridRefs));
 	}
 
 	@Test

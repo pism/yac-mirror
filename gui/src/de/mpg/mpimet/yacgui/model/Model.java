@@ -4,20 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
 import de.mpg.mpimet.yacgui.utils.Helper;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
-import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Grid;
-import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
-import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
 public class Model {
 
@@ -44,18 +42,6 @@ public class Model {
 	protected String activeCoupleId;
 
 	protected Coupling coupling;
-
-	//default values for new couple
-	protected boolean defaultUseSourceMask = true;
-	protected boolean defaultUseTargetMask = true;
-	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
-	
-	protected Timestep defaultTimestep = Timestep.getDefault();
-	
-	protected DebugMode defaultDebugMode = DebugMode.getDefault();
-	protected boolean defaultEnforceWriteRestart = false;
-	protected Double defaultMaskValue = null;
-	//end of default value set
 
 	public Model() {
 		leftHalf = new Half();
@@ -111,7 +97,7 @@ public class Model {
 	 * It is assumed that, at the time this function is called, both sides 
 	 * (align LEFT and RIGHT) have components loaded.
 	 */
-	public void loadNewCouple() {
+	public void createNewCouple() {
 		// if not both components are loaded, error will be thrown
 		checkBothComponentsLoaded();
 
@@ -202,7 +188,7 @@ public class Model {
 			int second = Helper.getKeyAtSortedPosition(coupling.getComponents(), 1);
 			leftHalf.component = coupling.getComponents().get(first);
 			rightHalf.component = coupling.getComponents().get(second);
-			loadNewCouple();
+			createNewCouple();
 		}
 	}
 
@@ -264,67 +250,31 @@ public class Model {
 	}
 
 	/**
-	 * Retrieves all standard transient names of the TransientGridRef objects
+	 * Retrieves all ui data of the TransientGridRef objects
 	 * that belong to given half.
 	 * 
-	 * <p>
-	 * TODO: Optimization: create member List<String> transientStandardNames to
-	 * half and assign values if this method is executed the first time (lazy
-	 * initialization).
-	 * 
 	 * @param align
 	 *            which half (LEFT or RIGHT)
-	 * @return transient standard names of given half
+	 * @return list of {@link TransientPanelData}
 	 */
-	public List<String> getTransientStandardNames(Align align) {
-		List<String> transientStandardNames = new ArrayList<String>();
+	public List<TransientPanelData> getTransientPanelsData(Align align) {
+		List<TransientPanelData> panelsDataList = new ArrayList<TransientPanelData>();
 		for (TransientGridRef transientGridRef : getHalf(align).transientGridRefs) {
-			int transientId = transientGridRef.getTransientRef();
-			Transient t = coupling.getTransients().get(transientId);
-			transientStandardNames.add(t.getTransientStandardName());
+			
+			Transient t = coupling.getTransients().get(transientGridRef.getTransientRef());
+			Grid g = coupling.getGrids().get(transientGridRef.getGridRef());
+			
+			TransientPanelData panelData = new TransientPanelData(t.getTransientStandardName(),
+					g.getAliasName(), transientGridRef.getCollectionSize());
+			
+			panelsDataList.add(panelData);
 		}
-		return transientStandardNames;
-	}
-
-	/**
-	 * Retrieves all grid names of the TransientGridRef objects that belong to
-	 * given half.
-	 * 
-	 * <p>
-	 * TODO: Optimization: create member List<String> gridNames to half and
-	 * assign values if this method is executed the first time (lazy
-	 * initialization).
-	 * 
-	 * @param align
-	 *            which half (LEFT or RIGHT)
-	 * @return grid names of given half
-	 */
-	public List<String> getGridNames(Align align) {
-		List<String> gridNames = new ArrayList<String>();
-		for (TransientGridRef transientGridRef : getHalf(align).transientGridRefs) {
-			int gridId = transientGridRef.getGridRef();
-			Grid g = coupling.getGrids().get(gridId);
-			gridNames.add(g.getAliasName());
-		}
-		return gridNames;
-	}
-	
-	public List<Integer> getCollectionSizeArray(Align align) {
-		List<Integer> colSizeArray = new ArrayList<Integer>();
-		for (TransientGridRef gridRef : getHalf(align).transientGridRefs) {
-			int collectionSize = gridRef.getCollectionSize();
-			colSizeArray.add(collectionSize);
-		}
-		return colSizeArray;
+		return panelsDataList;
 	}
 
 	/**
 	 * Gets transient standard name of Transient referenced by TransientGridRef
 	 * at given index at given half.
-	 * 
-	 * <p>
-	 * TODO: Optimization: use List<String> transientStandardNames as new member
-	 * of half.
 	 * 
 	 * @param align
 	 *            which half (LEFT or RIGHT)
@@ -341,9 +291,6 @@ public class Model {
 	/**
 	 * Gets alias name of Grid referenced by TransientGridRef at given index at
 	 * given half.
-	 * 
-	 * <p>
-	 * TODO: Optimization: use List<String> gridNames as new member of half.
 	 * 
 	 * @param align
 	 *            which half (LEFT or RIGHT)
@@ -383,18 +330,6 @@ public class Model {
 	 */
 	public List<TransientGridRef> getTransientGridRefs(Align align) {
 		return getHalf(align).transientGridRefs;
-	}
-
-	/**
-	 * Gets map of TransientGridRef as in Component of given half.
-	 * 
-	 * @param align
-	 *            which half (LEFT or RIGHT)
-	 * @return TransientGridRefs as map of (transientGridRef-ID :
-	 *         TransientGridRef)
-	 */
-	public Map<Integer, TransientGridRef> getComponentTransientGridRefs(Align align) {
-		return getHalf(align).component.getTransientGridRefs();
 	}
 
 	/**
@@ -547,7 +482,7 @@ public class Model {
 	 * @return index of corresponding TransientCouple element in the list
 	 */
 	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
-
+		
 		int sourceIndex = connection.getSourceIndex();
 		int targetIndex = connection.getTargetIndex();
 		Align sourceAlign = connection.getSourceAlign();
@@ -556,6 +491,7 @@ public class Model {
 		for (TransientCouple transientCouple : transientCouples) {
 			TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
 			TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
+			
 			if (transientCouple.getSourceTransientGridRefId() == sourceTgr.getId()
 					&& transientCouple.getTargetTransientGridRefIf() == targetTgr.getId()) {
 				return transientCouples.indexOf(transientCouple);
@@ -565,12 +501,22 @@ public class Model {
 	}
 	
 	//TODO to check if is possible to optimize these methods (without getting always the index and so on)
-	public void setTransientCoupleData(Connection connection, TransientCouple transientCouple) {
+	/**
+	 * Updates the parameters of TransientCouple specified by connection to parameters of
+	 * TransientCouple passed as argument.
+	 * 
+	 * @param connection - connection to identify the TransientCouple
+	 * @param transientCoupleDonor - 
+	 */
+	public void updateTransientCoupleParameters(Connection connection, TransientCouple transientCoupleDonor) {
 		
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
 		int index = getTransientCoupleIndex(transientCouples, connection);
-		activeCouple.getTransientCouples().set(index, transientCouple);
+		
+		TransientCouple transientCouple = transientCouples.get(index);
+		
+		transientCouple.loadTransientCoupleData(transientCoupleDonor);
 	}
 	
 	/**
@@ -683,13 +629,7 @@ public class Model {
 	}
 
 	/**
-	 * Creates TransientCouple for the given Connection. As values, the default
-	 * values will be used:<br>
-	 * {@link Model#defaultTimestep}<br>
-	 * {@link Model#defaultInterpolations}<br>
-	 * {@link Model#defaultMaskValue}<br>
-	 * {@link Model#defaultDebugMode}<br>
-	 * {@link Model#defaultEnforceWriteRestart}<br>
+	 * Creates TransientCouple for the given Connection. 
 	 * 
 	 * @param connection
 	 *            representing TransientCouple
@@ -706,14 +646,12 @@ public class Model {
 		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
 		
-		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);  //TODO check with multiple component task
+		int sourceComponentRef = getHalf(sourceAlign).component.getId();
+		
 		int sourceTransientGridRefId = sourceTgr.getId();
 		int targetTransienGridtRefId = targetTgr.getId();
-		TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef,
-				sourceTransientGridRefId, targetTransienGridtRefId, defaultTimestep,
-				defaultUseSourceMask, defaultUseTargetMask,
-				defaultInterpolations, defaultMaskValue, defaultDebugMode,
-				defaultEnforceWriteRestart);
-		return transientCouple;
+		TransientCouple defaultTransientCouple = new TransientCouple(transientId, sourceComponentRef, 
+				sourceTransientGridRefId, targetTransienGridtRefId);
+		return defaultTransientCouple;
 	}
 }

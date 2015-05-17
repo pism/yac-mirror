@@ -1,5 +1,7 @@
 package de.mpg.mpimet.yacgui.xml;
 
+import de.mpg.mpimet.yacgui.utils.Default;
+
 public class Timestep {
 	
 	private int source;	
@@ -8,6 +10,11 @@ public class Timestep {
 	private CouplingOperation couplingOperation;	
 	private int sourceTimeLag;
 	private int targetTimeLag;
+	
+	/**
+	 * Timestep which can be used as default for future user actions
+	 */
+	private static Timestep userDefaultTimestep;
 	
 	/**
 	 * @param source
@@ -28,18 +35,13 @@ public class Timestep {
 	}
 	
 	/**
-	 * Returns default Timestep with the following values:<br>
-	 * source: <b>10</b><br>
-	 * target: <b>10</b><br>
-	 * couplingPeriod: <b>60</b><br>
-	 * couplingOperation: <b>accumulate</b><br>
-	 * sourceTimeLag: <b>0</b><br>
-	 * targetTimeLag: <b>0</b><br>
+	 * Copy constructor
 	 * 
-	 * @return Timestep with default values.
+	 * @param donor
 	 */
-	public static Timestep getDefault() {
-		return new Timestep(10, 10, 60, "accumulate", 0, 0);
+	public Timestep(Timestep donor) {
+		this(donor.source, donor.target, donor.couplingPeriod, new String(donor.couplingOperation.toString()),
+				donor.sourceTimeLag, donor.targetTimeLag);
 	}
 	
 	public int getSource() {
@@ -131,5 +133,48 @@ public class Timestep {
 		if (targetTimeLag != other.targetTimeLag)
 			return false;
 		return true;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#toString()
+	 */
+	@Override
+	public String toString() {
+		return "Timestep [source=" + source + ", target=" + target
+				+ ", couplingPeriod=" + couplingPeriod + ", couplingOperation="
+				+ couplingOperation + ", sourceTimeLag=" + sourceTimeLag
+				+ ", targetTimeLag=" + targetTimeLag + "]";
+	}
+	
+	/**
+	 * Checks whether the user stored a default timestep. To access the default timestep, programmer
+	 * should use {@link Timestep#getDefault()} method.
+	 * 
+	 * @return the userDefaultTimestep
+	 */
+	public static boolean hasUserDefaultTimestep() {
+		return userDefaultTimestep != null;
+	}
+
+	/**
+	 * Copies the timestep and stores it as user default
+	 * 
+	 * @param timestep userDefaultTimestep to set
+	 */
+	public static void setUserDefaultTimestep(Timestep timestep) {
+		Timestep.userDefaultTimestep = timestep == null ? null : new Timestep(timestep);
+	}
+	
+	/**
+	 * Returns default Timestep. The user defined default timestep has privilege
+	 */
+	public static Timestep getDefault() {
+		if (userDefaultTimestep != null) {
+			return new Timestep(userDefaultTimestep);
+		} else {
+			return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
+					Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
+					Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
+		}
 	}
 }

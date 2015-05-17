@@ -6,9 +6,7 @@ import java.util.List;
 import de.mpg.mpimet.yacgui.xml.Calendar;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
-import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
-import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
@@ -35,21 +33,15 @@ public class Default {
 	public static final int TIMESTEP_SOURCE = 10;
 	public static final int TIMESTEP_TARGET = 10;
 	public static final int COUPLING_PERIOD = 60;
-	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.NONE;
+	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.ACCUMULATE;
 	public static final int SOURCE_TIMELAG = 0;
 	public static final int TARGET_TIMELAG = 0;
-	public static final Timestep TIMESTEP = new Timestep(TIMESTEP_SOURCE, TIMESTEP_TARGET,
-			COUPLING_PERIOD, COUPLING_OPERATION.toString(), SOURCE_TIMELAG, TARGET_TIMELAG);
-
-	public static final int INTERPOLATION_DONE_BY = 1;
 
 	public static final Double MASK_VALUE = null;
 
 	public static final boolean AT_SOURCE_BEFORE_INTERPOLATION = false;
 	public static final boolean AT_SOURCE_AFTER_INTERPOLATION = false;
 	public static final boolean AT_TARGET = false;
-	public static final DebugMode DEBUG_MODE = new DebugMode(AT_SOURCE_BEFORE_INTERPOLATION,
-			AT_SOURCE_AFTER_INTERPOLATION, AT_TARGET);
 
 	public static final boolean ENFORCE_WRITE_RESTART = false;
 

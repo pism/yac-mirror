@@ -1,0 +1,1971 @@
+diff --git a/gui/src/de/mpg/mpimet/yacgui/controller/GuiController.java b/gui/src/de/mpg/mpimet/yacgui/controller/GuiController.java
+index f7d5c2c..da97982 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/controller/GuiController.java
++++ b/gui/src/de/mpg/mpimet/yacgui/controller/GuiController.java
+@@ -27,11 +27,8 @@ import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
+ import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
+ import de.mpg.mpimet.yacgui.xml.Component;
+ import de.mpg.mpimet.yacgui.xml.Coupling;
+-import de.mpg.mpimet.yacgui.xml.DebugMode;
+-import de.mpg.mpimet.yacgui.xml.Timestep;
+ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+-import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+ 
+ /**
+  * Main controller  including most of the logic to build a couple from two components
+@@ -268,7 +265,7 @@ public class GuiController {
+ 		case LEFT_LOADED:
+ 			if (align.isRight()) {
+ 				// LEFT_LOADED -> FULLY_LOADED
+-				model.loadNewCouple();
++				model.createNewCouple();
+ 				goToStateFullyLoaded();
+ 				fileStatus.edit();
+ 			}
+@@ -276,14 +273,14 @@ public class GuiController {
+ 		case RIGHT_LOADED:
+ 			if (align.isLeft()) {
+ 				// RIGHT_LOADED -> FULLY_LOADED
+-				model.loadNewCouple();
++				model.createNewCouple();
+ 				goToStateFullyLoaded();
+ 				fileStatus.edit();
+ 			}
+ 			break;
+ 		case FULLY_LOADED:
+ 			// FULLY_LOADED -> FULLY_LOADED
+-			model.loadNewCouple();
++			model.createNewCouple();
+ 			goToStateFullyLoaded();
+ 			fileStatus.edit();
+ 			break;
+@@ -450,6 +447,7 @@ public class GuiController {
+ 			//if the user double-clicked any connection not selected already, 
+ 			// then clear the list and add only this new connection.
+ 			if (!selectedConnections.contains(connection)) { 
++				
+ 				clearSelectedTransients();
+ 
+ 				selectedConnections.add(connection);
+@@ -493,6 +491,11 @@ public class GuiController {
+ 	}
+ 
+ 	private void clearSelectedTransients() {
++		
++		if (selectedConnections.isEmpty()) {
++			return;
++		}
++		
+ 		for (Connection c : selectedConnections) {
+ 			setTransientsSelectedState(false, c.getSourceAlign(), c.getSourceIndex());
+ 		}
+@@ -532,18 +535,23 @@ public class GuiController {
+ 		TransientPanel panel2 = panel1.getPairedPanel();
+ 		
+ 		panel1.setSelectedState(selected);
+-		panel2.setSelectedState(selected);
++		if (panel2 != null) {
++			panel2.setSelectedState(selected);
++		}
+ 	}
+ 
++	/**
++	 * Method is called by CouplingDialog inner logic to save the Transient Couple info specified
++	 * by user in the dialog.
++	 * 
++	 * @param transientCouple
++	 */
+ 	public void setTransientCoupleData(TransientCouple transientCouple) {
+ 		fileStatus.edit();
+ 		
+ 		for (Connection con : selectedConnections) {
+-			
+-			TransientCouple transientCoupleCopy = new TransientCouple(transientCouple);
+-			
+-			con.setHavingInterpolations(!transientCoupleCopy.getInterpolations().isEmpty());
+-			model.setTransientCoupleData(con, transientCoupleCopy);
++			con.setHavingInterpolations(!transientCouple.getInterpolations().isEmpty());
++			model.updateTransientCoupleParameters(con, transientCouple);
+ 			glassPane.updateConnectionArrow(con);
+ 		}
+ 	}
+@@ -598,29 +606,14 @@ public class GuiController {
+ 	private void updateGuiWithComponent(Align align) {
+ 		ComponentPanel componentPanel = gui.getComponentPanel(align);
+ 		componentPanel.setButtonTitle(model.getComponentName(align));
+-		componentPanel.loadTransientPanels(model.getTransientStandardNames(align), 
+-				model.getGridNames(align), model.getCollectionSizeArray(align));
++		componentPanel.loadTransientPanelsData(model.getTransientPanelsData(align));
+ 		componentPanel.repaint();
+ 	}
+ 
+ 	private void updateGuiWithCoupling() {
+-		// set up component panels, transient panels
+-		ComponentPanel componentPanelLeft = gui.getComponentPanel(Align.LEFT);
+-		ComponentPanel componentPanelRight = gui.getComponentPanel(Align.RIGHT);
+-		
+-		componentPanelLeft.setButtonTitle(model.getComponentName(Align.LEFT));
+-		componentPanelRight.setButtonTitle(model.getComponentName(Align.RIGHT));
+-		
+-		componentPanelLeft.loadTransientPanels(model.getTransientStandardNames(Align.LEFT),
+-				model.getGridNames(Align.LEFT), model.getCollectionSizeArray(Align.LEFT));
+-		componentPanelRight.loadTransientPanels(model.getTransientStandardNames(Align.RIGHT),
+-				model.getGridNames(Align.RIGHT), model.getCollectionSizeArray(Align.RIGHT));
+-		
+-		componentPanelLeft.doLayout();
+-		componentPanelRight.doLayout();
+ 		
+-		componentPanelLeft.repaint();
+-		componentPanelRight.repaint();
++		updateGuiWithComponent(Align.LEFT);
++		updateGuiWithComponent(Align.RIGHT);
+ 		
+ 		SettingsPanel settingsPanel = gui.getSettingsPanel();
+ 		settingsPanel.setSettingsValue(model.getCoupling().getDates(), model.getCoupling().getTimestepUnit(),
+diff --git a/gui/src/de/mpg/mpimet/yacgui/junit/ModelTest.java b/gui/src/de/mpg/mpimet/yacgui/junit/ModelTest.java
+index 7574e20..53afb7a 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/junit/ModelTest.java
++++ b/gui/src/de/mpg/mpimet/yacgui/junit/ModelTest.java
+@@ -375,7 +375,7 @@ public class ModelTest extends Model {
+ 			loadComponent(component2, RIGHT);
+ 
+ 			// load coupling
+-			loadNewCouple();
++			createNewCouple();
+ 
+ 			// tests
+ 			String coupleId = String.valueOf(component1.getId()) + "-"
+@@ -396,7 +396,7 @@ public class ModelTest extends Model {
+ 		thrown.expect(Error.class);
+ 		thrown.expectMessage("Not both components are loaded");
+ 
+-		loadNewCouple();
++		createNewCouple();
+ 	}
+ 
+ 	@Test
+@@ -408,7 +408,7 @@ public class ModelTest extends Model {
+ 
+ 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
+ 		loadComponent(component1, LEFT);
+-		loadNewCouple();
++		createNewCouple();
+ 	}
+ 
+ 	@Test
+@@ -420,7 +420,7 @@ public class ModelTest extends Model {
+ 
+ 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
+ 		loadComponent(component1, RIGHT);
+-		loadNewCouple();
++		createNewCouple();
+ 	}
+ 
+ 	@Test
+@@ -617,38 +617,6 @@ public class ModelTest extends Model {
+ 	}
+ 
+ 	@Test
+-	public void testGetTransientStandardNames() {
+-		loadCouplingXml();
+-		List<String> transientStandardNamesLeft = 
+-				getTransientStandardNames(LEFT);
+-		List<String> transientStandardNamesRight = 
+-				getTransientStandardNames(RIGHT);
+-		assertTrue(transientStandardNamesLeft.size() == 5);
+-		assertTrue(transientStandardNamesRight.size() == 5);
+-		assertTrue(transientStandardNamesLeft.equals(Arrays.asList(
+-				"sea_surface_temperature", "sea_surface_temperature",
+-				"water_flux_into_sea_water", "grid_eastward_wind",
+-				"grid_northward_wind")));
+-		assertTrue(transientStandardNamesRight.equals(Arrays.asList(
+-				"sea_surface_temperature", "wind_speed",
+-				"water_flux_into_sea_water", "grid_eastward_wind",
+-				"grid_northward_wind")));
+-	}
+-
+-	@Test
+-	public void testGetGridNames() {
+-		loadCouplingXml();
+-		List<String> gridNamesLeft = getGridNames(LEFT);
+-		List<String> gridNamesRight = getGridNames(RIGHT);
+-		assertTrue(gridNamesLeft.size() == 5);
+-		assertTrue(gridNamesRight.size() == 5);
+-		assertTrue(gridNamesLeft.equals(Arrays.asList("grid1", "grid2",
+-				"grid3", "grid4", "grid5")));
+-		assertTrue(gridNamesRight.equals(Arrays.asList("grid2", "grid2",
+-				"grid2", "grid6", "grid6")));
+-	}
+-
+-	@Test
+ 	public void testGetTransientStandardName() {
+ 		loadCouplingXml();
+ 		assertTrue(getTransientStandardName(LEFT, 0).equals(
+@@ -715,24 +683,6 @@ public class ModelTest extends Model {
+ 	}
+ 
+ 	@Test
+-	public void testGetComponentTransientGridRefs() {
+-		loadCouplingXml();
+-		Map<Integer, TransientGridRef> componentTransientGridRefs = 
+-				new HashMap<Integer, TransientGridRef>();
+-		for (TransientGridRef tgr : transientGridRefLeft) {
+-			componentTransientGridRefs.put(tgr.getId(), tgr);
+-		}
+-		assertTrue(getComponentTransientGridRefs(LEFT).equals(
+-				componentTransientGridRefs));
+-		componentTransientGridRefs.clear();
+-		for (TransientGridRef tgr : transientGridRefRight) {
+-			componentTransientGridRefs.put(tgr.getId(), tgr);
+-		}
+-		assertTrue(getComponentTransientGridRefs(RIGHT).equals(
+-				componentTransientGridRefs));
+-	}
+-
+-	@Test
+ 	public void testGetTransients() {
+ 		loadCouplingXml();
+ 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
+diff --git a/gui/src/de/mpg/mpimet/yacgui/junit/XmlDomHandlerTest.java b/gui/src/de/mpg/mpimet/yacgui/junit/XmlDomHandlerTest.java
+index ed94484..baacd63 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/junit/XmlDomHandlerTest.java
++++ b/gui/src/de/mpg/mpimet/yacgui/junit/XmlDomHandlerTest.java
+@@ -323,7 +323,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
+ 			// <transient_couple> 1
+ 			assertTrue(tc1.getTransientId() == 1);
+ 			assertTrue(tc1.getSourceComponentRef() == 1);
+-			assertTrue(tc1.getTargetComponentRef() == 2);
+ 			assertTrue(tc1.getSourceTransientGridRefId() == 1);
+ 			assertTrue(tc1.getTargetTransientGridRefIf() == 1);
+ 			assertTrue(tc1.getTimestep().getSource() == 10);
+@@ -345,7 +344,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
+ 			// <transient_couple> 2
+ 			assertTrue(tc2.getTransientId() == 3);
+ 			assertTrue(tc2.getSourceComponentRef() == 2);
+-			assertTrue(tc2.getTargetComponentRef() == 1);
+ 			assertTrue(tc2.getSourceTransientGridRefId() == 3);
+ 			assertTrue(tc2.getTargetTransientGridRefIf() == 3);
+ 			assertTrue(tc2.getTimestep().getSource() == 10);
+diff --git a/gui/src/de/mpg/mpimet/yacgui/model/Model.java b/gui/src/de/mpg/mpimet/yacgui/model/Model.java
+index 2621935..3efef19 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/model/Model.java
++++ b/gui/src/de/mpg/mpimet/yacgui/model/Model.java
+@@ -4,20 +4,18 @@ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Map;
+ 
++import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
+ import de.mpg.mpimet.yacgui.utils.Align;
+ import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+ import de.mpg.mpimet.yacgui.utils.Helper;
+ import de.mpg.mpimet.yacgui.xml.Component;
+ import de.mpg.mpimet.yacgui.xml.Couple;
+ import de.mpg.mpimet.yacgui.xml.Coupling;
+-import de.mpg.mpimet.yacgui.xml.DebugMode;
+ import de.mpg.mpimet.yacgui.xml.Grid;
+-import de.mpg.mpimet.yacgui.xml.Timestep;
+ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
+ import de.mpg.mpimet.yacgui.xml.Transient;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ import de.mpg.mpimet.yacgui.xml.TransientGridRef;
+-import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+ 
+ public class Model {
+ 
+@@ -45,18 +43,6 @@ public class Model {
+ 
+ 	protected Coupling coupling;
+ 
+-	//default values for new couple
+-	protected boolean defaultUseSourceMask = true;
+-	protected boolean defaultUseTargetMask = true;
+-	protected List<Interpolation> defaultInterpolations = new ArrayList<Interpolation>();
+-	
+-	protected Timestep defaultTimestep = Timestep.getDefault();
+-	
+-	protected DebugMode defaultDebugMode = DebugMode.getDefault();
+-	protected boolean defaultEnforceWriteRestart = false;
+-	protected Double defaultMaskValue = null;
+-	//end of default value set
+-
+ 	public Model() {
+ 		leftHalf = new Half();
+ 		rightHalf = new Half();
+@@ -111,7 +97,7 @@ public class Model {
+ 	 * It is assumed that, at the time this function is called, both sides 
+ 	 * (align LEFT and RIGHT) have components loaded.
+ 	 */
+-	public void loadNewCouple() {
++	public void createNewCouple() {
+ 		// if not both components are loaded, error will be thrown
+ 		checkBothComponentsLoaded();
+ 
+@@ -202,7 +188,7 @@ public class Model {
+ 			int second = Helper.getKeyAtSortedPosition(coupling.getComponents(), 1);
+ 			leftHalf.component = coupling.getComponents().get(first);
+ 			rightHalf.component = coupling.getComponents().get(second);
+-			loadNewCouple();
++			createNewCouple();
+ 		}
+ 	}
+ 
+@@ -264,68 +250,32 @@ public class Model {
+ 	}
+ 
+ 	/**
+-	 * Retrieves all standard transient names of the TransientGridRef objects
++	 * Retrieves all ui data of the TransientGridRef objects
+ 	 * that belong to given half.
+ 	 * 
+-	 * <p>
+-	 * TODO: Optimization: create member List<String> transientStandardNames to
+-	 * half and assign values if this method is executed the first time (lazy
+-	 * initialization).
+-	 * 
+-	 * @param align
+-	 *            which half (LEFT or RIGHT)
+-	 * @return transient standard names of given half
+-	 */
+-	public List<String> getTransientStandardNames(Align align) {
+-		List<String> transientStandardNames = new ArrayList<String>();
+-		for (TransientGridRef transientGridRef : getHalf(align).transientGridRefs) {
+-			int transientId = transientGridRef.getTransientRef();
+-			Transient t = coupling.getTransients().get(transientId);
+-			transientStandardNames.add(t.getTransientStandardName());
+-		}
+-		return transientStandardNames;
+-	}
+-
+-	/**
+-	 * Retrieves all grid names of the TransientGridRef objects that belong to
+-	 * given half.
+-	 * 
+-	 * <p>
+-	 * TODO: Optimization: create member List<String> gridNames to half and
+-	 * assign values if this method is executed the first time (lazy
+-	 * initialization).
+-	 * 
+ 	 * @param align
+ 	 *            which half (LEFT or RIGHT)
+-	 * @return grid names of given half
++	 * @return list of {@link TransientPanelData}
+ 	 */
+-	public List<String> getGridNames(Align align) {
+-		List<String> gridNames = new ArrayList<String>();
++	public List<TransientPanelData> getTransientPanelsData(Align align) {
++		List<TransientPanelData> panelsDataList = new ArrayList<TransientPanelData>();
+ 		for (TransientGridRef transientGridRef : getHalf(align).transientGridRefs) {
+-			int gridId = transientGridRef.getGridRef();
+-			Grid g = coupling.getGrids().get(gridId);
+-			gridNames.add(g.getAliasName());
+-		}
+-		return gridNames;
+-	}
+-	
+-	public List<Integer> getCollectionSizeArray(Align align) {
+-		List<Integer> colSizeArray = new ArrayList<Integer>();
+-		for (TransientGridRef gridRef : getHalf(align).transientGridRefs) {
+-			int collectionSize = gridRef.getCollectionSize();
+-			colSizeArray.add(collectionSize);
++			
++			Transient t = coupling.getTransients().get(transientGridRef.getTransientRef());
++			Grid g = coupling.getGrids().get(transientGridRef.getGridRef());
++			
++			TransientPanelData panelData = new TransientPanelData(t.getTransientStandardName(),
++					g.getAliasName(), transientGridRef.getCollectionSize());
++			
++			panelsDataList.add(panelData);
+ 		}
+-		return colSizeArray;
++		return panelsDataList;
+ 	}
+ 
+ 	/**
+ 	 * Gets transient standard name of Transient referenced by TransientGridRef
+ 	 * at given index at given half.
+ 	 * 
+-	 * <p>
+-	 * TODO: Optimization: use List<String> transientStandardNames as new member
+-	 * of half.
+-	 * 
+ 	 * @param align
+ 	 *            which half (LEFT or RIGHT)
+ 	 * @param index
+@@ -342,9 +292,6 @@ public class Model {
+ 	 * Gets alias name of Grid referenced by TransientGridRef at given index at
+ 	 * given half.
+ 	 * 
+-	 * <p>
+-	 * TODO: Optimization: use List<String> gridNames as new member of half.
+-	 * 
+ 	 * @param align
+ 	 *            which half (LEFT or RIGHT)
+ 	 * @param index
+@@ -386,18 +333,6 @@ public class Model {
+ 	}
+ 
+ 	/**
+-	 * Gets map of TransientGridRef as in Component of given half.
+-	 * 
+-	 * @param align
+-	 *            which half (LEFT or RIGHT)
+-	 * @return TransientGridRefs as map of (transientGridRef-ID :
+-	 *         TransientGridRef)
+-	 */
+-	public Map<Integer, TransientGridRef> getComponentTransientGridRefs(Align align) {
+-		return getHalf(align).component.getTransientGridRefs();
+-	}
+-
+-	/**
+ 	 * @return transients as map of (transientID : Transient)
+ 	 */
+ 	public Map<Integer, Transient> getTransients() {
+@@ -547,7 +482,7 @@ public class Model {
+ 	 * @return index of corresponding TransientCouple element in the list
+ 	 */
+ 	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
+-
++		
+ 		int sourceIndex = connection.getSourceIndex();
+ 		int targetIndex = connection.getTargetIndex();
+ 		Align sourceAlign = connection.getSourceAlign();
+@@ -556,6 +491,7 @@ public class Model {
+ 		for (TransientCouple transientCouple : transientCouples) {
+ 			TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
+ 			TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
++			
+ 			if (transientCouple.getSourceTransientGridRefId() == sourceTgr.getId()
+ 					&& transientCouple.getTargetTransientGridRefIf() == targetTgr.getId()) {
+ 				return transientCouples.indexOf(transientCouple);
+@@ -565,12 +501,22 @@ public class Model {
+ 	}
+ 	
+ 	//TODO to check if is possible to optimize these methods (without getting always the index and so on)
+-	public void setTransientCoupleData(Connection connection, TransientCouple transientCouple) {
++	/**
++	 * Updates the parameters of TransientCouple specified by connection to parameters of
++	 * TransientCouple passed as argument.
++	 * 
++	 * @param connection - connection to identify the TransientCouple
++	 * @param transientCoupleDonor - 
++	 */
++	public void updateTransientCoupleParameters(Connection connection, TransientCouple transientCoupleDonor) {
+ 		
+ 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+ 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
+ 		int index = getTransientCoupleIndex(transientCouples, connection);
+-		activeCouple.getTransientCouples().set(index, transientCouple);
++		
++		TransientCouple previousTransientCouple = transientCouples.get(index);
++		
++		previousTransientCouple.loadTransientCoupleData(transientCoupleDonor);
+ 	}
+ 	
+ 	/**
+@@ -683,13 +629,7 @@ public class Model {
+ 	}
+ 
+ 	/**
+-	 * Creates TransientCouple for the given Connection. As values, the default
+-	 * values will be used:<br>
+-	 * {@link Model#defaultTimestep}<br>
+-	 * {@link Model#defaultInterpolations}<br>
+-	 * {@link Model#defaultMaskValue}<br>
+-	 * {@link Model#defaultDebugMode}<br>
+-	 * {@link Model#defaultEnforceWriteRestart}<br>
++	 * Creates TransientCouple for the given Connection. 
+ 	 * 
+ 	 * @param connection
+ 	 *            representing TransientCouple
+@@ -706,14 +646,12 @@ public class Model {
+ 		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
+ 		int transientId = sourceTgr.getTransientRef();
+ 		
+-		int sourceComponentRef = (sourceAlign == Align.LEFT ? 1 : 2);  //TODO check with multiple component task
++		int sourceComponentRef = getHalf(sourceAlign).component.getId();
++		
+ 		int sourceTransientGridRefId = sourceTgr.getId();
+ 		int targetTransienGridtRefId = targetTgr.getId();
+-		TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef,
+-				sourceTransientGridRefId, targetTransienGridtRefId, defaultTimestep,
+-				defaultUseSourceMask, defaultUseTargetMask,
+-				defaultInterpolations, defaultMaskValue, defaultDebugMode,
+-				defaultEnforceWriteRestart);
+-		return transientCouple;
++		TransientCouple defaultTransientCouple = new TransientCouple(transientId, sourceComponentRef, 
++				sourceTransientGridRefId, targetTransienGridtRefId);
++		return defaultTransientCouple;
+ 	}
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/ComponentPanel.java b/gui/src/de/mpg/mpimet/yacgui/ui/ComponentPanel.java
+index 7814d79..f4b02d8 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/ComponentPanel.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/ComponentPanel.java
+@@ -27,9 +27,8 @@ import javax.swing.event.ChangeEvent;
+ import javax.swing.event.ChangeListener;
+ 
+ import de.mpg.mpimet.yacgui.controller.GuiController;
++import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
+ import de.mpg.mpimet.yacgui.utils.Align;
+-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+-import de.mpg.mpimet.yacgui.xml.TransientGridRef;
+ 
+ /**
+  * Panel that contains component's data and the button above to open new component 
+@@ -81,31 +80,19 @@ public class ComponentPanel extends JPanel implements ChangeListener {
+ 
+ 	/**
+ 	 * 
+-	 * TODO: refactoring: better to pass transient_grid_refs objects 
+ 	 * 
+ 	 * @param transientStandardNames
+ 	 * @param gridNames
+ 	 */
+-	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames, List<Integer> collectionSizes) {
++	public void loadTransientPanelsData(List<TransientPanelData> panelDataList) {
+ 		transientPanels.clear();
+-		if (transientStandardNames.size() != gridNames.size() || gridNames.size() != collectionSizes.size()) {
+-			ConsoleErrorHandler.error("Lists transientStandardNames, gridNames and collectionSizes are expected to be of equal size.");
+-			return;
+-		}
+-		for (int i = 0; i < transientStandardNames.size(); i++) {
+-			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i),  gridNames.get(i), collectionSizes.get(i));
++		
++		for (int i = 0; i < panelDataList.size(); i++) {
++			TransientPanel panel = new TransientPanel(align, i, panelDataList.get(i));
+ 			transientPanels.put(i, panel);
+ 		}
+ 	}
+ 	
+-	//TODO finish refactoring
+-	public void loadTransientGridRefs(List<TransientGridRef> refs) {
+-		for (int i = 0; i< refs.size(); i++) {
+-			TransientGridRef ref = refs.get(i);
+-//			transientPanels.put(i, new TransientPanel(align, i, transientStandardName, gridName, collectionSize));
+-		}
+-	}
+-	
+ 	public void setAllCheckBoxesEnabled(boolean enabled) {
+ 		for (TransientPanel panel : transientPanels.values()) {
+ 			panel.setCheckBoxEnabled(enabled);
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/TransientPanel.java b/gui/src/de/mpg/mpimet/yacgui/ui/TransientPanel.java
+index 869fe47..4967df0 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/TransientPanel.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/TransientPanel.java
+@@ -39,6 +39,18 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
+ 	private static final int TRANSIENT_GAP = 5;
+ 	private static final String GRID_LABEL_PREFIX = "Grid: ";
+ 	private static final String COLL_SIZE_PREFIX = "collect. size: ";
++	
++	public static class TransientPanelData {
++		String transientStandardName;
++		String gridName;
++		int collectionSize;
++		
++		public TransientPanelData(String stardName, String gridName, int colSize) {
++			this.transientStandardName = stardName;
++			this.gridName = gridName;
++			this.collectionSize = colSize;
++		}
++	}
+ 
+ 	private static final int ARROW_OFFSET = 10;
+ 
+@@ -57,7 +69,8 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
+ 
+ 	private boolean wasDoubleClick = false;
+ 	
+-	public TransientPanel(Align align, int index, String transientStandardName, String gridName, Integer collectionSize) {
++	
++	public TransientPanel(Align align, int index, TransientPanelData data) {
+ 
+ 		// init members
+ 		this.index = index;
+@@ -71,12 +84,12 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
+ 		GridBagConstraints c = new GridBagConstraints();
+ 		
+ 		// label: transient standard name
+-		JLabel label = new JLabel(transientStandardName);
++		JLabel label = new JLabel(data.transientStandardName);
+ 		label.setBorder(BorderFactory.createEmptyBorder(TRANSIENT_GAP,
+ 				TRANSIENT_GAP, TRANSIENT_GAP, TRANSIENT_GAP));
+ 		
+ 		// label: grid name
+-		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + gridName);
++		JLabel gridLabel = new JLabel(GRID_LABEL_PREFIX + data.gridName);
+ 		gridLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
+ 		
+ 		// checkbox
+@@ -85,7 +98,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
+ 		checkBox.setEnabled(false);
+ 		
+ 		//collection_size
+-		JLabel collSizeLabel = new JLabel(COLL_SIZE_PREFIX + collectionSize);
++		JLabel collSizeLabel = new JLabel(COLL_SIZE_PREFIX + data.collectionSize);
+ 		collSizeLabel.setBorder(BorderFactory.createEmptyBorder(0, TRANSIENT_GAP, 0, TRANSIENT_GAP));
+ 		
+ 		// arrange: left side
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/CouplingDialog.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/CouplingDialog.java
+index ba8f2bd..6fcb159 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/CouplingDialog.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/CouplingDialog.java
+@@ -4,11 +4,11 @@ import javax.swing.JDialog;
+ import javax.swing.JTabbedPane;
+ 
+ import de.mpg.mpimet.yacgui.controller.GuiController;
+-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationTabPanel;
+-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTabPanel;
+-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TabPanel.OnSaveButtonClickListener;
+-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TabPanel.WindowSizeListener;
+-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTabPanel;
++import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
++import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
++import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.OnSaveButtonClickListener;
++import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.WindowSizeListener;
++import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ 
+ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSaveButtonClickListener {
+@@ -19,9 +19,9 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
+ 	private static final String TIMESTEP = "Timestep";
+ 	private static final String MORE = "More";
+ 	
+-	private InterpolationTabPanel interpolationTabPanel;
+-	private TimestepTabPanel timestepTabPanel;
+-	private MoreTabPanel moreTabPanel;
++	private InterpolationsTab interpolationTabPanel;
++	private TimestepTab timestepTabPanel;
++	private MoreTab moreTabPanel;
+ 	
+ 	private TransientCouple transientCouple;
+ 	
+@@ -32,9 +32,9 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
+ 		
+ 		setTitle(dialogCaption);
+ 		
+-		interpolationTabPanel = new InterpolationTabPanel(this, this, dialogDescription, transientCouple);
+-		timestepTabPanel = new TimestepTabPanel(this, this, dialogDescription, transientCouple);
+-		moreTabPanel = new MoreTabPanel(this, this, dialogDescription, transientCouple);
++		interpolationTabPanel = new InterpolationsTab(this, this, dialogDescription, transientCouple);
++		timestepTabPanel = new TimestepTab(this, this, dialogDescription, transientCouple);
++		moreTabPanel = new MoreTab(this, this, dialogDescription, transientCouple);
+ 		
+ 		JTabbedPane tabbedPane = new JTabbedPane();
+ 		tabbedPane.addTab(INTERPOLATION, interpolationTabPanel);
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/AbstractTab.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/AbstractTab.java
+index e67fe69..dea6a36 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/AbstractTab.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/AbstractTab.java
+@@ -1,5 +1,6 @@
+ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
+ 
++import java.awt.BorderLayout;
+ import java.awt.event.ActionEvent;
+ import java.awt.event.ActionListener;
+ 
+@@ -12,7 +13,7 @@ import javax.swing.border.EmptyBorder;
+ import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ 
+-public abstract class TabPanel extends JPanel {
++public abstract class AbstractTab extends JPanel {
+ 	
+ 	public interface OnSaveButtonClickListener {
+ 		void onSaveButtonClick();
+@@ -21,7 +22,7 @@ public abstract class TabPanel extends JPanel {
+ 	private static final long serialVersionUID = 2049961763853894034L;
+ 
+ 	private static final String LABEL_SAVE = "Save";
+-	private static final String LABEL_CLOSE = "Close";
++	private static final String LABEL_CANCEL = "Cancel";
+ 	
+ 	protected OnSaveButtonClickListener onSaveButtonClickListener;
+ 	
+@@ -34,7 +35,7 @@ public abstract class TabPanel extends JPanel {
+ 	
+ 	protected WindowSizeListener windowSizeListener;
+ 
+-	public TabPanel(OnSaveButtonClickListener saveButtonListener, WindowSizeListener listener, 
++	public AbstractTab(OnSaveButtonClickListener saveButtonListener, WindowSizeListener listener, 
+ 			String dialogDescription, TransientCouple transientCouple) {
+ 		this.onSaveButtonClickListener = saveButtonListener;
+ 		this.windowSizeListener = listener;
+@@ -42,9 +43,30 @@ public abstract class TabPanel extends JPanel {
+ 		this.transientCouple = transientCouple;
+ 	}
+ 	
+-	protected abstract void createLayout();
++	protected void createLayout() {
++		setLayout(new BorderLayout(5, 5));
++		add(createCaptionPanel(), BorderLayout.PAGE_START);
++		add(createCenterPanel(), BorderLayout.CENTER);
++		add(createButtonsPanel(), BorderLayout.PAGE_END);
++		pack();
++	}
++	
++	protected JPanel createCaptionPanel() {
++		JPanel headlinePanel = new JPanel();
++		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
++		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
++		JLabel label = new JLabel(convertToMultiline(dialogDescription));
++		headlinePanel.add(label);
++		return headlinePanel;
++	}
++	
++	public static String convertToMultiline(String orig) {
++	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
++	}
++	
++	protected abstract JPanel createCenterPanel();
+ 	
+-	protected JPanel createBottomPanel() {
++	protected JPanel createButtonsPanel() {
+ 		JPanel bottom = new JPanel();
+ 		final JButton saveButton = new JButton(LABEL_SAVE);
+ 		saveButton.addActionListener(new ActionListener() {
+@@ -56,38 +78,18 @@ public abstract class TabPanel extends JPanel {
+ 			}
+ 		});
+ 		bottom.add(saveButton);
+-		final JButton closeButton = new JButton(LABEL_CLOSE);
++		final JButton closeButton = new JButton(LABEL_CANCEL);
+ 		closeButton.addActionListener(new ActionListener() {
+ 			@Override
+ 			public void actionPerformed(ActionEvent e) {
+-				((CouplingDialog) TabPanel.this.windowSizeListener).dispose();
++				((CouplingDialog) AbstractTab.this.windowSizeListener).dispose();
+ 			}
+ 		});
+ 		bottom.add(closeButton);
+ 		return bottom;
+ 	}
+ 	
+-	protected JPanel createHeadlinePanel() {
+-		JPanel headlinePanel = new JPanel();
+-		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
+-		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+-		JLabel label = new JLabel(convertToMultiline(dialogDescription));
+-		headlinePanel.add(label);
+-		return headlinePanel;
+-	}	
+-	
+-	protected static JPanel createCenterPanel() {
+-		JPanel centerPanel = new JPanel();
+-		centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.PAGE_AXIS));
+-		centerPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+-		return centerPanel;
+-	}
+-	
+ 	protected void pack() {
+ 		windowSizeListener.updateWindowSize();
+ 	}
+-	
+-	public static String convertToMultiline(String orig) {
+-	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
+-	}
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationPanel.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationPanel.java
+index 37b3523..bb1574a 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationPanel.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationPanel.java
+@@ -7,6 +7,7 @@ import java.util.HashMap;
+ import java.util.Map;
+ 
+ import javax.swing.BoxLayout;
++import javax.swing.ImageIcon;
+ import javax.swing.JButton;
+ import javax.swing.JCheckBox;
+ import javax.swing.JComboBox;
+@@ -19,6 +20,7 @@ import javax.swing.border.EmptyBorder;
+ 
+ import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
+ import de.mpg.mpimet.yacgui.utils.Default;
++import de.mpg.mpimet.yacgui.utils.Helper;
+ import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
+ import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
+ import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
+@@ -93,11 +95,14 @@ public class InterpolationPanel extends JPanel {
+ 
+ 	public interface InterpolationUpdateListener {
+ 		public void onInterpolationUpdate();
++		public void onInterpolationRemoved(InterpolationPanel panel);
+ 	}
+ 
+ 	private InterpolationUpdateListener listener;
+ 
+ 	private JPanel parametersPanel;
++
++	private JLabel optionNumberLabel;
+ 	
+ 	public InterpolationPanel(InterpolationUpdateListener listener, int index) {
+ 		this(listener, index, null);
+@@ -119,18 +124,37 @@ public class InterpolationPanel extends JPanel {
+ 		// set up a vertical layout
+ 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
+ 
+-		// JComboBox selector
+ 		JPanel comboBoxPanel = new JPanel();
+ 
+ 		// label
+-		JLabel label = new JLabel(OPTION + String.valueOf(index));
+-		comboBoxPanel.add(label);
++		optionNumberLabel = new JLabel(OPTION + String.valueOf(index));
++		comboBoxPanel.add(optionNumberLabel);
+ 
+ 		// combo box for user selection
+ 		comboBox = new JComboBox<String>(comboBoxValues);
+ 		comboBox.setBorder(new EmptyBorder(5, 5, 5, 5));
+ 		
+ 		comboBoxPanel.add(comboBox);
++		
++		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
++		JButton clearButton = new JButton(clearIcon);
++		clearButton.addActionListener(new ActionListener() {
++			
++			@Override
++			public void actionPerformed(ActionEvent e) {
++				if (interpolation != null) {
++					comboBox.setSelectedItem(NONE_SELECTED);
++	
++					interpolation = null;
++	
++					showParametersPanel(false);
++				}
++
++				listener.onInterpolationRemoved(InterpolationPanel.this);
++			}
++		});
++		comboBoxPanel.add(clearButton);
++		
+ 		add(comboBoxPanel);
+ 
+ 		if (interpolation != null) {
+@@ -160,6 +184,13 @@ public class InterpolationPanel extends JPanel {
+ 			}
+ 		});
+ 	}
++	
++	public void setNewIndex(int index) {
++		this.index = index;
++		if (optionNumberLabel != null) {
++			optionNumberLabel.setText(OPTION + String.valueOf(index));
++		}
++	}
+ 
+ 	protected void showParametersPanel(boolean showPanel) {
+ 		if (parametersPanel != null) {
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationsTab.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationsTab.java
+index a6d79cd..a4ce700 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationsTab.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/InterpolationsTab.java
+@@ -1,6 +1,5 @@
+ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
+ 
+-import java.awt.BorderLayout;
+ import java.awt.Component;
+ import java.awt.event.ActionEvent;
+ import java.awt.event.ActionListener;
+@@ -18,13 +17,15 @@ import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationU
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+ 
+-public class InterpolationTabPanel extends TabPanel implements InterpolationUpdateListener {
++public class InterpolationsTab extends AbstractTab implements InterpolationUpdateListener {
+ 	
+ 	private static final long serialVersionUID = -7108123285574614990L;
+ 
+ 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
+ 	private static final String LABEL_USE_TARGET_MASK = "Use target mask: ";
+ 
++	private static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
++
+ 	private JPanel interpltnsContainerPanel;
+ 	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
+ 	
+@@ -33,7 +34,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
+ 	private JCheckBox useSourceMaskCheckBox;
+ 	private JCheckBox useTargetMaskCheckBox;
+ 
+-	public InterpolationTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
++	public InterpolationsTab(OnSaveButtonClickListener onSaveButtonClickListener, 
+ 			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+ 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+ 		createLayout();
+@@ -46,29 +47,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
+ 	}
+ 
+ 	@Override
+-	protected void createLayout() {
+-		setLayout(new BorderLayout(5, 5));
+-
+-		// top: headline
+-		JPanel top = createHeadlinePanel();
+-
+-		// center
+-		JPanel center = createCenterPanel();
+-		
+-		// center: interpolation methods
+-		JPanel interpolationMethods = createInterpolationPanels();
+-		center.add(interpolationMethods);
+-
+-		// bottom
+-		JPanel bottom = createBottomPanel();
+-
+-		add(top, BorderLayout.PAGE_START);
+-		add(center, BorderLayout.CENTER);
+-		add(bottom, BorderLayout.PAGE_END);
+-		pack();
+-	}
+-	
+-	private JPanel createInterpolationPanels() {
++	protected JPanel createCenterPanel() {
+ 		// intermediate JPanel to hold the label and "more" Button
+ 		JPanel intermediatePanel = new JPanel();
+ 		intermediatePanel.setLayout(new BoxLayout(intermediatePanel, BoxLayout.PAGE_AXIS));
+@@ -106,7 +85,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
+ 			}
+ 		} 
+ 		
+-		while (interpolationPanelsList.size() < 3) { //by default three interpolation to be shown
++		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
+ 			addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++));
+ 		}
+ 		
+@@ -119,7 +98,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
+ 		newButton.addActionListener(new ActionListener() {			
+ 			@Override
+ 			public void actionPerformed(ActionEvent arg0) {
+-				addInterpolationOptionPanel(new InterpolationPanel(InterpolationTabPanel.this, interpNumber++));
++				addInterpolationOptionPanel(new InterpolationPanel(InterpolationsTab.this, interpNumber++));
+ 				onInterpolationUpdate();
+ 			}
+ 		});
+@@ -137,6 +116,26 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
+ 	public void onInterpolationUpdate() {
+ 		windowSizeListener.updateWindowSize();
+ 	}
++	
++	@Override
++	public void onInterpolationRemoved(InterpolationPanel panel) {
++		if (interpolationPanelsList.size() > DEFAULT_INTERPOLATIONS_NUMBER) {
++			//get the index of panel in the list
++			int index = interpolationPanelsList.indexOf(panel);
++			
++			interpolationPanelsList.remove(panel);
++			interpltnsContainerPanel.remove(panel);
++			
++			//update indexes of all next interpolation panels
++			int i = index;
++			for (; i < interpolationPanelsList.size(); i++) {
++				interpolationPanelsList.get(i).setNewIndex(i);
++			}
++			interpNumber = i;
++			
++			onInterpolationUpdate();
++		}
++	}
+ 
+ 	private List<Interpolation> getInterpolations() {
+ 		List<Interpolation> interpolations = new ArrayList<Interpolation>();
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/MoreTab.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/MoreTab.java
+index 6992d44..b75b0e1 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/MoreTab.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/MoreTab.java
+@@ -1,11 +1,8 @@
+ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
+ 
+-import java.awt.BorderLayout;
+ import java.awt.Component;
+ import java.awt.event.ActionEvent;
+ import java.awt.event.ActionListener;
+-import java.beans.PropertyChangeEvent;
+-import java.beans.PropertyChangeListener;
+ import java.text.NumberFormat;
+ 
+ import javax.swing.Box;
+@@ -17,30 +14,37 @@ import javax.swing.JPanel;
+ import javax.swing.JTextField;
+ import javax.swing.border.EmptyBorder;
+ 
+-import de.mpg.mpimet.yacgui.utils.Default;
+ import de.mpg.mpimet.yacgui.xml.DebugMode;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ 
+-public class MoreTabPanel extends TabPanel {
++public class MoreTab extends AbstractTab {
+ 
+ 	private static final long serialVersionUID = -4615817689584953223L;
+ 
+ 	private static final String LABEL_DEBUG_MODE = "Debug mode: ";
+-	private static final String LABEL_ENFORCE_WRITE_RESTART = "Enforce write restart: ";
++	private static final String LABEL_ENFORCE_WRITE_RESTART = "Enforce write restart";
+ 	private static final String LABEL_MASK_VALUE = "Mask value (optional): ";
++	
+ 	private static final String CHECKBOX_BEFORE_INTERPOLATION = " at source before interpolation";
+ 	private static final String CHECKBOX_AFTER_INTERPOLATION = " at source after interpolation";
+ 	private static final String CHECKBOX_AT_TARGET = " at target";
+-	private static final String CHECKBOX_ENFORCE_WRITE_RESTART = " enforce write-restart";
++	
++	private static final int DEFAULT_COLUMN_NUM = 7;
+ 
+-	private Double maskValue = Default.MASK_VALUE;
+-	private DebugMode debugMode = Default.DEBUG_MODE;
+-	private boolean enforceWriteRestart = Default.ENFORCE_WRITE_RESTART;
++	private Double maskValue;
++	private DebugMode debugMode;
++	private boolean enforceWriteRestart;
+ 	
++	private JCheckBox atSourceBeforeInterpolationCheckBox;
++	private JCheckBox atSourceAfterInterpolationCheckBox;
++	private JCheckBox atTargetCheckBox;
++
++	private JCheckBox enforceWriteRestartCheckBox;
++
+ 	private JCheckBox maskValueCheckBox;
+ 	private JFormattedTextField maskValueTextField;
+ 
+-	public MoreTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
++	public MoreTab(OnSaveButtonClickListener onSaveButtonClickListener, 
+ 			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+ 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+ 		this.maskValue = transientCouple.getMaskValue();
+@@ -50,34 +54,24 @@ public class MoreTabPanel extends TabPanel {
+ 	}
+ 
+ 	public void collectData() {
+-		saveMaskValue();
++		debugMode.setAtSourceBeforeInterpolation(atSourceBeforeInterpolationCheckBox.isSelected());
++		debugMode.setAtSourceAfterInterpolation(atSourceAfterInterpolationCheckBox.isSelected());
++		debugMode.setAtTarget(atTargetCheckBox.isSelected());
++		
++		transientCouple.setEnforceWriteRestart(enforceWriteRestartCheckBox.isSelected());
+ 		
++		if (maskValueCheckBox.isSelected()) {
++			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
++			transientCouple.setMaskValue(new Double(maskValue));
++		} else {
++			transientCouple.setMaskValue(null);
++		}
+ 	}
+ 
+ 	@Override
+-	protected void createLayout() {
+-		setLayout(new BorderLayout(5, 5));
+-
+-		// top: headline
+-		JPanel top = createHeadlinePanel();
+-
+-		// center
+-		JPanel center = createCenterPanel();
+-		JPanel timestepOptionsPanel = createMoreOptionsPanel();
+-		center.add(timestepOptionsPanel);
+-
+-		// bottom
+-		JPanel bottom = createBottomPanel();
+-
+-		add(top, BorderLayout.PAGE_START);
+-		add(center, BorderLayout.CENTER);
+-		add(bottom, BorderLayout.PAGE_END);
+-	}
+-
+-	private JPanel createMoreOptionsPanel() {
++	protected JPanel createCenterPanel() {
+ 		JPanel moreOptionsPanel = new JPanel();
+-		moreOptionsPanel.setLayout(new BoxLayout(moreOptionsPanel,
+-				BoxLayout.PAGE_AXIS));
++		moreOptionsPanel.setLayout(new BoxLayout(moreOptionsPanel, BoxLayout.PAGE_AXIS));
+ 		
+ 		// debug mode
+ 		JPanel debugModePanel = new JPanel();
+@@ -88,60 +82,29 @@ public class MoreTabPanel extends TabPanel {
+ 		debugModePanel.add(debugModeLabel);
+ 		
+ 		// at source before interpolation
+-		final JCheckBox atSourceBeforeInterpolationCheckBox = 
+-				new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
++		atSourceBeforeInterpolationCheckBox = new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
+ 		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+ 		atSourceBeforeInterpolationCheckBox.setSelected(debugMode.isAtSourceBeforeInterpolation());
+-		atSourceBeforeInterpolationCheckBox.addActionListener(new ActionListener() {
+-			@Override
+-			public void actionPerformed(ActionEvent e) {
+-				debugMode.setAtSourceBeforeInterpolation(
+-						atSourceBeforeInterpolationCheckBox.isSelected());
+-			}
+-		});
+ 		debugModePanel.add(atSourceBeforeInterpolationCheckBox);
+ 		
+ 		// at source after interpolation
+-		final JCheckBox atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
++		atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
+ 		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+ 		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
+-		atSourceAfterInterpolationCheckBox.addActionListener(new ActionListener() {			
+-			@Override
+-			public void actionPerformed(ActionEvent arg0) {
+-				debugMode.setAtSourceAfterInterpolation(
+-						atSourceAfterInterpolationCheckBox.isSelected());
+-			}
+-		});
+ 		debugModePanel.add(atSourceAfterInterpolationCheckBox);
+ 		
+ 		// at target
+-		final JCheckBox atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
++		atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
+ 		atTargetCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+ 		atTargetCheckBox.setSelected(debugMode.isAtTarget());
+-		atTargetCheckBox.addActionListener(new ActionListener() {			
+-			@Override
+-			public void actionPerformed(ActionEvent e) {
+-				debugMode.setAtTarget(atTargetCheckBox.isSelected());
+-			}
+-		});
+ 		debugModePanel.add(atTargetCheckBox);
+ 
+ 		// enforce write-restart
+ 		JPanel enforceWriteRestartPanel = new JPanel();
+-		enforceWriteRestartPanel.setLayout(new BoxLayout(
+-				enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
+-		JLabel enforceWriteRestartLabel = new JLabel(LABEL_ENFORCE_WRITE_RESTART);
+-		enforceWriteRestartLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+-		enforceWriteRestartPanel.add(enforceWriteRestartLabel);
+-		final JCheckBox enforceWriteRestartCheckBox = new JCheckBox(CHECKBOX_ENFORCE_WRITE_RESTART);
++		enforceWriteRestartPanel.setLayout(new BoxLayout(enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
++		enforceWriteRestartCheckBox = new JCheckBox(LABEL_ENFORCE_WRITE_RESTART);
+ 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
+ 		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
+-		enforceWriteRestartCheckBox.addActionListener(new ActionListener() {
+-			@Override
+-			public void actionPerformed(ActionEvent e) {
+-				enforceWriteRestart = enforceWriteRestartCheckBox.isSelected();
+-			}
+-		});
+ 		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
+ 		
+ 		// mask value checkbox
+@@ -154,7 +117,7 @@ public class MoreTabPanel extends TabPanel {
+ 		NumberFormat format = NumberFormat.getNumberInstance();
+ 		format.setMinimumFractionDigits(1);
+ 		maskValueTextField = new JFormattedTextField(format);
+-		maskValueTextField.setColumns(10);
++		maskValueTextField.setColumns(DEFAULT_COLUMN_NUM);
+ 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
+ 		if (maskValue != null) {
+ 			maskValueTextField.setValue(new Double(maskValue));
+@@ -170,15 +133,6 @@ public class MoreTabPanel extends TabPanel {
+ 			@Override
+ 			public void actionPerformed(ActionEvent arg0) {
+ 				maskValueTextField.setEnabled(maskValueCheckBox.isSelected());
+-				saveMaskValue();
+-			}
+-		});
+-		
+-		// mask value input action listener
+-		maskValueTextField.addPropertyChangeListener(new PropertyChangeListener() {
+-			@Override
+-			public void propertyChange(PropertyChangeEvent event) {
+-				saveMaskValue();
+ 			}
+ 		});
+ 		
+@@ -189,12 +143,4 @@ public class MoreTabPanel extends TabPanel {
+ 		moreOptionsPanel.add(maskPanel);
+ 		return moreOptionsPanel;
+ 	}
+-
+-	private void saveMaskValue() {
+-		if (maskValueCheckBox.isSelected()) {
+-			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
+-		} else {
+-			maskValue = null;
+-		}
+-	}
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/TimestepTab.java b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/TimestepTab.java
+index 587cee1..1e2b886 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/TimestepTab.java
++++ b/gui/src/de/mpg/mpimet/yacgui/ui/dialog/tabpanel/TimestepTab.java
+@@ -1,12 +1,13 @@
+ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
+ 
+-import java.awt.BorderLayout;
++import java.awt.Component;
+ import java.awt.event.ActionEvent;
+ import java.awt.event.ActionListener;
+ import java.beans.PropertyChangeEvent;
+ import java.beans.PropertyChangeListener;
+ 
+ import javax.swing.BoxLayout;
++import javax.swing.JButton;
+ import javax.swing.JComboBox;
+ import javax.swing.JFormattedTextField;
+ import javax.swing.JLabel;
+@@ -14,18 +15,22 @@ import javax.swing.JPanel;
+ import javax.swing.JTextField;
+ import javax.swing.border.EmptyBorder;
+ 
+-import de.mpg.mpimet.yacgui.utils.Default;
+ import de.mpg.mpimet.yacgui.xml.CouplingOperation;
+ import de.mpg.mpimet.yacgui.xml.Timestep;
+ import de.mpg.mpimet.yacgui.xml.TransientCouple;
+ 
+-public class TimestepTabPanel extends TabPanel {
++public class TimestepTab extends AbstractTab {
+ 
++	private static final String USE_AS_DEFAULT_LABEL = "Use these parameters as default";
++	private static final String FORGET_DEFAULT_LABEL = "Forget default parameters";
++	
+ 	private static final long serialVersionUID = 1287116936937629062L;
++	
++	private static final int DEFAULT_COLUMN_NUM = 7;
+ 
+ 	private final static String TIMESTEP_UNIT_LABER = "model timestep(s)";
+-	
+-	private Timestep timestep = Default.TIMESTEP;
++
++	private Timestep timestep;
+ 	
+ 	private JFormattedTextField sourceTimestepInputField;
+ 	private JFormattedTextField targetTimestepInputField;
+@@ -36,7 +41,7 @@ public class TimestepTabPanel extends TabPanel {
+ 	private JFormattedTextField sourceTimeLagInputField;
+ 	private JFormattedTextField targetTimeLagInputField;
+ 
+-	public TimestepTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
++	public TimestepTab(OnSaveButtonClickListener onSaveButtonClickListener, 
+ 			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+ 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+ 		this.timestep = transientCouple.getTimestep();
+@@ -47,159 +52,126 @@ public class TimestepTabPanel extends TabPanel {
+ 		// save source timestep
+ 		int sourceValue = ((Number) sourceTimestepInputField.getValue()).intValue();
+ 		timestep.setSource(sourceValue);
++		
+ 		// save target timestep
+ 		int targetValue = ((Number) targetTimestepInputField.getValue()).intValue();
+ 		timestep.setTarget(targetValue);
++		
+ 		// save coupling period
+ 		int couplingPeriodtValue = ((Number) couplingPeriodInputField.getValue()).intValue();
+ 		timestep.setCouplingPeriod(couplingPeriodtValue);
++		
+ 		// save coupling operation
+ 		timestep.setCouplingOperation((String) operationList.getSelectedItem());
++		
+ 		// save lags
+ 		int sourceTimeLagValue = ((Number) sourceTimeLagInputField.getValue()).intValue();
+ 		timestep.setSourceTimeLag(sourceTimeLagValue);
+ 		int targetTimeLagValue = ((Number) targetTimeLagInputField.getValue()).intValue();
+ 		timestep.setTargetTimeLag(targetTimeLagValue);
+ 	}
+-
++	
+ 	@Override
+-	protected void createLayout() {
+-		setLayout(new BorderLayout(5, 5));
+-
+-		// top: headline
+-		JPanel top = createHeadlinePanel();
+-
+-		// center
+-		JPanel center = createCenterPanel();
+-		JPanel timestepOptionsPanel = createTimestepOptionsPanel();
+-		center.add(timestepOptionsPanel);
+-
+-		// bottom
+-		JPanel bottom = createBottomPanel();
+-
+-		add(top, BorderLayout.PAGE_START);
+-		add(center, BorderLayout.CENTER);
+-		add(bottom, BorderLayout.PAGE_END);
+-	}
+-
+-	private JPanel createTimestepOptionsPanel() {
++	protected JPanel createCenterPanel() {
+ 		// the panel and its layout
+ 		JPanel optionsPanel = new JPanel();
+ 		optionsPanel.setLayout(new BoxLayout(optionsPanel, BoxLayout.PAGE_AXIS));
+ 
+ 		// source timestep
+ 		JPanel sourceTimestepPanel = new JPanel();
+-		JLabel sourceTimestepLabel = new JLabel("Source timestep: ");
+-		sourceTimestepPanel.add(sourceTimestepLabel);
++		sourceTimestepPanel.add(new JLabel("Source timestep: "));
+ 		sourceTimestepInputField = new JFormattedTextField();
+-		sourceTimestepInputField.setColumns(10);
++		sourceTimestepInputField.setColumns(DEFAULT_COLUMN_NUM);
+ 		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
+ 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
+ 		sourceTimestepInputField.addPropertyChangeListener(new PropertyChangeListener() {
++			
+ 			@Override
+-			public void propertyChange(PropertyChangeEvent event) {
+-				int sourceValue = ((Number) sourceTimestepInputField.getValue()).intValue();
+-				timestep.setSource(sourceValue);
++			public void propertyChange(PropertyChangeEvent evt) {
++				// TODO Auto-generated method stub
++				
+ 			}
+ 		});
+ 		sourceTimestepPanel.add(sourceTimestepInputField);
+-		JLabel sourceUnitLabel = new JLabel(TIMESTEP_UNIT_LABER);
+-		sourceTimestepPanel.add(sourceUnitLabel);
++		sourceTimestepPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+ 
+ 		// target timestep
+ 		JPanel targetTimestepPanel = new JPanel();
+-		JLabel targetTimestepLabel = new JLabel("Target timestep: ");
+-		targetTimestepPanel.add(targetTimestepLabel);
++		targetTimestepPanel.add(new JLabel("Target timestep: "));
+ 		targetTimestepInputField = new JFormattedTextField();
+-		targetTimestepInputField.setColumns(10);
++		targetTimestepInputField.setColumns(DEFAULT_COLUMN_NUM);
+ 		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
+ 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
+-		targetTimestepInputField.addPropertyChangeListener(new PropertyChangeListener() {
+-			@Override
+-			public void propertyChange(PropertyChangeEvent event) {				
+-				int targetValue = ((Number) targetTimestepInputField.getValue())
+-						.intValue();
+-				timestep.setTarget(targetValue);
+-			}
+-		});
+ 		targetTimestepPanel.add(targetTimestepInputField);
+-		JLabel targetUnitLabel = new JLabel(TIMESTEP_UNIT_LABER);
+-		targetTimestepPanel.add(targetUnitLabel);
++		targetTimestepPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+ 
+ 		// coupling period
+ 		JPanel couplingPeriodPanel = new JPanel();
+-		JLabel couplingPeriodLabel = new JLabel("Coupling period: ");
+-		couplingPeriodPanel.add(couplingPeriodLabel);
++		couplingPeriodPanel.add(new JLabel("Coupling period: "));
+ 		couplingPeriodInputField = new JFormattedTextField();
+-		couplingPeriodInputField.setColumns(10);
+-		couplingPeriodInputField.setValue(new Integer(timestep
+-				.getCouplingPeriod()));
++		couplingPeriodInputField.setColumns(DEFAULT_COLUMN_NUM);
++		couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
+ 		couplingPeriodInputField.setHorizontalAlignment(JTextField.RIGHT);
+-		couplingPeriodInputField.addPropertyChangeListener(
+-				new PropertyChangeListener() {
+-			@Override
+-			public void propertyChange(PropertyChangeEvent event) {				
+-				int couplingPeriodtValue = ((Number) couplingPeriodInputField.getValue()).intValue();
+-				timestep.setCouplingPeriod(couplingPeriodtValue);
+-			}
+-		});
+ 		couplingPeriodPanel.add(couplingPeriodInputField);
+-		JLabel couplingPeriodUnitLabel = new JLabel(TIMESTEP_UNIT_LABER);
+-		couplingPeriodPanel.add(couplingPeriodUnitLabel);
++		couplingPeriodPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+ 
+ 		// operation
+ 		JPanel operationPanel = new JPanel();
+-		JLabel operationLabel = new JLabel("Operation: ");
+-		operationPanel.add(operationLabel);
++		operationPanel.add(new JLabel("Operation: "));
+ 		operationList = new JComboBox<String>(CouplingOperation.toStringArray());
+ 		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
+ 		operationList.setBorder(new EmptyBorder(5, 5, 5, 5));
+-		operationList.addActionListener(new ActionListener() {
+-			@Override
+-			public void actionPerformed(ActionEvent event) {
+-				timestep.setCouplingOperation((String) operationList
+-						.getSelectedItem());
+-			}
+-		});
+ 		operationPanel.add(operationList);
+ 
+ 		// source lag
+ 		JPanel sourceTimeLagPanel = new JPanel();
+-		JLabel sourceTimeLagLabel = new JLabel("Source_TimeLag: ");
+-		sourceTimeLagPanel.add(sourceTimeLagLabel);
++		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
+ 		sourceTimeLagInputField = new JFormattedTextField();
+-		sourceTimeLagInputField.setColumns(5);
++		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
+ 		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
+ 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
+-		sourceTimeLagInputField.addPropertyChangeListener(new PropertyChangeListener() {
+-			@Override
+-			public void propertyChange(PropertyChangeEvent event) {
+-				int lagValue = ((Number) sourceTimeLagInputField.getValue()).intValue();
+-				timestep.setSourceTimeLag(lagValue);
+-			}
+-		});
+ 		sourceTimeLagPanel.add(sourceTimeLagInputField);
+-		JLabel sourceLagUnitLabel = new JLabel(TIMESTEP_UNIT_LABER);
+-		sourceTimeLagPanel.add(sourceLagUnitLabel);
++		sourceTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+ 
+ 		// target lag
+ 		JPanel targetTimeLagPanel = new JPanel();
+-		JLabel targetTimeLagLabel = new JLabel("Target_TimeLag: ");
+-		targetTimeLagPanel.add(targetTimeLagLabel);
++		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
+ 		targetTimeLagInputField = new JFormattedTextField();
+-		targetTimeLagInputField.setColumns(5);
++		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
+ 		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
+ 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
+-		targetTimeLagInputField.addPropertyChangeListener(new PropertyChangeListener() {
++		targetTimeLagPanel.add(targetTimeLagInputField);
++		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
++		
++		//default button
++		JButton defaultTimestepBut = new JButton();
++		defaultTimestepBut.setAlignmentX(Component.RIGHT_ALIGNMENT);
++		if (!Timestep.hasUserDefaultTimestep()) {
++			defaultTimestepBut.setText(USE_AS_DEFAULT_LABEL);
++		} else {
++			defaultTimestepBut.setText(FORGET_DEFAULT_LABEL);
++		}
++		
++		defaultTimestepBut.addActionListener(new ActionListener() {
+ 			@Override
+-			public void propertyChange(PropertyChangeEvent event) {
+-				int lagValue = ((Number) targetTimeLagInputField.getValue()).intValue();
+-				timestep.setTargetTimeLag(lagValue);
++			public void actionPerformed(ActionEvent event) {
++				
++				if (!Timestep.hasUserDefaultTimestep()) {
++					int source = ((Number) sourceTimestepInputField.getValue()).intValue();
++					int target = ((Number) targetTimestepInputField.getValue()).intValue();
++					int couplingPeriod = ((Number) couplingPeriodInputField.getValue()).intValue();
++					String couplingOperation = (String) operationList.getSelectedItem();
++					int sourceTimeLag = ((Number) sourceTimeLagInputField.getValue()).intValue();
++					int targetTimeLag = ((Number) targetTimeLagInputField.getValue()).intValue();
++					
++					Timestep.setUserDefaultTimestep(new Timestep(source, target, couplingPeriod, couplingOperation, sourceTimeLag, targetTimeLag));
++					defaultTimestepBut.setText(FORGET_DEFAULT_LABEL); 
++				} else {
++					Timestep.setUserDefaultTimestep(null);
++					defaultTimestepBut.setText(USE_AS_DEFAULT_LABEL);
++				}
+ 			}
+ 		});
+-		targetTimeLagPanel.add(targetTimeLagInputField);
+-		JLabel targetLagUnitLabel = new JLabel(TIMESTEP_UNIT_LABER);
+-		targetTimeLagPanel.add(targetLagUnitLabel);
+ 
+ 		optionsPanel.add(sourceTimestepPanel);
+ 		optionsPanel.add(targetTimestepPanel);
+@@ -207,6 +179,7 @@ public class TimestepTabPanel extends TabPanel {
+ 		optionsPanel.add(operationPanel);
+ 		optionsPanel.add(sourceTimeLagPanel);
+ 		optionsPanel.add(targetTimeLagPanel);
++		optionsPanel.add(defaultTimestepBut);
+ 		return optionsPanel;
+ 	}
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/utils/Default.java b/gui/src/de/mpg/mpimet/yacgui/utils/Default.java
+index e1b6059..f6efc71 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/utils/Default.java
++++ b/gui/src/de/mpg/mpimet/yacgui/utils/Default.java
+@@ -6,9 +6,7 @@ import java.util.List;
+ import de.mpg.mpimet.yacgui.xml.Calendar;
+ import de.mpg.mpimet.yacgui.xml.CouplingOperation;
+ import de.mpg.mpimet.yacgui.xml.Dates;
+-import de.mpg.mpimet.yacgui.xml.DebugMode;
+ import de.mpg.mpimet.yacgui.xml.Dom;
+-import de.mpg.mpimet.yacgui.xml.Timestep;
+ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
+ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+ import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
+@@ -35,21 +33,15 @@ public class Default {
+ 	public static final int TIMESTEP_SOURCE = 10;
+ 	public static final int TIMESTEP_TARGET = 10;
+ 	public static final int COUPLING_PERIOD = 60;
+-	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.NONE;
++	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.ACCUMULATE;
+ 	public static final int SOURCE_TIMELAG = 0;
+ 	public static final int TARGET_TIMELAG = 0;
+-	public static final Timestep TIMESTEP = new Timestep(TIMESTEP_SOURCE, TIMESTEP_TARGET,
+-			COUPLING_PERIOD, COUPLING_OPERATION.toString(), SOURCE_TIMELAG, TARGET_TIMELAG);
+-
+-	public static final int INTERPOLATION_DONE_BY = 1;
+ 
+ 	public static final Double MASK_VALUE = null;
+ 
+ 	public static final boolean AT_SOURCE_BEFORE_INTERPOLATION = false;
+ 	public static final boolean AT_SOURCE_AFTER_INTERPOLATION = false;
+ 	public static final boolean AT_TARGET = false;
+-	public static final DebugMode DEBUG_MODE = new DebugMode(AT_SOURCE_BEFORE_INTERPOLATION,
+-			AT_SOURCE_AFTER_INTERPOLATION, AT_TARGET);
+ 
+ 	public static final boolean ENFORCE_WRITE_RESTART = false;
+ 
+diff --git a/gui/src/de/mpg/mpimet/yacgui/xml/Coupling.java b/gui/src/de/mpg/mpimet/yacgui/xml/Coupling.java
+index a3da95f..e47517c 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/xml/Coupling.java
++++ b/gui/src/de/mpg/mpimet/yacgui/xml/Coupling.java
+@@ -207,34 +207,18 @@ public class Coupling {
+ 		return couples;
+ 	}
+ 
+-	/**
+-	 * @param components
+-	 *            the components to set
+-	 */
+ 	public void setComponents(Map<Integer, Component> components) {
+ 		this.components = components;
+ 	}
+ 
+-	/**
+-	 * @param transients
+-	 *            the transients to set
+-	 */
+ 	public void setTransients(Map<Integer, Transient> transients) {
+ 		this.transients = transients;
+ 	}
+ 
+-	/**
+-	 * @param grids
+-	 *            the grids to set
+-	 */
+ 	public void setGrids(Map<Integer, Grid> grids) {
+ 		this.grids = grids;
+ 	}
+ 
+-	/**
+-	 * @param dates
+-	 *            the dates to set
+-	 */
+ 	public void setDates(Dates dates) {
+ 		this.dates = dates;
+ 	}
+@@ -255,10 +239,6 @@ public class Coupling {
+ 		this.rootRedirect = rootRedirect;
+ 	}
+ 
+-	/**
+-	 * @param timestepUnit
+-	 *            the timestepUnit to set
+-	 */
+ 	public void setTimestepUnit(TimestepUnit timestepUnit) {
+ 		this.timestepUnit = timestepUnit;
+ 	}
+diff --git a/gui/src/de/mpg/mpimet/yacgui/xml/DebugMode.java b/gui/src/de/mpg/mpimet/yacgui/xml/DebugMode.java
+index 323eac6..bac8e50 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/xml/DebugMode.java
++++ b/gui/src/de/mpg/mpimet/yacgui/xml/DebugMode.java
+@@ -13,9 +13,7 @@ import de.mpg.mpimet.yacgui.utils.Default;
+ public class DebugMode {
+ 
+ 	private boolean atSourceBeforeInterpolation;
+-	
+ 	private boolean atSourceAfterInterpolation;
+-	
+ 	private boolean atTarget;
+ 
+ 	/**
+@@ -39,7 +37,8 @@ public class DebugMode {
+ 	 * @return DebugMode with default values.
+ 	 */
+ 	public static DebugMode getDefault() {
+-		return Default.DEBUG_MODE;
++		return new DebugMode(Default.AT_SOURCE_BEFORE_INTERPOLATION, 
++				Default.AT_SOURCE_AFTER_INTERPOLATION, Default.AT_TARGET);
+ 	}
+ 
+ 	/**
+@@ -117,4 +116,10 @@ public class DebugMode {
+ 		return true;
+ 	}
+ 	
++	@Override
++	public String toString() {
++		return "[beforeIntrp=" + atSourceBeforeInterpolation + ", afterInterp="
++				+ atSourceAfterInterpolation + ", atTarget=" + atTarget + "]";
++	}
++	
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/xml/Timestep.java b/gui/src/de/mpg/mpimet/yacgui/xml/Timestep.java
+index 6f8198b..39613a4 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/xml/Timestep.java
++++ b/gui/src/de/mpg/mpimet/yacgui/xml/Timestep.java
+@@ -1,5 +1,7 @@
+ package de.mpg.mpimet.yacgui.xml;
+ 
++import de.mpg.mpimet.yacgui.utils.Default;
++
+ public class Timestep {
+ 	
+ 	private int source;	
+@@ -10,6 +12,11 @@ public class Timestep {
+ 	private int targetTimeLag;
+ 	
+ 	/**
++	 * Timestep which can be used as default for future user actions
++	 */
++	private static Timestep userDefaultTimestep;
++	
++	/**
+ 	 * @param source
+ 	 * @param target
+ 	 * @param couplingPeriod
+@@ -28,18 +35,13 @@ public class Timestep {
+ 	}
+ 	
+ 	/**
+-	 * Returns default Timestep with the following values:<br>
+-	 * source: <b>10</b><br>
+-	 * target: <b>10</b><br>
+-	 * couplingPeriod: <b>60</b><br>
+-	 * couplingOperation: <b>accumulate</b><br>
+-	 * sourceTimeLag: <b>0</b><br>
+-	 * targetTimeLag: <b>0</b><br>
++	 * Copy constructor
+ 	 * 
+-	 * @return Timestep with default values.
++	 * @param donor
+ 	 */
+-	public static Timestep getDefault() {
+-		return new Timestep(10, 10, 60, "accumulate", 0, 0);
++	public Timestep(Timestep donor) {
++		this(donor.source, donor.target, donor.couplingPeriod, new String(donor.couplingOperation.toString()),
++				donor.sourceTimeLag, donor.targetTimeLag);
+ 	}
+ 	
+ 	public int getSource() {
+@@ -132,4 +134,47 @@ public class Timestep {
+ 			return false;
+ 		return true;
+ 	}
++
++	/* (non-Javadoc)
++	 * @see java.lang.Object#toString()
++	 */
++	@Override
++	public String toString() {
++		return "Timestep [source=" + source + ", target=" + target
++				+ ", couplingPeriod=" + couplingPeriod + ", couplingOperation="
++				+ couplingOperation + ", sourceTimeLag=" + sourceTimeLag
++				+ ", targetTimeLag=" + targetTimeLag + "]";
++	}
++	
++	/**
++	 * Checks whether the user stored a default timestep. To access the default timestep, programmer
++	 * should use {@link Timestep#getDefault()} method.
++	 * 
++	 * @return the userDefaultTimestep
++	 */
++	public static boolean hasUserDefaultTimestep() {
++		return userDefaultTimestep != null;
++	}
++
++	/**
++	 * Copies the timestep and stores it as user default
++	 * 
++	 * @param timestep userDefaultTimestep to set
++	 */
++	public static void setUserDefaultTimestep(Timestep timestep) {
++		Timestep.userDefaultTimestep = timestep == null ? null : new Timestep(timestep);
++	}
++	
++	/**
++	 * Returns default Timestep. The user defined default timestep has privilege
++	 */
++	public static Timestep getDefault() {
++		if (userDefaultTimestep != null) {
++			return new Timestep(userDefaultTimestep);
++		} else {
++			return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
++					Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
++					Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
++		}
++	}
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/xml/TransientCouple.java b/gui/src/de/mpg/mpimet/yacgui/xml/TransientCouple.java
+index adaa981..5fedad0 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/xml/TransientCouple.java
++++ b/gui/src/de/mpg/mpimet/yacgui/xml/TransientCouple.java
+@@ -9,20 +9,26 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+ /**
+  * Java representation of {@code <transient_couple>} xml element.
+  * 
+- * @author Maxim Yastremsky, Teresa Holfeld
++ * @author Maxim Yastremsky
+  *
+  */
++/**
++ * @author Maxim Yastremsky
++ */
+ public class TransientCouple {
+ 	
++	//default values for new couple
++	private static boolean defaultUseSourceMask = true;
++	private static boolean defaultUseTargetMask = true;
++	private static boolean defaultEnforceWriteRestart = false;
++	//end of default value set
++	
+ 	/** ID referencing same Transient on both sides */
+ 	private int transientId;
+ 	
+-	/** sourceComponentRef component: {1,2} */
++	/** sourceComponentRef */
+ 	private int sourceComponentRef;
+ 	
+-	/** targetComponentRef component: {1,2} */
+-	private int targetComponentRef;
+-	
+ 	/** ID referencing TransientGridRef on sourceComponentRef side */
+ 	private int sourceTransientGridRefId;
+ 	
+@@ -69,17 +75,8 @@ public class TransientCouple {
+ 			int targetTransienGridtRefId, Timestep timestep, boolean useSourceMask,
+ 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
+ 			DebugMode debugMode, boolean enforceWriteRestart) {
+-		
+-		this.transientId = transientId; //TODO check here for multiple component task
+-		if (sourceComponentRef == 1) {
+-			this.sourceComponentRef = 1;
+-			this.targetComponentRef = 2;
+-		} else if (sourceComponentRef == 2) {
+-			this.sourceComponentRef = 2;
+-			this.targetComponentRef = 1;
+-		} else {
+-			throw new IllegalArgumentException("sourceComponentRef must be 1 or 2");
+-		}
++		this.transientId = transientId;
++		this.sourceComponentRef = sourceComponentRef;
+ 		this.sourceTransientGridRefId = sourceTransientGridRefId;
+ 		this.targetTransientGridRefId = targetTransienGridtRefId;
+ 		this.timestep = timestep;
+@@ -90,34 +87,65 @@ public class TransientCouple {
+ 		this.debugMode = debugMode;
+ 		this.enforceWriteRestart = enforceWriteRestart;
+ 	}
++	
++	/**
++	 * Creates a new TransientCouple object with default parameters.
++	 * 
++	 * @param transientId
++	 * @param sourceComponentRef
++	 * @param sourceTransientGridRefId
++	 * @param targetTransienGridtRefId
++	 */
++	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
++			int targetTransienGridtRefId) {
++		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
++				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
++				DebugMode.getDefault(), defaultEnforceWriteRestart);
++	}
++	
+ 
+ 	/**
+-	 * Copy constructor
++	 * Loads (copies) the TransientCouple parameters from other object of TransientCouple
+ 	 * 
+ 	 * @param transientCouple
+ 	 */
+-	public TransientCouple(TransientCouple transientCouple) {
+-		this.transientId = transientCouple.transientId; //TODO check here for multiple component task
+-		this.sourceComponentRef = transientCouple.sourceComponentRef;
+-		this.targetComponentRef = transientCouple.targetComponentRef;
+-		this.sourceTransientGridRefId = transientCouple.sourceTransientGridRefId;
+-		this.targetTransientGridRefId = transientCouple.targetTransientGridRefId;
++	public void loadTransientCoupleData(TransientCouple couple) {
+ 		
+-		Timestep step = transientCouple.timestep;
+-		this.timestep = new Timestep(step.getSource(), step.getTarget(), step.getCouplingPeriod(), 
+-				new String(step.getCouplingOperation().toString()), step.getSourceTimeLag(), step.getTargetTimeLag());
++		//If the couple is even identical to current object, we don't need to update anything
++		//that happens, if we open the CoupleDialog only for single TransientCouple.
++		if (this.equals(couple)) {
++			return;
++		}
++		
++		Timestep step = couple.getTimestep();
++		
++		if (step != null) {
++			this.timestep = new Timestep(step.getSource(), step.getTarget(), step.getCouplingPeriod(), 
++					new String(step.getCouplingOperation().toString()), step.getSourceTimeLag(), step.getTargetTimeLag());
++		} else {
++			this.timestep = Timestep.getDefault();
++		}
+ 
+-		this.useSourceMask = transientCouple.getUseSourceMask();
+-		this.useTargetMask = transientCouple.getUseTargetMask();
+-		this.interpolations = new ArrayList<Interpolation>(transientCouple.getInterpolations());
++		this.useSourceMask = couple.useSourceMask;
++		this.useTargetMask = couple.useTargetMask;
++		
++		if (couple.interpolations != null) {
++			this.interpolations = new ArrayList<Interpolation>(couple.interpolations);
++		}
+ 		
+-		if (transientCouple.maskValue != null) {
+-			this.maskValue = new Double(transientCouple.maskValue.doubleValue());
++		if (couple.maskValue != null) {
++			this.maskValue = new Double(couple.maskValue.doubleValue());
++		}
++
++		if (couple.debugMode != null) {
++			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),
++					couple.debugMode.isAtSourceAfterInterpolation(), 
++					couple.debugMode.isAtTarget());
++		} else {
++			this.debugMode = DebugMode.getDefault();
+ 		}
+-		this.debugMode = new DebugMode(transientCouple.getDebugMode().isAtSourceBeforeInterpolation(),
+-				transientCouple.getDebugMode().isAtSourceAfterInterpolation(), 
+-				transientCouple.getDebugMode().isAtTarget());
+-		this.enforceWriteRestart = transientCouple.enforceWriteRestart;
++		
++		this.enforceWriteRestart = couple.enforceWriteRestart;
+ 	}
+ 
+ 	public int getTransientId() {
+@@ -128,10 +156,6 @@ public class TransientCouple {
+ 		return sourceComponentRef;
+ 	}
+ 
+-	public int getTargetComponentRef() {
+-		return targetComponentRef;
+-	}
+-	
+ 	public int getSourceTransientGridRefId() {
+ 		return sourceTransientGridRefId;
+ 	}
+@@ -197,22 +221,27 @@ public class TransientCouple {
+ 	}
+ 
+ 	/* (non-Javadoc)
+-	 * @see java.lang.Object#hashCode()			//TODO: check hash code and equals method for new parameter useSourceMask
++	 * @see java.lang.Object#hashCode()
+ 	 */
+ 	@Override
+ 	public int hashCode() {
+ 		final int prime = 31;
+ 		int result = 1;
+-		result = prime * result + ((debugMode == null) ? 0 : debugMode.hashCode());
++		result = prime * result
++				+ ((debugMode == null) ? 0 : debugMode.hashCode());
+ 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
+-		result = prime * result + ((interpolations == null) ? 0 : interpolations.hashCode());
+-		result = prime * result + ((maskValue == null) ? 0 : maskValue.hashCode());
++		result = prime * result
++				+ ((interpolations == null) ? 0 : interpolations.hashCode());
++		result = prime * result
++				+ ((maskValue == null) ? 0 : maskValue.hashCode());
+ 		result = prime * result + sourceComponentRef;
+ 		result = prime * result + sourceTransientGridRefId;
+-		result = prime * result + targetComponentRef;
+ 		result = prime * result + targetTransientGridRefId;
+-		result = prime * result + ((timestep == null) ? 0 : timestep.hashCode());
++		result = prime * result
++				+ ((timestep == null) ? 0 : timestep.hashCode());
+ 		result = prime * result + transientId;
++		result = prime * result + (useSourceMask ? 1231 : 1237);
++		result = prime * result + (useTargetMask ? 1231 : 1237);
+ 		return result;
+ 	}
+ 
+@@ -221,63 +250,49 @@ public class TransientCouple {
+ 	 */
+ 	@Override
+ 	public boolean equals(Object obj) {
+-		if (this == obj) {
++		if (this == obj)
+ 			return true;
+-		}
+-		if (obj == null) {
++		if (obj == null)
+ 			return false;
+-		}
+-		if (!(obj instanceof TransientCouple)) {
++		if (getClass() != obj.getClass())
+ 			return false;
+-		}
+ 		TransientCouple other = (TransientCouple) obj;
+ 		if (debugMode == null) {
+-			if (other.debugMode != null) {
++			if (other.debugMode != null)
+ 				return false;
+-			}
+-		} else if (!debugMode.equals(other.debugMode)) {
++		} else if (!debugMode.equals(other.debugMode))
+ 			return false;
+-		}
+-		if (enforceWriteRestart != other.enforceWriteRestart) {
++		if (enforceWriteRestart != other.enforceWriteRestart)
+ 			return false;
+-		}
+ 		if (interpolations == null) {
+-			if (other.interpolations != null) {
++			if (other.interpolations != null)
+ 				return false;
+-			}
+-		} else if (!interpolations.equals(other.interpolations)) {
++		} else if (!interpolations.equals(other.interpolations))
+ 			return false;
+-		}
+ 		if (maskValue == null) {
+-			if (other.maskValue != null) {
++			if (other.maskValue != null)
+ 				return false;
+-			}
+-		} else if (!maskValue.equals(other.maskValue)) {
+-			return false;
+-		}
+-		if (sourceComponentRef != other.sourceComponentRef) {
++		} else if (!maskValue.equals(other.maskValue))
+ 			return false;
+-		}
+-		if (sourceTransientGridRefId != other.sourceTransientGridRefId) {
++		if (sourceComponentRef != other.sourceComponentRef)
+ 			return false;
+-		}
+-		if (targetComponentRef != other.targetComponentRef) {
++		if (sourceTransientGridRefId != other.sourceTransientGridRefId)
+ 			return false;
+-		}
+-		if (targetTransientGridRefId != other.targetTransientGridRefId) {
++		if (targetTransientGridRefId != other.targetTransientGridRefId)
+ 			return false;
+-		}
+ 		if (timestep == null) {
+-			if (other.timestep != null) {
++			if (other.timestep != null)
+ 				return false;
+-			}
+-		} else if (!timestep.equals(other.timestep)) {
++		} else if (!timestep.equals(other.timestep))
+ 			return false;
+-		}
+-		if (transientId != other.transientId) {
++		if (transientId != other.transientId)
++			return false;
++		if (useSourceMask != other.useSourceMask)
++			return false;
++		if (useTargetMask != other.useTargetMask)
+ 			return false;
+-		}
+ 		return true;
+ 	}
+ 	
++	
+ }
+diff --git a/gui/src/de/mpg/mpimet/yacgui/xml/interpolation/Interpolation.java b/gui/src/de/mpg/mpimet/yacgui/xml/interpolation/Interpolation.java
+index e7fb38a..df525e4 100644
+--- a/gui/src/de/mpg/mpimet/yacgui/xml/interpolation/Interpolation.java
++++ b/gui/src/de/mpg/mpimet/yacgui/xml/interpolation/Interpolation.java
+@@ -59,4 +59,15 @@ public abstract class Interpolation {
+ 		}
+ 		return true;
+ 	}
++
++	/* (non-Javadoc)
++	 * @see java.lang.Object#toString()
++	 */
++	@Override
++	public String toString() {
++		return "Interpolation [method=" + method + ", attributesNumber="
++				+ attributesNumber + "]";
++	}
++	
++	
+ }

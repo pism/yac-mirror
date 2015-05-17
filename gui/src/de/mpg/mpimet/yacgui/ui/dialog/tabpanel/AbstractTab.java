@@ -1,5 +1,6 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
+import java.awt.BorderLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -12,7 +13,7 @@ import javax.swing.border.EmptyBorder;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
-public abstract class TabPanel extends JPanel {
+public abstract class AbstractTab extends JPanel {
 	
 	public interface OnSaveButtonClickListener {
 		void onSaveButtonClick();
@@ -21,7 +22,7 @@ public abstract class TabPanel extends JPanel {
 	private static final long serialVersionUID = 2049961763853894034L;
 
 	private static final String LABEL_SAVE = "Save";
-	private static final String LABEL_CLOSE = "Close";
+	private static final String LABEL_CANCEL = "Cancel";
 	
 	protected OnSaveButtonClickListener onSaveButtonClickListener;
 	
@@ -34,7 +35,7 @@ public abstract class TabPanel extends JPanel {
 	
 	protected WindowSizeListener windowSizeListener;
 
-	public TabPanel(OnSaveButtonClickListener saveButtonListener, WindowSizeListener listener, 
+	public AbstractTab(OnSaveButtonClickListener saveButtonListener, WindowSizeListener listener, 
 			String dialogDescription, TransientCouple transientCouple) {
 		this.onSaveButtonClickListener = saveButtonListener;
 		this.windowSizeListener = listener;
@@ -42,9 +43,30 @@ public abstract class TabPanel extends JPanel {
 		this.transientCouple = transientCouple;
 	}
 	
-	protected abstract void createLayout();
+	protected void createLayout() {
+		setLayout(new BorderLayout(5, 5));
+		add(createCaptionPanel(), BorderLayout.PAGE_START);
+		add(createCenterPanel(), BorderLayout.CENTER);
+		add(createButtonsPanel(), BorderLayout.PAGE_END);
+		pack();
+	}
 	
-	protected JPanel createBottomPanel() {
+	protected JPanel createCaptionPanel() {
+		JPanel headlinePanel = new JPanel();
+		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
+		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+		JLabel label = new JLabel(convertToMultiline(dialogDescription));
+		headlinePanel.add(label);
+		return headlinePanel;
+	}
+	
+	public static String convertToMultiline(String orig) {
+	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
+	}
+	
+	protected abstract JPanel createCenterPanel();
+	
+	protected JPanel createButtonsPanel() {
 		JPanel bottom = new JPanel();
 		final JButton saveButton = new JButton(LABEL_SAVE);
 		saveButton.addActionListener(new ActionListener() {
@@ -56,38 +78,18 @@ public abstract class TabPanel extends JPanel {
 			}
 		});
 		bottom.add(saveButton);
-		final JButton closeButton = new JButton(LABEL_CLOSE);
+		final JButton closeButton = new JButton(LABEL_CANCEL);
 		closeButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				((CouplingDialog) TabPanel.this.windowSizeListener).dispose();
+				((CouplingDialog) AbstractTab.this.windowSizeListener).dispose();
 			}
 		});
 		bottom.add(closeButton);
 		return bottom;
 	}
 	
-	protected JPanel createHeadlinePanel() {
-		JPanel headlinePanel = new JPanel();
-		headlinePanel.setLayout(new BoxLayout(headlinePanel, BoxLayout.PAGE_AXIS));
-		headlinePanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-		JLabel label = new JLabel(convertToMultiline(dialogDescription));
-		headlinePanel.add(label);
-		return headlinePanel;
-	}	
-	
-	protected static JPanel createCenterPanel() {
-		JPanel centerPanel = new JPanel();
-		centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.PAGE_AXIS));
-		centerPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-		return centerPanel;
-	}
-	
 	protected void pack() {
 		windowSizeListener.updateWindowSize();
-	}
-	
-	public static String convertToMultiline(String orig) {
-	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
 	}
 }

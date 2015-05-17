@@ -207,34 +207,18 @@ public class Coupling {
 		return couples;
 	}
 
-	/**
-	 * @param components
-	 *            the components to set
-	 */
 	public void setComponents(Map<Integer, Component> components) {
 		this.components = components;
 	}
 
-	/**
-	 * @param transients
-	 *            the transients to set
-	 */
 	public void setTransients(Map<Integer, Transient> transients) {
 		this.transients = transients;
 	}
 
-	/**
-	 * @param grids
-	 *            the grids to set
-	 */
 	public void setGrids(Map<Integer, Grid> grids) {
 		this.grids = grids;
 	}
 
-	/**
-	 * @param dates
-	 *            the dates to set
-	 */
 	public void setDates(Dates dates) {
 		this.dates = dates;
 	}
@@ -255,10 +239,6 @@ public class Coupling {
 		this.rootRedirect = rootRedirect;
 	}
 
-	/**
-	 * @param timestepUnit
-	 *            the timestepUnit to set
-	 */
 	public void setTimestepUnit(TimestepUnit timestepUnit) {
 		this.timestepUnit = timestepUnit;
 	}

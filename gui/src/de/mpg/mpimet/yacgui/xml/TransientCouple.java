@@ -9,19 +9,25 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 /**
  * Java representation of {@code <transient_couple>} xml element.
  * 
- * @author Maxim Yastremsky, Teresa Holfeld
+ * @author Maxim Yastremsky
  *
  */
+/**
+ * @author Maxim Yastremsky
+ */
 public class TransientCouple {
+	
+	//default values for new couple
+	private static boolean defaultUseSourceMask = true;
+	private static boolean defaultUseTargetMask = true;
+	private static boolean defaultEnforceWriteRestart = false;
+	//end of default value set
 	
 	/** ID referencing same Transient on both sides */
 	private int transientId;
 	
-	/** sourceComponentRef component: {1,2} */
+	/** sourceComponentRef */
 	private int sourceComponentRef;
-	
-	/** targetComponentRef component: {1,2} */
-	private int targetComponentRef;
 	
 	/** ID referencing TransientGridRef on sourceComponentRef side */
 	private int sourceTransientGridRefId;
@@ -69,17 +75,8 @@ public class TransientCouple {
 			int targetTransienGridtRefId, Timestep timestep, boolean useSourceMask,
 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
 			DebugMode debugMode, boolean enforceWriteRestart) {
-		
-		this.transientId = transientId; //TODO check here for multiple component task
-		if (sourceComponentRef == 1) {
-			this.sourceComponentRef = 1;
-			this.targetComponentRef = 2;
-		} else if (sourceComponentRef == 2) {
-			this.sourceComponentRef = 2;
-			this.targetComponentRef = 1;
-		} else {
-			throw new IllegalArgumentException("sourceComponentRef must be 1 or 2");
-		}
+		this.transientId = transientId;
+		this.sourceComponentRef = sourceComponentRef;
 		this.sourceTransientGridRefId = sourceTransientGridRefId;
 		this.targetTransientGridRefId = targetTransienGridtRefId;
 		this.timestep = timestep;
@@ -90,34 +87,65 @@ public class TransientCouple {
 		this.debugMode = debugMode;
 		this.enforceWriteRestart = enforceWriteRestart;
 	}
+	
+	/**
+	 * Creates a new TransientCouple object with default parameters.
+	 * 
+	 * @param transientId
+	 * @param sourceComponentRef
+	 * @param sourceTransientGridRefId
+	 * @param targetTransienGridtRefId
+	 */
+	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
+			int targetTransienGridtRefId) {
+		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
+				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
+				DebugMode.getDefault(), defaultEnforceWriteRestart);
+	}
+	
 
 	/**
-	 * Copy constructor
+	 * Loads (copies) the TransientCouple parameters from other object of TransientCouple
 	 * 
 	 * @param transientCouple
 	 */
-	public TransientCouple(TransientCouple transientCouple) {
-		this.transientId = transientCouple.transientId; //TODO check here for multiple component task
-		this.sourceComponentRef = transientCouple.sourceComponentRef;
-		this.targetComponentRef = transientCouple.targetComponentRef;
-		this.sourceTransientGridRefId = transientCouple.sourceTransientGridRefId;
-		this.targetTransientGridRefId = transientCouple.targetTransientGridRefId;
+	public void loadTransientCoupleData(TransientCouple couple) {
 		
-		Timestep step = transientCouple.timestep;
-		this.timestep = new Timestep(step.getSource(), step.getTarget(), step.getCouplingPeriod(), 
-				new String(step.getCouplingOperation().toString()), step.getSourceTimeLag(), step.getTargetTimeLag());
-
-		this.useSourceMask = transientCouple.getUseSourceMask();
-		this.useTargetMask = transientCouple.getUseTargetMask();
-		this.interpolations = new ArrayList<Interpolation>(transientCouple.getInterpolations());
-		
-		if (transientCouple.maskValue != null) {
-			this.maskValue = new Double(transientCouple.maskValue.doubleValue());
+		//If the couple is even identical to current object, we don't need to update anything
+		//that happens, if we open the CoupleDialog only for single TransientCouple.
+		if (this.equals(couple)) {
+			return;
 		}
-		this.debugMode = new DebugMode(transientCouple.getDebugMode().isAtSourceBeforeInterpolation(),
-				transientCouple.getDebugMode().isAtSourceAfterInterpolation(), 
-				transientCouple.getDebugMode().isAtTarget());
-		this.enforceWriteRestart = transientCouple.enforceWriteRestart;
+		
+		Timestep step = couple.getTimestep();
+		
+		if (step != null) {
+			this.timestep = new Timestep(step.getSource(), step.getTarget(), step.getCouplingPeriod(), 
+					new String(step.getCouplingOperation().toString()), step.getSourceTimeLag(), step.getTargetTimeLag());
+		} else {
+			this.timestep = Timestep.getDefault();
+		}
+
+		this.useSourceMask = couple.useSourceMask;
+		this.useTargetMask = couple.useTargetMask;
+		
+		if (couple.interpolations != null) {
+			this.interpolations = new ArrayList<Interpolation>(couple.interpolations);
+		}
+		
+		if (couple.maskValue != null) {
+			this.maskValue = new Double(couple.maskValue.doubleValue());
+		}
+
+		if (couple.debugMode != null) {
+			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),
+					couple.debugMode.isAtSourceAfterInterpolation(), 
+					couple.debugMode.isAtTarget());
+		} else {
+			this.debugMode = DebugMode.getDefault();
+		}
+		
+		this.enforceWriteRestart = couple.enforceWriteRestart;
 	}
 
 	public int getTransientId() {
@@ -128,10 +156,6 @@ public class TransientCouple {
 		return sourceComponentRef;
 	}
 
-	public int getTargetComponentRef() {
-		return targetComponentRef;
-	}
-	
 	public int getSourceTransientGridRefId() {
 		return sourceTransientGridRefId;
 	}
@@ -197,22 +221,27 @@ public class TransientCouple {
 	}
 
 	/* (non-Javadoc)
-	 * @see java.lang.Object#hashCode()			//TODO: check hash code and equals method for new parameter useSourceMask
+	 * @see java.lang.Object#hashCode()
 	 */
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result + ((debugMode == null) ? 0 : debugMode.hashCode());
+		result = prime * result
+				+ ((debugMode == null) ? 0 : debugMode.hashCode());
 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
-		result = prime * result + ((interpolations == null) ? 0 : interpolations.hashCode());
-		result = prime * result + ((maskValue == null) ? 0 : maskValue.hashCode());
+		result = prime * result
+				+ ((interpolations == null) ? 0 : interpolations.hashCode());
+		result = prime * result
+				+ ((maskValue == null) ? 0 : maskValue.hashCode());
 		result = prime * result + sourceComponentRef;
 		result = prime * result + sourceTransientGridRefId;
-		result = prime * result + targetComponentRef;
 		result = prime * result + targetTransientGridRefId;
-		result = prime * result + ((timestep == null) ? 0 : timestep.hashCode());
+		result = prime * result
+				+ ((timestep == null) ? 0 : timestep.hashCode());
 		result = prime * result + transientId;
+		result = prime * result + (useSourceMask ? 1231 : 1237);
+		result = prime * result + (useTargetMask ? 1231 : 1237);
 		return result;
 	}
 
@@ -221,63 +250,49 @@ public class TransientCouple {
 	 */
 	@Override
 	public boolean equals(Object obj) {
-		if (this == obj) {
+		if (this == obj)
 			return true;
-		}
-		if (obj == null) {
+		if (obj == null)
 			return false;
-		}
-		if (!(obj instanceof TransientCouple)) {
+		if (getClass() != obj.getClass())
 			return false;
-		}
 		TransientCouple other = (TransientCouple) obj;
 		if (debugMode == null) {
-			if (other.debugMode != null) {
+			if (other.debugMode != null)
 				return false;
-			}
-		} else if (!debugMode.equals(other.debugMode)) {
+		} else if (!debugMode.equals(other.debugMode))
 			return false;
-		}
-		if (enforceWriteRestart != other.enforceWriteRestart) {
+		if (enforceWriteRestart != other.enforceWriteRestart)
 			return false;
-		}
 		if (interpolations == null) {
-			if (other.interpolations != null) {
+			if (other.interpolations != null)
 				return false;
-			}
-		} else if (!interpolations.equals(other.interpolations)) {
+		} else if (!interpolations.equals(other.interpolations))
 			return false;
-		}
 		if (maskValue == null) {
-			if (other.maskValue != null) {
+			if (other.maskValue != null)
 				return false;
-			}
-		} else if (!maskValue.equals(other.maskValue)) {
+		} else if (!maskValue.equals(other.maskValue))
 			return false;
-		}
-		if (sourceComponentRef != other.sourceComponentRef) {
+		if (sourceComponentRef != other.sourceComponentRef)
 			return false;
-		}
-		if (sourceTransientGridRefId != other.sourceTransientGridRefId) {
+		if (sourceTransientGridRefId != other.sourceTransientGridRefId)
 			return false;
-		}
-		if (targetComponentRef != other.targetComponentRef) {
+		if (targetTransientGridRefId != other.targetTransientGridRefId)
 			return false;
-		}
-		if (targetTransientGridRefId != other.targetTransientGridRefId) {
-			return false;
-		}
 		if (timestep == null) {
-			if (other.timestep != null) {
+			if (other.timestep != null)
 				return false;
-			}
-		} else if (!timestep.equals(other.timestep)) {
+		} else if (!timestep.equals(other.timestep))
 			return false;
-		}
-		if (transientId != other.transientId) {
+		if (transientId != other.transientId)
 			return false;
-		}
+		if (useSourceMask != other.useSourceMask)
+			return false;
+		if (useTargetMask != other.useTargetMask)
+			return false;
 		return true;
 	}
+	
 	
 }

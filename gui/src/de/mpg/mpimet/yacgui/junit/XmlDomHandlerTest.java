@@ -323,7 +323,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <transient_couple> 1
 			assertTrue(tc1.getTransientId() == 1);
 			assertTrue(tc1.getSourceComponentRef() == 1);
-			assertTrue(tc1.getTargetComponentRef() == 2);
 			assertTrue(tc1.getSourceTransientGridRefId() == 1);
 			assertTrue(tc1.getTargetTransientGridRefIf() == 1);
 			assertTrue(tc1.getTimestep().getSource() == 10);
@@ -345,7 +344,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <transient_couple> 2
 			assertTrue(tc2.getTransientId() == 3);
 			assertTrue(tc2.getSourceComponentRef() == 2);
-			assertTrue(tc2.getTargetComponentRef() == 1);
 			assertTrue(tc2.getSourceTransientGridRefId() == 3);
 			assertTrue(tc2.getTargetTransientGridRefIf() == 3);
 			assertTrue(tc2.getTimestep().getSource() == 10);

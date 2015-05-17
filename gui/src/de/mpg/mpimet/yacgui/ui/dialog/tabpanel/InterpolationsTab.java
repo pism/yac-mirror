@@ -1,6 +1,5 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -18,12 +17,14 @@ import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationU
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
-public class InterpolationTabPanel extends TabPanel implements InterpolationUpdateListener {
+public class InterpolationsTab extends AbstractTab implements InterpolationUpdateListener {
 	
 	private static final long serialVersionUID = -7108123285574614990L;
 
 	private static final String LABEL_USE_SOURCE_MASK = "Use source mask: ";
 	private static final String LABEL_USE_TARGET_MASK = "Use target mask: ";
+
+	private static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
 
 	private JPanel interpltnsContainerPanel;
 	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
@@ -33,7 +34,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
 
-	public InterpolationTabPanel(OnSaveButtonClickListener onSaveButtonClickListener, 
+	public InterpolationsTab(OnSaveButtonClickListener onSaveButtonClickListener, 
 			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
 		createLayout();
@@ -46,29 +47,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	}
 
 	@Override
-	protected void createLayout() {
-		setLayout(new BorderLayout(5, 5));
-
-		// top: headline
-		JPanel top = createHeadlinePanel();
-
-		// center
-		JPanel center = createCenterPanel();
-		
-		// center: interpolation methods
-		JPanel interpolationMethods = createInterpolationPanels();
-		center.add(interpolationMethods);
-
-		// bottom
-		JPanel bottom = createBottomPanel();
-
-		add(top, BorderLayout.PAGE_START);
-		add(center, BorderLayout.CENTER);
-		add(bottom, BorderLayout.PAGE_END);
-		pack();
-	}
-	
-	private JPanel createInterpolationPanels() {
+	protected JPanel createCenterPanel() {
 		// intermediate JPanel to hold the label and "more" Button
 		JPanel intermediatePanel = new JPanel();
 		intermediatePanel.setLayout(new BoxLayout(intermediatePanel, BoxLayout.PAGE_AXIS));
@@ -102,12 +81,12 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		
 		if (transientCouple.getInterpolations() != null && transientCouple.getInterpolations().size() > 0) {
 			for (Interpolation interpolation : transientCouple.getInterpolations()) {
-				addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++, interpolation));
+				addInterpolationPanel(new InterpolationPanel(this, interpNumber++, interpolation));
 			}
 		} 
 		
-		while (interpolationPanelsList.size() < 3) { //by default three interpolation to be shown
-			addInterpolationOptionPanel(new InterpolationPanel(this, interpNumber++));
+		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
+			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
 		}
 		
 		// add them to the intermediate panel
@@ -119,7 +98,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		newButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				addInterpolationOptionPanel(new InterpolationPanel(InterpolationTabPanel.this, interpNumber++));
+				addInterpolationPanel(new InterpolationPanel(InterpolationsTab.this, interpNumber++));
 				onInterpolationUpdate();
 			}
 		});
@@ -128,7 +107,7 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 		return intermediatePanel;
 	}
 
-	private void addInterpolationOptionPanel(InterpolationPanel panel) {
+	private void addInterpolationPanel(InterpolationPanel panel) {
 		interpltnsContainerPanel.add(panel);
 		interpolationPanelsList.add(panel);
 	}
@@ -136,6 +115,26 @@ public class InterpolationTabPanel extends TabPanel implements InterpolationUpda
 	@Override
 	public void onInterpolationUpdate() {
 		windowSizeListener.updateWindowSize();
+	}
+	
+	@Override
+	public void onInterpolationRemoved(InterpolationPanel panel) {
+		if (interpolationPanelsList.size() > DEFAULT_INTERPOLATIONS_NUMBER) {
+			//get the index of panel in the list
+			int index = interpolationPanelsList.indexOf(panel);
+			
+			interpolationPanelsList.remove(panel);
+			interpltnsContainerPanel.remove(panel);
+			
+			//update indexes of all next interpolation panels
+			int i = index;
+			for (; i < interpolationPanelsList.size(); i++) {
+				interpolationPanelsList.get(i).setNewIndex(i);
+			}
+			interpNumber = i;
+			
+			onInterpolationUpdate();
+		}
 	}
 
 	private List<Interpolation> getInterpolations() {

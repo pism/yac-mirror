@@ -4,11 +4,11 @@ import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationTabPanel;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTabPanel;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TabPanel.OnSaveButtonClickListener;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TabPanel.WindowSizeListener;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTabPanel;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.OnSaveButtonClickListener;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.WindowSizeListener;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 public class CouplingDialog extends JDialog implements WindowSizeListener, OnSaveButtonClickListener {
@@ -19,9 +19,9 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 	private static final String TIMESTEP = "Timestep";
 	private static final String MORE = "More";
 	
-	private InterpolationTabPanel interpolationTabPanel;
-	private TimestepTabPanel timestepTabPanel;
-	private MoreTabPanel moreTabPanel;
+	private InterpolationsTab interpolationsTab;
+	private TimestepTab timestepTab;
+	private MoreTab moreTab;
 	
 	private TransientCouple transientCouple;
 	
@@ -32,14 +32,14 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 		
 		setTitle(dialogCaption);
 		
-		interpolationTabPanel = new InterpolationTabPanel(this, this, dialogDescription, transientCouple);
-		timestepTabPanel = new TimestepTabPanel(this, this, dialogDescription, transientCouple);
-		moreTabPanel = new MoreTabPanel(this, this, dialogDescription, transientCouple);
+		interpolationsTab = new InterpolationsTab(this, this, dialogDescription, transientCouple);
+		timestepTab = new TimestepTab(this, this, dialogDescription, transientCouple);
+		moreTab = new MoreTab(this, this, dialogDescription, transientCouple);
 		
 		JTabbedPane tabbedPane = new JTabbedPane();
-		tabbedPane.addTab(INTERPOLATION, interpolationTabPanel);
-		tabbedPane.addTab(TIMESTEP, timestepTabPanel);
-		tabbedPane.addTab(MORE, moreTabPanel);
+		tabbedPane.addTab(INTERPOLATION, interpolationsTab);
+		tabbedPane.addTab(TIMESTEP, timestepTab);
+		tabbedPane.addTab(MORE, moreTab);
 		setContentPane(tabbedPane);
 		pack();
 	}
@@ -51,9 +51,9 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 
 	@Override
 	public void onSaveButtonClick() {
-		interpolationTabPanel.collectData();
-		timestepTabPanel.collectData();
-		moreTabPanel.collectData();
+		interpolationsTab.collectData();
+		timestepTab.collectData();
+		moreTab.collectData();
 		
 		GuiController.getInstance().setTransientCoupleData(transientCouple);
 	}
