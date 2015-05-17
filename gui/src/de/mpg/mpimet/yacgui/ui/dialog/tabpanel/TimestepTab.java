@@ -3,8 +3,6 @@ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -136,7 +134,7 @@ public class TimestepTab extends AbstractTab {
 		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
 		
 		//default button
-		JButton defaultTimestepBut = new JButton();
+		final JButton defaultTimestepBut = new JButton();
 		defaultTimestepBut.setAlignmentX(Component.RIGHT_ALIGNMENT);
 		if (!Timestep.hasUserDefaultTimestep()) {
 			defaultTimestepBut.setText(USE_AS_DEFAULT_LABEL);

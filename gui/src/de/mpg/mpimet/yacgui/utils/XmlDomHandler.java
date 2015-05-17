@@ -33,14 +33,14 @@ import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
+import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
-import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
 

@@ -79,10 +79,9 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	}
 
 	/**
+	 * Loads transient panels data to component panel
 	 * 
-	 * 
-	 * @param transientStandardNames
-	 * @param gridNames
+	 * @param panelDataList - list of panels data
 	 */
 	public void loadTransientPanelsData(List<TransientPanelData> panelDataList) {
 		transientPanels.clear();

@@ -10,10 +10,6 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
  * Java representation of {@code <transient_couple>} xml element.
  * 
  * @author Maxim Yastremsky
- *
- */
-/**
- * @author Maxim Yastremsky
  */
 public class TransientCouple {
 	
@@ -102,12 +98,11 @@ public class TransientCouple {
 				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
 				DebugMode.getDefault(), defaultEnforceWriteRestart);
 	}
-	
 
 	/**
 	 * Loads (copies) the TransientCouple parameters from other object of TransientCouple
 	 * 
-	 * @param transientCouple
+	 * @param couple - donor couple
 	 */
 	public void loadTransientCoupleData(TransientCouple couple) {
 		
