@@ -80,10 +80,10 @@ struct field_interpolation_gen_src_tags {
 
 static void
 field_interpolation_src_put(struct field_interpolation * interpolation,
-                            double *** data);
+                            double **** data, int collection_size);
 static void
 field_interpolation_src_get(struct field_interpolation * interpolation,
-                            double ** data);
+                            double *** data, int collection_size);
 static void
 field_interpolation_src_delete(struct field_interpolation * interpolation);
 
@@ -2133,7 +2133,7 @@ field_interpolation_gen_src_get_field_interpolation
 
 static void
 field_interpolation_src_put(struct field_interpolation * interpolation,
-                            double *** data) {
+                            double **** data, int collection_size) {
 
    struct field_interpolation_src * interp_src;
 
@@ -2145,7 +2145,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
     malloc(interp_src->interp_data->total_num_interpolated_points *
            sizeof(*interpolated_data));
 
-   unsigned i, j;
+   unsigned h, i, j;
    double *** extended_data; // data array extended by additional data from
                              // other source processes
 
@@ -2153,6 +2153,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
                           sizeof(*extended_data));
    extended_data[0] = malloc(interp_src->interp_data->num_pointsets *
                              sizeof(**extended_data));
+
    for (i = 0; i < interp_src->interp_data->num_pointsets; ++i)
       if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
          extended_data[0][i] =
@@ -2162,51 +2163,74 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       else
          extended_data[0][i] = NULL;
 
-   for (i = 0; i < interp_src->interp_data->num_subdomains; ++i)
-      extended_data[i+1] = data[i];
+   double ** send_buffer;
 
-   // do pre interpolation communication
-   exchange_halo_data(interp_src->interp_data,
-                      interp_src->tags.halo_exchange_send,
-                      interp_src->tags.halo_exchange_recv,
-                      (void***)extended_data,
-                      COMM_DBLE);
+   send_buffer = malloc ( interp_src->interp_data->send_list.num_elements * sizeof(*send_buffer));
 
-   // execute interpolation plan
-   yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
-                                          extended_data, interpolated_data);
+   for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i)
+      send_buffer[i] = malloc ( collection_size * interp_src->interp_data->send_list.num_deps_per_element[i] *
+                                sizeof(*(send_buffer[i])));
+
+   for (h = 0; h < collection_size; ++h) {
+
+       for (i = 0; i < interp_src->interp_data->num_subdomains; ++i)
+           extended_data[i+1] = data[h][i];
+
+       // do pre interpolation communication
+       exchange_halo_data(interp_src->interp_data,
+                          interp_src->tags.halo_exchange_send,
+                          interp_src->tags.halo_exchange_recv,
+                          (void***)extended_data,
+                          COMM_DBLE);
+
+       // execute interpolation plan
+       yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
+                                              extended_data, interpolated_data);
+
+       //----------------
+       // collect results
+       //----------------
+
+       for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i) {
+
+           if (interp_src->interp_data->send_list.num_deps_per_element[i] == 0)
+                   continue;
+
+           unsigned const * send_points;
+           unsigned num_points_to_send;
+
+           send_points =
+               yac_get_dependencies_of_element(interp_src->interp_data->send_list, i);
+
+           num_points_to_send = interp_src->interp_data->send_list.num_deps_per_element[i];
+
+           for (j = 0; j < num_points_to_send; ++j)
+               send_buffer[i][h*num_points_to_send+j] = interpolated_data[send_points[j]];
+       }
+   }
 
    //-------------------
    // distribute results
    //-------------------
 
-   double * send_buffer;
-
-   send_buffer = malloc(interp_src->interp_data->max_send_buffer_size *
-                        sizeof(*send_buffer));
-
    for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i) {
 
-      if (interp_src->interp_data->send_list.num_deps_per_element[i] == 0)
-         continue;
+       if (interp_src->interp_data->send_list.num_deps_per_element[i] == 0) {
+           free(send_buffer[i]);
+           continue;
+       }
 
-      unsigned const * send_points;
-      unsigned num_points_to_send;
+       unsigned num_points_to_send =
+           collection_size * interp_src->interp_data->send_list.num_deps_per_element[i];
 
-      send_points =
-        yac_get_dependencies_of_element(interp_src->interp_data->send_list, i);
-      num_points_to_send =
-        interp_src->interp_data->send_list.num_deps_per_element[i];
-
-      for (j = 0; j < num_points_to_send; ++j)
-         send_buffer[j] = interpolated_data[send_points[j]];
-
-      yac_comm_bsend(send_buffer, num_points_to_send, COMM_DBLE,
-                     interp_src->interp_data->send_ranks[i],
-                     interp_src->tags.put, interp_src->interp_data->comm);
+       yac_comm_bsend(send_buffer[i], num_points_to_send, COMM_DBLE,
+                      interp_src->interp_data->send_ranks[i],
+                      interp_src->tags.put, interp_src->interp_data->comm);
+       free(send_buffer[i]);
    }
 
    free(send_buffer);
+
    for (i = 0; i < interp_src->interp_data->num_pointsets; ++i)
       free(extended_data[0][i]);
    free(extended_data[0]);
@@ -2216,7 +2240,7 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
 
 static void
 field_interpolation_src_get(struct field_interpolation * interpolation,
-                            double ** data) {
+                            double *** data, int collection_size) {
 
    yac_internal_abort_message("ERROR: get operation is not defined for a source field "
                               "interpolation\n", __FILE__, __LINE__);

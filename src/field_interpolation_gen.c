@@ -121,8 +121,8 @@ void yac_enddef_field_interpolation_gen
 
 struct field_interpolation *
 yac_get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
-                        char const * local_field_name,
-                        char const * remote_field_name) {
+                            char const * local_field_name,
+                            char const * remote_field_name) {
 
   return
     interpolation_gen->vtable->get_field_interpolation(interpolation_gen,
@@ -136,14 +136,14 @@ void yac_delete_field_interpolation_gen
    interpolation_gen->vtable->delete(interpolation_gen);
 }
 
-void yac_put_field(struct field_interpolation * interpolation, double *** data) {
+void yac_put_field(struct field_interpolation * interpolation, double **** data, int collection_size) {
 
-   interpolation->vtable->put(interpolation, data);
+   interpolation->vtable->put(interpolation, data, collection_size);
 }
 
-void yac_get_field(struct field_interpolation * interpolation, double ** data) {
+void yac_get_field(struct field_interpolation * interpolation, double *** data, int collection_size) {
 
-   interpolation->vtable->get(interpolation, data);
+   interpolation->vtable->get(interpolation, data, collection_size);
 }
 
 void yac_delete_field_interpolation(struct field_interpolation * interpolation) {

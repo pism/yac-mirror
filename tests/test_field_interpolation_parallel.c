@@ -274,15 +274,17 @@ void source_main(struct communicator * global_comm,
    // do the interpolation
    //---------------------
 
-   double ** source_data[2];
+   double *** source_data[1];
 
    double source_field_p0_subdomain0[] = { 0, 1,-1,
                                            6, 7, 8,
                                           -1,13,-1};
    double * source_field_p0_subdomain0_[1] = {source_field_p0_subdomain0};
+
    double source_field_p0_subdomain1[] = {12,-1,14,-1,-1,-1,
                                           18,19,20,21,22,-1,
                                           24,25,26,27,28,29};
+
    double * source_field_p0_subdomain1_[1] = {source_field_p0_subdomain1};
 
    double source_field_p1[] = { 2, 3, 4, 5,
@@ -291,16 +293,19 @@ void source_main(struct communicator * global_comm,
                                -1,-1,-1,23};
    double * source_field_p1_[1] = {source_field_p1};
 
-   if (my_rank == 0) {
+   double ** source_field_p0_subdomain0__[2];
 
-      source_data[0] = source_field_p0_subdomain0_;
-      source_data[1] = source_field_p0_subdomain1_;
+   if (my_rank == 0) {
+	   source_field_p0_subdomain0__[0] = source_field_p0_subdomain0_;
+	   source_field_p0_subdomain0__[1] = source_field_p0_subdomain1_;
    } else {
-      source_data[0] = source_field_p1_;
-      source_data[1] = NULL;
+	   source_field_p0_subdomain0__[0] = source_field_p1_;
+	   source_field_p0_subdomain0__[1] = NULL;
    }
 
-   yac_put_field(interpolation, source_data);
+   source_data[0] = source_field_p0_subdomain0__;
+
+   yac_put_field(interpolation, source_data, 1);
 
    //--------
    // cleanup
@@ -439,9 +444,10 @@ void target_main(struct communicator * global_comm,
                               -1,-1,-1,-1,
                               -1,-1,-1,-1,
                               -1,-1,-1,-1};
-   double * target_data[1] = {target_field};
+   double * target_field_[1] = {target_field};
+   double ** target_data[1] = {target_field_};
 
-   yac_get_field(interpolation, target_data);
+   yac_get_field(interpolation, target_data, 1);
 
    //----------------------------
    // check interpolation results
@@ -460,7 +466,7 @@ void target_main(struct communicator * global_comm,
    unsigned i;
 
    for (i = 0; i < field_size[my_rank]; ++i)
-      if (target_data[0][i] != ref_target_data[my_rank][i])
+      if (target_data[0][0][i] != ref_target_data[my_rank][i])
          PUT_ERR("error in interpolated data on target side\n");
 
    //---------
