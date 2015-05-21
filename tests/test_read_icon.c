@@ -80,13 +80,11 @@ void get_grid_xyz_coordinates(struct grid * grid, double * points) {
    unsigned i, num_corners;
    double lon, lat;
 
-   double const rad = M_PI / 180.0;
-
    num_corners = yac_get_num_grid_corners(grid);
 
    for (i = 0; i < num_corners; ++i) {
-      lon = yac_get_corner_x_coord(grid, i) * rad;
-      lat = yac_get_corner_y_coord(grid, i) * rad;
+      lon = yac_get_corner_x_coord(grid, i);
+      lat = yac_get_corner_y_coord(grid, i);
       LLtoXYZ(lon, lat, points + 3 * i);
    }
 }
