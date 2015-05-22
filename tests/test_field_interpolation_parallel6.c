@@ -242,13 +242,14 @@ void submain_tgt(struct communicator * global_comm,
       //---------------------
 
       double target_field[NUM_CELLS_X][NUM_CELLS_Y];
-      double * target_data = &target_field[0][0];
+      double * target_field_ = &target_field[0][0];
+      double ** target_data = &target_field_;
 
       for (unsigned i = 0; i < NUM_CELLS_Y; ++i)
         for (unsigned j = 0; j < NUM_CELLS_X; ++j)
           target_field[i][j] = -1;
 
-      yac_get_field(interpolation, &target_data);
+      yac_get_field(interpolation, &target_data, 1);
 
       //---------------------------
       // check interpolation result
@@ -542,9 +543,10 @@ void submain_src(struct communicator * global_comm,
                                             ((double)-1);
 
       double * source_field_subdomain_data = &source_field_point_data[0][0];
-      double ** source_data = &source_field_subdomain_data;
+      double ** source_field_subdomain_data_ = &source_field_subdomain_data;
+      double *** source_data = &source_field_subdomain_data_;
 
-      yac_put_field(interpolation, &source_data);
+      yac_put_field(interpolation, &source_data, 1);
 
       //---------
       // clean up

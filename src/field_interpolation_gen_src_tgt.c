@@ -51,10 +51,10 @@ static struct field_interpolation_gen_vtable field_interpolation_gen_src_tgt_vta
 
 static void
 field_interpolation_src_tgt_put(struct field_interpolation * interpolation_gen,
-                                double *** data);
+                                double **** data, int collection_size);
 static void
 field_interpolation_src_tgt_get(struct field_interpolation * interpolation_gen,
-                                double ** data);
+                                double *** data, int collection_size);
 static void
 field_interpolation_src_tgt_delete(struct field_interpolation * interpolation);
 
@@ -174,24 +174,24 @@ field_interpolation_gen_src_tgt_enddef(struct field_interpolation_gen * interpol
 
 static void
 field_interpolation_src_tgt_put(struct field_interpolation * interpolation,
-                                double *** data) {
+                                double **** data, int collection_size) {
 
    struct field_interpolation_src_tgt * inter_src_tgt;
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   inter_src_tgt->inter_src->vtable->put(inter_src_tgt->inter_src, data);
+   inter_src_tgt->inter_src->vtable->put(inter_src_tgt->inter_src, data, collection_size);
 }
 
 static void
 field_interpolation_src_tgt_get(struct field_interpolation * interpolation,
-                                double ** data) {
+                                double *** data, int collection_size) {
 
    struct field_interpolation_src_tgt * inter_src_tgt;
 
    inter_src_tgt = (struct field_interpolation_src_tgt *)interpolation;
 
-   inter_src_tgt->inter_tgt->vtable->get(inter_src_tgt->inter_tgt, data);
+   inter_src_tgt->inter_tgt->vtable->get(inter_src_tgt->inter_tgt, data, collection_size);
 }
 
 static void

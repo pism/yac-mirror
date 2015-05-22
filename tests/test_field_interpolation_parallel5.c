@@ -346,11 +346,18 @@ void submain_tgt(struct communicator * global_comm,
       // do the interpolation
       //---------------------
 
-      double target_field[2][6] = {{-1,-1,-1,-1,-1,-1},
-                                   {-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_get_field(interpolation, target_data);
+      double target_field[2][6];
+
+      for (unsigned i = 0; i < 2; ++i)
+        for (unsigned j = 0; j < 6; ++j)
+          target_field[i][j] = -1;
+
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double ** target_data[1] = {target_field_};
+
+      yac_get_field(interpolation, target_data, 1);
 
       //---------------------------
       // check interpolation result
@@ -378,8 +385,8 @@ void submain_tgt(struct communicator * global_comm,
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 6; ++j)
-          if (fabs(target_field[i][j] - ref_target_field[i][j]) > 1e-14)
-            PUT_ERR("wrong interpolation result\n");
+           if (fabs(target_data[0][i][j] - ref_target_field[i][j]) > 1e-14)
+               PUT_ERR("wrong interpolation result\n");
 
       //--------
       // cleanup
@@ -516,8 +523,9 @@ void submain_src(struct communicator * global_comm,
         {{source_field_point_data[0]}, {source_field_point_data[1]}};
       double ** source_data[2] =
         {source_field_subdomain_data[0], source_field_subdomain_data[1]};
+      double *** source_data_collection[1] = {source_data};
 
-      yac_put_field(interpolation, source_data);
+      yac_put_field(interpolation, source_data_collection, 1);
 
       //---------
       // clean up

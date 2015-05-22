@@ -211,13 +211,15 @@ int main(void) {
 
       double source_field[9] = {1,1,1, 1,1,1, 1,1,1};
       double * source_field_[1] = {source_field};
+      double ** source_field__[1] = {source_field_};
       double target_field[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
+      double * target_field_[1] = {target_field};
 
-      double ** source_data[1] = {source_field_};
-      double * target_data[1] = {target_field};
+      double *** source_data[1] = {source_field__};
+      double ** target_data[1] = {target_field_};
 
-      yac_put_field(interpolation[0], source_data);
-      yac_get_field(interpolation[1], target_data);
+      yac_put_field(interpolation[0], source_data, 1);
+      yac_get_field(interpolation[1], target_data, 1);
 
       //---------------------------------
       // testing results of interpolation
@@ -426,20 +428,23 @@ int main(void) {
 
       double source_field[9] = {1,1,1, 1,1,1, 1,1,1};
       double * source_field_[1] = {source_field};
+      double ** source_field__[1] = {source_field_};
+
       double target_field[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
+      double *target_field_[1] = {target_field};
 
-      double ** source_data[1] = {source_field_};
-      double * target_data[1] = {target_field};
+      double *** source_data[1] = {source_field__};
+      double ** target_data[1] = {target_field_};
 
-      yac_put_field(interpolation[0], source_data);
-      yac_get_field(interpolation[1], target_data);
+      yac_put_field(interpolation[0], source_data, 1);
+      yac_get_field(interpolation[1], target_data, 1);
 
       //---------------------------------
       // testing results of interpolation
       //---------------------------------
 
       for (i = 0; i < 9; ++i)
-         if (target_field[i] != -1)
+         if (target_data[0][0][i] != -1)
             PUT_ERR("error in results\n");
 
       //---------------

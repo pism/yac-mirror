@@ -836,8 +836,8 @@ void yac_cget_ptr_ ( int const field_id,
 
 void yac_cget ( int const field_id,
                 int collection_size,
-                double ***recv_field,  // recv_field[collection_size]
-                                       //           [nSubdomains][Points]
+                double *** recv_field, // recv_field[collection_size *
+                                       //            nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -899,8 +899,8 @@ void yac_cget ( int const field_id,
   struct field_interpolation * interpolation =
     yac_get_coupling_field_get_op_interpolation(cpl_field);
 
-  for (int i = 0; i < collection_size; ++i)
-    yac_get_field(interpolation, recv_field[i]);
+  //for (int i = 0; i < collection_size; ++i)
+  yac_get_field(interpolation, recv_field, collection_size);
 
   *info = action;
   *ierr = 0;
@@ -1128,8 +1128,7 @@ void yac_cput ( int const field_id,
 
     if ( time_operation == INSTANT ) {
 
-      for (unsigned i = 0; i < collection_size; ++i)
-        yac_put_field ( interpolation, send_field[i] );
+      yac_put_field ( interpolation, send_field, collection_size );
 
       *info = MAX (*info, COUPLING);
       *ierr = 0;
@@ -1206,10 +1205,9 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-    for (unsigned i = 0; i < collection_size; ++i)
-      yac_put_field ( interpolation, send_field_acc[i] );
+      yac_put_field ( interpolation, send_field_acc, collection_size );
 
-    *info = MAX (*info, COUPLING);
+      *info = MAX (*info, COUPLING);
 
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
