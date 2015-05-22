@@ -35,6 +35,10 @@
  *
  */
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
 #ifdef USE_MPI
 #include <mpi.h>
 #include <stdlib.h>
@@ -62,7 +66,7 @@ void compute_woa_decomp(int num_points[2], int total_num_procs, int * num_procs)
 
 int main () {
 
-#ifdef USE_XML2
+#if defined (USE_XML2) && defined (HAVE_C_NETCDF)
 
   // Initialisation of MPI
 
@@ -547,7 +551,12 @@ int main () {
 
 #else
 
+#ifndef USE_XML2
   fprintf(stderr, "ERROR: toy-woa-ocean requires XML2\n");
+#endif
+#ifndef HAVE_C_NETCDF
+  fprintf(stderr, "ERROR: toy-woa-ocean requires NETCDF\n");
+#endif
 
   return EXIT_FAILURE;
 
