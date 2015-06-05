@@ -62,11 +62,15 @@
 const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_conserv_field_out",
                             "unstruct_2_conserv_field_out",
+                            "cube_conserv_field_out",
                             "reg2d_avg_field_out",
                             "unstruct_avg_field_out",
                             "unstruct_2_avg_field_out",
+                            "cube_avg_field_out",
+                            "reg2d_patch_field_out",
                             "unstruct_patch_field_out",
-                            "unstruct_2_patch_field_out"};
+                            "unstruct_2_patch_field_out",
+                            "cube_patch_field_out"};
 
 void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                                      int * nbr_cells, int ** num_vertices_per_cell,
@@ -125,10 +129,11 @@ int main () {
 
   int nbr_fields = 1;
   int global_comp_id;
-  int point_id[3];
+  int cell_point_id;
+  int corner_point_id;
   int mask_id[3];
 
-  int field_ids[8];
+  int field_ids[12];
   int domain_id;
   int subdomain_id;
 
@@ -182,21 +187,20 @@ int main () {
     y_center[i] *= deg;
   }
 
-  yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );
+  yac_cdef_subdomain ( comp_id, "icon_grid", &subdomain_id );
 
   yac_cdef_elements_unstruct ( subdomain_id, nbr_vertices, nbr_cells, num_vertices_per_cell,
                                x_vertices, y_vertices, cell_to_vertex );
 
-  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, NULL, NULL, &point_id[0] );
-  yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &point_id[1] );
-  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_center, y_center, &point_id[2] );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_vertices, CORNER, x_points, y_points, &corner_point_id );
+  yac_cdef_points_unstruct ( subdomain_id, nbr_cells, CELL, x_center, y_center, &cell_point_id );
 
   yac_cdef_index_location ( subdomain_id, nbr_cells, CELL, global_cell_id, global_cell_id_rank );
   yac_cdef_index_location ( subdomain_id, nbr_vertices, CORNER, global_corner_id, global_corner_id_rank );
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  yac_cdef_mask ( cell_mask, point_id[0], &mask_id[0] );
+  yac_cdef_mask ( cell_mask, cell_point_id, &mask_id[0] );
 
   /* Field definition for the first component (ICON-atmosphere) */
 
@@ -209,11 +213,12 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 
-  for ( int i = 0; i < 6; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id[i/3], NULL, 1, &field_ids[i] );
-
-  yac_cdef_field ( fieldName[6], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[6] );
-  yac_cdef_field ( fieldName[7], comp_id, domain_id, &point_id[2], &mask_id[0], 1, &field_ids[7] );
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+0], comp_id, domain_id, &cell_point_id, &mask_id[0], 1, &field_ids[i+0]);
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+4], comp_id, domain_id, &corner_point_id, NULL, 1, &field_ids[i+4]);
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+8], comp_id, domain_id, &cell_point_id, &mask_id[0], 1, &field_ids[i+8]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -235,12 +240,35 @@ int main () {
   time = toc-tic;
   printf ("ICON_unstruct: Time for search %f\n", time ); 
 
-  double * cell_in_reg2d_point_data = malloc(nbr_cells * sizeof(*cell_in_reg2d_point_data));
-  double * cell_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*cell_in_unstruct_2_point_data));
+  double * conserv_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
+  double * conserv_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*conserv_in_unstruct_2_point_data));
+  double * conserv_in_cube_point_data = malloc(nbr_cells * sizeof(*conserv_in_cube_point_data));
+
+  double * avg_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*avg_in_reg2d_point_data));
+  double * avg_in_unstruct_2_point_data = malloc(nbr_vertices * sizeof(*avg_in_unstruct_2_point_data));
+  double * avg_in_cube_point_data = malloc(nbr_vertices * sizeof(*avg_in_cube_point_data));
+
+  double * patch_in_reg2d_point_data = malloc(nbr_cells * sizeof(*patch_in_reg2d_point_data));
   double * patch_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*patch_in_unstruct_2_point_data));
+  double * patch_in_cube_point_data = malloc(nbr_cells * sizeof(*patch_in_cube_point_data));
+
+  for (unsigned i = 0; i < nbr_cells; ++i) {
+    conserv_in_reg2d_point_data[i] = -10;
+    conserv_in_unstruct_2_point_data[i] = -10;
+    conserv_in_cube_point_data[i] = -10;
+
+    patch_in_reg2d_point_data[i] = -10;
+    patch_in_unstruct_2_point_data[i] = -10;
+    patch_in_cube_point_data[i] = -10;
+  }
+
+  for (unsigned i = 0; i < nbr_vertices; ++i) {
+    avg_in_reg2d_point_data[i] = -10;
+    avg_in_unstruct_2_point_data[i] = -10;
+    avg_in_cube_point_data[i] = -10;
+  }
+
   double * cell_out_point_data = malloc(nbr_cells * sizeof(*cell_out_point_data));
-  double * corner_in_reg2d_point_data = malloc(nbr_vertices * sizeof(*corner_in_reg2d_point_data));
-  double * corner_in_unstruct_2_point_data = malloc(nbr_vertices * sizeof(*corner_in_unstruct_2_point_data));
   double * corner_out_point_data = malloc(nbr_vertices * sizeof(*corner_out_point_data));
 
   int err;
@@ -279,17 +307,12 @@ int main () {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_in_reg2d_point_data[i] = -10;
-    cell_in_unstruct_2_point_data[i] = -10;
-    patch_in_unstruct_2_point_data[i] = -10;
     cell_out_point_data[i] = sin(point.lon * 2) *
                              cos(point.lat * 3);
   }
 
   for (int i = 0; i < nbr_vertices; ++i) {
 
-    corner_in_reg2d_point_data[i] = -10;
-    corner_in_unstruct_2_point_data[i] = -10;
     corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
                                cos(y_points[i] * 3 * rad);
   }
@@ -306,25 +329,35 @@ int main () {
     point_set_data[0] = cell_out_point_data;
     yac_cput(field_ids[1], 1, collection_data, &info, &err);
     point_set_data[0] = corner_out_point_data;
-    yac_cput(field_ids[4], 1, collection_data, &info, &err);
+    yac_cput(field_ids[5], 1, collection_data, &info, &err);
     point_set_data[0] = cell_out_point_data;
-    yac_cput(field_ids[6], 1, collection_data, &info, &err);
+    yac_cput(field_ids[9], 1, collection_data, &info, &err);
   }
 
   {
     double *domain_data[1];
     double **collection_data[1] = {domain_data};
 
-    domain_data[0] = cell_in_reg2d_point_data;
+    domain_data[0] = conserv_in_reg2d_point_data;
     yac_cget(field_ids[0], 1, collection_data, &info, &err);
-    domain_data[0] = cell_in_unstruct_2_point_data;
+    domain_data[0] = conserv_in_unstruct_2_point_data;
     yac_cget(field_ids[2], 1, collection_data, &info, &err);
-    domain_data[0] = corner_in_reg2d_point_data;
+    domain_data[0] = conserv_in_cube_point_data;
     yac_cget(field_ids[3], 1, collection_data, &info, &err);
-    domain_data[0] = corner_in_unstruct_2_point_data;
-    yac_cget(field_ids[5], 1, collection_data, &info, &err);
-    domain_data[0] = patch_in_unstruct_2_point_data;
+
+    domain_data[0] = avg_in_reg2d_point_data;
+    yac_cget(field_ids[4], 1, collection_data, &info, &err);
+    domain_data[0] = avg_in_unstruct_2_point_data;
+    yac_cget(field_ids[6], 1, collection_data, &info, &err);
+    domain_data[0] = avg_in_cube_point_data;
     yac_cget(field_ids[7], 1, collection_data, &info, &err);
+
+    domain_data[0] = patch_in_reg2d_point_data;
+    yac_cget(field_ids[8], 1, collection_data, &info, &err);
+    domain_data[0] = patch_in_unstruct_2_point_data;
+    yac_cget(field_ids[10], 1, collection_data, &info, &err);
+    domain_data[0] = patch_in_cube_point_data;
+    yac_cget(field_ids[11], 1, collection_data, &info, &err);
   }
 
   toc=MPI_Wtime();
@@ -352,19 +385,34 @@ int main () {
                               "vertex_is_on_rank");
   vtk_write_point_scalars_int(vtk_file, global_corner_id, nbr_vertices,
                               "global_corner_id");
-  vtk_write_point_scalars_double(vtk_file, corner_in_reg2d_point_data, nbr_vertices,
-                                 "corner_in_reg2d");
-  vtk_write_point_scalars_double(vtk_file, corner_in_unstruct_2_point_data, nbr_vertices,
-                                 "corner_in_unstruct_2");
-  vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices,
-                                 "corner_out");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, nbr_cells,
                              "cell_is_on_rank");
   vtk_write_cell_scalars_int(vtk_file, global_cell_id, nbr_cells,
                              "global_cell_id");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_reg2d_point_data, nbr_cells, "cell_in_reg2d");
-  vtk_write_cell_scalars_double(vtk_file, cell_in_unstruct_2_point_data, nbr_cells, "cell_in_unstruct_2");
-  vtk_write_cell_scalars_double(vtk_file, patch_in_unstruct_2_point_data, nbr_cells, "patch_in_unstruct_2");
+
+  vtk_write_cell_scalars_double(vtk_file, conserv_in_reg2d_point_data, nbr_cells,
+                                "conserv_in_reg2d");
+  vtk_write_cell_scalars_double(vtk_file, conserv_in_unstruct_2_point_data, nbr_cells,
+                                "conserv_in_unstruct_2");
+  vtk_write_cell_scalars_double(vtk_file, conserv_in_cube_point_data, nbr_cells,
+                                "conserv_in_cube");
+
+  vtk_write_point_scalars_double(vtk_file, avg_in_reg2d_point_data, nbr_vertices,
+                                 "avg_in_reg2d");
+  vtk_write_point_scalars_double(vtk_file, avg_in_unstruct_2_point_data, nbr_vertices,
+                                 "avg_in_unstruct_2");
+  vtk_write_point_scalars_double(vtk_file, avg_in_cube_point_data, nbr_vertices,
+                                 "avg_in_cube");
+
+  vtk_write_cell_scalars_double(vtk_file, patch_in_reg2d_point_data, nbr_cells,
+                                "patch_in_reg2d");
+  vtk_write_cell_scalars_double(vtk_file, patch_in_unstruct_2_point_data, nbr_cells,
+                                "patch_in_unstruct_2");
+  vtk_write_cell_scalars_double(vtk_file, patch_in_cube_point_data, nbr_cells,
+                                "patch_in_cube");
+
+
+  vtk_write_point_scalars_double(vtk_file, corner_out_point_data, nbr_vertices, "corner_out");
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
 
@@ -372,12 +420,26 @@ int main () {
 
   MPI_Finalize();
 
+  free(num_vertices_per_cell);
+  free(cell_to_vertex);
+  free(x_vertices);
+  free(y_vertices);
+  free(cell_mask);
+  free(global_cell_id);
+  free(global_cell_id_rank);
+  free(global_corner_id);
+  free(global_corner_id_rank);
+  free(conserv_in_reg2d_point_data);
+  free(conserv_in_unstruct_2_point_data);
+  free(conserv_in_cube_point_data);
+  free(avg_in_reg2d_point_data);
+  free(avg_in_unstruct_2_point_data);
+  free(avg_in_cube_point_data);
+  free(patch_in_reg2d_point_data);
+  free(patch_in_unstruct_2_point_data);
+  free(patch_in_cube_point_data);
   free(corner_out_point_data);
-  free(corner_in_unstruct_2_point_data);
-  free(corner_in_reg2d_point_data);
   free(cell_out_point_data);
-  free(cell_in_unstruct_2_point_data);
-  free(cell_in_reg2d_point_data);
 
   return EXIT_SUCCESS;
 
