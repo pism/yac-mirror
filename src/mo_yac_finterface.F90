@@ -143,7 +143,9 @@ module mo_yac_finterface
   !----------------------------------------------------------------------
 
   interface
-     subroutine yac_cinit ( xml_filename, schema_filename ) bind( c )
+     subroutine yac_cinit ( xml_filename, schema_filename ) &
+    &      bind ( c, name='yac_cinit' )
+
        use, intrinsic :: iso_c_binding, only : c_char
 
        character ( kind=c_char), dimension(*) :: xml_filename
@@ -156,7 +158,7 @@ module mo_yac_finterface
   ! --- ISO_C interface -------------------------------------------------
 
   interface
-     subroutine yac_cfinalize () bind( c )
+     subroutine yac_cfinalize () bind ( c, name='yac_cfinalize' )
      end subroutine yac_cfinalize
   end interface
 
@@ -181,7 +183,9 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cdef_comp ( comp_name, comp_id ) bind( c )
+     subroutine yac_cdef_comp ( comp_name, comp_id ) &
+    &      bind ( c, name='yac_cdef_comp' )
+
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char), dimension(*) :: comp_name
@@ -215,7 +219,9 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cdef_datetime ( start_datetime, end_datetime ) bind( c )
+     subroutine yac_cdef_datetime ( start_datetime, end_datetime ) &
+    &      bind ( c, name='yac_cdef_datetime' )
+
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        character ( kind=c_char), dimension(*) :: start_datetime
@@ -252,7 +258,9 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cdef_subdomain ( comp_id, grid_name, subdomain_id ) bind( c )
+     subroutine yac_cdef_subdomain ( comp_id, grid_name, subdomain_id ) &
+    &      bind ( c, name='yac_cdef_subdomain' )
+
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
        integer   ( kind=c_int ), value         :: comp_id
@@ -291,7 +299,9 @@ module mo_yac_finterface
      subroutine yac_cconnect_subdomains ( comp_id,           &
                                           nbr_subdomain_ids, &
                                           subdomain_ids,     &
-                                          domain_id ) bind( c )
+                                          domain_id ) &
+    &      bind ( c, name='yac_cconnect_subdomains' )
+
        use, intrinsic :: iso_c_binding, only : c_int
 
        integer ( kind=c_int ), value        :: comp_id
@@ -441,7 +451,8 @@ module mo_yac_finterface
                                           nbr_vertices, &
                                           cyclic,       &
                                           x_vertices,   &
-                                          y_vertices ) bind( c )
+                                          y_vertices )  &
+    &      bind ( c, name='yac_cdef_elements_reg2d' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -463,7 +474,8 @@ module mo_yac_finterface
                                              nbr_vertices_per_cell, &
                                              x_vertices,            &
                                              y_vertices,            &
-                                             cell_to_vertex ) bind( c )
+                                             cell_to_vertex )       &
+     &     bind ( c, name='yac_cdef_elements_unstruct' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -573,7 +585,8 @@ module mo_yac_finterface
                                         location,     &
                                         x_points,     &
                                         y_points,     &
-                                        point_id ) bind(c)
+                                        point_id )    &
+    &      bind ( c, name='yac_cdef_points_reg2d' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -597,7 +610,8 @@ module mo_yac_finterface
                                            location,     &
                                            x_points,     &
                                            y_points,     &
-                                           point_id ) bind(c)
+                                           point_id )    &
+    &      bind ( c, name='yac_cdef_points_unstruct' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -654,7 +668,8 @@ module mo_yac_finterface
 
      subroutine yac_cdef_mask ( mask,         &
                                 points_id,    &
-                                mask_id ) bind(c)
+                                mask_id )     &
+    &      bind ( c, name='yac_cdef_mask' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -698,7 +713,8 @@ module mo_yac_finterface
                                           nbr_entries,         &
                                           location,            &
                                           global_index,        &
-                                          global_index_rank ) bind(c)
+                                          global_index_rank )  &
+    &      bind ( c, name='yac_cdef_index_location' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -750,7 +766,8 @@ module mo_yac_finterface
                                  point_ids,                &
                                  mask_ids,                 &
                                  num_points_per_subdomain, &
-                                 field_id ) bind(c)
+                                 field_id )                &
+    &      bind ( c, name='yac_cdef_field' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -921,7 +938,7 @@ module mo_yac_finterface
                             collection_size,  &
                             send_field,       &
                             info,             &
-                            ierror ) bind(c)
+                            ierror ) bind ( c, name='yac_cput_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -941,7 +958,7 @@ module mo_yac_finterface
                                 collection_size,  &
                                 send_field,       &
                                 info,             &
-                                ierror ) bind(c)
+                                ierror ) bind ( c, name='yac_cput_ptr_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
@@ -1101,7 +1118,7 @@ module mo_yac_finterface
                             collection_size,  &
                             recv_field,       &
                             info,             &
-                            ierror ) bind(c)
+                            ierror ) bind ( c, name='yac_cget_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_double
 
@@ -1121,7 +1138,7 @@ module mo_yac_finterface
                                 collection_size,  &
                                 recv_field,       &
                                 info,             &
-                                ierror ) bind(c)
+                                ierror ) bind ( c, name='yac_cget_ptr_' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
@@ -1156,7 +1173,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_get_localcomm ( local_communicator, comp_id ) bind(c)
+     subroutine yac_get_localcomm ( local_communicator, comp_id ) &
+    &      bind ( c, name='yac_get_localcomm' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -1191,7 +1209,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_csearch ( nbr_comps, comp_ids,  nbr_fields, field_ids, ierror ) bind(c)
+     subroutine yac_csearch ( nbr_comps, comp_ids,  nbr_fields, field_ids, ierror ) &
+    &      bind ( c, name='yac_csearch' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -1225,7 +1244,7 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_nbr_fields ( nbr_fields ) bind(c)
+     subroutine yac_cget_nbr_fields ( nbr_fields ) bind ( c, name='yac_cget_nbr_fields' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -1252,7 +1271,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) bind(c)
+     subroutine yac_cget_field_ids ( nbr_fields, field_ids ) &
+    &      bind ( c, name='yac_cget_field_ids' )
 
        use, intrinsic :: iso_c_binding, only : c_int
 
@@ -1280,7 +1300,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_field_id_from_name ( field_name, field_id ) bind(c)
+     subroutine yac_cget_field_id_from_name ( field_name, field_id ) &
+    &      bind ( c, name='yac_cget_field_id_from_name' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1308,7 +1329,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_field_name_from_id ( field_id, field_name ) bind(c)
+     subroutine yac_cget_field_name_from_id ( field_id, field_name ) &
+    &      bind ( c, name='yac_cget_field_name_from_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1345,18 +1367,20 @@ module mo_yac_finterface
 
   interface
 
-    subroutine yac_cget_role_of_field_by_id ( field_id, role ) bind(c)
+     subroutine yac_cget_role_of_field_by_id ( field_id, role ) &
+    &      bind ( c, name='yac_cget_role_of_field_by_id' )
 
-      use, intrinsic :: iso_c_binding, only : c_int
+       use, intrinsic :: iso_c_binding, only : c_int
 
-      integer ( kind=c_int ), value  :: field_id    !< [IN]  field ID
-      integer ( kind=c_int)          :: role        !< [OUT] nothing (0) | put (1) | get (2)
+       integer ( kind=c_int ), value  :: field_id    !< [IN]  field ID
+       integer ( kind=c_int)          :: role        !< [OUT] nothing (0) | put (1) | get (2)
 
     end subroutine yac_cget_role_of_field_by_id
 
     ! ...................................................................
 
-    subroutine yac_cget_role_of_field_by_name ( field_name, role ) bind(c)
+    subroutine yac_cget_role_of_field_by_name ( field_name, role ) &
+   &      bind ( c, name='yac_cget_role_of_field_by_name' )
 
       use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1393,7 +1417,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_model_timestep_id ( field_id, string ) bind(c)
+     subroutine yac_cget_model_timestep_id ( field_id, string ) &
+    &      bind ( c, name='yac_cget_model_timestep_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1404,7 +1429,8 @@ module mo_yac_finterface
 
      ! ..................................................................
 
-     subroutine yac_cget_model_timestep_name ( field_name, string ) bind(c)
+     subroutine yac_cget_model_timestep_name ( field_name, string ) &
+    &      bind ( c, name='yac_cget_model_timestep_name' )
 
        use, intrinsic :: iso_c_binding, only : c_char
 
@@ -1441,7 +1467,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_cget_coupling_timestep_id ( field_id, string ) bind(c)
+     subroutine yac_cget_coupling_timestep_id ( field_id, string ) &
+    &      bind ( c, name='yac_cget_coupling_timestep_id' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1452,7 +1479,8 @@ module mo_yac_finterface
 
      ! ..................................................................
 
-     subroutine yac_cget_coupling_timestep_name ( field_name, string ) bind(c)
+     subroutine yac_cget_coupling_timestep_name ( field_name, string ) &
+    &      bind ( c, name='yac_cget_coupling_timestep_name' )
 
        use, intrinsic :: iso_c_binding, only : c_char
 
@@ -1467,7 +1495,7 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_abort_message ( text, file, line ) bind(c)
+     subroutine yac_abort_message ( text, file, line ) bind ( c, name='yac_abort_message' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
@@ -1481,7 +1509,8 @@ module mo_yac_finterface
 
   interface
 
-     subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) bind(c)
+     subroutine yac_redirstdout ( filestem, lenstr, parallel, my_pe, npes, ierror ) &
+    &      bind ( c, name='yac_redirstdout' )
 
        use, intrinsic :: iso_c_binding, only : c_int, c_char
 
