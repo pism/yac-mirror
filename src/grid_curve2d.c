@@ -365,8 +365,7 @@ static unsigned get_size_cell_grid_x_coords_curve2d(struct grid * grid) {
 
    curve2d_grid = (struct curve2d_grid *)grid;
 
-   return (curve2d_grid->num_cells[0] - ((curve2d_grid->cyclic[0])?1:0)) *
-          curve2d_grid->num_cells[1];
+   return curve2d_grid->num_cells[0] * curve2d_grid->num_cells[1];
 }
 
 static unsigned get_size_cell_grid_y_coords_curve2d(struct grid * grid) {
@@ -375,8 +374,7 @@ static unsigned get_size_cell_grid_y_coords_curve2d(struct grid * grid) {
 
    curve2d_grid = (struct curve2d_grid *)grid;
 
-   return (curve2d_grid->num_cells[0] - ((curve2d_grid->cyclic[0])?1:0)) *
-          curve2d_grid->num_cells[1];
+   return curve2d_grid->num_cells[0] * curve2d_grid->num_cells[1];
 }
 
 static unsigned get_num_grid_cells_curve2d(struct grid * grid) {

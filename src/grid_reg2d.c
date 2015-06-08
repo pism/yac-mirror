@@ -460,7 +460,7 @@ static unsigned get_size_cell_grid_x_coords_reg2d(struct grid * grid) {
 
    reg2d_grid = (struct reg2d_grid *)grid;
 
-   return reg2d_grid->num_cells[0] - ((reg2d_grid->cyclic[0])?1:0); 
+   return reg2d_grid->num_cells[0]; 
 }
 
 static unsigned get_size_cell_grid_y_coords_reg2d(struct grid * grid) {

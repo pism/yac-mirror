@@ -60,10 +60,10 @@ static struct field_interpolation_gen_vtable field_interpolation_gen_tgt_vtable 
 
 static void
 field_interpolation_tgt_put(struct field_interpolation * interpolation,
-                            double *** data);
+                            double **** data, int collection_size);
 static void
 field_interpolation_tgt_get(struct field_interpolation * interpolation,
-                            double ** data);
+                            double *** data, int collection_size);
 static void
 field_interpolation_tgt_delete(struct field_interpolation * interpolation);
 
@@ -1037,7 +1037,7 @@ field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolatio
 
 static void
 field_interpolation_tgt_put(struct field_interpolation * interpolation,
-                            double *** data) {
+                            double **** data, int collection_size) {
 
    yac_internal_abort_message("ERROR: put operation is not defined for a target field interpolation\n",
                               __FILE__, __LINE__);
@@ -1045,7 +1045,7 @@ field_interpolation_tgt_put(struct field_interpolation * interpolation,
 
 static void
 field_interpolation_tgt_get(struct field_interpolation * interpolation,
-                            double ** data) {
+                            double *** data, int collection_size) {
 
    struct field_interpolation_tgt * interp_tgt;
 
@@ -1053,10 +1053,10 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
    double * recv_buffer;
 
-   recv_buffer = malloc(interp_tgt->interp_data->max_recv_buffer_size *
+   recv_buffer = malloc(collection_size * interp_tgt->interp_data->max_recv_buffer_size *
                         sizeof(*recv_buffer));
 
-   unsigned i, j, k;
+   unsigned h, i, j, k;
 
    for (i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i) {
 
@@ -1066,7 +1066,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
       unsigned num_points_to_recv;
 
-      num_points_to_recv =
+      num_points_to_recv = collection_size *
         yac_get_total_num_dependencies(interp_tgt->interp_data->recv_list_to[i]);
 
       if (num_points_to_recv == 0) continue;
@@ -1094,8 +1094,9 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
          num_points_to_copy =
            interp_tgt->interp_data->recv_list_to[i].num_deps_per_element[j];
 
-         for (k = 0; k < num_points_to_copy; ++k)
-            data[j][copy_points_to[k]] = recv_buffer[copy_points_from[k]];
+         for (h = 0; h < collection_size; ++h)
+            for (k = 0; k < num_points_to_copy; ++k)
+               data[h][j][copy_points_to[k]] = recv_buffer[h*num_points_to_copy+copy_points_from[k]];
       }
    }
 

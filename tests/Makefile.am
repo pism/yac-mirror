@@ -49,7 +49,8 @@ test_PROGRAMS_ =                                    \
         test_sphere_part.x                          \
         test_mergesort.x                            \
 	test_load_balancer.x                        \
-	test_read_cube_csv.x
+	test_read_cube_csv.x                        \
+	test_generate_cubed_sphere.x
 
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
@@ -135,7 +136,8 @@ noinst_PROGRAMS =                                      \
         test_couple_config.x			       \
         test_couple_config_2.x                         \
 	test_load_balancer.x                           \
-	test_read_cube_csv.x
+	test_read_cube_csv.x                           \
+	test_generate_cubed_sphere.x
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
@@ -295,6 +297,9 @@ test_load_balancer_x_SOURCES = test_load_balancer.c tests.c
 
 test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c
 test_read_cube_csv_x_LDADD = ../contrib/libgridio.a $(LDADD)
+
+test_generate_cubed_sphere_x_SOURCES = test_generate_cubed_sphere.c tests.c
+test_generate_cubed_sphere_x_LDADD = ../contrib/libgridio.a $(LDADD)
 
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) \
             -I$(srcdir)/../contrib $(MPI_C_INCLUDE) $(XML2_C_INCLUDE) \

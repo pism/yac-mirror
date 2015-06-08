@@ -341,17 +341,23 @@ void submain_2(struct communicator * global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,-2,-1},{-2,-1,14,-1,18,19,22,23,24}},
           {{-2,-1,-1,-2,-2,-2,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
+
       double * source_field_subdomain_data[2][3] = {{NULL,source_field_point_data[my_rank][0],NULL},
                                                     {NULL,source_field_point_data[my_rank][1],NULL}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][9] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                    {-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -373,7 +379,7 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 9; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -428,17 +434,23 @@ void submain_2(struct communicator * global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,11,-1},{12,-1,14,-1,18,19,22,23,24}},
           {{10,-1,-1,15,16,17,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
+
       double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
                                                     {NULL, source_field_point_data[my_rank][1], NULL}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][12] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -453,7 +465,7 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 12; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -508,16 +520,22 @@ void submain_2(struct communicator * global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,11,-1},{12,-1,14,-1,18,19,22,23,24}},
           {{10,-1,-1,15,16,17,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
-                                                    {NULL, source_field_point_data[my_rank][1], NULL}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double * source_field_subdomain_data[2][3] = {{NULL,source_field_point_data[my_rank][0],NULL},
+                                                    {NULL,source_field_point_data[my_rank][1],NULL}};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -532,7 +550,7 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 4; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -587,16 +605,22 @@ void submain_2(struct communicator * global_comm,
       double source_field_point_data[2][2][9] =
          {{{ 0, 1,-1, 5, 6, 7,-1,-2,-1},{-2,-1,14,-1,18,19,22,23,24}},
           {{-2,-1,-1,-2,-2,-2,20,21,-1},{ 2, 3, 4,-1, 8, 9,-1,13,-1}}};
-      double * source_field_subdomain_data[2][3] = {{NULL, source_field_point_data[my_rank][0], NULL},
-                                                    {NULL, source_field_point_data[my_rank][1], NULL}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double * source_field_subdomain_data[2][3] = {{NULL,source_field_point_data[my_rank][0],NULL},
+                                                    {NULL,source_field_point_data[my_rank][1],NULL}};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][4] = {{-1,-1,-1,-1},{-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -611,7 +635,7 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 4; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -861,17 +885,23 @@ void submain_1(struct communicator * global_comm,
       double source_field_point_data[2][2][10] =
          {{{-1,-1,-2,-2,-2,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
           {{15,16,17,18,19,20,21,22,23,24},{-1,-1, -2, -2, -2,10,11,-1,-1,-1}}};
+
       double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
                                                     {source_field_point_data[my_rank][1]}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][10] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -889,7 +919,7 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 10; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------
@@ -944,17 +974,23 @@ void submain_1(struct communicator * global_comm,
       double source_field_point_data[2][2][10] =
          {{{-1,-1,12,13,14,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
           {{15,16,17,18,19,20,21,22,23,24},{-1,-1, 7, 8, 9,10,11,-1,-1,-1}}};
+
       double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
                                                     {source_field_point_data[my_rank][1]}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][13] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -969,7 +1005,7 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 13; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------
@@ -1024,17 +1060,23 @@ void submain_1(struct communicator * global_comm,
       double source_field_point_data[2][2][10] =
          {{{-1,-1,12,13,14,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
           {{15,16,17,18,19,20,21,22,23,24},{-1,-1, 7, 8, 9,10,11,-1,-1,-1}}};
+
       double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
                                                     {source_field_point_data[my_rank][1]}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][13] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -1049,7 +1091,7 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 13; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------
@@ -1104,17 +1146,23 @@ void submain_1(struct communicator * global_comm,
       double source_field_point_data[2][2][10] =
          {{{-1,-1,-2,-2,-2,-1,-1,-1,-1,-1},{ 0, 1, 2, 3, 4, 5, 6,-1,-1,-1}},
           {{15,16,17,18,19,20,21,22,23,24},{-1,-1, -2, -2, -2,10,11,-1,-1,-1}}};
+
       double * source_field_subdomain_data[2][1] = {{source_field_point_data[my_rank][0]},
                                                     {source_field_point_data[my_rank][1]}};
-      double ** source_data[2] = {source_field_subdomain_data[0],
-                                  source_field_subdomain_data[1]};
+
+      double ** source_field_subdomain_data_[2] = {source_field_subdomain_data[0],
+                                                   source_field_subdomain_data[1]};
 
       double target_field[2][13] = {{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                     {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}};
-      double * target_data[2] = {target_field[0], target_field[1]};
 
-      yac_put_field(interpolation, source_data);
-      yac_get_field(interpolation, target_data);
+      double * target_field_[2] = {target_field[0], target_field[1]};
+
+      double *** source_data[1] = {source_field_subdomain_data_};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation, source_data, 1);
+      yac_get_field(interpolation, target_data, 1);
 
       //----------------------------
       // check interpolation results
@@ -1129,7 +1177,7 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 13; ++i)
          for (j = 0; j < 2; ++j)
-            if (fabs(target_data[j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
+            if (fabs(target_data[0][j][i] - ref_target_data[my_rank][j][i]) > 10e-5)
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------

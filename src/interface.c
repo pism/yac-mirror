@@ -836,8 +836,8 @@ void yac_cget_ptr_ ( int const field_id,
 
 void yac_cget ( int const field_id,
                 int collection_size,
-                double ***recv_field,  // recv_field[collection_size]
-                                       //           [nSubdomains][Points]
+                double *** recv_field, // recv_field[collection_size *
+                                       //            nSubdomains][Points]
                 int    *info,
                 int    *ierr ) {
 
@@ -847,9 +847,6 @@ void yac_cget ( int const field_id,
   *info = NONE;
 
   cpl_field = yac_unique_id_to_pointer(field_id);
-
-  if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
-       yac_internal_abort_message ( "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
     return;
@@ -894,13 +891,17 @@ void yac_cget ( int const field_id,
     return;
   }
 
+  if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
+    yac_internal_abort_message(
+      "ERROR: collection size does not match with xml.", __FILE__, __LINE__);
+
   if ( action == RESTART ) action = GET_FOR_RESTART;
 
   struct field_interpolation * interpolation =
     yac_get_coupling_field_get_op_interpolation(cpl_field);
 
-  for (int i = 0; i < collection_size; ++i)
-    yac_get_field(interpolation, recv_field[i]);
+  //for (int i = 0; i < collection_size; ++i)
+  yac_get_field(interpolation, recv_field, collection_size);
 
   *info = action;
   *ierr = 0;
@@ -1057,10 +1058,6 @@ void yac_cput ( int const field_id,
 
   cpl_field = yac_unique_id_to_pointer(field_id);
 
-  if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
-    yac_internal_abort_message ( "ERROR: collection size does not match with xml.",
-                    __FILE__, __LINE__ );
-
   int num_subdomains = yac_get_num_subdomains(yac_get_coupling_field_domain(cpl_field));
   int num_pointsets = yac_get_coupling_field_num_pointsets(cpl_field);
   int * num_points = NULL;
@@ -1122,14 +1119,17 @@ void yac_cput ( int const field_id,
     struct field_interpolation * interpolation =
       yac_get_coupling_field_put_op_interpolation(cpl_field, put_idx);
 
+    if ( collection_size != yac_get_coupling_field_collection_size(cpl_field) )
+      yac_internal_abort_message(
+        "ERROR: collection size does not match with xml.", __FILE__, __LINE__ );
+
     /* ------------------------------------------------------------------
        First deal with instant sends
        ------------------------------------------------------------------ */
 
     if ( time_operation == INSTANT ) {
 
-      for (unsigned i = 0; i < collection_size; ++i)
-        yac_put_field ( interpolation, send_field[i] );
+      yac_put_field ( interpolation, send_field, collection_size );
 
       *info = MAX (*info, COUPLING);
       *ierr = 0;
@@ -1206,10 +1206,9 @@ void yac_cput ( int const field_id,
      Apply interpolation and send away
      -------------------------------------------------------------------- */
 
-    for (unsigned i = 0; i < collection_size; ++i)
-      yac_put_field ( interpolation, send_field_acc[i] );
+      yac_put_field ( interpolation, send_field_acc, collection_size );
 
-    *info = MAX (*info, COUPLING);
+      *info = MAX (*info, COUPLING);
 
   /* --------------------------------------------------------------------
      Initialise memory for the next accumulation
