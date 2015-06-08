@@ -1639,20 +1639,6 @@ set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn *
                           NULL, MSG_PRIO_HIGH);
 }
 
-static void
-set_up_recv_results_callback(struct intermediate_method_data * data) {
-   return; // we do not actually need to set up a new request, because the it
-           // is only set up once in do_search_continue_nnn_2 and renews itself
-           // every time
-}
-
-static void
-set_up_recv_search_request_callback(struct intermediate_method_data * data) {
-   return; // we do not actually need to set up a new request, because the it
-           // is only set up once in do_search_continue_nnn_2 and renews itself
-           // every time
-}
-
 // forward declaration of nnn_search_remote, because it is used by
 // recv_results_callback, but recv_results_callback is also required by
 // nnn_search_remote
@@ -1702,11 +1688,8 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
    free(recv_buffer);
 
    // if some results are still missing
-   if (search_data->num_open_remote_requests-- > 1) {
-
-      set_up_recv_results_callback(data);
+   if (search_data->num_open_remote_requests-- > 1)
       return;
-   }
 
    // local search
    nnn_search_local(search_data, method->points_idx, method->domain,
@@ -1718,26 +1701,25 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
    // search again remotely if necessary
    request_flag = nnn_search_remote(data, search_data);
 
-   // if no search was forwarded and if the local process was not the origin of
-   // the forwarded search
-   if (!request_flag && search_data->orig_rank != -1) {
+   // if the origin of the forwarded search was not the local process
+   if (search_data->orig_rank != -1) {
 
-      // send results to origin of forwarded search
-      send_forward_search_results(search_data, method, comm);
+      // if no search was forwarded
+      if (!request_flag) {
 
-      free_search_data(search_data);
-   }
+         // send results to origin of forwarded search
+         send_forward_search_results(search_data, method, comm);
 
-   // if there are still open requests for results (to avoid difficulties with race
-   // conditions only one request recv_callback for results at a time is active)
-   if (data->search_data.num_open_remote_requests != 0) {
-
-      set_up_recv_results_callback(data);
-
+         free_search_data(search_data);
+      }
    } else {
 
-      // everything is finished
-      finish_nnn_interpolation(data);
+      // if there are no more open requests
+      if (data->search_data.num_open_remote_requests == 0) {
+
+         // everything is finished
+         finish_nnn_interpolation(data);
+      }
    }
 }
 
@@ -1859,7 +1841,6 @@ nnn_search_remote(struct intermediate_method_data * data,
 
          // set up recv callback for results
          search_data->num_open_remote_requests++;
-         set_up_recv_results_callback(data);
       }
    }
 
@@ -1922,9 +1903,6 @@ receive_search_request_callback(struct communicator * comm,
 
    // clean up
    free(buffer);
-
-   // set up new request
-   set_up_recv_search_request_callback(data);
 }
 
 static void
