@@ -17,6 +17,7 @@ public class TransientCouple {
 	private static boolean defaultUseSourceMask = true;
 	private static boolean defaultUseTargetMask = true;
 	private static boolean defaultEnforceWriteRestart = false;
+	private static boolean defaultEnforceWriteWeightFile = false;
 	//end of default value set
 	
 	/** ID referencing same Transient on both sides */
@@ -52,6 +53,12 @@ public class TransientCouple {
 	/** enforce write restart */
 	private boolean enforceWriteRestart;
 	
+	/** enforce write weight file */
+	private boolean enforceWriteWeightFile;
+	
+	/** weight file name */
+	private String weightFilename;
+	
 	/**
 	 * Creates a new TransientCouple object with all member variables.
 	 * 
@@ -70,7 +77,8 @@ public class TransientCouple {
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
 			int targetTransienGridtRefId, Timestep timestep, boolean useSourceMask,
 			boolean useTargetMask, List<Interpolation> interpolations, Double maskValue,
-			DebugMode debugMode, boolean enforceWriteRestart) {
+			DebugMode debugMode, boolean enforceWriteRestart, boolean enforceWriteWeightFile,
+			String weightFilename) {
 		this.transientId = transientId;
 		this.sourceComponentRef = sourceComponentRef;
 		this.sourceTransientGridRefId = sourceTransientGridRefId;
@@ -82,6 +90,8 @@ public class TransientCouple {
 		this.maskValue = maskValue;
 		this.debugMode = debugMode;
 		this.enforceWriteRestart = enforceWriteRestart;
+		this.enforceWriteWeightFile = enforceWriteWeightFile;
+		this.weightFilename = weightFilename;
 	}
 	
 	/**
@@ -96,7 +106,8 @@ public class TransientCouple {
 			int targetTransienGridtRefId) {
 		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
 				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
-				DebugMode.getDefault(), defaultEnforceWriteRestart);
+				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile,
+				null);
 	}
 
 	/**
@@ -141,6 +152,9 @@ public class TransientCouple {
 		}
 		
 		this.enforceWriteRestart = couple.enforceWriteRestart;
+		
+		this.enforceWriteWeightFile = couple.enforceWriteWeightFile;
+		this.weightFilename = new String(weightFilename);
 	}
 
 	public int getTransientId() {
@@ -214,6 +228,22 @@ public class TransientCouple {
 	public void setEnforceWriteRestart(boolean enforceWriteRestart) {
 		this.enforceWriteRestart = enforceWriteRestart;
 	}
+	
+	public boolean isEnforceWriteWeightFile() {
+		return enforceWriteWeightFile;
+	}
+	
+	public void setEnforceWriteWeightFile(boolean enforceWriteWeightFile) {
+		this.enforceWriteWeightFile = enforceWriteWeightFile;
+	}
+	
+	public String getWeightFilename() {
+		return weightFilename;
+	}
+	
+	public void setWeightFilename(String weightFilename) {
+		this.weightFilename = weightFilename;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
@@ -225,6 +255,7 @@ public class TransientCouple {
 		result = prime * result
 				+ ((debugMode == null) ? 0 : debugMode.hashCode());
 		result = prime * result + (enforceWriteRestart ? 1231 : 1237);
+		result = prime * result + (enforceWriteWeightFile ? 1231 : 1237);
 		result = prime * result
 				+ ((interpolations == null) ? 0 : interpolations.hashCode());
 		result = prime * result
@@ -237,6 +268,8 @@ public class TransientCouple {
 		result = prime * result + transientId;
 		result = prime * result + (useSourceMask ? 1231 : 1237);
 		result = prime * result + (useTargetMask ? 1231 : 1237);
+		result = prime * result
+				+ ((weightFilename == null) ? 0 : weightFilename.hashCode());
 		return result;
 	}
 
@@ -258,6 +291,8 @@ public class TransientCouple {
 		} else if (!debugMode.equals(other.debugMode))
 			return false;
 		if (enforceWriteRestart != other.enforceWriteRestart)
+			return false;
+		if (enforceWriteWeightFile != other.enforceWriteWeightFile)
 			return false;
 		if (interpolations == null) {
 			if (other.interpolations != null)
@@ -286,8 +321,11 @@ public class TransientCouple {
 			return false;
 		if (useTargetMask != other.useTargetMask)
 			return false;
+		if (weightFilename == null) {
+			if (other.weightFilename != null)
+				return false;
+		} else if (!weightFilename.equals(other.weightFilename))
+			return false;
 		return true;
 	}
-	
-	
 }

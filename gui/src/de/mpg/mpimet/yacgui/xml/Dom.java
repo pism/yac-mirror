@@ -44,6 +44,7 @@ public class Dom {
 	public static final String MASK_VALUE = "mask_value";
 	public static final String DEBUG_MODE = "debug_mode";
 	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
+	public static final String ENFORCE_WRITE_WEIGHT_FILE = "enforce_write_weight_file";
 	
 	public class Attribute {
 		public static final String XMLNS = "xmlns";

@@ -9,6 +9,7 @@ import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.WindowSizeListener;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
+import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 public class CouplingDialog extends JDialog implements WindowSizeListener, OnSaveButtonClickListener {
@@ -25,7 +26,8 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 	
 	private TransientCouple transientCouple;
 	
-	public CouplingDialog(String dialogCaption, String dialogDescription, TransientCouple transientCouple) {
+	public CouplingDialog(String dialogCaption, String dialogDescription, TransientCouple transientCouple,
+			TimestepUnit timestepUnit) {
 		super((JDialog) null, true);
 		
 		this.transientCouple = transientCouple;
@@ -33,7 +35,7 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 		setTitle(dialogCaption);
 		
 		interpolationsTab = new InterpolationsTab(this, this, dialogDescription, transientCouple);
-		timestepTab = new TimestepTab(this, this, dialogDescription, transientCouple);
+		timestepTab = new TimestepTab(this, this, dialogDescription, transientCouple, timestepUnit);
 		moreTab = new MoreTab(this, this, dialogDescription, transientCouple);
 		
 		JTabbedPane tabbedPane = new JTabbedPane();

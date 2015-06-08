@@ -485,7 +485,7 @@ public class GuiController {
 		TransientCouple transientCouple = model.getTransientCouple(clickedConnection);
 		
 		CouplingDialog dialog = new CouplingDialog(dialogCaption.toString(), dialogDescription.toString(),
-				transientCouple);
+				transientCouple, model.getTimestepUnit());
 		dialog.setLocationRelativeTo(gui);
 		dialog.setVisible(true);
 	}

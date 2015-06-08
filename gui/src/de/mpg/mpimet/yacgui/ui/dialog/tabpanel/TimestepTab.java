@@ -15,6 +15,7 @@ import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Timestep;
+import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 public class TimestepTab extends AbstractTab {
@@ -26,9 +27,10 @@ public class TimestepTab extends AbstractTab {
 	
 	private static final int DEFAULT_COLUMN_NUM = 7;
 
-	private final static String TIMESTEP_UNIT_LABER = "model timestep(s)";
+	private final static String TIMESTEP_UNIT_LABEL = "model timestep(s)";
 
 	private Timestep timestep;
+	private String timestepUnitString;
 	
 	private JFormattedTextField sourceTimestepInputField;
 	private JFormattedTextField targetTimestepInputField;
@@ -40,11 +42,15 @@ public class TimestepTab extends AbstractTab {
 	private JFormattedTextField targetTimeLagInputField;
 
 	public TimestepTab(OnSaveButtonClickListener onSaveButtonClickListener, 
-			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple,
+			TimestepUnit timestepUnit) {
 		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
 		this.timestep = transientCouple.getTimestep();
+		this.timestepUnitString = timestepUnit.toString() + "(s)";
 		createLayout();
 	}
+	
+	//TODO: first three parameters should be with actual units,
 
 	public void collectData() {
 		// save source timestep
@@ -83,7 +89,7 @@ public class TimestepTab extends AbstractTab {
 		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimestepPanel.add(sourceTimestepInputField);
-		sourceTimestepPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+		sourceTimestepPanel.add(new JLabel(timestepUnitString));
 
 		// target timestep
 		JPanel targetTimestepPanel = new JPanel();
@@ -93,7 +99,7 @@ public class TimestepTab extends AbstractTab {
 		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimestepPanel.add(targetTimestepInputField);
-		targetTimestepPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+		targetTimestepPanel.add(new JLabel(timestepUnitString));
 
 		// coupling period
 		JPanel couplingPeriodPanel = new JPanel();
@@ -103,7 +109,7 @@ public class TimestepTab extends AbstractTab {
 		couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
 		couplingPeriodInputField.setHorizontalAlignment(JTextField.RIGHT);
 		couplingPeriodPanel.add(couplingPeriodInputField);
-		couplingPeriodPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+		couplingPeriodPanel.add(new JLabel(timestepUnitString));
 
 		// operation
 		JPanel operationPanel = new JPanel();
@@ -121,7 +127,7 @@ public class TimestepTab extends AbstractTab {
 		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
-		sourceTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+		sourceTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
 
 		// target lag
 		JPanel targetTimeLagPanel = new JPanel();
@@ -131,7 +137,7 @@ public class TimestepTab extends AbstractTab {
 		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
-		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABER));
+		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
 		
 		//default button
 		final JButton defaultTimestepBut = new JButton();

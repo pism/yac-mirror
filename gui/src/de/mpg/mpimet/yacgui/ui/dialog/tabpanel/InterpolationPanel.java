@@ -2,7 +2,6 @@ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,7 +17,6 @@ import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
-import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.utils.Helper;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
@@ -70,8 +68,6 @@ public class InterpolationPanel extends JPanel {
 	
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
-	private static final String LABEL_BROWSE = "Browse";
-	
 	private static String[] comboBoxValues;
 	
 	static {
@@ -103,6 +99,8 @@ public class InterpolationPanel extends JPanel {
 	private JPanel parametersPanel;
 
 	private JLabel optionNumberLabel;
+
+	private JButton clearButton;
 	
 	public InterpolationPanel(InterpolationUpdateListener listener, int index) {
 		this(listener, index, null);
@@ -137,7 +135,7 @@ public class InterpolationPanel extends JPanel {
 		comboBoxPanel.add(comboBox);
 		
 		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
-		JButton clearButton = new JButton(clearIcon);
+		clearButton = new JButton(clearIcon);
 		clearButton.addActionListener(new ActionListener() {
 			
 			@Override
@@ -165,6 +163,10 @@ public class InterpolationPanel extends JPanel {
 				add(interptnParametersPanel);
 				showInterpolationParameters();
 			}
+		} else {
+			if (index < InterpolationsTab.DEFAULT_INTERPOLATIONS_NUMBER) {
+				clearButton.setEnabled(false);
+			}
 		}
 		
 		comboBox.addActionListener(new ActionListener() {
@@ -181,6 +183,8 @@ public class InterpolationPanel extends JPanel {
 					interpolation = Default.defaultInterpolation(method);
 					showParametersPanel(true);
 				}
+				
+				clearButton.setEnabled(index != DEFAULT_SELECTED_INDEX);
 			}
 		});
 	}
@@ -346,25 +350,9 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//file name
-			JPanel filenamePanel = new JPanel();
-			filenamePanel.add(new JLabel(LABEL_FILE));
-			final JTextField filenameField = new JTextField(20);
-			filenamePanel.add(filenameField);
-			JButton browseButton = new JButton(LABEL_BROWSE);
-			filenamePanel.add(browseButton);
-			browseButton.addActionListener(new ActionListener() {
-				
-				@Override
-				public void actionPerformed(ActionEvent e) {
-					File file = XmlFileChooser.chooseFileOpen(InterpolationPanel.this);
-					if (file != null) {
-						filenameField.setText(file.getAbsolutePath());
-					}
-				}
-			});
-			
+			FilenamePanel filenamePanel = new FilenamePanel();
 			parametersPanel.add(filenamePanel);
-			parameterComponents.put(LABEL_FILE, filenameField);
+			parameterComponents.put(LABEL_FILE, filenamePanel);
 			
 			JPanel yacLocationPanel = new JPanel();
 			yacLocationPanel.add(new JLabel(LABEL_YAC_LOCATION));
@@ -438,10 +426,10 @@ public class InterpolationPanel extends JPanel {
 		case USER_FILE:
 			UserFileInterpolation userFileInterpolation = (UserFileInterpolation) interpolation;
 			
-			JTextField fileField = (JTextField) parameterComponents.get(LABEL_FILE);
+			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
 			String filename = userFileInterpolation.getFilename();
 			
-			fileField.setText(filename);
+			filenamePanel.setFilename(filename);
 			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
@@ -514,8 +502,8 @@ public class InterpolationPanel extends JPanel {
 			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
 			break;
 		case USER_FILE:
-			JTextField fileField = (JTextField) parameterComponents.get(LABEL_FILE);
-			String filePath = fileField.getText();
+			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
+			String filePath = filenamePanel.getFilename();
 			
 			@SuppressWarnings("unchecked")
 			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
