@@ -161,11 +161,14 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
 
    for (i = 0; i < num_cell_ids; ++i) {
 
-      yac_get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
+      yac_get_grid_cell(grid, local_cell_ids[i], &cell);
 
-      balance_point[0] += bnd_circle.base_vector[0];
-      balance_point[1] += bnd_circle.base_vector[1];
-      balance_point[2] += bnd_circle.base_vector[2];
+      for (unsigned j = 0; j < cell.num_corners; ++j) {
+
+        balance_point[0] += cell.coordinates_xyz[0+j*3];
+        balance_point[1] += cell.coordinates_xyz[1+j*3];
+        balance_point[2] += cell.coordinates_xyz[2+j*3];
+      }
    }
 
    normalise_vector(balance_point);

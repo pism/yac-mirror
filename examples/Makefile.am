@@ -3,6 +3,7 @@ noinst_PROGRAMS =       \
 	ICON_toy_reg2d.x      \
 	ICON_toy_unstruct.x   \
 	ICON_toy_unstruct_2.x \
+	ICON_toy_cube.x       \
 	toy_reg2d_atm.x       \
 	toy_reg2d_ocn.x       \
 	toy_woa_ocn.x         \
@@ -51,6 +52,8 @@ ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
+ICON_toy_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
 toy_reg2d_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 toy_reg2d_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
@@ -88,6 +91,8 @@ ICON_toy_reg2d_x_SOURCES = ICON_toy_reg2d.c
 ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 
 ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
+
+ICON_toy_cube_x_SOURCES = ICON_toy_cube.c
 
 toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
 

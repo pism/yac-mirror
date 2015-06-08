@@ -8,20 +8,24 @@
         
         <redirect redirect_of_root="false" redirect_stdout="false"/>
 
-	<components>
+        <components>
                 <component id="1"> 
                         <name>ICON</name>
                         <model>some_model...</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="1" collection_size="1"/>
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="1"  transient_ref="1"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="2"  transient_ref="2"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="3"  transient_ref="3"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="4"  transient_ref="4"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="5"  transient_ref="5"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="6"  transient_ref="6"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="7"  transient_ref="7"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="8"  transient_ref="8"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="9"  transient_ref="9"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="10" transient_ref="10" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="11" transient_ref="11" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="12" transient_ref="12" grid_ref="1" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -29,14 +33,18 @@
                         <model>...</model>
                         <simulated>atmosphere</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="2" collection_size="1"/>
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="1"  transient_ref="1"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="2"  transient_ref="2"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="3"  transient_ref="3"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="4"  transient_ref="4"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="5"  transient_ref="5"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="6"  transient_ref="6"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="7"  transient_ref="7"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="8"  transient_ref="8"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="9"  transient_ref="9"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="10" transient_ref="10" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="11" transient_ref="11" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="12" transient_ref="12" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
@@ -44,14 +52,37 @@
                         <model>...</model>
                         <simulated>ocean</simulated>
                         <transient_grid_refs>
-                                <transient_grid_ref id="1" transient_ref="1" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="2" transient_ref="2" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="3" transient_ref="3" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="4" transient_ref="4" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="5" transient_ref="5" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="6" transient_ref="6" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="7" transient_ref="7" grid_ref="3" collection_size="1"/>
-                                <transient_grid_ref id="8" transient_ref="8" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="1"  transient_ref="1"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="2"  transient_ref="2"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="3"  transient_ref="3"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="4"  transient_ref="4"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="5"  transient_ref="5"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="6"  transient_ref="6"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="7"  transient_ref="7"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="8"  transient_ref="8"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="9"  transient_ref="9"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="10" transient_ref="10" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="11" transient_ref="11" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="12" transient_ref="12" grid_ref="3" collection_size="1"/>
+                        </transient_grid_refs>
+                </component>
+                <component id="4">
+                        <name>CUBE</name>
+                        <model>...</model>
+                        <simulated>ocean</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1"  transient_ref="1"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="2"  transient_ref="2"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="3"  transient_ref="3"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="4"  transient_ref="4"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="5"  transient_ref="5"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="6"  transient_ref="6"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="7"  transient_ref="7"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="8"  transient_ref="8"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="9"  transient_ref="9"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="10" transient_ref="10" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="11" transient_ref="11" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="12" transient_ref="12" grid_ref="4" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
@@ -60,17 +91,22 @@
                 <transient id="1"  transient_standard_name="reg2d_conserv_field_out" />
                 <transient id="2"  transient_standard_name="unstruct_conserv_field_out" />
                 <transient id="3"  transient_standard_name="unstruct_2_conserv_field_out" />
-                <transient id="4"  transient_standard_name="reg2d_avg_field_out" />
-                <transient id="5"  transient_standard_name="unstruct_avg_field_out" />
-                <transient id="6"  transient_standard_name="unstruct_2_avg_field_out" />
-                <transient id="7"  transient_standard_name="unstruct_patch_field_out" />
-                <transient id="8"  transient_standard_name="unstruct_2_patch_field_out" />
+                <transient id="4"  transient_standard_name="cube_conserv_field_out" />
+                <transient id="5"  transient_standard_name="reg2d_avg_field_out" />
+                <transient id="6"  transient_standard_name="unstruct_avg_field_out" />
+                <transient id="7"  transient_standard_name="unstruct_2_avg_field_out" />
+                <transient id="8"  transient_standard_name="cube_avg_field_out" />
+                <transient id="9"  transient_standard_name="reg2d_patch_field_out" />
+                <transient id="10" transient_standard_name="unstruct_patch_field_out" />
+                <transient id="11" transient_standard_name="unstruct_2_patch_field_out" />
+                <transient id="12" transient_standard_name="cube_patch_field_out" />
         </transients>
         
         <grids>
-                <grid id="1" alias_name="grid1" />
-                <grid id="2" alias_name="grid2" />
-                <grid id="3" alias_name="grid3" />
+                <grid id="1" alias_name="icon_grid" />
+                <grid id="2" alias_name="echam_grid" />
+                <grid id="3" alias_name="mpiom_grid" />
+                <grid id="4" alias_name="cube_grid" />
         </grids>
         
         <dates>
@@ -135,9 +171,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="5">
-                                <source component_ref="1" transient_grid_ref="5" />
-                                <target                   transient_grid_ref="5" />
+                        <transient_couple transient_id="6">
+                                <source component_ref="1" transient_grid_ref="6" />
+                                <target                   transient_grid_ref="6" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -159,9 +195,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="4">
-                                <source component_ref="2" transient_grid_ref="4" />
-                                <target                   transient_grid_ref="4" />
+                        <transient_couple transient_id="5">
+                                <source component_ref="2" transient_grid_ref="5" />
+                                <target                   transient_grid_ref="5" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -174,6 +210,58 @@
                                         use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="10">
+                                <source component_ref="1" transient_grid_ref="10" />
+                                <target                   transient_grid_ref="10" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                        <transient_couple transient_id="9">
+                                <source component_ref="2" transient_grid_ref="9" />
+                                <target                   transient_grid_ref="9" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
@@ -238,9 +326,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="5">
-                                <source component_ref="1" transient_grid_ref="5" />
-                                <target                   transient_grid_ref="5" />
+                        <transient_couple transient_id="6">
+                                <source component_ref="1" transient_grid_ref="6" />
+                                <target                   transient_grid_ref="6" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -262,9 +350,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="6">
-                                <source component_ref="2" transient_grid_ref="6" />
-                                <target                   transient_grid_ref="6" />
+                        <transient_couple transient_id="7">
+                                <source component_ref="2" transient_grid_ref="7" />
+                                <target                   transient_grid_ref="7" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -285,9 +373,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="7">
-                                <source component_ref="1" transient_grid_ref="7" />
-                                <target                   transient_grid_ref="7" />
+                        <transient_couple transient_id="10">
+                                <source component_ref="1" transient_grid_ref="10" />
+                                <target                   transient_grid_ref="10" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -311,9 +399,164 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
 
+                        <transient_couple transient_id="11">
+                                <source component_ref="2" transient_grid_ref="11" />
+                                <target                   transient_grid_ref="11" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                </couple>
+                
+                <couple>
+                
+                        <component1 component_id="1" />
+                        <component2 component_id="4" />
+                        
+                        <transient_couple transient_id="2">
+                                <source component_ref="1" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="4">
+                                <source component_ref="2" transient_grid_ref="4" />
+                                <target                   transient_grid_ref="4" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-3.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="6">
+                                <source component_ref="1" transient_grid_ref="6" />
+                                <target                   transient_grid_ref="6" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-4.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
                         <transient_couple transient_id="8">
                                 <source component_ref="2" transient_grid_ref="8" />
                                 <target                   transient_grid_ref="8" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="10">
+                                <source component_ref="1" transient_grid_ref="10" />
+                                <target                   transient_grid_ref="10" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                        <transient_couple transient_id="12">
+                                <source component_ref="2" transient_grid_ref="12" />
+                                <target                   transient_grid_ref="12" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -344,8 +587,318 @@
                         <component1 component_id="2" />
                         <component2 component_id="3" />
                         
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
                         <transient_couple transient_id="3">
                                 <source component_ref="2" transient_grid_ref="3" />
+                                <target                   transient_grid_ref="3" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-3.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="5">
+                                <source component_ref="1" transient_grid_ref="5" />
+                                <target                   transient_grid_ref="5" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-4.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="7">
+                                <source component_ref="2" transient_grid_ref="7" />
+                                <target                   transient_grid_ref="7" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="9">
+                                <source component_ref="1" transient_grid_ref="9" />
+                                <target                   transient_grid_ref="9" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                        <transient_couple transient_id="11">
+                                <source component_ref="2" transient_grid_ref="11" />
+                                <target                   transient_grid_ref="11" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                </couple>
+                
+                <couple>
+                
+                        <component1 component_id="2" />
+                        <component2 component_id="4" />
+                        
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="4">
+                                <source component_ref="2" transient_grid_ref="4" />
+                                <target                   transient_grid_ref="4" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="conservative"
+                                                enforced_conservation="true"
+                                                partial_coverage="false" />
+                                        <interpolation method="fixed_value" user_value="-3.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="5">
+                                <source component_ref="1" transient_grid_ref="5" />
+                                <target                   transient_grid_ref="5" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-4.0"/>
+                                </interpolation_requirements>
+                                <mask_value>999.0</mask_value>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="8">
+                                <source component_ref="2" transient_grid_ref="8" />
+                                <target                   transient_grid_ref="8" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="average"
+                                                mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="9">
+                                <source component_ref="1" transient_grid_ref="9" />
+                                <target                   transient_grid_ref="9" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                        <transient_couple transient_id="12">
+                                <source component_ref="2" transient_grid_ref="12" />
+                                <target                   transient_grid_ref="12" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                </couple>
+                
+                <couple>
+                
+                        <component1 component_id="3" />
+                        <component2 component_id="4" />
+                        
+                        <transient_couple transient_id="3">
+                                <source component_ref="1" transient_grid_ref="3" />
                                 <target                   transient_grid_ref="3" />
                                 <timestep>
                                         <source>2</source>
@@ -369,9 +922,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="1">
-                                <source component_ref="1" transient_grid_ref="1" />
-                                <target                   transient_grid_ref="1" />
+                        <transient_couple transient_id="4">
+                                <source component_ref="2" transient_grid_ref="4" />
+                                <target                   transient_grid_ref="4" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -393,9 +946,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="6">
-                                <source component_ref="2" transient_grid_ref="6" />
-                                <target                   transient_grid_ref="6" />
+                        <transient_couple transient_id="7">
+                                <source component_ref="1" transient_grid_ref="7" />
+                                <target                   transient_grid_ref="7" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -417,9 +970,9 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                         </transient_couple>
                         
-                        <transient_couple transient_id="4">
-                                <source component_ref="1" transient_grid_ref="4" />
-                                <target                   transient_grid_ref="4" />
+                        <transient_couple transient_id="8">
+                                <source component_ref="2" transient_grid_ref="8" />
+                                <target                   transient_grid_ref="8" />
                                 <timestep>
                                         <source>2</source>
                                         <target>2</target>
@@ -432,6 +985,58 @@
                                         use_target_mask="true">
                                         <interpolation method="average"
                                                 mask_handling="partial_average" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="11">
+                                <source component_ref="1" transient_grid_ref="11" />
+                                <target                   transient_grid_ref="11" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                        </transient_couple>
+
+                        <transient_couple transient_id="12">
+                                <source component_ref="2" transient_grid_ref="12" />
+                                <target                   transient_grid_ref="12" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"

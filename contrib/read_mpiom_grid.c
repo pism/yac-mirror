@@ -6,6 +6,7 @@
 #include <stdio.h>
 #ifdef HAVE_C_NETCDF
 #include <netcdf.h>
+#include <stdint.h>
 
 #include "grid.h"
 #include "geometry.h"
@@ -542,29 +543,13 @@ static void get_mpiom_cell_mask ( int ncid,
 
 struct point_with_index {
 
-  struct point p;
-  int i;
+  int32_t lon, lat;
+  int64_t i;
 };
 
-int compare_point_with_index(const void * a,const void * b) {
+static inline int compare_point_with_index(const void * a,const void * b) {
 
-   const struct point_with_index * a_ = (struct point_with_index*)a;
-   const struct point_with_index * b_ = (struct point_with_index*)b;
-
-  int lon_diff = fabs(a_->p.lon - b_->p.lon) > 1e-9;
-  int lat_diff = fabs(a_->p.lat - b_->p.lat) > 1e-9;
-
-  if (lon_diff) {
-
-    if (a_->p.lon > b_->p.lon) return -1;
-    else return 1;
-
-  } else if (lat_diff) {
-
-    if (a_->p.lat > b_->p.lat) return -1;
-    else return 1;
-  } else
-    return 0;
+   return ( (*(int64_t*)a < *(int64_t*)b) - (*(int64_t*)a > *(int64_t*)b) );
 }
 
 void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
@@ -574,26 +559,50 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
    struct point_with_index * sort_array =
       malloc(*temp_nbr_vertices * sizeof(*sort_array));
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+   if (vertex_type == NC_FLOAT) {
 
-      double curr_lon, curr_lat;
+      float const scale = (float)(2 << 20);
+      int const periode = 360 * scale;
 
-      if (vertex_type == NC_FLOAT) {
+      for (int i = 0; i < *temp_nbr_vertices; ++i) {
 
-         curr_lon = ((float*)temp_vertex_lon)[i];
-         curr_lat = ((float*)temp_vertex_lat)[i];
-      } else {
-         curr_lon = ((double*)temp_vertex_lon)[i];
-         curr_lat = ((double*)temp_vertex_lat)[i];
+         int32_t curr_lon, curr_lat;
+
+         curr_lon = ((float*)temp_vertex_lon)[i] * scale;
+         curr_lat = ((float*)temp_vertex_lat)[i] * scale;
+
+         if (curr_lon <= 0)
+            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+         else if (curr_lon > periode)
+            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+
+         sort_array[i].lon = curr_lon;
+         sort_array[i].lat = curr_lat;
+
+         sort_array[i].i = i;
       }
+   } else {
 
-      while (curr_lon < 0.0) curr_lon += 360.0;
-      while (curr_lon >= 360) curr_lon -= 360.0;
+      double const scale = (double)(2 << 20);
+      int32_t const periode = 360 * scale;
 
-      sort_array[i].p.lon = curr_lon;
-      sort_array[i].p.lat = curr_lat;
+      for (int i = 0; i < *temp_nbr_vertices; ++i) {
 
-      sort_array[i].i = i;
+         int curr_lon, curr_lat;
+
+         curr_lon = ((double*)temp_vertex_lon)[i] * scale;
+         curr_lat = ((double*)temp_vertex_lat)[i] * scale;
+
+         if (curr_lon <= 0)
+            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+         else if (curr_lon > periode)
+            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+
+         sort_array[i].lon = curr_lon;
+         sort_array[i].lat = curr_lat;
+
+         sort_array[i].i = i;
+      }
    }
 
    yac_mergesort(sort_array, *temp_nbr_vertices, sizeof(*sort_array),
@@ -608,7 +617,7 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
       if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
          old_to_new_id[sort_array[i].i] = 1;
-         last_unique_idx = sort_array[i].i;
+         last_unique_idx = (int)(sort_array[i].i);
 
       } else {
 
@@ -657,26 +666,50 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
    struct point_with_index * sort_array =
       malloc(*temp_nbr_cells * sizeof(*sort_array));
 
-   for (int i = 0; i < *temp_nbr_cells; ++i) {
+   if (cell_type == NC_FLOAT) {
 
-      double curr_lon, curr_lat;
+      float const scale = (float)(2 << 20);
+      int const periode = 360 * scale;
 
-      if (cell_type == NC_FLOAT) {
+      for (int i = 0; i < *temp_nbr_cells; ++i) {
 
-         curr_lon = ((float*)temp_cell_lon)[i];
-         curr_lat = ((float*)temp_cell_lat)[i];
-      } else {
-         curr_lon = ((double*)temp_cell_lon)[i];
-         curr_lat = ((double*)temp_cell_lat)[i];
+         int32_t curr_lon, curr_lat;
+
+         curr_lon = ((float*)temp_cell_lon)[i] * scale;
+         curr_lat = ((float*)temp_cell_lat)[i] * scale;
+
+         if (curr_lon <= 0)
+            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+         else if (curr_lon > periode)
+            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+
+         sort_array[i].lon = curr_lon;
+         sort_array[i].lat = curr_lat;
+
+         sort_array[i].i = i;
       }
+   } else {
 
-      while (curr_lon < 0.0) curr_lon += 360.0;
-      while (curr_lon >= 360) curr_lon -= 360.0;
+      double const scale = (double)(2 << 20);
+      int32_t const periode = 360 * scale;
 
-      sort_array[i].p.lon = curr_lon;
-      sort_array[i].p.lat = curr_lat;
+      for (int i = 0; i < *temp_nbr_cells; ++i) {
 
-      sort_array[i].i = i;
+         int curr_lon, curr_lat;
+
+         curr_lon = ((double*)temp_cell_lon)[i] * scale;
+         curr_lat = ((double*)temp_cell_lat)[i] * scale;
+
+         if (curr_lon <= 0)
+            curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
+         else if (curr_lon > periode)
+            curr_lon = curr_lon - ((curr_lon / periode) * periode);
+
+         sort_array[i].lon = curr_lon;
+         sort_array[i].lat = curr_lat;
+
+         sort_array[i].i = i;
+      }
    }
 
    qsort(sort_array, *temp_nbr_cells, sizeof(*sort_array),
@@ -684,14 +717,14 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
 
    old_to_new_id[sort_array[0].i] = 1;
 
-   int last_unique_idx = sort_array[0].i;
+   int last_unique_idx = (int)(sort_array[0].i);
 
    for (int i = 1; i < *temp_nbr_cells; ++i) {
 
       if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
          old_to_new_id[sort_array[i].i] = 1;
-         last_unique_idx = sort_array[i].i;
+         last_unique_idx = (int)(sort_array[i].i);
 
       } else {
 
