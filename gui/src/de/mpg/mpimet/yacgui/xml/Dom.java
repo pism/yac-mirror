@@ -44,6 +44,7 @@ public class Dom {
 	public static final String MASK_VALUE = "mask_value";
 	public static final String DEBUG_MODE = "debug_mode";
 	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
+	public static final String ENFORCE_WRITE_WEIGHT_FILE = "enforce_write_weight_file";
 	
 	public class Attribute {
 		public static final String XMLNS = "xmlns";
@@ -84,6 +85,9 @@ public class Dom {
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
 		public static final String AT_SOURCE_AFTER_INTERPOLATION = "at_source_after_interpolation";
 		public static final String AT_TARGET = "at_target";
+		
+		public static final String FILENAME = "filename";
+		public static final String YAC_LOCATION = "yac_location";
 	}
 	
 	public class Value {
@@ -96,6 +100,10 @@ public class Dom {
 		
 		public static final String FRACAREA = "FRACAREA";
 		public static final String DESTAREA = "DESTAREA";
+		
+		public static final String CELL = "CELL";
+		public static final String EDGE = "EDGE";
+		public static final String CORNER = "CORNER";
 		
 		public static final String DISTANCE_WEIGHTED = "DISTANCE_WEIGHTED";
 		public static final String ARITHMETIC_AVERAGE = "ARITHMETIC_AVERAGE";

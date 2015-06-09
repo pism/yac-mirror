@@ -45,7 +45,7 @@ public class Helper {
 	}
 
 	/**
-	 * Gets the key int value at given position, numerically sorted.
+	 * Gets a integer key value for a component at position in sorted list.
 	 * 
 	 * @param components
 	 *            unsorted map with Integer keys
@@ -79,6 +79,12 @@ public class Helper {
 		return sorted;
 	}
 	
+	/**
+	 * Used for tests
+	 * 
+	 * @param transients
+	 * @return
+	 */
 	public static List<String> getTransientStandardNames(Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();
 		for (Transient t : transients.values()) {
@@ -87,6 +93,12 @@ public class Helper {
 		return transientStandardNames;
 	}
 	
+	/**
+	 * Used for tests
+	 * 
+	 * @param grids
+	 * @return
+	 */
 	public static List<String> getAliasNames(Map<Integer, Grid> grids) {
 		List<String> aliasNames = new ArrayList<String>();
 		for (Grid g : grids.values()) {
@@ -95,23 +107,14 @@ public class Helper {
 		return aliasNames;
 	}
 	
-	public static boolean transientsContain(Map<Integer, Transient> transients,
-			String transientStandardName) {
-		for (Transient t : transients.values()) {
-			if (t.getTransientStandardName().equals(transientStandardName))
-				return true;
-		}
-		return false;
-	}
 	
-	public static boolean gridsContain(Map<Integer, Grid> grids, String aliasName) {
-		for (Grid g : grids.values()) {
-			if (g.getAliasName().equals(aliasName))
-				return true;
-		}
-		return false;
-	}
-	
+	/**
+	 * Used for tests
+	 * 
+	 * @param transients
+	 * @param transientStandardNames
+	 * @return
+	 */
 	public static boolean transientsContainAll(Map<Integer, Transient> transients, 
 			Collection<String> transientStandardNames) {
 		Set<String> names = new HashSet<String>(transientStandardNames);
@@ -121,6 +124,13 @@ public class Helper {
 		return names.isEmpty();
 	}
 	
+	
+	/** Used for tests
+	 * 
+	 * @param grids
+	 * @param aliasNames
+	 * @return
+	 */
 	public static boolean gridsContainAll(Map<Integer, Grid> grids, Collection<String> aliasNames) {
 		Set<String> names = new HashSet<String>(aliasNames);
 		for (Grid g : grids.values()) {

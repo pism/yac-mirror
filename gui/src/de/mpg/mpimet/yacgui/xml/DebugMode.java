@@ -13,9 +13,7 @@ import de.mpg.mpimet.yacgui.utils.Default;
 public class DebugMode {
 
 	private boolean atSourceBeforeInterpolation;
-	
 	private boolean atSourceAfterInterpolation;
-	
 	private boolean atTarget;
 
 	/**
@@ -39,7 +37,8 @@ public class DebugMode {
 	 * @return DebugMode with default values.
 	 */
 	public static DebugMode getDefault() {
-		return Default.DEBUG_MODE;
+		return new DebugMode(Default.AT_SOURCE_BEFORE_INTERPOLATION, 
+				Default.AT_SOURCE_AFTER_INTERPOLATION, Default.AT_TARGET);
 	}
 
 	/**
@@ -115,6 +114,12 @@ public class DebugMode {
 			return false;
 		}
 		return true;
+	}
+	
+	@Override
+	public String toString() {
+		return "[beforeIntrp=" + atSourceBeforeInterpolation + ", afterInterp="
+				+ atSourceAfterInterpolation + ", atTarget=" + atTarget + "]";
 	}
 	
 }

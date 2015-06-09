@@ -75,14 +75,14 @@ public class ModelTest extends Model {
 					.buildComponent();
 
 			loadComponent(component, LEFT);
-			assertTrue(left != null);
-			assertTrue(left.component.equals(component));
+			assertTrue(leftHalf != null);
+			assertTrue(leftHalf.component.equals(component));
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
 			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
-			assertTrue(left.transientGridRefs.equals(transientGridRefs));
+			assertTrue(leftHalf.transientGridRefs.equals(transientGridRefs));
 
 			int id = component.getId();
 			assertTrue(coupling.getComponents().containsKey(id));
@@ -105,14 +105,14 @@ public class ModelTest extends Model {
 					.buildComponent();
 
 			loadComponent(component, RIGHT);
-			assertTrue(right != null);
-			assertTrue(right.component.equals(component));
+			assertTrue(rightHalf != null);
+			assertTrue(rightHalf.component.equals(component));
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
 			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
-			assertTrue(right.transientGridRefs.equals(transientGridRefs));
+			assertTrue(rightHalf.transientGridRefs.equals(transientGridRefs));
 
 			int id = component.getId();
 			assertTrue(coupling.getComponents().containsKey(id));
@@ -142,14 +142,14 @@ public class ModelTest extends Model {
 					.buildComponent();
 			loadComponent(component2, LEFT);
 
-			assertTrue(left != null);
-			assertTrue(left.component.equals(component2));
+			assertTrue(leftHalf != null);
+			assertTrue(leftHalf.component.equals(component2));
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
 			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
-			assertTrue(left.transientGridRefs.equals(transientGridRefs));
+			assertTrue(leftHalf.transientGridRefs.equals(transientGridRefs));
 
 			int id = component2.getId();
 			assertTrue(coupling.getComponents().containsKey(id));
@@ -178,14 +178,14 @@ public class ModelTest extends Model {
 					.buildComponent();
 			loadComponent(component2, RIGHT);
 
-			assertTrue(right != null);
-			assertTrue(right.component.equals(component2));
+			assertTrue(rightHalf != null);
+			assertTrue(rightHalf.component.equals(component2));
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
 			transientGridRefs = Helper
 					.sortByTransientRef(transientGridRefs);
-			assertTrue(right.transientGridRefs.equals(transientGridRefs));
+			assertTrue(rightHalf.transientGridRefs.equals(transientGridRefs));
 
 			int id = component2.getId();
 			assertTrue(coupling.getComponents().containsKey(id));
@@ -214,21 +214,21 @@ public class ModelTest extends Model {
 					.buildComponent();
 			loadComponent(component1, LEFT);
 
-			assertTrue(left != null);
-			assertTrue(right != null);
-			assertTrue(right.component.equals(component2));
-			assertTrue(left.component.equals(component1));
+			assertTrue(leftHalf != null);
+			assertTrue(rightHalf != null);
+			assertTrue(rightHalf.component.equals(component2));
+			assertTrue(leftHalf.component.equals(component1));
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
 			transientGridRefs2 = Helper
 					.sortByTransientRef(transientGridRefs2);
-			assertTrue(right.transientGridRefs.equals(transientGridRefs2));
+			assertTrue(rightHalf.transientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
 			transientGridRefs1 = Helper
 					.sortByTransientRef(transientGridRefs1);
-			assertTrue(left.transientGridRefs.equals(transientGridRefs1));
+			assertTrue(leftHalf.transientGridRefs.equals(transientGridRefs1));
 
 			int idRight = component2.getId();
 			int idLeft = component1.getId();
@@ -280,21 +280,21 @@ public class ModelTest extends Model {
 					.buildComponent();
 			loadComponent(component2, RIGHT);
 
-			assertTrue(left != null);
-			assertTrue(right != null);
-			assertTrue(right.component.equals(component2));
-			assertTrue(left.component.equals(component1));
+			assertTrue(leftHalf != null);
+			assertTrue(rightHalf != null);
+			assertTrue(rightHalf.component.equals(component2));
+			assertTrue(leftHalf.component.equals(component1));
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
 			transientGridRefs2 = Helper
 					.sortByTransientRef(transientGridRefs2);
-			assertTrue(right.transientGridRefs.equals(transientGridRefs2));
+			assertTrue(rightHalf.transientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
 			transientGridRefs1 = Helper
 					.sortByTransientRef(transientGridRefs1);
-			assertTrue(left.transientGridRefs.equals(transientGridRefs1));
+			assertTrue(leftHalf.transientGridRefs.equals(transientGridRefs1));
 
 			int idRight = component2.getId();
 			int idLeft = component1.getId();
@@ -342,8 +342,8 @@ public class ModelTest extends Model {
 			loadComponent(component1);
 
 			// GUI values should be empty
-			assertTrue(left.component == null);
-			assertTrue(right.component == null);
+			assertTrue(leftHalf.component == null);
+			assertTrue(rightHalf.component == null);
 			assertTrue(connections.isEmpty());
 			assertTrue(activeCoupleId == null);
 
@@ -375,7 +375,7 @@ public class ModelTest extends Model {
 			loadComponent(component2, RIGHT);
 
 			// load coupling
-			loadNewCouple();
+			createNewCouple();
 
 			// tests
 			String coupleId = String.valueOf(component1.getId()) + "-"
@@ -396,7 +396,7 @@ public class ModelTest extends Model {
 		thrown.expect(Error.class);
 		thrown.expectMessage("Not both components are loaded");
 
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -408,7 +408,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, LEFT);
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -420,7 +420,7 @@ public class ModelTest extends Model {
 
 		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
 		loadComponent(component1, RIGHT);
-		loadNewCouple();
+		createNewCouple();
 	}
 
 	@Test
@@ -441,10 +441,10 @@ public class ModelTest extends Model {
 
 			// test
 			assertTrue(this.coupling.equals(coupling));
-			assertTrue(left != null);
-			assertTrue(right != null);
-			assertTrue(left.component != null);
-			assertTrue(right.component != null);
+			assertTrue(leftHalf != null);
+			assertTrue(rightHalf != null);
+			assertTrue(leftHalf.component != null);
+			assertTrue(rightHalf.component != null);
 			assertTrue(activeCoupleId.equals(component1.getId() + "-"
 					+ component2.getId()));
 		} catch (XmlDomHandlerException e) {
@@ -462,10 +462,10 @@ public class ModelTest extends Model {
 
 			// test
 			assertTrue(this.coupling.equals(coupling));
-			assertTrue(left != null);
-			assertTrue(right != null);
-			assertTrue(left.component != null);
-			assertTrue(right.component != null);
+			assertTrue(leftHalf != null);
+			assertTrue(rightHalf != null);
+			assertTrue(leftHalf.component != null);
+			assertTrue(rightHalf.component != null);
 			assertTrue(activeCoupleId != null);
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block
@@ -543,8 +543,8 @@ public class ModelTest extends Model {
 
 			// tests
 			assertTrue(coupling.getCouples().size() == 1);
-			assertTrue(left.component.getId() == couple.getComponent1Id());
-			assertTrue(right.component.getId() == couple.getComponent2Id());
+			assertTrue(leftHalf.component.getId() == couple.getComponent1Id());
+			assertTrue(rightHalf.component.getId() == couple.getComponent2Id());
 			assertFalse(connections.isEmpty());
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block
@@ -560,8 +560,8 @@ public class ModelTest extends Model {
 			loadCoupling(coupling); // calls loadCouple();
 
 			// tests: assume values from xml file
-			assertTrue(left.component.getId() == 1);
-			assertTrue(right.component.getId() == 2);
+			assertTrue(leftHalf.component.getId() == 1);
+			assertTrue(rightHalf.component.getId() == 2);
 			assertTrue(connections.size() == 2);
 			assertTrue(connections.hasConnectionAt(LEFT, 0));
 			assertTrue(connections.hasConnectionAt(RIGHT, 2));
@@ -614,63 +614,6 @@ public class ModelTest extends Model {
 		loadCouplingXml();
 		assertTrue(getComponentSimulated(LEFT).equals("ocean"));
 		assertTrue(getComponentSimulated(RIGHT).equals("atmosphere"));
-	}
-
-	@Test
-	public void testGetTransientStandardNames() {
-		loadCouplingXml();
-		List<String> transientStandardNamesLeft = 
-				getTransientStandardNames(LEFT);
-		List<String> transientStandardNamesRight = 
-				getTransientStandardNames(RIGHT);
-		assertTrue(transientStandardNamesLeft.size() == 5);
-		assertTrue(transientStandardNamesRight.size() == 5);
-		assertTrue(transientStandardNamesLeft.equals(Arrays.asList(
-				"sea_surface_temperature", "sea_surface_temperature",
-				"water_flux_into_sea_water", "grid_eastward_wind",
-				"grid_northward_wind")));
-		assertTrue(transientStandardNamesRight.equals(Arrays.asList(
-				"sea_surface_temperature", "wind_speed",
-				"water_flux_into_sea_water", "grid_eastward_wind",
-				"grid_northward_wind")));
-	}
-
-	@Test
-	public void testGetGridNames() {
-		loadCouplingXml();
-		List<String> gridNamesLeft = getGridNames(LEFT);
-		List<String> gridNamesRight = getGridNames(RIGHT);
-		assertTrue(gridNamesLeft.size() == 5);
-		assertTrue(gridNamesRight.size() == 5);
-		assertTrue(gridNamesLeft.equals(Arrays.asList("grid1", "grid2",
-				"grid3", "grid4", "grid5")));
-		assertTrue(gridNamesRight.equals(Arrays.asList("grid2", "grid2",
-				"grid2", "grid6", "grid6")));
-	}
-
-	@Test
-	public void testHasSeveral() {
-		loadCouplingXml();
-		assertTrue(hasSeveral(LEFT, 0));
-		assertTrue(hasSeveral(LEFT, 1));
-		assertFalse(hasSeveral(LEFT, 2));
-		assertFalse(hasSeveral(LEFT, 3));
-		assertFalse(hasSeveral(LEFT, 4));
-		assertFalse(hasSeveral(RIGHT, 0));
-		assertFalse(hasSeveral(RIGHT, 1));
-		assertFalse(hasSeveral(RIGHT, 2));
-		assertFalse(hasSeveral(RIGHT, 3));
-		assertFalse(hasSeveral(RIGHT, 4));
-	}
-
-	@Test
-	public void testHasSeveralException() {
-		thrown.expect(IndexOutOfBoundsException.class);
-		thrown.expectMessage("transientGridRefs of left only has 5 elements");
-		loadCouplingXml();
-		hasSeveral(LEFT, 5);
-		thrown.expectMessage("transientGridRefs of right only has 5 elements");
-		hasSeveral(RIGHT, 5);
 	}
 
 	@Test
@@ -740,24 +683,6 @@ public class ModelTest extends Model {
 	}
 
 	@Test
-	public void testGetComponentTransientGridRefs() {
-		loadCouplingXml();
-		Map<Integer, TransientGridRef> componentTransientGridRefs = 
-				new HashMap<Integer, TransientGridRef>();
-		for (TransientGridRef tgr : transientGridRefLeft) {
-			componentTransientGridRefs.put(tgr.getId(), tgr);
-		}
-		assertTrue(getComponentTransientGridRefs(LEFT).equals(
-				componentTransientGridRefs));
-		componentTransientGridRefs.clear();
-		for (TransientGridRef tgr : transientGridRefRight) {
-			componentTransientGridRefs.put(tgr.getId(), tgr);
-		}
-		assertTrue(getComponentTransientGridRefs(RIGHT).equals(
-				componentTransientGridRefs));
-	}
-
-	@Test
 	public void testGetTransients() {
 		loadCouplingXml();
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
@@ -791,9 +716,9 @@ public class ModelTest extends Model {
 		loadCouplingXml();
 		assertFalse(hasLastSelectedTransient(LEFT));
 		assertFalse(hasLastSelectedTransient(RIGHT));
-		left.lastSelectedTransientPanelIndex = 1;
+		leftHalf.lastSelectedTransientPanelIndex = 1;
 		assertTrue(hasLastSelectedTransient(LEFT));
-		right.lastSelectedTransientPanelIndex = 1;
+		rightHalf.lastSelectedTransientPanelIndex = 1;
 		assertTrue(hasLastSelectedTransient(RIGHT));
 	}
 
@@ -802,9 +727,9 @@ public class ModelTest extends Model {
 		loadCouplingXml();
 		assertTrue(getLastSelectedTransientPanelIndex(LEFT) == NONE);
 		assertTrue(getLastSelectedTransientPanelIndex(RIGHT) == NONE);
-		left.lastSelectedTransientPanelIndex = 1;
+		leftHalf.lastSelectedTransientPanelIndex = 1;
 		assertTrue(getLastSelectedTransientPanelIndex(LEFT) == 1);
-		right.lastSelectedTransientPanelIndex = 1;
+		rightHalf.lastSelectedTransientPanelIndex = 1;
 		assertTrue(getLastSelectedTransientPanelIndex(RIGHT) == 1);
 	}
 
@@ -812,9 +737,9 @@ public class ModelTest extends Model {
 	public void testSetLastSelectedTransientPanelIndex() {
 		loadCouplingXml();
 		setLastSelectedTransientPanelIndex(LEFT, 2);
-		assertTrue(left.lastSelectedTransientPanelIndex == 2);
+		assertTrue(leftHalf.lastSelectedTransientPanelIndex == 2);
 		setLastSelectedTransientPanelIndex(RIGHT, 2);
-		assertTrue(right.lastSelectedTransientPanelIndex == 2);
+		assertTrue(rightHalf.lastSelectedTransientPanelIndex == 2);
 	}
 
 	@Test
@@ -822,25 +747,25 @@ public class ModelTest extends Model {
 		loadCouplingXml();
 		setLastSelectedTransientPanelIndex(LEFT, 3);
 		resetLastSelectedTransientPanelIndex(LEFT);
-		assertTrue(left.lastSelectedTransientPanelIndex == NONE);
+		assertTrue(leftHalf.lastSelectedTransientPanelIndex == NONE);
 		setLastSelectedTransientPanelIndex(RIGHT, 4);
 		resetLastSelectedTransientPanelIndex(RIGHT);
-		assertTrue(right.lastSelectedTransientPanelIndex == NONE);
+		assertTrue(rightHalf.lastSelectedTransientPanelIndex == NONE);
 	}
 
 	@Test
 	public void testIsConnected() {
 		loadCouplingXml();
-		assertTrue(isConnected(LEFT, 0));
-		assertFalse(isConnected(LEFT, 1));
-		assertTrue(isConnected(LEFT, 2));
-		assertFalse(isConnected(LEFT, 3));
-		assertFalse(isConnected(LEFT, 4));
-		assertTrue(isConnected(RIGHT, 0));
-		assertFalse(isConnected(RIGHT, 1));
-		assertTrue(isConnected(RIGHT, 2));
-		assertFalse(isConnected(RIGHT, 3));
-		assertFalse(isConnected(RIGHT, 4));
+		assertTrue(isConnectedAt(LEFT, 0));
+		assertFalse(isConnectedAt(LEFT, 1));
+		assertTrue(isConnectedAt(LEFT, 2));
+		assertFalse(isConnectedAt(LEFT, 3));
+		assertFalse(isConnectedAt(LEFT, 4));
+		assertTrue(isConnectedAt(RIGHT, 0));
+		assertFalse(isConnectedAt(RIGHT, 1));
+		assertTrue(isConnectedAt(RIGHT, 2));
+		assertFalse(isConnectedAt(RIGHT, 3));
+		assertFalse(isConnectedAt(RIGHT, 4));
 	}
 
 	@Test

@@ -1,0 +1,175 @@
+package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
+import de.mpg.mpimet.yacgui.xml.TransientCouple;
+import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+
+public class InterpolationsTab extends AbstractTab implements InterpolationUpdateListener {
+	
+	private static final long serialVersionUID = -7108123285574614990L;
+
+	private static final String LABEL_ENFORCE_WRITE_WEIGHT_FILE = "Enforce write weight file";
+	private static final String LABEL_USE_SOURCE_MASK = "Use source mask";
+	private static final String LABEL_USE_TARGET_MASK = "Use target mask";
+
+	public static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
+
+	private JPanel interpltnsContainerPanel;
+	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
+	
+	private int interpNumber = 0;
+
+	private JCheckBox enforceWriteWeightFileCheckBox;
+	private FilenamePanel filenamePanel;
+
+	private JCheckBox useSourceMaskCheckBox;
+	private JCheckBox useTargetMaskCheckBox;
+
+	public InterpolationsTab(OnSaveButtonClickListener onSaveButtonClickListener, 
+			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
+		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+		createLayout();
+	}
+
+	public void collectData() {
+		transientCouple.setEnforceWriteWeightFile(enforceWriteWeightFileCheckBox.isSelected());
+		transientCouple.setWeightFilename(enforceWriteWeightFileCheckBox.isSelected() ? filenamePanel.getFilename() : null);
+		transientCouple.setUseSourceMask(useSourceMaskCheckBox.isSelected());
+		transientCouple.setUseTargetMask(useTargetMaskCheckBox.isSelected());
+		transientCouple.setInterpolations(getInterpolations());
+	}
+
+	@Override
+	protected JPanel createCenterPanel() {
+		JPanel panel = new JPanel();
+		panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
+		
+		//writing weights of interpolation stack
+		JPanel writingWeightsPanel = new JPanel();
+		writingWeightsPanel.setLayout(new BoxLayout(writingWeightsPanel, BoxLayout.PAGE_AXIS));
+		
+		enforceWriteWeightFileCheckBox = new JCheckBox(LABEL_ENFORCE_WRITE_WEIGHT_FILE);
+		enforceWriteWeightFileCheckBox.setSelected(transientCouple.isEnforceWriteWeightFile());
+		writingWeightsPanel.add(enforceWriteWeightFileCheckBox);
+		
+		filenamePanel = new FilenamePanel();
+		if (transientCouple.isEnforceWriteWeightFile()) {
+			filenamePanel.setFilename(transientCouple.getWeightFilename());
+		} else {
+			filenamePanel.setEnabled(false);
+		}
+		writingWeightsPanel.add(filenamePanel);
+
+		enforceWriteWeightFileCheckBox.addItemListener(new ItemListener() {
+			
+			@Override
+			public void itemStateChanged(ItemEvent e) {
+				if (enforceWriteWeightFileCheckBox.isSelected()) {
+					filenamePanel.setEnabled(true);
+				} else {
+					filenamePanel.clean();
+					filenamePanel.setEnabled(false);
+				}
+			}
+		});
+		panel.add(writingWeightsPanel);
+		
+		// label
+		JLabel chooseLabel = new JLabel("Choose preferred interpolation method.");
+		panel.add(chooseLabel);
+		
+		// use source mask parameter
+		this.useSourceMaskCheckBox = new JCheckBox(LABEL_USE_SOURCE_MASK);
+		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
+		panel.add(useSourceMaskCheckBox);
+		
+		// use target mask parameter
+		this.useTargetMaskCheckBox = new JCheckBox(LABEL_USE_TARGET_MASK);
+		useTargetMaskCheckBox.setSelected(transientCouple.getUseTargetMask());
+		panel.add(useTargetMaskCheckBox);
+		
+		// the interpolation options panel and its layout
+		interpltnsContainerPanel = new JPanel();
+		interpltnsContainerPanel.setLayout(new BoxLayout(interpltnsContainerPanel, BoxLayout.PAGE_AXIS));
+		
+		if (transientCouple.getInterpolations() != null && transientCouple.getInterpolations().size() > 0) {
+			for (Interpolation interpolation : transientCouple.getInterpolations()) {
+				addInterpolationPanel(new InterpolationPanel(this, interpNumber++, interpolation));
+			}
+		} 
+		
+		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
+			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
+		}
+		
+		// add them to the intermediate panel
+		panel.add(interpltnsContainerPanel);
+
+		// button for adding more options
+		JButton newButton = new JButton("Add more interpolations");
+		newButton.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				addInterpolationPanel(new InterpolationPanel(InterpolationsTab.this, interpNumber++));
+				onInterpolationUpdate();
+			}
+		});
+		panel.add(newButton);
+
+		return panel;
+	}
+
+	private void addInterpolationPanel(InterpolationPanel panel) {
+		interpltnsContainerPanel.add(panel);
+		interpolationPanelsList.add(panel);
+	}
+
+	@Override
+	public void onInterpolationUpdate() {
+		windowSizeListener.updateWindowSize();
+	}
+	
+	@Override
+	public void onInterpolationRemoved(InterpolationPanel panel) {
+		if (interpolationPanelsList.size() > DEFAULT_INTERPOLATIONS_NUMBER) {
+			//get the index of panel in the list
+			int index = interpolationPanelsList.indexOf(panel);
+			
+			interpolationPanelsList.remove(panel);
+			interpltnsContainerPanel.remove(panel);
+			
+			//update indexes of all next interpolation panels
+			int i = index;
+			for (; i < interpolationPanelsList.size(); i++) {
+				interpolationPanelsList.get(i).setNewIndex(i);
+			}
+			interpNumber = i;
+			
+			onInterpolationUpdate();
+		}
+	}
+
+	private List<Interpolation> getInterpolations() {
+		List<Interpolation> interpolations = new ArrayList<Interpolation>();
+		for (InterpolationPanel panel : interpolationPanelsList) {
+			Interpolation interpolation = panel.getInterpolation();
+			if (interpolation != null) {
+				interpolations.add(interpolation);
+			}
+		}
+		return interpolations;
+	}
+}

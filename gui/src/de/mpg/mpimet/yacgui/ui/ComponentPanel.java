@@ -27,9 +27,8 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.utils.Align;
-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
-import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 
 /**
  * Panel that contains component's data and the button above to open new component 
@@ -80,31 +79,16 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	}
 
 	/**
+	 * Loads transient panels data to component panel
 	 * 
-	 * TODO: refactoring: better to pass transient_grid_refs objects 
-	 * 
-	 * @param transientStandardNames
-	 * @param gridNames
+	 * @param panelDataList - list of panels data
 	 */
-	public void loadTransientPanels(List<String> transientStandardNames, List<String> gridNames,
-			List<Integer> collectionSizes) {
+	public void loadTransientPanelsData(List<TransientPanelData> panelDataList) {
 		transientPanels.clear();
-		if (transientStandardNames.size() != gridNames.size() || gridNames.size() != collectionSizes.size()) {
-			ConsoleErrorHandler.error("Lists transientStandardNames, gridNames and collectionSizes are expected to be of equal size.");
-			return;
-		}
-		for (int i = 0; i < transientStandardNames.size(); i++) {
-			TransientPanel panel = new TransientPanel(align, i, transientStandardNames.get(i), 
-					gridNames.get(i), collectionSizes.get(i));
+		
+		for (int i = 0; i < panelDataList.size(); i++) {
+			TransientPanel panel = new TransientPanel(align, i, panelDataList.get(i));
 			transientPanels.put(i, panel);
-		}
-	}
-	
-	//TODO finish refactoring
-	public void loadTransientGridRefs(List<TransientGridRef> refs) {
-		for (int i = 0; i< refs.size(); i++) {
-			TransientGridRef ref = refs.get(i);
-//			transientPanels.put(i, new TransientPanel(align, i, transientStandardName, gridName, collectionSize));
 		}
 	}
 	
@@ -114,7 +98,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		}
 	}
 	
-	public boolean allCheckBoxesAreEnabled() {
+	public boolean areAllCheckBoxesEnabled() {
 		for (TransientPanel panel : transientPanels.values()) {
 			if (!panel.isCheckBoxEnabled()) {
 				return false;
@@ -123,7 +107,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		return true;
 	}
 	
-	public boolean allCheckBoxesAreDisabled() {
+	public boolean areAllCheckBoxesDisabled() {
 		for (TransientPanel panel : transientPanels.values()) {
 			if (panel.isCheckBoxEnabled()) {
 				return false;
@@ -144,6 +128,10 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	
 	public void setCheckBoxChecked(int index, boolean checked) {
 		transientPanels.get(index).setChecked(checked);
+	}
+	
+	public TransientPanel getTransientPanel(int index) {
+		return transientPanels.get(index);
 	}
 	
 	public Point getRelativeCheckBoxArrowPosition(int index, ConnectionsGlassPane glassPane) {
@@ -173,8 +161,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 				// leave some space
 				c.gridx = 0;
 				c.gridy = i * 2 + 1;
-				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)),
-						c);
+				bodyPanel.add(Box.createRigidArea(new Dimension(0, BODY_GAP)), c);
 			}
 			
 			// fill space on bottom to make transients start on top

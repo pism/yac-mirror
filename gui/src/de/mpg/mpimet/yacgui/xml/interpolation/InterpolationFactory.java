@@ -5,11 +5,12 @@ import java.util.List;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 public class InterpolationFactory {
 	
 	
-	//TODO: refactor not sufficient methods
+	//TODO: refactor not efficient methods
 	//TODO: why do we throw Errors not Exceptions?
 	
 	public static Interpolation createInterpolation(String method, List<String[]> attributes) {
@@ -19,39 +20,23 @@ public class InterpolationFactory {
 		InterpolationMethod interpolationMethod = InterpolationMethod.fromName(method);
 		
 		switch (interpolationMethod) {
-		case BILINEAR:
-			return createBilinear();
-		case BICUBIC:
-			return createBicubic();
 		case AVERAGE:
 			return createAverage(attributes);
 		case N_NEAREST_NEIGHBOR:
 			return createNNearestNeighbor(attributes);
 		case CONSERVATIVE:
 			return createConservative(attributes);
-		case INDEX_BASED:
-			return createIndexBased();
 		case PATCH_RECOVERY:
 			return createPatchRecovery(attributes);
 		case FIXED_VALUE:
 			return createFixedValue(attributes);
-		case USER_DEFINED:
-			return createUserDefined();
-		case CHECK:
-			return createCheck();
+		case USER_FILE:
+			return createUserFile(attributes);
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
 	}
 
-	private static BilinearInterpolation createBilinear() {
-		return new BilinearInterpolation();
-	}
-	
-	private static BicubicInterpolation createBicubic() {
-		return new BicubicInterpolation();
-	}
-	
 	private static AverageInterpolation createAverage(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 1);
@@ -128,10 +113,6 @@ public class InterpolationFactory {
 		}
 	}
 	
-	private static IndexBasedInterpolation createIndexBased() {
-		return new IndexBasedInterpolation();
-	}
-	
 	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 4);
@@ -179,12 +160,28 @@ public class InterpolationFactory {
 		}
 	}
 	
-	private static UserDefinedInterpolation createUserDefined() {
-		return new UserDefinedInterpolation();
-	}
-	
-	private static CheckInterpolation createCheck() {
-		return new CheckInterpolation();
+	private static UserFileInterpolation createUserFile(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 2);
+			
+			String[] attribute1 = attributes.get(0);
+			checkAttributeLength(attribute1);
+			checkAttributeName(attribute1, Dom.Attribute.FILENAME);
+			
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.YAC_LOCATION);
+			
+			String filename = attribute1[1];
+
+			if (!YacLocation.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("YacLocation String is invalid");
+			}
+			YacLocation yacLocation = YacLocation.objectFromString(attribute2[1]);
+			return new UserFileInterpolation(filename, yacLocation);
+		} catch (IllegalArgumentException e) {
+			throw new Error(e);
+		}
 	}
 	
 	private static void checkAttributesSize(List<String[]> attributes, int expectation) 

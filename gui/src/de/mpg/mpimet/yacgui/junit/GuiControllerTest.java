@@ -1,6 +1,11 @@
 package de.mpg.mpimet.yacgui.junit;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import java.io.File;
 
@@ -243,7 +248,7 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreDisabled());
+				.areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -254,7 +259,7 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT1));
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreDisabled());
+				.areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -266,9 +271,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -280,9 +285,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -294,9 +299,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -308,7 +313,7 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.LEFT, new File(FILE_COMPONENT2));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreDisabled());
+				.areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -322,9 +327,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -336,7 +341,7 @@ public class GuiControllerTest extends GuiController {
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreDisabled());
+				.areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -350,9 +355,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -365,9 +370,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -380,9 +385,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -395,9 +400,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -411,9 +416,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -427,9 +432,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -443,9 +448,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -459,9 +464,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -475,9 +480,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -491,9 +496,9 @@ public class GuiControllerTest extends GuiController {
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.allCheckBoxesAreEnabled());
+				.areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -1089,8 +1094,8 @@ public class GuiControllerTest extends GuiController {
 	public void testFileStatus_editCoupling() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
-		checkCheckBox(Align.LEFT, 0);
-		checkCheckBox(Align.RIGHT, 1);
+		onTransientCheckBoxCheck(Align.LEFT, 0);
+		onTransientCheckBoxCheck(Align.RIGHT, 1);
 		assertFalse(fileStatus.isSaved());
 		assertTrue(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1101,8 +1106,8 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		checkCheckBox(Align.LEFT, 0);
-		checkCheckBox(Align.RIGHT, 1);
+		onTransientCheckBoxCheck(Align.LEFT, 0);
+		onTransientCheckBoxCheck(Align.RIGHT, 1);
 		assertFalse(fileStatus.isSaved());
 		assertTrue(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());

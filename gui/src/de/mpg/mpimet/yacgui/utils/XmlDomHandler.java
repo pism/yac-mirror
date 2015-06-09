@@ -33,14 +33,14 @@ import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
+import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
-import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
 
@@ -367,8 +367,7 @@ public class XmlDomHandler {
 						}
 					}
 
-					Interpolation interpolation = InterpolationFactory
-							.createInterpolation(method, attributes);
+					Interpolation interpolation = InterpolationFactory.createInterpolation(method, attributes);
 					interpolations.add(interpolation);
 				}
 
@@ -398,10 +397,17 @@ public class XmlDomHandler {
 						.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
 				boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement
 								.getTextContent());
+				
+				//<enforce_write_weight_file>
+				Element enforceWriteWeightFileElement = (Element) transientCoupleElement
+						.getElementsByTagName(Dom.ENFORCE_WRITE_WEIGHT_FILE).item(0);
+				boolean enforceWriteWeightFile = Boolean.parseBoolean(enforceWriteWeightFileElement
+						.getTextContent());
+				String weightFilename = enforceWriteWeightFileElement.getAttribute(Dom.Attribute.FILENAME);
 
 				TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef, sourceTransientGridRef, 
 						targetTransientGridRef, timestep, useSourceMask, useTargetMask, interpolations,
-						maskValue, debugMode, enforceWriteRestart);
+						maskValue, debugMode, enforceWriteRestart, enforceWriteWeightFile, weightFilename);
 				transientCouples.add(transientCouple);
 			}
 
@@ -692,6 +698,13 @@ public class XmlDomHandler {
 					transientCoupleElement.appendChild(enforceWriteRestartElement);
 					boolean enforceWriteRestart = transientCouple.isEnforceWriteRestart();
 					enforceWriteRestartElement.setTextContent(String.valueOf(enforceWriteRestart));
+					
+					//<enforce_write_weight_file>
+					Element enforceWriteWeightFileElement = doc.createElement(Dom.ENFORCE_WRITE_WEIGHT_FILE);
+					boolean enforceWriteWeightFile = transientCouple.isEnforceWriteWeightFile();
+					enforceWriteWeightFileElement.setTextContent(String.valueOf(enforceWriteWeightFile));
+					enforceWriteWeightFileElement.setAttribute(Dom.Attribute.FILENAME, transientCouple.getWeightFilename());
+					transientCoupleElement.appendChild(enforceWriteWeightFileElement);
 
 					coupleElement.appendChild(transientCoupleElement);
 				}

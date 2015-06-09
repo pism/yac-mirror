@@ -29,15 +29,13 @@ import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
+import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.BicubicInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.BilinearInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
@@ -51,8 +49,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	private final static String FILE_COUPLING = "res/xml/coupling.xml";
 	private final static String FILE_COMPONENT1 = "res/xml/component1.xml";
 	private final static String FILE_INVALID = "res/xml/coupling_invalid.xml";
-	private final static String FILE_INTERPOLATION = 
-			"res/xml/interpolation.xml";
+	private final static String FILE_INTERPOLATION = "res/xml/interpolation.xml";
 	private final static String COUPLING = "coupling";
 	private final static String COMPONENT = "component";
 	
@@ -326,7 +323,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <transient_couple> 1
 			assertTrue(tc1.getTransientId() == 1);
 			assertTrue(tc1.getSourceComponentRef() == 1);
-			assertTrue(tc1.getTargetComponentRef() == 2);
 			assertTrue(tc1.getSourceTransientGridRefId() == 1);
 			assertTrue(tc1.getTargetTransientGridRefIf() == 1);
 			assertTrue(tc1.getTimestep().getSource() == 10);
@@ -338,8 +334,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc1.getTimestep().getTargetTimeLag() == 0);
 			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
-			assertTrue(interpolations.get(0) instanceof BilinearInterpolation);
-			assertTrue(interpolations.get(1) instanceof BicubicInterpolation);
 			assertEquals(tc1.getMaskValue(), new Double(999.0));
 			DebugMode debugMode = tc1.getDebugMode();
 			assertTrue(debugMode.isAtSourceBeforeInterpolation());
@@ -350,7 +344,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// <transient_couple> 2
 			assertTrue(tc2.getTransientId() == 3);
 			assertTrue(tc2.getSourceComponentRef() == 2);
-			assertTrue(tc2.getTargetComponentRef() == 1);
 			assertTrue(tc2.getSourceTransientGridRefId() == 3);
 			assertTrue(tc2.getTargetTransientGridRefIf() == 3);
 			assertTrue(tc2.getTimestep().getSource() == 10);

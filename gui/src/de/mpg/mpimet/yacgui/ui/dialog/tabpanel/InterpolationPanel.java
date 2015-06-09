@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -16,15 +18,18 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.utils.Default;
+import de.mpg.mpimet.yacgui.utils.Helper;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.FixedValueInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
  * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
@@ -57,6 +62,10 @@ public class InterpolationPanel extends JPanel {
 	//for fixed value
 	private static final String LABEL_USER_VALUE = "user value: ";
 	
+	//for user file
+	private static final String LABEL_FILE = "file: ";
+	private static final String LABEL_YAC_LOCATION = "YAC location: ";
+	
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
 	private static String[] comboBoxValues;
@@ -82,11 +91,16 @@ public class InterpolationPanel extends JPanel {
 
 	public interface InterpolationUpdateListener {
 		public void onInterpolationUpdate();
+		public void onInterpolationRemoved(InterpolationPanel panel);
 	}
 
 	private InterpolationUpdateListener listener;
 
 	private JPanel parametersPanel;
+
+	private JLabel optionNumberLabel;
+
+	private JButton clearButton;
 	
 	public InterpolationPanel(InterpolationUpdateListener listener, int index) {
 		this(listener, index, null);
@@ -100,7 +114,7 @@ public class InterpolationPanel extends JPanel {
 	}
 
 	public Interpolation getInterpolation() {
-		updateInterpolation();
+		collectInterpolationParameters();
 		return interpolation;
 	}
 
@@ -108,18 +122,37 @@ public class InterpolationPanel extends JPanel {
 		// set up a vertical layout
 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
 
-		// JComboBox selector
 		JPanel comboBoxPanel = new JPanel();
 
 		// label
-		JLabel label = new JLabel(OPTION + String.valueOf(index));
-		comboBoxPanel.add(label);
+		optionNumberLabel = new JLabel(OPTION + String.valueOf(index));
+		comboBoxPanel.add(optionNumberLabel);
 
 		// combo box for user selection
 		comboBox = new JComboBox<String>(comboBoxValues);
 		comboBox.setBorder(new EmptyBorder(5, 5, 5, 5));
 		
 		comboBoxPanel.add(comboBox);
+		
+		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
+		clearButton = new JButton(clearIcon);
+		clearButton.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				if (interpolation != null) {
+					comboBox.setSelectedItem(NONE_SELECTED);
+	
+					interpolation = null;
+	
+					showParametersPanel(false);
+				}
+
+				listener.onInterpolationRemoved(InterpolationPanel.this);
+			}
+		});
+		comboBoxPanel.add(clearButton);
+		
 		add(comboBoxPanel);
 
 		if (interpolation != null) {
@@ -128,7 +161,11 @@ public class InterpolationPanel extends JPanel {
 			JPanel interptnParametersPanel = createParametersPanel();
 			if (interptnParametersPanel != null) {
 				add(interptnParametersPanel);
-				updateUIWithInterpolation();
+				showInterpolationParameters();
+			}
+		} else {
+			if (index < InterpolationsTab.DEFAULT_INTERPOLATIONS_NUMBER) {
+				clearButton.setEnabled(false);
 			}
 		}
 		
@@ -146,8 +183,17 @@ public class InterpolationPanel extends JPanel {
 					interpolation = Default.defaultInterpolation(method);
 					showParametersPanel(true);
 				}
+				
+				clearButton.setEnabled(index != DEFAULT_SELECTED_INDEX);
 			}
 		});
+	}
+	
+	public void setNewIndex(int index) {
+		this.index = index;
+		if (optionNumberLabel != null) {
+			optionNumberLabel.setText(OPTION + String.valueOf(index));
+		}
 	}
 
 	protected void showParametersPanel(boolean showPanel) {
@@ -299,6 +345,23 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.add(userValueInputField);
 			parameterComponents.put(LABEL_USER_VALUE, userValueInputField);
 			break;
+		case USER_FILE:
+			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
+			
+			//file name
+			FilenamePanel filenamePanel = new FilenamePanel();
+			parametersPanel.add(filenamePanel);
+			parameterComponents.put(LABEL_FILE, filenamePanel);
+			
+			JPanel yacLocationPanel = new JPanel();
+			yacLocationPanel.add(new JLabel(LABEL_YAC_LOCATION));
+			JComboBox<String> yacLocationComboBox = new JComboBox<String>(new String[] {
+					YacLocation.CELL.toString(), YacLocation.EDGE.toString(), YacLocation.CORNER.toString()});
+			yacLocationPanel.add(yacLocationComboBox);
+			parameterComponents.put(LABEL_YAC_LOCATION, yacLocationComboBox);
+			parametersPanel.add(yacLocationPanel);
+			break;
 		default:
 			break;
 		}
@@ -306,7 +369,78 @@ public class InterpolationPanel extends JPanel {
 		return parametersPanel;
 	}
 
-	private void updateInterpolation() {
+	private void showInterpolationParameters() {
+		InterpolationMethod method = interpolation.getMethod();
+		
+		// according to the method, set the parameter values
+		switch (method) {
+		case AVERAGE:
+			AverageInterpolation average = (AverageInterpolation) interpolation;
+			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
+			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
+			break;
+		case N_NEAREST_NEIGHBOR:
+			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
+			
+			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
+			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
+			break;
+		case CONSERVATIVE:
+			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
+			
+			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
+			enforcedConsrvnCheckBox.setSelected(conservative.getEnforcedConservation()); 
+			
+			JCheckBox partialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
+			partialCoverageCheckBox.setSelected(conservative.getPartialCoverage());
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
+			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
+			break;
+		case PATCH_RECOVERY:
+			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
+			
+			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
+			allowExtrapolationCheckBox.setSelected(patchRecovery.isAllowExtrapolation());
+			
+			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
+			extendSourcePatchField.setText(String.valueOf(patchRecovery.getExtendSourcePatch()));
+			
+			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
+			polynomialOrderField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
+			
+			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
+			gaussOrderField.setText(String.valueOf(patchRecovery.getGaussOrder()));
+			break;
+		case FIXED_VALUE:
+			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
+			
+			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
+			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
+			break;
+		case USER_FILE:
+			UserFileInterpolation userFileInterpolation = (UserFileInterpolation) interpolation;
+			
+			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
+			String filename = userFileInterpolation.getFilename();
+			
+			filenamePanel.setFilename(filename);
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
+			yacLocationComboBox.setSelectedItem(userFileInterpolation.getYacLocation().toString());
+			break;
+		default:
+			break;
+		}
+	}
+	
+	private void collectInterpolationParameters() {
 		if (interpolation == null) { //no interpolation is selected, just return
 			return; 
 		}
@@ -367,76 +501,19 @@ public class InterpolationPanel extends JPanel {
 			String userValue = userValueInputField.getText();
 			interpolation = new FixedValueInterpolation(Double.valueOf(userValue));
 			break;
-		default:
-			break;
-		}
-	}
-	
-	private void updateUIWithInterpolation() {
-		InterpolationMethod method = interpolation.getMethod();
-		
-		// according to the method, set the parameter values
-		switch (method) {
-		case AVERAGE:
-			AverageInterpolation average = (AverageInterpolation) interpolation;
-			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
-			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
-			break;
-		case N_NEAREST_NEIGHBOR:
-			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
-			
-			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);
-			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
+		case USER_FILE:
+			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
+			String filePath = filenamePanel.getFilename();
 			
 			@SuppressWarnings("unchecked")
-			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
-			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
-			break;
-		case CONSERVATIVE:
-			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
+			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
+			String yacLocationValue = (String) yacLocationComboBox.getSelectedItem();
 			
-			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
-			enforcedConsrvnCheckBox.setSelected(conservative.getEnforcedConservation()); 
-			
-			JCheckBox partialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
-			partialCoverageCheckBox.setSelected(conservative.getPartialCoverage());
-			
-			@SuppressWarnings("unchecked")
-			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
-			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
-			break;
-		case PATCH_RECOVERY:
-			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
-			
-			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);
-			allowExtrapolationCheckBox.setSelected(patchRecovery.isAllowExtrapolation());
-			
-			JFormattedTextField extendSourcePatchField = (JFormattedTextField) parameterComponents.get(LABEL_EXTEND_SOURCE_PATCH);
-			extendSourcePatchField.setText(String.valueOf(patchRecovery.getExtendSourcePatch()));
-			
-			JFormattedTextField polynomialOrderField = (JFormattedTextField) parameterComponents.get(LABEL_POLYNOMIAL_ORDER);
-			polynomialOrderField.setText(String.valueOf(patchRecovery.getPolynomialOrder()));
-			
-			JFormattedTextField gaussOrderField = (JFormattedTextField) parameterComponents.get(LABEL_GAUSS_ORDER);
-			gaussOrderField.setText(String.valueOf(patchRecovery.getGaussOrder()));
-			break;
-		case FIXED_VALUE:
-			FixedValueInterpolation fixedValue = (FixedValueInterpolation) interpolation;
-			
-			JFormattedTextField userValueInputField = (JFormattedTextField) parameterComponents.get(LABEL_USER_VALUE);
-			userValueInputField.setText(String.valueOf(fixedValue.getUserValue()));
+			YacLocation yacLocation = YacLocation.objectFromString(yacLocationValue);
+			interpolation = new UserFileInterpolation(filePath, yacLocation);
 			break;
 		default:
 			break;
 		}
-	}
-	
-	private static int getIndexForMethod(InterpolationMethod method) {
-		for (int i = 0; i < comboBoxValues.length; i++) {
-			if (comboBoxValues[i].equals(method.getName())) {
-				return i;
-			}
-		}
-		return 0;
 	}
 }

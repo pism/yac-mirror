@@ -71,8 +71,7 @@ public class Coupling {
 	 * 
 	 * <p>
 	 * The Component object will be added to this Coupling's 
-	 * <code>Map&lt;Integer, Component&gt;</code>. If given Component already 
-	 * exists (with equal ID), it will be overwritten. The Component's 
+	 * <code>Map&lt;Integer, Component&gt;</code>. The Component's 
 	 * transients and grids will be added to this Coupling's 
 	 * <code>Map&lt;Integer, Transient&gt;</code> and 
 	 * <code>Map&lt;Integer, Grid&gt;</code>, if they do not exist yet with 
@@ -82,7 +81,6 @@ public class Coupling {
 	 * @return  component updated componet
 	 */
 	public Component addComponent(Component component) {
-		int id = component.getId();
 		String name = component.getName();
 		String model = component.getModel();
 		String simulated = component.getSimulated();
@@ -167,9 +165,12 @@ public class Coupling {
 		
 		transientGridRefs.putAll(updatedPool);
 		
-		
-		Component componentToBeAdded = new Component(id, name, model, simulated, transientGridRefs);
-		components.put(id, componentToBeAdded);
+		int newId = 1;
+		while (components.get(newId) != null) {
+			newId++;
+		}
+		Component componentToBeAdded = new Component(newId, name, model, simulated, transientGridRefs);
+		components.put(newId, componentToBeAdded);
 		return componentToBeAdded;
 	}
 
@@ -206,34 +207,18 @@ public class Coupling {
 		return couples;
 	}
 
-	/**
-	 * @param components
-	 *            the components to set
-	 */
 	public void setComponents(Map<Integer, Component> components) {
 		this.components = components;
 	}
 
-	/**
-	 * @param transients
-	 *            the transients to set
-	 */
 	public void setTransients(Map<Integer, Transient> transients) {
 		this.transients = transients;
 	}
 
-	/**
-	 * @param grids
-	 *            the grids to set
-	 */
 	public void setGrids(Map<Integer, Grid> grids) {
 		this.grids = grids;
 	}
 
-	/**
-	 * @param dates
-	 *            the dates to set
-	 */
 	public void setDates(Dates dates) {
 		this.dates = dates;
 	}
@@ -254,91 +239,12 @@ public class Coupling {
 		this.rootRedirect = rootRedirect;
 	}
 
-	/**
-	 * @param timestepUnit
-	 *            the timestepUnit to set
-	 */
 	public void setTimestepUnit(TimestepUnit timestepUnit) {
 		this.timestepUnit = timestepUnit;
 	}
 
 	public void setCouples(Map<String, Couple> couples) {
 		this.couples = couples;
-	}
-
-	/* (non-Javadoc)
-	 * @see java.lang.Object#hashCode()
-	 */
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result
-				+ ((components == null) ? 0 : components.hashCode());
-		result = prime * result + ((couples == null) ? 0 : couples.hashCode());
-		result = prime * result + ((dates == null) ? 0 : dates.hashCode());
-		result = prime * result + ((grids == null) ? 0 : grids.hashCode());
-		result = prime * result
-				+ ((timestepUnit == null) ? 0 : timestepUnit.hashCode());
-		result = prime * result
-				+ ((transients == null) ? 0 : transients.hashCode());
-		return result;
-	}
-
-	/* (non-Javadoc)
-	 * @see java.lang.Object#equals(java.lang.Object)
-	 */
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (!(obj instanceof Coupling)) {
-			return false;
-		}
-		Coupling other = (Coupling) obj;
-		if (components == null) {
-			if (other.components != null) {
-				return false;
-			}
-		} else if (!components.equals(other.components)) {
-			return false;
-		}
-		if (couples == null) {
-			if (other.couples != null) {
-				return false;
-			}
-		} else if (!couples.equals(other.couples)) {
-			return false;
-		}
-		if (dates == null) {
-			if (other.dates != null) {
-				return false;
-			}
-		} else if (!dates.equals(other.dates)) {
-			return false;
-		}
-		if (grids == null) {
-			if (other.grids != null) {
-				return false;
-			}
-		} else if (!grids.equals(other.grids)) {
-			return false;
-		}
-		if (timestepUnit != other.timestepUnit) {
-			return false;
-		}
-		if (transients == null) {
-			if (other.transients != null) {
-				return false;
-			}
-		} else if (!transients.equals(other.transients)) {
-			return false;
-		}
-		return true;
 	}
 
 	private boolean transientsContain(String transientStandardName) {
@@ -358,4 +264,73 @@ public class Coupling {
 		}
 		return false;
 	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#hashCode()
+	 */
+	@Override
+	public int hashCode() {
+		final int prime = 31;
+		int result = 1;
+		result = prime * result
+				+ ((components == null) ? 0 : components.hashCode());
+		result = prime * result + ((couples == null) ? 0 : couples.hashCode());
+		result = prime * result + ((dates == null) ? 0 : dates.hashCode());
+		result = prime * result + ((grids == null) ? 0 : grids.hashCode());
+		result = prime * result + (rootRedirect ? 1231 : 1237);
+		result = prime * result + (stdoutRedirect ? 1231 : 1237);
+		result = prime * result
+				+ ((timestepUnit == null) ? 0 : timestepUnit.hashCode());
+		result = prime * result
+				+ ((transients == null) ? 0 : transients.hashCode());
+		return result;
+	}
+
+	/* (non-Javadoc)
+	 * @see java.lang.Object#equals(java.lang.Object)
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Coupling other = (Coupling) obj;
+		if (components == null) {
+			if (other.components != null)
+				return false;
+		} else if (!components.equals(other.components))
+			return false;
+		if (couples == null) {
+			if (other.couples != null)
+				return false;
+		} else if (!couples.equals(other.couples))
+			return false;
+		if (dates == null) {
+			if (other.dates != null)
+				return false;
+		} else if (!dates.equals(other.dates))
+			return false;
+		if (grids == null) {
+			if (other.grids != null)
+				return false;
+		} else if (!grids.equals(other.grids))
+			return false;
+		if (rootRedirect != other.rootRedirect)
+			return false;
+		if (stdoutRedirect != other.stdoutRedirect)
+			return false;
+		if (timestepUnit != other.timestepUnit)
+			return false;
+		if (transients == null) {
+			if (other.transients != null)
+				return false;
+		} else if (!transients.equals(other.transients))
+			return false;
+		return true;
+	}
+	
+	
 }
