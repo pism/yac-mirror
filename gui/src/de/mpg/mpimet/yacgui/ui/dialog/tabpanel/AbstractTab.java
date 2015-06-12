@@ -22,7 +22,7 @@ public abstract class AbstractTab extends JPanel {
 	private static final long serialVersionUID = 2049961763853894034L;
 
 	private static final String LABEL_SAVE = "Save";
-	private static final String LABEL_CANCEL = "Cancel";
+	private static final String LABEL_CANCEL = "Close";
 	
 	protected OnSaveButtonClickListener onSaveButtonClickListener;
 	

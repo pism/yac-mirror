@@ -154,7 +154,7 @@ public class TransientCouple {
 		this.enforceWriteRestart = couple.enforceWriteRestart;
 		
 		this.enforceWriteWeightFile = couple.enforceWriteWeightFile;
-		this.weightFilename = new String(weightFilename);
+		this.weightFilename = weightFilename == null ? null : new String(weightFilename);
 	}
 
 	public int getTransientId() {
