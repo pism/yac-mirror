@@ -34,7 +34,6 @@ import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
@@ -45,16 +44,30 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
 
 public class XmlDomHandler {
+	
+	private static final String JAXP_SCHEMA_LANGUAGE = "http://java.sun.com/xml/jaxp/properties/schemaLanguage";
+	private static final String W3C_XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
+	private static final String JAXP_SCHEMA_SOURCE = "http://java.sun.com/xml/jaxp/properties/schemaSource";
+	
+	private static final String componentSchema = "res/xsd/component.xsd";
+	private static final String couplingSchema = "res/xsd/coupling.xsd";
+	
+	/**
+	 * Dom can either satisfy coupling.xsd or component.xsd.
+	 */
+	public enum XmlType {
+		COUPLING, COMPONENT
+	}
 
-	protected Document dom;
-	protected Schema schema;
+	protected Document document;
+	protected XmlType xmlType;
 	
 	/**
 	 * @param filename	Path to xml file to be parsed
 	 * @throws XmlDomHandlerException if file is malformed (does not validate)
 	 */
-	public XmlDomHandler(String filename) throws XmlDomHandlerException {
-		parseXml(filename);
+	public XmlDomHandler(String filename, XmlType type) throws XmlDomHandlerException {
+		parseXml(filename, type);
 	}
 
 	/**
@@ -64,17 +77,31 @@ public class XmlDomHandler {
 	 * @param filename
 	 * @throws XmlDomHandlerException 
 	 */
-	public void parseXml(String filename) throws XmlDomHandlerException {
+	public void parseXml(String filename, XmlType type) throws XmlDomHandlerException {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setValidating(true);
-		factory.setNamespaceAware(true);
-		// TODO validate against local schema file
-		factory.setAttribute("http://java.sun.com/xml/jaxp/properties/schemaLanguage",
-				"http://www.w3.org/2001/XMLSchema");
+		
+		if (type != null) {
+
+			factory.setValidating(true);
+			factory.setNamespaceAware(true);
+			factory.setAttribute(JAXP_SCHEMA_LANGUAGE, W3C_XML_SCHEMA);
+			
+			switch (type) {
+			case COMPONENT:
+				factory.setAttribute(JAXP_SCHEMA_SOURCE, new File(componentSchema));
+				break;
+			case COUPLING:
+				factory.setAttribute(JAXP_SCHEMA_SOURCE, new File(couplingSchema));
+				break;
+			default:
+				break;
+			}
+		}
+			
 		try {
 			DocumentBuilder builder = factory.newDocumentBuilder();
 			builder.setErrorHandler(new ConsoleErrorHandler());
-			dom = builder.parse(filename);
+			document = builder.parse(filename);
 			determineSchema();
 		} catch (ParserConfigurationException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -97,31 +124,31 @@ public class XmlDomHandler {
 	 * component.xsd
 	 */
 	public Component buildComponent() throws XmlDomHandlerException {
-		if (schema != Schema.COMPONENT) {
+		if (xmlType != XmlType.COMPONENT) {
 			String message = "DOM does not hold xml validating to component.xsd.";
 			ConsoleErrorHandler.error(message);
 			throw new XmlDomHandlerException(message);
 		}
 
 		// <id>
-		NodeList ids = dom.getElementsByTagName(Dom.ID);
+		NodeList ids = document.getElementsByTagName(Dom.ID);
 		int id = Integer.parseInt(ids.item(0).getTextContent());
 
 		// <name>
-		NodeList names = dom.getElementsByTagName(Dom.NAME);
+		NodeList names = document.getElementsByTagName(Dom.NAME);
 		String name = names.item(0).getTextContent();
 
 		// <model>
-		NodeList models = dom.getElementsByTagName(Dom.MODEL);
+		NodeList models = document.getElementsByTagName(Dom.MODEL);
 		String model = models.item(0).getTextContent();
 
 		// <simulated>
-		NodeList simulateds = dom.getElementsByTagName(Dom.SIMULATED);
+		NodeList simulateds = document.getElementsByTagName(Dom.SIMULATED);
 		String simulated = simulateds.item(0).getTextContent();
 
 		// <transient_grid_refs>
 		Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
-		NodeList transientRefNodes = dom.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
+		NodeList transientRefNodes = document.getElementsByTagName(Dom.TRANSIENT_GRID_REF);
 		for (int i = 0; i < transientRefNodes.getLength(); i++) {
 			Element transientRefElement = (Element) transientRefNodes.item(i);
 			int tr_id = Integer.parseInt(transientRefElement.getAttribute(Dom.Attribute.ID));
@@ -134,7 +161,7 @@ public class XmlDomHandler {
 
 		// <transients>
 		Map<Integer, Transient> transients = new HashMap<Integer, Transient>();
-		NodeList transientNodes = dom.getElementsByTagName(Dom.TRANSIENT);
+		NodeList transientNodes = document.getElementsByTagName(Dom.TRANSIENT);
 		for (int i = 0; i < transientNodes.getLength(); i++) {
 			Element transientElement = (Element) transientNodes.item(i);
 			int transientId = Integer.parseInt(transientElement.getAttribute(Dom.Attribute.ID));
@@ -145,7 +172,7 @@ public class XmlDomHandler {
 
 		// <grids>
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
-		NodeList gridNodes = dom.getElementsByTagName(Dom.GRID);
+		NodeList gridNodes = document.getElementsByTagName(Dom.GRID);
 		for (int i = 0; i < gridNodes.getLength(); i++) {
 			Element gridElement = (Element) gridNodes.item(i);
 			int gridId = Integer.parseInt(gridElement.getAttribute(Dom.Attribute.ID));
@@ -168,14 +195,14 @@ public class XmlDomHandler {
 	 * coupling.xml
 	 */
 	public Coupling buildCoupling() throws XmlDomHandlerException {
-		if (schema != Schema.COUPLING) {
+		if (xmlType != XmlType.COUPLING) {
 			String message = "DOM does not hold xml validating to coupling.xsd.";
 			ConsoleErrorHandler.error(message);
 			throw new XmlDomHandlerException(message);
 		}
 		
 		// <redirect properties>
-		Element redirectElement = (Element) dom.getElementsByTagName(Dom.REDIRECT).item(0);
+		Element redirectElement = (Element) document.getElementsByTagName(Dom.REDIRECT).item(0);
 		boolean stdoutRedirect = false;
 		boolean rootRedirect = false;
 		
@@ -185,7 +212,7 @@ public class XmlDomHandler {
 		}
 		
 		// <components>
-		NodeList componentNodes = dom.getElementsByTagName(Dom.COMPONENT);
+		NodeList componentNodes = document.getElementsByTagName(Dom.COMPONENT);
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
 		for (int i = 0; i < componentNodes.getLength(); i++) {
 			Element componentElement = (Element) componentNodes.item(i);
@@ -223,7 +250,7 @@ public class XmlDomHandler {
 		}
 
 		// <transients>
-		NodeList transientsElements = dom.getElementsByTagName(Dom.TRANSIENTS);
+		NodeList transientsElements = document.getElementsByTagName(Dom.TRANSIENTS);
 		Element transientsElement = null;
 		for (int i = 0; i < transientsElements.getLength(); i++) {
 			Element candidate = (Element) transientsElements.item(i);
@@ -243,7 +270,7 @@ public class XmlDomHandler {
 		}
 
 		// <grids>
-		Element gridsElement = (Element) dom.getElementsByTagName(Dom.GRIDS).item(0);
+		Element gridsElement = (Element) document.getElementsByTagName(Dom.GRIDS).item(0);
 		NodeList gridNodes = gridsElement.getElementsByTagName(Dom.GRID);
 		Map<Integer, Grid> grids = new HashMap<Integer, Grid>();
 		for (int i = 0; i < gridNodes.getLength(); i++) {
@@ -255,7 +282,7 @@ public class XmlDomHandler {
 		}
 
 		// <dates>
-		Element datesElement = (Element) dom.getElementsByTagName(Dom.DATES).item(0);
+		Element datesElement = (Element) document.getElementsByTagName(Dom.DATES).item(0);
 		Element startDateElement = (Element) datesElement.getElementsByTagName(Dom.START_DATE).item(0);
 		String startDate = startDateElement.getTextContent();
 		Element endDateElement = (Element) datesElement.getElementsByTagName(Dom.END_DATE).item(0);
@@ -265,12 +292,12 @@ public class XmlDomHandler {
 		Dates dates = new Dates(startDate, endDate, calendar);
 
 		// <timestep_unit>
-		Element timestepUnitElement = (Element) dom.getElementsByTagName(Dom.TIMESTEP_UNIT).item(0);
+		Element timestepUnitElement = (Element) document.getElementsByTagName(Dom.TIMESTEP_UNIT).item(0);
 		String timestepUnitValue = timestepUnitElement.getTextContent();
 		TimestepUnit timestepUnit = TimestepUnit.objectFromString(timestepUnitValue);
 
 		// <couples>
-		Element couplesElement = (Element) dom.getElementsByTagName(Dom.COUPLES).item(0);
+		Element couplesElement = (Element) document.getElementsByTagName(Dom.COUPLES).item(0);
 		NodeList coupleNodes = couplesElement.getElementsByTagName(Dom.COUPLE);
 		Map<String, Couple> couples = new HashMap<String, Couple>();
 		for (int i = 0; i < coupleNodes.getLength(); i++) {
@@ -732,18 +759,18 @@ public class XmlDomHandler {
 
 	/**
 	 * Checks whether this XmlDomHandler's {@link Document} is of type 
-	 * {@link Schema#COUPLING} or {@link Schema#COMPONENT}, and assigns private 
-	 * member {@link #schema} to it.
+	 * {@link XmlType#COUPLING} or {@link XmlType#COMPONENT}, and assigns private 
+	 * member {@link #xmlType} to it.
 	 * 
 	 * @throws XmlDomHandlerException if Document is neither of type 
-	 * {@link Schema#COMPONENT} nor of type {@link Schema#COMPONENT}
+	 * {@link XmlType#COMPONENT} nor of type {@link XmlType#COMPONENT}
 	 */
 	private void determineSchema() throws XmlDomHandlerException {
-		String rootName = dom.getDocumentElement().getNodeName();
+		String rootName = document.getDocumentElement().getNodeName();
 		if (rootName.equals(Dom.COUPLING)) {
-			schema = Schema.COUPLING;
+			xmlType = XmlType.COUPLING;
 		} else if (rootName.equals(Dom.COMPONENT)) {
-			schema = Schema.COMPONENT;
+			xmlType = XmlType.COMPONENT;
 		} else {
 			String message = "Root element should either be 'coupling' or " +
 					"'component' but is '" + rootName + "'.";

@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.xml.validation.Schema;
+
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
@@ -29,7 +31,6 @@ import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.DebugMode;
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
 import de.mpg.mpimet.yacgui.xml.Grid;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
@@ -57,7 +58,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	public ExpectedException thrown = ExpectedException.none();
 	
 	public XmlDomHandlerTest() throws XmlDomHandlerException {
-		super(FILE_COUPLING);
+		super(FILE_COUPLING, XmlType.COUPLING);
 	}
 
 	/**
@@ -68,12 +69,12 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	public void testXmlDomHandler() {
 		try {
 			// domHandler creation in general
-			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING);
+			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING, XmlType.COUPLING);
 			assertNotNull("domHandler is null", domHandler);
 			
 			// this: new XmlDomHandler(FILE_COUPLING) has been called
-			assertNotNull(dom);
-			assertNotNull(schema);
+			assertNotNull(document);
+			assertNotNull(xmlType);
 		} catch (XmlDomHandlerException e) {
 			throw new Error(e);
 		}
@@ -86,14 +87,12 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	public void testParseXml() {
 		try {
 			// this: coupling.xml has been parsed
-			assertTrue(dom.getDocumentElement().getNodeName().equals(COUPLING));
-			assertTrue(schema.equals(Schema.COUPLING));
+			assertTrue(document.getDocumentElement().getNodeName().equals(COUPLING));
 			
 			// parse component xml
-			parseXml(FILE_COMPONENT1);
-			assertTrue(dom.getDocumentElement().getNodeName()
+			parseXml(FILE_COMPONENT1, XmlType.COMPONENT);
+			assertTrue(document.getDocumentElement().getNodeName()
 					.equals(COMPONENT));
-			assertTrue(schema.equals(Schema.COMPONENT));
 		} catch (XmlDomHandlerException e) {
 			throw new Error(e);
 		}
@@ -107,7 +106,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	public void testParseXmlException_FileNotFound() 
 			throws XmlDomHandlerException {
 		thrown.expect(XmlDomHandlerException.class);
-		parseXml("not-existent.xml");
+		parseXml("not-existent.xml", null);
 	}
 	
 	/**
@@ -119,7 +118,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			throws XmlDomHandlerException {
 		// neither COUPLING nor COMPONENT
 		thrown.expect(XmlDomHandlerException.class);
-		parseXml(FILE_INTERPOLATION);
+		parseXml(FILE_INTERPOLATION, null);
 	}
 	
 	/**
@@ -131,7 +130,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			throws XmlDomHandlerException {
 		// not validating to coupling.xsd
 		thrown.expect(XmlDomHandlerException.class);
-		parseXml(FILE_INVALID);
+		parseXml(FILE_INVALID, null);
 	}
 
 	/**
@@ -144,10 +143,9 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// application. We then assume that the created Component object is
 			// carrying all child objects as members according to the specified
 			// component xml file.
-			XmlDomHandler domHandler = new XmlDomHandler(FILE_COMPONENT1);
+			XmlDomHandler domHandler = new XmlDomHandler(FILE_COMPONENT1, XmlType.COMPONENT);
 			Component component = domHandler.buildComponent();
 			assertNotNull("Component is null", component);
-			assertTrue(component.getSchema() == Schema.COMPONENT);
 
 			// <id>
 			int id = component.getId();
@@ -204,7 +202,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			// application. We then assume that the created Coupling object is
 			// carrying all child objects as members according to the specified
 			// coupling xml file.
-			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING);
+			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING, XmlType.COUPLING);
 			Coupling coupling = domHandler.buildCoupling();
 			assertNotNull("Coupling is null", coupling);
 
@@ -220,7 +218,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertNotNull(component3);
 
 			// <component> 1
-			assertTrue(component1.getSchema() == Schema.COUPLING);
 			assertTrue(component1.getId() == 1);
 			assertEquals(component1.getName(), "ICON-ocean");
 			assertEquals(component1.getModel(), "some_model...");
@@ -237,7 +234,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertNull(component1.getGrids());
 
 			// <component> 2
-			assertTrue(component2.getSchema() == Schema.COUPLING);
 			assertTrue(component2.getId() == 2);
 			assertTrue(component2.getName().equals("ICON-atmosphere"));
 			assertTrue(component2.getModel().equals("..."));
@@ -253,7 +249,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertNull(component2.getGrids());
 
 			// <component> 3
-			assertTrue(component3.getSchema() == Schema.COUPLING);
 			assertTrue(component3.getId() == 3);
 			assertTrue(component3.getName().equals("..."));
 			assertTrue(component3.getModel().equals("..."));
@@ -386,11 +381,10 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	public void testWriteCouplingToFile() {
 		try {
 			File destination = createNewFile("test_write_coupling");
-			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING);
+			XmlDomHandler domHandler = new XmlDomHandler(FILE_COUPLING, XmlType.COUPLING);
 			Coupling coupling = domHandler.buildCoupling();
 			writeCouplingToFile(destination, coupling);
-			XmlDomHandler newDomHandler = new XmlDomHandler(
-					destination.getPath());
+			XmlDomHandler newDomHandler = new XmlDomHandler(destination.getPath(), XmlType.COUPLING);
 			Coupling newCoupling = newDomHandler.buildCoupling();
 			assertEquals(coupling.getComponents(), newCoupling.getComponents());
 			assertEquals(coupling.getTransients(), newCoupling.getTransients());

@@ -7,6 +7,7 @@
 <xs:element name="coupling">
   <xs:complexType>
     <xs:sequence>
+      <xs:element name="redirect" type="redirect_type" minOccurs="0" maxOccurs="1" />
       <xs:element name="components" type="components_type" minOccurs="1" maxOccurs="1" />
       <xs:element name="transients" type="transients_type" minOccurs="1" maxOccurs="1" />
       <xs:element name="grids" type="grids_type" minOccurs="1" maxOccurs="1" />
@@ -62,6 +63,13 @@
   
 </xs:element>
 
+<!-- redirect stdout and stderr -->
+
+<xs:complexType name="redirect_type">
+  <xs:attribute name="redirect_stdout" type="xs:boolean" use="optional"/>
+  <xs:attribute name="redirect_of_root" type="xs:boolean" use="optional"/>
+</xs:complexType>
+
 <!-- components -->
 
 <xs:complexType name="components_type">
@@ -91,6 +99,7 @@
   <xs:attribute name="id" type="xs:positiveInteger" use="required" />
   <xs:attribute name="transient_ref" type="xs:positiveInteger" use="required" />
   <xs:attribute name="grid_ref" type="xs:positiveInteger" use="required" />
+  <xs:attribute name="collection_size" type="xs:positiveInteger" use="required" />
 </xs:complexType>
 
 <!-- transients -->
@@ -183,8 +192,19 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="enforce_write_restart" type="xs:boolean"
     	minOccurs="1" maxOccurs="1" />
+    <xs:element name="enforce_write_weight_file" type="write_weight_file_type"
+    	minOccurs="1" maxOccurs="1" />
   </xs:sequence>
   <xs:attribute name="transient_id" type="xs:positiveInteger" use="required" />
+</xs:complexType>
+
+<xs:complexType name="write_weight_file_type">
+  <xs:simpleContent>
+    <xs:extension base="xs:boolean">
+      <xs:attribute name="filename" type="xs:string" use="optional">
+      </xs:attribute>
+    </xs:extension>
+  </xs:simpleContent>
 </xs:complexType>
 
 <xs:complexType name="source_type">
@@ -202,7 +222,8 @@
     <xs:element name="source" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="target" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="coupling_period" type="time_type" minOccurs="1" maxOccurs="1" />
-    <xs:element name="lag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="source_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="target_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
   </xs:sequence>
 </xs:complexType>
 
@@ -213,15 +234,13 @@
         <xs:attribute name="method" use="required">
           <xs:simpleType>
             <xs:restriction base="xs:string">
-              <xs:enumeration value="bilinear"/>
-              <xs:enumeration value="bicubic"/>
+              <xs:enumeration value="undefined"/>
               <xs:enumeration value="average"/>
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
-              <xs:enumeration value="index_based"/>
               <xs:enumeration value="patch_recovery"/>
               <xs:enumeration value="fixed_value"/>
-              <xs:enumeration value="user_defined"/>
+              <xs:enumeration value="user_file"/>
               <xs:enumeration value="check"/>
             </xs:restriction>
           </xs:simpleType>
@@ -235,23 +254,46 @@
           </xs:simpleType>
         </xs:attribute>
         <xs:attribute name="n" type="xs:positiveInteger" use="optional" />
-        <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
-        <xs:attribute name="partial_coverage" use="optional">
+        <xs:attribute name="weighted" use="optional" >
           <xs:simpleType>
             <xs:restriction base="xs:string">
-              <xs:enumeration value="a" />
-              <xs:enumeration value="b" />
-              <xs:enumeration value="c" />
+              <xs:enumeration value="DISTANCE_WEIGHTED" />
+              <xs:enumeration value="ARITHMETIC_AVERAGE" />
             </xs:restriction>
           </xs:simpleType>
         </xs:attribute>
-        <xs:attribute name="polynomial_order" type="xs:positiveInteger" use="optional" />
-        <xs:attribute name="gauss_order" type="xs:positiveInteger" use="optional" />        
+        <xs:attribute name="enforced_conservation" type="xs:boolean" use="optional" />
+        <xs:attribute name="partial_coverage" type="xs:boolean" use="optional" />
+        <xs:attribute name="normalisation" use="optional">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="DESTAREA" />
+              <xs:enumeration value="FRACAREA" />
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
+        <xs:attribute name="polynomial_order" type="xs:nonNegativeInteger" use="optional" />
+        <xs:attribute name="gauss_order" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="extend_source_patch" type="xs:boolean" use="optional" />
+        <xs:attribute name="allow_extrapolation" type="xs:boolean" use="optional" />
         <xs:attribute name="user_value" type="xs:double" use="optional" />
+        <xs:attribute name="constructor_key" type="xs:string" use="optional" />
+        <xs:attribute name="do_search_key" type="xs:string" use="optional" />
+        <xs:attribute name="filename" type="xs:string" use="optional" />
+        <xs:attribute name="yac_location" use="optional">
+        <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="CELL" />
+              <xs:enumeration value="EDGE" />
+              <xs:enumeration value="CORNER" />
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:attribute>
       </xs:complexType>
     </xs:element>
   </xs:sequence>
-  <xs:attribute name="interpolation_done_by" type="component_local_id_type" use="required" />
+  <xs:attribute name="use_source_mask" type="xs:boolean" use="required" />
+  <xs:attribute name="use_target_mask" type="xs:boolean" use="required" />
 </xs:complexType>
 
 <xs:simpleType name="component_local_id_type">

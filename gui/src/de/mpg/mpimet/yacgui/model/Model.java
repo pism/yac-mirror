@@ -196,7 +196,7 @@ public class Model {
 	 * Resets all data, including coupling and connections.
 	 */
 	public void resetData() {
-		ConsoleErrorHandler.warning("Resetting model data.");
+		ConsoleErrorHandler.verbose("Resetting model data.");
 		leftHalf = new Half();
 		rightHalf = new Half();
 		connections = new Connections();
@@ -205,7 +205,7 @@ public class Model {
 	}
 
 	public void resetData(Align align) {
-		ConsoleErrorHandler.warning("Resetting model data on the " + align + ".");
+		ConsoleErrorHandler.verbose("Resetting model data on the " + align + ".");
 		if (align.isLeft()) {
 			leftHalf = new Half();
 		} else {

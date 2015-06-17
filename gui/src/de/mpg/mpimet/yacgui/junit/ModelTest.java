@@ -20,6 +20,7 @@ import de.mpg.mpimet.yacgui.model.Model;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.Helper;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
+import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
@@ -71,7 +72,7 @@ public class ModelTest extends Model {
 	@Test
 	public void testLoadComponent_leftFirst() {
 		try {
-			Component component = new XmlDomHandler(COMPONENT1)
+			Component component = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
 			loadComponent(component, LEFT);
@@ -101,7 +102,7 @@ public class ModelTest extends Model {
 	@Test
 	public void testLoadComponent_rightFirst() {
 		try {
-			Component component = new XmlDomHandler(COMPONENT1)
+			Component component = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
 			loadComponent(component, RIGHT);
@@ -132,13 +133,13 @@ public class ModelTest extends Model {
 	public void testLoadComponent_leftOverwrite() {
 		try {
 			// load a component
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
 			loadComponent(component1, LEFT);
 
 			// overwrite with different component
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component2, LEFT);
 
@@ -169,12 +170,12 @@ public class ModelTest extends Model {
 	public void testLoadComponent_rightOverwrite() {
 		try {
 			// load a component
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1, RIGHT);
 
 			// overwrite with different component
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component2, RIGHT);
 
@@ -205,12 +206,12 @@ public class ModelTest extends Model {
 	public void testLoadComponent_leftSecond() {
 		try {
 			// load right component first
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component2, RIGHT);
 
 			// then load left component
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1, LEFT);
 
@@ -271,12 +272,12 @@ public class ModelTest extends Model {
 	public void testLoadComponent_rightSecond() {
 		try {
 			// load left component first
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1, LEFT);
 
 			// then load right component
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component2, RIGHT);
 
@@ -337,7 +338,7 @@ public class ModelTest extends Model {
 	public void testLoadComponentComponent() {
 		try {
 			// read component from XML and load it
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1);
 
@@ -367,9 +368,9 @@ public class ModelTest extends Model {
 	public void testLoadCoupling() {
 		try {
 			// precondition: components are loaded
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1, LEFT);
 			loadComponent(component2, RIGHT);
@@ -406,7 +407,7 @@ public class ModelTest extends Model {
 		thrown.expect(Error.class);
 		thrown.expectMessage("Not both components are loaded");
 
-		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
+		Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT).buildComponent();
 		loadComponent(component1, LEFT);
 		createNewCouple();
 	}
@@ -418,7 +419,7 @@ public class ModelTest extends Model {
 		thrown.expect(Error.class);
 		thrown.expectMessage("Not both components are loaded");
 
-		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
+		Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT).buildComponent();
 		loadComponent(component1, RIGHT);
 		createNewCouple();
 	}
@@ -430,9 +431,9 @@ public class ModelTest extends Model {
 			// typical usage: components, transients, grids, transientGridRefs
 			// are
 			// given
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			Coupling coupling = new Coupling();
 			coupling.addComponent(component1);
@@ -457,7 +458,7 @@ public class ModelTest extends Model {
 	public void testLoadCouplingCoupling_fromFile() {
 		try {
 			// load coupling from file
-			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			loadCoupling(coupling);
 
 			// test
@@ -477,13 +478,13 @@ public class ModelTest extends Model {
 	public void testLoadCouplingCoupling_overwrite() {
 		try {
 			// load coupling from file
-			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			loadCoupling(coupling);
 
 			// load empty coupling
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			Coupling couplingNew = new Coupling();
 			couplingNew.addComponent(component1);
@@ -519,7 +520,7 @@ public class ModelTest extends Model {
 
 		// incomplete coupling: only one component loaded
 		Coupling coupling = new Coupling();
-		Component component1 = new XmlDomHandler(COMPONENT1).buildComponent();
+		Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT).buildComponent();
 		coupling.addComponent(component1);
 		loadCoupling(coupling);
 	}
@@ -528,15 +529,15 @@ public class ModelTest extends Model {
 	public void testLoadCouple() {
 		try {
 			// load components
-			Component component1 = new XmlDomHandler(COMPONENT1)
+			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			Component component2 = new XmlDomHandler(COMPONENT2)
+			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
 			loadComponent(component1);
 			loadComponent(component2);
 
 			// load couple
-			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			Couple couple = new ArrayList<Couple>(coupling.getCouples()
 					.values()).get(0);
 			loadCouple(couple);
@@ -556,7 +557,7 @@ public class ModelTest extends Model {
 	public void testLoadCouple_detailed() {
 		try {
 			// load couple
-			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			loadCoupling(coupling); // calls loadCouple();
 
 			// tests: assume values from xml file
@@ -889,7 +890,7 @@ public class ModelTest extends Model {
 	 */
 	private void loadCouplingXml() {
 		try {
-			Coupling coupling = new XmlDomHandler(COUPLING).buildCoupling();
+			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			loadCoupling(coupling);
 		} catch (XmlDomHandlerException e) {
 			// TODO Auto-generated catch block
