@@ -120,7 +120,7 @@ the ISO-C standard.</p>
 </dl>
 
 <dl>
-   <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.F90 and mo_yac_finterface.F90</dt>
+   <dt style="text-decoration: underline;">Fortran User Interface in yac_finterface.f90 and mo_yac_finterface.f90</dt>
    <dd>
         \ref yac_finit                                                         <br />
         \ref yac_fdef_datetime                                                 <br />
@@ -151,7 +151,7 @@ the ISO-C standard.</p>
 </dl>
 
 Functions marked with (*) are overloaded with respect to the data type. See
-\ref mo_yac_finterface.F90 for details.
+\ref mo_yac_finterface.f90 for details.
 
 The user interface is detailed in the Doxygen documentation which is not repeated here.
 Rather we provide a brief explanation of the vocabulary that we use in the code which

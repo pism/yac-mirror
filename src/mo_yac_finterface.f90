@@ -1,5 +1,5 @@
 !>
-!! @file mo_yac_finterface.F90
+!! @file mo_yac_finterface.f90
 !! @brief Implementation of the YAC Fortran user interface description
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -61,7 +61,7 @@
 ! along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
 !
 
-!> \example test_dummy_coupling.F90
+!> \example test_dummy_coupling.f90
 !! This example simulates a whole model setup with three components (ocean,
 !! atmosphere, io). It uses one process for each component.
 
@@ -138,7 +138,7 @@ module mo_yac_finterface
   !!
   !----------------------------------------------------------------------
 
-  !> \example test_init_final.F90
+  !> \example test_init_final.f90
   !! This contains an example on how to use yac_init and yac_ffinalize.
 
   !----------------------------------------------------------------------
@@ -224,7 +224,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_datetime.F90
+  !> \example test_def_datetime.f90
   !! This shows how to use yac_fdef_datetime.
 
   !----------------------------------------------------------------------
@@ -260,7 +260,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_grid.F90
+  !> \example test_def_grid.f90
   !! This shows how to use yac_fdef_subdomain.
 
   !----------------------------------------------------------------------
@@ -343,7 +343,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_elements.F90
+  !> \example test_def_elements.f90
   !! This shows how to use yac_fdef_elements.
 
   !----------------------------------------------------------------------
@@ -520,7 +520,7 @@ module mo_yac_finterface
 
   end interface
 
-  !> \example test_def_points.F90
+  !> \example test_def_points.f90
   !! This shows how to use yac_fdef_points.
 
   !----------------------------------------------------------------------

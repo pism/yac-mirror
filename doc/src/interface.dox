@@ -474,7 +474,7 @@ call to yac_cfinalize.
 
 
 /**
- * \page FortranInterface The Fortran interface (\ref yac_finterface.F90 and \ref mo_yac_finterface.F90)
+ * \page FortranInterface The Fortran interface (\ref yac_finterface.f90 and \ref mo_yac_finterface.f90)
    \tableofcontents
    - \ref yac_finit
    - \ref yac_fdef_comp
@@ -493,7 +493,7 @@ call to yac_cfinalize.
    - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
    - \ref yac_ffinalize
 
-\remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.F90 for details.
+\remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.f90 for details.
 
 \section FortranInit The Initialisation Phase
 
