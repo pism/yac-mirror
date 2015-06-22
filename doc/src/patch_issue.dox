@@ -22,11 +22,11 @@ Our configuration:
   </tr>
   <tr>
     <td>Interpolation method</td>
-    <td>patch recovery (gauss_order = ; polynom_order =)</td>
+    <td>patch recovery (gauss_order = 7; polynom_order = 3)</td>
   </tr>
   <tr>
     <td>Data points</td>
-    <td>source and target points are at defined at the center of the cells</td>
+    <td>source and target points are defined at the center of the cells</td>
   </tr>
   <tr>
     <td>Test field</td>
@@ -49,11 +49,12 @@ investigated (see following image).
 
 \image html problem_adjusted_points.png three selected target data points for further investigation
 
-16 source data points are involved in the interpolation of the three target data points.
+16 source data points are involved in the interpolation of the three target data
+points.
 
 \image html src_patch.png source field of data points involved in the interpolation of the three target points
 
-For each target points a source cell patch is computed. For each patch the
+For each target point a source cell patch is computed. For each patch the
 algorithm computes a function the best fits all data points of the source patch.
 Afterwards the functions are evaluated at the location of the target points. The
 following images show the respective source patch and function for each of the
@@ -66,6 +67,14 @@ three selected target data points.
 \image html tgt_right.png
 
 \section conclusion Conclusion
+
+Analysis showed that there is no bug in the algorithm itself. The imprint of the
+source grid in the results of the target grid seems to be a side effect of
+target cell being edges of the source grid having a bigger patch.
+The question is now:
+  - is this a realistic example
+  - is there a method to overcome this problem (maybe by increasing the patch
+    size, which would significantly increase computation time)
 
 \section esmf Comparison with ESMF
 
