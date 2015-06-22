@@ -91,6 +91,35 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Action types (see also event.h)
+  !!
+  !----------------------------------------------------------------------
+
+  enum, bind(c)
+   enumerator :: NONE               = 0
+   enumerator :: COUPLING           = 1
+   enumerator :: RESTART            = 2
+   enumerator :: GET_FOR_RESTART    = 3
+   enumerator :: PUT_FOR_RESTART    = 4
+   enumerator :: GET_FOR_CHECKPOINT = 5
+   enumerator :: PUT_FOR_CHECKPOINT = 6
+   enumerator :: OUT_OF_BOUND       = 7
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Reduction types (see also event.h)
+  !!
+  !----------------------------------------------------------------------
+
+  enum, bind(c)
+   enumerator :: INSTANT      = 0
+   enumerator :: ACCUMULATE   = 1
+   enumerator :: TIME_AVERAGE = 2
+  end enum
+
+  !----------------------------------------------------------------------
+  !>
   !!   pointer data types
   !!
   !----------------------------------------------------------------------
