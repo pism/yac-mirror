@@ -1,0 +1,72 @@
+/**
+ * \page patch_issue Issue with Patch Recovery in YAC
+
+
+\author Moritz Hanke (Deutsches Klimarechenzentrum Hamburg)
+
+\section problem Problem
+
+When interpolating a test field from a coarse to a much finer grid using the
+patch recovery algorithm in YAC, we encountered a problem. On the interpolated
+target field was an imprint of the coarse source grid.
+
+Our configuration:
+<table>
+  <tr>
+    <td>Source grid</td>
+    <td>iconR2B03-grid.nc (number of cells)</td>
+  </tr>
+  <tr>
+    <td>Target grid</td>
+    <td>TP04_lsm.nc (number of cells)</td>
+  </tr>
+  <tr>
+    <td>Interpolation method</td>
+    <td>patch recovery (gauss_order = ; polynom_order =)</td>
+  </tr>
+  <tr>
+    <td>Data points</td>
+    <td>source and target points are at defined at the center of the cells</td>
+  </tr>
+  <tr>
+    <td>Test field</td>
+    <td>\f$sin(lon * 2) * cos(lat * 3)\f$</td>
+  </tr>
+</table>
+
+The following images show the problem:
+
+\image html output_field.png "source field"
+
+\image html input_field.png "interpolated target field"
+
+\image html problem_adjusted.png "to better visualise the problem, the color scale has been adjusted for this image"
+
+\section analysis Analysis
+
+To better understand the problem three target data points were selected and
+investigated (see following image).
+
+\image html problem_adjusted_points.png three selected target data points for further investigation
+
+16 source data points are involved in the interpolation of the three target data points.
+
+\image html src_patch.png source field of data points involved in the interpolation of the three target points
+
+For each target points a source cell patch is computed. For each patch the
+algorithm computes a function the best fits all data points of the source patch.
+Afterwards the functions are evaluated at the location of the target points. The
+following images show the respective source patch and function for each of the
+three selected target data points.
+
+\image html tgt_left.png
+
+\image html tgt_on_edge.png
+
+\image html tgt_right.png
+
+\section conclusion Conclusion
+
+\section esmf Comparison with ESMF
+
+*/
