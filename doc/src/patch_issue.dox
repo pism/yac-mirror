@@ -69,12 +69,13 @@ three selected target data points.
 \section conclusion Conclusion
 
 Analysis showed that there is no bug in the algorithm itself. The imprint of the
-source grid in the results of the target grid seems to be a side effect of
-target cell being edges of the source grid having a bigger patch.
+source grid in the results of the target field seems to be a side effect of
+target cell being on edges of the source grid having a bigger patch.
+
 The question is now:
-  - is this a realistic example
+  - is this a realistic example?
   - is there a method to overcome this problem (maybe by increasing the patch
-    size, which would significantly increase computation time)
+    size, which would significantly increase computation time)?
 
 \section esmf Comparison with ESMF
 
