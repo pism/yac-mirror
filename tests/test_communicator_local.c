@@ -70,6 +70,8 @@ int main (void) {
 
         yac_get_unique_comm_tag(test_comm, NULL);
         yac_get_unique_comm_tag(test_comm, NULL);
+
+        yac_free_communicator(test_comm);
       }
 
       { // the unique id generation

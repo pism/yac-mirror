@@ -699,9 +699,17 @@ static void free_communicator_local(struct communicator * comm) {
 
    free(comm);
 
-   free(local_comms);
-   local_comms = NULL;
-   num_local_comms = 0;
+   unsigned i = 0;
+   for (; i < num_local_comms;)
+     if (local_comms[i++] == local_comm) break;
+
+   for (; i < num_local_comms; ++i)
+     local_comms[i-1] = local_comms[i];
+
+   if (!--num_local_comms) {
+     free(local_comms);
+     local_comms = NULL;
+   }
 }
 
 static int comm_pack_size_local(int count, enum yac_comm_data_type type,
