@@ -21,6 +21,7 @@ import de.mpg.mpimet.yacgui.ui.SettingsPanel;
 import de.mpg.mpimet.yacgui.ui.TransientPanel;
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
+import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
@@ -733,5 +734,10 @@ public class GuiController {
 	public void repaintGlassPane() {
 		glassPane.repaint();
 	}
-	
+
+	public void showSelectComponentsDialog() {
+		SelectComponentsDialog dialog = new SelectComponentsDialog();
+		dialog.setLocationRelativeTo(gui);
+		dialog.setVisible(true);
+	}
 }

@@ -168,6 +168,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="2">
 				<source component_ref="1" transient_grid_ref="2" />
@@ -192,6 +193,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="3">
 				<source component_ref="1" transient_grid_ref="3" />
@@ -216,6 +218,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="4">
 				<source component_ref="1" transient_grid_ref="4" />
@@ -240,6 +243,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="9">
 				<source component_ref="2" transient_grid_ref="1" />
@@ -264,6 +268,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="10">
 				<source component_ref="2" transient_grid_ref="2" />
@@ -288,6 +293,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="11">
 				<source component_ref="2" transient_grid_ref="3" />
@@ -312,6 +318,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="12">
 				<source component_ref="2" transient_grid_ref="4" />
@@ -336,6 +343,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
 		<couple>
@@ -364,6 +372,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="6">
 				<source component_ref="1" transient_grid_ref="6" />
@@ -388,6 +397,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="7">
 				<source component_ref="1" transient_grid_ref="7" />
@@ -412,6 +422,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="8">
 				<source component_ref="1" transient_grid_ref="8" />
@@ -436,6 +447,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="17">
 				<source component_ref="2" transient_grid_ref="13" />
@@ -460,6 +472,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="18">
 				<source component_ref="2" transient_grid_ref="14" />
@@ -484,6 +497,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="19">
 				<source component_ref="2" transient_grid_ref="15" />
@@ -508,6 +522,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="20">
 				<source component_ref="2" transient_grid_ref="16" />
@@ -532,6 +547,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
 		<couple>
@@ -560,6 +576,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="14">
 				<source component_ref="1" transient_grid_ref="6" />
@@ -584,6 +601,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="15">
 				<source component_ref="1" transient_grid_ref="7" />
@@ -608,6 +626,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="16">
 				<source component_ref="1" transient_grid_ref="8" />
@@ -632,6 +651,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="21">
 				<source component_ref="2" transient_grid_ref="13" />
@@ -656,6 +676,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="22">
 				<source component_ref="2" transient_grid_ref="14" />
@@ -680,6 +701,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="23">
 				<source component_ref="2" transient_grid_ref="15" />
@@ -704,6 +726,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			<transient_couple transient_id="24">
 				<source component_ref="2" transient_grid_ref="16" />
@@ -728,6 +751,7 @@
 					at_source_after_interpolation="false"
 					at_target="false" />
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 		</couple>
 	</couples>

@@ -22,7 +22,7 @@ public abstract class AbstractTab extends JPanel {
 	private static final long serialVersionUID = 2049961763853894034L;
 
 	private static final String LABEL_SAVE = "Save";
-	private static final String LABEL_CANCEL = "Close";
+	private static final String LABEL_CLOSE = "Close";
 	
 	protected OnSaveButtonClickListener onSaveButtonClickListener;
 	
@@ -78,7 +78,7 @@ public abstract class AbstractTab extends JPanel {
 			}
 		});
 		bottom.add(saveButton);
-		final JButton closeButton = new JButton(LABEL_CANCEL);
+		final JButton closeButton = new JButton(LABEL_CLOSE);
 		closeButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
