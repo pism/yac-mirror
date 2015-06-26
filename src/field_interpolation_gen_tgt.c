@@ -680,10 +680,6 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
          yac_comm_bsend(points_data, 2 * num_points_to_send, COMM_DBLE, rank,
                         interp_tgt->tags.point_data_send,
                         interp_tgt->interp_data->comm);
-      else
-         yac_comm_bsend(NULL, 0, COMM_DBLE, rank,
-                        interp_tgt->tags.point_data_send,
-                        interp_tgt->interp_data->comm);
       yac_comm_bsend(global_ids, num_points_to_send, COMM_INT, rank,
                      interp_tgt->tags.point_data_send,
                      interp_tgt->interp_data->comm);
@@ -692,15 +688,16 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
    free(points_data);
    free(global_ids);
 
-   unsigned header[2];
+   unsigned header[3];
 
    header[0] = num_points_to_send;
    header[1] = point_location;
+   header[2] = points_data != NULL;
 
    // send header (buffer size, point_location)
    // the matching receive can be found in the field_interpolation_gen_src constructor
    // (new_field_interpolation_gen_src)
-   yac_comm_bsend(header, 2, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
+   yac_comm_bsend(header, 3, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
                   interp_tgt->interp_data->comm);
 }
 
