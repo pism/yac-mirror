@@ -544,44 +544,38 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    enum yac_location point_location =
      (enum yac_location)(((unsigned*)(msg.buffer))[1]);
    unsigned contains_point_data_coords = ((unsigned*)(msg.buffer))[2];
+   unsigned buffer_size = ((unsigned*)(msg.buffer))[3];
 
-   // set up buffers for receiving points data and global ids
-   unsigned dble_buffer_size = 2*num_points;
-   int * int_buffer = malloc(num_points * sizeof(*int_buffer));
-   double * dble_buffer = NULL;
-   if (contains_point_data_coords)
-      dble_buffer = malloc(dble_buffer_size * sizeof(*dble_buffer));
+   int * global_ids = malloc(num_points * sizeof(*global_ids));
+   double * x_coordinates = NULL, * y_coordinates = NULL;
 
-   // receive point coordinates and global ids
+   // receive point coordinates and global ids and unpack them
    if ( num_points > 0 ) {
-      if (contains_point_data_coords)
-         yac_comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
-                       interp_src->tags.point_data_recv, comm);
-      yac_comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
+
+      int position = 0;
+      void * recv_buffer = malloc(buffer_size);
+
+      yac_comm_recv(recv_buffer, &buffer_size, COMM_PACKED, msg.src_rank,
                     interp_src->tags.point_data_recv, comm);
-   }
 
-   // unpack coordinate data into x_coordinates and y_coordinates
-   double * x_coordinates, * y_coordinates;
+      if (contains_point_data_coords) {
 
-   if (contains_point_data_coords) {
+         x_coordinates = malloc(num_points * sizeof(*x_coordinates));
+         y_coordinates = malloc(num_points * sizeof(*y_coordinates));
 
-      x_coordinates = dble_buffer;
-      y_coordinates = malloc(num_points * sizeof(*y_coordinates));
+         for (unsigned i = 0; i < num_points; ++i) {
 
-      unsigned i;
+            yac_comm_unpack(recv_buffer, buffer_size, &position, global_ids + i,
+                            1, COMM_INT, comm);
+            yac_comm_unpack(recv_buffer, buffer_size, &position,
+                            x_coordinates + i, 1, COMM_DBLE, comm);
+            yac_comm_unpack(recv_buffer, buffer_size, &position,
+                            y_coordinates + i, 1, COMM_DBLE, comm);
+         }
 
-      for (i = 0; i < num_points; ++i) {
-
-         x_coordinates[i] = dble_buffer[i*2];
-         y_coordinates[i] = dble_buffer[i*2+1];
-      }
-
-      x_coordinates = realloc(x_coordinates, num_points * sizeof(*y_coordinates));
-   } else {
-
-      x_coordinates = NULL;
-      y_coordinates = NULL;
+      } else
+         yac_comm_unpack(recv_buffer, buffer_size, &position, global_ids,
+                         num_points, COMM_INT, comm);
    }
 
    // set up target request
@@ -589,7 +583,7 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    request = search_data->target_requests + search_data->num_target_requests++;
    request->x_coordinates = x_coordinates;
    request->y_coordinates = y_coordinates;
-   request->global_ids = int_buffer;
+   request->global_ids = global_ids;
    request->num_points = num_points;
    request->point_location = point_location;
    request->rank = msg.src_rank;
@@ -2035,7 +2029,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
          if (yac_source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
-            yac_comm_recv_callback(3, COMM_UINT, i, interp_src->tags.point_data_header_recv,
+            yac_comm_recv_callback(4, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                    interp_src->interp_data->comm, search_data,
                                    receive_interpolation_init_header_callback, NULL,
                                    MSG_PRIO_HIGH);
