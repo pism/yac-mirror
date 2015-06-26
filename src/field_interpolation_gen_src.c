@@ -255,6 +255,14 @@ struct temp_point_search_data {
                                      //!< interpolated
 };
 
+struct temp_recv_init_head_data {
+
+   struct temp_point_search_data * search_data;
+   unsigned num_points;
+   enum yac_location point_location;
+   unsigned contains_point_data_coords;
+};
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -525,6 +533,71 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
  * is applied to the collected data
  *
  * the matching comm_recv_callback can be found in the
+ * \ref receive_interpolation_init_header_callback
+ */
+static void
+receive_interpolation_point_data_callback(struct communicator * comm,
+                                          struct comm_message msg,
+                                          void * user_data) {
+
+   struct temp_recv_init_head_data * temp_data =
+     (struct temp_recv_init_head_data *)user_data;
+
+   int * global_ids = malloc(temp_data->num_points * sizeof(*global_ids));
+   double * x_coordinates = NULL, * y_coordinates = NULL;
+
+   // receive point coordinates and global ids and unpack them
+   if (temp_data-> num_points > 0 ) {
+
+      int position = 0;
+
+      if (temp_data->contains_point_data_coords) {
+
+         x_coordinates = malloc(temp_data->num_points * sizeof(*x_coordinates));
+         y_coordinates = malloc(temp_data->num_points * sizeof(*y_coordinates));
+
+         for (unsigned i = 0; i < temp_data->num_points; ++i) {
+
+            yac_comm_unpack(msg.buffer, msg.count, &position, global_ids + i,
+                            1, COMM_INT, comm);
+            yac_comm_unpack(msg.buffer, msg.count, &position,
+                            x_coordinates + i, 1, COMM_DBLE, comm);
+            yac_comm_unpack(msg.buffer, msg.count, &position,
+                            y_coordinates + i, 1, COMM_DBLE, comm);
+         }
+
+      } else
+         yac_comm_unpack(msg.buffer, msg.count, &position, global_ids,
+                         temp_data->num_points, COMM_INT, comm);
+   }
+
+   // set up target request
+   struct field_interpolation_gen_request * request;
+   request = temp_data->search_data->target_requests +
+      temp_data->search_data->num_target_requests++;
+   request->x_coordinates = x_coordinates;
+   request->y_coordinates = y_coordinates;
+   request->global_ids = global_ids;
+   request->num_points = temp_data->num_points;
+   request->point_location = temp_data->point_location;
+   request->rank = msg.src_rank;
+
+   // if the last message was received
+   //! \todo make this operation atomic
+   if (!--(temp_data->search_data->num_open_target_requests))
+      process_collected_target_requests(temp_data->search_data->interp_src,
+                                        temp_data->search_data);
+
+   free(temp_data);
+}
+
+/**
+ * receives header information about points that have to be interpolated
+ * by the target processes
+ *
+ * sets up receive for the target point data if necessary
+ *
+ * the matching comm_recv_callback can be found in the
  * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
  */
 static void
@@ -532,66 +605,32 @@ receive_interpolation_init_header_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
 
-   struct temp_point_search_data * search_data;
+   struct temp_recv_init_head_data * temp_data = malloc(1 * sizeof(*temp_data));
 
-   search_data = (struct temp_point_search_data *) user_data;
+   temp_data->search_data = (struct temp_point_search_data *) user_data;
 
-   struct field_interpolation_gen_src * interp_src;
-
-   interp_src = search_data->interp_src;
-
-   unsigned num_points = ((unsigned*)(msg.buffer))[0];
-   enum yac_location point_location =
+   temp_data->num_points = ((unsigned*)(msg.buffer))[0];
+   temp_data->point_location =
      (enum yac_location)(((unsigned*)(msg.buffer))[1]);
-   unsigned contains_point_data_coords = ((unsigned*)(msg.buffer))[2];
-   unsigned buffer_size = ((unsigned*)(msg.buffer))[3];
+   temp_data->contains_point_data_coords = ((unsigned*)(msg.buffer))[2];
 
-   int * global_ids = malloc(num_points * sizeof(*global_ids));
-   double * x_coordinates = NULL, * y_coordinates = NULL;
+   // receive point coordinates and global ids
+   if (temp_data->num_points > 0) {
+      yac_comm_recv_callback(((unsigned*)(msg.buffer))[3], COMM_PACKED,
+                             msg.src_rank,
+                             temp_data->search_data->interp_src->tags.point_data_recv,
+                             comm, temp_data,
+                             receive_interpolation_point_data_callback, NULL,
+                             MSG_PRIO_HIGH);
+   } else {
+     struct comm_message temp_msg = msg;
 
-   // receive point coordinates and global ids and unpack them
-   if ( num_points > 0 ) {
-
-      int position = 0;
-      void * recv_buffer = malloc(buffer_size);
-
-      yac_comm_recv(recv_buffer, &buffer_size, COMM_PACKED, msg.src_rank,
-                    interp_src->tags.point_data_recv, comm);
-
-      if (contains_point_data_coords) {
-
-         x_coordinates = malloc(num_points * sizeof(*x_coordinates));
-         y_coordinates = malloc(num_points * sizeof(*y_coordinates));
-
-         for (unsigned i = 0; i < num_points; ++i) {
-
-            yac_comm_unpack(recv_buffer, buffer_size, &position, global_ids + i,
-                            1, COMM_INT, comm);
-            yac_comm_unpack(recv_buffer, buffer_size, &position,
-                            x_coordinates + i, 1, COMM_DBLE, comm);
-            yac_comm_unpack(recv_buffer, buffer_size, &position,
-                            y_coordinates + i, 1, COMM_DBLE, comm);
-         }
-
-      } else
-         yac_comm_unpack(recv_buffer, buffer_size, &position, global_ids,
-                         num_points, COMM_INT, comm);
+     temp_msg.buffer = NULL;
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = temp_data->search_data->interp_src->tags.point_data_recv;
+     receive_interpolation_point_data_callback(comm, temp_msg, temp_data);
    }
-
-   // set up target request
-   struct field_interpolation_gen_request * request;
-   request = search_data->target_requests + search_data->num_target_requests++;
-   request->x_coordinates = x_coordinates;
-   request->y_coordinates = y_coordinates;
-   request->global_ids = global_ids;
-   request->num_points = num_points;
-   request->point_location = point_location;
-   request->rank = msg.src_rank;
-
-   // if the last message was received
-   //! \todo make this operation atomic
-   if (!--(search_data->num_open_target_requests))
-      process_collected_target_requests(interp_src, search_data);
 }
 
 static int compare_int(const void * a, const void * b) {
