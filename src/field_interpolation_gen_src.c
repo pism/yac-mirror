@@ -269,6 +269,12 @@ struct temp_reorder_link_data {
   unsigned num_links;
 };
 
+struct temp_gather_link_data {
+  struct temp_link_data * temp_link_data;
+  unsigned num_links;
+  unsigned max_num_weights_per_link;
+};
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -1359,24 +1365,26 @@ recv_min_max_callback(struct communicator * comm,
   }
 }
 
-/**
- * gathers link data on io processes
- */
 static void
 gather_link_data_callback(struct communicator * comm,
-                          struct comm_message msg, void * user_data) {
+                          struct comm_message msg, void * user_data);
 
-  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+/**
+ * gathers link data on io processes
+ * receive actual link data
+ */
+static void
+gather_link_data_cont_callback(struct communicator * comm,
+                               struct comm_message msg, void * user_data) {
 
-  unsigned num_links = ((unsigned*)(msg.buffer))[0];
-  unsigned max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
-  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
+  struct temp_gather_link_data * temp_data =
+    (struct temp_gather_link_data *)user_data;
 
-  void * buffer = malloc(buffer_size);
+  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
+  unsigned num_links = temp_data->num_links;
+  unsigned max_num_weights_per_link = temp_data->max_num_weights_per_link;
 
-  if (buffer_size > 0)
-    yac_comm_recv(buffer, &buffer_size, COMM_PACKED, msg.src_rank,
-                  temp_link_data->tags.link_gather, comm);
+  free(temp_data);
 
   unsigned idx = msg.src_rank - msg.dst_rank;
   int position = 0;
@@ -1386,18 +1394,18 @@ gather_link_data_callback(struct communicator * comm,
     max_num_weights_per_link;
   temp_link_data->src_indices_per_proc[idx] =
     malloc(num_links * sizeof(**(temp_link_data->src_indices_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->src_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->tgt_indices_per_proc[idx] =
     malloc(num_links * sizeof(**(temp_link_data->tgt_indices_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->tgt_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->weights_per_proc[idx] =
     malloc(num_links * max_num_weights_per_link *
            sizeof(**(temp_link_data->weights_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->weights_per_proc[idx],
                   num_links * max_num_weights_per_link, COMM_DBLE, comm);
 
@@ -1467,8 +1475,43 @@ gather_link_data_callback(struct communicator * comm,
                            temp_link_data, gather_link_data_callback, NULL,
                            MSG_PRIO_MIDDLE);
   }
+}
 
-  free(buffer);
+/**
+ * gathers information on link data on io processes
+ * sets up receive for actual link data if required
+ */
+static void
+gather_link_data_callback(struct communicator * comm,
+                          struct comm_message msg, void * user_data) {
+
+  struct temp_gather_link_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->temp_link_data = (struct temp_link_data*)user_data;
+
+  temp_data->num_links = ((unsigned*)(msg.buffer))[0];
+  temp_data->max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
+
+  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
+
+  if (buffer_size > 0) {
+
+    // set up receive for link data
+    yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
+                           temp_data->temp_link_data->tags.link_gather, comm,
+                           temp_data, gather_link_data_cont_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  } else {
+
+     struct comm_message temp_msg = msg;
+
+     temp_msg.buffer = malloc(0);
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = temp_data->temp_link_data->tags.link_gather;
+     gather_link_data_cont_callback(comm, temp_msg, temp_data);
+     free(temp_msg.buffer);
+  }
 }
 
 /**
