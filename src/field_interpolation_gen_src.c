@@ -263,6 +263,12 @@ struct temp_recv_init_head_data {
    unsigned contains_point_data_coords;
 };
 
+struct temp_reorder_link_data {
+
+  struct temp_link_data * temp_link_data;
+  unsigned num_links;
+};
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -969,31 +975,24 @@ static int compare_links (const void * a, const void * b)
     return ( link_a->src_index - link_b->src_index );
 }
 
+static void
+reorder_link_data_callback(struct communicator * comm,
+                           struct comm_message msg, void * user_data);
+
 /**
  * receives link data from other io processes
  * once all link data is received, it is sorted among the io processes
  */
 static void
-reorder_link_data_callback(struct communicator * comm,
-                           struct comm_message msg, void * user_data) {
+reorder_link_data_cont_callback(struct communicator * comm,
+                                struct comm_message msg, void * user_data) {
 
-  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+  struct temp_reorder_link_data * temp_data =
+    (struct temp_reorder_link_data *)user_data;
+  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
+  unsigned num_links = temp_data->num_links;
 
-  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
-
-  for (unsigned i = 0; i < temp_link_data->num_io_procs; ++i)
-    temp_link_data->total_num_links_per_io_proc[i] += num_links_per_io_proc[i];
-
-  unsigned recv_buffer_size =
-    num_links_per_io_proc[temp_link_data->num_io_procs];
-  void * recv_buffer = malloc(recv_buffer_size);
-
-  if (recv_buffer_size > 0)
-    yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
-                  temp_link_data->tags.link_reorder, comm);
-
-  unsigned num_links =
-    num_links_per_io_proc[msg.dst_rank / temp_link_data->io_proc_step];
+  free(temp_data);
 
   unsigned idx = msg.src_rank / temp_link_data->io_proc_step;
 
@@ -1001,23 +1000,21 @@ reorder_link_data_callback(struct communicator * comm,
 
   temp_link_data->src_indices_per_proc[idx] =
     malloc(num_links * sizeof(**temp_link_data->src_indices_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->src_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->tgt_indices_per_proc[idx] =
     malloc(num_links * sizeof(**temp_link_data->tgt_indices_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->tgt_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->weights_per_proc[idx] =
     malloc(num_links * temp_link_data->max_num_weights_per_link *
            sizeof(**temp_link_data->weights_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->weights_per_proc[idx], num_links *
                   temp_link_data->max_num_weights_per_link, COMM_DBLE, comm);
   temp_link_data->num_links_per_io_proc[idx] = num_links;
-
-  free(recv_buffer);
 
   // if all link data has been receive
   if (!--(temp_link_data->num_open_msgs)) {
@@ -1076,6 +1073,47 @@ reorder_link_data_callback(struct communicator * comm,
                            temp_link_data->tags.link_reorder_header, comm,
                            temp_link_data, reorder_link_data_callback, NULL,
                            MSG_PRIO_MIDDLE);
+  }
+}
+
+/**
+ * receives information about link data from other io processes
+ * sets up receive for actual link data if necessary
+ */
+static void
+reorder_link_data_callback(struct communicator * comm,
+                           struct comm_message msg, void * user_data) {
+
+  struct temp_reorder_link_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->temp_link_data = (struct temp_link_data*)user_data;
+
+  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
+
+  for (unsigned i = 0; i < temp_data->temp_link_data->num_io_procs; ++i)
+    temp_data->temp_link_data->total_num_links_per_io_proc[i] +=
+      num_links_per_io_proc[i];
+
+  temp_data->num_links =
+    num_links_per_io_proc[msg.dst_rank /
+                          temp_data->temp_link_data->io_proc_step];
+
+  unsigned recv_buffer_size =
+    num_links_per_io_proc[temp_data->temp_link_data->num_io_procs];
+
+  if (recv_buffer_size > 0)
+    yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
+                           temp_data->temp_link_data->tags.link_reorder,
+                           comm, temp_data, reorder_link_data_cont_callback,
+                           NULL, MSG_PRIO_MIDDLE);
+  else {
+    struct comm_message temp_msg = msg;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_PACKED;
+    temp_msg.count = 0;
+    temp_msg.tag = temp_data->temp_link_data->tags.link_reorder;
+    reorder_link_data_cont_callback(comm, temp_msg, temp_data);
+    free(temp_msg.buffer);
   }
 }
 
