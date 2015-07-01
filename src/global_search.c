@@ -898,34 +898,41 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static struct domain * receive_domain(unsigned recv_buffer_dble_size,
-                                      unsigned recv_buffer_int_size,
+static struct domain * receive_domain(unsigned buffer_dble_size,
+                                      unsigned buffer_int_size,
+                                      unsigned recv_buffer_size,
                                       unsigned src_rank, unsigned tag,
                                       struct communicator * comm) {
 
-   double * recv_buffer_dble;
-   int * recv_buffer_int;
-
-   recv_buffer_dble = malloc(recv_buffer_dble_size *
-                             sizeof(*recv_buffer_dble));
-   recv_buffer_int = malloc(recv_buffer_int_size * sizeof(*recv_buffer_int));
+   double * buffer_dble = malloc(buffer_dble_size * sizeof(*buffer_dble));
+   int * buffer_int = malloc(buffer_int_size * sizeof(*buffer_int));
 
    // receive grid data
-   if (recv_buffer_dble_size)
-      yac_comm_recv(recv_buffer_dble, &recv_buffer_dble_size, COMM_DBLE,
-                    src_rank, tag, comm);
-   if (recv_buffer_int_size)
-      yac_comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT,
-                    src_rank, tag, comm);
+   if (recv_buffer_size > 0) {
+
+      char * recv_buffer = malloc(recv_buffer_size);
+
+      yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, src_rank, tag,
+                    comm);
+
+      int position = 0;
+
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+                      buffer_dble, buffer_dble_size, COMM_DBLE, comm);
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+                      buffer_int, buffer_int_size, COMM_INT, comm);
+
+      free(recv_buffer);
+   }
 
    struct domain * domain = malloc(1 * sizeof(*domain));
 
    // generate a domain containing the grid data of the other process
-   yac_unpack_domain(domain, NULL, NULL, recv_buffer_dble, &recv_buffer_dble_size,
-                     recv_buffer_int, &recv_buffer_int_size);
+   yac_unpack_domain(domain, NULL, NULL, buffer_dble, &buffer_dble_size,
+                     buffer_int, &buffer_int_size);
 
-   free(recv_buffer_dble);
-   free(recv_buffer_int);
+   free(buffer_dble);
+   free(buffer_int);
 
    return domain;
 }
@@ -953,7 +960,8 @@ void global_search_receive_grid_callback(struct communicator * comm,
 
    struct domain * remote_domain =
       receive_domain(((unsigned *)(msg.buffer))[1],
-                     ((unsigned *)(msg.buffer))[2], msg.src_rank,
+                     ((unsigned *)(msg.buffer))[2], 
+                     ((unsigned *)(msg.buffer))[3], msg.src_rank,
                      search->tags.global_search_recv_grid_data, comm);
 
    // receive remote domain and store it in global search data structure
@@ -1216,22 +1224,34 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    free(extents);
 
-   unsigned cell_data_header[3];
+   unsigned cell_data_header[4];
 
    cell_data_header[0] = num_matching_cells;
    cell_data_header[1] = send_buffer_dble_size;
    cell_data_header[2] = send_buffer_int_size;
+   cell_data_header[3] = 0;
 
    // send matching cell data to source process
    if (num_matching_cells > 0) {
-      if (send_buffer_dble_size > 0)
-         yac_comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                        msg.src_rank, search->tags.global_search_send_grid_data,
-                        comm);
-      if (send_buffer_int_size > 0)
-         yac_comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
-                        msg.src_rank, search->tags.global_search_send_grid_data,
-                        comm);
+
+      unsigned buffer_size =
+        yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm) +
+        yac_comm_pack_size(send_buffer_int_size, COMM_INT, comm);
+      char * buffer = malloc(buffer_size);
+
+      cell_data_header[3] = buffer_size;
+
+      int position = 0;
+
+      yac_comm_pack(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
+                    buffer, buffer_size, &position, comm);
+      yac_comm_pack(send_buffer_int, send_buffer_int_size, COMM_INT,
+                    buffer, buffer_size, &position, comm);
+
+      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, msg.src_rank,
+                     search->tags.global_search_send_grid_data, comm);
+
+      free(buffer);
 
       // set up receive for results of the detailed search on the source
       yac_comm_recv_callback(1, COMM_UINT, msg.src_rank,
@@ -1242,7 +1262,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
    } else
       decrement_num_open_target_requests(search_data);
 
-   yac_comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
+   yac_comm_bsend(cell_data_header, 4, COMM_UINT, msg.src_rank,
                   search->tags.global_search_send_grid_data_header, comm);
 
    free(send_buffer_dble);
@@ -1383,7 +1403,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
                         search->tags.global_search_send_extents_header, comm);
          // set up receive for header of cell data matching local extents
          // from the source
-         yac_comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
+         yac_comm_recv_callback(4, COMM_UINT, search->remote_domain_ranks[i],
                                 search->tags.global_search_recv_grid_data_header, comm,
                                 search_data, global_search_receive_grid_callback, NULL,
                                 MSG_PRIO_LOW);
