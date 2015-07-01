@@ -85,7 +85,7 @@ static void comm_recv_callback_mpi(unsigned count,
 static void comm_recv_mpi(void * recv_buffer, unsigned * count,
                           enum yac_comm_data_type data_type, unsigned source,
                           unsigned tag, struct communicator * comm);
-static void comm_wait_mpi(struct communicator * comm, unsigned tag);
+static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag);
 static void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
 static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
                                         char * identifier_string);
@@ -691,11 +691,11 @@ static void comm_recv_mpi(void * recv_buffer, unsigned * count,
    check_open_requests((struct mpi_communicator *)comm);
 }
 
-static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
+static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   if (mpi_comm->num_open_messages == 0) return;
+   if (mpi_comm->num_open_messages == 0) return 0;
 
    unsigned comm_wait_is_active_buffer = comm_wait_is_active;
 
@@ -733,6 +733,8 @@ static void comm_wait_mpi(struct communicator * comm, unsigned tag) {
    check_open_requests((struct mpi_communicator *)comm);
 
    comm_wait_is_active = comm_wait_is_active_buffer;
+
+   return flag;
 }
 
 static void cancel_recv_callback_message(unsigned message_idx) {
