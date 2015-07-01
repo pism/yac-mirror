@@ -181,6 +181,12 @@ struct send_buffer {
                                 //!< - number of partial areas per target cell
 };
 
+struct temp_recv_partial_areas_data {
+
+  struct search_data_conserv * search_data;
+  unsigned num_target_cells;
+};
+
 // -----------------------------------------------------------------------------
 
 static void
@@ -1641,38 +1647,24 @@ get_global_search(struct interpolation_method * method) {
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_partial_areas ( struct communicator * comm,
-                              struct comm_message message,
-                              void * user_data ) {
+recv_callback_partial_areas_cont ( struct communicator * comm,
+                                   struct comm_message msg,
+                                   void * user_data ) {
 
-  char * packed_buffer   = NULL;
+  struct temp_recv_partial_areas_data * temp_data =
+    (struct temp_recv_partial_areas_data *)user_data;
 
-  unsigned num_target_cells   = ((unsigned *)(message.buffer))[0];
-  unsigned packed_buffer_size = ((unsigned *)(message.buffer))[1];
-  unsigned src_rank           = (unsigned)(message.src_rank);
+  unsigned num_target_cells   = temp_data->num_target_cells;
+  struct search_data_conserv * search_data = temp_data->search_data;
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(search_data->method_stack[0]);
 
-  struct search_data_conserv * data;
-  struct interpolation_method_conserv * method_conserv;
-
-  int i, n;
-
-  data = user_data;
-  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-
-  if ( packed_buffer_size > 0 ) {
-
-    packed_buffer = malloc(packed_buffer_size * sizeof(*packed_buffer));
-
-    // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
-    yac_comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
-                    method_conserv->tags.partial_areas_exchange, comm );
-
- }
+  free(temp_data);
 
   int position = 0;
   unsigned offset = 0;
 
-  for ( n = 0; n < num_target_cells; ++n ) {
+  for (unsigned n = 0; n < num_target_cells; ++n ) {
 
     // stupid n^2 search to find matching m
     // something better is needed, probably a sorted lists
@@ -1680,40 +1672,40 @@ recv_callback_partial_areas ( struct communicator * comm,
     int target_id;
     int nbr_overlaps;
 
-    yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+    yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(target_id), 1, COMM_INT, comm);
 
-    yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+    yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(nbr_overlaps), 1, COMM_INT, comm);
 
     unsigned m;
 
-    for (m = 0; m < data->num_cells; ++m)
-      if ( target_id == data->weight_provenance[m].target_cell_id ) break;
+    for (m = 0; m < search_data->num_cells; ++m)
+      if ( target_id == search_data->weight_provenance[m].target_cell_id ) break;
 
-    if ( m == data->num_cells ) continue;
+    if ( m == search_data->num_cells ) continue;
 
-    // increase size of data->weight_provenance[m].overlaps
+    // increase size of search_data->weight_provenance[m].overlaps
 
-    data->weight_provenance[m].overlaps =
-      realloc ( data->weight_provenance[m].overlaps,
-              ( data->weight_provenance[m].nbr_overlaps + nbr_overlaps ) *
-                sizeof(*(data->weight_provenance[m].overlaps)) );
+    search_data->weight_provenance[m].overlaps =
+      realloc ( search_data->weight_provenance[m].overlaps,
+              ( search_data->weight_provenance[m].nbr_overlaps + nbr_overlaps ) *
+                sizeof(*(search_data->weight_provenance[m].overlaps)) );
 
-    offset = data->weight_provenance[m].nbr_overlaps;
-    data->weight_provenance[m].nbr_overlaps += nbr_overlaps;
+    offset = search_data->weight_provenance[m].nbr_overlaps;
+    search_data->weight_provenance[m].nbr_overlaps += nbr_overlaps;
 
-    for ( i = 0; i < nbr_overlaps; ++i ) {
-      data->weight_provenance[m].overlaps[offset+i].subdomain_id = -1;
-      data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
-      data->weight_provenance[m].overlaps[offset+i].rank = src_rank;
+    for (unsigned i = 0; i < nbr_overlaps; ++i ) {
+      search_data->weight_provenance[m].overlaps[offset+i].subdomain_id = -1;
+      search_data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
+      search_data->weight_provenance[m].overlaps[offset+i].rank = msg.src_rank;
 
-      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                      &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
+      yac_comm_unpack(msg.buffer, msg.count, &position,
+                      &(search_data->weight_provenance[m].overlaps[offset+i].global_cell_id),
                       1, COMM_INT, comm);
 
-      yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
-                      &(data->weight_provenance[m].overlaps[offset+i].area),
+      yac_comm_unpack(msg.buffer, msg.count, &position,
+                      &(search_data->weight_provenance[m].overlaps[offset+i].area),
                       1, COMM_DBLE, comm);
     }
   }
@@ -1727,22 +1719,22 @@ recv_callback_partial_areas ( struct communicator * comm,
   // ONCE by EITHER recv_callback_accepts or recv_callback_partial_areas. It is
   // possible that both routines are on the stack. So you have to ensure, that
   // only one call on the stack sees:
-  // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_partial_areas_messages_to_receive == 0"
+  // "search_data->num_accepts_messages_to_receive == 0 &&
+  //  search_data->num_partial_areas_messages_to_receive == 0"
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
   // (num_accepts_messages_to_receive or num_partial_areas_messages_to_receive)
   // is correct. Because otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_conserv.
 
-  if ( data->num_partial_areas_messages_to_receive > 1 ) {
+  if ( search_data->num_partial_areas_messages_to_receive > 1 ) {
 
-    data->num_partial_areas_messages_to_receive--;
+    search_data->num_partial_areas_messages_to_receive--;
 
     yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                              method_conserv->tags.header1_exchange,
-                             comm, user_data, recv_callback_partial_areas, NULL,
-                             MSG_PRIO_HIGH );
+                             comm, search_data, recv_callback_partial_areas,
+                             NULL, MSG_PRIO_HIGH );
 
   } else {
 
@@ -1752,13 +1744,50 @@ recv_callback_partial_areas ( struct communicator * comm,
     // do_search_final_conserv before do_search_interpolation_method_conserv_continue
     // was finished, which is mandatory
 
-    do_search_interpolation_method_conserv_continue ( data );
+    do_search_interpolation_method_conserv_continue ( search_data );
 
-    data->num_partial_areas_messages_to_receive--;
+    search_data->num_partial_areas_messages_to_receive--;
 
-    if ( data->num_accepts_messages_to_receive == 0 &&
-         data->num_partial_areas_messages_to_receive == 0 )
-      do_search_final_conserv ( data );
+    if ( search_data->num_accepts_messages_to_receive == 0 &&
+         search_data->num_partial_areas_messages_to_receive == 0 )
+      do_search_final_conserv ( search_data );
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_partial_areas ( struct communicator * comm,
+                              struct comm_message msg,
+                              void * user_data ) {
+
+  unsigned packed_buffer_size = ((unsigned *)(msg.buffer))[1];
+
+  struct temp_recv_partial_areas_data * temp_data =
+    malloc(1 * sizeof(*temp_data));
+
+  temp_data->num_target_cells = ((unsigned *)(msg.buffer))[0];
+  temp_data->search_data = user_data;
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(temp_data->search_data->method_stack[0]);
+
+  if ( packed_buffer_size > 0 ) {
+
+    // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
+    yac_comm_recv_callback(packed_buffer_size, COMM_PACKED, msg.src_rank,
+                           method_conserv->tags.partial_areas_exchange, comm,
+                           temp_data, recv_callback_partial_areas_cont, NULL,
+                           MSG_PRIO_HIGH);
+  } else {
+
+    struct comm_message temp_msg = msg;
+
+     temp_msg.buffer = malloc(0);
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = method_conserv->tags.partial_areas_exchange;
+     recv_callback_partial_areas_cont(comm, temp_msg, temp_data);
+     free(temp_msg.buffer);
   }
 }
 
