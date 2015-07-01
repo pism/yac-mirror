@@ -1782,45 +1782,43 @@ recv_callback_partial_areas ( struct communicator * comm,
 
     struct comm_message temp_msg = msg;
 
-     temp_msg.buffer = malloc(0);
-     temp_msg.type = COMM_PACKED;
-     temp_msg.count = 0;
-     temp_msg.tag = method_conserv->tags.partial_areas_exchange;
-     recv_callback_partial_areas_cont(comm, temp_msg, temp_data);
-     free(temp_msg.buffer);
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_PACKED;
+    temp_msg.count = 0;
+    temp_msg.tag = method_conserv->tags.partial_areas_exchange;
+    recv_callback_partial_areas_cont(comm, temp_msg, temp_data);
+    free(temp_msg.buffer);
   }
 }
 
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_accepts ( struct communicator * comm,
+recv_callback_accepts_cont ( struct communicator * comm,
                         struct comm_message message,
                         void * user_data ) {
 
-  unsigned num_target_cells = *(unsigned *)(message.buffer);
-  unsigned src_rank = (unsigned)(message.src_rank);
+  struct search_data_conserv * search_data =
+    (struct search_data_conserv *)user_data;
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(search_data->method_stack[0]);
 
-  struct search_data_conserv * data;
-  struct interpolation_method_conserv * method_conserv;
+  unsigned num_target_cells = message.count;
 
-  data = user_data;
-  method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
-
-  // receive list of target cell IDs that can be processed by the master
+  // copy list of target cell IDs that can be processed by the master
 
   if ( num_target_cells > 0 ) {
 
-    data->target_cell_ids_to_remove = realloc(data->target_cell_ids_to_remove,
-                                              (data->num_target_cell_ids_to_remove +
-                                               num_target_cells) *
-                                              sizeof(*(data->target_cell_ids_to_remove)));
+    search_data->target_cell_ids_to_remove =
+      realloc(search_data->target_cell_ids_to_remove,
+              (search_data->num_target_cell_ids_to_remove + num_target_cells) *
+              sizeof(*(search_data->target_cell_ids_to_remove)));
 
-    yac_comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
-                    &num_target_cells, COMM_INT, src_rank,
-                    method_conserv->tags.accepts_exchange, comm );
+    memcpy(search_data->target_cell_ids_to_remove +
+           search_data->num_target_cell_ids_to_remove, message.buffer,
+           num_target_cells * sizeof(*(search_data->target_cell_ids_to_remove)));
 
-    data->num_target_cell_ids_to_remove += num_target_cells;
+    search_data->num_target_cell_ids_to_remove += num_target_cells;
   }
 
   // send the next header message
@@ -1832,26 +1830,60 @@ recv_callback_accepts ( struct communicator * comm,
   // ONCE by EITHER recv_callback_accepts or recv_callback_partial_areas. It is
   // possible that both routines are on the stack. So you have to ensure, that
   // only one call on the stack sees:
-  // "data->num_accepts_messages_to_receive == 0 &&
-  //  data->num_partial_areas_messages_to_receive == 0"
+  // "search_data->num_accepts_messages_to_receive == 0 &&
+  //  search_data->num_partial_areas_messages_to_receive == 0"
   // On the other hand you also have to ensure that when calling
   // comm_recv_callback the respective message counter
   // (num_accepts_messages_to_receive or num_partial_areas_messages_to_receive)
   // is correct. Because otherwise comm_recv_callback will be called to often,
   // which causes a deadlock in enddef_interpolation_method_conserv.
 
-  data->num_accepts_messages_to_receive--;
+  search_data->num_accepts_messages_to_receive--;
 
-  if ( data->num_accepts_messages_to_receive > 0 ) {
+  if ( search_data->num_accepts_messages_to_receive > 0 ) {
 
     yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                              method_conserv->tags.header2_exchange,
                              comm, user_data, recv_callback_accepts, NULL,
                              MSG_PRIO_HIGH );
 
-  } else if ( data->num_partial_areas_messages_to_receive == 0) {
+  } else if ( search_data->num_partial_areas_messages_to_receive == 0) {
 
-    do_search_final_conserv ( data );
+    do_search_final_conserv ( search_data );
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_accepts ( struct communicator * comm,
+                        struct comm_message message,
+                        void * user_data ) {
+
+  struct search_data_conserv * search_data =
+    (struct search_data_conserv *)user_data;
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(search_data->method_stack[0]);
+  unsigned num_target_cells = *(unsigned *)(message.buffer);
+
+  // receive list of target cell IDs that can be processed by the master
+
+  if ( num_target_cells > 0 ) {
+
+    yac_comm_recv_callback(num_target_cells, COMM_INT, message.src_rank,
+                           method_conserv->tags.accepts_exchange, comm,
+                           user_data, recv_callback_accepts_cont, NULL,
+                           MSG_PRIO_HIGH);
+  } else {
+
+    struct comm_message temp_msg = message;
+
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_INT;
+    temp_msg.count = 0;
+    temp_msg.tag = method_conserv->tags.accepts_exchange;
+    recv_callback_accepts_cont(comm, temp_msg, user_data);
+    free(temp_msg.buffer);
   }
 }
 
