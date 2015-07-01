@@ -706,8 +706,9 @@ static void free_communicator_local(struct communicator * comm) {
    for (; i < num_local_comms; ++i)
      local_comms[i-1] = local_comms[i];
 
-   if (!--num_local_comms) {
-     free(local_comms);
+   --num_local_comms;
+   if (num_local_comms == 0) {
+	 free(local_comms);
      local_comms = NULL;
    }
 }
