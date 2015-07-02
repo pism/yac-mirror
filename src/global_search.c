@@ -787,65 +787,82 @@ decrement_num_open_source_requests(struct intermediate_global_search_data * sear
 }
 
 static
+void global_search_receive_results_cont_callback(
+   struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   unsigned num_matching_cells = msg.count;
+
+   int * matching_global_cell_ids =
+      malloc(num_matching_cells * sizeof(*matching_global_cell_ids));
+
+   memcpy(matching_global_cell_ids, msg.buffer,
+          num_matching_cells * sizeof(*matching_global_cell_ids));
+
+   // the input data to match_global_ids needs to sorted
+   yac_quicksort_index(matching_global_cell_ids, num_matching_cells, NULL);
+
+   unsigned num_subdomains, i, offset;
+
+   num_subdomains = yac_get_num_subdomains(search->local_domain);
+
+   unsigned * matching_local_cell_ids;
+   unsigned * num_matching_cells_per_subdomain;
+
+   matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
+   num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
+
+   // convert global to local cell ids
+   for (i = 0, offset = 0; i < num_subdomains; ++i) {
+
+      yac_match_global_ids(search->local_domain, i, CELL, matching_global_cell_ids,
+                           num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
+                           matching_local_cell_ids + offset, 0);
+      offset += num_matching_cells_per_subdomain[i];
+   }
+
+   search->tgt_search_results = realloc(search->tgt_search_results,
+                                        (search->num_overlapping_src_processes+1) *
+                                        sizeof(*(search->tgt_search_results)));
+   // store results
+   yac_set_dependencies(
+      &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
+      num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
+   search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
+   search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
+   search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;
+   search->num_overlapping_src_processes++;
+
+   decrement_num_open_target_requests(search_data);
+}
+
+static
 void global_search_receive_results_callback(struct communicator * comm,
                                             struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
-
-   search_data = user_data;
-   search = search_data->search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
    unsigned num_matching_cells;
 
    num_matching_cells = *((unsigned *)(msg.buffer));
 
-   int * matching_global_cell_ids = NULL;
-
    if (num_matching_cells > 0) {
 
-      matching_global_cell_ids = malloc(num_matching_cells * sizeof(*matching_global_cell_ids));
-
-      unsigned num_subdomains, i, offset;
-
-      num_subdomains = yac_get_num_subdomains(search->local_domain);
-
-      unsigned * matching_local_cell_ids;
-      unsigned * num_matching_cells_per_subdomain;
-
-      matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
-      num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
-
       // receive results
-      yac_comm_recv(matching_global_cell_ids, &num_matching_cells, COMM_INT, msg.src_rank,
-                    search->tags.global_search_recv_results, comm);
+      yac_comm_recv_callback(num_matching_cells, COMM_INT, msg.src_rank,
+                             search->tags.global_search_recv_results, comm,
+                             user_data,
+                             global_search_receive_results_cont_callback, NULL,
+                             MSG_PRIO_LOW);
+   } else {
 
-      // the input data to match_global_ids needs to sorted
-      yac_quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
-
-      // convert global to local cell ids
-      for (i = 0, offset = 0; i < num_subdomains; ++i) {
-
-         yac_match_global_ids(search->local_domain, i, CELL, matching_global_cell_ids,
-                              num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
-                              matching_local_cell_ids + offset, 0);
-         offset += num_matching_cells_per_subdomain[i];
-      }
-
-      search->tgt_search_results = realloc(search->tgt_search_results,
-                                           (search->num_overlapping_src_processes+1) *
-                                           sizeof(*(search->tgt_search_results)));
-      // store results
-      yac_set_dependencies(
-         &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
-         num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
-      search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
-      search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
-      search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;
-      search->num_overlapping_src_processes++;
+      decrement_num_open_target_requests(search_data);
    }
-
-   decrement_num_open_target_requests(search_data);
 }
 
 static
