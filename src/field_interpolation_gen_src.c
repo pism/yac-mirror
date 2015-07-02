@@ -2236,11 +2236,14 @@ field_interpolation_gen_src_enddef(
 
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
-   yac_comm_wait(interp_src->interp_data->comm,
-                 interp_src->tags.tgt_point_location_recv);
-   yac_comm_wait(interp_src->interp_data->comm,
-                 interp_src->tags.point_data_header_recv);
-   yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
+   while(yac_comm_wait(interp_src->interp_data->comm,
+                       interp_src->tags.tgt_point_location_recv) ||
+         yac_comm_wait(interp_src->interp_data->comm,
+                       interp_src->tags.point_data_header_recv) ||
+         yac_comm_wait(interp_src->interp_data->halo_comm,
+                       interp_src->tags.halo_recv) ||
+         yac_comm_wait(interp_src->interp_data->halo_comm,
+                       interp_src->tags.halo_data_recv));
    yac_enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;
 
@@ -2248,12 +2251,16 @@ field_interpolation_gen_src_enddef(
 
       write_interpolation_to_file(interp_src);
 
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.link_gather_header);
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.min_max);
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.link_reorder_header);
+      while (yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_gather_header) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_gather) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.min_max) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_reorder_header) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_reorder));
    }
 }
 

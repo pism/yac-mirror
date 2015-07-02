@@ -1607,8 +1607,10 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   struct communicator * comm =
     yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
 
-  yac_comm_wait(comm, method_conserv->tags.header1_exchange);
-  yac_comm_wait(comm, method_conserv->tags.header2_exchange);
+  while (yac_comm_wait(comm, method_conserv->tags.header1_exchange) ||
+         yac_comm_wait(comm, method_conserv->tags.partial_areas_exchange) ||
+         yac_comm_wait(comm, method_conserv->tags.header2_exchange) ||
+         yac_comm_wait(comm, method_conserv->tags.accepts_exchange));
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);
