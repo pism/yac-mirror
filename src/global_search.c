@@ -1268,22 +1268,27 @@ void global_search_receive_extents_callback(struct communicator * comm,
 }
 
 static
+void global_search_receive_domain_ranks_dummy_cont(struct communicator * comm,
+                                                   struct comm_message msg,
+                                                   void * user_data) {
+
+   return;
+}
+
+static
 void global_search_receive_domain_ranks_dummy(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *) user_data;
+   struct global_search * search = search_data->search;
 
-   search_data = user_data;
-   search = search_data->search;
-
-   unsigned * dummy = malloc(search->local_domain_size * sizeof(*dummy));
-
-   yac_comm_recv(dummy, &search->local_domain_size, COMM_UINT, msg.src_rank,
-                 search->tags.global_search_send_domain_ranks, comm);
-
-   free(dummy);
+   yac_comm_recv_callback(search->local_domain_size, COMM_UINT, msg.src_rank,
+                          search->tags.global_search_send_domain_ranks, comm,
+                          user_data,
+                          global_search_receive_domain_ranks_dummy_cont, NULL,
+                          MSG_PRIO_HIGH);
 }
 
 static
