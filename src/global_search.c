@@ -907,11 +907,11 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static struct domain * receive_domain(unsigned buffer_dble_size,
-                                      unsigned buffer_int_size,
-                                      unsigned recv_buffer_size,
-                                      unsigned src_rank, unsigned tag,
-                                      struct communicator * comm) {
+static struct domain * unpack_domain(char * domain_buffer,
+                                     unsigned buffer_dble_size,
+                                     unsigned buffer_int_size,
+                                     unsigned recv_buffer_size,
+                                     struct communicator * comm) {
 
    double * buffer_dble = malloc(buffer_dble_size * sizeof(*buffer_dble));
    int * buffer_int = malloc(buffer_int_size * sizeof(*buffer_int));
@@ -919,19 +919,12 @@ static struct domain * receive_domain(unsigned buffer_dble_size,
    // receive grid data
    if (recv_buffer_size > 0) {
 
-      char * recv_buffer = malloc(recv_buffer_size);
-
-      yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, src_rank, tag,
-                    comm);
-
       int position = 0;
 
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
                       buffer_dble, buffer_dble_size, COMM_DBLE, comm);
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
                       buffer_int, buffer_int_size, COMM_INT, comm);
-
-      free(recv_buffer);
    }
 
    struct domain * domain = malloc(1 * sizeof(*domain));
@@ -950,15 +943,14 @@ static
 void global_search_receive_grid_callback(struct communicator * comm,
                                          struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
-   search_data = user_data;
-   search = search_data->search;
-
-   unsigned num_matching_cells;
-
-   num_matching_cells = ((unsigned *)(msg.buffer))[0];
+   unsigned num_matching_cells = ((unsigned *)(msg.buffer))[0];
+   unsigned buffer_dble_size = ((unsigned *)(msg.buffer))[1];
+   unsigned buffer_int_size = ((unsigned *)(msg.buffer))[2];
+   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[3];
 
    // if there is no grid data
    if (num_matching_cells == 0) {
@@ -967,11 +959,20 @@ void global_search_receive_grid_callback(struct communicator * comm,
       return;
    }
 
+   char * domain_buffer = NULL;
+
+   if (recv_buffer_size > 0) {
+
+      domain_buffer = malloc(recv_buffer_size);
+      yac_comm_recv(domain_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
+                    search->tags.global_search_recv_grid_data, comm);
+   }
+
    struct domain * remote_domain =
-      receive_domain(((unsigned *)(msg.buffer))[1],
-                     ((unsigned *)(msg.buffer))[2], 
-                     ((unsigned *)(msg.buffer))[3], msg.src_rank,
-                     search->tags.global_search_recv_grid_data, comm);
+      unpack_domain(domain_buffer, buffer_dble_size, buffer_int_size, 
+                    recv_buffer_size, comm);
+
+   free(domain_buffer);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
