@@ -139,6 +139,8 @@ struct interpolation_method_nnn {
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
    unsigned use_source_mask;
+   void * exchange_results_handle_1;
+   void * exchange_results_handle_2;
 };
 
 /**
@@ -2264,13 +2266,16 @@ do_search_continue_nnn(void * user_data,
    else
       data->num_interpolated_points[0] = 0;
 
-   yac_exchange_results_init((struct interpolation_method*)method_nnn,
-                         data->global_ids+old_num_interpolated_points,
-                         data->num_interpolated_points[0] - old_num_interpolated_points,
-                         data->num_interpolated_points[0] - old_num_interpolated_points,
-                         method_nnn->tags.global_id_exchange_2,
-                         yac_get_domain_comm(method_nnn->domain),
-                         do_search_continue_nnn_2, data);
+   method_nnn->exchange_results_handle_2 =
+      yac_exchange_results_init((struct interpolation_method*)method_nnn,
+                            data->global_ids+old_num_interpolated_points,
+                            data->num_interpolated_points[0] -
+                            old_num_interpolated_points,
+                            data->num_interpolated_points[0] -
+                            old_num_interpolated_points,
+                            method_nnn->tags.global_id_exchange_2,
+                            yac_get_domain_comm(method_nnn->domain),
+                            do_search_continue_nnn_2, data);
 }
 
 /**
@@ -2400,10 +2405,11 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // cells
    // once this exchange is finished the algorithms continues in the routine
    // do_search_continue_nnn
-   yac_exchange_results_init((struct interpolation_method*)method_nnn, global_ids,
-                         num_matching_tgt_points, num_points,
-                         method_nnn->tags.global_id_exchange_2,
-                         domain_comm, do_search_continue_nnn, data);
+   method_nnn->exchange_results_handle_1 =
+      yac_exchange_results_init((struct interpolation_method*)method_nnn,
+                                global_ids, num_matching_tgt_points, num_points,
+                                method_nnn->tags.global_id_exchange_2,
+                                domain_comm, do_search_continue_nnn, data);
 }
 
 /**
@@ -2419,10 +2425,10 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
    struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
 
-   yac_exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_1,
-                           domain_comm);
-   yac_exchange_results_finish(method[0], method_nnn->tags.global_id_exchange_2,
-                           domain_comm);
+   yac_exchange_results_finish(method[0], method_nnn->exchange_results_handle_1,
+                               domain_comm);
+   yac_exchange_results_finish(method[0], method_nnn->exchange_results_handle_2,
+                               domain_comm);
    yac_comm_wait(domain_comm, method_nnn->tags.finished);
 
    yac_comm_cancel_recv(domain_comm,

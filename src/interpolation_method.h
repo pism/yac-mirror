@@ -242,28 +242,29 @@ void yac_init_interpolation_method(struct interpolation_method * method,
  *                                        handled by another source process
  * @param[in]     user_data               pointer that is passed to the callback
  *                                        routine
+ * @return handle that needs to be passed to \ref yac_exchange_results_finish
  */
-void yac_exchange_results_init(struct interpolation_method * method,
-                               int * global_ids,
-                               unsigned num_interpolated_points,
-                               unsigned num_points,
-                               unsigned tag,
-                               struct communicator * comm,
-                               void (*do_search_continue)(
-                                  void * user_data,
-                                  int * global_ids_to_remove,
-                                  unsigned num_global_ids),
-                               void * user_data);
+void * yac_exchange_results_init(struct interpolation_method * method,
+                                 int * global_ids,
+                                 unsigned num_interpolated_points,
+                                 unsigned num_points,
+                                 unsigned tag,
+                                 struct communicator * comm,
+                                 void (*do_search_continue)(
+                                    void * user_data,
+                                    int * global_ids_to_remove,
+                                    unsigned num_global_ids),
+                                 void * user_data);
 
 /**
  * Ensures that the exchange initiated by \ref yac_exchange_results_init is
  * complete and that the callback routine do_search_continue was called.
  * @param[in] method interpolation method
- * @param[in] tag    tag that was provided to \ref yac_exchange_results_init
+ * @param[in] handle handle returned by the matching \ref yac_exchange_results_init
  * @param[in] comm   communicator that contains all source processes
  */
 void yac_exchange_results_finish(struct interpolation_method * method,
-                                 unsigned tag, struct communicator * comm);
+                                 void * handle, struct communicator * comm);
 
 /**
  * This routine is only needed by by some tests that need to reset the internal
