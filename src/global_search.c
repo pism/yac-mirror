@@ -1177,36 +1177,19 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
 }
 
 static
-void global_search_receive_extents_callback(struct communicator * comm,
-                                            struct comm_message msg, void * user_data) {
+void global_search_receive_extents_cont_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+   unsigned num_remote_extents = msg.count / 6;
 
-   search_data = user_data;
-   search = search_data->search;
-
-   unsigned num_remote_extents;
-
-   num_remote_extents = ((unsigned *)(msg.buffer))[0];
-
-   double * buffer;
-   unsigned buffer_size;
-
-   buffer_size = 6 * num_remote_extents;
-   buffer = malloc(buffer_size * sizeof(*buffer));
-
-   yac_comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
-                 search->tags.global_search_recv_extents, comm);
-
-   struct bounding_circle * extents;
-
-   extents = malloc(num_remote_extents * sizeof(*extents));
+   struct bounding_circle * extents =
+      malloc(num_remote_extents * sizeof(*extents));
 
    // unpack extents received from source
-   unpack_extents(buffer, extents, num_remote_extents);
-
-   free(buffer);
+   unpack_extents(msg.buffer, extents, num_remote_extents);
 
    double * send_buffer_dble;
    int * send_buffer_int;
@@ -1267,6 +1250,21 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    free(send_buffer_dble);
    free(send_buffer_int);
+}
+
+static
+void global_search_receive_extents_callback(struct communicator * comm,
+                                            struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+   unsigned num_remote_extents = ((unsigned *)(msg.buffer))[0];
+
+   yac_comm_recv_callback(6 * num_remote_extents, COMM_DBLE, msg.src_rank,
+                          search->tags.global_search_recv_extents, comm,
+                          user_data, global_search_receive_extents_cont_callback,
+                          NULL, MSG_PRIO_MIDDLE);
 }
 
 static
