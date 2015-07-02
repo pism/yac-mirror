@@ -842,55 +842,64 @@ void global_search_receive_results_callback(struct communicator * comm,
 }
 
 static
+void global_search_receive_multi_match_tgt_cells_cont_callback(
+   struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+
+   int * recv_buffer = msg.buffer;
+
+   int i = 0;
+
+   while (i < msg.count) {
+
+      ENSURE_ARRAY_SIZE(search_data->temp_multimatch_data,
+                        search_data->temp_multimatch_data_array_size,
+                        search_data->num_temp_multimatch_data + 1);
+
+      struct multimatch_data * curr_multimatch_data =
+         search_data->temp_multimatch_data +
+         search_data->num_temp_multimatch_data;
+
+      search_data->num_temp_multimatch_data++;
+
+      curr_multimatch_data->global_id = recv_buffer[i++];
+      curr_multimatch_data->num_other_src_ranks = recv_buffer[i++];
+      curr_multimatch_data->other_src_ranks =
+         malloc(curr_multimatch_data->num_other_src_ranks *
+                sizeof(*(curr_multimatch_data->other_src_ranks)));
+      memcpy(curr_multimatch_data->other_src_ranks, recv_buffer + i,
+             curr_multimatch_data->num_other_src_ranks *
+             sizeof(*(curr_multimatch_data->other_src_ranks)));
+
+      i += curr_multimatch_data->num_other_src_ranks;
+   }
+
+   decrement_num_open_source_requests(search_data);
+}
+
+static
 void global_search_receive_multi_match_tgt_cells_callback(struct communicator * comm,
                                                           struct comm_message msg,
                                                           void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
-
-   search_data = user_data;
-   search = search_data->search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
    unsigned recv_buffer_size = ((unsigned*)(msg.buffer))[0];
 
    if (recv_buffer_size > 0) {
 
-      int * recv_buffer = malloc(recv_buffer_size * sizeof(*recv_buffer));
-
-      yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_INT, msg.src_rank,
-                    search->tags.global_search_recv_multi_match_cells, comm);
-
-      int i = 0;
-
-      while (i < recv_buffer_size) {
-
-         ENSURE_ARRAY_SIZE(search_data->temp_multimatch_data,
-                           search_data->temp_multimatch_data_array_size,
-                           search_data->num_temp_multimatch_data + 1);
-
-         struct multimatch_data * curr_multimatch_data =
-            search_data->temp_multimatch_data +
-            search_data->num_temp_multimatch_data;
-
-         search_data->num_temp_multimatch_data++;
-
-         curr_multimatch_data->global_id = recv_buffer[i++];
-         curr_multimatch_data->num_other_src_ranks = recv_buffer[i++];
-         curr_multimatch_data->other_src_ranks =
-            malloc(curr_multimatch_data->num_other_src_ranks *
-                   sizeof(*(curr_multimatch_data->other_src_ranks)));
-         memcpy(curr_multimatch_data->other_src_ranks, recv_buffer + i,
-                curr_multimatch_data->num_other_src_ranks *
-                sizeof(*(curr_multimatch_data->other_src_ranks)));
-
-         i += curr_multimatch_data->num_other_src_ranks;
-      }
-
-      free(recv_buffer);
+      yac_comm_recv_callback(recv_buffer_size, COMM_INT, msg.src_rank,
+                             search->tags.global_search_recv_multi_match_cells,
+                             comm, user_data,
+                             global_search_receive_multi_match_tgt_cells_cont_callback,
+                             NULL, MSG_PRIO_HIGH);
+   } else {
+      decrement_num_open_source_requests(search_data);
    }
-
-   decrement_num_open_source_requests(search_data);
 }
 
 static int compare_int(const void * a, const void * b) {
