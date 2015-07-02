@@ -241,6 +241,13 @@ struct intermediate_global_search_data {
    unsigned num_temp_src_search_results;
 };
 
+struct temp_receive_grid_data {
+
+   struct intermediate_global_search_data * search_data;
+   unsigned buffer_dble_size;
+   unsigned buffer_int_size;
+};
+
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,
                                 char const * tag_str) {
@@ -940,39 +947,23 @@ static struct domain * unpack_domain(char * domain_buffer,
 }
 
 static
-void global_search_receive_grid_callback(struct communicator * comm,
-                                         struct comm_message msg, void * user_data) {
+void global_search_receive_grid_cont_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
 
-   struct intermediate_global_search_data * search_data =
-      (struct intermediate_global_search_data *)user_data;
+   struct temp_receive_grid_data * temp_data =
+      (struct temp_receive_grid_data *)user_data;
+   struct intermediate_global_search_data * search_data = temp_data->search_data;
    struct global_search * search = search_data->search;
 
-   unsigned num_matching_cells = ((unsigned *)(msg.buffer))[0];
-   unsigned buffer_dble_size = ((unsigned *)(msg.buffer))[1];
-   unsigned buffer_int_size = ((unsigned *)(msg.buffer))[2];
-   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[3];
+   unsigned buffer_dble_size = temp_data->buffer_dble_size;
+   unsigned buffer_int_size = temp_data->buffer_int_size;
 
-   // if there is no grid data
-   if (num_matching_cells == 0) {
-
-      decrement_num_open_source_requests(search_data);
-      return;
-   }
-
-   char * domain_buffer = NULL;
-
-   if (recv_buffer_size > 0) {
-
-      domain_buffer = malloc(recv_buffer_size);
-      yac_comm_recv(domain_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
-                    search->tags.global_search_recv_grid_data, comm);
-   }
+   free(temp_data);
 
    struct domain * remote_domain =
-      unpack_domain(domain_buffer, buffer_dble_size, buffer_int_size, 
-                    recv_buffer_size, comm);
-
-   free(domain_buffer);
+      unpack_domain(msg.buffer, buffer_dble_size, buffer_int_size, 
+                    msg.count, comm);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
@@ -1093,6 +1084,49 @@ void global_search_receive_grid_callback(struct communicator * comm,
    // send header
    yac_comm_bsend(&num_global_tgt_ids, 1, COMM_UINT, msg.src_rank,
                   search->tags.global_search_send_results_header, comm);
+}
+
+static
+void global_search_receive_grid_callback(struct communicator * comm,
+                                         struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   unsigned num_matching_cells = ((unsigned *)(msg.buffer))[0];
+
+   // if there is no grid data
+   if (num_matching_cells == 0) {
+
+      decrement_num_open_source_requests(search_data);
+      return;
+   }
+
+   struct temp_receive_grid_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+   temp_data->search_data = search_data;
+   temp_data->buffer_dble_size = ((unsigned *)(msg.buffer))[1];
+   temp_data->buffer_int_size = ((unsigned *)(msg.buffer))[2];
+   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[3];
+
+   if (recv_buffer_size > 0) {
+
+      yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
+                             search->tags.global_search_recv_grid_data, comm,
+                             temp_data,
+                             global_search_receive_grid_cont_callback, NULL,
+                             MSG_PRIO_LOW);
+   } else {
+
+     struct comm_message temp_msg = msg;
+     temp_msg.buffer = malloc(0);
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = search->tags.global_search_recv_grid_data;
+     global_search_receive_grid_cont_callback(comm, temp_msg, temp_data);
+     free(temp_msg.buffer);
+   }
 }
 
 static
