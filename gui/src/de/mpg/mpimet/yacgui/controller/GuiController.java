@@ -176,6 +176,14 @@ public class GuiController {
 	 *            component XML file, can be null
 	 */
 	public void openComponent(Align align, File componentFile) {
+		
+		if (align == null) {
+			if (state != GuiState.LEFT_LOADED) {
+				align = Align.LEFT;
+			} else if (state != GuiState.RIGHT_LOADED) {
+				align = align.RIGHT;
+			}
+		}
 
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
@@ -736,7 +744,8 @@ public class GuiController {
 	}
 
 	public void showSelectComponentsDialog() {
-		SelectComponentsDialog dialog = new SelectComponentsDialog();
+		SelectComponentsDialog dialog = new SelectComponentsDialog(model.getCoupling().getComponents(),
+				model.getCoupling().getCouples());
 		dialog.setLocationRelativeTo(gui);
 		dialog.setVisible(true);
 	}

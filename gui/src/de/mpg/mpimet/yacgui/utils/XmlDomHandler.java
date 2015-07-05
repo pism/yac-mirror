@@ -682,21 +682,19 @@ public class XmlDomHandler {
 					
 					List<Interpolation> interpolations = transientCouple.getInterpolations();
 					
-					for (Interpolation interpolation : interpolations) {
-						
-						if (interpolation == null) { //FIXME: hot fix, figure out why it comes with null-interpolation
-							continue;
-						}
-						
-						Element interpolationElement = doc.createElement(Dom.INTERPOLATION);
-						interpolationRequirementsElement.appendChild(interpolationElement);
-						String method = interpolation.getMethod().getName();
-						interpolationElement.setAttribute(Dom.Attribute.METHOD, method);
-						
-						for (int i = 0; i < interpolation.getAttributesNumber(); i++) {
-							String name = interpolation.getAttributeName(i);
-							String value = interpolation.getAttributeValue(i);
-							interpolationElement.setAttribute(name, value);
+					if (interpolations != null) {
+						for (Interpolation interpolation : interpolations) {
+							
+							Element interpolationElement = doc.createElement(Dom.INTERPOLATION);
+							interpolationRequirementsElement.appendChild(interpolationElement);
+							String method = interpolation.getMethod().getName();
+							interpolationElement.setAttribute(Dom.Attribute.METHOD, method);
+							
+							for (int i = 0; i < interpolation.getAttributesNumber(); i++) {
+								String name = interpolation.getAttributeName(i);
+								String value = interpolation.getAttributeValue(i);
+								interpolationElement.setAttribute(name, value);
+							}
 						}
 					}
 					
