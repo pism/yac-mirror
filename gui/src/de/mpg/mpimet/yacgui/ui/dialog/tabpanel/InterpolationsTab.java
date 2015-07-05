@@ -90,12 +90,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		
 		// label
 		JLabel chooseLabel = new JLabel("Choose preferred interpolation method.");
-		chooseLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 		panel.add(chooseLabel);
 		
 		// use source mask parameter
 		this.useSourceMaskCheckBox = new JCheckBox(LABEL_USE_SOURCE_MASK);
-		useSourceMaskCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
 		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
 		panel.add(useSourceMaskCheckBox);
 		
