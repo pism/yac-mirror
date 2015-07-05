@@ -1,5 +1,5 @@
 !>
-!! @file yac_finterface.F90
+!! @file yac_finterface.f90
 !! @brief Implementation of the YAC Fortran user interface
 !!
 !! @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
@@ -61,9 +61,9 @@
 !! - \ref yac_abort_message
 !! - \ref yac_redirstdout
 !!
-!! For a detailed description of the Fortran interface please see mo_yac_finterface.F90.
+!! For a detailed description of the Fortran interface please see mo_yac_finterface.f90.
 !! Functions marked with (*) are overloaded with respect to the data type.
-!! See mo_yac_finterface.F90
+!! See mo_yac_finterface.f90
 !! for details.
 !!
 !! For a detailed description of the c interface please see interface.h

@@ -104,7 +104,7 @@ struct communicator_vtable {
    void (*recv)(void * recv_buffer, unsigned * count,
                 enum yac_comm_data_type data_type, unsigned source,
                 unsigned tag, struct communicator * comm);
-   void (*wait)(struct communicator * comm, unsigned tag);
+   unsigned (*wait)(struct communicator * comm, unsigned tag);
    void (*cancel_recv)(struct communicator * comm, unsigned tag);
    void (*allgather)(void * send_buffer, unsigned send_count,
                      void * recv_buffer, unsigned recv_count, 
@@ -225,8 +225,10 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
  * waits until all requests in the %communicator with a specific tag have been completed
  * @param[in] comm
  * @param[in] tag tag of requests to be completet
+ * @returns 1 if at least one message with the provided tag has been handled\n
+ *          0 if no message with the provided tag has been handled
  */
-void yac_comm_wait(struct communicator * comm, unsigned tag);
+unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
 
 /**
  * cancels a comm_recv_callback operation

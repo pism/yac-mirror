@@ -121,7 +121,7 @@ libyac_a_SOURCES =                              \
         mask.c                                  \
         mask.h                                  \
         mergesort.c                             \
-        mo_yac_finterface.F90                   \
+        mo_yac_finterface.f90                   \
         patch_recovery.c                        \
         patch_recovery.h                        \
         points.c                                \
@@ -132,7 +132,7 @@ libyac_a_SOURCES =                              \
         utils.c                                 \
         utils.h                                 \
         yac_init.c                              \
-        yac_finterface.F90                      \
+        yac_finterface.f90                      \
         yac_finalize.c                          \
         yac_redirstdout.c                       \
         yac_send.c                              \

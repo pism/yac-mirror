@@ -93,10 +93,10 @@ static int compare_int(const void * a, const void * b) {
 }
 
 //! this routine is called by the communication layer via a call to
-//! comm_recv_callback in \ref yac_exchange_results_init
-static void recv_global_ids_callback(struct communicator * comm,
-                                     struct comm_message msg,
-                                     void * user_data) {
+//! comm_recv_callback in \ref recv_global_ids_callback
+static void recv_global_ids_cont_callback(struct communicator * comm,
+                                          struct comm_message msg,
+                                          void * user_data) {
 
    unsigned comm_size, comm_rank;
 
@@ -105,18 +105,8 @@ static void recv_global_ids_callback(struct communicator * comm,
 
    struct global_ids_exchange_data * data = user_data;
 
-   unsigned num_remote_points = ((unsigned *)(msg.buffer))[0];
-   unsigned recv_tag = ((unsigned *)(msg.buffer))[1];
-
-   // receive the global ids of the points that can be interpolated by the
-   // current other source process
-   int * remote_global_ids;
-
-   remote_global_ids = malloc(num_remote_points * sizeof(*remote_global_ids));
-
-   if (num_remote_points > 0)
-      yac_comm_recv(remote_global_ids, &num_remote_points, COMM_INT, msg.src_rank,
-                recv_tag, comm);
+   unsigned num_remote_points = msg.count;
+   int * remote_global_ids = (int*)(msg.buffer);
 
    // if the remote keeps the points that can be interpolated by the local and
    // the remote process
@@ -162,8 +152,6 @@ static void recv_global_ids_callback(struct communicator * comm,
             remote_global_ids[j];
       }
    }
-
-   free(remote_global_ids);
 
    unsigned num_received_msgs;
 
@@ -216,19 +204,45 @@ static void recv_global_ids_callback(struct communicator * comm,
    }
 }
 
-void yac_exchange_results_init(struct interpolation_method * method,
-                               int * global_ids,
-                               unsigned num_interpolated_values,
-                               unsigned num_values,
-                               unsigned tag,
-                               struct communicator * comm,
-                               void (*do_search_continue)(
-                                  void * user_data,
-                                  int * global_ids_to_remove,
-                                  unsigned num_global_ids),
-                               void * user_data) {
+//! this routine is called by the communication layer via a call to
+//! comm_recv_callback in \ref yac_exchange_results_init
+static void recv_global_ids_callback(struct communicator * comm,
+                                     struct comm_message msg,
+                                     void * user_data) {
 
-   unsigned i;
+   unsigned num_remote_points = ((unsigned *)(msg.buffer))[0];
+   unsigned recv_tag = ((unsigned *)(msg.buffer))[1];
+
+   if (num_remote_points > 0) {
+
+      // receive the global ids of the points that can be interpolated by the
+      // current other source process
+      yac_comm_recv_callback(num_remote_points, COMM_INT, msg.src_rank,
+                             recv_tag, comm, user_data,
+                             recv_global_ids_cont_callback, NULL, MSG_PRIO_HIGH);
+
+   } else {
+
+      struct comm_message temp_msg = msg;
+
+      temp_msg.buffer = malloc(0);
+      temp_msg.type = COMM_INT;
+      temp_msg.count = 0;
+      temp_msg.tag = recv_tag;
+      recv_global_ids_cont_callback(comm, temp_msg, user_data);
+      free(temp_msg.buffer);
+   }
+}
+
+void *
+yac_exchange_results_init(struct interpolation_method * method,
+                          int * global_ids, unsigned num_interpolated_values,
+                          unsigned num_values, unsigned tag,
+                          struct communicator * comm,
+                          void (*do_search_continue)(void * user_data,
+                                                     int * global_ids_to_remove,
+                                                     unsigned num_global_ids),
+                          void * user_data) {
 
    unsigned comm_size, comm_rank;
 
@@ -237,19 +251,18 @@ void yac_exchange_results_init(struct interpolation_method * method,
 
    if (comm_size == 1) {
       do_search_continue(user_data, NULL, 0);
-      return;
+      return NULL;
    }
 
-   struct interpolation_method_tags tags;
-
-   generate_interpolation_method_tag(comm, tag, &tags);
+   struct interpolation_method_tags *  tags = malloc(1 * sizeof(*tags));
+   generate_interpolation_method_tag(comm, tag, tags);
 
    struct global_ids_exchange_data * exchange_data;
 
    exchange_data = malloc(1 * sizeof(*exchange_data));
 
    exchange_data->method = method;
-   exchange_data->tags = tags;
+   exchange_data->tags = *tags;
 
    exchange_data->interpolated.num_values = num_interpolated_values;
    exchange_data->interpolated.global_ids =
@@ -265,15 +278,15 @@ void yac_exchange_results_init(struct interpolation_method * method,
 
    // send the global ids of the values that can be interpolated locally to the
    // other source processes
-   for (i = 0; i < comm_size; ++i)
+   for (unsigned i = 0; i < comm_size; ++i)
       if (i != comm_rank) {
-         unsigned header[2] = {num_interpolated_values, tags.results_global_ids_send};
+         unsigned header[2] = {num_interpolated_values, tags->results_global_ids_send};
 
          if (num_interpolated_values > 0)
             yac_comm_bsend(exchange_data->interpolated.global_ids,
                            num_interpolated_values, COMM_INT, i,
-                           tags.results_global_ids_send, comm);
-         yac_comm_bsend(header, 2, COMM_UINT, i, tags.results_global_ids_header, comm);
+                           tags->results_global_ids_send, comm);
+         yac_comm_bsend(header, 2, COMM_UINT, i, tags->results_global_ids_header, comm);
       }
 
    exchange_data->not_interpolated.num_values =
@@ -291,7 +304,7 @@ void yac_exchange_results_init(struct interpolation_method * method,
                  compare_int);
 
    exchange_data->global_ids_to_remove = malloc(comm_size * sizeof(*(exchange_data->global_ids_to_remove)));
-   for (i = 0; i < comm_size; ++i)
+   for (unsigned i = 0; i < comm_size; ++i)
       exchange_data->global_ids_to_remove[i] = NULL;
    exchange_data->global_ids_to_remove_array_size = calloc(comm_size, sizeof(*(exchange_data->global_ids_to_remove_array_size)));
    exchange_data->num_global_ids_to_remove = calloc(comm_size, sizeof(*(exchange_data->num_global_ids_to_remove)));
@@ -302,20 +315,28 @@ void yac_exchange_results_init(struct interpolation_method * method,
    exchange_data->user_data = user_data;
 
    // receive the global ids that can be interpolated by the other processes
-   for (i = 0; i < comm_size; ++i)
+   for (unsigned i = 0; i < comm_size; ++i)
       if (i != comm_rank)
          // the matching send can be found a few lines above in this routine
-         yac_comm_recv_callback(2, COMM_UINT, i, tags.results_global_ids_header,
+         yac_comm_recv_callback(2, COMM_UINT, i, tags->results_global_ids_header,
                                 comm, exchange_data, recv_global_ids_callback,
                                 NULL, MSG_PRIO_HIGH);
+
+   return (void*)tags;
 }
 
 void yac_exchange_results_finish(struct interpolation_method * method,
-                                 unsigned tag,
-                                 struct communicator * comm) {
+                                 void * handle, struct communicator * comm) {
 
-   yac_comm_wait(comm, tag);
-   yac_comm_wait(comm, tag);
+   if (handle ==  NULL) return;
+
+   struct interpolation_method_tags * tags =
+      (struct interpolation_method_tags *)handle;
+
+   while(yac_comm_wait(comm, tags->results_global_ids_header) ||
+         yac_comm_wait(comm, tags->results_global_ids_send));
+
+   free(tags);
 }
 
 void yac_reset_interpolation_method(void) {

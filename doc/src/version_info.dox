@@ -1,6 +1,16 @@
 /**
  * \page version_info Condensed release information
 
+\section version_104 Version 1.0.4 (9 Jun 2015)
+
+- major update of GUI with improved functionality
+- support user defined weights added (writing and reading of weight files)
+- load balancing functionality added
+- send/receive of individual collections/bundles with one operation  
+- cubed sphere test case
+- minor bug fixes, performance improvements and code cleaning
+
+
 \section version_103 Version 1.0.3 (5 Feb 2015)
 
 - priority given to targets sending grid info to source processes (see commit 92ee8eb6)
@@ -16,7 +26,6 @@
 - bug fixes
 
 
-
 \section version_101 Version 1.0.1 (3 Sep 2014)
 
 SAB 2014 version
@@ -25,14 +34,10 @@ SAB 2014 version
   the same interpolation stack is applied to more than
   field, provided that grid- and mask-pairs are
   identical as well
-
 - some communication is saved for conservative remapping
   and patch recovery by packing data into a single message
-
 - support for moderately concave cells
-
 - distance-weighted n-nearest-neighbour interpolation
-
 - old simple n-nearest-neighbour weights are now optional
 
 

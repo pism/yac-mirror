@@ -91,7 +91,7 @@ comm_recv_callback_local(unsigned count, enum yac_comm_data_type data_type,
 static void comm_recv_local(void * recv_buffer, unsigned * count,
                             enum yac_comm_data_type data_type, unsigned source,
                             unsigned tag, struct communicator * comm);
-static void comm_wait_local(struct communicator * comm, unsigned tag);
+static unsigned comm_wait_local(struct communicator * comm, unsigned tag);
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
 static unsigned get_unique_comm_tag_local(struct communicator * comm,
                                           char * identifier_string);
@@ -517,7 +517,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
   }
 }
 
-static void comm_wait_local(struct communicator * comm, unsigned tag) {
+static unsigned comm_wait_local(struct communicator * comm, unsigned tag) {
 
   struct local_communicator * local_comm = (struct local_communicator*)comm;
 
@@ -538,6 +538,8 @@ static void comm_wait_local(struct communicator * comm, unsigned tag) {
       yac_internal_abort_message ( "ERROR(comm_wait_local): There should not be any open send message.", __FILE__, __LINE__ );
     else
       msg = msg->next;
+
+  return 0;
 }
 
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
@@ -699,9 +701,18 @@ static void free_communicator_local(struct communicator * comm) {
 
    free(comm);
 
-   free(local_comms);
-   local_comms = NULL;
-   num_local_comms = 0;
+   unsigned i = 0;
+   for (; i < num_local_comms;)
+     if (local_comms[i++] == local_comm) break;
+
+   for (; i < num_local_comms; ++i)
+     local_comms[i-1] = local_comms[i];
+
+   --num_local_comms;
+   if (num_local_comms == 0) {
+	 free(local_comms);
+     local_comms = NULL;
+   }
 }
 
 static int comm_pack_size_local(int count, enum yac_comm_data_type type,

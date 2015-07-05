@@ -3,7 +3,7 @@
  * @brief C User Interface
  *
  * For a detailed description of the Fortran interface please see
- * \ref mo_yac_finterface.F90 and \ref yac_finterface.F90
+ * \ref mo_yac_finterface.f90 and \ref yac_finterface.f90
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
