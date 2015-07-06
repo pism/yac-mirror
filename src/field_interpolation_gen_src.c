@@ -255,6 +255,33 @@ struct temp_point_search_data {
                                      //!< interpolated
 };
 
+struct temp_recv_init_head_data {
+
+   struct temp_point_search_data * search_data;
+   unsigned num_points;
+   enum yac_location point_location;
+   unsigned contains_point_data_coords;
+};
+
+struct temp_reorder_link_data {
+
+  struct temp_link_data * temp_link_data;
+  unsigned num_links;
+};
+
+struct temp_gather_link_data {
+  struct temp_link_data * temp_link_data;
+  unsigned num_links;
+  unsigned max_num_weights_per_link;
+};
+
+struct temp_receive_interpolation_halo_data {
+
+
+   struct temp_halo_search_data * halo_search_data;
+   unsigned * num_points_to_recv, max_num_points_to_recv;
+};
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -525,6 +552,71 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
  * is applied to the collected data
  *
  * the matching comm_recv_callback can be found in the
+ * \ref receive_interpolation_init_header_callback
+ */
+static void
+receive_interpolation_point_data_callback(struct communicator * comm,
+                                          struct comm_message msg,
+                                          void * user_data) {
+
+   struct temp_recv_init_head_data * temp_data =
+     (struct temp_recv_init_head_data *)user_data;
+
+   int * global_ids = malloc(temp_data->num_points * sizeof(*global_ids));
+   double * x_coordinates = NULL, * y_coordinates = NULL;
+
+   // receive point coordinates and global ids and unpack them
+   if (temp_data-> num_points > 0 ) {
+
+      int position = 0;
+
+      if (temp_data->contains_point_data_coords) {
+
+         x_coordinates = malloc(temp_data->num_points * sizeof(*x_coordinates));
+         y_coordinates = malloc(temp_data->num_points * sizeof(*y_coordinates));
+
+         for (unsigned i = 0; i < temp_data->num_points; ++i) {
+
+            yac_comm_unpack(msg.buffer, msg.count, &position, global_ids + i,
+                            1, COMM_INT, comm);
+            yac_comm_unpack(msg.buffer, msg.count, &position,
+                            x_coordinates + i, 1, COMM_DBLE, comm);
+            yac_comm_unpack(msg.buffer, msg.count, &position,
+                            y_coordinates + i, 1, COMM_DBLE, comm);
+         }
+
+      } else
+         yac_comm_unpack(msg.buffer, msg.count, &position, global_ids,
+                         temp_data->num_points, COMM_INT, comm);
+   }
+
+   // set up target request
+   struct field_interpolation_gen_request * request;
+   request = temp_data->search_data->target_requests +
+      temp_data->search_data->num_target_requests++;
+   request->x_coordinates = x_coordinates;
+   request->y_coordinates = y_coordinates;
+   request->global_ids = global_ids;
+   request->num_points = temp_data->num_points;
+   request->point_location = temp_data->point_location;
+   request->rank = msg.src_rank;
+
+   // if the last message was received
+   //! \todo make this operation atomic
+   if (!--(temp_data->search_data->num_open_target_requests))
+      process_collected_target_requests(temp_data->search_data->interp_src,
+                                        temp_data->search_data);
+
+   free(temp_data);
+}
+
+/**
+ * receives header information about points that have to be interpolated
+ * by the target processes
+ *
+ * sets up receive for the target point data if necessary
+ *
+ * the matching comm_recv_callback can be found in the
  * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
  */
 static void
@@ -532,76 +624,32 @@ receive_interpolation_init_header_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
 
-   struct temp_point_search_data * search_data;
+   struct temp_recv_init_head_data * temp_data = malloc(1 * sizeof(*temp_data));
 
-   search_data = (struct temp_point_search_data *) user_data;
+   temp_data->search_data = (struct temp_point_search_data *) user_data;
 
-   struct field_interpolation_gen_src * interp_src;
-
-   interp_src = search_data->interp_src;
-
-   unsigned num_points;
-   enum yac_location point_location;
-
-   num_points = ((unsigned*)(msg.buffer))[0];
-   point_location = (enum yac_location)(((unsigned*)(msg.buffer))[1]);
-
-   // set up buffers for receiving points data and global ids
-   double * dble_buffer;
-   int * int_buffer;
-   unsigned dble_buffer_size;
-   dble_buffer_size = 2 * num_points;
-   dble_buffer = malloc(2 * num_points * sizeof(*dble_buffer));
-   int_buffer  = malloc(num_points * sizeof(*int_buffer));
+   temp_data->num_points = ((unsigned*)(msg.buffer))[0];
+   temp_data->point_location =
+     (enum yac_location)(((unsigned*)(msg.buffer))[1]);
+   temp_data->contains_point_data_coords = ((unsigned*)(msg.buffer))[2];
 
    // receive point coordinates and global ids
-   if ( num_points > 0 ) {
-   yac_comm_recv(dble_buffer, &dble_buffer_size, COMM_DBLE, msg.src_rank,
-                 interp_src->tags.point_data_recv, comm);
-   yac_comm_recv(int_buffer, &num_points, COMM_INT, msg.src_rank,
-                 interp_src->tags.point_data_recv, comm);
-   }
-
-   // unpack coordinate data into x_coordinates and y_coordinates
-   double * x_coordinates, * y_coordinates;
-
-   // if no point coordinates were sent
-   if (dble_buffer_size == 0) {
-
-      free(dble_buffer);
-      x_coordinates = NULL;
-      y_coordinates = NULL;
-
+   if (temp_data->num_points > 0) {
+      yac_comm_recv_callback(((unsigned*)(msg.buffer))[3], COMM_PACKED,
+                             msg.src_rank,
+                             temp_data->search_data->interp_src->tags.point_data_recv,
+                             comm, temp_data,
+                             receive_interpolation_point_data_callback, NULL,
+                             MSG_PRIO_HIGH);
    } else {
+     struct comm_message temp_msg = msg;
 
-      x_coordinates = dble_buffer;
-      y_coordinates = malloc(num_points * sizeof(*y_coordinates));
-
-      unsigned i;
-
-      for (i = 0; i < num_points; ++i) {
-
-         x_coordinates[i] = dble_buffer[i*2];
-         y_coordinates[i] = dble_buffer[i*2+1];
-      }
-
-      x_coordinates = realloc(x_coordinates, num_points * sizeof(*y_coordinates));
+     temp_msg.buffer = NULL;
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = temp_data->search_data->interp_src->tags.point_data_recv;
+     receive_interpolation_point_data_callback(comm, temp_msg, temp_data);
    }
-
-   // set up target request
-   struct field_interpolation_gen_request * request;
-   request = search_data->target_requests + search_data->num_target_requests++;
-   request->x_coordinates = x_coordinates;
-   request->y_coordinates = y_coordinates;
-   request->global_ids = int_buffer;
-   request->num_points = num_points;
-   request->point_location = point_location;
-   request->rank = msg.src_rank;
-
-   // if the last message was received
-   //! \todo make this operation atomic
-   if (!--(search_data->num_open_target_requests))
-      process_collected_target_requests(interp_src, search_data);
 }
 
 static int compare_int(const void * a, const void * b) {
@@ -940,31 +988,24 @@ static int compare_links (const void * a, const void * b)
     return ( link_a->src_index - link_b->src_index );
 }
 
+static void
+reorder_link_data_callback(struct communicator * comm,
+                           struct comm_message msg, void * user_data);
+
 /**
  * receives link data from other io processes
  * once all link data is received, it is sorted among the io processes
  */
 static void
-reorder_link_data_callback(struct communicator * comm,
-                           struct comm_message msg, void * user_data) {
+reorder_link_data_cont_callback(struct communicator * comm,
+                                struct comm_message msg, void * user_data) {
 
-  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+  struct temp_reorder_link_data * temp_data =
+    (struct temp_reorder_link_data *)user_data;
+  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
+  unsigned num_links = temp_data->num_links;
 
-  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
-
-  for (unsigned i = 0; i < temp_link_data->num_io_procs; ++i)
-    temp_link_data->total_num_links_per_io_proc[i] += num_links_per_io_proc[i];
-
-  unsigned recv_buffer_size =
-    num_links_per_io_proc[temp_link_data->num_io_procs];
-  void * recv_buffer = malloc(recv_buffer_size);
-
-  if (recv_buffer_size > 0)
-    yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
-                  temp_link_data->tags.link_reorder, comm);
-
-  unsigned num_links =
-    num_links_per_io_proc[msg.dst_rank / temp_link_data->io_proc_step];
+  free(temp_data);
 
   unsigned idx = msg.src_rank / temp_link_data->io_proc_step;
 
@@ -972,23 +1013,21 @@ reorder_link_data_callback(struct communicator * comm,
 
   temp_link_data->src_indices_per_proc[idx] =
     malloc(num_links * sizeof(**temp_link_data->src_indices_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->src_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->tgt_indices_per_proc[idx] =
     malloc(num_links * sizeof(**temp_link_data->tgt_indices_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->tgt_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->weights_per_proc[idx] =
     malloc(num_links * temp_link_data->max_num_weights_per_link *
            sizeof(**temp_link_data->weights_per_proc));
-  yac_comm_unpack(recv_buffer, recv_buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->weights_per_proc[idx], num_links *
                   temp_link_data->max_num_weights_per_link, COMM_DBLE, comm);
   temp_link_data->num_links_per_io_proc[idx] = num_links;
-
-  free(recv_buffer);
 
   // if all link data has been receive
   if (!--(temp_link_data->num_open_msgs)) {
@@ -1047,6 +1086,47 @@ reorder_link_data_callback(struct communicator * comm,
                            temp_link_data->tags.link_reorder_header, comm,
                            temp_link_data, reorder_link_data_callback, NULL,
                            MSG_PRIO_MIDDLE);
+  }
+}
+
+/**
+ * receives information about link data from other io processes
+ * sets up receive for actual link data if necessary
+ */
+static void
+reorder_link_data_callback(struct communicator * comm,
+                           struct comm_message msg, void * user_data) {
+
+  struct temp_reorder_link_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->temp_link_data = (struct temp_link_data*)user_data;
+
+  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
+
+  for (unsigned i = 0; i < temp_data->temp_link_data->num_io_procs; ++i)
+    temp_data->temp_link_data->total_num_links_per_io_proc[i] +=
+      num_links_per_io_proc[i];
+
+  temp_data->num_links =
+    num_links_per_io_proc[msg.dst_rank /
+                          temp_data->temp_link_data->io_proc_step];
+
+  unsigned recv_buffer_size =
+    num_links_per_io_proc[temp_data->temp_link_data->num_io_procs];
+
+  if (recv_buffer_size > 0)
+    yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
+                           temp_data->temp_link_data->tags.link_reorder,
+                           comm, temp_data, reorder_link_data_cont_callback,
+                           NULL, MSG_PRIO_MIDDLE);
+  else {
+    struct comm_message temp_msg = msg;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_PACKED;
+    temp_msg.count = 0;
+    temp_msg.tag = temp_data->temp_link_data->tags.link_reorder;
+    reorder_link_data_cont_callback(comm, temp_msg, temp_data);
+    free(temp_msg.buffer);
   }
 }
 
@@ -1292,24 +1372,26 @@ recv_min_max_callback(struct communicator * comm,
   }
 }
 
-/**
- * gathers link data on io processes
- */
 static void
 gather_link_data_callback(struct communicator * comm,
-                          struct comm_message msg, void * user_data) {
+                          struct comm_message msg, void * user_data);
 
-  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
+/**
+ * gathers link data on io processes
+ * receive actual link data
+ */
+static void
+gather_link_data_cont_callback(struct communicator * comm,
+                               struct comm_message msg, void * user_data) {
 
-  unsigned num_links = ((unsigned*)(msg.buffer))[0];
-  unsigned max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
-  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
+  struct temp_gather_link_data * temp_data =
+    (struct temp_gather_link_data *)user_data;
 
-  void * buffer = malloc(buffer_size);
+  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
+  unsigned num_links = temp_data->num_links;
+  unsigned max_num_weights_per_link = temp_data->max_num_weights_per_link;
 
-  if (buffer_size > 0)
-    yac_comm_recv(buffer, &buffer_size, COMM_PACKED, msg.src_rank,
-                  temp_link_data->tags.link_gather, comm);
+  free(temp_data);
 
   unsigned idx = msg.src_rank - msg.dst_rank;
   int position = 0;
@@ -1319,18 +1401,18 @@ gather_link_data_callback(struct communicator * comm,
     max_num_weights_per_link;
   temp_link_data->src_indices_per_proc[idx] =
     malloc(num_links * sizeof(**(temp_link_data->src_indices_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->src_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->tgt_indices_per_proc[idx] =
     malloc(num_links * sizeof(**(temp_link_data->tgt_indices_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->tgt_indices_per_proc[idx], num_links,
                   COMM_INT, comm);
   temp_link_data->weights_per_proc[idx] =
     malloc(num_links * max_num_weights_per_link *
            sizeof(**(temp_link_data->weights_per_proc)));
-  yac_comm_unpack(buffer, buffer_size, &position,
+  yac_comm_unpack(msg.buffer, msg.count, &position,
                   temp_link_data->weights_per_proc[idx],
                   num_links * max_num_weights_per_link, COMM_DBLE, comm);
 
@@ -1400,8 +1482,43 @@ gather_link_data_callback(struct communicator * comm,
                            temp_link_data, gather_link_data_callback, NULL,
                            MSG_PRIO_MIDDLE);
   }
+}
 
-  free(buffer);
+/**
+ * gathers information on link data on io processes
+ * sets up receive for actual link data if required
+ */
+static void
+gather_link_data_callback(struct communicator * comm,
+                          struct comm_message msg, void * user_data) {
+
+  struct temp_gather_link_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->temp_link_data = (struct temp_link_data*)user_data;
+
+  temp_data->num_links = ((unsigned*)(msg.buffer))[0];
+  temp_data->max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
+
+  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
+
+  if (buffer_size > 0) {
+
+    // set up receive for link data
+    yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
+                           temp_data->temp_link_data->tags.link_gather, comm,
+                           temp_data, gather_link_data_cont_callback, NULL,
+                           MSG_PRIO_MIDDLE);
+  } else {
+
+     struct comm_message temp_msg = msg;
+
+     temp_msg.buffer = malloc(0);
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = temp_data->temp_link_data->tags.link_gather;
+     gather_link_data_cont_callback(comm, temp_msg, temp_data);
+     free(temp_msg.buffer);
+  }
 }
 
 /**
@@ -1755,55 +1872,35 @@ static void method_finish_callback(void * data) {
  * operation
  *
  * the matching comm_recv_callback can be found in the
- * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
+ * \ref receive_interpolation_halo_callback
  */
 static void
-receive_interpolation_halo_callback(struct communicator * comm,
-                                    struct comm_message msg, void * user_data) {
+receive_interpolation_halo_cont_callback(struct communicator * comm,
+                                         struct comm_message msg, void * user_data) {
 
-   struct temp_halo_search_data * halo_search_data;
+   struct temp_receive_interpolation_halo_data * temp_data =
+      (struct temp_receive_interpolation_halo_data *)user_data;
 
-   halo_search_data = (struct temp_halo_search_data *)user_data;
+   struct temp_halo_search_data * halo_search_data =
+      temp_data->halo_search_data;
                                     
-   struct field_interpolation_gen_src * interp_src;
+   struct field_interpolation_gen_src * interp_src =
+      halo_search_data->interp_src;
 
-   interp_src = halo_search_data->interp_src;
+   unsigned * num_points_to_recv = temp_data->num_points_to_recv;
+   unsigned max_num_points_to_recv = temp_data->max_num_points_to_recv;
 
-   unsigned * num_points_to_recv, total_num_points_to_recv,
-            max_num_points_to_recv;
+   free(temp_data);
 
-   num_points_to_recv = (unsigned*)msg.buffer;
-
-   unsigned i, j, k;
-
-   // calculate the total number of points that are requested
-   total_num_points_to_recv = 0;
-   max_num_points_to_recv = 0;
-   for (i = 0; i < interp_src->interp_data->num_pointsets; ++i) {
-      total_num_points_to_recv += num_points_to_recv[i];
-      if (max_num_points_to_recv < num_points_to_recv[i])
-         max_num_points_to_recv = num_points_to_recv[i];
-   }
-
-   if (total_num_points_to_recv == 0) {
-
-      free(halo_search_data);
-      return;
-   }
-
-   int * global_ids;
-   int * global_ids_sort_idx;
-
-   global_ids = malloc(total_num_points_to_recv * sizeof(*global_ids));
-   global_ids_sort_idx = malloc(max_num_points_to_recv * sizeof(*global_ids_sort_idx));
-
-   yac_comm_recv(global_ids, &total_num_points_to_recv, COMM_INT, msg.src_rank,
-                 interp_src->tags.halo_data_recv, comm);
+   int * global_ids = (int *)(msg.buffer);
+   unsigned total_num_points_to_recv = msg.count;
+   int * global_ids_sort_idx =
+      malloc(max_num_points_to_recv * sizeof(*global_ids_sort_idx));
 
    unsigned curr_num_send_points = 0; // number of points already stored
                                       // in interp_src.halo_send_points
 
-   for (i = 0; i < interp_src->interp_data->num_halo_send_messages; ++i)
+   for (unsigned i = 0; i < interp_src->interp_data->num_halo_send_messages; ++i)
       curr_num_send_points +=
         interp_src->interp_data->num_halo_send_points_per_msg[i];
 
@@ -1827,16 +1924,16 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
    curr_global_ids = global_ids;
 
-   for (j = 0; j < interp_src->interp_data->num_pointsets; ++j) {
+   for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j) {
       if (num_points_to_recv[j] > 0) {
 
-         for (i = 0; i < num_points_to_recv[j]; ++i)
+         for (unsigned i = 0; i < num_points_to_recv[j]; ++i)
             global_ids_sort_idx[i] = i;
 
          // sort the global ids (required by match_global_ids)
          yac_quicksort_index(curr_global_ids, num_points_to_recv[j], global_ids_sort_idx);
 
-         for (i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
+         for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
 
             enum yac_location point_location;
 
@@ -1849,7 +1946,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
 
             total_num_matching_global_ids += num_matching_global_ids;
 
-            for (k = 0; k < num_matching_global_ids; ++k) {
+            for (unsigned k = 0; k < num_matching_global_ids; ++k) {
 
                unsigned point_idx;
 
@@ -1867,7 +1964,7 @@ receive_interpolation_halo_callback(struct communicator * comm,
    if (total_num_matching_global_ids != total_num_points_to_recv)
       yac_internal_abort_message("ERROR: could not find all received global "
                                  "ids in local data "
-                                 "(receive_interpolation_halo_callback) (Is "
+                                 "(receive_interpolation_halo_cont_callback) (Is "
                                  "halo data defined correctly?)\n", __FILE__,
                                  __LINE__);
 
@@ -1877,11 +1974,65 @@ receive_interpolation_halo_callback(struct communicator * comm,
      interp_src->interp_data->num_halo_send_messages] = msg.src_rank;
    interp_src->interp_data->num_halo_send_messages++;
 
+   free(num_points_to_recv);
    free(local_ids);
    free(matching_global_ids_idx);
    free(global_ids_sort_idx);
-   free(global_ids);
    free(halo_search_data);
+}
+
+/**
+ * called once a halo request from another source process is receive
+ *
+ * sets up receive for halo points if required
+ *
+ * the matching comm_recv_callback can be found in the
+ * field_interpolation_gen_src constructor (\ref yac_new_field_interpolation_gen_src)
+ */
+static void
+receive_interpolation_halo_callback(struct communicator * comm,
+                                    struct comm_message msg, void * user_data) {
+
+   struct temp_halo_search_data * halo_search_data =
+      (struct temp_halo_search_data *)user_data;
+                                    
+   struct field_interpolation_gen_src * interp_src =
+      halo_search_data->interp_src;
+
+   unsigned * num_points_to_recv, total_num_points_to_recv,
+            max_num_points_to_recv;
+
+   num_points_to_recv = (unsigned*)msg.buffer;
+
+   // calculate the total number of points that are requested
+   total_num_points_to_recv = 0;
+   max_num_points_to_recv = 0;
+   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i) {
+      total_num_points_to_recv += num_points_to_recv[i];
+      if (max_num_points_to_recv < num_points_to_recv[i])
+         max_num_points_to_recv = num_points_to_recv[i];
+   }
+
+   if (total_num_points_to_recv == 0) {
+
+      free(halo_search_data);
+      return;
+   }
+
+   struct temp_receive_interpolation_halo_data * temp_data =
+      malloc(1 * sizeof(*temp_data));
+
+   temp_data->halo_search_data = halo_search_data;
+   temp_data->num_points_to_recv =
+      malloc(msg.count * sizeof(*(temp_data->num_points_to_recv)));
+   memcpy(temp_data->num_points_to_recv, num_points_to_recv,
+          msg.count * sizeof(*(temp_data->num_points_to_recv)));
+   temp_data->max_num_points_to_recv = max_num_points_to_recv;
+
+   yac_comm_recv_callback(total_num_points_to_recv, COMM_INT, msg.src_rank,
+                          interp_src->tags.halo_data_recv, comm, temp_data,
+                          receive_interpolation_halo_cont_callback, NULL,
+                          MSG_PRIO_HIGH);
 }
 
 // in case the source process has no overlap with any target process, is requests
@@ -2039,7 +2190,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
          if (yac_source_process_has_overlap_with(interp_src->search, i))
             // the matching send can be found in field_interpolation_gen_tgt
             // routine send_interpolation_data
-            yac_comm_recv_callback(2, COMM_UINT, i, interp_src->tags.point_data_header_recv,
+            yac_comm_recv_callback(4, COMM_UINT, i, interp_src->tags.point_data_header_recv,
                                    interp_src->interp_data->comm, search_data,
                                    receive_interpolation_init_header_callback, NULL,
                                    MSG_PRIO_HIGH);
@@ -2085,11 +2236,14 @@ field_interpolation_gen_src_enddef(
 
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
-   yac_comm_wait(interp_src->interp_data->comm,
-                 interp_src->tags.tgt_point_location_recv);
-   yac_comm_wait(interp_src->interp_data->comm,
-                 interp_src->tags.point_data_header_recv);
-   yac_comm_wait(interp_src->interp_data->halo_comm, interp_src->tags.halo_recv);
+   while(yac_comm_wait(interp_src->interp_data->comm,
+                       interp_src->tags.tgt_point_location_recv) ||
+         yac_comm_wait(interp_src->interp_data->comm,
+                       interp_src->tags.point_data_header_recv) ||
+         yac_comm_wait(interp_src->interp_data->halo_comm,
+                       interp_src->tags.halo_recv) ||
+         yac_comm_wait(interp_src->interp_data->halo_comm,
+                       interp_src->tags.halo_data_recv));
    yac_enddef_interpolation_method(interp_src->methods);
    interp_src->methods = NULL;
 
@@ -2097,12 +2251,16 @@ field_interpolation_gen_src_enddef(
 
       write_interpolation_to_file(interp_src);
 
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.link_gather_header);
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.min_max);
-      yac_comm_wait(interp_src->interp_data->halo_comm,
-                    interp_src->link_data_tags.link_reorder_header);
+      while (yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_gather_header) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_gather) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.min_max) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_reorder_header) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->link_data_tags.link_reorder));
    }
 }
 

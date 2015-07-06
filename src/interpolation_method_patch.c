@@ -183,6 +183,12 @@ struct local_point {
   unsigned overlap_idx;
 };
 
+struct temp_recv_patch_cells {
+
+  struct search_data_patch * data;
+  unsigned num_target_cells;
+};
+
 // -----------------------------------------------------------------------------
 
 static void
@@ -2077,8 +2083,9 @@ enddef_interpolation_method_patch ( struct interpolation_method ** method ) {
   struct communicator * comm =
     yac_get_domain_comm(yac_get_local_domain(method_patch->search));
 
-  yac_comm_wait(comm, method_patch->tags.header1_exchange);
-  yac_comm_wait(comm, method_patch->tags.header2_exchange);
+  while(yac_comm_wait(comm, method_patch->tags.header1_exchange) ||
+        yac_comm_wait(comm, method_patch->tags.patch_cells_exchange) ||
+        yac_comm_wait(comm, method_patch->tags.header2_exchange));
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);
@@ -2117,34 +2124,20 @@ get_global_search(struct interpolation_method * method) {
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_patch_cells ( struct communicator * comm,
-                            struct comm_message message,
-                            void * user_data ) {
+recv_callback_patch_cells_cont ( struct communicator * comm,
+                                 struct comm_message msg,
+                                 void * user_data ) {
 
-  char * packed_buffer        = NULL;
+  struct temp_recv_patch_cells * temp_data =
+    (struct temp_recv_patch_cells *)user_data;
+  struct search_data_patch * data = temp_data->data;
+  struct interpolation_method_patch * method_patch =
+    (struct interpolation_method_patch*)(data->method_stack[0]);
+  unsigned num_target_cells   = temp_data->num_target_cells;
 
-  unsigned num_target_cells   = ((unsigned *)(message.buffer))[0];
-  unsigned packed_buffer_size = ((unsigned *)(message.buffer))[1];
-  unsigned src_rank           = (unsigned)(message.src_rank);
-
-  struct search_data_patch * data;
-  struct interpolation_method_patch * method_patch;
+  free(temp_data);
 
   unsigned i, n;
-
-  data = (struct search_data_patch*) user_data;
-  method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-
-  if ( packed_buffer_size > 0 ) {
-
-    packed_buffer = malloc(packed_buffer_size * sizeof(*packed_buffer));
-
-    // receive owners (ranks) of source cell IDs, source cell IDs, and number of vertices per source cell
-    yac_comm_recv ( packed_buffer, &packed_buffer_size, COMM_PACKED, src_rank,
-                    method_patch->tags.patch_cells_exchange, comm );
-
-  }
-
   unsigned offset = 0;
   int position = 0;
 
@@ -2154,10 +2147,10 @@ recv_callback_patch_cells ( struct communicator * comm,
      int target_cell_id;
      int num_overlaps;
 
-     yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+     yac_comm_unpack(msg.buffer, msg.count, &position,
                      &target_cell_id, 1, COMM_INT, comm);
 
-     yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+     yac_comm_unpack(msg.buffer, msg.count, &position,
                      &num_overlaps, 1, COMM_INT, comm);
 
      for ( m = 0; m < data->num_cells; ++m )
@@ -2177,13 +2170,13 @@ recv_callback_patch_cells ( struct communicator * comm,
 
      for ( i = 0; i < num_overlaps; ++i ) {
 
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].rank),
                         1, COMM_INT, comm);
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].global_cell_id),
                         1, COMM_INT, comm);
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].SourceCell.num_corners),
                         1, COMM_INT, comm);
 
@@ -2203,13 +2196,13 @@ recv_callback_patch_cells ( struct communicator * comm,
         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz =
           malloc ( 3 * num_corners * sizeof(*(data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz)) );
 
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.edge_type,
                         num_corners, COMM_INT, comm);
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_x,
                         num_corners, COMM_DBLE, comm);
-        yac_comm_unpack(packed_buffer, packed_buffer_size, &position,
+        yac_comm_unpack(msg.buffer, msg.count, &position,
                         data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_y,
                         num_corners, COMM_DBLE, comm);
 
@@ -2219,8 +2212,6 @@ recv_callback_patch_cells ( struct communicator * comm,
                    data->weight_provenance[m].overlaps[offset+i].SourceCell.coordinates_xyz + 3 * nc);
      }
   }
-
-  free(packed_buffer);
 
   // send the next header message
 
@@ -2248,7 +2239,7 @@ recv_callback_patch_cells ( struct communicator * comm,
 
     yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                              method_patch->tags.header1_exchange,
-                             comm, user_data, recv_callback_patch_cells, NULL,
+                             comm, data, recv_callback_patch_cells, NULL,
                              MSG_PRIO_HIGH );
 
   } else {
@@ -2272,18 +2263,55 @@ recv_callback_patch_cells ( struct communicator * comm,
 // -----------------------------------------------------------------------------
 
 static void
-recv_callback_accepts ( struct communicator * comm,
-                        struct comm_message message,
-                        void * user_data ) {
+recv_callback_patch_cells ( struct communicator * comm,
+                            struct comm_message msg,
+                            void * user_data ) {
 
-  unsigned num_target_cells = *(unsigned *)(message.buffer);
-  unsigned src_rank = (unsigned)(message.src_rank);
+  unsigned num_target_cells   = ((unsigned *)(msg.buffer))[0];
+  unsigned packed_buffer_size = ((unsigned *)(msg.buffer))[1];
 
-  struct search_data_patch * data;
-  struct interpolation_method_patch * method_patch;
+  struct search_data_patch * data = (struct search_data_patch*) user_data;
+  struct interpolation_method_patch * method_patch =
+    (struct interpolation_method_patch*)(data->method_stack[0]);
 
-  data = (struct search_data_patch*) user_data;
-  method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
+  struct temp_recv_patch_cells * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->data = data;
+  temp_data->num_target_cells  = num_target_cells;
+
+  if ( packed_buffer_size > 0 ) {
+
+    // receive owners (ranks) of source cell IDs, source cell IDs, and number of
+    // vertices per source cell
+    yac_comm_recv_callback(packed_buffer_size, COMM_PACKED, msg.src_rank,
+                           method_patch->tags.patch_cells_exchange, comm,
+                           temp_data, recv_callback_patch_cells_cont, NULL,
+                           MSG_PRIO_HIGH);
+
+  } else {
+
+    struct comm_message temp_msg = msg;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_PACKED;
+    temp_msg.count = 0;
+    temp_msg.tag = method_patch->tags.patch_cells_exchange;
+    recv_callback_patch_cells_cont(comm, temp_msg, temp_data);
+    free(temp_msg.buffer);
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_accepts_cont ( struct communicator * comm,
+                             struct comm_message message,
+                             void * user_data ) {
+
+  struct search_data_patch * data = (struct search_data_patch*) user_data;
+  struct interpolation_method_patch * method_patch =
+    (struct interpolation_method_patch*)(data->method_stack[0]);
+
+  unsigned num_target_cells = message.count;
 
   // receive list of target cell IDs that can be processed by the master
 
@@ -2294,9 +2322,9 @@ recv_callback_accepts ( struct communicator * comm,
                                               num_target_cells) *
                                               sizeof(*(data->target_cell_ids_to_remove)));
 
-    yac_comm_recv ( data->target_cell_ids_to_remove + data->num_target_cell_ids_to_remove,
-                    &num_target_cells, COMM_INT, src_rank,
-                    method_patch->tags.accepts_exchange, comm );
+    memcpy(data->target_cell_ids_to_remove +
+           data->num_target_cell_ids_to_remove, message.buffer,
+           num_target_cells * sizeof(*(data->target_cell_ids_to_remove)));
 
     data->num_target_cell_ids_to_remove += num_target_cells;
   }
@@ -2333,6 +2361,38 @@ recv_callback_accepts ( struct communicator * comm,
   } else if ( data->num_patch_cells_messages_to_receive == 0) {
 
     do_search_final_patch ( data );
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_accepts ( struct communicator * comm,
+                        struct comm_message message,
+                        void * user_data ) {
+
+  struct search_data_patch * data = (struct search_data_patch*) user_data;
+  struct interpolation_method_patch * method_patch =
+    (struct interpolation_method_patch*)(data->method_stack[0]);
+
+  unsigned num_target_cells = *(unsigned *)(message.buffer);
+
+  // receive list of target cell IDs that can be processed by the master
+
+  if ( num_target_cells > 0 ) {
+
+    yac_comm_recv_callback(num_target_cells, COMM_INT, message.src_rank,
+                           method_patch->tags.accepts_exchange, comm, user_data,
+                           recv_callback_accepts_cont, NULL, MSG_PRIO_HIGH);
+  } else {
+
+    struct comm_message temp_msg = message;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_INT;
+    temp_msg.count = 0;
+    temp_msg.tag = method_patch->tags.accepts_exchange;
+    recv_callback_accepts_cont(comm, temp_msg, user_data);
+    free(temp_msg.buffer);
   }
 }
 

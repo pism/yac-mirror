@@ -112,6 +112,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
                         
                         <!-- TAUY -->
@@ -140,6 +141,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- SFWFLX -->
@@ -167,6 +169,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- SFTEMP -->
@@ -194,6 +197,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- THFLX -->
@@ -221,6 +225,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!--ICEATM -->
@@ -248,6 +253,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- ocean to atmosphere ( 2 to 1 ) -->
@@ -278,6 +284,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- OCEANU -->
@@ -305,6 +312,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- OCEANV -->
@@ -333,6 +341,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                         <!-- ICEOCE -->
@@ -360,6 +369,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
                  </couple>

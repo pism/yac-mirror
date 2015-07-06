@@ -81,6 +81,7 @@ struct interpolation_method_fixed {
    struct communicator * comm;
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_fixed_tags tags;
+   void * exchange_results_handle;
 };
 
 static void
@@ -285,9 +286,10 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    data->num_interpolated_points = num_interpolated_points;
 
    // exchange results with other source processes
-   yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                             num_points, method_fixed->tags.global_id_exchange,
-                             method_fixed->comm, do_search_continue_fixed, data);
+   method_fixed->exchange_results_handle = 
+      yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
+                                num_points, method_fixed->tags.global_id_exchange,
+                                method_fixed->comm, do_search_continue_fixed, data);
 
    return;
 }
@@ -299,7 +301,7 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    method_fixed = (struct interpolation_method_fixed *)(method[0]);
 
-   yac_exchange_results_finish(method[0], method_fixed->tags.global_id_exchange,
+   yac_exchange_results_finish(method[0], method_fixed->exchange_results_handle,
                                method_fixed->comm);
 
    if (method[1] != NULL)

@@ -102,6 +102,7 @@ struct interpolation_method_file {
   unsigned points_idx;
   enum yac_location location;
   struct search_data_file_tags tags;
+  void * exchange_results_handle;
 };
 
 struct link_data {
@@ -2007,11 +2008,12 @@ static void recv_link_data_callback(struct communicator * comm,
     // exchange results with other source processes
     // (processing continues asynchronously at do_search_continue_file
     // once the results are exchanged between the source processes)
-    yac_exchange_results_init((struct interpolation_method *)method_file,
-                              search_data->global_ids, num_interpolated_points,
-                              search_data->num_points,
-                              search_data->tags.global_id_exchange, comm,
-                              do_search_continue_file, search_data);
+    method_file->exchange_results_handle =
+      yac_exchange_results_init((struct interpolation_method *)method_file,
+                                search_data->global_ids, num_interpolated_points,
+                                search_data->num_points,
+                                search_data->tags.global_id_exchange, comm,
+                                do_search_continue_file, search_data);
   }
 }
 
@@ -2150,7 +2152,7 @@ enddef_interpolation_method_file(struct interpolation_method ** method) {
   method_file = (struct interpolation_method_file*)(method[0]);
 
   yac_exchange_results_finish((struct interpolation_method *)method_file,
-                              method_file->tags.global_id_exchange,
+                              method_file->exchange_results_handle,
                               yac_get_domain_comm(method_file->domain));
 
   if (method[1] != NULL)

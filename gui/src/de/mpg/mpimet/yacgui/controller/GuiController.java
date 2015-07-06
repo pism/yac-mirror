@@ -21,9 +21,11 @@ import de.mpg.mpimet.yacgui.ui.SettingsPanel;
 import de.mpg.mpimet.yacgui.ui.TransientPanel;
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
+import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
+import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Coupling;
@@ -142,7 +144,7 @@ public class GuiController {
 
 		Coupling coupling;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(couplingFile.getPath());
+			XmlDomHandler domHandler = new XmlDomHandler(couplingFile.getPath(), XmlType.COUPLING);
 			coupling = domHandler.buildCoupling();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -174,6 +176,14 @@ public class GuiController {
 	 *            component XML file, can be null
 	 */
 	public void openComponent(Align align, File componentFile) {
+		
+		if (align == null) {
+			if (state != GuiState.LEFT_LOADED) {
+				align = Align.LEFT;
+			} else if (state != GuiState.RIGHT_LOADED) {
+				align = align.RIGHT;
+			}
+		}
 
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
@@ -229,7 +239,7 @@ public class GuiController {
 
 		Component component;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath());
+			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath(), XmlType.COMPONENT);
 			component = domHandler.buildComponent();
 		} catch (XmlDomHandlerException e) {
 			ConsoleErrorHandler.error(e.getMessage());
@@ -557,14 +567,14 @@ public class GuiController {
 	}
 	
 	private void reset() {
-		ConsoleErrorHandler.warning("Current coupling will be overwritten.");
+		ConsoleErrorHandler.verbose("Current coupling will be overwritten.");
 		model = new Model();
 		gui.resetComponentPanels();
 		gui.resetGlassPane();
 	}
 
 	private void reset(Align align) {
-		ConsoleErrorHandler.warning("Component on " + align.toString() + " side will be overwritten.");
+		ConsoleErrorHandler.verbose("Component on " + align.toString() + " side will be overwritten.");
 		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
@@ -732,5 +742,11 @@ public class GuiController {
 	public void repaintGlassPane() {
 		glassPane.repaint();
 	}
-	
+
+	public void showSelectComponentsDialog() {
+		SelectComponentsDialog dialog = new SelectComponentsDialog(model.getCoupling().getComponents(),
+				model.getCoupling().getCouples());
+		dialog.setLocationRelativeTo(gui);
+		dialog.setVisible(true);
+	}
 }

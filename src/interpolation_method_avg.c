@@ -101,6 +101,7 @@ struct interpolation_method_avg {
    unsigned use_source_mask;
    unsigned partial_coverage;
    struct interpolation_method_avg_tags tags;
+   void * exchange_results_handle;
 };
 
 static void generate_tag_string(char * buf, size_t buffer_size,
@@ -1133,11 +1134,11 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
-   yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                         num_points,
-                         method_avg->tags.global_id_exchange,
-                         yac_get_domain_comm(method_avg->domain),
-                         do_search_continue_avg, user_data);
+   method_avg->exchange_results_handle =
+    yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
+                              num_points, method_avg->tags.global_id_exchange,
+                              yac_get_domain_comm(method_avg->domain),
+                              do_search_continue_avg, user_data);
 }
 
 static void 
@@ -1148,8 +1149,8 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
    yac_exchange_results_finish((struct interpolation_method *)method_avg,
-                           method_avg->tags.global_id_exchange,
-                           yac_get_domain_comm(method_avg->domain));
+                               method_avg->exchange_results_handle,
+                               yac_get_domain_comm(method_avg->domain));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

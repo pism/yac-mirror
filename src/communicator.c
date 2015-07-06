@@ -122,7 +122,7 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
    comm->vtable->recv(recv_buffer, count, data_type, source, tag, comm);
 }
 
-void yac_comm_wait(struct communicator * comm, unsigned tag) {
+unsigned yac_comm_wait(struct communicator * comm, unsigned tag) {
 
    if (comm->vtable->wait == NULL)
       yac_internal_abort_message("ERROR: routine comm_wait not implemented",
@@ -133,7 +133,7 @@ void yac_comm_wait(struct communicator * comm, unsigned tag) {
            yac_get_comm_rank(comm), tag);
 #endif
 
-   comm->vtable->wait(comm, tag);
+   return comm->vtable->wait(comm, tag);
 }
 
 void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {

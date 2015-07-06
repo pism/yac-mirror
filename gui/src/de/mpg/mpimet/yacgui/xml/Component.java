@@ -3,8 +3,6 @@ package de.mpg.mpimet.yacgui.xml;
 import java.util.Comparator;
 import java.util.Map;
 
-import de.mpg.mpimet.yacgui.xml.Dom.Schema;
-
 /**
  * Java representation of {@code <component>} xml element.
  * 
@@ -12,8 +10,6 @@ import de.mpg.mpimet.yacgui.xml.Dom.Schema;
  *
  */
 public class Component {
-	
-	private Schema schema;
 	
 	private int id;
 	private String name;
@@ -52,7 +48,6 @@ public class Component {
 	 */
 	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs,
 			Map<Integer, Transient> transients, Map<Integer, Grid> grids) {
-		this.schema = Schema.COMPONENT;
 		this.id = id;
 		this.name = name;
 		this.model = model;
@@ -72,16 +67,11 @@ public class Component {
 	 * @param transientGridRefs
 	 */
 	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs) {
-		this.schema = Schema.COUPLING;
 		this.id = id;
 		this.name = name;
 		this.model = model;
 		this.simulated = simulated;
 		this.transientGridRefs = transientGridRefs;
-	}
-
-	public Schema getSchema() {
-		return schema;
 	}
 
 	public int getId() {
@@ -123,7 +113,6 @@ public class Component {
 		result = prime * result + id;
 		result = prime * result + ((model == null) ? 0 : model.hashCode());
 		result = prime * result + ((name == null) ? 0 : name.hashCode());
-		result = prime * result + ((schema == null) ? 0 : schema.hashCode());
 		result = prime * result
 				+ ((simulated == null) ? 0 : simulated.hashCode());
 		result = prime
@@ -172,9 +161,6 @@ public class Component {
 				return false;
 			}
 		} else if (!name.equals(other.name)) {
-			return false;
-		}
-		if (schema != other.schema) {
 			return false;
 		}
 		if (simulated == null) {

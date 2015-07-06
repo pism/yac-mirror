@@ -241,6 +241,13 @@ struct intermediate_global_search_data {
    unsigned num_temp_src_search_results;
 };
 
+struct temp_receive_grid_data {
+
+   struct intermediate_global_search_data * search_data;
+   unsigned buffer_dble_size;
+   unsigned buffer_int_size;
+};
+
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,
                                 char const * tag_str) {
@@ -780,65 +787,120 @@ decrement_num_open_source_requests(struct intermediate_global_search_data * sear
 }
 
 static
+void global_search_receive_results_cont_callback(
+   struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   unsigned num_matching_cells = msg.count;
+
+   int * matching_global_cell_ids =
+      malloc(num_matching_cells * sizeof(*matching_global_cell_ids));
+
+   memcpy(matching_global_cell_ids, msg.buffer,
+          num_matching_cells * sizeof(*matching_global_cell_ids));
+
+   // the input data to match_global_ids needs to sorted
+   yac_quicksort_index(matching_global_cell_ids, num_matching_cells, NULL);
+
+   unsigned num_subdomains, i, offset;
+
+   num_subdomains = yac_get_num_subdomains(search->local_domain);
+
+   unsigned * matching_local_cell_ids;
+   unsigned * num_matching_cells_per_subdomain;
+
+   matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
+   num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
+
+   // convert global to local cell ids
+   for (i = 0, offset = 0; i < num_subdomains; ++i) {
+
+      yac_match_global_ids(search->local_domain, i, CELL, matching_global_cell_ids,
+                           num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
+                           matching_local_cell_ids + offset, 0);
+      offset += num_matching_cells_per_subdomain[i];
+   }
+
+   search->tgt_search_results = realloc(search->tgt_search_results,
+                                        (search->num_overlapping_src_processes+1) *
+                                        sizeof(*(search->tgt_search_results)));
+   // store results
+   yac_set_dependencies(
+      &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
+      num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
+   search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
+   search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
+   search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;
+   search->num_overlapping_src_processes++;
+
+   decrement_num_open_target_requests(search_data);
+}
+
+static
 void global_search_receive_results_callback(struct communicator * comm,
                                             struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
-
-   search_data = user_data;
-   search = search_data->search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
    unsigned num_matching_cells;
 
    num_matching_cells = *((unsigned *)(msg.buffer));
 
-   int * matching_global_cell_ids = NULL;
-
    if (num_matching_cells > 0) {
 
-      matching_global_cell_ids = malloc(num_matching_cells * sizeof(*matching_global_cell_ids));
-
-      unsigned num_subdomains, i, offset;
-
-      num_subdomains = yac_get_num_subdomains(search->local_domain);
-
-      unsigned * matching_local_cell_ids;
-      unsigned * num_matching_cells_per_subdomain;
-
-      matching_local_cell_ids = malloc(num_matching_cells * sizeof(*matching_local_cell_ids));
-      num_matching_cells_per_subdomain = malloc(num_subdomains * sizeof(*num_matching_cells_per_subdomain));
-
       // receive results
-      yac_comm_recv(matching_global_cell_ids, &num_matching_cells, COMM_INT, msg.src_rank,
-                    search->tags.global_search_recv_results, comm);
+      yac_comm_recv_callback(num_matching_cells, COMM_INT, msg.src_rank,
+                             search->tags.global_search_recv_results, comm,
+                             user_data,
+                             global_search_receive_results_cont_callback, NULL,
+                             MSG_PRIO_LOW);
+   } else {
 
-      // the input data to match_global_ids needs to sorted
-      yac_quicksort_index (matching_global_cell_ids, num_matching_cells, NULL);
+      decrement_num_open_target_requests(search_data);
+   }
+}
 
-      // convert global to local cell ids
-      for (i = 0, offset = 0; i < num_subdomains; ++i) {
+static
+void global_search_receive_multi_match_tgt_cells_cont_callback(
+   struct communicator * comm, struct comm_message msg, void * user_data) {
 
-         yac_match_global_ids(search->local_domain, i, CELL, matching_global_cell_ids,
-                              num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
-                              matching_local_cell_ids + offset, 0);
-         offset += num_matching_cells_per_subdomain[i];
-      }
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
 
-      search->tgt_search_results = realloc(search->tgt_search_results,
-                                           (search->num_overlapping_src_processes+1) *
-                                           sizeof(*(search->tgt_search_results)));
-      // store results
-      yac_set_dependencies(
-         &(search->tgt_search_results[search->num_overlapping_src_processes].matching_local_cell_ids),
-         num_subdomains, num_matching_cells_per_subdomain, matching_local_cell_ids);
-      search->tgt_search_results[search->num_overlapping_src_processes].rank = msg.src_rank;
-      search->tgt_search_results[search->num_overlapping_src_processes].global_tgt_ids = matching_global_cell_ids;
-      search->tgt_search_results[search->num_overlapping_src_processes].num_global_tgt_ids = num_matching_cells;
-      search->num_overlapping_src_processes++;
+   int * recv_buffer = msg.buffer;
+
+   int i = 0;
+
+   while (i < msg.count) {
+
+      ENSURE_ARRAY_SIZE(search_data->temp_multimatch_data,
+                        search_data->temp_multimatch_data_array_size,
+                        search_data->num_temp_multimatch_data + 1);
+
+      struct multimatch_data * curr_multimatch_data =
+         search_data->temp_multimatch_data +
+         search_data->num_temp_multimatch_data;
+
+      search_data->num_temp_multimatch_data++;
+
+      curr_multimatch_data->global_id = recv_buffer[i++];
+      curr_multimatch_data->num_other_src_ranks = recv_buffer[i++];
+      curr_multimatch_data->other_src_ranks =
+         malloc(curr_multimatch_data->num_other_src_ranks *
+                sizeof(*(curr_multimatch_data->other_src_ranks)));
+      memcpy(curr_multimatch_data->other_src_ranks, recv_buffer + i,
+             curr_multimatch_data->num_other_src_ranks *
+             sizeof(*(curr_multimatch_data->other_src_ranks)));
+
+      i += curr_multimatch_data->num_other_src_ranks;
    }
 
-   decrement_num_open_target_requests(search_data);
+   decrement_num_open_source_requests(search_data);
 }
 
 static
@@ -846,51 +908,22 @@ void global_search_receive_multi_match_tgt_cells_callback(struct communicator * 
                                                           struct comm_message msg,
                                                           void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
-
-   search_data = user_data;
-   search = search_data->search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
    unsigned recv_buffer_size = ((unsigned*)(msg.buffer))[0];
 
    if (recv_buffer_size > 0) {
 
-      int * recv_buffer = malloc(recv_buffer_size * sizeof(*recv_buffer));
-
-      yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_INT, msg.src_rank,
-                    search->tags.global_search_recv_multi_match_cells, comm);
-
-      int i = 0;
-
-      while (i < recv_buffer_size) {
-
-         ENSURE_ARRAY_SIZE(search_data->temp_multimatch_data,
-                           search_data->temp_multimatch_data_array_size,
-                           search_data->num_temp_multimatch_data + 1);
-
-         struct multimatch_data * curr_multimatch_data =
-            search_data->temp_multimatch_data +
-            search_data->num_temp_multimatch_data;
-
-         search_data->num_temp_multimatch_data++;
-
-         curr_multimatch_data->global_id = recv_buffer[i++];
-         curr_multimatch_data->num_other_src_ranks = recv_buffer[i++];
-         curr_multimatch_data->other_src_ranks =
-            malloc(curr_multimatch_data->num_other_src_ranks *
-                   sizeof(*(curr_multimatch_data->other_src_ranks)));
-         memcpy(curr_multimatch_data->other_src_ranks, recv_buffer + i,
-                curr_multimatch_data->num_other_src_ranks *
-                sizeof(*(curr_multimatch_data->other_src_ranks)));
-
-         i += curr_multimatch_data->num_other_src_ranks;
-      }
-
-      free(recv_buffer);
+      yac_comm_recv_callback(recv_buffer_size, COMM_INT, msg.src_rank,
+                             search->tags.global_search_recv_multi_match_cells,
+                             comm, user_data,
+                             global_search_receive_multi_match_tgt_cells_cont_callback,
+                             NULL, MSG_PRIO_HIGH);
+   } else {
+      decrement_num_open_source_requests(search_data);
    }
-
-   decrement_num_open_source_requests(search_data);
 }
 
 static int compare_int(const void * a, const void * b) {
@@ -898,63 +931,56 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static struct domain * receive_domain(unsigned recv_buffer_dble_size,
-                                      unsigned recv_buffer_int_size,
-                                      unsigned src_rank, unsigned tag,
-                                      struct communicator * comm) {
+static struct domain * unpack_domain(char * domain_buffer,
+                                     unsigned buffer_dble_size,
+                                     unsigned buffer_int_size,
+                                     unsigned recv_buffer_size,
+                                     struct communicator * comm) {
 
-   double * recv_buffer_dble;
-   int * recv_buffer_int;
-
-   recv_buffer_dble = malloc(recv_buffer_dble_size *
-                             sizeof(*recv_buffer_dble));
-   recv_buffer_int = malloc(recv_buffer_int_size * sizeof(*recv_buffer_int));
+   double * buffer_dble = malloc(buffer_dble_size * sizeof(*buffer_dble));
+   int * buffer_int = malloc(buffer_int_size * sizeof(*buffer_int));
 
    // receive grid data
-   if (recv_buffer_dble_size)
-      yac_comm_recv(recv_buffer_dble, &recv_buffer_dble_size, COMM_DBLE,
-                    src_rank, tag, comm);
-   if (recv_buffer_int_size)
-      yac_comm_recv(recv_buffer_int, &recv_buffer_int_size, COMM_INT,
-                    src_rank, tag, comm);
+   if (recv_buffer_size > 0) {
+
+      int position = 0;
+
+      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
+                      buffer_dble, buffer_dble_size, COMM_DBLE, comm);
+      yac_comm_unpack(domain_buffer, recv_buffer_size, &position,
+                      buffer_int, buffer_int_size, COMM_INT, comm);
+   }
 
    struct domain * domain = malloc(1 * sizeof(*domain));
 
    // generate a domain containing the grid data of the other process
-   yac_unpack_domain(domain, NULL, NULL, recv_buffer_dble, &recv_buffer_dble_size,
-                     recv_buffer_int, &recv_buffer_int_size);
+   yac_unpack_domain(domain, NULL, NULL, buffer_dble, &buffer_dble_size,
+                     buffer_int, &buffer_int_size);
 
-   free(recv_buffer_dble);
-   free(recv_buffer_int);
+   free(buffer_dble);
+   free(buffer_int);
 
    return domain;
 }
 
 static
-void global_search_receive_grid_callback(struct communicator * comm,
-                                         struct comm_message msg, void * user_data) {
+void global_search_receive_grid_cont_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct temp_receive_grid_data * temp_data =
+      (struct temp_receive_grid_data *)user_data;
+   struct intermediate_global_search_data * search_data = temp_data->search_data;
+   struct global_search * search = search_data->search;
 
-   search_data = user_data;
-   search = search_data->search;
+   unsigned buffer_dble_size = temp_data->buffer_dble_size;
+   unsigned buffer_int_size = temp_data->buffer_int_size;
 
-   unsigned num_matching_cells;
-
-   num_matching_cells = ((unsigned *)(msg.buffer))[0];
-
-   // if there is no grid data
-   if (num_matching_cells == 0) {
-
-      decrement_num_open_source_requests(search_data);
-      return;
-   }
+   free(temp_data);
 
    struct domain * remote_domain =
-      receive_domain(((unsigned *)(msg.buffer))[1],
-                     ((unsigned *)(msg.buffer))[2], msg.src_rank,
-                     search->tags.global_search_recv_grid_data, comm);
+      unpack_domain(msg.buffer, buffer_dble_size, buffer_int_size, 
+                    msg.count, comm);
 
    // receive remote domain and store it in global search data structure
    search->remote_domains = realloc(search->remote_domains,
@@ -1078,6 +1104,49 @@ void global_search_receive_grid_callback(struct communicator * comm,
 }
 
 static
+void global_search_receive_grid_callback(struct communicator * comm,
+                                         struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   unsigned num_matching_cells = ((unsigned *)(msg.buffer))[0];
+
+   // if there is no grid data
+   if (num_matching_cells == 0) {
+
+      decrement_num_open_source_requests(search_data);
+      return;
+   }
+
+   struct temp_receive_grid_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+   temp_data->search_data = search_data;
+   temp_data->buffer_dble_size = ((unsigned *)(msg.buffer))[1];
+   temp_data->buffer_int_size = ((unsigned *)(msg.buffer))[2];
+   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[3];
+
+   if (recv_buffer_size > 0) {
+
+      yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
+                             search->tags.global_search_recv_grid_data, comm,
+                             temp_data,
+                             global_search_receive_grid_cont_callback, NULL,
+                             MSG_PRIO_LOW);
+   } else {
+
+     struct comm_message temp_msg = msg;
+     temp_msg.buffer = malloc(0);
+     temp_msg.type = COMM_PACKED;
+     temp_msg.count = 0;
+     temp_msg.tag = search->tags.global_search_recv_grid_data;
+     global_search_receive_grid_cont_callback(comm, temp_msg, temp_data);
+     free(temp_msg.buffer);
+   }
+}
+
+static
 void get_matching_local_data(struct global_search * search,
                              struct bounding_circle * extents, unsigned num_extents,
                              double ** buffer_dble, unsigned * buffer_dble_size,
@@ -1169,36 +1238,19 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
 }
 
 static
-void global_search_receive_extents_callback(struct communicator * comm,
-                                            struct comm_message msg, void * user_data) {
+void global_search_receive_extents_cont_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+   unsigned num_remote_extents = msg.count / 6;
 
-   search_data = user_data;
-   search = search_data->search;
-
-   unsigned num_remote_extents;
-
-   num_remote_extents = ((unsigned *)(msg.buffer))[0];
-
-   double * buffer;
-   unsigned buffer_size;
-
-   buffer_size = 6 * num_remote_extents;
-   buffer = malloc(buffer_size * sizeof(*buffer));
-
-   yac_comm_recv(buffer, &buffer_size, COMM_DBLE, msg.src_rank,
-                 search->tags.global_search_recv_extents, comm);
-
-   struct bounding_circle * extents;
-
-   extents = malloc(num_remote_extents * sizeof(*extents));
+   struct bounding_circle * extents =
+      malloc(num_remote_extents * sizeof(*extents));
 
    // unpack extents received from source
-   unpack_extents(buffer, extents, num_remote_extents);
-
-   free(buffer);
+   unpack_extents(msg.buffer, extents, num_remote_extents);
 
    double * send_buffer_dble;
    int * send_buffer_int;
@@ -1216,22 +1268,34 @@ void global_search_receive_extents_callback(struct communicator * comm,
 
    free(extents);
 
-   unsigned cell_data_header[3];
+   unsigned cell_data_header[4];
 
    cell_data_header[0] = num_matching_cells;
    cell_data_header[1] = send_buffer_dble_size;
    cell_data_header[2] = send_buffer_int_size;
+   cell_data_header[3] = 0;
 
    // send matching cell data to source process
    if (num_matching_cells > 0) {
-      if (send_buffer_dble_size > 0)
-         yac_comm_bsend(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
-                        msg.src_rank, search->tags.global_search_send_grid_data,
-                        comm);
-      if (send_buffer_int_size > 0)
-         yac_comm_bsend(send_buffer_int, send_buffer_int_size, COMM_INT,
-                        msg.src_rank, search->tags.global_search_send_grid_data,
-                        comm);
+
+      unsigned buffer_size =
+        yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm) +
+        yac_comm_pack_size(send_buffer_int_size, COMM_INT, comm);
+      char * buffer = malloc(buffer_size);
+
+      cell_data_header[3] = buffer_size;
+
+      int position = 0;
+
+      yac_comm_pack(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
+                    buffer, buffer_size, &position, comm);
+      yac_comm_pack(send_buffer_int, send_buffer_int_size, COMM_INT,
+                    buffer, buffer_size, &position, comm);
+
+      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, msg.src_rank,
+                     search->tags.global_search_send_grid_data, comm);
+
+      free(buffer);
 
       // set up receive for results of the detailed search on the source
       yac_comm_recv_callback(1, COMM_UINT, msg.src_rank,
@@ -1242,7 +1306,7 @@ void global_search_receive_extents_callback(struct communicator * comm,
    } else
       decrement_num_open_target_requests(search_data);
 
-   yac_comm_bsend(cell_data_header, 3, COMM_UINT, msg.src_rank,
+   yac_comm_bsend(cell_data_header, 4, COMM_UINT, msg.src_rank,
                   search->tags.global_search_send_grid_data_header, comm);
 
    free(send_buffer_dble);
@@ -1250,49 +1314,68 @@ void global_search_receive_extents_callback(struct communicator * comm,
 }
 
 static
+void global_search_receive_extents_callback(struct communicator * comm,
+                                            struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+   unsigned num_remote_extents = ((unsigned *)(msg.buffer))[0];
+
+   yac_comm_recv_callback(6 * num_remote_extents, COMM_DBLE, msg.src_rank,
+                          search->tags.global_search_recv_extents, comm,
+                          user_data, global_search_receive_extents_cont_callback,
+                          NULL, MSG_PRIO_MIDDLE);
+}
+
+static
+void global_search_receive_domain_ranks_dummy_cont(struct communicator * comm,
+                                                   struct comm_message msg,
+                                                   void * user_data) {
+
+   return;
+}
+
+static
 void global_search_receive_domain_ranks_dummy(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *) user_data;
+   struct global_search * search = search_data->search;
 
-   search_data = user_data;
-   search = search_data->search;
-
-   unsigned * dummy = malloc(search->local_domain_size * sizeof(*dummy));
-
-   yac_comm_recv(dummy, &search->local_domain_size, COMM_UINT, msg.src_rank,
-                 search->tags.global_search_send_domain_ranks, comm);
-
-   free(dummy);
+   yac_comm_recv_callback(search->local_domain_size, COMM_UINT, msg.src_rank,
+                          search->tags.global_search_send_domain_ranks, comm,
+                          user_data,
+                          global_search_receive_domain_ranks_dummy_cont, NULL,
+                          MSG_PRIO_HIGH);
 }
 
 static
-void global_search_receive_remote_domain_ranks(struct communicator * comm,
-                                               struct comm_message msg, void * user_data) {
+void global_search_receive_remote_domain_ranks_cont
+   (struct communicator * comm, struct comm_message msg, void * user_data) {
 
-   struct intermediate_global_search_data * search_data;
-   struct global_search * search;
-
-   search_data = user_data;
-   search = search_data->search;
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
 
    unsigned comm_rank = yac_get_comm_rank(comm);
    unsigned domain_rank = yac_get_comm_rank(yac_get_domain_comm(search->local_domain));
    unsigned i;
 
-   // store the ranks from the remote domain
-   search->remote_domain_size = ((unsigned *)(msg.buffer))[0];
    search_data->num_open_source_requests =
       (search->local_domain_is_source)?search->remote_domain_size:0;
    search_data->num_open_target_requests =
       (search->local_domain_is_target)?search->remote_domain_size:0;
 
+   search->remote_domain_size = msg.count;
+
+   // store the ranks from the remote domain
    search->remote_domain_ranks = malloc(search->remote_domain_size *
                                         sizeof(*(search->remote_domain_ranks)));
-   yac_comm_recv(search->remote_domain_ranks, &(search->remote_domain_size), COMM_UINT,
-                 msg.src_rank, search->tags.global_search_recv_domain_ranks, comm);
+   memcpy(search->remote_domain_ranks, msg.buffer,
+          search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
 
    // check whether the local domain contains the global root
    for (i = 0; i < search->local_domain_size; ++i)
@@ -1383,7 +1466,7 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
                         search->tags.global_search_send_extents_header, comm);
          // set up receive for header of cell data matching local extents
          // from the source
-         yac_comm_recv_callback(3, COMM_UINT, search->remote_domain_ranks[i],
+         yac_comm_recv_callback(4, COMM_UINT, search->remote_domain_ranks[i],
                                 search->tags.global_search_recv_grid_data_header, comm,
                                 search_data, global_search_receive_grid_callback, NULL,
                                 MSG_PRIO_LOW);
@@ -1405,6 +1488,24 @@ void global_search_receive_remote_domain_ranks(struct communicator * comm,
                                 search_data, global_search_receive_extents_callback,
                                 NULL, MSG_PRIO_MIDDLE);
    }
+}
+
+static
+void global_search_receive_remote_domain_ranks
+   (struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   // store the ranks from the remote domain
+   search->remote_domain_size = ((unsigned *)(msg.buffer))[0];
+
+   yac_comm_recv_callback(search->remote_domain_size, COMM_UINT, msg.src_rank,
+                          search->tags.global_search_recv_domain_ranks, comm,
+                          search_data,
+                          global_search_receive_remote_domain_ranks_cont, NULL,
+                          MSG_PRIO_HIGH);
 }
 
 struct global_search * yac_global_search_new(struct domain * local_domain,
@@ -1498,16 +1599,27 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
 void yac_enddef_global_search(struct global_search * search) {
 
    // wait until all requests are handled
-   yac_comm_wait(search->comm, search->tags.global_search_recv_domain_ranks_header);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_domain_ranks);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_extents_header);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_extents);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_grid_data_header);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_grid_data);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_results_header);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_results);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_multi_match_cells_header);
-   yac_comm_wait(search->comm, search->tags.global_search_recv_multi_match_cells);
+   while (
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_domain_ranks_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_domain_ranks) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_extents_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_extents) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_grid_data_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_grid_data) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_results_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_results) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_multi_match_cells_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_multi_match_cells));
 
    if (search->local_domain_is_source) {
       // sort ranks of all processes that have an overlap with the local rank

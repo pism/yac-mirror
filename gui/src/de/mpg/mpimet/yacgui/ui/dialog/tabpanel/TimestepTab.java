@@ -27,7 +27,7 @@ public class TimestepTab extends AbstractTab {
 	
 	private static final int DEFAULT_COLUMN_NUM = 7;
 
-	private final static String TIMESTEP_UNIT_LABEL = "model timestep(s)";
+	private final static String TIMESTEP_UNIT_LABEL = "model timestep unit(s)";
 
 	private Timestep timestep;
 	private String timestepUnitString;

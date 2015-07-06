@@ -13,7 +13,7 @@ import java.util.Set;
 
 import javax.swing.ImageIcon;
 
-import de.mpg.mpimet.yacgui.ui.MenuPanel;
+import de.mpg.mpimet.yacgui.ui.HintPanel;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Grid;
@@ -144,7 +144,7 @@ public class Helper {
      * @return ImageIcon, or null if the path was invalid.
      */
     public static ImageIcon createImageIcon(String path) {
-        java.net.URL imgURL = MenuPanel.class.getResource(path);
+        java.net.URL imgURL = HintPanel.class.getResource(path);
         if (imgURL != null) {
             return new ImageIcon(imgURL);
         }

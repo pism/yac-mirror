@@ -48,11 +48,17 @@ public class CouplingGui extends JFrame {
 	private static final String MENU_SAVE_AS_TOOLTIP = "Save coupling as...";
 	private static final String MENU_EXIT_TOOLTIP = "Exit application";
 	
+	private static final String MENU_COUPLE = "Couple";
+	private static final String MENU_ADD_COMPONENT = "Add component";
+	private static final String MENU_ADD_COMPONENT_TOOLTIP = "Add additional component to current coupling";
+	private static final String MENU_SELECT_COMPONENTS = "Select active components";
+	private static final String MENU_SELECT_COMPONENTS_TOOLTIP = "Select active components from already loaded one";
+	
 	// GUI properties
 	private static final String TITLE = "Coupling GUI";
 	private static final int MARGIN = 10;
 	
-	private MenuPanel menuPanel;
+	private HintPanel menuPanel;
 	private JPanel contentPanel;
 	private SettingsPanel settingsPanel;
 	private ComponentPanel leftComponentPanel;
@@ -95,7 +101,7 @@ public class CouplingGui extends JFrame {
 		setLocationRelativeTo(null);
 		
 		// init menu panel
-		menuPanel = new MenuPanel();
+		menuPanel = new HintPanel();
 		base.add(menuPanel, BorderLayout.PAGE_START);
 		
 		// init content panel
@@ -353,8 +359,37 @@ public class CouplingGui extends JFrame {
 		fileMenu.add(fileSaveAs, MENU_SAVE_AS_INDEX);
 		fileMenu.addSeparator();
 		fileMenu.add(fileExit, MENU_EXIT_INDEX);
+		
+		// Main menu entries
+		JMenu coupleMenu = new JMenu(MENU_COUPLE);
+		fileMenu.setMnemonic(KeyEvent.VK_C);
+		
+		// Couple -> Add component
+		JMenuItem addComp = new JMenuItem(MENU_ADD_COMPONENT);
+		addComp.setToolTipText(MENU_ADD_COMPONENT_TOOLTIP);
+		addComp.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				guiController.openComponent(null, null); //TODO to check logic to open component with no align
+			}
+		});
+		
+		// Couple -> Selecte active comps
+		JMenuItem selectActComp = new JMenuItem(MENU_SELECT_COMPONENTS);
+		selectActComp.setToolTipText(MENU_SELECT_COMPONENTS_TOOLTIP);
+		selectActComp.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				guiController.showSelectComponentsDialog();
+			}
+		});
+		
+		coupleMenu.add(addComp);
+		coupleMenu.add(selectActComp);
+		
 
 		menuBar.add(fileMenu, MENU_FILE_INDEX);
+		menuBar.add(coupleMenu, MENU_COUPLE);
 		setJMenuBar(menuBar);
 	}
 	
