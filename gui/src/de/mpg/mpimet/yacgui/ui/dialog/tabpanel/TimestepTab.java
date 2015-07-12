@@ -1,11 +1,6 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.awt.Component;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
 import javax.swing.BoxLayout;
-import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
 import javax.swing.JLabel;
@@ -20,9 +15,6 @@ import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 public class TimestepTab extends AbstractTab {
 
-	private static final String USE_AS_DEFAULT_LABEL = "Use these parameters as default";
-	private static final String FORGET_DEFAULT_LABEL = "Forget default parameters";
-	
 	private static final long serialVersionUID = 1287116936937629062L;
 	
 	private static final int DEFAULT_COLUMN_NUM = 7;
@@ -41,11 +33,10 @@ public class TimestepTab extends AbstractTab {
 	private JFormattedTextField sourceTimeLagInputField;
 	private JFormattedTextField targetTimeLagInputField;
 
-	public TimestepTab(OnSaveButtonClickListener onSaveButtonClickListener, 
-			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple,
+	public TimestepTab(onCouplingDialogEventsListener onDialogEventsListener, 
+			String dialogDescription, TransientCouple transientCouple,
 			TimestepUnit timestepUnit) {
-		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
-		this.timestep = transientCouple.getTimestep();
+		super(onDialogEventsListener, dialogDescription, transientCouple);
 		this.timestepUnitString = timestepUnit.toString() + "(s)";
 		createLayout();
 	}
@@ -86,7 +77,6 @@ public class TimestepTab extends AbstractTab {
 		sourceTimestepPanel.add(new JLabel("Source timestep: "));
 		sourceTimestepInputField = new JFormattedTextField();
 		sourceTimestepInputField.setColumns(DEFAULT_COLUMN_NUM);
-		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 		sourceTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimestepPanel.add(sourceTimestepInputField);
 		sourceTimestepPanel.add(new JLabel(timestepUnitString));
@@ -96,7 +86,6 @@ public class TimestepTab extends AbstractTab {
 		targetTimestepPanel.add(new JLabel("Target timestep: "));
 		targetTimestepInputField = new JFormattedTextField();
 		targetTimestepInputField.setColumns(DEFAULT_COLUMN_NUM);
-		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 		targetTimestepInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimestepPanel.add(targetTimestepInputField);
 		targetTimestepPanel.add(new JLabel(timestepUnitString));
@@ -106,7 +95,6 @@ public class TimestepTab extends AbstractTab {
 		couplingPeriodPanel.add(new JLabel("Coupling period: "));
 		couplingPeriodInputField = new JFormattedTextField();
 		couplingPeriodInputField.setColumns(DEFAULT_COLUMN_NUM);
-		couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
 		couplingPeriodInputField.setHorizontalAlignment(JTextField.RIGHT);
 		couplingPeriodPanel.add(couplingPeriodInputField);
 		couplingPeriodPanel.add(new JLabel(timestepUnitString));
@@ -115,7 +103,6 @@ public class TimestepTab extends AbstractTab {
 		JPanel operationPanel = new JPanel();
 		operationPanel.add(new JLabel("Operation: "));
 		operationList = new JComboBox<String>(CouplingOperation.toStringArray());
-		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
 		operationList.setBorder(new EmptyBorder(5, 5, 5, 5));
 		operationPanel.add(operationList);
 
@@ -124,7 +111,6 @@ public class TimestepTab extends AbstractTab {
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
 		sourceTimeLagInputField = new JFormattedTextField();
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
-		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
 		sourceTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
@@ -134,48 +120,32 @@ public class TimestepTab extends AbstractTab {
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
 		targetTimeLagInputField = new JFormattedTextField();
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
-		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
 		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
 		
-		//default button
-		final JButton defaultTimestepBut = new JButton();
-		defaultTimestepBut.setAlignmentX(Component.RIGHT_ALIGNMENT);
-		if (!Timestep.hasUserDefaultTimestep()) {
-			defaultTimestepBut.setText(USE_AS_DEFAULT_LABEL);
-		} else {
-			defaultTimestepBut.setText(FORGET_DEFAULT_LABEL);
-		}
-		
-		defaultTimestepBut.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent event) {
-				
-				if (!Timestep.hasUserDefaultTimestep()) {
-					int source = ((Number) sourceTimestepInputField.getValue()).intValue();
-					int target = ((Number) targetTimestepInputField.getValue()).intValue();
-					int couplingPeriod = ((Number) couplingPeriodInputField.getValue()).intValue();
-					String couplingOperation = (String) operationList.getSelectedItem();
-					int sourceTimeLag = ((Number) sourceTimeLagInputField.getValue()).intValue();
-					int targetTimeLag = ((Number) targetTimeLagInputField.getValue()).intValue();
-					
-					Timestep.setUserDefaultTimestep(new Timestep(source, target, couplingPeriod, couplingOperation, sourceTimeLag, targetTimeLag));
-					defaultTimestepBut.setText(FORGET_DEFAULT_LABEL); 
-				} else {
-					Timestep.setUserDefaultTimestep(null);
-					defaultTimestepBut.setText(USE_AS_DEFAULT_LABEL);
-				}
-			}
-		});
-
 		optionsPanel.add(sourceTimestepPanel);
 		optionsPanel.add(targetTimestepPanel);
 		optionsPanel.add(couplingPeriodPanel);
 		optionsPanel.add(operationPanel);
 		optionsPanel.add(sourceTimeLagPanel);
 		optionsPanel.add(targetTimeLagPanel);
-		optionsPanel.add(defaultTimestepBut);
+		
+		loadParameters();
+		
 		return optionsPanel;
+	}
+	
+	@Override
+	public void loadParameters() {
+		
+		this.timestep = transientCouple.getTimestep();
+		
+		sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
+		targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
+		couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
+		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
+		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
+		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 	}
 }

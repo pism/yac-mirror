@@ -1,6 +1,5 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -39,9 +38,9 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
 
-	public InterpolationsTab(OnSaveButtonClickListener onSaveButtonClickListener, 
-			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
-		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
+	public InterpolationsTab(onCouplingDialogEventsListener onDialogEventsListener, 
+			String dialogDescription, TransientCouple transientCouple) {
+		super(onDialogEventsListener, dialogDescription, transientCouple);
 		createLayout();
 	}
 
@@ -63,15 +62,9 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		writingWeightsPanel.setLayout(new BoxLayout(writingWeightsPanel, BoxLayout.PAGE_AXIS));
 		
 		enforceWriteWeightFileCheckBox = new JCheckBox(LABEL_ENFORCE_WRITE_WEIGHT_FILE);
-		enforceWriteWeightFileCheckBox.setSelected(transientCouple.isEnforceWriteWeightFile());
 		writingWeightsPanel.add(enforceWriteWeightFileCheckBox);
 		
 		filenamePanel = new FilenamePanel();
-		if (transientCouple.isEnforceWriteWeightFile()) {
-			filenamePanel.setFilename(transientCouple.getWeightFilename());
-		} else {
-			filenamePanel.setEnabled(false);
-		}
 		writingWeightsPanel.add(filenamePanel);
 
 		enforceWriteWeightFileCheckBox.addItemListener(new ItemListener() {
@@ -94,27 +87,15 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		
 		// use source mask parameter
 		this.useSourceMaskCheckBox = new JCheckBox(LABEL_USE_SOURCE_MASK);
-		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
 		panel.add(useSourceMaskCheckBox);
 		
 		// use target mask parameter
 		this.useTargetMaskCheckBox = new JCheckBox(LABEL_USE_TARGET_MASK);
-		useTargetMaskCheckBox.setSelected(transientCouple.getUseTargetMask());
 		panel.add(useTargetMaskCheckBox);
 		
 		// the interpolation options panel and its layout
 		interpltnsContainerPanel = new JPanel();
 		interpltnsContainerPanel.setLayout(new BoxLayout(interpltnsContainerPanel, BoxLayout.PAGE_AXIS));
-		
-		if (transientCouple.getInterpolations() != null && transientCouple.getInterpolations().size() > 0) {
-			for (Interpolation interpolation : transientCouple.getInterpolations()) {
-				addInterpolationPanel(new InterpolationPanel(this, interpNumber++, interpolation));
-			}
-		} 
-		
-		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
-			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
-		}
 		
 		// add them to the intermediate panel
 		panel.add(interpltnsContainerPanel);
@@ -129,8 +110,39 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 			}
 		});
 		panel.add(newButton);
+		
+		loadParameters();
 
 		return panel;
+	}
+	
+	@Override
+	public void loadParameters() {
+		enforceWriteWeightFileCheckBox.setSelected(transientCouple.isEnforceWriteWeightFile());
+		
+		if (transientCouple.isEnforceWriteWeightFile()) {
+			filenamePanel.setFilename(transientCouple.getWeightFilename());
+		} else {
+			filenamePanel.setEnabled(false);
+		}
+		
+		useSourceMaskCheckBox.setSelected(transientCouple.getUseSourceMask());
+		useTargetMaskCheckBox.setSelected(transientCouple.getUseTargetMask());
+
+		interpltnsContainerPanel.removeAll();
+		interpolationPanelsList.clear();
+		interpNumber = 0;
+		
+		if (transientCouple.getInterpolations() != null && transientCouple.getInterpolations().size() > 0) {
+			for (Interpolation interpolation : transientCouple.getInterpolations()) {
+				addInterpolationPanel(new InterpolationPanel(this, interpNumber++, interpolation));
+			}
+		} 
+		
+		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
+			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
+		}
+		onInterpolationUpdate();
 	}
 
 	private void addInterpolationPanel(InterpolationPanel panel) {
@@ -140,7 +152,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 
 	@Override
 	public void onInterpolationUpdate() {
-		windowSizeListener.updateWindowSize();
+		onDialogEventsListener.updateWindowSize();
 	}
 	
 	@Override

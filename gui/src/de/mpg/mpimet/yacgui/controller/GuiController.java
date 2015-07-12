@@ -181,7 +181,7 @@ public class GuiController {
 			if (state != GuiState.LEFT_LOADED) {
 				align = Align.LEFT;
 			} else if (state != GuiState.RIGHT_LOADED) {
-				align = align.RIGHT;
+				align = Align.RIGHT;
 			}
 		}
 
@@ -388,6 +388,9 @@ public class GuiController {
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			Connection connection = model.addConnection(sourceAlign, sourceIndex, index);
 			
+			TransientCouple transientCouple = model.getTransientCouple(connection);
+			connection.setHavingInterpolations(!transientCouple.getInterpolations().isEmpty());
+			
 			glassPane.addConnectionArrow(connection);
 			pairTransientPanels(connection);
 			
@@ -492,7 +495,8 @@ public class GuiController {
 		dialogCaption.insert(0, "Coupling for ");
 		dialogDescription.insert(0, "Coupling parameters for:\n");
 		
-		TransientCouple transientCouple = model.getTransientCouple(clickedConnection);
+		TransientCouple transientCouple = new TransientCouple();
+		transientCouple.loadTransientCoupleData(model.getTransientCouple(clickedConnection));
 		
 		CouplingDialog dialog = new CouplingDialog(dialogCaption.toString(), dialogDescription.toString(),
 				transientCouple, model.getTimestepUnit());
@@ -748,5 +752,17 @@ public class GuiController {
 				model.getCoupling().getCouples());
 		dialog.setLocationRelativeTo(gui);
 		dialog.setVisible(true);
+	}
+
+	public boolean hasDefaultCouplingParams() {
+		return model.getDefaultCouplingParameter() != null;
+	}
+	
+	public void setDefaultCouplingParams(TransientCouple donor) {
+		model.setDefaultCouplingParameter(donor);
+	}
+	
+	public TransientCouple getDefaultCouplingParams() {
+		return model.getDefaultCouplingParameter();
 	}
 }

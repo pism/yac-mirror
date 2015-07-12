@@ -42,6 +42,8 @@ public class Model {
 	protected String activeCoupleId;
 
 	protected Coupling coupling;
+	
+	private TransientCouple defaultCouplingParametersDonor;
 
 	public Model() {
 		leftHalf = new Half();
@@ -652,6 +654,23 @@ public class Model {
 		int targetTransienGridtRefId = targetTgr.getId();
 		TransientCouple defaultTransientCouple = new TransientCouple(transientId, sourceComponentRef, 
 				sourceTransientGridRefId, targetTransienGridtRefId);
+		
+		if (defaultCouplingParametersDonor != null) {
+			defaultTransientCouple.loadTransientCoupleData(defaultCouplingParametersDonor);
+		}
 		return defaultTransientCouple;
+	}
+
+	public void setDefaultCouplingParameter(TransientCouple donor) {
+		if (donor == null) {
+			defaultCouplingParametersDonor = null;
+		} else {
+			defaultCouplingParametersDonor = new TransientCouple(0, 0, 0, 0);
+			defaultCouplingParametersDonor.loadTransientCoupleData(donor);
+		}
+	}
+	
+	public TransientCouple getDefaultCouplingParameter() {
+		return defaultCouplingParametersDonor;
 	}
 }

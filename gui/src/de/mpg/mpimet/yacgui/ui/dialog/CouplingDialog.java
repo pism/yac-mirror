@@ -4,15 +4,14 @@ import javax.swing.JDialog;
 import javax.swing.JTabbedPane;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.OnSaveButtonClickListener;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.WindowSizeListener;
+import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.AbstractTab.onCouplingDialogEventsListener;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
-public class CouplingDialog extends JDialog implements WindowSizeListener, OnSaveButtonClickListener {
+public class CouplingDialog extends JDialog implements onCouplingDialogEventsListener {
 	
 	private static final long serialVersionUID = 5283512859321606370L;
 	
@@ -34,9 +33,9 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 		
 		setTitle(dialogCaption);
 		
-		interpolationsTab = new InterpolationsTab(this, this, dialogDescription, transientCouple);
-		timestepTab = new TimestepTab(this, this, dialogDescription, transientCouple, timestepUnit);
-		moreTab = new MoreTab(this, this, dialogDescription, transientCouple);
+		interpolationsTab = new InterpolationsTab(this, dialogDescription, transientCouple);
+		timestepTab = new TimestepTab(this, dialogDescription, transientCouple, timestepUnit);
+		moreTab = new MoreTab(this, dialogDescription, transientCouple);
 		
 		JTabbedPane tabbedPane = new JTabbedPane();
 		tabbedPane.addTab(INTERPOLATION, interpolationsTab);
@@ -53,11 +52,33 @@ public class CouplingDialog extends JDialog implements WindowSizeListener, OnSav
 
 	@Override
 	public void onSaveButtonClick() {
+		collectAllParams();
+		GuiController.getInstance().setTransientCoupleData(transientCouple);
+	}
+	
+	public void collectAllParams() {
 		interpolationsTab.collectData();
 		timestepTab.collectData();
 		moreTab.collectData();
-		
-		GuiController.getInstance().setTransientCoupleData(transientCouple);
 	}
 
+	@Override
+	public void onLoadDefaultButtonClickListener() {
+		
+		TransientCouple defTransientCouple = GuiController.getInstance().getDefaultCouplingParams();
+		
+		if (defTransientCouple != null) {
+			transientCouple.loadTransientCoupleData(defTransientCouple);
+			
+			interpolationsTab.loadParameters();
+			timestepTab.loadParameters();
+			moreTab.loadParameters();
+		}
+	}
+	
+	@Override
+	public void onSaveDefaultButtonClickListener() {
+		collectAllParams();
+		GuiController.getInstance().setDefaultCouplingParams(transientCouple);
+	}
 }

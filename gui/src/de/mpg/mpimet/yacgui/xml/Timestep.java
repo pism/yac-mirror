@@ -12,11 +12,6 @@ public class Timestep {
 	private int targetTimeLag;
 	
 	/**
-	 * Timestep which can be used as default for future user actions
-	 */
-	private static Timestep userDefaultTimestep;
-	
-	/**
 	 * @param source
 	 * @param target
 	 * @param couplingPeriod
@@ -147,34 +142,11 @@ public class Timestep {
 	}
 	
 	/**
-	 * Checks whether the user stored a default timestep. To access the default timestep, programmer
-	 * should use {@link Timestep#getDefault()} method.
-	 * 
-	 * @return the userDefaultTimestep
-	 */
-	public static boolean hasUserDefaultTimestep() {
-		return userDefaultTimestep != null;
-	}
-
-	/**
-	 * Copies the timestep and stores it as user default
-	 * 
-	 * @param timestep userDefaultTimestep to set
-	 */
-	public static void setUserDefaultTimestep(Timestep timestep) {
-		Timestep.userDefaultTimestep = timestep == null ? null : new Timestep(timestep);
-	}
-	
-	/**
-	 * Returns default Timestep. The user defined default timestep has privilege
+	 * Returns default Timestep
 	 */
 	public static Timestep getDefault() {
-		if (userDefaultTimestep != null) {
-			return new Timestep(userDefaultTimestep);
-		} else {
-			return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
-					Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
-					Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
-		}
+		return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
+				Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
+				Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
 	}
 }
