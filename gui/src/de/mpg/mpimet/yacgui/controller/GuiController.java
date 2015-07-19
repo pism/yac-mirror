@@ -177,58 +177,24 @@ public class GuiController {
 	 */
 	public void openComponent(Align align, File componentFile) {
 		
-		if (align == null) {
-			if (state != GuiState.LEFT_LOADED) {
+		// we load new component with specific align
+		if (align != null) {
+			if (align.isLeft() && (state == GuiState.LEFT_LOADED || state == GuiState.FULLY_LOADED)
+					|| align.isRight() && (state == GuiState.RIGHT_LOADED || state == GuiState.FULLY_LOADED)) {
+				
+				DialogOption option = gui.showConfirmChangeDialog();
+				if (option == DialogOption.NO) { // NO = "Cancel"
+					return;
+				}
+			}
+		} else { //no specific align: fill it from left to right
+			if (state == GuiState.EMPTY || state == GuiState.RIGHT_LOADED) {
 				align = Align.LEFT;
-			} else if (state != GuiState.RIGHT_LOADED) {
+			} else if (state == GuiState.LEFT_LOADED) {
 				align = Align.RIGHT;
 			}
 		}
-
-		if (state == GuiState.FULLY_LOADED) {
-			if (!fileStatus.isSaved()) {
-				DialogOption option = gui.showSaveOverwriteCancelDialog();
-
-				if (option == DialogOption.YES) {
-					saveCoupling();
-				} else if (option == DialogOption.CANCEL) {
-					return;
-				}
-				// NO = "Overwrite"
-			} else {
-				DialogOption option = gui.showConfirmChangeDialog();
-
-				if (option == DialogOption.NO) {
-					return;
-				}
-				// YES = "Overwrite"
-			}
-			// reset(align);
-			goToStateEmpty();
-			reset();
 		
-		} else if (align.isLeft()) {
-			// LEFT_LOADED -> LEFT_LOADED
-			if (state == GuiState.LEFT_LOADED) {
-				DialogOption option = gui.showConfirmChangeDialog();
-				// NO = "Cancel"
-				if (option == DialogOption.NO) {
-					return;
-				}
-				reset(align);
-			}
-		} else {
-			// RIGHT_LOADED -> RIGHT_LOADED
-			if (state == GuiState.RIGHT_LOADED) {
-				DialogOption option = gui.showConfirmChangeDialog();
-				// NO = "Cancel"
-				if (option == DialogOption.NO) {
-					return;
-				}
-				reset(align);
-			}
-		}
-
 		if (componentFile == null) {
 			componentFile = XmlFileChooser.chooseFileOpen(gui.getContentPanel());
 		}
@@ -258,7 +224,7 @@ public class GuiController {
 				}
 			}
 		}
-
+		
 		model.loadComponent(component, align);
 		updateGuiWithComponent(align);
 
@@ -275,7 +241,6 @@ public class GuiController {
 		case LEFT_LOADED:
 			if (align.isRight()) {
 				// LEFT_LOADED -> FULLY_LOADED
-				model.createNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
@@ -283,7 +248,6 @@ public class GuiController {
 		case RIGHT_LOADED:
 			if (align.isLeft()) {
 				// RIGHT_LOADED -> FULLY_LOADED
-				model.createNewCouple();
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
@@ -571,40 +535,34 @@ public class GuiController {
 	}
 	
 	private void reset() {
-		ConsoleErrorHandler.verbose("Current coupling will be overwritten.");
 		model = new Model();
 		gui.resetComponentPanels();
 		gui.resetGlassPane();
 	}
 
 	private void reset(Align align) {
-		ConsoleErrorHandler.verbose("Component on " + align.toString() + " side will be overwritten.");
 		saveDestination = null;
 		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
 		gui.resetGlassPane();
 	}
 
 	private void goToStateEmpty() {
-		ConsoleErrorHandler.verbose("GuiState: EMPTY");
 		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
 		state = GuiState.EMPTY;
 	}
 
 	private void goToStateLeftLoaded() {
-		ConsoleErrorHandler.verbose("GuiState: LEFT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
-		ConsoleErrorHandler.verbose("GuiState: RIGHT_LOADED");
 		gui.setMenuFileSaveAsEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
 	private void goToStateFullyLoaded() {
-		ConsoleErrorHandler.verbose("GuiState: FULLY_LOADED");
 		fileStatus = new FileStatus(gui);
 		gui.setMenuFileSaveAsEnabled(true);
 		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(true);
@@ -618,6 +576,10 @@ public class GuiController {
 	}
 
 	private void updateGuiWithComponent(Align align) {
+		if (align == null) {
+			return;
+		}
+		
 		ComponentPanel componentPanel = gui.getComponentPanel(align);
 		componentPanel.setButtonTitle(model.getComponentName(align));
 		componentPanel.loadTransientPanelsData(model.getTransientPanelsData(align));
@@ -749,7 +711,7 @@ public class GuiController {
 
 	public void showSelectComponentsDialog() {
 		SelectComponentsDialog dialog = new SelectComponentsDialog(model.getCoupling().getComponents(),
-				model.getCoupling().getCouples());
+				model.getCoupling().getCouples(), model.getComponentName(Align.LEFT), model.getComponentName(Align.RIGHT));
 		dialog.setLocationRelativeTo(gui);
 		dialog.setVisible(true);
 	}

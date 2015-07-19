@@ -21,14 +21,28 @@ public class Model {
 
 	protected static final int NONE = -1;
 
-	protected class Half {
+	protected class Side {
+		
 		public Component component;
 		public List<TransientGridRef> transientGridRefs;
 		public int lastSelectedTransientPanelIndex;
 
-		public Half() {
+		public Side() {
 			transientGridRefs = new ArrayList<TransientGridRef>();
 			lastSelectedTransientPanelIndex = NONE;
+		}
+		
+		public Side(Component component) {
+			this.component = component;
+			loadTransientGridRefs();
+		}
+		
+		/**
+		 * Loads TransientGridRefs from component. Takes care of sorting the list by transientRef.
+		 */
+		private void loadTransientGridRefs() {
+			transientGridRefs = new ArrayList<TransientGridRef>(component.getTransientGridRefs().values());
+			transientGridRefs = Helper.sortByTransientRef(transientGridRefs);
 		}
 
 		public boolean isEmpty() {
@@ -36,8 +50,9 @@ public class Model {
 		}
 	}
 
-	protected Half leftHalf;
-	protected Half rightHalf;
+	protected Side leftSide;
+	protected Side rightSide;
+	
 	protected Connections connections;
 	protected String activeCoupleId;
 
@@ -46,8 +61,8 @@ public class Model {
 	private TransientCouple defaultCouplingParametersDonor;
 
 	public Model() {
-		leftHalf = new Half();
-		rightHalf = new Half();
+		leftSide = new Side();
+		rightSide = new Side();
 		connections = new Connections();
 		coupling = new Coupling();
 	}
@@ -58,21 +73,21 @@ public class Model {
 	 * @param component
 	 *            component to be loaded
 	 * @param align
-	 *            which side (LEFT or RIGHT)
+	 *            which side (LEFT or RIGHT), or null if we load the next after two components
 	 */
 	public void loadComponent(Component component, Align align) {
-		// will existing component be overwritten?
-		if (checkComponentOverwrite(align)) {
+		
+		if (align != null && checkComponentOverwrite(align)) {
 			resetData(align);
 		}
 		
 		Component updatedComponent = coupling.addComponent(component);
 
-		// create and set up Half
-		Half half = new Half();
-		half.component = updatedComponent;
-		loadTransientGridRefs(half, updatedComponent);
-		setHalf(align, half);
+		if (align != null) {
+			// create and set up Half
+			Side side = new Side(updatedComponent);
+			setSide(align, side);
+		}
 	}
 
 	/**
@@ -104,8 +119,8 @@ public class Model {
 		checkBothComponentsLoaded();
 
 		// new empty couple
-		int component1Id = leftHalf.component.getId();
-		int component2Id = rightHalf.component.getId();
+		int component1Id = leftSide.component.getId();
+		int component2Id = rightSide.component.getId();
 		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
 		Couple couple = new Couple(component1Id, component2Id, transientCouples);
 		coupling.addCouple(couple);
@@ -123,13 +138,13 @@ public class Model {
 	public void loadCouple(Couple couple) {
 		// left
 		int id1 = couple.getComponent1Id();
-		leftHalf.component = coupling.getComponents().get(id1);
-		loadTransientGridRefs(leftHalf, leftHalf.component);
+		leftSide.component = coupling.getComponents().get(id1);
+		leftSide.loadTransientGridRefs();
 
 		// right
 		int id2 = couple.getComponent2Id();
-		rightHalf.component = coupling.getComponents().get(id2);
-		loadTransientGridRefs(rightHalf, rightHalf.component);
+		rightSide.component = coupling.getComponents().get(id2);
+		rightSide.loadTransientGridRefs();
 
 		// connections
 		for (TransientCouple transientCouple : couple.getTransientCouples()) {
@@ -137,8 +152,8 @@ public class Model {
 			// sourceAlign
 			int sourceComponentRef = transientCouple.getSourceComponentRef();
 			Align sourceAlign = (sourceComponentRef == 1) ? Align.LEFT : Align.RIGHT; //TODO this won't work for multiple components
-			Half sourceHalf = getHalf(sourceAlign);
-			Half targetHalf = getHalf(sourceAlign.getOther());
+			Side sourceHalf = getSide(sourceAlign);
+			Side targetHalf = getSide(sourceAlign.getOther());
 
 			// sourceIndex
 			int sourceTransientGridRefId = transientCouple.getSourceTransientGridRefId();
@@ -171,7 +186,8 @@ public class Model {
 	 */
 	public void loadCoupling(Coupling coupling) {
 		// check if coupling is complete
-		checkCoupling(coupling);
+		checkValidComponentsSize(coupling);
+		
 		// will existing coupling or component be overwritten?
 		checkOverwrite();
 
@@ -188,8 +204,8 @@ public class Model {
 		} else {
 			int first = Helper.getKeyAtSortedPosition(coupling.getComponents(), 0);
 			int second = Helper.getKeyAtSortedPosition(coupling.getComponents(), 1);
-			leftHalf.component = coupling.getComponents().get(first);
-			rightHalf.component = coupling.getComponents().get(second);
+			leftSide.component = coupling.getComponents().get(first);
+			rightSide.component = coupling.getComponents().get(second);
 			createNewCouple();
 		}
 	}
@@ -199,8 +215,8 @@ public class Model {
 	 */
 	public void resetData() {
 		ConsoleErrorHandler.verbose("Resetting model data.");
-		leftHalf = new Half();
-		rightHalf = new Half();
+		leftSide = new Side();
+		rightSide = new Side();
 		connections = new Connections();
 		activeCoupleId = null;
 		coupling = new Coupling();
@@ -209,9 +225,9 @@ public class Model {
 	public void resetData(Align align) {
 		ConsoleErrorHandler.verbose("Resetting model data on the " + align + ".");
 		if (align.isLeft()) {
-			leftHalf = new Half();
+			leftSide = new Side();
 		} else {
-			rightHalf = new Half();
+			rightSide = new Side();
 		}
 		connections = new Connections();
 		activeCoupleId = null;
@@ -219,12 +235,12 @@ public class Model {
 	}
 
 	public boolean isEmpty() {
-		return (leftHalf.isEmpty() && rightHalf.isEmpty() && connections.isEmpty()
+		return (leftSide.isEmpty() && rightSide.isEmpty() && connections.isEmpty()
 				&& activeCoupleId == null && coupling.isEmpty());
 	}
 
 	public boolean isEmpty(Align align) {
-		return (getHalf(align).isEmpty());
+		return (getSide(align).isEmpty());
 	}
 
 	public Coupling getCoupling() {
@@ -232,23 +248,35 @@ public class Model {
 	}
 
 	public int getSize(Align align) {
-		return getHalf(align).transientGridRefs.size();
+		return getSide(align).transientGridRefs.size();
 	}
 
 	public int getComponentId(Align align) {
-		return getHalf(align).component.getId();
+		if (getSide(align).component != null) {
+			return getSide(align).component.getId();
+		}
+		return 0;
 	}
 
 	public String getComponentName(Align align) {
-		return getHalf(align).component.getName();
+		if (getSide(align).component != null) {
+			return getSide(align).component.getName();
+		}
+		return null;
 	}
 
 	public String getComponentModel(Align align) {
-		return getHalf(align).component.getModel();
+		if (getSide(align).component != null) {
+			return getSide(align).component.getModel();
+		}
+		return null;
 	}
 
 	public String getComponentSimulated(Align align) {
-		return getHalf(align).component.getSimulated();
+		if (getSide(align).component != null) {
+			return getSide(align).component.getSimulated();
+		}
+		return null;
 	}
 
 	/**
@@ -261,7 +289,7 @@ public class Model {
 	 */
 	public List<TransientPanelData> getTransientPanelsData(Align align) {
 		List<TransientPanelData> panelsDataList = new ArrayList<TransientPanelData>();
-		for (TransientGridRef transientGridRef : getHalf(align).transientGridRefs) {
+		for (TransientGridRef transientGridRef : getSide(align).transientGridRefs) {
 			
 			Transient t = coupling.getTransients().get(transientGridRef.getTransientRef());
 			Grid g = coupling.getGrids().get(transientGridRef.getGridRef());
@@ -286,7 +314,7 @@ public class Model {
 	 */
 	public String getTransientStandardName(Align align, int index) {
 		checkIndex(align, index);
-		int transientId = getHalf(align).transientGridRefs.get(index).getTransientRef();
+		int transientId = getSide(align).transientGridRefs.get(index).getTransientRef();
 		return coupling.getTransients().get(transientId).getTransientStandardName();
 	}
 
@@ -302,7 +330,7 @@ public class Model {
 	 */
 	public String getGridName(Align align, int index) {
 		checkIndex(align, index);
-		int gridId = getHalf(align).transientGridRefs.get(index).getGridRef();
+		int gridId = getSide(align).transientGridRefs.get(index).getGridRef();
 		return coupling.getGrids().get(gridId).getAliasName();
 	}
 	
@@ -318,7 +346,7 @@ public class Model {
 	 */
 	public int getCollectionSize(Align align, int index) {
 		checkIndex(align, index);
-		int collectionSize = getHalf(align).transientGridRefs.get(index).getCollectionSize();
+		int collectionSize = getSide(align).transientGridRefs.get(index).getCollectionSize();
 		return collectionSize;
 	}
 	
@@ -331,7 +359,7 @@ public class Model {
 	 * @return sorted list of TransientGridRefs
 	 */
 	public List<TransientGridRef> getTransientGridRefs(Align align) {
-		return getHalf(align).transientGridRefs;
+		return getSide(align).transientGridRefs;
 	}
 
 	/**
@@ -353,19 +381,19 @@ public class Model {
 	}
 
 	public boolean hasLastSelectedTransient(Align align) {
-		return (getHalf(align).lastSelectedTransientPanelIndex > NONE);
+		return (getSide(align).lastSelectedTransientPanelIndex > NONE);
 	}
 
 	public int getLastSelectedTransientPanelIndex(Align align) {
-		return getHalf(align).lastSelectedTransientPanelIndex;
+		return getSide(align).lastSelectedTransientPanelIndex;
 	}
 
 	public void setLastSelectedTransientPanelIndex(Align align, int index) {
-		getHalf(align).lastSelectedTransientPanelIndex = index;
+		getSide(align).lastSelectedTransientPanelIndex = index;
 	}
 
 	public void resetLastSelectedTransientPanelIndex(Align align) {
-		getHalf(align).lastSelectedTransientPanelIndex = NONE;
+		getSide(align).lastSelectedTransientPanelIndex = NONE;
 	}
 
 	/**
@@ -425,7 +453,7 @@ public class Model {
 	 * @param sourceIndex
 	 *            of source component panel
 	 * @param targetIndex
-	 *            of target component panel
+	 *            of target component panel			//TODO to check where we add new empty couple
 	 */
 	public Connection addConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
 		checkIndex(sourceAlign, sourceIndex);
@@ -491,8 +519,8 @@ public class Model {
 		Align targetAlign = connection.getTargetAlign();
 
 		for (TransientCouple transientCouple : transientCouples) {
-			TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
-			TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
+			TransientGridRef sourceTgr = getSide(sourceAlign).transientGridRefs.get(sourceIndex);
+			TransientGridRef targetTgr = getSide(targetAlign).transientGridRefs.get(targetIndex);
 			
 			if (transientCouple.getSourceTransientGridRefId() == sourceTgr.getId()
 					&& transientCouple.getTargetTransientGridRefIf() == targetTgr.getId()) {
@@ -529,7 +557,7 @@ public class Model {
 	 *            the side to check (LEFT or RIGHT)
 	 */
 	private boolean checkComponentOverwrite(Align align) {
-		if (getHalf(align).component != null) {
+		if (getSide(align).component != null) {
 			ConsoleErrorHandler.warning("Overriding existing Component.");
 			return true;
 		}
@@ -541,11 +569,11 @@ public class Model {
 	 * be printed by ConsoleErrorHandler.
 	 */
 	private void checkOverwrite() {
-		if (leftHalf.component != null && rightHalf.component != null) {
+		if (leftSide.component != null && rightSide.component != null) {
 			ConsoleErrorHandler.warning("Overriding existing Coupling.");
-		} else if (leftHalf.component != null) {
+		} else if (leftSide.component != null) {
 			ConsoleErrorHandler.warning("Overriding left Component.");
-		} else if (rightHalf.component != null) {
+		} else if (rightSide.component != null) {
 			ConsoleErrorHandler.warning("Overriding right Component.");
 		}
 	}
@@ -557,8 +585,8 @@ public class Model {
 	 * @throws Error
 	 */
 	private void checkBothComponentsLoaded() {
-		if (leftHalf.component == null || rightHalf.component == null) {
-			throw new Error("Not both components are loaded");
+		if (leftSide.component == null || rightSide.component == null) {
+			throw new IllegalStateException("Not both components are loaded");
 		}
 	}
 
@@ -569,9 +597,9 @@ public class Model {
 	 *            Coupling to be checked
 	 * @throws Error
 	 */
-	private static void checkCoupling(Coupling coupling) {
+	private static void checkValidComponentsSize(Coupling coupling) {
 		if (coupling.getComponents().size() < 2) {
-			throw new Error("Coupling is incomplete");
+			throw new IllegalStateException("Coupling is incomplete");
 		}
 	}
 
@@ -585,7 +613,7 @@ public class Model {
 	 *            of transient panel
 	 */
 	private void checkIndex(Align align, int index) {
-		int size = getHalf(align).transientGridRefs.size();
+		int size = getSide(align).transientGridRefs.size();
 		if (index >= size) {
 			String message = "transientGridRefs of " + align + " only has " + size + " elements";
 			ConsoleErrorHandler.error(message);
@@ -593,41 +621,27 @@ public class Model {
 		}
 	}
 
-	private Half getHalf(Align align) {
+	private Side getSide(Align align) {
 		if (align.isLeft()) {
-			return leftHalf;
+			return leftSide;
 		}
-		return rightHalf;
+		return rightSide;
 	}
 
 	/**
-	 * Replaces Half left or right (according to align) with given half.
+	 * Replaces side with given half.
 	 * 
 	 * @param align
 	 *            tells if left or right half will be set
-	 * @param half
+	 * @param side
 	 *            the half setting the values
 	 */
-	private void setHalf(Align align, Half half) {
+	private void setSide(Align align, Side side) {
 		if (align.isLeft()) {
-			leftHalf = half;
+			leftSide = side;
 		} else {
-			rightHalf = half;
+			rightSide = side;
 		}
-	}
-
-	/**
-	 * Loads TransientGridRefs from given Component into given half. Takes care
-	 * of sorting the list by transientRef.
-	 * 
-	 * @param half
-	 *            where to save the transientGridRefs
-	 * @param component
-	 *            where to take transientGridRefs from
-	 */
-	private void loadTransientGridRefs(Half half, Component component) {
-		half.transientGridRefs = new ArrayList<TransientGridRef>(component.getTransientGridRefs().values());
-		half.transientGridRefs = Helper.sortByTransientRef(half.transientGridRefs);
 	}
 
 	/**
@@ -644,11 +658,11 @@ public class Model {
 		Align sourceAlign = connection.getSourceAlign();
 		Align targetAlign = connection.getTargetAlign();
 
-		TransientGridRef sourceTgr = getHalf(sourceAlign).transientGridRefs.get(sourceIndex);
-		TransientGridRef targetTgr = getHalf(targetAlign).transientGridRefs.get(targetIndex);
+		TransientGridRef sourceTgr = getSide(sourceAlign).transientGridRefs.get(sourceIndex);
+		TransientGridRef targetTgr = getSide(targetAlign).transientGridRefs.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
 		
-		int sourceComponentRef = getHalf(sourceAlign).component.getId();
+		int sourceComponentRef = getSide(sourceAlign).component.getId();
 		
 		int sourceTransientGridRefId = sourceTgr.getId();
 		int targetTransienGridtRefId = targetTgr.getId();

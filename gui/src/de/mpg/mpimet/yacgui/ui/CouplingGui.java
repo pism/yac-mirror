@@ -367,6 +367,7 @@ public class CouplingGui extends JFrame {
 		// Couple -> Add component
 		JMenuItem addComp = new JMenuItem(MENU_ADD_COMPONENT);
 		addComp.setToolTipText(MENU_ADD_COMPONENT_TOOLTIP);
+		addComp.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, ActionEvent.CTRL_MASK));
 		addComp.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -377,6 +378,7 @@ public class CouplingGui extends JFrame {
 		// Couple -> Selecte active comps
 		JMenuItem selectActComp = new JMenuItem(MENU_SELECT_COMPONENTS);
 		selectActComp.setToolTipText(MENU_SELECT_COMPONENTS_TOOLTIP);
+		selectActComp.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_A, ActionEvent.CTRL_MASK));
 		selectActComp.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -386,7 +388,6 @@ public class CouplingGui extends JFrame {
 		
 		coupleMenu.add(addComp);
 		coupleMenu.add(selectActComp);
-		
 
 		menuBar.add(fileMenu, MENU_FILE_INDEX);
 		menuBar.add(coupleMenu, MENU_COUPLE);
