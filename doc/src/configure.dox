@@ -19,6 +19,8 @@ autoreconf -i
 
 \endcode
 
+With Intel MPI use
+
 \code
 module load intel/14.0.3
 module load intelmpi/5.0.3.048
@@ -31,24 +33,24 @@ LDFLAGS="-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib" \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
+
 \endcode
 
-or (not yet fully tested/functional)
+With bullx MPI  use
 
 \code
 module load intel/14.0.3
 module load bullxmpi/bullxmpi-1.2.8.4
 
 configure CC=mpicc FC=mpif90 \
-FCFLAGS="-fpp -mkl"   \
-CFLAGS="-mkl -g"      \
-LDFLAGS="-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib" \
---with-mpi-root=/sw/rhel6-x64/intel/impi/5.0.3.048/intel64 \
+FCFLAGS="-fpp -mkl" \
+CFLAGS="-mkl -g"    \
+LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
---with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14
-\endcode
+--with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
 
+\endcode
 
 
 \section Blizzard Blizzard AIX61 Power6
