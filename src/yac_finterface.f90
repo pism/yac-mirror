@@ -926,9 +926,9 @@ subroutine yac_fget_r4 ( field_id,         &
   integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
                                                    !<      from corresponding
                                                    !<      yac_fconnect_subdomains call
-  real, intent (out)            :: recv_field(nbr_hor_points, collection_size, &
+  real, intent (inout)          :: recv_field(nbr_hor_points, collection_size, &
     &                                         nbr_pointsets, nbr_subdomains)
-                                                   !< [OUT] returned field
+                                                   !< [INOUT] returned field
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
@@ -964,7 +964,7 @@ subroutine yac_fget_r4_ptr ( field_id,         &
   integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
   type(yac_r4_ptr)      :: recv_field(nbr_pointsets, &
     &                                 nbr_subdomains, &
-    &                                 collection_size) !< [OUT] returned field
+    &                                 collection_size) !< [INOUT] returned field
   integer, intent (out) :: info            !< [OUT] returned info
   integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -1017,8 +1017,8 @@ subroutine yac_fget_single_domain_r4 ( field_id,         &
   integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
                                                    !<      from corresponding
                                                    !<      yac_fconnect_subdomains call
-  real, intent (out)            :: recv_field(nbr_hor_points, collection_size)
-                                                   !< [OUT] returned field
+  real, intent (inout)          :: recv_field(nbr_hor_points, collection_size)
+                                                   !< [INOUT] returned field
   integer, intent (out)         :: info            !< [OUT] returned info
   integer, intent (out)         :: ierror          !< [OUT] returned error
 
@@ -1058,11 +1058,11 @@ subroutine yac_fget_r8 ( field_id,         &
   integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
   integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from
                                                    !< corresponding yac_fconnect_subdomains call
-  double precision, intent (out):: recv_field(nbr_hor_points,  &
-    &                                         collection_size, &
-    &                                         nbr_pointsets,   &
-    &                                         nbr_subdomains)
-                                                  !< [OUT] returned field
+  double precision, intent (inout):: recv_field(nbr_hor_points,  &
+    &                                           collection_size, &
+    &                                           nbr_pointsets,   &
+    &                                           nbr_subdomains)
+                                                  !< [INOUT] returned field
   integer, intent (out)         :: info           !< [OUT] returned info
   integer, intent (out)         :: ierror         !< [OUT] returned error
 
@@ -1132,8 +1132,8 @@ subroutine yac_fget_single_domain_r8 ( field_id,         &
   integer, intent (in)           :: nbr_pointsets   !< [IN] number of point sets
   integer, intent (in)           :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from
                                                     !<      corresponding yac_fconnect_subdomains call
-  double precision, intent (out) :: recv_field(nbr_hor_points, collection_size)
-                                                    !< [OUT] returned field
+  double precision, intent (inout) :: recv_field(nbr_hor_points, collection_size)
+                                                    !< [INOUT] returned field
   integer, intent (out)          :: info            !< [OUT] returned info
   integer, intent (out)          :: ierror          !< [OUT] returned error
 
