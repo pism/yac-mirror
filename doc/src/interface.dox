@@ -13,8 +13,6 @@
    - \ref yac_cdef_elements_unstruct
    - \ref yac_cdef_mask
    - \ref yac_cdef_field
-   - \ref yac_cget_nbr_fields
-   - \ref yac_cget_field_ids
    - \ref yac_csearch
    - \ref yac_cput
    - \ref yac_cget
