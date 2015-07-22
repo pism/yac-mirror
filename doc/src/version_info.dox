@@ -1,6 +1,13 @@
 /**
  * \page version_info Condensed release information
 
+\section version_105 Version 1.0.5 (22 Jul 2015)
+
+- performance improvements for search
+- fix in Fortran interface for yac_fget
+- minor bug fixes
+
+
 \section version_104 Version 1.0.4 (9 Jun 2015)
 
 - major update of GUI with improved functionality

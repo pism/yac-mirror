@@ -98,8 +98,6 @@ the ISO-C standard.</p>
         \ref yac_cdef_mask               <br />
         \ref yac_cdef_index_location     <br />
         \ref yac_cdef_field              <br />
-        \ref yac_cget_nbr_fields         <br />
-        \ref yac_cget_field_ids          <br />
         \ref yac_csearch                 <br />
         \ref yac_cput                    <br />
         \ref yac_cget                    <br />
@@ -131,8 +129,6 @@ the ISO-C standard.</p>
         \ref mo_yac_finterface::yac_fdef_elements "yac_fdef_elements (*)"      <br />
         \ref mo_yac_finterface::yac_fdef_mask "yac_fdef_mask (*)"              <br />
         \ref yac_fdef_index_location                                           <br />
-        \ref yac_fdef_field                                                    <br />
-        \ref yac_fget_nbr_fields                                               <br />
         \ref yac_fget_field_ids                                                <br />
         \ref yac_fsearch                                                       <br />
         \ref mo_yac_finterface::yac_fput "yac_fput (*)"                        <br />

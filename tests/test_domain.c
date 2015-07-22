@@ -308,14 +308,14 @@ int main (void) {
             }
 
             { // edge
-               int tmp_global_ids[2][9];
-               unsigned tmp_local_ids[9];
+               int tmp_global_ids[2][24];
+               unsigned tmp_local_ids[24];
 
                yac_get_halo_points(&domain, 0, EDGE, tmp_global_ids[0],
                                    tmp_local_ids, 0);
                yac_get_non_halo_points(&domain, 0, EDGE, tmp_global_ids[1]);
 
-               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+               for (unsigned i = 0, j = 0, k = 0; i < 24; ++i) {
 
                   if (edge_is_on_rank_a[i] != -1) {
 
@@ -331,7 +331,7 @@ int main (void) {
                                    tmp_local_ids, 0);
                yac_get_non_halo_points(&domain, 1, EDGE, tmp_global_ids[1]);
 
-               for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
+               for (unsigned i = 0, j = 0, k = 0; i < 24; ++i) {
 
                   if (edge_is_on_rank_b[i] != -1) {
 

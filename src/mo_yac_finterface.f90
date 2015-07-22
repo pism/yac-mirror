@@ -1023,7 +1023,7 @@ module mo_yac_finterface
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-       real, intent (out)    :: recv_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [OUT] returned field
+       real, intent (inout)  :: recv_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [INOUT] returned field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -1065,7 +1065,7 @@ module mo_yac_finterface
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-       real, intent (out)    :: recv_field(nbr_hor_points, collection_size) !< [OUT] returned field
+       real, intent (inout)  :: recv_field(nbr_hor_points, collection_size) !< [INOUT] returned field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -1086,8 +1086,8 @@ module mo_yac_finterface
        integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding
                                                 !! yac_fconnect_subdomains call
-       double precision, intent (out) :: recv_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [OUT] returned
-                                                                                                                    !! field
+       double precision, intent (inout) :: recv_field(nbr_hor_points, collection_size, nbr_pointsets, nbr_subdomains) !< [INOUT] returned
+                                                                                                                      !! field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
@@ -1131,7 +1131,7 @@ module mo_yac_finterface
        integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
        integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
        integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids from corresponding yac_fconnect_subdomains call
-       double precision, intent (out) :: recv_field(nbr_hor_points, collection_size) !< [OUT] returned field
+       double precision, intent (inout) :: recv_field(nbr_hor_points, collection_size) !< [INOUT] returned field
        integer, intent (out) :: info            !< [OUT] returned info
        integer, intent (out) :: ierror          !< [OUT] returned error handler
 
