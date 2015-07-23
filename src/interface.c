@@ -225,9 +225,9 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       int rank = yac_get_comm_rank (comm);
       int size = yac_get_comm_size (comm);
       if ( redirect == 1 )
-        yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // only root
+        yac_redirstdout ( comp_name, lenstr, 0, rank, size, &ierr ); // all redirect
       else
-	yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierr ); // all redirect
+        yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierr ); // only root redirect
 #else
       yac_redirstdout ( comp_name, lenstr, 1, 0, 1, &ierr );
 #endif
