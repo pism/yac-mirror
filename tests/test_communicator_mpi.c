@@ -58,6 +58,10 @@ void recv_callback_cancel(struct communicator * comm, void * orig_data);
 void prio_recv_callback(struct communicator * comm, struct comm_message message,
                         void * user_data);
 
+// callback functions passed to yac_comm_bcast_callback
+void bcast_callback(struct communicator * comm, struct comm_message message,
+                    void * orig_data);
+
 int main (void) {
 
    { // tests with a single process in comm (if the program was started with more, then
@@ -298,6 +302,22 @@ int main (void) {
 
         null_comm = yac_comm_split(comm, -1, -1);
         yac_free_communicator(null_comm);
+      }
+
+      { // test broadcast with callback
+
+        unsigned data[3] = {0,1,2};
+        unsigned tag = 1;
+        unsigned root = 0;
+        // contents {root, data size, 1 if the message was received}
+        unsigned user_data[3] = {root, sizeof(data)/sizeof(data[0]), -1};
+
+        yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                COMM_UINT, root, tag, comm, user_data,
+                                bcast_callback, MSG_PRIO_HIGH);
+        yac_comm_wait(comm, tag);
+
+        if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
       }
 
       //---------------
@@ -553,6 +573,28 @@ int main (void) {
                           comm);
           }
         }
+
+        { // test broadcast with callback
+
+          unsigned comm_size = yac_get_comm_size(comm);
+
+          // for all possible root's
+          for (unsigned i = 0; i < comm_size; ++i) {
+
+            unsigned data[3] = {0,1,2};
+            unsigned tag = 1;
+            unsigned root = i;
+            // contents {root, data size, 1 if the message was received}
+            unsigned user_data[3] = {root, sizeof(data)/sizeof(data[0]), -1};
+
+            yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                    COMM_UINT, root, tag, comm, user_data,
+                                    bcast_callback, MSG_PRIO_HIGH);
+            yac_comm_wait(comm, tag);
+
+            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
+          }
+        }
       }
 
       //---------------
@@ -710,6 +752,86 @@ int main (void) {
 
             yac_free_communicator(temp_comm);
          }
+
+        { // test broadcast with callback
+
+          unsigned comm_size = yac_get_comm_size(comm);
+
+          // for all possible root's
+          for (unsigned i = 0; i < comm_size; ++i) {
+
+            unsigned data[3] = {0,1,2};
+            unsigned tag = 1;
+            unsigned root = i;
+            // contents {root, data size, 1 if the message was received}
+            unsigned user_data[3] = {root, sizeof(data)/sizeof(data[0]), -1};
+
+            yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                    COMM_UINT, root, tag, comm, user_data,
+                                    bcast_callback, MSG_PRIO_HIGH);
+            yac_comm_wait(comm, tag);
+
+            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
+          }
+        }
+      }
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_free_communicator(comm);
+   }
+
+   { // test with one to comm_size processes
+
+      //---------------
+      // setup
+      //---------------
+      struct communicator * comm;
+
+      comm = yac_mpi_comm_new();
+
+      unsigned comm_size = yac_get_comm_size(comm);
+
+      for (unsigned i = 1; i <= comm_size; ++i) {
+
+        struct communicator * split_comm =
+          yac_comm_split(comm, yac_get_comm_rank(comm) / i, 0);
+
+        if (yac_get_comm_size(split_comm) != i) continue;
+
+        // func == 0 => no callback routine is provided
+        // func == 1 => callback routine is provided
+        for (unsigned func = 0; func < 2; ++func) {
+
+          { // test broadcast with callback
+
+            unsigned comm_size = yac_get_comm_size(split_comm);
+
+            // for all possible root's
+            for (unsigned i = 0; i < comm_size; ++i) {
+
+              unsigned data[3] = {0,1,2};
+              unsigned tag = 1;
+              unsigned root = i;
+              // contents {root, data size, 1 if the message was received}
+              unsigned user_data[3] = {root, sizeof(data)/sizeof(data[0]), -1};
+
+              yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                      COMM_UINT, root, tag, split_comm,
+                                      user_data, (func)?bcast_callback:NULL,
+                                      MSG_PRIO_HIGH);
+              while (yac_comm_wait(split_comm, tag));
+
+              if (func)
+                if (user_data[2] != 1)
+                  PUT_ERR("error in yac_comm_bcast_callback\n");
+            }
+          }
+        }
+
+        yac_free_communicator(split_comm);
       }
 
       //---------------
@@ -769,6 +891,29 @@ void prio_recv_callback(struct communicator * comm, struct comm_message msg,
   yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 1, msg_prio+10, comm);
   yac_comm_bsend(&dummy_buffer, 1, COMM_UINT, 1, msg_prio, comm);
   yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 1, msg_prio+10, comm);
+}
+
+void bcast_callback(struct communicator * comm, struct comm_message message,
+                    void * orig_data) {
+
+  unsigned root = ((unsigned *)orig_data)[0];
+  unsigned ref_count = ((unsigned *)orig_data)[1];
+  unsigned * data = (unsigned*)(message.buffer);
+  unsigned rank = yac_get_comm_rank(comm);
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type");
+
+  if (message.dst_rank != rank)
+    PUT_ERR("error in message.dst_rank\n");
+
+  if (message.src_rank != root)
+    PUT_ERR("error in message.src_rank\n");
+
+  for (unsigned i = 0; i < ref_count; ++i)
+    if (data[i] != i) PUT_ERR("error in message.buffer");
+
+  ((unsigned *)orig_data)[2] = 1;
 }
 
 #else

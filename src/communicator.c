@@ -330,7 +330,19 @@ void yac_comm_translate_ranks(struct communicator * comm_a,
    comm_a->vtable->translate_ranks(comm_a, comm_b, ranks);
 }
 
+void yac_comm_bcast_callback(void * buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned root,
+                             unsigned tag, struct communicator * comm,
+                             void * user_data, func_recv_callback bcast_callback,
+                             enum yac_message_priority priority) {
 
+   if (comm->vtable->bcast_callback == NULL)
+      yac_internal_abort_message("ERROR: comm_bcast_callback not implemented",
+                                 __FILE__, __LINE__);
+
+   comm->vtable->bcast_callback(buffer, count, data_type, root, tag, comm,
+                                user_data, bcast_callback, priority);
+}
 
 void yac_add_comm_finalize_callback(void (*callback)(void)) {
 

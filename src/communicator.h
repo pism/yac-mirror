@@ -136,6 +136,11 @@ struct communicator_vtable {
    void (*translate_ranks)(struct communicator * comm_a,
                            struct communicator * comm_b,
                            unsigned * ranks);
+   void (*bcast_callback)(void * buffer, unsigned count,
+                          enum yac_comm_data_type data_type, unsigned root,
+                          unsigned tag, struct communicator * comm,
+                          void * user_data, func_recv_callback bcast_callback,
+                          enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -385,6 +390,29 @@ void yac_comm_translate_ranks(struct communicator * comm_a,
  * called
  */
 void yac_add_comm_finalize_callback(void (*callback)(void));
+
+/**
+ * initiates a asynchronous collective broadcast operation, once the operation
+ * is finished locally the bcast_callback routine is called
+ * @param[in] buffer send buffer (only significant on root)
+ * @param[in] count number of entries in buffer (needs to be identical on all
+ *                  ranks)
+ * @param[in] data_type data type of the data elements in the buffer
+ * @param[in] root rank of broadcast root
+ * @param[in] tag tag for identifying the broadcast message
+ * @param[in] comm
+ * @param[in] bcast_callback pointer to a routine that is called once the
+ *                           broadcast operation is finished
+ * @param[in] priority priority of the broadcast operation
+ * @remarks while the broadcast operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_bcast_callback(void * buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned root,
+                             unsigned tag, struct communicator * comm,
+                             void * user_data, func_recv_callback bcast_callback,
+                             enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

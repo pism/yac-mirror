@@ -121,6 +121,13 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
 static void comm_translate_ranks_mpi(struct communicator * comm_a,
                                      struct communicator * comm_b,
                                      unsigned * ranks);
+static void comm_bcast_callback_mpi(void * buffer, unsigned count,
+                                    enum yac_comm_data_type data_type,
+                                    unsigned root, unsigned tag,
+                                    struct communicator * comm,
+                                    void * user_data,
+                                    func_recv_callback bcast_callback,
+                                    enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -144,7 +151,8 @@ static struct communicator_vtable
       .pack_size       = comm_pack_size_mpi,
       .pack            = comm_pack_mpi,
       .unpack          = comm_unpack_mpi,
-      .translate_ranks = comm_translate_ranks_mpi
+      .translate_ranks = comm_translate_ranks_mpi,
+      .bcast_callback  = comm_bcast_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -1148,6 +1156,27 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
                                              group_a, (int*)ranks), mpi_comm_a->comm);
 
    free(ranks_b);
+}
+
+static void comm_bcast_callback_mpi(void * buffer, unsigned count,
+                                    enum yac_comm_data_type data_type,
+                                    unsigned root, unsigned tag,
+                                    struct communicator * comm,
+                                    void * user_data,
+                                    func_recv_callback bcast_callback,
+                                    enum yac_message_priority priority) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  if (root >= mpi_comm->size)
+    yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
+
+  if (mpi_comm->rank == root)
+    for(unsigned i = 0; i < mpi_comm->size; ++i)
+      comm_bsend_mpi(buffer, count, data_type, i, tag, comm);
+
+  comm_recv_callback_mpi(count, data_type, root, tag, comm, user_data,
+                         bcast_callback, NULL, priority);
 }
 
 static void comm_finalize_mpi() {

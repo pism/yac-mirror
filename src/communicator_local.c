@@ -110,6 +110,13 @@ static void comm_unpack_local(void * in_buffer, int in_size, int * position,
 static void comm_translate_ranks_local(struct communicator * comm_a,
                                        struct communicator * comm_b,
                                        unsigned * ranks);
+static void comm_bcast_callback_local(void * buffer, unsigned count,
+                                      enum yac_comm_data_type data_type,
+                                      unsigned root, unsigned tag,
+                                      struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback bcast_callback,
+                                      enum yac_message_priority priority);
 static void comm_finalize_local();
 
 static struct communicator_vtable
@@ -133,7 +140,8 @@ static struct communicator_vtable
       .pack_size       = comm_pack_size_local,
       .pack            = comm_pack_local,
       .unpack          = comm_unpack_local,
-      .translate_ranks = comm_translate_ranks_local
+      .translate_ranks = comm_translate_ranks_local,
+      .bcast_callback  = comm_bcast_callback_local
    };
 
 static void remove_local_comm_message_from_list
@@ -842,6 +850,28 @@ static void comm_translate_ranks_local(struct communicator * comm_a,
          ranks[curr_comm_local->rank] = curr_parent_comm_local->rank;
       }
    }
+}
+
+static void comm_bcast_callback_local(void * buffer, unsigned count,
+                                      enum yac_comm_data_type data_type,
+                                      unsigned root, unsigned tag,
+                                      struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback bcast_callback,
+                                      enum yac_message_priority priority) {
+
+  struct local_communicator * comm_local = (struct local_communicator*)comm;
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (root >= comm_size)
+    yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
+
+  if (comm_local->rank == root)
+    for(unsigned i = 0; i < comm_size; ++i)
+      comm_bsend_local(buffer, count, data_type, i, tag, comm);
+
+  comm_recv_callback_local(count, data_type, root, tag, comm, user_data,
+                           bcast_callback, NULL, priority);
 }
 
 static void comm_finalize_local() {

@@ -46,9 +46,13 @@ unsigned num_errors = 0;
 unsigned num_received_messages = 0;
 unsigned num_canceled_messages = 0;
 
-// callback functions passed to comm_recv_callback
-void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
+// callback functions passed to yac_comm_recv_callback
+void recv_callback(struct communicator * comm, struct comm_message message,
+                   void * orig_data);
 void recv_callback_cancel(struct communicator * comm, void * orig_data);
+// callback functions passed to yac_comm_bcast_callback
+void bcast_callback(struct communicator * comm, struct comm_message message,
+                    void * orig_data);
 
 int main (void) {
 
@@ -284,6 +288,24 @@ int main (void) {
             PUT_ERR("error in comm_translate_ranks\n");
       }
 
+      { // test broadcast with callback
+
+        unsigned data[3] = {0,1,2};
+        unsigned tag = 1;
+        unsigned root = 0;
+        // contents {root, data size, ranks of proc that received the bcast}
+        unsigned user_data[3] = {root, sizeof(data)/sizeof(data[0]), -1};
+
+        yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                COMM_UINT, root, tag, comm, user_data,
+                                bcast_callback, MSG_PRIO_HIGH);
+        yac_comm_wait(comm, tag);
+
+        for (unsigned i = 0; i < yac_get_comm_size(comm); ++i)
+          if (user_data[2 + i] != i)
+            PUT_ERR("error in yac_comm_bcast_callback");
+      }
+
       yac_free_communicator(child_comm);
       yac_free_communicator(comm);
    }
@@ -517,6 +539,34 @@ int main (void) {
                PUT_ERR("error in comm_translate_ranks\n");
       }
 
+      { // test broadcast with callback
+
+        struct communicator * comms[2] = {comm_a, comm_b};
+
+        unsigned data[5] = {0,1,2,3,4};
+        unsigned tag = 1;
+
+        // for all possible root's
+        for (unsigned j = 0; j < 2; ++j) {
+
+          unsigned root = j;
+          // contents {root, data size, ranks of proc that received the bcast}
+          unsigned user_data[4] = {root, sizeof(data)/sizeof(data[0]), -1, -1};
+
+          // for all processes
+          for (unsigned k = 0; k < 2; ++k)
+            yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                    COMM_UINT, root, tag, comms[k], user_data,
+                                    bcast_callback, MSG_PRIO_HIGH);
+          for (unsigned k = 0; k < 2; ++k)
+            yac_comm_wait(comms[k], tag);
+
+          for (unsigned i = 0; i < yac_get_comm_size(comms[j]); ++i)
+            if (user_data[2 + i] != i)
+              PUT_ERR("error in yac_comm_bcast_callback");
+        }
+      }
+
       yac_free_communicator(child_comm_a);
       yac_free_communicator(child_comm_b);
       yac_free_communicator(comm_a);
@@ -571,6 +621,58 @@ int main (void) {
       yac_free_communicator(comm);
    }
 
+  { // tests with multiple different number of ranks
+
+    // for a communicator size of 1 to 16
+    for (unsigned comm_size = 1; comm_size <= 16; ++comm_size) {
+
+      struct communicator ** comms = malloc(comm_size * sizeof(*comms));
+
+      for (unsigned i = 0; i < comm_size; ++i)
+        comms[i] = yac_local_comm_new();
+
+      // func == 0 => no callback routine is provided
+      // func == 1 => callback routine is provided
+      for (unsigned func = 0; func < 2; ++func) {
+
+        { // test broadcast with callback
+
+          unsigned data[5] = {0,1,2,3,4};
+          unsigned tag = 1;
+
+          // for all possible root's
+          for (unsigned j = 0; j < comm_size; ++j) {
+
+            unsigned root = j;
+            // contents {root, data size, ranks of proc that received the bcast}
+            unsigned * user_data = malloc((comm_size + 2) * sizeof(*user_data));
+            user_data[0] = root;
+            user_data[1] = sizeof(data)/sizeof(data[0]);
+            for (unsigned i = 0; i < comm_size; ++i) user_data[i+2] = -1;
+
+            // for all processes
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
+                                      COMM_UINT, root, tag, comms[i], user_data,
+                                      (func)?bcast_callback:NULL, MSG_PRIO_HIGH);
+            for (unsigned i = 0; i < comm_size; ++i) yac_comm_wait(comms[i], tag);
+
+            if (func)
+              for (unsigned i = 0; i < comm_size; ++i)
+                if (user_data[2 + i] != i)
+                  PUT_ERR("error in yac_comm_bcast_callback\n");
+
+            free(user_data);
+          }
+        }
+      }
+
+      for (unsigned i = 0; i < comm_size; ++i)
+        yac_free_communicator(comms[i]);
+      free(comms);
+    }
+  }
+
    yac_comm_finalize();
 
    return TEST_EXIT_CODE;
@@ -598,4 +700,27 @@ void recv_callback(struct communicator * comm, struct comm_message message,
 void recv_callback_cancel(struct communicator * comm, void * orig_data) {
 
    num_canceled_messages++;
+}
+
+void bcast_callback(struct communicator * comm, struct comm_message message,
+                    void * orig_data) {
+
+  unsigned root = ((unsigned *)orig_data)[0];
+  unsigned ref_count = ((unsigned *)orig_data)[1];
+  unsigned * data = (unsigned*)(message.buffer);
+  unsigned rank = yac_get_comm_rank(comm);
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type");
+
+  if (message.dst_rank != rank)
+    PUT_ERR("error in message.dst_rank\n");
+
+  if (message.src_rank != root)
+    PUT_ERR("error in message.src_rank\n");
+
+  for (unsigned i = 0; i < ref_count; ++i)
+    if (data[i] != i) PUT_ERR("error in message.buffer");
+
+  ((unsigned *)orig_data + 2)[rank] = rank;
 }
