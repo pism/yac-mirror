@@ -142,6 +142,8 @@ struct global_search_tags {
    unsigned global_search_send_domain_ranks;
    unsigned global_search_recv_domain_ranks_header;
    unsigned global_search_recv_domain_ranks;
+   unsigned global_search_bcast_domain_ranks_header;
+   unsigned global_search_bcast_domain_ranks;
    unsigned global_search_send_results_header;
    unsigned global_search_send_results;
    unsigned global_search_recv_results_header;
@@ -262,7 +264,8 @@ static
 void generate_global_search_tags(struct global_search_tags * tags,
                                  char const * domain_a_name,
                                  char const * domain_b_name,
-                                 struct communicator * comm) {
+                                 struct communicator * comm,
+                                 struct communicator * domain_comm) {
 
    char const * str_global_search_extents_header           = "extents header";
    char const * str_global_search_extents                  = "extents";
@@ -293,19 +296,27 @@ void generate_global_search_tags(struct global_search_tags * tags,
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain_header);
-   tags->global_search_recv_domain_ranks_header = yac_get_unique_comm_tag(comm, str_buf);
+   tags->global_search_recv_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain);
-   tags->global_search_recv_domain_ranks = yac_get_unique_comm_tag(comm, str_buf);
+   tags->global_search_recv_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    generate_tag_string(str_buf, domain_b_name, domain_a_name,
                        str_global_search, str_global_search_ranks_domain_header);
-   tags->global_search_send_domain_ranks_header = yac_get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    generate_tag_string(str_buf, domain_b_name, domain_a_name,
                        str_global_search, str_global_search_ranks_domain);
-   tags->global_search_send_domain_ranks = yac_get_unique_comm_tag(comm, str_buf);
+   tags->global_search_send_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_ranks_domain_header);
+   tags->global_search_bcast_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_ranks_domain);
+   tags->global_search_bcast_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    generate_tag_string(str_buf, domain_a_name, domain_b_name,
                        str_global_search, str_global_search_grid_data_header);
@@ -1353,94 +1364,26 @@ void global_search_receive_domain_ranks_dummy(struct communicator * comm,
 }
 
 static
-void global_search_receive_remote_domain_ranks_cont
-   (struct communicator * comm, struct comm_message msg, void * user_data) {
+void global_search_bcast_domain_ranks_cont
+   (struct communicator * domain_comm, struct comm_message msg, void * user_data) {
 
    struct intermediate_global_search_data * search_data =
       (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
+   struct communicator * comm = search->comm;
 
-   unsigned comm_rank = yac_get_comm_rank(comm);
-   unsigned domain_rank = yac_get_comm_rank(yac_get_domain_comm(search->local_domain));
-   unsigned i;
+   // store the ranks from the remote domain
+   search->remote_domain_size = msg.count;
+   search->remote_domain_ranks = malloc(search->remote_domain_size *
+                                        sizeof(*(search->remote_domain_ranks)));
+   memcpy(search->remote_domain_ranks, msg.buffer,
+          search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
 
    search_data->num_open_source_requests =
       (search->local_domain_is_source)?search->remote_domain_size:0;
    search_data->num_open_target_requests =
       (search->local_domain_is_target)?search->remote_domain_size:0;
 
-   search->remote_domain_size = msg.count;
-
-   // store the ranks from the remote domain
-   search->remote_domain_ranks = malloc(search->remote_domain_size *
-                                        sizeof(*(search->remote_domain_ranks)));
-   memcpy(search->remote_domain_ranks, msg.buffer,
-          search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
-
-   // check whether the local domain contains the global root
-   for (i = 0; i < search->local_domain_size; ++i)
-      if (search->local_domain_ranks[i] == 0)
-         break;
-
-   // if this is global root
-   if (comm_rank == 0) {
-
-      // we have to distribute the ranks among the other process that are in
-      // the same domain
-
-      // remark: we have to use the recv tag for sending because we send the
-      // message from within the current domain
-      for (unsigned i = 0; i < search->local_domain_size; ++i)
-         if (search->local_domain_ranks[i] != 0) {
-            yac_comm_bsend(search->remote_domain_ranks, search->remote_domain_size,
-                           COMM_UINT, search->local_domain_ranks[i],
-                           search->tags.global_search_recv_domain_ranks, comm);
-            yac_comm_bsend(&(search->remote_domain_size), 1,
-                           COMM_UINT, search->local_domain_ranks[i],
-                           search->tags.global_search_recv_domain_ranks_header, comm);
-         }
-
-      // check whether global root is also part of the remote domain
-      for (i = 0; i < search->remote_domain_size; ++i)
-         if (search->remote_domain_ranks[i] == 0)
-            break;
-
-      // if there is no global root in the remote domain
-      if (i == search->remote_domain_size) {
-
-         // There is no one to receive the ranks of the local domain, which were
-         // sent by the the root of the local domain in \ref yac_global_search_new. Therefore,
-         // we have to receive this message here and send the ranks of the local domain
-         // to the root of the remote domain
-         yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
-                                search->tags.global_search_send_domain_ranks_header, comm,
-                                search_data, global_search_receive_domain_ranks_dummy, NULL,
-                                MSG_PRIO_HIGH);
-         yac_comm_bsend(search->local_domain_ranks, search->local_domain_size, COMM_UINT,
-                        search->remote_domain_ranks[0],
-                        search->tags.global_search_send_domain_ranks, comm);
-         yac_comm_bsend(&(search->local_domain_size), 1, COMM_UINT,
-                        search->remote_domain_ranks[0],
-                        search->tags.global_search_send_domain_ranks_header, comm);
-      }
-
-   // if the local domain does not contain the global root and this is the domain root
-   } else if ((domain_rank == 0) && (i == search->local_domain_size)) {
-
-      // we have to distribute the ranks among the other process that are in
-      // the same domain
-
-      // remark: we have to use the recv tag for sending because we send the
-      // message from within the current domain
-      for (unsigned i = 1; i < search->local_domain_size; ++i) {
-         yac_comm_bsend(search->remote_domain_ranks, search->remote_domain_size,
-                        COMM_UINT, search->local_domain_ranks[i],
-                        search->tags.global_search_recv_domain_ranks, comm);
-         yac_comm_bsend(&(search->remote_domain_size), 1,
-                        COMM_UINT, search->local_domain_ranks[i],
-                        search->tags.global_search_recv_domain_ranks_header, comm);
-      }
-   }
 
    if (search->local_domain_is_source) {
 
@@ -1448,7 +1391,7 @@ void global_search_receive_remote_domain_ranks_cont
 
       search->grid_search = malloc(num_subdomains * sizeof(*(search->grid_search)));
 
-      for (i = 0; i < num_subdomains; ++i)
+      for (unsigned i = 0; i < num_subdomains; ++i)
          search->grid_search[i] =
             yac_get_grid_search(search->local_domain->subdomains[i]->grid);
 
@@ -1458,7 +1401,7 @@ void global_search_receive_remote_domain_ranks_cont
       pack_extents(send_buffer, search->local_extents, num_subdomains);
 
       // send extents to target domain
-      for (i = 0; i < search->remote_domain_size; ++i) {
+      for (unsigned i = 0; i < search->remote_domain_size; ++i) {
          yac_comm_bsend(send_buffer, 6 * num_subdomains, COMM_DBLE,
                         search->remote_domain_ranks[i],
                         search->tags.global_search_send_extents, comm);
@@ -1482,12 +1425,80 @@ void global_search_receive_remote_domain_ranks_cont
                                     __FILE__, __LINE__);
 
       // set up receive callback for extents from source domain
-      for (i = 0; i < search->remote_domain_size; ++i)
+      for (unsigned i = 0; i < search->remote_domain_size; ++i)
          yac_comm_recv_callback(2, COMM_UINT, search->remote_domain_ranks[i],
                                 search->tags.global_search_recv_extents_header, comm,
                                 search_data, global_search_receive_extents_callback,
                                 NULL, MSG_PRIO_MIDDLE);
    }
+}
+
+static
+void global_search_receive_remote_domain_ranks_cont
+   (struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   struct communicator * domain_comm = yac_get_domain_comm(search->local_domain);
+
+   unsigned remote_domain_size = msg.count;
+   unsigned * remote_domain_ranks = (unsigned*)(msg.buffer);
+
+   unsigned remote_domain_root = remote_domain_ranks[0];
+
+   // check whether the local domain contains the global root
+   for (unsigned i = 1; i < remote_domain_size; ++i)
+      if (remote_domain_root > remote_domain_ranks[i])
+         remote_domain_root = remote_domain_ranks[0];
+
+   // if the remote domain root is not the global root
+   if (remote_domain_root != 0) {
+
+      // There is no one to receive the ranks of the local domain, which were
+      // sent by the the root of the local domain in \ref yac_global_search_new. Therefore,
+      // we have to receive this message here and send the ranks of the local domain
+      // to the root of the remote domain
+      yac_comm_recv_callback(1, COMM_UINT, 0,
+                             search->tags.global_search_send_domain_ranks_header, comm,
+                             search_data, global_search_receive_domain_ranks_dummy, NULL,
+                             MSG_PRIO_HIGH);
+      yac_comm_bsend(&(search->local_domain_size), 1, COMM_UINT,
+                     remote_domain_root,
+                     search->tags.global_search_send_domain_ranks_header, comm);
+      yac_comm_bsend(search->local_domain_ranks, search->local_domain_size, COMM_UINT,
+                     remote_domain_root,
+                     search->tags.global_search_send_domain_ranks, comm);
+   }
+
+   // broadcast the size of the remote domain to all other processes in the
+   // local domain
+   yac_comm_bcast_callback(
+     &remote_domain_size, 1, COMM_UINT, 0,
+     search->tags.global_search_bcast_domain_ranks_header, domain_comm,
+     search_data, NULL, MSG_PRIO_HIGH);
+
+   // broadcast the remote domain ranks
+   yac_comm_bcast_callback(
+      remote_domain_ranks, remote_domain_size, COMM_UINT, 0,
+      search->tags.global_search_bcast_domain_ranks, domain_comm,
+      search_data, global_search_bcast_domain_ranks_cont, MSG_PRIO_HIGH);
+}
+
+static
+void global_search_bcast_domain_ranks
+   (struct communicator * domain_comm, struct comm_message msg,
+    void * user_data) {
+
+   struct intermediate_global_search_data * search_data =
+      (struct intermediate_global_search_data *)user_data;
+   struct global_search * search = search_data->search;
+
+   yac_comm_bcast_callback(
+      NULL, *((unsigned *)(msg.buffer)), COMM_UINT, 0,
+      search->tags.global_search_bcast_domain_ranks, domain_comm,
+      search_data, global_search_bcast_domain_ranks_cont, MSG_PRIO_HIGH);
 }
 
 static
@@ -1498,10 +1509,7 @@ void global_search_receive_remote_domain_ranks
       (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
 
-   // store the ranks from the remote domain
-   search->remote_domain_size = ((unsigned *)(msg.buffer))[0];
-
-   yac_comm_recv_callback(search->remote_domain_size, COMM_UINT, msg.src_rank,
+   yac_comm_recv_callback(*(unsigned *)(msg.buffer), COMM_UINT, msg.src_rank,
                           search->tags.global_search_recv_domain_ranks, comm,
                           search_data,
                           global_search_receive_remote_domain_ranks_cont, NULL,
@@ -1518,16 +1526,17 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
 
    search = malloc(1 * sizeof(*search));
 
-   unsigned domain_rank, domain_size;
+   unsigned comm_rank, domain_rank, domain_size;
    struct communicator * domain_comm;
 
+   comm_rank = yac_get_comm_rank(comm);
    domain_comm = yac_get_domain_comm(local_domain);
    domain_rank = yac_get_comm_rank(domain_comm);
    domain_size = yac_get_comm_size(domain_comm);
 
    // generate tags
    generate_global_search_tags(&(search->tags), local_domain->name, remote_domain_name,
-                               comm);
+                               comm, domain_comm);
 
    unsigned num_subdomains = yac_get_num_subdomains(local_domain);
 
@@ -1564,15 +1573,12 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    // the global search communicator
    yac_comm_translate_ranks(comm, domain_comm, search->local_domain_ranks);
 
-   // if domain root
-   if (domain_rank == 0) {
+   // find the root of the local domain
+   unsigned local_domain_root = search->local_domain_ranks[0];
 
-      // send ranks of local domain processes to global root
-      yac_comm_bsend(search->local_domain_ranks, domain_size, COMM_UINT, 0,
-                     search->tags.global_search_send_domain_ranks, comm);
-      yac_comm_bsend(&domain_size, 1, COMM_UINT, 0,
-                     search->tags.global_search_send_domain_ranks_header, comm);
-   }
+   for (unsigned i = 1; i < domain_size; ++i)
+      if (local_domain_root > search->local_domain_ranks[i])
+         local_domain_root = search->local_domain_ranks[i];
 
    struct intermediate_global_search_data * search_data;
 
@@ -1587,16 +1593,37 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search_data->temp_src_search_results_array_size = 0;
    search_data->num_temp_src_search_results = 0;
 
-   // set up receive for remote domain ranks
-   yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
-                          search->tags.global_search_recv_domain_ranks_header, comm,
-                          search_data, global_search_receive_remote_domain_ranks,
-                          NULL, MSG_PRIO_HIGH);
+   // if this is local domain root
+   if (local_domain_root == comm_rank) {
+
+      // send ranks of local domain processes to global root
+      yac_comm_bsend(&domain_size, 1, COMM_UINT, 0,
+                     search->tags.global_search_send_domain_ranks_header, comm);
+      yac_comm_bsend(search->local_domain_ranks, domain_size, COMM_UINT, 0,
+                     search->tags.global_search_send_domain_ranks, comm);
+
+     // set up receive for remote domain ranks
+     yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
+                            search->tags.global_search_recv_domain_ranks_header, comm,
+                            search_data, global_search_receive_remote_domain_ranks,
+                            NULL, MSG_PRIO_HIGH);
+   } else {
+
+      // all non-local-domain root processes initialise broadcast for number of
+      // remote domain processes
+      yac_comm_bcast_callback(
+        NULL, 1, COMM_UINT, 0,
+        search->tags.global_search_bcast_domain_ranks_header,
+        domain_comm, search_data, global_search_bcast_domain_ranks,
+        MSG_PRIO_HIGH);
+   }
 
    return search;
 }
 
 void yac_enddef_global_search(struct global_search * search) {
+
+   struct communicator * domain_comm = yac_get_domain_comm(search->local_domain);
 
    // wait until all requests are handled
    while (
@@ -1604,6 +1631,10 @@ void yac_enddef_global_search(struct global_search * search) {
                     search->tags.global_search_recv_domain_ranks_header) ||
       yac_comm_wait(search->comm,
                     search->tags.global_search_recv_domain_ranks) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_bcast_domain_ranks_header) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_bcast_domain_ranks) ||
       yac_comm_wait(search->comm,
                     search->tags.global_search_recv_extents_header) ||
       yac_comm_wait(search->comm,
