@@ -209,6 +209,13 @@ struct mpi_communicator_message {
    unsigned request_idx;
 };
 
+struct temp_bcast_data {
+
+  unsigned root;
+  func_recv_callback callback;
+  void * user_data;
+};
+
 struct temp_gatherv_data {
 
   unsigned * counts;
@@ -1253,11 +1260,46 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
    free(ranks_b);
 }
 
+static void recv_bcast_callback(struct communicator * comm,
+                                struct comm_message msg, void * user_data) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+  struct temp_bcast_data * bcast_data = (struct temp_bcast_data *)user_data;
+
+  unsigned root = bcast_data->root;
+  func_recv_callback bcast_callback = bcast_data->callback;
+  void * bcast_user_data = bcast_data->user_data;
+
+  free(bcast_data);
+
+  // on root -> temp_rank == 0
+  unsigned temp_rank = (mpi_comm->size + mpi_comm->rank - root)%mpi_comm->size;
+
+  unsigned bit = 1, send_rank;
+
+  while(bit <= temp_rank) bit <<= 1;
+
+  while ((send_rank = temp_rank | bit) < mpi_comm->size) {
+
+    bit <<= 1;
+
+    send_rank = (send_rank + root) % mpi_comm->size;
+
+    comm_bsend_mpi(msg.buffer, msg.count, msg.type, send_rank, msg.tag, comm);
+  };
+
+  struct comm_message temp_msg = msg;
+  temp_msg.src_rank = root;
+
+  if (bcast_callback)
+    bcast_callback(comm, temp_msg, bcast_user_data);
+}
+
 static void comm_bcast_callback_mpi(void * buffer, unsigned count,
                                     enum yac_comm_data_type data_type,
                                     unsigned root, unsigned tag,
                                     struct communicator * comm,
-                                    void * user_data,
+                                    void * bcast_user_data,
                                     func_recv_callback bcast_callback,
                                     enum yac_message_priority priority) {
 
@@ -1266,12 +1308,41 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
   if (root >= mpi_comm->size)
     yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
 
-  if (mpi_comm->rank == root)
-    for(unsigned i = 0; i < mpi_comm->size; ++i)
-      comm_bsend_mpi(buffer, count, data_type, i, tag, comm);
+  struct temp_bcast_data * user_data = malloc(1 * sizeof(*user_data));
+  user_data->root = root;
+  user_data->callback = bcast_callback;
+  user_data->user_data = bcast_user_data;
 
-  comm_recv_callback_mpi(count, data_type, root, tag, comm, user_data,
-                         bcast_callback, NULL, priority);
+  // uses a hypercube algorithm to distribute the data
+  if (root == mpi_comm->rank) {
+
+    struct comm_message temp_message;
+
+    temp_message.buffer = buffer;
+    temp_message.type = data_type;
+    temp_message.count = count;
+    temp_message.tag = tag;
+    temp_message.dst_rank = root;
+    temp_message.src_rank = root;
+
+    recv_bcast_callback(comm, temp_message, user_data);
+
+  } else {
+
+    // on root -> temp_rank == 0
+    unsigned temp_rank =
+      (mpi_comm->size + mpi_comm->rank - root) % mpi_comm->size;
+
+    unsigned bit = 1;
+
+    while (bit <= temp_rank) bit <<= 1;
+    bit >>= 1;
+
+    unsigned src_rank = ((temp_rank ^ bit) + root) % mpi_comm->size;
+
+    comm_recv_callback_mpi(count, data_type, src_rank, tag, comm, user_data,
+                           recv_bcast_callback, NULL, priority);
+  }
 }
 
 static void recv_gatherv_callback(struct communicator * comm,
