@@ -344,6 +344,21 @@ void yac_comm_bcast_callback(void * buffer, unsigned count,
                                 user_data, bcast_callback, priority);
 }
 
+void yac_comm_allgather_callback(void * send_buffer, unsigned count,
+                                 enum yac_comm_data_type data_type,
+                                 unsigned tag, struct communicator * comm,
+                                 void * user_data,
+                                 func_recv_callback allgather_callback,
+                                 enum yac_message_priority priority) {
+
+   if (comm->vtable->allgather_callback == NULL)
+      yac_internal_abort_message("ERROR: comm_allgather_callback not implemented",
+                                 __FILE__, __LINE__);
+
+   comm->vtable->allgather_callback(send_buffer, count, data_type, tag, comm,
+                                    user_data, allgather_callback, priority);
+}
+
 void yac_add_comm_finalize_callback(void (*callback)(void)) {
 
    for (int i = 0; i < num_finalize_callback; ++i)

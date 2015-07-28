@@ -141,6 +141,11 @@ struct communicator_vtable {
                           unsigned tag, struct communicator * comm,
                           void * user_data, func_recv_callback bcast_callback,
                           enum yac_message_priority priority);
+   void (*allgather_callback)(void * send_buffer, unsigned count, 
+                              enum yac_comm_data_type data_type, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback allgather_callback,
+                              enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -401,6 +406,8 @@ void yac_add_comm_finalize_callback(void (*callback)(void));
  * @param[in] root rank of broadcast root
  * @param[in] tag tag for identifying the broadcast message
  * @param[in] comm
+ * @param[in] user_data a pointer that is passed to bcast_callback if the
+ *                      respective routine is called
  * @param[in] bcast_callback pointer to a routine that is called once the
  *                           broadcast operation is finished
  * @param[in] priority priority of the broadcast operation
@@ -413,6 +420,28 @@ void yac_comm_bcast_callback(void * buffer, unsigned count,
                              unsigned tag, struct communicator * comm,
                              void * user_data, func_recv_callback bcast_callback,
                              enum yac_message_priority priority);
+
+/**
+ * gathers data from all process in the %communicator (similar to MPI_Allgather)
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] count number of elements to be sent by each process
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] tag tag for identifying the allgather message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allgather_callback if the
+ *                      respective routine is called
+ * @param[in] allgather_callback pointer to a routine that is called once the
+ *                               broadcast operation is finished
+ * @param[in] priority priority of the broadcast operation
+ * @remarks while the allgather operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_allgather_callback(void * send_buffer, unsigned count,
+                                 enum yac_comm_data_type data_type, unsigned tag,
+                                 struct communicator * comm, void * user_data,
+                                 func_recv_callback allgather_callback,
+                                 enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

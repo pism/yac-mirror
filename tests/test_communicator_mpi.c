@@ -62,6 +62,10 @@ void prio_recv_callback(struct communicator * comm, struct comm_message message,
 void bcast_callback(struct communicator * comm, struct comm_message message,
                     void * orig_data);
 
+// callback functions passed to yac_comm_allgather_callback
+void allgather_callback(struct communicator * comm, struct comm_message message,
+                        void * orig_data);
+
 int main (void) {
 
    { // tests with a single process in comm (if the program was started with more, then
@@ -317,7 +321,23 @@ int main (void) {
                                 bcast_callback, MSG_PRIO_HIGH);
         yac_comm_wait(comm, tag);
 
-        if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
+        if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
+      }
+
+      { // test allgather with callback
+
+        unsigned rank = yac_get_comm_rank(comm);
+        unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+        unsigned tag = 1;
+        unsigned count = 2;
+        unsigned user_data[2] = {count, -1};
+
+        yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
+                                    user_data, allgather_callback,
+                                    MSG_PRIO_HIGH);
+        yac_comm_wait(comm, tag);
+
+        if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
       }
 
       //---------------
@@ -329,7 +349,6 @@ int main (void) {
    { // tests with two ranks in comm (if the program was started with more, then
      //                               the global communicator split until each
      //                               communicator contains only a two process)
-
 
       //---------------
       // setup
@@ -592,8 +611,24 @@ int main (void) {
                                     bcast_callback, MSG_PRIO_HIGH);
             yac_comm_wait(comm, tag);
 
-            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
+            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
           }
+        }
+
+        { // test allgather with callback
+
+          unsigned rank = yac_get_comm_rank(comm);
+          unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+          unsigned tag = 1;
+          unsigned count = 2;
+          unsigned user_data[2] = {count, -1};
+
+          yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
+                                      user_data, allgather_callback,
+                                      MSG_PRIO_HIGH);
+          yac_comm_wait(comm, tag);
+
+          if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
         }
       }
 
@@ -693,9 +728,19 @@ int main (void) {
 
       comm = yac_mpi_comm_new();
 
-      int rank;
+      // split if there are more than four process
+      if (yac_get_comm_size(comm) > 4) {
 
-      rank = yac_get_comm_rank(comm);
+         struct communicator * temp_comm;
+
+         temp_comm = yac_comm_split(comm, yac_get_comm_rank(comm) >> 2, 0);
+
+         yac_free_communicator(comm);
+
+         comm = temp_comm;
+      }
+
+      int rank = yac_get_comm_rank(comm);
 
       // split if there is more than one process
       if (yac_get_comm_size(comm) == 4) {
@@ -771,8 +816,26 @@ int main (void) {
                                     bcast_callback, MSG_PRIO_HIGH);
             yac_comm_wait(comm, tag);
 
-            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback");
+            if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
           }
+        }
+
+        { // test allgather with callback
+
+          unsigned rank = yac_get_comm_rank(comm);
+          unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+          unsigned tag = 1;
+          unsigned count = 2;
+          // contents {number of elements per process, 1 if the message was
+          //           received}
+          unsigned user_data[2] = {count, -1};
+
+          yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
+                                      user_data, allgather_callback,
+                                      MSG_PRIO_HIGH);
+          yac_comm_wait(comm, tag);
+
+          if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
         }
       }
 
@@ -828,6 +891,27 @@ int main (void) {
                 if (user_data[2] != 1)
                   PUT_ERR("error in yac_comm_bcast_callback\n");
             }
+          }
+
+          { // test allgather with callback
+
+            unsigned rank = yac_get_comm_rank(split_comm);
+            unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+            unsigned tag = 1;
+            unsigned count = 2;
+            // contents {number of elements per process, 1 if the message was
+            //           received}
+            unsigned user_data[2] = {count, -1};
+
+            yac_comm_allgather_callback(data, count, COMM_UINT, tag, split_comm,
+                                        user_data,
+                                        (func)?allgather_callback:NULL,
+                                        MSG_PRIO_HIGH);
+            while (yac_comm_wait(split_comm, tag));
+
+            if (func)
+              if (user_data[1] != 1)
+                PUT_ERR("error in yac_comm_allgather_callback\n");
           }
         }
 
@@ -902,7 +986,7 @@ void bcast_callback(struct communicator * comm, struct comm_message message,
   unsigned rank = yac_get_comm_rank(comm);
 
   if (message.type != COMM_UINT)
-    PUT_ERR("error in message.type");
+    PUT_ERR("error in message.type\n");
 
   if (message.dst_rank != rank)
     PUT_ERR("error in message.dst_rank\n");
@@ -911,9 +995,29 @@ void bcast_callback(struct communicator * comm, struct comm_message message,
     PUT_ERR("error in message.src_rank\n");
 
   for (unsigned i = 0; i < ref_count; ++i)
-    if (data[i] != i) PUT_ERR("error in message.buffer");
+    if (data[i] != i) PUT_ERR("error in message.buffer\n");
 
   ((unsigned *)orig_data)[2] = 1;
+}
+
+void allgather_callback(struct communicator * comm, struct comm_message message,
+                        void * orig_data) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned count = *(unsigned*)orig_data;
+  unsigned * buffer = (unsigned*)(message.buffer);
+
+  if (count * comm_size != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < count * comm_size; ++i)
+    if (buffer[i] != i)
+      PUT_ERR("error in message.buffer\n");
+
+  ((unsigned *)orig_data)[1] = 1;
 }
 
 #else

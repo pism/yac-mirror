@@ -128,31 +128,39 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
                                     void * user_data,
                                     func_recv_callback bcast_callback,
                                     enum yac_message_priority priority);
+static void comm_allgather_callback_mpi(void * send_buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback allgather_callback,
+                                        enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
    mpi_communicator_vtable = {
-      .free            = free_communicator_mpi,
-      .get_size        = get_comm_size_mpi,
-      .get_rank        = get_comm_rank_mpi,
-      .bsend           = comm_bsend_mpi,
-      .recv_callback   = comm_recv_callback_mpi,
-      .recv            = comm_recv_mpi,
-      .wait            = comm_wait_mpi,
-      .cancel_recv     = comm_cancel_recv_mpi,
-      .allgather       = comm_allgather_mpi,
-      .allgatherv      = comm_allgatherv_mpi,
-      .dup             = comm_dup_mpi,
-      .split           = comm_split_mpi,
-      .split_intercomm = comm_split_intercomm_mpi,
-      .get_remote_size = get_comm_remote_size_mpi,
-      .abort           = comm_abort_mpi,
-      .get_unique_tag  = get_unique_comm_tag_mpi,
-      .pack_size       = comm_pack_size_mpi,
-      .pack            = comm_pack_mpi,
-      .unpack          = comm_unpack_mpi,
-      .translate_ranks = comm_translate_ranks_mpi,
-      .bcast_callback  = comm_bcast_callback_mpi
+      .free               = free_communicator_mpi,
+      .get_size           = get_comm_size_mpi,
+      .get_rank           = get_comm_rank_mpi,
+      .bsend              = comm_bsend_mpi,
+      .recv_callback      = comm_recv_callback_mpi,
+      .recv               = comm_recv_mpi,
+      .wait               = comm_wait_mpi,
+      .cancel_recv        = comm_cancel_recv_mpi,
+      .allgather          = comm_allgather_mpi,
+      .allgatherv         = comm_allgatherv_mpi,
+      .dup                = comm_dup_mpi,
+      .split              = comm_split_mpi,
+      .split_intercomm    = comm_split_intercomm_mpi,
+      .get_remote_size    = get_comm_remote_size_mpi,
+      .abort              = comm_abort_mpi,
+      .get_unique_tag     = get_unique_comm_tag_mpi,
+      .pack_size          = comm_pack_size_mpi,
+      .pack               = comm_pack_mpi,
+      .unpack             = comm_unpack_mpi,
+      .translate_ranks    = comm_translate_ranks_mpi,
+      .bcast_callback     = comm_bcast_callback_mpi,
+      .allgather_callback = comm_allgather_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -169,6 +177,17 @@ struct mpi_communicator_message {
 
    enum yac_message_priority priority;
    unsigned request_idx;
+};
+
+struct temp_allgather_data {
+  unsigned count;
+  unsigned tag;
+  enum yac_message_priority priority;
+  enum yac_comm_data_type data_type;
+  unsigned step;
+  void * buffer, * buffer_p_recv, * buffer_p_send;
+  void * user_data;
+  func_recv_callback allgather_callback;
 };
 
 //! global requests of all priorities
@@ -1177,6 +1196,97 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
 
   comm_recv_callback_mpi(count, data_type, root, tag, comm, user_data,
                          bcast_callback, NULL, priority);
+}
+
+static void ring_allgather_callback(struct communicator * comm,
+                                    struct comm_message msg,
+                                    void * user_data) {
+
+  struct mpi_communicator * comm_mpi = (struct mpi_communicator*)comm;
+
+  struct temp_allgather_data * temp_data =
+    (struct temp_allgather_data*)user_data;
+
+  unsigned comm_rank = comm_mpi->rank;
+  unsigned comm_size = comm_mpi->size;
+  unsigned step = temp_data->step;
+  temp_data->step <<= 1;
+
+  // copy data into buffer
+  memcpy(temp_data->buffer_p_recv, msg.buffer,
+         msg.count * get_data_type_size(msg.type));
+  temp_data->buffer_p_recv = (char*)(temp_data->buffer_p_recv) +
+                             msg.count * get_data_type_size(msg.type);
+
+  // if all data has been gathered
+  if (step >= comm_size) {
+
+    // copy data into correct order
+    memcpy(temp_data->buffer, ((char*)(temp_data->buffer)) + comm_size *
+           temp_data->count * get_data_type_size(msg.type), comm_mpi->rank *
+           temp_data->count * get_data_type_size(msg.type));
+
+    msg.buffer = temp_data->buffer;
+    msg.src_rank = comm_rank;
+    msg.count = temp_data->count * comm_size;
+
+    if (temp_data->allgather_callback)
+      temp_data->allgather_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data);
+    free(msg.buffer);
+
+  } else {
+
+    unsigned exchange_count = MIN(step, comm_size - step) * temp_data->count;
+
+    // send local data
+    unsigned dst_rank = (comm_size + comm_rank - step) % comm_size;
+    comm_bsend_mpi(temp_data->buffer_p_send, exchange_count, msg.type, dst_rank,
+                   msg.tag, comm);
+
+    // receive remote data
+    unsigned src_rank = (comm_rank + step) % comm_size;
+    comm_recv_callback_mpi(exchange_count, msg.type, src_rank, msg.tag, comm,
+                           user_data, ring_allgather_callback, NULL,
+                           temp_data->priority);
+  }
+}
+
+static void comm_allgather_callback_mpi(void * send_buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback allgather_callback,
+                                        enum yac_message_priority priority) {
+
+  struct mpi_communicator * comm_mpi = (struct mpi_communicator*)comm;
+
+  struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+  temp_data->count = count;
+  temp_data->step = 1;
+  temp_data->data_type = data_type;
+  temp_data->tag = tag;
+  temp_data->priority = priority;
+  temp_data->buffer = malloc(get_data_type_size(data_type) * count *
+                             (comm_mpi->size + comm_mpi->rank));
+  temp_data->buffer_p_send = ((char*)temp_data->buffer) +
+                             get_data_type_size(data_type) * count *
+                             comm_mpi->rank;
+  temp_data->buffer_p_recv = temp_data->buffer_p_send;
+  temp_data->user_data = user_data;
+  temp_data->allgather_callback = allgather_callback;
+
+  struct comm_message temp_msg;
+  temp_msg.buffer = send_buffer;
+  temp_msg.type = data_type;
+  temp_msg.count = count;
+  temp_msg.tag = tag;
+  temp_msg.dst_rank = comm_mpi->rank;
+  temp_msg.src_rank = comm_mpi->rank;
+
+  ring_allgather_callback(comm, temp_msg, temp_data);
 }
 
 static void comm_finalize_mpi() {
