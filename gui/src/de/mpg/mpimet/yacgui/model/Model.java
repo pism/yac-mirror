@@ -25,6 +25,7 @@ public class Model {
 		
 		public Component component;
 		public List<TransientGridRef> transientGridRefs;
+		
 		public int lastSelectedTransientPanelIndex;
 
 		public Side() {
@@ -76,7 +77,6 @@ public class Model {
 	 *            which side (LEFT or RIGHT), or null if we load the next after two components
 	 */
 	public void loadComponent(Component component, Align align) {
-		
 		if (align != null && checkComponentOverwrite(align)) {
 			resetData(align);
 		}

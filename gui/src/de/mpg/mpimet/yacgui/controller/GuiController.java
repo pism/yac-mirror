@@ -203,7 +203,7 @@ public class GuiController {
 			return;
 		}
 
-		Component component;
+		Component component = null;
 		try {
 			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath(), XmlType.COMPONENT);
 			component = domHandler.buildComponent();
@@ -230,24 +230,20 @@ public class GuiController {
 
 		switch (state) {
 		case EMPTY:
-			if (align.isLeft()) {
-				// EMPTY -> LEFT_LOADED
+			if (align.isLeft()) { // EMPTY -> LEFT_LOADED
 				goToStateLeftLoaded();
-			} else {
-				// EMPTY -> RIGHT_LOADED
+			} else {	// EMPTY -> RIGHT_LOADED
 				goToStateRightLoaded();
 			}
 			break;
 		case LEFT_LOADED:
-			if (align.isRight()) {
-				// LEFT_LOADED -> FULLY_LOADED
+			if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}
 			break;
 		case RIGHT_LOADED:
-			if (align.isLeft()) {
-				// RIGHT_LOADED -> FULLY_LOADED
+			if (align.isLeft()) {	// RIGHT_LOADED -> FULLY_LOADED
 				goToStateFullyLoaded();
 				fileStatus.edit();
 			}

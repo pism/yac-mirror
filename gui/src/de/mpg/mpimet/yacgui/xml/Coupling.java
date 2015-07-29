@@ -38,6 +38,7 @@ public class Coupling {
 		components = new HashMap<Integer, Component>();
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
+		
 		dates = Default.DATES;
 		timestepUnit = Default.TIMESTEP_UNIT;
 		couples = new HashMap<String, Couple>();

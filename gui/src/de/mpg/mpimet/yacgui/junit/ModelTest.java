@@ -56,10 +56,9 @@ public class ModelTest extends Model {
 	@Before
 	public void setUp() throws Exception {
 		if (dummyComponent == null) {
-			dummyComponent = new Component(0, "", "", "",
-					new HashMap<Integer, TransientGridRef>(),
-					new HashMap<Integer, Transient>(),
-					new HashMap<Integer, Grid>());
+			dummyComponent = new Component(0, "", "", "", new HashMap<Integer, TransientGridRef>());
+			dummyComponent.setTransients(new HashMap<Integer, Transient>());
+			dummyComponent.setGrids(new HashMap<Integer, Grid>());
 		}
 	}
 
