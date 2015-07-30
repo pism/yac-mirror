@@ -344,6 +344,21 @@ void yac_comm_bcast_callback(void * buffer, unsigned count,
                                 user_data, bcast_callback, priority);
 }
 
+void yac_comm_gatherv_callback(void * send_buffer, unsigned * counts,
+                               enum yac_comm_data_type data_type, unsigned root,
+                               unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback gatherv_callback,
+                               enum yac_message_priority priority) {
+
+   if (comm->vtable->gatherv_callback == NULL)
+      yac_internal_abort_message("ERROR: comm_gatherv_callback not implemented",
+                                 __FILE__, __LINE__);
+
+   comm->vtable->gatherv_callback(send_buffer, counts, data_type, root, tag,
+                                  comm, user_data, gatherv_callback, priority);
+}
+
 void yac_comm_allgather_callback(void * send_buffer, unsigned count,
                                  enum yac_comm_data_type data_type,
                                  unsigned tag, struct communicator * comm,

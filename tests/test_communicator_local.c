@@ -56,6 +56,9 @@ void bcast_callback(struct communicator * comm, struct comm_message message,
 // callback functions passed to yac_comm_allgather_callback
 void allgather_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
+// callback functions passed to yac_comm_gatherv_callback
+void gatherv_callback(struct communicator * comm, struct comm_message message,
+                      void * orig_data);
 // callback functions passed to yac_comm_allgatherv_callback
 void allgatherv_callback(struct communicator * comm, struct comm_message message,
                          void * orig_data);
@@ -310,6 +313,23 @@ int main (void) {
         for (unsigned i = 0; i < yac_get_comm_size(comm); ++i)
           if (user_data[2 + i] != i)
             PUT_ERR("error in yac_comm_bcast_callback\n");
+      }
+
+      { // test gatherv with callback
+
+        unsigned data[1] = {0};
+        unsigned tag = 1;
+        unsigned counts[1] = {1};
+        unsigned root = 0;
+        unsigned user_data[2] = {root, 0};
+
+        yac_comm_gatherv_callback(data, counts, COMM_UINT, root, tag, comm,
+                                  user_data, gatherv_callback,
+                                  MSG_PRIO_HIGH);
+        yac_comm_wait(comm, tag);
+
+        if (user_data[1] != yac_get_comm_size(comm))
+          PUT_ERR("error in yac_comm_gatherv_callback\n");
       }
 
       { // test allgather with callback
@@ -607,6 +627,34 @@ int main (void) {
         }
       }
 
+      { // test gatherv with callback
+
+        struct communicator * comms[2] = {comm_a, comm_b};
+
+        unsigned data[2][2] = {{0}, {1, 2}};
+        unsigned tag = 1;
+        unsigned counts[2] = {1, 2};
+
+        // for all possible root's
+        for (unsigned i = 0; i < 2; ++i) {
+
+          unsigned root = i;
+
+          unsigned user_data[2] = {root, 0};
+
+          // for all ranks
+          for (unsigned j = 0; j < 2; ++j)
+            yac_comm_gatherv_callback(data[j], counts, COMM_UINT, root, tag,
+                                      comms[j], user_data, gatherv_callback,
+                                      MSG_PRIO_HIGH);
+          for (unsigned j = 0; j < 2; ++j)
+            yac_comm_wait(comms[j], tag);
+
+          if (user_data[1] != 2)
+            PUT_ERR("error in yac_comm_gatherv_callback\n");
+        }
+      }
+
       { // test allgather with callback
 
         struct communicator * comms[2] = {comm_a, comm_b};
@@ -750,6 +798,39 @@ int main (void) {
           }
         }
 
+        { // test gatherv with callback
+
+          unsigned total_size = (comm_size * (comm_size + 1)) / 2;
+          unsigned * data = malloc(total_size * sizeof(*data));
+          for (unsigned i = 0; i < total_size; ++i) data[i] = i;
+
+          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
+
+          unsigned tag = 1;
+
+          // for all possible root's
+          for (unsigned root = 0; root < comm_size; ++root) {
+
+            unsigned user_data[2] = {root, 0};
+
+            // for all ranks
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_gatherv_callback(data + (i * (i + 1))/2, counts, COMM_UINT,
+                                        root, tag, comms[i], user_data,
+                                        (func)?gatherv_callback:NULL, MSG_PRIO_HIGH);
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_wait(comms[i], tag);
+
+            if (func)
+              if (user_data[1] != comm_size)
+                PUT_ERR("error in yac_comm_gatherv_callback\n");
+          }
+
+          free(counts);
+          free(data);
+        }
+
         { // test allgather with callback
 
           unsigned * data = malloc(2 * comm_size * sizeof(*data));
@@ -862,6 +943,31 @@ void bcast_callback(struct communicator * comm, struct comm_message message,
     if (data[i] != i) PUT_ERR("error in message.buffer\n");
 
   ((unsigned *)orig_data + 2)[rank] = rank;
+}
+
+void gatherv_callback(struct communicator * comm, struct comm_message message,
+                     void * orig_data) {
+
+  unsigned root = ((unsigned *)orig_data)[0];
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned count = (comm_rank == root)?(comm_size * (comm_size + 1) / 2):(0);
+  unsigned * buffer = (unsigned*)(message.buffer);
+
+  if (count != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < count; ++i)
+    if (buffer[i] != i)
+      PUT_ERR("error in message.buffer\n");
+
+  if ((count == 0) && (buffer != NULL))
+    PUT_ERR("error in message.buffer\n");
+
+  ++((unsigned *)orig_data)[1];
 }
 
 void allgather_callback(struct communicator * comm, struct comm_message message,
