@@ -58,6 +58,7 @@ test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
 endif
 
 test_SCRIPTS_ =						\
+        test_global_search_parallel.sh			\
         test_interpolation_method_parallel.sh		\
         test_field_interpolation_parallel.sh		\
         test_field_interpolation_parallel2.sh		\
@@ -101,6 +102,7 @@ noinst_PROGRAMS =                                      \
         test_loncxlonc.x                               \
         test_geometry.x                                \
         test_global_search.x                           \
+        test_global_search_parallel.x                  \
         test_grid.x                                    \
         test_grid_bnd_circle.x                         \
         test_init_final.x                              \
@@ -257,6 +259,8 @@ test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel
 test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c
 
 test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c tests.c
+
+test_global_search_parallel_x_SOURCES = test_global_search_parallel.c tests.c
 
 test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.c
 
