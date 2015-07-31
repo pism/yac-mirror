@@ -156,6 +156,14 @@ struct global_search_tags {
    unsigned global_search_send_multi_match_cells;
    unsigned global_search_recv_multi_match_cells_header;
    unsigned global_search_recv_multi_match_cells;
+   unsigned global_search_send_overlapping_ranks;
+   unsigned global_search_recv_overlapping_ranks;
+   unsigned global_search_send_num_overlapping_ranks;
+   unsigned global_search_recv_num_overlapping_ranks;
+   unsigned global_search_gatherv_overlapping_ranks;
+   unsigned global_search_scatterv_overlapping_ranks;
+   unsigned global_search_allgather_num_overlapping_ranks;
+   unsigned global_search_bcast_num_overlapping_ranks;
 };
 
 struct tgt_search_result {
@@ -256,6 +264,19 @@ struct temp_receive_grid_data {
    unsigned buffer_int_size;
 };
 
+struct temp_overlappping_ranks_data {
+
+   struct intermediate_global_search_data * search_data;
+   unsigned * tgt_rank_indices;
+};
+
+struct temp_recv_overlapping_ranks_data {
+
+   struct intermediate_global_search_data * search_data;
+   unsigned * num_src_per_tgt;
+  
+};
+
 static void generate_tag_string(char * buf, char const * domain_a,
                                 char const * domain_b, char const * type,
                                 char const * tag_str) {
@@ -287,6 +308,8 @@ void generate_global_search_tags(struct global_search_tags * tags,
    char const * str_global_search_results                  = "results";
    char const * str_global_search_multi_match_cells_header = "multi match cells header";
    char const * str_global_search_multi_match_cells        = "multi match cells";
+   char const * str_global_search_overlapping_ranks        = "overlapping ranks";
+   char const * str_global_search_num_overlapping_ranks    = "num overlapping ranks";
 
    unsigned max_tag_strlen;
 
@@ -408,6 +431,38 @@ void generate_global_search_tags(struct global_search_tags * tags,
    generate_tag_string(str_buf, domain_b_name, domain_a_name,
                        str_global_search, str_global_search_multi_match_cells);
    tags->global_search_recv_multi_match_cells = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_overlapping_ranks);
+   tags->global_search_send_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_overlapping_ranks);
+   tags->global_search_recv_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_a_name,
+                       str_global_search, str_global_search_overlapping_ranks);
+   tags->global_search_gatherv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_b_name,
+                       str_global_search, str_global_search_overlapping_ranks);
+   tags->global_search_scatterv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+                       str_global_search, str_global_search_num_overlapping_ranks);
+   tags->global_search_send_num_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+                       str_global_search, str_global_search_num_overlapping_ranks);
+   tags->global_search_recv_num_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, domain_a_name, domain_a_name,
+                       str_global_search, str_global_search_num_overlapping_ranks);
+   tags->global_search_allgather_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
+
+   generate_tag_string(str_buf, domain_b_name, domain_b_name,
+                       str_global_search, str_global_search_num_overlapping_ranks);
+   tags->global_search_bcast_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    free(str_buf);
 }
@@ -1276,6 +1331,83 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
 }
 
 static
+void global_search_gatherv_overlapping_ranks_callback(
+  struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+
+  struct intermediate_global_search_data * search_data =
+    (struct intermediate_global_search_data *)user_data;
+  struct global_search * search = search_data->search;
+  struct communicator * comm = search->comm;
+
+  unsigned remote_domain_root = search->remote_domain_ranks[0];
+
+  // compute the root process of the remote domain
+  for (unsigned i = 1; i < search->remote_domain_size; ++i)
+    if (remote_domain_root > search->remote_domain_ranks[i])
+      remote_domain_root = search->remote_domain_ranks[i];
+
+  // send number of overlapping ranks to remote root
+  yac_comm_bsend(msg.buffer, msg.count, COMM_UINT, remote_domain_root,
+                 search->tags.global_search_send_overlapping_ranks, comm);
+
+  decrement_num_open_target_requests(search_data);
+}
+
+static
+void global_search_allgather_num_overlapping_ranks_callback(
+  struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+
+  struct temp_overlappping_ranks_data * temp_data =
+    (struct temp_overlappping_ranks_data*)user_data;
+  struct intermediate_global_search_data * search_data = temp_data->search_data;
+  struct global_search * search = search_data->search;
+  struct communicator * comm = search->comm;
+
+  // find the root of the local domain
+  unsigned local_domain_root_idx = 0;
+  unsigned local_domain_root =
+    search->local_domain_ranks[local_domain_root_idx];
+
+  for (unsigned i = 1; i < search->local_domain_size; ++i) {
+    if (local_domain_root > search->local_domain_ranks[i]) {
+      local_domain_root_idx = i;
+      local_domain_root = search->local_domain_ranks[local_domain_root_idx];
+    }
+  }
+
+  unsigned is_root = yac_get_comm_rank(domain_comm) == local_domain_root_idx;
+
+  // if root
+  if (is_root) {
+
+    unsigned remote_domain_root = search->remote_domain_ranks[0];
+
+    // compute the root process of the remote domain
+    for (unsigned i = 1; i < search->remote_domain_size; ++i)
+      if (remote_domain_root > search->remote_domain_ranks[i])
+        remote_domain_root = search->remote_domain_ranks[i];
+
+    // send number of overlapping ranks to remote root
+    yac_comm_bsend(msg.buffer, search->local_domain_size, COMM_UINT,
+                   remote_domain_root,
+                   search->tags.global_search_send_num_overlapping_ranks, comm);
+  }
+
+  // gatherv overlapping ranks
+  yac_comm_gatherv_callback(temp_data->tgt_rank_indices, msg.buffer, COMM_UINT,
+                            local_domain_root_idx,
+                            search->tags.global_search_gatherv_overlapping_ranks,
+                            domain_comm, search_data,
+                            (is_root)?global_search_gatherv_overlapping_ranks_callback:NULL,
+                            MSG_PRIO_HIGH);
+
+  if (!is_root) decrement_num_open_target_requests(search_data);
+
+  free(temp_data->tgt_rank_indices);
+  free(temp_data);
+}
+
+static
 void global_search_bcast_extents_cont_callback(
   struct communicator * domain_comm, struct comm_message msg, void * user_data) {
 
@@ -1305,6 +1437,11 @@ void global_search_bcast_extents_cont_callback(
 
   double * extent_buffer_p = extent_buffer;
 
+  unsigned * tgt_rank_indices =
+    malloc(search->remote_domain_size * sizeof(*tgt_rank_indices));
+
+  unsigned num_target_requests = 0;
+
   for (unsigned i = 0; i < search->remote_domain_size; ++i) {
 
     unsigned num_remote_extents = extent_buffer_sizes[i] / 6;
@@ -1333,17 +1470,21 @@ void global_search_bcast_extents_cont_callback(
 
     free(extents);
 
-    unsigned cell_data_header[4];
-
-    cell_data_header[0] = num_matching_cells;
-    cell_data_header[1] = send_buffer_dble_size;
-    cell_data_header[2] = send_buffer_int_size;
-    cell_data_header[3] = 0;
-
-    unsigned remote_rank = search->remote_domain_ranks[i];
-
     // send matching cell data to source process
     if (num_matching_cells > 0) {
+
+      unsigned cell_data_header[4];
+
+      cell_data_header[0] = num_matching_cells;
+      cell_data_header[1] = send_buffer_dble_size;
+      cell_data_header[2] = send_buffer_int_size;
+      cell_data_header[3] = 0;
+
+      unsigned remote_rank = search->remote_domain_ranks[i];
+
+      tgt_rank_indices[num_target_requests] = i;
+
+      num_target_requests++;
 
       unsigned buffer_size =
         yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm) +
@@ -1351,6 +1492,9 @@ void global_search_bcast_extents_cont_callback(
       char * buffer = malloc(buffer_size);
 
       cell_data_header[3] = buffer_size;
+
+      yac_comm_bsend(cell_data_header, 4, COMM_UINT, remote_rank,
+                     search->tags.global_search_send_grid_data_header, comm);
 
       int position = 0;
 
@@ -1370,14 +1514,27 @@ void global_search_bcast_extents_cont_callback(
                              search_data, global_search_receive_results_callback,
                              NULL, MSG_PRIO_LOW);
 
-    } else
+    } else {
       decrement_num_open_target_requests(search_data);
-
-    yac_comm_bsend(cell_data_header, 4, COMM_UINT, remote_rank,
-                   search->tags.global_search_send_grid_data_header, comm);
+    }
 
     free(send_buffer_dble);
     free(send_buffer_int);
+  }
+
+  {
+    struct temp_overlappping_ranks_data * temp_data =
+      malloc(1 * sizeof(*temp_data));
+
+    temp_data->search_data = search_data;
+    temp_data->tgt_rank_indices = tgt_rank_indices;
+
+    // allgather number of overlapping ranks
+    yac_comm_allgather_callback(
+      &num_target_requests, 1, COMM_UINT,
+      search->tags.global_search_allgather_num_overlapping_ranks, domain_comm,
+      temp_data, global_search_allgather_num_overlapping_ranks_callback,
+      MSG_PRIO_HIGH);
   }
 
   free(extent_buffer);
@@ -1496,6 +1653,155 @@ void global_search_gather_extents(struct communicator * domain_comm,
 }
 
 static
+void global_search_scatterv_overlapping_ranks_callback
+   (struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+
+  struct intermediate_global_search_data * search_data =
+    (struct intermediate_global_search_data*)user_data;
+  struct global_search * search = search_data->search;
+  struct communicator * comm = search->comm;
+
+  unsigned * tgt_rank_indices =((unsigned*)(msg.buffer));
+
+  unsigned i = 0;
+
+  for (; i < msg.count; ++i) {
+    // set up receive for header of cell data matching local extents
+    // from the source
+    yac_comm_recv_callback(4, COMM_UINT,
+                           search->remote_domain_ranks[tgt_rank_indices[i]],
+                           search->tags.global_search_recv_grid_data_header,
+                           comm, search_data,
+                           global_search_receive_grid_callback, NULL,
+                           MSG_PRIO_LOW);
+  }
+
+  for (; i < search->remote_domain_size; ++i)
+    decrement_num_open_source_requests(search_data);
+}
+
+static
+void global_search_bcast_num_overlapping_ranks_callback
+   (struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+
+  struct intermediate_global_search_data * search_data =
+    (struct intermediate_global_search_data*)user_data;
+  struct global_search * search = search_data->search;
+
+  // find the root of the local domain
+  unsigned local_domain_root_idx = 0;
+  unsigned local_domain_root =
+    search->local_domain_ranks[local_domain_root_idx];
+
+  for (unsigned i = 1; i < search->local_domain_size; ++i) {
+    if (local_domain_root > search->local_domain_ranks[i]) {
+      local_domain_root_idx = i;
+      local_domain_root = search->local_domain_ranks[local_domain_root_idx];
+    }
+  }
+
+  // set up scatterv for the remote target domain rank indice that overlap with
+  // the local process
+  yac_comm_scatterv_callback(NULL, msg.buffer, COMM_UINT, local_domain_root_idx,
+                             search->tags.global_search_scatterv_overlapping_ranks,
+                             domain_comm, search_data,
+                             global_search_scatterv_overlapping_ranks_callback,
+                             MSG_PRIO_HIGH);
+}
+
+static
+void global_search_recv_overlapping_ranks_callback
+   (struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  struct temp_recv_overlapping_ranks_data * temp_data =
+    (struct temp_recv_overlapping_ranks_data *)user_data;
+  struct intermediate_global_search_data * search_data = temp_data->search_data;
+  struct global_search * search = search_data->search;
+  struct communicator * domain_comm = yac_get_domain_comm(search->local_domain);
+
+  unsigned * src_rank_indices_per_tgt = (unsigned*)(msg.buffer);
+  unsigned * tgt_rank_indices_per_src =
+    malloc(msg.count * sizeof(*tgt_rank_indices_per_src));
+  unsigned * num_tgt_per_src =
+    calloc(search->local_domain_size, sizeof(*num_tgt_per_src));
+  unsigned * offsets = malloc(search->local_domain_size * sizeof(*offsets));
+
+  for (unsigned i = 0; i < msg.count; ++i)
+    ++num_tgt_per_src[src_rank_indices_per_tgt[i]];
+
+  offsets[0] = 0;
+  for (unsigned i = 1; i < search->local_domain_size; ++i)
+    offsets[i] = offsets[i-1] + num_tgt_per_src[i-1];
+
+  unsigned offset = 0;
+
+  for (unsigned i = 0; i < search->remote_domain_size; ++i) {
+    for (unsigned j = 0; j < temp_data->num_src_per_tgt[i]; ++j, ++offset) {
+      tgt_rank_indices_per_src[offsets[src_rank_indices_per_tgt[offset]]] = i;
+      ++offsets[src_rank_indices_per_tgt[offset]];
+    }
+  }
+
+  // broadcast number of target ranks overlapping with each source rank
+  yac_comm_bcast_callback(num_tgt_per_src, search->local_domain_size, COMM_UINT,
+                          yac_get_comm_rank(domain_comm),
+                          search->tags.global_search_bcast_num_overlapping_ranks,
+                          domain_comm, search_data, NULL, MSG_PRIO_HIGH);
+
+  // scatterv tgt_rank_indices_per_src
+  yac_comm_scatterv_callback(tgt_rank_indices_per_src, num_tgt_per_src,
+                             COMM_UINT, yac_get_comm_rank(domain_comm),
+                             search->tags.global_search_scatterv_overlapping_ranks,
+                             domain_comm, search_data,
+                             global_search_scatterv_overlapping_ranks_callback,
+                             MSG_PRIO_HIGH);
+
+  free(offsets);
+  free(num_tgt_per_src);
+  free(tgt_rank_indices_per_src);
+  free(temp_data->num_src_per_tgt);
+  free(temp_data);
+}
+
+static
+void global_search_receive_num_overlapping_ranks_callback
+   (struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  struct intermediate_global_search_data * search_data =
+    (struct intermediate_global_search_data *)user_data;
+  struct global_search * search = search_data->search;
+
+  unsigned num_total_overlaps = 0;
+
+  for (unsigned i = 0; i < msg.count; ++i)
+    num_total_overlaps += ((unsigned*)(msg.buffer))[i];
+
+  struct temp_recv_overlapping_ranks_data * temp_data =
+    malloc(1 * sizeof(*temp_data));
+
+  temp_data->num_src_per_tgt =
+    malloc(msg.count * sizeof(*(temp_data->num_src_per_tgt)));
+  memcpy(temp_data->num_src_per_tgt, msg.buffer,
+         msg.count * sizeof(*(temp_data->num_src_per_tgt)));
+  temp_data->search_data = search_data;
+
+  unsigned remote_domain_root = search->remote_domain_ranks[0];
+
+  // compute the root process of the remote domain
+  for (unsigned i = 1; i < search->remote_domain_size; ++i)
+    if (remote_domain_root > search->remote_domain_ranks[i])
+      remote_domain_root = search->remote_domain_ranks[i];
+
+  // set up recv for the source domain ranks indices that overlap with each
+  // target process
+  yac_comm_recv_callback(num_total_overlaps, COMM_UINT, remote_domain_root,
+                         search->tags.global_search_recv_overlapping_ranks,
+                         comm, temp_data,
+                         global_search_recv_overlapping_ranks_callback, NULL,
+                         MSG_PRIO_HIGH);
+}
+
+static
 void global_search_allgather_num_subdomains
    (struct communicator * domain_comm, struct comm_message msg, void * user_data) {
 
@@ -1550,14 +1856,33 @@ void global_search_allgather_num_subdomains
 
   free(extents);
 
-  for (unsigned i = 0; i < search->remote_domain_size; ++i) {
-     // set up receive for header of cell data matching local extents
-     // from the source
-     yac_comm_recv_callback(4, COMM_UINT, search->remote_domain_ranks[i],
-                            search->tags.global_search_recv_grid_data_header,
-                            comm, search_data,
-                            global_search_receive_grid_callback, NULL,
-                            MSG_PRIO_LOW);
+  if (is_root) {
+
+    unsigned remote_domain_root = search->remote_domain_ranks[0];
+
+    // compute the root process of the remote domain
+    for (unsigned i = 1; i < search->remote_domain_size; ++i)
+      if (remote_domain_root > search->remote_domain_ranks[i])
+        remote_domain_root = search->remote_domain_ranks[i];
+
+    // set up receive for number of source processes overlapping with target
+    // processes
+    yac_comm_recv_callback(search->remote_domain_size, COMM_UINT,
+                           remote_domain_root,
+                           search->tags.global_search_recv_num_overlapping_ranks,
+                           comm, search_data,
+                           global_search_receive_num_overlapping_ranks_callback,
+                           NULL, MSG_PRIO_HIGH);
+  } else {
+
+    // set up broadcast for number of target ranks overlapping with each source
+    // process
+    yac_comm_bcast_callback(NULL, search->local_domain_size, COMM_UINT,
+                            local_domain_root_idx,
+                            search->tags.global_search_bcast_num_overlapping_ranks,
+                            domain_comm, search_data,
+                            global_search_bcast_num_overlapping_ranks_callback,
+                            MSG_PRIO_HIGH);
   }
 }
 
@@ -1601,10 +1926,10 @@ void global_search_bcast_domain_ranks_cont
    memcpy(search->remote_domain_ranks, msg.buffer,
           search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
 
+   search_data->num_open_target_requests =
+      (search->local_domain_is_target)?(search->remote_domain_size + 1):0;
    search_data->num_open_source_requests =
       (search->local_domain_is_source)?search->remote_domain_size:0;
-   search_data->num_open_target_requests =
-      (search->local_domain_is_target)?search->remote_domain_size:0;
 
    if (search->local_domain_is_source) {
 
@@ -1901,7 +2226,23 @@ void yac_enddef_global_search(struct global_search * search) {
       yac_comm_wait(search->comm,
                     search->tags.global_search_recv_multi_match_cells_header) ||
       yac_comm_wait(search->comm,
-                    search->tags.global_search_recv_multi_match_cells));
+                    search->tags.global_search_recv_multi_match_cells) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_overlapping_ranks) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_overlapping_ranks) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_gatherv_overlapping_ranks) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_scatterv_overlapping_ranks) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_num_overlapping_ranks) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_recv_num_overlapping_ranks) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_allgather_num_overlapping_ranks) ||
+      yac_comm_wait(domain_comm,
+                    search->tags.global_search_bcast_num_overlapping_ranks));
 
    if (search->local_domain_is_source) {
       // sort ranks of all processes that have an overlap with the local rank
