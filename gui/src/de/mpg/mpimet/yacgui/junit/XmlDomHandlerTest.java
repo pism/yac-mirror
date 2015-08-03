@@ -207,7 +207,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertNotNull("Coupling is null", coupling);
 
 			// <components>
-			Map<Integer, Component> components = coupling.getComponents();
+			Map<Integer, Component> components = coupling.getComponentsMap();
 			assertNotNull("components map is null", components);
 			assertTrue("components map size is expected to be 3", components.size() == 3);
 			Component component1 = components.get(1);
@@ -386,7 +386,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			writeCouplingToFile(destination, coupling);
 			XmlDomHandler newDomHandler = new XmlDomHandler(destination.getPath(), XmlType.COUPLING);
 			Coupling newCoupling = newDomHandler.buildCoupling();
-			assertEquals(coupling.getComponents(), newCoupling.getComponents());
+			assertEquals(coupling.getComponentsMap(), newCoupling.getComponentsMap());
 			assertEquals(coupling.getTransients(), newCoupling.getTransients());
 			assertEquals(coupling.getGrids(), newCoupling.getGrids());
 			assertEquals(coupling.getDates(), newCoupling.getDates());

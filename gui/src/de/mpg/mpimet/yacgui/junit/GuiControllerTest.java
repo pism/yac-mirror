@@ -1049,7 +1049,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING_TEST));
 		fileStatus.edit();
-		saveCoupling();
+		saveCoupling(false);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1060,7 +1060,7 @@ public class GuiControllerTest extends GuiController {
 	public void testFileStatus_saveCouplingAs() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
-		saveCouplingAs();
+		saveCoupling(true);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1072,7 +1072,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		saveCoupling();
+		saveCoupling(false);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1084,7 +1084,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		saveCouplingAs();
+		saveCoupling(true);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());

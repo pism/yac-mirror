@@ -1,13 +1,11 @@
 package de.mpg.mpimet.yacgui.xml;
 
-import java.util.Comparator;
-
 /**
  * Java representation of {@code <transient_grid_ref>} xml element.
  * 
- * @author Teresa Holfeld
+ * @author Maxim Yastremsky, Teresa Holfeld
  */
-public class TransientGridRef {
+public class TransientGridRef implements Comparable<TransientGridRef> {
 	
 	/** ID of this TransientGridRef */
 	private int id;
@@ -115,15 +113,8 @@ public class TransientGridRef {
 		return true;
 	}
 	
-	/**
-	 * Compares two TransientGridRef by their transientRef value.
-	 */
-	public static Comparator<TransientGridRef> transientRefComparator = 
-			new Comparator<TransientGridRef>() {
-		
-		@Override
-		public int compare(TransientGridRef transientGridRef1, TransientGridRef transientGridRef2) {
-			return (transientGridRef1.transientRef - transientGridRef2.transientRef);
-		}
-	};
+	@Override
+	public int compareTo(TransientGridRef o) {
+		return id - o.id;
+	}
 }

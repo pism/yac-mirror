@@ -18,7 +18,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.utils.Default;
-import de.mpg.mpimet.yacgui.utils.Helper;
+import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
@@ -134,7 +134,7 @@ public class InterpolationPanel extends JPanel {
 		
 		comboBoxPanel.add(comboBox);
 		
-		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
+		ImageIcon clearIcon = Utils.createImageIcon("/img/cross.png");
 		clearButton = new JButton(clearIcon);
 		clearButton.addActionListener(new ActionListener() {
 			

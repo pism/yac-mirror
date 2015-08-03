@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import de.mpg.mpimet.yacgui.utils.Default;
-import de.mpg.mpimet.yacgui.utils.Helper;
+import de.mpg.mpimet.yacgui.utils.Utils;
 
 /**
  * Java representation of main {@code <coupling>} xml element.
@@ -178,10 +178,10 @@ public class Coupling {
 	public void addCouple(Couple couple) {
 		int component1Id = couple.getComponent1Id();
 		int component2Id = couple.getComponent2Id();
-		couples.put(Helper.createCoupleId(component1Id, component2Id), couple);
+		couples.put(Utils.getCoupleId(component1Id, component2Id), couple);
 	}
 
-	public Map<Integer, Component> getComponents() {
+	public Map<Integer, Component> getComponentsMap() {
 		return components;
 	}
 

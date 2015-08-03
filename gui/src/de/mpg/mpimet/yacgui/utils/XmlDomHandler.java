@@ -262,7 +262,7 @@ public class XmlDomHandler {
 		for (int i = 0; i < coupleNodes.getLength(); i++) {
 			Element coupleElement = (Element) coupleNodes.item(i);
 			Couple couple = parseCouple(coupleElement);
-			couples.put(Helper.createCoupleId(couple.getComponent1Id(), couple.getComponent2Id()), couple);
+			couples.put(Utils.getCoupleId(couple.getComponent1Id(), couple.getComponent2Id()), couple);
 		}
 		
 		Coupling coupling = new Coupling(stdoutRedirect, rootRedirect, components, transients, grids, dates, timestepUnit, couples);
@@ -446,8 +446,8 @@ public class XmlDomHandler {
 			redirectElement.setAttribute(Dom.Attribute.REDIRECT_OF_ROOT, String.valueOf(coupling.isRootRedirect()));
 			
 			// <component>
-			List<Component> components = new ArrayList<Component>(coupling.getComponents().values());
-			Helper.sortByComponentId(components);
+			List<Component> components = new ArrayList<Component>(coupling.getComponentsMap().values());
+			Utils.sortByComponentId(components);
 			for (Component component : components) {
 				Element componentElement = doc.createElement(Dom.COMPONENT);
 				componentsElement.appendChild(componentElement);
@@ -481,7 +481,7 @@ public class XmlDomHandler {
 				Map<Integer, TransientGridRef> transientGridRefs = component.getTransientGridRefs();
 				List<TransientGridRef> transientGridRefList = new ArrayList<TransientGridRef>(
 						transientGridRefs.values());
-				Helper.sortByTransientRef(transientGridRefList);
+				Utils.sortByTransientGridRefId(transientGridRefList);
 				
 				for (TransientGridRef transientGridRef : transientGridRefList) {
 					Element transientGridRefElement = doc.createElement(Dom.TRANSIENT_GRID_REF);

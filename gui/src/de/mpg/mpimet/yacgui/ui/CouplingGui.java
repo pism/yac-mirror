@@ -326,7 +326,7 @@ public class CouplingGui extends JFrame {
 		fileSave.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				guiController.saveCoupling();
+				guiController.saveCoupling(false);
 			}
 		});
 		fileSave.setEnabled(false);
@@ -337,7 +337,7 @@ public class CouplingGui extends JFrame {
 		fileSaveAs.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				guiController.saveCouplingAs();
+				guiController.saveCoupling(true);
 			}
 		});
 		fileSaveAs.setEnabled(false);

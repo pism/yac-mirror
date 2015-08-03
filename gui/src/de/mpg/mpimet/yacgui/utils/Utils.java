@@ -21,14 +21,27 @@ import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 
 /**
- * Helper class for doing some static operations.
+ * Utils class.
  * 
- * @author teresa
+ * @author Maxim Yastremsky
  */
-public class Helper {
+public class Utils {
 
-	public static String createCoupleId(int component1Id, int component2Id) {
-		return String.valueOf(component1Id) + "-" + String.valueOf(component2Id);
+	/**
+	 * Returns string id (form of <id1>-<id2>) for possible couple between components. Keeps track
+	 * of ascending order of components' ids in the final string.
+	 * 
+	 * @param comp1Id
+	 * @param comp2Id
+	 * 
+	 * @return String id of from 
+	 */
+	public static String getCoupleId(int comp1Id, int comp2Id) {
+		if (comp1Id < comp2Id) {
+			return String.valueOf(comp1Id) + "-" + String.valueOf(comp2Id);
+		} else {
+			return String.valueOf(comp2Id) + "-" + String.valueOf(comp1Id);
+		}
 	}
 
 	/**
@@ -60,23 +73,21 @@ public class Helper {
 	}
 
 	/**
-	 * Sorts a given List of TransientGridRef by their transientRef values. 
-	 * Creates a new List that copies the given List's values, sorts them, and 
-	 * returns this new list. The given input list will not be manipulated.
+	 * Returns a new sorted (by transientGridRef Id) copy of passed TransientGridRefs.
 	 * 
 	 * @param transientGridRefs
 	 * @return new list of given TransientGridRef, sorted by their transientRef
 	 */
-	public static List<TransientGridRef> sortByTransientRef(List<TransientGridRef> transientGridRefs) {
-		List<TransientGridRef> sorted = new ArrayList<TransientGridRef>(transientGridRefs);
-		Collections.sort(sorted, TransientGridRef.transientRefComparator);
-		return sorted;
+	public static List<TransientGridRef> sortByTransientGridRefId(List<TransientGridRef> transientGridRefs) {
+		List<TransientGridRef> result = new ArrayList<TransientGridRef>(transientGridRefs);
+		Collections.sort(result);
+		return result;
 	}
 	
 	public static List<Component> sortByComponentId(List<Component> components) {
-		List<Component> sorted = new ArrayList<Component>(components);
-		Collections.sort(sorted, Component.idComparator);
-		return sorted;
+		List<Component> result = new ArrayList<Component>(components);
+		Collections.sort(result);
+		return result;
 	}
 	
 	/**

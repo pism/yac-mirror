@@ -22,6 +22,8 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.AbstractTableModel;
 
+import de.mpg.mpimet.yacgui.model.Model;
+import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 
@@ -51,23 +53,32 @@ public class SelectComponentsDialog extends JDialog {
 	private JTable couplesTable;
 	private CouplesTableModel couplesTableModel;
 
-	private boolean ignoringTableSelectionEvents;
-	protected boolean ignoringComponentsSelectionEvents;
+	private boolean ignoringCoupleSelectionEvents;
+	private boolean ignoringComponentsSelectionEvents;
 	
-	public SelectComponentsDialog(Map<Integer, Component> componentsMap, Map<String, Couple> couplesMap, 
-			String leftLoadedCompName, String rightLoadedCompName) {
+	public interface SelectComponentsDialogActionsListener {
+		void onComponentsSelected(int leftCompId, int rightCompId);
+		void onSelectComponentsDialogClosed();
+	}
+	
+	private SelectComponentsDialogActionsListener dialogActionsListener;
+
+	private Model model;
+
+	private JButton applyButton;
+	
+	public SelectComponentsDialog(SelectComponentsDialogActionsListener listener, Model model) {
 		super();
 		
-		this.componentsMap = componentsMap;
-		this.couplesMap = couplesMap;
+		this.dialogActionsListener = listener;
+		this.model = model;
 		
 		setTitle(TITLE);
 		setPreferredSize(new Dimension(DIALOG_WIDTH, DIALOG_HEIGHT));
 		setContentPane(createContentPane());
 		pack();
 		
-		leftCompList.setSelectedValue(leftLoadedCompName, true);
-		rightCompList.setSelectedValue(rightLoadedCompName, true);
+		updateInfoFromModel();
 	}
 	
 	private JPanel createContentPane() {
@@ -76,9 +87,7 @@ public class SelectComponentsDialog extends JDialog {
 		mainPanel.setLayout(new GridBagLayout());
 		mainPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		
-		String[] componentNameArray = getComponentsNameArray();
-		
-		leftCompList = new JList<String>(componentNameArray);
+		leftCompList = new JList<String>();
 		leftCompList.setLayoutOrientation(JList.VERTICAL);
 		JScrollPane listScroller = new JScrollPane(leftCompList);
 		listScroller.setBorder(BorderFactory.createTitledBorder(TITLE_LEFT_COMPONENT));
@@ -90,7 +99,7 @@ public class SelectComponentsDialog extends JDialog {
 		c.fill = GridBagConstraints.BOTH;
 		mainPanel.add(listScroller, c);
 		
-		rightCompList = new JList<String>(componentNameArray);
+		rightCompList = new JList<String>();
 		rightCompList.setLayoutOrientation(JList.VERTICAL);
 		listScroller = new JScrollPane(rightCompList);
 		listScroller.setBorder(BorderFactory.createTitledBorder(TITLE_RIGHT_COMPONENT));
@@ -113,14 +122,16 @@ public class SelectComponentsDialog extends JDialog {
 				String leftSel = leftCompList.getSelectedValue();
 				String rightSel = rightCompList.getSelectedValue();
 				
+				applyButton.setEnabled(leftSel != null && rightSel != null);
+				
 				if (e.getSource() == leftCompList && leftSel != null && leftSel.equals(rightSel)) {
 					rightCompList.clearSelection();
 				} else if (e.getSource() == rightCompList && rightSel != null && rightSel.equals(leftSel)) {
 					leftCompList.clearSelection();
 				}
 				
-				Integer firstComponentId = getComponentIdByName(leftSel);
-				Integer secondComponentId = getComponentIdByName(rightSel);
+				int firstComponentId = getComponentIdByName(leftSel);
+				int secondComponentId = getComponentIdByName(rightSel);
 				
 				String coupleMapId = firstComponentId + "-" + secondComponentId;
 				
@@ -141,8 +152,7 @@ public class SelectComponentsDialog extends JDialog {
 		leftCompList.addListSelectionListener(mutualExclusiveSelectionListener);
 		rightCompList.addListSelectionListener(mutualExclusiveSelectionListener);
 		
-		couplesTableModel = new CouplesTableModel();
-		couplesTable = new JTable(couplesTableModel);
+		couplesTable = new JTable();
 		couplesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 		JScrollPane scrollPane = new JScrollPane(couplesTable);
 		couplesTable.setFillsViewportHeight(true);
@@ -161,7 +171,7 @@ public class SelectComponentsDialog extends JDialog {
 			
 			@Override
 			public void valueChanged(ListSelectionEvent e) {
-				if (ignoringTableSelectionEvents) {
+				if (ignoringCoupleSelectionEvents) {
 					return;
 				}
 				
@@ -181,11 +191,15 @@ public class SelectComponentsDialog extends JDialog {
 		
 		JPanel buttonsPanel = new JPanel();
 		
-		final JButton applyButton = new JButton(LABEL_APPLY);
+		applyButton = new JButton(LABEL_APPLY);
 		applyButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
-				//TODO set current selected components in main window
+				if (dialogActionsListener != null) {
+					int leftCompId = getComponentIdByName(leftCompList.getSelectedValue());
+					int rightCompId = getComponentIdByName(rightCompList.getSelectedValue());
+					dialogActionsListener.onComponentsSelected(leftCompId, rightCompId);
+				}
 			}
 		});
 		buttonsPanel.add(applyButton);
@@ -194,6 +208,9 @@ public class SelectComponentsDialog extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				SelectComponentsDialog.this.dispose();
+				if (dialogActionsListener != null) {
+					dialogActionsListener.onSelectComponentsDialogClosed();
+				}
 			}
 		});
 		buttonsPanel.add(closeButton);
@@ -209,8 +226,26 @@ public class SelectComponentsDialog extends JDialog {
 		return mainPanel;
 	}
 	
+	public void updateInfoFromModel() {
+		
+		componentsMap = model.getCoupling().getComponentsMap();
+		couplesMap = model.getCoupling().getCouples();
+		
+		ignoringCoupleSelectionEvents = true;
+		couplesTableModel = new CouplesTableModel();
+		couplesTable.setModel(couplesTableModel);
+		ignoringCoupleSelectionEvents = false;
+
+		String[] componentNameArray = getComponentsNameArray();
+		leftCompList.setListData(componentNameArray);
+		rightCompList.setListData(componentNameArray);
+		
+		leftCompList.setSelectedValue(model.getComponentName(Align.LEFT), true);
+		rightCompList.setSelectedValue(model.getComponentName(Align.RIGHT), true);
+	}
+	
 	private void setCouplesTableSelectionAt(Couple couple) {
-		ignoringTableSelectionEvents = true;
+		ignoringCoupleSelectionEvents = true;
 		
 		if (couple == null) {
 			couplesTable.clearSelection();
@@ -219,7 +254,7 @@ public class SelectComponentsDialog extends JDialog {
 			couplesTable.setRowSelectionInterval(index, index);
 		}
 		
-		ignoringTableSelectionEvents = false;
+		ignoringCoupleSelectionEvents = false;
 	}
 
 	private String[] getComponentsNameArray() {
@@ -232,7 +267,7 @@ public class SelectComponentsDialog extends JDialog {
 		return componentNameArray;
 	}
 	
-	private Integer getComponentIdByName(String componentName) {
+	private int getComponentIdByName(String componentName) {
 		for (Integer key : componentsMap.keySet()) {
 			if (componentsMap.get(key).getName().equals(componentName)) {
 				return key;

@@ -1,6 +1,5 @@
 package de.mpg.mpimet.yacgui.xml;
 
-import java.util.Comparator;
 import java.util.Map;
 
 /**
@@ -8,7 +7,7 @@ import java.util.Map;
  * 
  * @author Maxim Yastremsky
  */
-public class Component {
+public class Component implements Comparable<Component> {
 	
 	private int id;
 	private String name;
@@ -23,16 +22,6 @@ public class Component {
 	
 	/** Grid.id : Grid. Only for component.xsd */
 	private Map<Integer, Grid> grids;
-	
-	/**
-	 * Compares two Component by their id value.
-	 */
-	public static Comparator<Component> idComparator = new Comparator<Component>() {
-		@Override
-		public int compare(Component component1, Component component2) {
-			return (component1.id - component2.id);
-		}
-	};
 	
 	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs) {
 		this.id = id;
@@ -156,5 +145,10 @@ public class Component {
 			return false;
 		}
 		return true;
+	}
+
+	@Override
+	public int compareTo(Component o) {
+		return id - o.id;
 	}
 }

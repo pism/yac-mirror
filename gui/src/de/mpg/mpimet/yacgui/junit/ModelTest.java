@@ -18,7 +18,7 @@ import org.junit.rules.ExpectedException;
 
 import de.mpg.mpimet.yacgui.model.Model;
 import de.mpg.mpimet.yacgui.utils.Align;
-import de.mpg.mpimet.yacgui.utils.Helper;
+import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
@@ -80,13 +80,13 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
-			transientGridRefs = Helper
-					.sortByTransientRef(transientGridRefs);
-			assertTrue(leftSide.transientGridRefs.equals(transientGridRefs));
+			transientGridRefs = Utils
+					.sortByTransientGridRefId(transientGridRefs);
+			assertTrue(leftSide.sortedTransientGridRefs.equals(transientGridRefs));
 
 			int id = component.getId();
-			assertTrue(coupling.getComponents().containsKey(id));
-			Component couplingComponent = coupling.getComponents().get(id);
+			assertTrue(coupling.getComponentsMap().containsKey(id));
+			Component couplingComponent = coupling.getComponentsMap().get(id);
 			assertTrue(couplingComponent.getTransientGridRefs().equals(
 					component.getTransientGridRefs()));
 			assertTrue(coupling.getTransients().equals(
@@ -109,13 +109,13 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component.getTransientGridRefs().values());
-			transientGridRefs = Helper
-					.sortByTransientRef(transientGridRefs);
-			assertTrue(rightSide.transientGridRefs.equals(transientGridRefs));
+			transientGridRefs = Utils
+					.sortByTransientGridRefId(transientGridRefs);
+			assertTrue(rightSide.sortedTransientGridRefs.equals(transientGridRefs));
 
 			int id = component.getId();
-			assertTrue(coupling.getComponents().containsKey(id));
-			Component couplingComponent = coupling.getComponents().get(id);
+			assertTrue(coupling.getComponentsMap().containsKey(id));
+			Component couplingComponent = coupling.getComponentsMap().get(id);
 			assertTrue(couplingComponent.getTransientGridRefs().equals(
 					component.getTransientGridRefs()));
 			assertTrue(coupling.getTransients().equals(
@@ -145,13 +145,13 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs = Helper
-					.sortByTransientRef(transientGridRefs);
-			assertTrue(leftSide.transientGridRefs.equals(transientGridRefs));
+			transientGridRefs = Utils
+					.sortByTransientGridRefId(transientGridRefs);
+			assertTrue(leftSide.sortedTransientGridRefs.equals(transientGridRefs));
 
 			int id = component2.getId();
-			assertTrue(coupling.getComponents().containsKey(id));
-			Component couplingComponent = coupling.getComponents().get(id);
+			assertTrue(coupling.getComponentsMap().containsKey(id));
+			Component couplingComponent = coupling.getComponentsMap().get(id);
 			assertTrue(couplingComponent.getTransientGridRefs().equals(
 					component2.getTransientGridRefs()));
 			assertTrue(coupling.getTransients().equals(
@@ -180,13 +180,13 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs = Helper
-					.sortByTransientRef(transientGridRefs);
-			assertTrue(rightSide.transientGridRefs.equals(transientGridRefs));
+			transientGridRefs = Utils
+					.sortByTransientGridRefId(transientGridRefs);
+			assertTrue(rightSide.sortedTransientGridRefs.equals(transientGridRefs));
 
 			int id = component2.getId();
-			assertTrue(coupling.getComponents().containsKey(id));
-			Component couplingComponent = coupling.getComponents().get(id);
+			assertTrue(coupling.getComponentsMap().containsKey(id));
+			Component couplingComponent = coupling.getComponentsMap().get(id);
 			assertTrue(couplingComponent.getTransientGridRefs().equals(
 					component2.getTransientGridRefs()));
 			assertTrue(coupling.getTransients().equals(
@@ -217,45 +217,45 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs2 = Helper
-					.sortByTransientRef(transientGridRefs2);
-			assertTrue(rightSide.transientGridRefs.equals(transientGridRefs2));
+			transientGridRefs2 = Utils
+					.sortByTransientGridRefId(transientGridRefs2);
+			assertTrue(rightSide.sortedTransientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
-			transientGridRefs1 = Helper
-					.sortByTransientRef(transientGridRefs1);
-			assertTrue(leftSide.transientGridRefs.equals(transientGridRefs1));
+			transientGridRefs1 = Utils
+					.sortByTransientGridRefId(transientGridRefs1);
+			assertTrue(leftSide.sortedTransientGridRefs.equals(transientGridRefs1));
 
 			int idRight = component2.getId();
 			int idLeft = component1.getId();
-			assertTrue(coupling.getComponents().containsKey(idRight));
-			assertTrue(coupling.getComponents().containsKey(idLeft));
+			assertTrue(coupling.getComponentsMap().containsKey(idRight));
+			assertTrue(coupling.getComponentsMap().containsKey(idLeft));
 
-			Component couplingComponentRight = coupling.getComponents().get(
+			Component couplingComponentRight = coupling.getComponentsMap().get(
 					idRight);
-			Component couplingComponentLeft = coupling.getComponents().get(
+			Component couplingComponentLeft = coupling.getComponentsMap().get(
 					idLeft);
 			assertTrue(couplingComponentRight.getTransientGridRefs().equals(
 					component2.getTransientGridRefs()));
 			assertTrue(couplingComponentLeft.getTransientGridRefs().equals(
 					component1.getTransientGridRefs()));
 
-			List<String> transientsRight = Helper
+			List<String> transientsRight = Utils
 					.getTransientStandardNames(component2.getTransients());
-			List<String> transientsLeft = Helper
+			List<String> transientsLeft = Utils
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(Helper.transientsContainAll(
+			assertTrue(Utils.transientsContainAll(
 					coupling.getTransients(), transientsRight));
-			assertTrue(Helper.transientsContainAll(
+			assertTrue(Utils.transientsContainAll(
 					coupling.getTransients(), transientsLeft));
 
-			List<String> gridsRight = Helper.getAliasNames(component2
+			List<String> gridsRight = Utils.getAliasNames(component2
 					.getGrids());
-			List<String> gridsLeft = Helper.getAliasNames(component1
+			List<String> gridsLeft = Utils.getAliasNames(component1
 					.getGrids());
-			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
 					gridsRight));
-			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
 					gridsLeft));
 		} catch (XmlDomHandlerException e) {
 			e.printStackTrace();
@@ -282,45 +282,45 @@ public class ModelTest extends Model {
 
 			List<TransientGridRef> transientGridRefs2 = new ArrayList<TransientGridRef>(
 					component2.getTransientGridRefs().values());
-			transientGridRefs2 = Helper
-					.sortByTransientRef(transientGridRefs2);
-			assertTrue(rightSide.transientGridRefs.equals(transientGridRefs2));
+			transientGridRefs2 = Utils
+					.sortByTransientGridRefId(transientGridRefs2);
+			assertTrue(rightSide.sortedTransientGridRefs.equals(transientGridRefs2));
 			List<TransientGridRef> transientGridRefs1 = new ArrayList<TransientGridRef>(
 					component1.getTransientGridRefs().values());
-			transientGridRefs1 = Helper
-					.sortByTransientRef(transientGridRefs1);
-			assertTrue(leftSide.transientGridRefs.equals(transientGridRefs1));
+			transientGridRefs1 = Utils
+					.sortByTransientGridRefId(transientGridRefs1);
+			assertTrue(leftSide.sortedTransientGridRefs.equals(transientGridRefs1));
 
 			int idRight = component2.getId();
 			int idLeft = component1.getId();
-			assertTrue(coupling.getComponents().containsKey(idRight));
-			assertTrue(coupling.getComponents().containsKey(idLeft));
+			assertTrue(coupling.getComponentsMap().containsKey(idRight));
+			assertTrue(coupling.getComponentsMap().containsKey(idLeft));
 
-			Component couplingComponentRight = coupling.getComponents().get(
+			Component couplingComponentRight = coupling.getComponentsMap().get(
 					idRight);
-			Component couplingComponentLeft = coupling.getComponents().get(
+			Component couplingComponentLeft = coupling.getComponentsMap().get(
 					idLeft);
 			assertTrue(couplingComponentRight.getTransientGridRefs().equals(
 					component2.getTransientGridRefs()));
 			assertTrue(couplingComponentLeft.getTransientGridRefs().equals(
 					component1.getTransientGridRefs()));
 
-			List<String> transientsRight = Helper
+			List<String> transientsRight = Utils
 					.getTransientStandardNames(component2.getTransients());
-			List<String> transientsLeft = Helper
+			List<String> transientsLeft = Utils
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(Helper.transientsContainAll(
+			assertTrue(Utils.transientsContainAll(
 					coupling.getTransients(), transientsRight));
-			assertTrue(Helper.transientsContainAll(
+			assertTrue(Utils.transientsContainAll(
 					coupling.getTransients(), transientsLeft));
 
-			List<String> gridsRight = Helper.getAliasNames(component2
+			List<String> gridsRight = Utils.getAliasNames(component2
 					.getGrids());
-			List<String> gridsLeft = Helper.getAliasNames(component1
+			List<String> gridsLeft = Utils.getAliasNames(component1
 					.getGrids());
-			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
 					gridsRight));
-			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
 					gridsLeft));
 		} catch (XmlDomHandlerException e) {
 			e.printStackTrace();
@@ -342,14 +342,14 @@ public class ModelTest extends Model {
 			assertTrue(activeCoupleId == null);
 
 			// Coupling should have values
-			assertTrue(coupling.getComponents().containsKey(component1.getId()));
-			List<String> transientStandardNames = Helper
+			assertTrue(coupling.getComponentsMap().containsKey(component1.getId()));
+			List<String> transientStandardNames = Utils
 					.getTransientStandardNames(component1.getTransients());
-			assertTrue(Helper.transientsContainAll(
+			assertTrue(Utils.transientsContainAll(
 					coupling.getTransients(), transientStandardNames));
-			List<String> aliasNames = Helper.getAliasNames(component1
+			List<String> aliasNames = Utils.getAliasNames(component1
 					.getGrids());
-			assertTrue(Helper.gridsContainAll(coupling.getGrids(),
+			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
 					aliasNames));
 		} catch (XmlDomHandlerException e) {
 			e.printStackTrace();
@@ -528,7 +528,7 @@ public class ModelTest extends Model {
 			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
 			Couple couple = new ArrayList<Couple>(coupling.getCouples()
 					.values()).get(0);
-			loadCouple(couple);
+			loadComponents(couple.getComponent1Id(), couple.getComponent2Id());
 
 			// tests
 			assertTrue(coupling.getCouples().size() == 1);

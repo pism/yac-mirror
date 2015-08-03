@@ -22,12 +22,14 @@ import de.mpg.mpimet.yacgui.ui.TransientPanel;
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
+import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog.SelectComponentsDialogActionsListener;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
+import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -35,9 +37,9 @@ import de.mpg.mpimet.yacgui.xml.TransientCouple;
 /**
  * Main controller  including most of the logic to build a couple from two components
  * 
- * @author Teresa Holfeld, Maxim Yastremsky
+ * @author Maxim Yastremsky, Teresa Holfeld
  */
-public class GuiController {
+public class GuiController implements SelectComponentsDialogActionsListener {
 
 	/** Singleton instance of GuiController */
 	private static GuiController instance;
@@ -50,6 +52,8 @@ public class GuiController {
 	protected FileStatus fileStatus;
 	
 	private List<Connection> selectedConnections;
+
+	private SelectComponentsDialog selectComponentDialog;
 
 	/**
 	 * Represents the state the GUI is in.<br>
@@ -117,7 +121,7 @@ public class GuiController {
 				DialogOption option = gui.showSaveOverwriteCancelDialog();
 				// YES = "Save"
 				if (option == DialogOption.YES) {
-					saveCoupling();
+					saveCoupling(false);
 				}
 				// CANCEL = "Cancel"
 				else if (option == DialogOption.CANCEL) {
@@ -153,6 +157,7 @@ public class GuiController {
 
 		// parsing worked, now load Coupling into GUI
 		model.loadCoupling(coupling);
+		
 		updateGuiWithCoupling();
 		updateGlassPaneWithConnections();
 		
@@ -160,6 +165,10 @@ public class GuiController {
 		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
 
 		goToStateFullyLoaded();
+		
+		if (selectComponentDialog != null) {
+			selectComponentDialog.updateInfoFromModel();
+		}
 	}
 
 	/**
@@ -212,8 +221,8 @@ public class GuiController {
 			return;
 		}
 		
-		if (model.getCoupling().getComponents().size() > 0) {
-			Map<Integer, Component> componentsMap = model.getCoupling().getComponents();
+		if (model.getCoupling().getComponentsMap().size() > 0) {
+			Map<Integer, Component> componentsMap = model.getCoupling().getComponentsMap();
 			
 			for (Map.Entry<Integer, Component> entry : componentsMap.entrySet()) {
 				
@@ -250,37 +259,14 @@ public class GuiController {
 			break;
 		case FULLY_LOADED:
 			// FULLY_LOADED -> FULLY_LOADED
-			model.createNewCouple();
-			goToStateFullyLoaded();
 			fileStatus.edit();
 			break;
 		default:
 			break;
 		}
-	}
-
-	/**
-	 * TODO: to think about refactoring of this similar two methods
-	 * Save coupling as new file.
-	 */
-	public void saveCouplingAs() {
-		File destination = XmlFileChooser.chooseFileSave(gui.getContentPanel());
-		if (destination == null) {
-			return;
-		}
-		saveFileInfo(destination);
-		fileStatus = new FileStatus(gui);
-		try {
-			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
-			model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
-			model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
-			
-			XmlDomHandler.writeCouplingToFile(destination, model.getCoupling());
-			
-			fileStatus.save();
-		} catch (XmlDomHandlerException e) {
-			ConsoleErrorHandler.error(e.getMessage());
-			return;
+		
+		if (selectComponentDialog != null) {
+			selectComponentDialog.updateInfoFromModel();
 		}
 	}
 
@@ -288,22 +274,27 @@ public class GuiController {
 	 * Save coupling to known file location.<br>
 	 * If no file location is set, "save as" dialog will be opened.
 	 */
-	public void saveCoupling() {
-		if (saveDestination == null) {
-			saveCouplingAs();
-		} else {
-			try {
-				model.getCoupling().setDates(gui.getSettingsPanel().getDates());
-				model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
-				model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
-
-				XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
-				
-				fileStatus.save();
-			} catch (XmlDomHandlerException e) {
-				ConsoleErrorHandler.error(e.getMessage());
+	public void saveCoupling(boolean saveAs) {
+		if (saveAs || saveDestination == null ) {
+			File destination = XmlFileChooser.chooseFileSave(gui.getContentPanel());
+			if (destination == null) {
 				return;
 			}
+			saveFileInfo(destination);
+			fileStatus = new FileStatus(gui);
+		}
+		
+		try {
+			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+			model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+			model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
+
+			XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
+			
+			fileStatus.save();
+		} catch (XmlDomHandlerException e) {
+			ConsoleErrorHandler.error(e.getMessage());
+			return;
 		}
 	}
 	
@@ -348,9 +339,6 @@ public class GuiController {
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			Connection connection = model.addConnection(sourceAlign, sourceIndex, index);
 			
-			TransientCouple transientCouple = model.getTransientCouple(connection);
-			connection.setHavingInterpolations(!transientCouple.getInterpolations().isEmpty());
-			
 			glassPane.addConnectionArrow(connection);
 			pairTransientPanels(connection);
 			
@@ -372,7 +360,9 @@ public class GuiController {
 		TransientPanel panel2 = panel1.getPairedPanel();
 		
 		panel1.setPairedWith(null);
-		panel2.setPairedWith(null);
+		if (panel2 != null) {
+			panel2.setPairedWith(null);
+		}
 	}
 
 	/**
@@ -604,8 +594,8 @@ public class GuiController {
 			public void run() {
 				// make connections for transient couples
 				for (Connection c : model.getConnections()) {
-					check(c.getSourceAlign(), c.getSourceIndex());
-					check(c.getTargetAlign(), c.getTargetIndex());
+					checkTransientCheckBox(c.getSourceAlign(), c.getSourceIndex());
+					checkTransientCheckBox(c.getTargetAlign(), c.getTargetIndex());
 					glassPane.addConnectionArrow(c);
 					pairTransientPanels(c);
 				}
@@ -630,7 +620,7 @@ public class GuiController {
 	 * @param index
 	 *            of transient panel
 	 */
-	private void check(Align align, int index) {
+	private void checkTransientCheckBox(Align align, int index) {
 		gui.getComponentPanel(align).setCheckBoxChecked(index, true);
 	}
 
@@ -642,7 +632,7 @@ public class GuiController {
 	 * @param index
 	 *            of transient panel
 	 */
-	private void uncheck(Align align, int index) {
+	private void uncheckTransientCheckBox(Align align, int index) {
 		gui.getComponentPanel(align).setCheckBoxChecked(index, false);
 	}
 
@@ -655,7 +645,7 @@ public class GuiController {
 	private void uncheckUnconnectedTransientCheckBoxes(Align align) {
 		for (int i = 0; i < model.getSize(align); i++) {
 			if (!model.isConnectedAt(align, i)) {
-				uncheck(align, i);
+				uncheckTransientCheckBox(align, i);
 			}
 		}
 	}
@@ -706,10 +696,22 @@ public class GuiController {
 	}
 
 	public void showSelectComponentsDialog() {
-		SelectComponentsDialog dialog = new SelectComponentsDialog(model.getCoupling().getComponents(),
-				model.getCoupling().getCouples(), model.getComponentName(Align.LEFT), model.getComponentName(Align.RIGHT));
-		dialog.setLocationRelativeTo(gui);
-		dialog.setVisible(true);
+		if (selectComponentDialog == null) {
+			selectComponentDialog = new SelectComponentsDialog(this, model);
+			selectComponentDialog.setLocationRelativeTo(gui);
+			selectComponentDialog.setVisible(true);
+		} else {
+			//prevent building a new dialog, instead bring the previous dialog to front
+			java.awt.EventQueue.invokeLater(new Runnable() {
+				@Override
+				public void run() {
+					if (selectComponentDialog != null) {
+						selectComponentDialog.toFront();
+						selectComponentDialog.repaint();
+					}
+				}
+			});
+		}
 	}
 
 	public boolean hasDefaultCouplingParams() {
@@ -722,5 +724,23 @@ public class GuiController {
 	
 	public TransientCouple getDefaultCouplingParams() {
 		return model.getDefaultCouplingParameter();
+	}
+
+	@Override
+	public void onComponentsSelected(int leftCompId, int rightCompId) {
+		model.loadComponents(leftCompId, rightCompId);
+		
+		gui.resetGlassPane();
+		
+		updateGuiWithCoupling();
+		updateGlassPaneWithConnections();
+
+		resetLastSelectedTransientPanelIndices();
+		enableAllCheckBoxes();
+	}
+
+	@Override
+	public void onSelectComponentsDialogClosed() {
+		selectComponentDialog = null;
 	}
 }
