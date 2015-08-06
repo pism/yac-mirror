@@ -1,6 +1,6 @@
 //#define VERBOSE
 /**
- * @file task_list.c
+ * @file toy_mpiom_ocn.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -434,7 +434,7 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
                               num_vertices_per_cell, cell_to_vertex,
                               x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
-  // determine local rang
+  // determine local rank
   int num_cells_per_process = (*num_cells + size - 1)/size;
   int local_start = rank * num_cells_per_process;
   int num_local_cells = MIN(num_cells_per_process,
@@ -586,39 +586,6 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
   *num_cells = part_num_cells;
   free(required_cells);
   free(global_to_local_vertex);
-}
-
-void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs) {
-
-  int flag = num_points[0] > num_points[1];
-  float ratio = (flag)?((float)(num_points[0]) / (float)(num_points[1])) :
-                ((float)(num_points[1]) / (float)(num_points[1]));
-
-  int prev_num_procs[2];
-  float curr_proc_ratio, prev_proc_ratio;
-
-  prev_num_procs[!flag] = total_num_procs;
-  prev_num_procs[flag] = 1;
-
-  prev_proc_ratio = total_num_procs;
-  curr_proc_ratio = total_num_procs;
-
-  for (int i = total_num_procs-1; i > 0; --i) {
-
-    if (total_num_procs%i == 0) {
-
-      curr_proc_ratio = (float)(i) / (float)(total_num_procs/i);
-
-      if (fabs(ratio - curr_proc_ratio) < fabs(ratio - prev_proc_ratio)) {
-        prev_num_procs[!flag] = i;
-        prev_num_procs[flag] = total_num_procs/i;
-        prev_proc_ratio = curr_proc_ratio;
-      }
-    }
-  }
-
-  num_procs[0] = prev_num_procs[0];
-  num_procs[1] = prev_num_procs[1];
 }
 
 #else
