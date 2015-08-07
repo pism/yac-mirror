@@ -250,10 +250,16 @@ static void get_mpiom_vertices ( int ncid,
   int nbr_atts;                       // number of attributes
 
   status = nc_inq_varid (ncid, "lon_bounds", &glon_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) {
+    status = nc_inq_varid (ncid, "lon_bnds", &glon_id);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   status = nc_inq_varid (ncid, "lat_bounds", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) {
+    status = nc_inq_varid (ncid, "lat_bnds", &glat_id);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
   if (status != NC_NOERR) handle_error(status);
@@ -452,7 +458,10 @@ static void get_mpiom_cell_mask ( int ncid,
   int nbr_atts;                       // number of attributes
 
   status = nc_inq_varid (ncid, "var1", &mask_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (status != NC_NOERR) {
+      status = nc_inq_varid (ncid, "zo", &mask_id);
+      if (status != NC_NOERR) handle_error(status);
+  }
 
   status = nc_inq_var (ncid, mask_id, 0, &this_mask_type, &mask_ndims, mask_dimids, &nbr_atts);
   if (status != NC_NOERR) handle_error(status);
@@ -464,7 +473,7 @@ static void get_mpiom_cell_mask ( int ncid,
      exit(EXIT_FAILURE);
   }
 
-  /* get size of arrays */
+  /*  /po	et size of arrays */
 
   size_t * start;
   size_t * dimlen_mask;
