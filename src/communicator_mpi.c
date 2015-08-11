@@ -49,6 +49,8 @@
 
 #ifdef USE_MPI
 
+char datarep[10] = "external32";
+
 struct mpi_communicator {
 
    struct communicator_vtable * vtable;
@@ -1067,11 +1069,15 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   int size;
+   MPI_Aint asize;
 
-   mpi_err_handler(MPI_Pack_size(count, get_mpi_datatype(type), mpi_comm->comm,
-                                 &size), mpi_comm->comm);
+   mpi_err_handler(MPI_Pack_external_size(datarep, count, get_mpi_datatype(type),
+                                          &asize), mpi_comm->comm);
+   int size = (int) asize;
 
+   if ( size != asize)
+     yac_internal_abort_message("ERROR: Conversion in comm_pack_size_mpi does not work!",
+                                        __FILE__, __LINE__);
    return size;
 }
 
@@ -1080,10 +1086,22 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
                           int out_buffer_size, int * position,
                           struct communicator * comm) {
 
+   MPI_Aint a_out_buffer_size = (MPI_Aint) out_buffer_size;
+   MPI_Aint a_position        = (MPI_Aint)(*position);
+
+   if ( *position != a_position || a_out_buffer_size != out_buffer_size )
+     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
+                                        __FILE__, __LINE__);
+
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   mpi_err_handler(MPI_Pack(in_buffer, in_count, get_mpi_datatype(type), out_buffer,
-                            out_buffer_size, position, mpi_comm->comm), mpi_comm->comm);
+   mpi_err_handler(MPI_Pack_external(datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
+                                     a_out_buffer_size, &a_position), mpi_comm->comm);
+   *position = (int) a_position;
+
+   if ( *position != a_position )
+     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
+                                        __FILE__, __LINE__);
 }
 
 static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
@@ -1093,8 +1111,20 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   mpi_err_handler(MPI_Unpack(in_buffer, in_size, position, out_buffer, out_count,
-                              get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
+   MPI_Aint a_in_size = (MPI_Aint) in_size;
+   MPI_Aint a_position = (MPI_Aint)(*position);
+
+   if ( *position != a_position || a_in_size != in_size )
+     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
+                                        __FILE__, __LINE__);
+
+   mpi_err_handler(MPI_Unpack_external(datarep, in_buffer, a_in_size, &a_position, out_buffer, out_count,
+                                       get_mpi_datatype(type)), mpi_comm->comm);
+   *position = (int) a_position;
+
+   if ( *position != a_position )
+     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
+                                        __FILE__, __LINE__);
 }
 
 static void comm_translate_ranks_mpi(struct communicator * comm_a,
