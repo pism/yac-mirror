@@ -148,6 +148,13 @@ static void comm_allgatherv_callback_mpi(void * send_buffer, unsigned * counts,
                                          void * user_data,
                                          func_recv_callback allgatherv_callback,
                                          enum yac_message_priority priority);
+static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
+                                       enum yac_comm_data_type data_type,
+                                       unsigned root, unsigned tag,
+                                       struct communicator * comm,
+                                       void * user_data,
+                                       func_recv_callback scatterv_callback,
+                                       enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -175,7 +182,8 @@ static struct communicator_vtable
       .bcast_callback      = comm_bcast_callback_mpi,
       .gatherv_callback    = comm_gatherv_callback_mpi,
       .allgather_callback  = comm_allgather_callback_mpi,
-      .allgatherv_callback = comm_allgatherv_callback_mpi
+      .allgatherv_callback = comm_allgatherv_callback_mpi,
+      .scatterv_callback   = comm_scatterv_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -222,6 +230,14 @@ struct temp_allgatherv_data {
   void * buffer, * buffer_p_recv, * buffer_p_send;
   void * user_data;
   func_recv_callback allgatherv_callback;
+};
+
+struct temp_scatterv_data {
+  unsigned * counts;
+  unsigned root;
+  void * user_data;
+  enum yac_message_priority priority;
+  func_recv_callback scatterv_callback;
 };
 
 //! global requests of all priorities
@@ -1574,6 +1590,133 @@ static void comm_allgatherv_callback_mpi(void * send_buffer, unsigned * counts,
   temp_msg.src_rank = mpi_comm->rank;
 
   ring_allgatherv_callback(comm, temp_msg, temp_data);
+}
+
+static void recv_scatterv_callback(struct communicator * comm,
+                                   struct comm_message msg, void * user_data) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  struct temp_scatterv_data * temp_data =
+    (struct temp_scatterv_data*)user_data;
+
+  unsigned rel_rank =
+    (mpi_comm->size + mpi_comm->rank - temp_data->root) % mpi_comm->size;
+
+  unsigned step;
+
+  if (mpi_comm->rank == temp_data->root) {
+    step = 1;
+    while (step < mpi_comm->size) step <<= 1;
+  } else {
+    step = (msg.dst_rank - msg.src_rank + mpi_comm->size)%mpi_comm->size;
+  }
+
+  // for all sends
+  while (step >>= 1) {
+
+    if (rel_rank + step >= mpi_comm->size) continue;
+
+    unsigned count = 0;
+    unsigned send_offset = 0;
+
+    // compute send buffer offset
+    for (unsigned i = 0; i < step; ++i)
+      send_offset += temp_data->counts[(mpi_comm->rank + i)%mpi_comm->size];
+
+    send_offset *= get_data_type_size(msg.type);
+
+    for (unsigned i = 0; (i < step) && (rel_rank + i + step < mpi_comm->size); ++i)
+      count += temp_data->counts[(mpi_comm->rank + step + i)%mpi_comm->size];
+
+    comm_bsend_mpi(((char*)msg.buffer) + send_offset, count, msg.type,
+                   (mpi_comm->rank + step)%mpi_comm->size, msg.tag, comm);
+  }
+
+  // we can reuse the buffer in msg
+  msg.count = temp_data->counts[mpi_comm->rank];
+  msg.src_rank = temp_data->root;
+
+  if (temp_data->scatterv_callback)
+    temp_data->scatterv_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->counts);
+  free(temp_data);
+}
+
+static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
+                                       enum yac_comm_data_type data_type,
+                                       unsigned root, unsigned tag,
+                                       struct communicator * comm,
+                                       void * user_data,
+                                       func_recv_callback scatterv_callback,
+                                       enum yac_message_priority priority) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  struct temp_scatterv_data * temp_data = malloc(1 * sizeof(*temp_data));
+  temp_data->counts = malloc(mpi_comm->size * sizeof(*(temp_data->counts)));
+  memcpy(temp_data->counts, counts,
+         mpi_comm->size * sizeof(*(temp_data->counts)));
+  temp_data->root = root;
+  temp_data->user_data = user_data;
+  temp_data->priority = priority;
+  temp_data->scatterv_callback = scatterv_callback;
+
+  unsigned rel_rank = (mpi_comm->size + mpi_comm->rank - root) % mpi_comm->size;
+
+  // if this is root
+  if (mpi_comm->rank == root) {
+
+    unsigned total_count = 0;
+
+    for (unsigned i = 0; i < mpi_comm->size; ++i) total_count += counts[i];
+
+    if (root != 0) {
+
+      void * temp_send_buffer =
+        malloc(total_count * get_data_type_size(data_type));
+
+      unsigned offset = 0;
+      for (unsigned i = 0; i < mpi_comm->rank; ++i) offset += counts[i];
+
+      memcpy(temp_send_buffer, ((char*)send_buffer) + offset *
+             get_data_type_size(data_type), (total_count - offset) *
+             get_data_type_size(data_type));
+      memcpy(((char*)temp_send_buffer) + (total_count - offset) *
+             get_data_type_size(data_type), send_buffer, offset *
+             get_data_type_size(data_type));
+
+      send_buffer = temp_send_buffer;
+    }
+
+    struct comm_message temp_message;
+
+    temp_message.buffer = send_buffer;
+    temp_message.type = data_type;
+    temp_message.count = total_count;
+    temp_message.tag = tag;
+    temp_message.dst_rank = root;
+    temp_message.src_rank = root;
+
+    recv_scatterv_callback(comm, temp_message, temp_data);
+
+    if (root != 0) free(send_buffer);
+
+  } else {
+
+    // bit hack for Reset Lowest Set Bit
+    unsigned rel_recv_rank = rel_rank & (rel_rank - 1);
+    unsigned recv_rank = (rel_recv_rank + temp_data->root) % mpi_comm->size;
+    unsigned step = MIN(rel_rank - rel_recv_rank, mpi_comm->size - rel_rank);
+    unsigned recv_count = 0;
+
+    for (unsigned i = 0; i < step; ++i)
+      recv_count += counts[(mpi_comm->rank + i)%mpi_comm->size];
+
+    comm_recv_callback_mpi(recv_count, data_type, recv_rank, tag, comm,
+                           temp_data, recv_scatterv_callback, NULL, priority);
+  }
 }
 
 static void comm_finalize_mpi() {

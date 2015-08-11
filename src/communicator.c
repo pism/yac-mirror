@@ -389,6 +389,21 @@ void yac_comm_allgatherv_callback(void * send_buffer, unsigned * counts,
                                      user_data, allgatherv_callback, priority);
 }
 
+void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
+                               enum yac_comm_data_type data_type, unsigned root,
+                               unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback scatterv_callback,
+                               enum yac_message_priority priority) {
+
+   if (comm->vtable->scatterv_callback == NULL)
+      yac_internal_abort_message("ERROR: comm_scatterv_callback not implemented",
+                                 __FILE__, __LINE__);
+
+   comm->vtable->scatterv_callback(send_buffer, counts, data_type, root, tag,
+                                  comm, user_data, scatterv_callback, priority);
+}
+
 void yac_add_comm_finalize_callback(void (*callback)(void)) {
 
    for (int i = 0; i < num_finalize_callback; ++i)

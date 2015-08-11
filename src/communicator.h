@@ -157,6 +157,13 @@ struct communicator_vtable {
                                struct communicator * comm, void * user_data,
                                func_recv_callback allgather_callback,
                                enum yac_message_priority priority);
+
+   void (*scatterv_callback)(void * send_buffer, unsigned * counts, 
+                             enum yac_comm_data_type data_type, unsigned root,
+                             unsigned tag, struct communicator * comm,
+                             void * user_data,
+                             func_recv_callback scatterv_callback,
+                             enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -501,6 +508,31 @@ void yac_comm_allgatherv_callback(void * send_buffer, unsigned * counts,
                                   struct communicator * comm, void * user_data,
                                   func_recv_callback allgatherv_callback,
                                   enum yac_message_priority priority);
+
+/**
+ * scatters data from to process in the %communicator (similar to MPI_Scatterv)
+ * @param[in] send_buffer pointer to send buffer (only significant on root)
+ * @param[in] counts array containing number of elements to be received by each
+ *                   process (needs to be provided by all processes)
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] root rank of the process from which the data is scattered
+ * @param[in] tag tag for identifying the scatterv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to scatterv_callback if the
+ *                      respective routine is called
+ * @param[in] scatterv_callback pointer to a routine that is called once the
+ *                              scatterv operation is finished
+ * @param[in] priority priority of the scatterv operation
+ * @remarks while the scatterv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
+                                enum yac_comm_data_type data_type, unsigned root,
+                                unsigned tag, struct communicator * comm,
+                                void * user_data,
+                                func_recv_callback scatterv_callback,
+                                enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

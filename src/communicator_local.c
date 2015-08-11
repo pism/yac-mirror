@@ -168,6 +168,13 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
                                            void * user_data,
                                            func_recv_callback allgatherv_callback,
                                            enum yac_message_priority priority);
+static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
+                                         enum yac_comm_data_type data_type,
+                                         unsigned root, unsigned tag,
+                                         struct communicator * comm,
+                                         void * user_data,
+                                         func_recv_callback scatterv_callback,
+                                         enum yac_message_priority priority);
 static void comm_finalize_local();
 
 static struct communicator_vtable
@@ -195,7 +202,8 @@ static struct communicator_vtable
       .bcast_callback      = comm_bcast_callback_local,
       .gatherv_callback    = comm_gatherv_callback_local,
       .allgather_callback  = comm_allgather_callback_local,
-      .allgatherv_callback = comm_allgatherv_callback_local
+      .allgatherv_callback = comm_allgatherv_callback_local,
+      .scatterv_callback   = comm_scatterv_callback_local
    };
 
 static void remove_local_comm_message_from_list
@@ -1118,6 +1126,30 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
                               data_type, 0, tag, comm, user_data,
                               allgatherv_callback, priority);
   }
+}
+
+static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
+                                         enum yac_comm_data_type data_type,
+                                         unsigned root, unsigned tag,
+                                         struct communicator * comm,
+                                         void * user_data,
+                                         func_recv_callback scatterv_callback,
+                                         enum yac_message_priority priority) {
+
+  unsigned comm_rank = get_comm_rank_local(comm);
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (comm_rank == root) {
+
+    for (unsigned i = 0; i < comm_size; ++i) {
+
+      comm_bsend_local(send_buffer, counts[i], data_type, i, tag, comm);
+      send_buffer = (char*)send_buffer + counts[i] * get_data_size(data_type);
+    }
+  }
+
+  comm_recv_callback_local(counts[comm_rank], data_type, root, tag, comm,
+                           user_data, scatterv_callback, NULL, priority);
 }
 
 static void comm_finalize_local() {
