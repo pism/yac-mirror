@@ -175,10 +175,20 @@ public class Coupling {
 		return componentToBeAdded;
 	}
 
-	public void addCouple(Couple couple) {
+	/**
+	 * Adds a new couple to couplesMap and returns its id.
+	 * 
+	 * @param couple
+	 * @return
+	 */
+	public String addCouple(Couple couple) {
 		int component1Id = couple.getComponent1Id();
 		int component2Id = couple.getComponent2Id();
-		couples.put(Utils.getCoupleId(component1Id, component2Id), couple);
+		
+		String coupleId = Utils.getCoupleId(component1Id, component2Id); 
+		couples.put(coupleId, couple);
+		
+		return coupleId;
 	}
 
 	public Map<Integer, Component> getComponentsMap() {

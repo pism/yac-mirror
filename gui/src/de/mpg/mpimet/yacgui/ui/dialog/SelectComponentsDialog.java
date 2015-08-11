@@ -5,6 +5,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -79,6 +81,13 @@ public class SelectComponentsDialog extends JDialog {
 		pack();
 		
 		updateInfoFromModel();
+		
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				notifyListenerAboutClosing();
+			}
+		});
 	}
 	
 	private JPanel createContentPane() {
@@ -203,14 +212,13 @@ public class SelectComponentsDialog extends JDialog {
 			}
 		});
 		buttonsPanel.add(applyButton);
+		
 		final JButton closeButton = new JButton(LABEL_CLOSE);
 		closeButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				SelectComponentsDialog.this.dispose();
-				if (dialogActionsListener != null) {
-					dialogActionsListener.onSelectComponentsDialogClosed();
-				}
+				notifyListenerAboutClosing();
 			}
 		});
 		buttonsPanel.add(closeButton);
@@ -226,6 +234,12 @@ public class SelectComponentsDialog extends JDialog {
 		return mainPanel;
 	}
 	
+	protected void notifyListenerAboutClosing() {
+		if (dialogActionsListener != null) {
+			dialogActionsListener.onSelectComponentsDialogClosed();
+		}
+	}
+
 	public void updateInfoFromModel() {
 		
 		componentsMap = model.getCoupling().getComponentsMap();
@@ -235,6 +249,9 @@ public class SelectComponentsDialog extends JDialog {
 		couplesTableModel = new CouplesTableModel();
 		couplesTable.setModel(couplesTableModel);
 		ignoringCoupleSelectionEvents = false;
+		
+		//set the first column more space
+		couplesTable.getColumnModel().getColumn(0).setPreferredWidth((int) (DIALOG_WIDTH * 0.45));
 
 		String[] componentNameArray = getComponentsNameArray();
 		leftCompList.setListData(componentNameArray);

@@ -29,7 +29,6 @@ import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
-import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -69,7 +68,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	protected GuiController() {
 		model = new Model();
 		state = GuiState.EMPTY;
-		selectedConnections = new ArrayList<>();
+		selectedConnections = new ArrayList<Connection>();
 	}
 
 	/**
@@ -166,6 +165,10 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 
 		goToStateFullyLoaded();
 		
+		updateSelectComponentDialogIfExist();
+	}
+
+	private void updateSelectComponentDialogIfExist() {
 		if (selectComponentDialog != null) {
 			selectComponentDialog.updateInfoFromModel();
 		}
@@ -234,7 +237,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			}
 		}
 		
-		model.loadComponent(component, align);
+		model.addComponent(component, align);
 		updateGuiWithComponent(align);
 
 		switch (state) {
@@ -265,9 +268,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			break;
 		}
 		
-		if (selectComponentDialog != null) {
-			selectComponentDialog.updateInfoFromModel();
-		}
+		updateSelectComponentDialogIfExist();
 	}
 
 	/**
@@ -306,11 +307,6 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		return (state == GuiState.FULLY_LOADED);
 	}
 
-	public void uncheckAllCheckBoxes(Align align) {
-		fileStatus.edit();
-		gui.getComponentPanel(align).uncheckAllCheckBoxes();
-	}
-
 	/**
 	 * Callback to be called when the user checks any of checkboxes of transient panels.
 	 * Here is implemented the logic of setting up a new connection and keeping track 
@@ -344,6 +340,8 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			
 			resetLastSelectedTransientPanelIndices();
 			enableAllCheckBoxes();
+			
+			updateSelectComponentDialogIfExist();
 		}
 	}
 
@@ -390,6 +388,8 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 
 			uncheckUnconnectedTransientCheckBoxes(align);
 			uncheckUnconnectedTransientCheckBoxes(align.getOther());
+			
+			updateSelectComponentDialogIfExist();
 		}
 		
 		resetLastSelectedTransientPanelIndices();
@@ -524,6 +524,8 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		model = new Model();
 		gui.resetComponentPanels();
 		gui.resetGlassPane();
+		
+		updateSelectComponentDialogIfExist();
 	}
 
 	private void reset(Align align) {
@@ -730,9 +732,10 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	public void onComponentsSelected(int leftCompId, int rightCompId) {
 		model.loadComponents(leftCompId, rightCompId);
 		
-		gui.resetGlassPane();
+		updateGuiWithComponent(Align.LEFT);
+		updateGuiWithComponent(Align.RIGHT);
 		
-		updateGuiWithCoupling();
+		gui.resetGlassPane();
 		updateGlassPaneWithConnections();
 
 		resetLastSelectedTransientPanelIndices();

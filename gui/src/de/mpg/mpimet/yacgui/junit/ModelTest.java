@@ -74,7 +74,7 @@ public class ModelTest extends Model {
 			Component component = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
-			loadComponent(component, LEFT);
+			addComponent(component, LEFT);
 			assertTrue(leftSide != null);
 			assertTrue(leftSide.component.equals(component));
 
@@ -103,7 +103,7 @@ public class ModelTest extends Model {
 			Component component = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
-			loadComponent(component, RIGHT);
+			addComponent(component, RIGHT);
 			assertTrue(rightSide != null);
 			assertTrue(rightSide.component.equals(component));
 
@@ -133,12 +133,12 @@ public class ModelTest extends Model {
 			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
 
-			loadComponent(component1, LEFT);
+			addComponent(component1, LEFT);
 
 			// overwrite with different component
 			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component2, LEFT);
+			addComponent(component2, LEFT);
 
 			assertTrue(leftSide != null);
 			assertTrue(leftSide.component.equals(component2));
@@ -168,12 +168,12 @@ public class ModelTest extends Model {
 			// load a component
 			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component1, RIGHT);
+			addComponent(component1, RIGHT);
 
 			// overwrite with different component
 			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component2, RIGHT);
+			addComponent(component2, RIGHT);
 
 			assertTrue(rightSide != null);
 			assertTrue(rightSide.component.equals(component2));
@@ -203,12 +203,12 @@ public class ModelTest extends Model {
 			// load right component first
 			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component2, RIGHT);
+			addComponent(component2, RIGHT);
 
 			// then load left component
 			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component1, LEFT);
+			addComponent(component1, LEFT);
 
 			assertTrue(leftSide != null);
 			assertTrue(rightSide != null);
@@ -268,12 +268,12 @@ public class ModelTest extends Model {
 			// load left component first
 			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component1, LEFT);
+			addComponent(component1, LEFT);
 
 			// then load right component
 			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component2, RIGHT);
+			addComponent(component2, RIGHT);
 
 			assertTrue(leftSide != null);
 			assertTrue(rightSide != null);
@@ -328,35 +328,6 @@ public class ModelTest extends Model {
 	}
 
 	@Test
-	public void testLoadComponentComponent() {
-		try {
-			// read component from XML and load it
-			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
-					.buildComponent();
-			loadComponent(component1);
-
-			// GUI values should be empty
-			assertTrue(leftSide.component == null);
-			assertTrue(rightSide.component == null);
-			assertTrue(connections.isEmpty());
-			assertTrue(activeCoupleId == null);
-
-			// Coupling should have values
-			assertTrue(coupling.getComponentsMap().containsKey(component1.getId()));
-			List<String> transientStandardNames = Utils
-					.getTransientStandardNames(component1.getTransients());
-			assertTrue(Utils.transientsContainAll(
-					coupling.getTransients(), transientStandardNames));
-			List<String> aliasNames = Utils.getAliasNames(component1
-					.getGrids());
-			assertTrue(Utils.gridsContainAll(coupling.getGrids(),
-					aliasNames));
-		} catch (XmlDomHandlerException e) {
-			e.printStackTrace();
-		}
-	}
-
-	@Test
 	public void testLoadCoupling() {
 		try {
 			// precondition: components are loaded
@@ -364,8 +335,8 @@ public class ModelTest extends Model {
 					.buildComponent();
 			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
 					.buildComponent();
-			loadComponent(component1, LEFT);
-			loadComponent(component2, RIGHT);
+			addComponent(component1, LEFT);
+			addComponent(component2, RIGHT);
 
 			// load coupling
 			createNewCouple();
@@ -399,7 +370,7 @@ public class ModelTest extends Model {
 		thrown.expectMessage("Not both components are loaded");
 
 		Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT).buildComponent();
-		loadComponent(component1, LEFT);
+		addComponent(component1, LEFT);
 		createNewCouple();
 	}
 
@@ -411,7 +382,7 @@ public class ModelTest extends Model {
 		thrown.expectMessage("Not both components are loaded");
 
 		Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT).buildComponent();
-		loadComponent(component1, RIGHT);
+		addComponent(component1, RIGHT);
 		createNewCouple();
 	}
 
@@ -514,33 +485,6 @@ public class ModelTest extends Model {
 	}
 
 	@Test
-	public void testLoadCouple() {
-		try {
-			// load components
-			Component component1 = new XmlDomHandler(COMPONENT1, XmlType.COMPONENT)
-					.buildComponent();
-			Component component2 = new XmlDomHandler(COMPONENT2, XmlType.COMPONENT)
-					.buildComponent();
-			loadComponent(component1);
-			loadComponent(component2);
-
-			// load couple
-			Coupling coupling = new XmlDomHandler(COUPLING, XmlType.COUPLING).buildCoupling();
-			Couple couple = new ArrayList<Couple>(coupling.getCouples()
-					.values()).get(0);
-			loadComponents(couple.getComponent1Id(), couple.getComponent2Id());
-
-			// tests
-			assertTrue(coupling.getCouples().size() == 1);
-			assertTrue(leftSide.component.getId() == couple.getComponent1Id());
-			assertTrue(rightSide.component.getId() == couple.getComponent2Id());
-			assertFalse(connections.isEmpty());
-		} catch (XmlDomHandlerException e) {
-			e.printStackTrace();
-		}
-	}
-
-	@Test
 	public void testLoadCouple_detailed() {
 		try {
 			// load couple
@@ -562,7 +506,7 @@ public class ModelTest extends Model {
 	public void testResetData() {
 		Model model = new Model();
 		Model newModel = model;
-		model.loadComponent(dummyComponent, LEFT);
+		model.addComponent(dummyComponent, LEFT);
 		model.resetData();
 		assertTrue("model data is expected to be the same like new Model",
 				model.equals(newModel));

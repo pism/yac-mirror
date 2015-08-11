@@ -83,7 +83,7 @@ public class Model {
 	 * @param align
 	 *            which side (LEFT or RIGHT), or null if we load the next after two components
 	 */
-	public void loadComponent(Component component, Align align) {
+	public void addComponent(Component component, Align align) {
 		if (align != null && checkComponentOverwrite(align)) {
 			resetData(align);
 		}
@@ -97,18 +97,6 @@ public class Model {
 		}
 	}
 
-	/**
-	 * Loads given Component into the model without assigning it to one side of
-	 * the GUI. 
-	 * 
-	 * Used for tests.
-	 * 
-	 * @param component
-	 *            component to be loaded
-	 */
-	public void loadComponent(Component component) {
-		coupling.addComponent(component);
-	}
 
 	/**
 	 * Creates an empty {@link Couple}.
@@ -130,14 +118,12 @@ public class Model {
 		int component2Id = rightSide.component.getId();
 		List<TransientCouple> transientCouples = new ArrayList<TransientCouple>();
 		Couple couple = new Couple(component1Id, component2Id, transientCouples);
-		coupling.addCouple(couple);
-
-		// activeCoupleId
-		activeCoupleId = Utils.getCoupleId(component1Id, component2Id);
+		
+		activeCoupleId = coupling.addCouple(couple);
 	}
 	
 	/**
-	 * Loads a couple into the model to show it in UI.
+	 * Loads two components into the model to show them in UI.
 	 * 
 	 * @param couple
 	 *				the Couple to update data
@@ -160,7 +146,9 @@ public class Model {
 		
 		Couple couple = coupling.getCouples().get(coupleId);
 		
-		if (couple != null) {
+		if (couple == null) {
+			activeCoupleId = null;
+		} else {
 			// creating connections from transientCouplesList
 			for (TransientCouple transientCouple : couple.getTransientCouples()) {
 				
@@ -179,7 +167,7 @@ public class Model {
 				
 				// create connection
 				try {
-					connections.addConnection(sourceAlign, sourceIndex, targetIndex, !transientCouple.getInterpolations().isEmpty());
+					connections.addConnection(sourceAlign, sourceIndex, targetIndex, transientCouple.getInterpolations() != null && !transientCouple.getInterpolations().isEmpty());
 				} catch (IllegalConnectionException e) {
 					ConsoleErrorHandler.error(e);
 				}
@@ -507,10 +495,14 @@ public class Model {
 		transientCouples.remove(transientCoupleIndex);
 		
 		connections.removeConnection(align, index);
+		
+		if (transientCouples.isEmpty()) {
+			coupling.getCouples().remove(activeCoupleId);
+			activeCoupleId = null;
+		}
 	}
 
 	public TransientCouple getTransientCouple(Connection con) {
-		// TODO check if activeCoupleId != null
 		Couple activeCouple = coupling.getCouples().get(activeCoupleId);
 		List<TransientCouple> transientCouples = activeCouple.getTransientCouples();
 		int index = getTransientCoupleIndex(transientCouples, con);
