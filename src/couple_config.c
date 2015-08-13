@@ -101,6 +101,7 @@ struct transient {
         } general;
         struct {
           enum yac_interpolation_list type;
+          unsigned distance_weighted;
           unsigned partial_coverage;
         } average;
         struct {
@@ -252,6 +253,8 @@ generate_interpolation_method_stack(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
+	    transient->data.src.interpolation_methods[i]
+	                  .average.distance_weighted,
             transient->data.src.interpolation_methods[i]
               .average.partial_coverage);
         break;
@@ -392,8 +395,29 @@ void generate_transient_src(struct transient * transient) {
           yac_xml_free_xml_string(partial_cov_str);
         }
 
+        unsigned distance_weighted = 0;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx,
+                                                i, "weighted")) {
+            const char * weighted_str =
+              yac_xml_get_interpolation_parameter_value_string(
+                transient->couple_idx, transient->transient_idx, i,
+                "weighted");
+
+            if (!strcmp(weighted_str, "distance_weighted") ||
+                !strcmp(weighted_str, "DISTANCE_WEIGHTED")) {
+
+                distance_weighted = 1;
+            }
+            yac_xml_free_xml_string(weighted_str);
+        }
+
         transient->data.src.interpolation_methods[i].average.partial_coverage =
           partial_cov;
+        transient->data.src.interpolation_methods[i].
+          average.distance_weighted = distance_weighted;
+
         break;
       }
       case (N_NEAREST_NEIGHBOR): {

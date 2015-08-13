@@ -475,7 +475,7 @@ void submain_src(struct communicator * global_comm,
                                           CORNER, "weight_file_in.nc");
       method_avg =
         yac_new_interpolation_method_avg_mask(search, &domain, "file/avg stack",
-                                              points_set, NULL, 1, 0, 0, 0);
+                                              points_set, NULL, 1, 0, 0, 0, 0);
 
       //---------------------------
       // set up field interpolation
