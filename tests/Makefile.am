@@ -52,6 +52,8 @@ test_PROGRAMS_ =                                    \
 	test_read_cube_csv.x                        \
 	test_generate_cubed_sphere.x
 
+xfail_test_PROGRAMS_ =
+
 if USE_C_NETCDF
 test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
                   test_read_fesom.x
@@ -76,6 +78,9 @@ test_SCRIPTS_ =						\
         test_couple_config_parallel.sh			\
         test_couple_config_2_parallel.sh
 
+xfail_test_SCRIPTS_ =                                   \
+	test_communicator_local_fail.sh
+
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
         test_bsend.x                                   \
@@ -84,6 +89,7 @@ noinst_PROGRAMS =                                      \
         test_cell_search.x                             \
         test_clipping.x                                \
         test_communicator_local.x                      \
+        test_communicator_local_fail.x                 \
         test_communicator_mpi.x                        \
         test_compute_overlap_area.x                    \
         test_config_xml.x                              \
@@ -216,6 +222,8 @@ test_quicksort_x_SOURCES = test_quicksort.c tests.c
 
 test_communicator_local_x_SOURCES = test_communicator_local.c tests.c
 
+test_communicator_local_fail_x_SOURCES = test_communicator_local_fail.c tests.c
+
 test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c
 
 test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c
@@ -321,7 +329,9 @@ if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI
 endif
 
-TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_)
+TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_) $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)
+
+XFAIL_TESTS = $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)
 
 FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
