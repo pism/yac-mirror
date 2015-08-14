@@ -441,6 +441,9 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
       remove_local_comm_message_from_list(&(recv_comm->open_receives),
                                           recv_msg);
 
+      if (send_msg->message.count > recv_msg->message.count)
+        yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
+
       // deliver message
       if (recv_msg->recv_callback != NULL)
          recv_msg->recv_callback((struct communicator *)recv_comm,
@@ -491,6 +494,9 @@ static void comm_recv_callback_local(unsigned count,
 
       // remove send message from list of open sends
       remove_local_comm_message_from_list(&(local_comm->open_sends), send_msg);
+
+      if (send_msg->message.count > count)
+        yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
 
       // call callback routine
       if (recv_callback != NULL)
