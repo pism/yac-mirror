@@ -481,9 +481,9 @@ static void pop_msg_prio_stack() {
    --curr_msg_prio_stack_pos;
 }
 
-static void check_open_requests(struct mpi_communicator * mpi_comm) {
+static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
 
-   if ((max_priority == (unsigned)-1) || (!comm_wait_is_active)) return;
+   if ((max_priority == (unsigned)-1) || (!comm_wait_is_active)) return 0;
 
    MPI_Status status;
    int flag, index;
@@ -496,6 +496,8 @@ static void check_open_requests(struct mpi_communicator * mpi_comm) {
    else
       // allow only requests with higher priority to intercept the current one
       --max_i;
+
+   unsigned delivered_a_message = 0;
 
    for (int i = 0; i <= max_i; ++i) {
 
@@ -517,8 +519,12 @@ static void check_open_requests(struct mpi_communicator * mpi_comm) {
          pop_msg_prio_stack();
 
          i = -1;
+
+         delivered_a_message = 1;
       }
    }
+
+   return delivered_a_message;
 }
 
 static void waitany_open_request(struct mpi_communicator * comm) {
@@ -842,7 +848,7 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    } while (flag);
 
-   check_open_requests((struct mpi_communicator *)comm);
+   flag |= check_open_requests((struct mpi_communicator *)comm);
 
    comm_wait_is_active = comm_wait_is_active_buffer;
 

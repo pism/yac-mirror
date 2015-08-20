@@ -258,8 +258,9 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
  * waits until all requests in the %communicator with a specific tag have been completed
  * @param[in] comm
  * @param[in] tag tag of requests to be completet
- * @returns 1 if at least one message with the provided tag has been handled\n
- *          0 if no message with the provided tag has been handled
+ * @returns 1 if any message has been received and processed by yac_comm_wait
+ *            (message could have been with another tag on another communiator)\n
+ *          0 if no message has been received and processed
  */
 unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
 
