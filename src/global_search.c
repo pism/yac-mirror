@@ -4,38 +4,44 @@
  * \section global_search_communication Communication schema in global search
  *  \msc
  *    width = "800";
- *    Target,Source;
+ *    Targets,"Target root","Source root",Sources;
  *    |||;
- *    Target box Source [label="exchange of global domain ranks",
- *                       URL="\ref global_search_communication_rank_exchange",
- *                       ID="1"];
+ *    Targets box Sources [label="exchange of global domain ranks",
+ *                         URL="\ref global_search_communication_rank_exchange",
+ *                         ID="1"];
  *    |||;
- *    Source rbox Source [label="pack extents of local domain", ID="2.a"];
- *    Target<-Source [label="extents of local source domains", ID="2.a"];
- *    Target rbox Target [label="match source extents with local data", ID="3"];
- *    Target->Source [label="target cells matching source extents", ID="3"];
- *    Source rbox Source [label="match target cells with local source cells", ID="4"];
- *    Target<-Source [label="global cell ids of matching source cells"];
- *    Target->Source [label="ranks of source processes that have overlap with same target cell", ID="6"];
+ *    "Source root" rbox Sources [label="gather extents of local domain", ID="2.a"];
+ *    "Target root"<-"Source root" [label="extents of local source domains", ID="2.a"];
+ *    Targets rbox "Target root" [label="broadcast source extents", ID="2.b"];
+ *    Targets rbox "Target root" [label="match source extents with local data", ID="3"];
+ *    Targets rbox "Target root" [label="gather basic matching information", ID="3"];
+ *    "Target root"->"Source root" [label="basic matching information", ID="3"];
+ *    "Source root" rbox Sources [label="scatter basic matching information", ID="4"];
+ *    Targets->Sources [label="target cells matching source extents", ID="3"];
+ *    "Source root" rbox Sources [label="match target cells with local source cells", ID="4"];
+ *    Targets<-Sources [label="global cell ids of matching target cells"];
+ *    Targets->Sources [label="ranks of source processes that have overlap with same target cell", ID="6"];
  *
  * \endmsc
  *
  * -# The routine \ref yac_global_search_new initiates the exchange of global ranks
  *    between the source and target domains (see
  *    \ref global_search_communication_rank_exchange).
- * -# When the global ranks are exchanged:
- *    -# the sources pack the extents of their local domains and send them to all
- *       target processes.
- *    -# the target set up receives for the extents of the source processes
- * -# In \ref global_search_receive_extents_callback the target receive the extents of
- *    the source processes and match them with the local domain data and send the
- *    matching cells including their global ids to the source.
- * -# The sources receive the cells from the targets in
- *    \ref global_search_receive_grid_callback.\n It matches these target cells agains
- *    the local data and returns the global ids of the target cells that actually have
- *    an overlap with local data.
- * -# The source cells are received by the targets in the routine
- *    \ref global_search_receive_results_callback.
+ * -# Once the global ranks are exchanged:
+ *    -# the sources processes gather their extents on their root process,
+ *       which sends them to the target root
+ *    -# the target root receives the extents of all source processes from the source
+ *       root and broadcasts them to all target processes
+ * -# In \ref global_search_bcast_extents_cont_callback the targets receive the extents of
+ *    the source processes and match them with the local domain data. Each target
+ *    then send the overlapping cells to the respective source process. Afterwards,
+ *    the target root process gathers the basic matching information it to the
+ *    source root.
+ * -# The source root receives the information on which target and source process
+ *    overlap and scatters this among all source processes. Then each source
+ *    process receives the overlapping target cells from the respective target
+ *    process and returns the indices of all target cells that have an overlap
+ *    with a local source cell.
  * -# If the target detects that source cells from different source processes overlap
  *    with the same target cell, the target process informs the respective source
  *    processes about this (\ref return_multi_match_cells).
@@ -43,50 +49,49 @@
  * \section global_search_communication_rank_exchange Exchange of global source and target ranks
  *  \msc
  *    width = "800";
- *    Targets,"Target root","Global root(tgt)","Global root(src)","Source root",Sources;
+ *    Targets,"Target root","Global root","Source root",Sources;
  *    |||;
  *    Targets rbox "Target root" [label="compute global target ranks", ID="1"],
- *    "Source root" rbox Sources [label="compute global target ranks", ID="1"];
- *    "Target root"->"Global root(src)" [label="global target ranks", ID="2"];
- *    "Global root(tgt)"<-"Source root" [label="global source ranks", ID="2"];
- *    --- [label="if global root is part of source but not of target", ID="3"];
- *    "Global root(src)"->"Source root",
- *    "Global root(src)"->Sources [label="global target ranks", ID="3.a"];
- *    "Global root(src)" rbox "Global root(src)" [label="cache message originally sent to Global root(tgt)", ID="3.b"];
- *    "Target root"<-"Global root(src)" [label="global source ranks", ID="3.c"];
- *    Targets<-"Target root" [label="global source ranks", ID="3.d"];
- *    --- [label="if global root is part of target but not of source", ID="3"];
- *    "Target root"<-"Global root(tgt)",
- *    Targets<-"Global root(tgt)" [label="global source ranks", ID="3.a"];
- *    "Global root(tgt)" rbox "Global root(tgt)" [label="cache message originally sent to Global root(src)", ID="3.b"];
- *    "Global root(tgt)"->"Source root" [label="global target ranks", ID="3.c"];
- *    "Source root"->Sources [label="global target ranks", ID="3.d"];
- *    --- [label="if global root is part of target and source", ID="4"];
- *    "Target root"<-"Global root(tgt)",
- *    Targets<-"Global root(tgt)" [label="global source ranks", ID="4.a"],
- *    "Global root(src)"->"Source root",
- *    "Global root(src)"->Sources [label="global target ranks", ID="4.a"];
+ *    "Source root" rbox Sources [label="compute global source ranks", ID="1"];
+ *    "Target root"->"Global root" [label="global target ranks", ID="2"],
+ *    "Global root"<-"Source root" [label="global source ranks", ID="2"];
+ *    --- [label="if only the source root is also the global root", ID="3"];
+ *    "Global root" note "Source root" [label="are identical"];
+ *    "Source root" rbox "Source root" [label="receive message originally sent to Global root", ID="3.a"];
+ *    "Target root"<-"Source root" [label="global source ranks", ID="3.b"];
+ *    --- [label="if only the target root is also the global root", ID="3"];
+ *    "Target root" note "Global root" [label="are identical"];
+ *    "Target root" rbox "Target root" [label="receive message originally sent to Global root", ID="3.a"];
+ *    "Target root"->"Source root" [label="global target ranks", ID="3.b"];
+ *    --- [label="after Target/Source root has received the Source/Target ranks", ID="4"];
+ *    Targets<-"Target root" [label="broadcast size of source domain", ID="4.a"],
+ *    "Source root"->Sources [label="broadcast size of target domain", ID="4.a"];
+ *    Targets<-"Target root" [label="broadcast source domain ranks", ID="4.b"],
+ *    "Source root"->Sources [label="broadcast target domain ranks", ID="4.b"];
  *
  * \endmsc
  *
  * -# In \ref yac_global_search_new the processes of each domain (source and target)
- *    compute the matching between their ranks in their domain communicator and the
+ *    computes the matching between their ranks in their domain communicator and the
  *    ranks in the global communicator, which contains of the union of both domains.
  * -# The roots of both domains send the global ranks of their domain to the global
  *    root, which is assumed to be part of the respective other domain.
+ *    (\ref yac_global_search_new)
  * -# Typically the global root is only part of one domain.
- *    -# It receives the global ranks (\ref global_search_receive_remote_domain_ranks)
- *       of the other domain and broadcasts them to the rest of its own domain
- *    -# By analysing the received global ranks it can determine, whether the other
- *       domain also contains the global root.  In case it does not, the global root
- *       receives the message sent to the global root of the other domain.
- *    -# It then sends the global ranks of its domain to the root of the other domain.
- *    -# The domain root receives (\ref global_search_receive_remote_domain_ranks)
- *       the global ranks and distributes them among the other processes of its domain.
- * -# It is possible that the global root is part of both domains.
- *    -# The global roots receive the global ranks of their remote domain
- *       (\ref global_search_receive_remote_domain_ranks) and send them to the processes
- *       of their domain.
+ *    -# By analysing the received global ranks, it can be determined, whether the
+ *       root of the other domain is also the global root. In case it is not, the
+ *       message sent in 2 is received in order to avoid unreceived messages.
+ *       (\ref global_search_receive_remote_domain_ranks_cont)
+ *    -# It then sends the global ranks of its domain to the root of the other
+ *       domain, whose rank is now known.
+ *       (\ref global_search_receive_remote_domain_ranks_cont)
+ * -# The size of the remote domain is broadcasted to the broadcasted among the
+ *    processes of the local domain by the respective root process.
+ *    (send: \ref global_search_receive_remote_domain_ranks_cont,
+ *     recv: \ref global_search_bcast_domain_ranks)
+ * -# Afterwards, the actual ranks of the remote domain is broadcasted.
+ *    (send: \ref global_search_receive_remote_domain_ranks_cont,
+ *     receive: \ref global_search_bcast_domain_ranks_cont)
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
