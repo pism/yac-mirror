@@ -255,6 +255,9 @@ struct intermediate_global_search_data {
    unsigned num_temp_src_search_results;
 
    unsigned * extent_buffer_sizes;
+
+   unsigned local_domain_root_idx;
+   unsigned remote_domain_root;
 };
 
 struct temp_receive_grid_data {
@@ -1339,15 +1342,9 @@ void global_search_gatherv_overlapping_ranks_callback(
   struct global_search * search = search_data->search;
   struct communicator * comm = search->comm;
 
-  unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-  // compute the root process of the remote domain
-  for (unsigned i = 1; i < search->remote_domain_size; ++i)
-    if (remote_domain_root > search->remote_domain_ranks[i])
-      remote_domain_root = search->remote_domain_ranks[i];
-
   // send number of overlapping ranks to remote root
-  yac_comm_bsend(msg.buffer, msg.count, COMM_UINT, remote_domain_root,
+  yac_comm_bsend(msg.buffer, msg.count, COMM_UINT,
+                 search_data->remote_domain_root,
                  search->tags.global_search_send_overlapping_ranks, comm);
 
   decrement_num_open_target_requests(search_data);
@@ -1363,39 +1360,21 @@ void global_search_allgather_num_overlapping_ranks_callback(
   struct global_search * search = search_data->search;
   struct communicator * comm = search->comm;
 
-  // find the root of the local domain
-  unsigned local_domain_root_idx = 0;
-  unsigned local_domain_root =
-    search->local_domain_ranks[local_domain_root_idx];
-
-  for (unsigned i = 1; i < search->local_domain_size; ++i) {
-    if (local_domain_root > search->local_domain_ranks[i]) {
-      local_domain_root_idx = i;
-      local_domain_root = search->local_domain_ranks[local_domain_root_idx];
-    }
-  }
-
-  unsigned is_root = yac_get_comm_rank(domain_comm) == local_domain_root_idx;
+  unsigned is_root = yac_get_comm_rank(domain_comm) ==
+                     search_data->local_domain_root_idx;
 
   // if root
   if (is_root) {
 
-    unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-    // compute the root process of the remote domain
-    for (unsigned i = 1; i < search->remote_domain_size; ++i)
-      if (remote_domain_root > search->remote_domain_ranks[i])
-        remote_domain_root = search->remote_domain_ranks[i];
-
     // send number of overlapping ranks to remote root
     yac_comm_bsend(msg.buffer, search->local_domain_size, COMM_UINT,
-                   remote_domain_root,
+                   search_data->remote_domain_root,
                    search->tags.global_search_send_num_overlapping_ranks, comm);
   }
 
   // gatherv overlapping ranks
   yac_comm_gatherv_callback(temp_data->tgt_rank_indices, msg.buffer, COMM_UINT,
-                            local_domain_root_idx,
+                            search_data->local_domain_root_idx,
                             search->tags.global_search_gatherv_overlapping_ranks,
                             domain_comm, search_data,
                             (is_root)?global_search_gatherv_overlapping_ranks_callback:NULL,
@@ -1633,18 +1612,13 @@ void global_search_gather_extents(struct communicator * domain_comm,
   free(search_data->extent_buffer_sizes);
   search_data->extent_buffer_sizes = NULL;
 
-  unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-  // compute the root process of the remote domain
-  for (unsigned i = 1; i < search->remote_domain_size; ++i)
-    if (remote_domain_root > search->remote_domain_ranks[i])
-      remote_domain_root = search->remote_domain_ranks[i];
-
   // send size of send_buffer to root of remote domain
-  yac_comm_bsend(&send_buffer_size, 1, COMM_UINT, remote_domain_root,
+  yac_comm_bsend(&send_buffer_size, 1, COMM_UINT,
+                 search_data->remote_domain_root,
                  search->tags.global_search_send_extents_header, comm);
   // send actual send buffer to root of remote domain
-  yac_comm_bsend(send_buffer, send_buffer_size, COMM_PACKED, remote_domain_root,
+  yac_comm_bsend(send_buffer, send_buffer_size, COMM_PACKED,
+                 search_data->remote_domain_root,
                  search->tags.global_search_send_extents, comm);
 
    
@@ -1688,21 +1662,10 @@ void global_search_bcast_num_overlapping_ranks_callback
     (struct intermediate_global_search_data*)user_data;
   struct global_search * search = search_data->search;
 
-  // find the root of the local domain
-  unsigned local_domain_root_idx = 0;
-  unsigned local_domain_root =
-    search->local_domain_ranks[local_domain_root_idx];
-
-  for (unsigned i = 1; i < search->local_domain_size; ++i) {
-    if (local_domain_root > search->local_domain_ranks[i]) {
-      local_domain_root_idx = i;
-      local_domain_root = search->local_domain_ranks[local_domain_root_idx];
-    }
-  }
-
   // set up scatterv for the remote target domain rank indice that overlap with
   // the local process
-  yac_comm_scatterv_callback(NULL, msg.buffer, COMM_UINT, local_domain_root_idx,
+  yac_comm_scatterv_callback(NULL, msg.buffer, COMM_UINT,
+                             search_data->local_domain_root_idx,
                              search->tags.global_search_scatterv_overlapping_ranks,
                              domain_comm, search_data,
                              global_search_scatterv_overlapping_ranks_callback,
@@ -1785,16 +1748,10 @@ void global_search_receive_num_overlapping_ranks_callback
          msg.count * sizeof(*(temp_data->num_src_per_tgt)));
   temp_data->search_data = search_data;
 
-  unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-  // compute the root process of the remote domain
-  for (unsigned i = 1; i < search->remote_domain_size; ++i)
-    if (remote_domain_root > search->remote_domain_ranks[i])
-      remote_domain_root = search->remote_domain_ranks[i];
-
   // set up recv for the source domain ranks indices that overlap with each
   // target process
-  yac_comm_recv_callback(num_total_overlaps, COMM_UINT, remote_domain_root,
+  yac_comm_recv_callback(num_total_overlaps, COMM_UINT,
+                         search_data->remote_domain_root,
                          search->tags.global_search_recv_overlapping_ranks,
                          comm, temp_data,
                          global_search_recv_overlapping_ranks_callback, NULL,
@@ -1820,19 +1777,8 @@ void global_search_allgather_num_subdomains
 
   pack_extents(extents, search->local_extents, num_subdomains);
 
-  // find the root of the local domain
-  unsigned local_domain_root_idx = 0;
-  unsigned local_domain_root =
-    search->local_domain_ranks[local_domain_root_idx];
-
-  for (unsigned i = 1; i < search->local_domain_size; ++i) {
-    if (local_domain_root > search->local_domain_ranks[i]) {
-      local_domain_root_idx = i;
-      local_domain_root = search->local_domain_ranks[local_domain_root_idx];
-    }
-  }
-
-  unsigned is_root = yac_get_comm_rank(domain_comm) == local_domain_root_idx;
+  unsigned is_root = yac_get_comm_rank(domain_comm) ==
+                     search_data->local_domain_root_idx;
 
   if (is_root) {
 
@@ -1848,7 +1794,7 @@ void global_search_allgather_num_subdomains
 
   // gather all extents on root of the local domain
   yac_comm_gatherv_callback(extents, extent_buffer_sizes, COMM_DBLE,
-                            local_domain_root_idx,
+                            search_data->local_domain_root_idx,
                             search->tags.global_search_gather_extents,
                             domain_comm, user_data,
                             (is_root)?(global_search_gather_extents):(NULL),
@@ -1858,17 +1804,10 @@ void global_search_allgather_num_subdomains
 
   if (is_root) {
 
-    unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-    // compute the root process of the remote domain
-    for (unsigned i = 1; i < search->remote_domain_size; ++i)
-      if (remote_domain_root > search->remote_domain_ranks[i])
-        remote_domain_root = search->remote_domain_ranks[i];
-
     // set up receive for number of source processes overlapping with target
     // processes
     yac_comm_recv_callback(search->remote_domain_size, COMM_UINT,
-                           remote_domain_root,
+                           search_data->remote_domain_root,
                            search->tags.global_search_recv_num_overlapping_ranks,
                            comm, search_data,
                            global_search_receive_num_overlapping_ranks_callback,
@@ -1878,7 +1817,7 @@ void global_search_allgather_num_subdomains
     // set up broadcast for number of target ranks overlapping with each source
     // process
     yac_comm_bcast_callback(NULL, search->local_domain_size, COMM_UINT,
-                            local_domain_root_idx,
+                            search_data->local_domain_root_idx,
                             search->tags.global_search_bcast_num_overlapping_ranks,
                             domain_comm, search_data,
                             global_search_bcast_num_overlapping_ranks_callback,
@@ -1926,6 +1865,14 @@ void global_search_bcast_domain_ranks_cont
    memcpy(search->remote_domain_ranks, msg.buffer,
           search->remote_domain_size * sizeof(*(search->remote_domain_ranks)));
 
+   // compute the root process of the remote domain
+   unsigned remote_domain_root = search->remote_domain_ranks[0];
+   for (unsigned i = 1; i < search->remote_domain_size; ++i)
+      if (remote_domain_root > search->remote_domain_ranks[i])
+         remote_domain_root = search->remote_domain_ranks[i];
+
+   search_data->remote_domain_root = remote_domain_root;
+
    search_data->num_open_target_requests =
       (search->local_domain_is_target)?(search->remote_domain_size + 1):0;
    search_data->num_open_source_requests =
@@ -1953,31 +1900,13 @@ void global_search_bcast_domain_ranks_cont
          yac_internal_abort_message("ERROR: global cell ids are not defined for"
                                     " the local domain", __FILE__, __LINE__);
 
-      // find the root of the local domain
-      unsigned local_domain_root_idx = 0;
-      unsigned local_domain_root =
-         search->local_domain_ranks[local_domain_root_idx];
-
-      for (unsigned i = 1; i < search->local_domain_size; ++i) {
-         if (local_domain_root > search->local_domain_ranks[i]) {
-            local_domain_root_idx = i;
-            local_domain_root = search->local_domain_ranks[local_domain_root_idx];
-         }
-      }
-
       // if the process is the root of the local domain
-      if (yac_get_comm_rank(domain_comm) == local_domain_root_idx) {
-
-        unsigned remote_domain_root = search->remote_domain_ranks[0];
-
-        // compute the root process of the remote domain
-        for (unsigned i = 1; i < search->remote_domain_size; ++i)
-          if (remote_domain_root > search->remote_domain_ranks[i])
-            remote_domain_root = search->remote_domain_ranks[i];
+      if (yac_get_comm_rank(domain_comm) ==
+          search_data->local_domain_root_idx) {
 
         // set up receive for the extents header message of the root of the
         // remote domain
-        yac_comm_recv_callback(1, COMM_UINT, remote_domain_root,
+        yac_comm_recv_callback(1, COMM_UINT, search_data->remote_domain_root,
                                search->tags.global_search_recv_extents_header,
                                comm, search_data,
                                global_search_receive_extents_callback, NULL,
@@ -1986,7 +1915,8 @@ void global_search_bcast_domain_ranks_cont
       } else {
 
         // set up broadcast callback for extents from source domain
-        yac_comm_bcast_callback(NULL, 1, COMM_UINT, local_domain_root_idx,
+        yac_comm_bcast_callback(NULL, 1, COMM_UINT,
+                                search_data->local_domain_root_idx,
                                 search->tags.global_search_bcast_extents_header,
                                 domain_comm, search_data,
                                 global_search_bcast_extents_callback,
@@ -2137,7 +2067,6 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    yac_comm_translate_ranks(comm, domain_comm, search->local_domain_ranks);
 
    // find the root of the local domain
-   // find the root of the local domain
    unsigned local_domain_root_idx = 0;
    unsigned local_domain_root =
       search->local_domain_ranks[local_domain_root_idx];
@@ -2160,9 +2089,10 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search_data->temp_src_search_results = NULL;
    search_data->temp_src_search_results_array_size = 0;
    search_data->num_temp_src_search_results = 0;
+   search_data->local_domain_root_idx = local_domain_root_idx;
 
    // if this is local domain root
-   if (local_domain_root == comm_rank) {
+   if (local_domain_root_idx == yac_get_comm_rank(domain_comm)) {
 
       // send ranks of local domain processes to global root
       yac_comm_bsend(&domain_size, 1, COMM_UINT, 0,
