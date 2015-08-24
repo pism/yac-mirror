@@ -134,7 +134,7 @@ public class InterpolationPanel extends JPanel {
 		
 		comboBoxPanel.add(comboBox);
 		
-		ImageIcon clearIcon = Utils.createImageIcon("/img/cross.png");
+		ImageIcon clearIcon = Utils.createImageIcon("/img/close-icon.png");
 		clearButton = new JButton(clearIcon);
 		clearButton.addActionListener(new ActionListener() {
 			

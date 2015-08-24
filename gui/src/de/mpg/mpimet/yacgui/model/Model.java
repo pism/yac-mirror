@@ -3,6 +3,7 @@ package de.mpg.mpimet.yacgui.model;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.utils.Align;
@@ -69,31 +70,38 @@ public class Model {
 	private TransientCouple defaultCouplingParametersDonor;
 
 	public Model() {
-		leftSide = new Side();
-		rightSide = new Side();
-		connections = new Connections();
-		coupling = new Coupling();
+		resetData();
 	}
-
+	
 	/**
-	 * Loads given Component at given align.
+	 * Loads given Component at given align, or removes it if component is null
 	 * 
 	 * @param component
-	 *            component to be loaded
+	 *            component to be loaded, or null to remove the component at give align
 	 * @param align
 	 *            which side (LEFT or RIGHT), or null if we load the next after two components
 	 */
 	public void addComponent(Component component, Align align) {
 		if (align != null && checkComponentOverwrite(align)) {
-			resetData(align);
+			coupling.removeComponent(getSide(align).component);
 		}
 		
-		Component updatedComponent = coupling.addComponent(component);
-
-		if (align != null) {
-			// create and set up Half
-			Side side = new Side(updatedComponent);
-			setSide(align, side);
+		if (component != null) {
+			Component updatedComponent = coupling.addComponent(component);
+			
+			if (align != null) {	
+				// create and set up Half
+				Side side = new Side(updatedComponent);
+				setSide(align, side);
+				
+				if (activeCoupleId != null) {
+					activeCoupleId = null;
+				}
+			}
+		} else { //component is null: the user deletes the component using component panel's close button
+			if (align != null) {
+				setSide(align, new Side());
+			}
 		}
 	}
 
@@ -167,7 +175,8 @@ public class Model {
 				
 				// create connection
 				try {
-					connections.addConnection(sourceAlign, sourceIndex, targetIndex, transientCouple.getInterpolations() != null && !transientCouple.getInterpolations().isEmpty());
+					connections.addConnection(sourceAlign, sourceIndex, targetIndex, transientCouple.getInterpolations() != null 
+							&& !transientCouple.getInterpolations().isEmpty());
 				} catch (IllegalConnectionException e) {
 					ConsoleErrorHandler.error(e);
 				}
@@ -216,24 +225,11 @@ public class Model {
 	 * Resets all data, including coupling and connections.
 	 */
 	public void resetData() {
-		ConsoleErrorHandler.verbose("Resetting model data.");
 		leftSide = new Side();
 		rightSide = new Side();
 		connections = new Connections();
-		activeCoupleId = null;
 		coupling = new Coupling();
-	}
-
-	public void resetData(Align align) {
-		ConsoleErrorHandler.verbose("Resetting model data on the " + align + ".");
-		if (align.isLeft()) {
-			leftSide = new Side();
-		} else {
-			rightSide = new Side();
-		}
-		connections = new Connections();
 		activeCoupleId = null;
-		coupling = new Coupling();
 	}
 
 	public boolean isEmpty() {
@@ -475,6 +471,18 @@ public class Model {
 			ConsoleErrorHandler.error(e);
 		}
 		return con;
+	}
+	
+	public boolean isComponentCoupled(Align align) {
+		String componentId = String.valueOf(getSide(align).component.getId());
+		Set<String> keys = coupling.getCouples().keySet();
+		
+		for (String key : keys) {
+			if (key.contains(componentId)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

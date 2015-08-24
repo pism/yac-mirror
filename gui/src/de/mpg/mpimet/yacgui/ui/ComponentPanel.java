@@ -18,17 +18,21 @@ import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
 import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.utils.Utils;
 
 /**
  * Panel that contains component's data and the button above to open new component 
@@ -47,7 +51,11 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 
 	private JPanel headerPanel;
 	private JPanel bodyPanel;
-	private JButton titleButton;
+	private JLabel titleLabel;
+	
+	private JButton openButton;
+	private JButton closeButton;
+	
 	private HashMap<Integer, TransientPanel> transientPanels;
 
 	private Align align;
@@ -64,18 +72,16 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		initBody();
 	}
 
-	public void setButtonTitle(String title) {
-		titleButton.setText(title);
+	public void setComponentPanelTitle(String title) {
+		if (title == null || title.equals("")) {
+			title = align.isLeft() ? DEFAULT_TITLE_LEFT : DEFAULT_TITLE_RIGHT;
+		}
+		
+		titleLabel.setText(title);
 	}
 	
 	public boolean isEmpty() {
-		boolean hasDefaultTitle = false;
-		if (align.isLeft()) {
-			hasDefaultTitle = titleButton.getText().equals(DEFAULT_TITLE_LEFT);
-		} else {
-			hasDefaultTitle = titleButton.getText().equals(DEFAULT_TITLE_RIGHT);
-		}
-		return (hasDefaultTitle && transientPanels.isEmpty());
+		return transientPanels.isEmpty();
 	}
 
 	/**
@@ -90,6 +96,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 			TransientPanel panel = new TransientPanel(align, i, panelDataList.get(i));
 			transientPanels.put(i, panel);
 		}
+		closeButton.setEnabled(!transientPanels.isEmpty());
 	}
 	
 	public void setAllCheckBoxesEnabled(boolean enabled) {
@@ -173,20 +180,36 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 	}
 
 	private void initHeader() {
-		headerPanel = new JPanel();
-		if (align.isLeft()) {
-			titleButton = new JButton(DEFAULT_TITLE_LEFT);
-		} else {
-			titleButton = new JButton(DEFAULT_TITLE_RIGHT);
-		}
-		titleButton.setToolTipText(BUTTON_TOOLTIP);
-		titleButton.addActionListener(new ActionListener() {
+		headerPanel = new JPanel(new BorderLayout());
+		
+		ImageIcon openIcon = Utils.createImageIcon("/img/open-file-icon.png");
+		openButton = new JButton(openIcon);
+		headerPanel.add(openButton, BorderLayout.LINE_START);
+		openButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
 				guiController.openComponent(align, null);
 			}
 		});
-		headerPanel.add(titleButton);
+		
+		titleLabel = new JLabel(align.isLeft() ? DEFAULT_TITLE_LEFT : DEFAULT_TITLE_RIGHT);
+		titleLabel.setToolTipText(BUTTON_TOOLTIP);
+		titleLabel.setBorder(new EmptyBorder(5, 5, 5, 5));
+		headerPanel.add(titleLabel, BorderLayout.CENTER);
+		
+		ImageIcon closeIcon = Utils.createImageIcon("/img/close-icon.png");
+		closeButton = new JButton(closeIcon);
+		closeButton.setEnabled(false);
+		closeButton.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				guiController.removeComponent(align);
+				
+			}
+		});
+		headerPanel.add(closeButton, BorderLayout.LINE_END);
+		
 		add(headerPanel, BorderLayout.NORTH);
 	}
 

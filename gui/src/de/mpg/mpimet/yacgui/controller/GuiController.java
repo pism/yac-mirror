@@ -16,7 +16,6 @@ import de.mpg.mpimet.yacgui.model.Model;
 import de.mpg.mpimet.yacgui.ui.ComponentPanel;
 import de.mpg.mpimet.yacgui.ui.ConnectionsGlassPane;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
-import de.mpg.mpimet.yacgui.ui.CouplingGui.DialogOption;
 import de.mpg.mpimet.yacgui.ui.SettingsPanel;
 import de.mpg.mpimet.yacgui.ui.TransientPanel;
 import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
@@ -25,6 +24,7 @@ import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog.SelectComponentsDialogActionsListener;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
@@ -106,31 +106,17 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	 */
 	public void openCoupling(File couplingFile) {
 
-		if (state == GuiState.LEFT_LOADED || state == GuiState.RIGHT_LOADED) {
-			DialogOption option = gui.showOverwriteCancelDialog();
-			// YES == "Overwrite"
-			if (option != DialogOption.YES) {
-				return;
-			}
-			reset();
-		}
-
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
-				DialogOption option = gui.showSaveOverwriteCancelDialog();
-				// YES = "Save"
-				if (option == DialogOption.YES) {
+				int option = gui.showSaveCoplingBeforeChangeDialog();
+				if (option == JOptionPane.YES_OPTION) {
 					saveCoupling(false);
-				}
-				// CANCEL = "Cancel"
-				else if (option == DialogOption.CANCEL) {
+				} else if (option == JOptionPane.CANCEL_OPTION) {
 					return;
 				}
-				// NO = "Overwrite"
 			} else {
-				DialogOption option = gui.showConfirmChangeDialog();
-				// NO = "Cancel"
-				if (option == DialogOption.NO) {
+				int option = gui.showConfirmLoadingNewCouplingDialog();
+				if (option == JOptionPane.NO_OPTION) {
 					return;
 				}
 			}
@@ -191,11 +177,9 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		
 		// we load new component with specific align
 		if (align != null) {
-			if (align.isLeft() && (state == GuiState.LEFT_LOADED || state == GuiState.FULLY_LOADED)
-					|| align.isRight() && (state == GuiState.RIGHT_LOADED || state == GuiState.FULLY_LOADED)) {
-				
-				DialogOption option = gui.showConfirmChangeDialog();
-				if (option == DialogOption.NO) { // NO = "Cancel"
+			if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
+				int option = gui.showOverwriteCoupledComponentWarningDialog(false);
+				if (option == JOptionPane.NO_OPTION) {
 					return;
 				}
 			}
@@ -230,46 +214,140 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			for (Map.Entry<Integer, Component> entry : componentsMap.entrySet()) {
 				
 				if (entry.getValue().getName().equals(component.getName())) {
-					JOptionPane.showMessageDialog(gui, "The name of chosen component is identical to one of "
-							+ "the components loaded before.\nPlease load new component.", "Warning", JOptionPane.WARNING_MESSAGE);
+					gui.showIdenticalComponentWarningDialog();
 					return;
 				}
 			}
 		}
 		
 		model.addComponent(component, align);
-		updateGuiWithComponent(align);
+		
+		if (align != null) {
+			updateGuiWithComponent(align);
 
-		switch (state) {
-		case EMPTY:
-			if (align.isLeft()) { // EMPTY -> LEFT_LOADED
-				goToStateLeftLoaded();
-			} else {	// EMPTY -> RIGHT_LOADED
-				goToStateRightLoaded();
-			}
-			break;
-		case LEFT_LOADED:
-			if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
-				goToStateFullyLoaded();
+			switch (state) {
+			case EMPTY:
+				if (align.isLeft()) { // EMPTY -> LEFT_LOADED
+					goToStateLeftLoaded();
+				} else {	// EMPTY -> RIGHT_LOADED
+					goToStateRightLoaded();
+				}
+				break;
+			case LEFT_LOADED:
+				if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
+					goToStateFullyLoaded();
+					fileStatus.edit();
+				}
+				break;
+			case RIGHT_LOADED:
+				if (align.isLeft()) {	// RIGHT_LOADED -> FULLY_LOADED
+					goToStateFullyLoaded();
+					fileStatus.edit();
+				}
+				break;
+			case FULLY_LOADED:
+				// FULLY_LOADED -> FULLY_LOADED: it means we updated one of the components with another one
+				
+				goToStateFullyLoaded(); //re-enable fully_loaded state
 				fileStatus.edit();
+				
+				model.getConnections().clear();
+				gui.resetGlassPane();
+				
+				uncheckUnconnectedTransientCheckBoxes(align.getOther());
+				
+				resetLastSelectedTransientPanelIndices();
+				enableAllCheckBoxes();
+				break;
+			default:
+				break;
 			}
-			break;
-		case RIGHT_LOADED:
-			if (align.isLeft()) {	// RIGHT_LOADED -> FULLY_LOADED
-				goToStateFullyLoaded();
-				fileStatus.edit();
-			}
-			break;
-		case FULLY_LOADED:
-			// FULLY_LOADED -> FULLY_LOADED
-			fileStatus.edit();
-			break;
-		default:
-			break;
 		}
 		
 		updateSelectComponentDialogIfExist();
 	}
+	
+	public void removeComponent(Align align) {
+		
+		if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
+			int option = gui.showOverwriteCoupledComponentWarningDialog(true);
+			if (option == JOptionPane.NO_OPTION) {
+				return;
+			}
+		}
+		
+		model.addComponent(null, align);
+		updateGuiWithComponent(align);
+
+		switch (state) {
+		case LEFT_LOADED:
+			if (align.isLeft()) { // LEFT_LOADED -> EMPTY
+				goToStateEmpty();
+			}
+			break;
+		case RIGHT_LOADED:
+			if (align.isRight()) {	// RIGHT_LOADED -> EMPTY
+				goToStateEmpty();
+			}
+			break;
+		case FULLY_LOADED:
+		
+			Map<Integer, Component> components = model.getCoupling().getComponentsMap(); 
+			
+			//if we still have >=2 components to show 
+			if (components.size() >= 2) {
+				int existingComponentId = model.getComponentId(align.getOther());
+				
+				int secondComponentId = 0;
+				
+				//first try to find the couple with otherComponentId
+				for (String strId : model.getCoupling().getCouples().keySet()) {
+					if (strId.contains(String.valueOf(existingComponentId))) {
+						secondComponentId = Utils.parseSecondComponentId(strId, existingComponentId);
+						break;
+					}
+				}
+				
+				//if no couples found, take any other component
+				if (secondComponentId == 0) {
+					
+					for (Integer intId : components.keySet()) {
+						if (intId != existingComponentId) {
+							secondComponentId = intId;
+							break;
+						}
+					}
+				}
+				
+				//if found any corresponding second component, load them to UI
+				if (secondComponentId != 0) {
+					if (align.isLeft()) {
+						onComponentsSelected(secondComponentId, existingComponentId);
+					} else {
+						onComponentsSelected(existingComponentId, secondComponentId);
+					}
+				}
+			} else { //only 1 component is left
+				if (align.isLeft()) { // FULLY -> RIGHT_LOADED
+					goToStateRightLoaded();
+				} else {	// FULLY -> LEFT_LOADED
+					goToStateLeftLoaded();
+				}
+				
+				model.getConnections().clear();
+				gui.resetGlassPane();
+				
+				uncheckUnconnectedTransientCheckBoxes(align.getOther());
+				
+				resetLastSelectedTransientPanelIndices();
+			}
+			break;
+		default:
+			break;
+		}
+		updateSelectComponentDialogIfExist();
+	}
+	
 
 	/**
 	 * Save coupling to known file location.<br>
@@ -316,7 +394,6 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	 * @param index - the index of transient panel
 	 */
 	public void onTransientCheckBoxCheck(Align align, int index) {
-		fileStatus.edit();
 		model.setLastSelectedTransientPanelIndex(align, index);
 
 		if (!model.hasLastSelectedTransient(align.getOther())) { // if source (first from two) checkbox
@@ -330,6 +407,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			disableAllCheckBoxesBut(align.getOther(), transientStandardName, collectionSize);
 		
 		} else { // if target (the second) checkbox for a couple
+			fileStatus.edit();
 			
 			Align sourceAlign = align.getOther(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
@@ -372,9 +450,9 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	 * @param index - the index of transient panel
 	 */
 	public void onTransientCheckBoxUncheck(Align align, int index) {
-		fileStatus.edit();
-		
 		if (model.isConnectedAt(align, index)) {
+			fileStatus.edit();
+
 			Connection connection = model.getConnectionAt(align, index);
 			
 			if (selectedConnections.contains(connection)) { 
@@ -521,17 +599,14 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	}
 	
 	private void reset() {
-		model = new Model();
+		model.resetData();
 		gui.resetComponentPanels();
 		gui.resetGlassPane();
 		
 		updateSelectComponentDialogIfExist();
-	}
-
-	private void reset(Align align) {
-		saveDestination = null;
-		gui.getComponentPanel(align.getOther()).uncheckAllCheckBoxes();
-		gui.resetGlassPane();
+		
+		saveFileInfo(null);
+		goToStateEmpty();
 	}
 
 	private void goToStateEmpty() {
@@ -541,12 +616,16 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	}
 
 	private void goToStateLeftLoaded() {
+		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
+		gui.getComponentPanel(Align.LEFT).setAllCheckBoxesEnabled(false);
 		state = GuiState.LEFT_LOADED;
 	}
 
 	private void goToStateRightLoaded() {
+		fileStatus = null;
 		gui.setMenuFileSaveAsEnabled(false);
+		gui.getComponentPanel(Align.RIGHT).setAllCheckBoxesEnabled(false);
 		state = GuiState.RIGHT_LOADED;
 	}
 
@@ -560,7 +639,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	
 	private void saveFileInfo(File file) {
 		saveDestination = file;
-		gui.setHint(file.getName());
+		
+		if (file != null) {
+			gui.setHint(file.getName());
+		} else {
+			gui.resetHint();
+		}
 	}
 
 	private void updateGuiWithComponent(Align align) {
@@ -569,7 +653,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 		
 		ComponentPanel componentPanel = gui.getComponentPanel(align);
-		componentPanel.setButtonTitle(model.getComponentName(align));
+		componentPanel.setComponentPanelTitle(model.getComponentName(align));
 		componentPanel.loadTransientPanelsData(model.getTransientPanelsData(align));
 		componentPanel.repaint();
 	}
@@ -740,6 +824,8 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 
 		resetLastSelectedTransientPanelIndices();
 		enableAllCheckBoxes();
+		
+		state = GuiState.FULLY_LOADED;
 	}
 
 	@Override

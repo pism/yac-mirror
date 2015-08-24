@@ -31,4 +31,8 @@ public class HintPanel extends JPanel {
 	public void setHint(String title) {
 		hint.setText(title);
 	}
+	
+	public void reset() {
+		hint.setText(HINT_EMPTY);
+	}
 }

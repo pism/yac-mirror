@@ -32,10 +32,13 @@ public class CouplingGui extends JFrame {
 	
 	// menu indices
 	private static final int MENU_FILE_INDEX = 0;
+	
 	private static final int MENU_OPEN_INDEX = 0;
 	private static final int MENU_SAVE_INDEX = 1;
 	private static final int MENU_SAVE_AS_INDEX = 2;
 	private static final int MENU_EXIT_INDEX = 4;
+	
+	private static final int MENU_COUPLE_INDEX = 1;
 	
 	// menu labels
 	private static final String MENU_FILE = "File";
@@ -66,22 +69,6 @@ public class CouplingGui extends JFrame {
 	private ConnectionsGlassPane glassPane;
 	private GuiController guiController;
 	
-	/**
-	 * Enum for YES_NO_CANCEL Dialog return type.
-	 */
-	public enum DialogOption {
-		YES, NO, CANCEL;
-		
-		public static DialogOption fromInt(int n) {
-			switch (n) {
-			case 0: return YES;
-			case 1: return NO;
-			case 2: return CANCEL;
-			default: return CANCEL;
-			}
-		}
-	}
-
 	/**
 	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
 	 */
@@ -164,53 +151,34 @@ public class CouplingGui extends JFrame {
 		glassPane.removeAll();
 	}
 
-	/**
-	 * Shows confirm dialog, asking the user whether they want to save the 
-	 * current coupling, overwrite it, or cancel the action.
-	 * 
-	 * @return DialogOption: YES (save), NO (overwrite), or CANCEL
-	 */
-	public DialogOption showSaveOverwriteCancelDialog() {
-		// custom button text
-		Object[] options = { "Save", "Overwrite without saving", "Cancel" };
-		int n = JOptionPane.showOptionDialog(this,
-				"You are about to create a new coupling. Do you want "
-						+ "to save your current coupling first?",
-				"Save current coupling?", JOptionPane.YES_NO_CANCEL_OPTION,
-				JOptionPane.QUESTION_MESSAGE, null, options, options[2]);
-		return DialogOption.fromInt(n);
+	public int showOverwriteCoupledComponentWarningDialog(boolean delete) {
+		int n = JOptionPane.showOptionDialog(this, "Selected component is already coupled with at least one of other components."
+				+ "\nIn case of deleting it all related couples will be lost."
+				+ "\nAre you sure you want to " + (delete ? "delete" : "overwrite") + " this component?", 
+				(delete ? "Delete" : "Overwrite") + " selected component?", 
+				JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null);
+		return n;
 	}
 	
-	/**
-	 * Shows confirm dialog, asking the user whether they want to overwrite the 
-	 * current setup or cancel the action.
-	 * 
-	 * @return DialogOption: YES (overwrite) or NO (cancel)
-	 */
-	public DialogOption showOverwriteCancelDialog() {
-		// custom button text
-		Object[] options = { "Overwrite", "Cancel" };
-		int n = JOptionPane.showOptionDialog(this,
-				"Do you want to overwrite your current setup?",
-				"Overwrite current setup?", JOptionPane.YES_NO_OPTION,
-				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
-		return DialogOption.fromInt(n);
+	public int showSaveCoplingBeforeChangeDialog() {
+		int n = JOptionPane.showOptionDialog(this, "Do you want to save your current coupling first?",
+				"Save current coupling?", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE, 
+				null, null, null);
+		return n;
 	}
 	
-	/**
-	 * Shows confirm dialog, asking the user whether they want to change the 
-	 * current setup to a different coupling or cancel the action.
-	 * 
-	 * @return DialogOption: YES (change) or NO (cancel)
-	 */
-	public DialogOption showConfirmChangeDialog() {
-		// custom button text
-		Object[] options = { "Yes", "Cancel" };
-		int n = JOptionPane.showOptionDialog(this,
-				"Do you want to change your current setup to a different coupling?",
-				"Change to other coupling?", JOptionPane.YES_NO_OPTION,
-				JOptionPane.QUESTION_MESSAGE, null, options, options[1]);
-		return DialogOption.fromInt(n);
+	public int showConfirmLoadingNewCouplingDialog() {
+		int n = JOptionPane.showOptionDialog(this, "Do you want to load a different coupling instead of your current setup?",
+				"Change to other coupling?", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, 
+				null, null, null);
+		return n;
+	}
+	
+	public void showIdenticalComponentWarningDialog() {
+		JOptionPane.showMessageDialog(this, "The name of chosen component is identical to one of "
+				+ "the components loaded before.\nPlease load new component.\n\n"
+				+ "Hint: All loaded components can be displayed using "
+				+ "Menu \"Couple\" -> Select active components.", "Warning", JOptionPane.WARNING_MESSAGE);
 	}
 	
 	public ConnectionsGlassPane getGlassPane() {
@@ -235,40 +203,20 @@ public class CouplingGui extends JFrame {
 		return settingsPanel;
 	}
 	
-	/**
-	 * Enables or disables menu entry 'save'.
-	 * 
-	 * @param enabled	true: enabled, false: disabled
-	 */
-	public void setMenuFileSaveEnabled(boolean enabled) {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).setEnabled(enabled);
-	}
-	
-	/**
-	 * Enables or disables menu entry 'save as'.
-	 * 
-	 * @param enabled	true: enabled, false: disabled
-	 */
-	public void setMenuFileSaveAsEnabled(boolean enabled) {
-		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).setEnabled(enabled);
-	}
-	
-	/**
-	 * Checks if menu entry 'save' is enabled.
-	 * 
-	 * @return	true if it is enabled
-	 */
 	public boolean isMenuFileSaveEnabled() {
 		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).isEnabled();
 	}
 	
-	/**
-	 * Checks if menu entry 'save as' is enabled.
-	 * 
-	 * @return	true if it is enabled
-	 */
+	public void setMenuFileSaveEnabled(boolean enabled) {
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_INDEX).setEnabled(enabled);
+	}
+	
 	public boolean isMenuFileSaveAsEnabled() {
 		return getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).isEnabled();
+	}
+	
+	public void setMenuFileSaveAsEnabled(boolean enabled) {
+		getJMenuBar().getMenu(MENU_FILE_INDEX).getItem(MENU_SAVE_AS_INDEX).setEnabled(enabled);
 	}
 	
 	public void setTitleSaved() {
@@ -281,6 +229,10 @@ public class CouplingGui extends JFrame {
 	
 	public void setHint(String fileName) {
 		menuPanel.setHint(fileName);
+	}
+	
+	public void resetHint() {
+		menuPanel.reset();
 	}
 	
 	/**
@@ -371,7 +323,7 @@ public class CouplingGui extends JFrame {
 		addComp.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				guiController.openComponent(null, null); //TODO to check logic to open component with no align
+				guiController.openComponent(null, null);
 			}
 		});
 		
@@ -390,8 +342,7 @@ public class CouplingGui extends JFrame {
 		coupleMenu.add(selectActComp);
 
 		menuBar.add(fileMenu, MENU_FILE_INDEX);
-		menuBar.add(coupleMenu, MENU_COUPLE);
+		menuBar.add(coupleMenu, MENU_COUPLE_INDEX);
 		setJMenuBar(menuBar);
 	}
-	
 }

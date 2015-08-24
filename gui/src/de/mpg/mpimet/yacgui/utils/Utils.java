@@ -43,6 +43,24 @@ public class Utils {
 			return String.valueOf(comp2Id) + "-" + String.valueOf(comp1Id);
 		}
 	}
+	
+	/**
+	 * Parses the couple's Id string in order to get the second component Id.
+	 * @see Utils#getCoupleId(int, int)
+	 * 
+	 * @param coupleId couple Id to parse
+	 * @param firstComponentId component id to compare
+	 * 
+	 * @return int id of the second component
+	 */
+	public static int parseSecondComponentId(String coupleId, int firstComponentId) {
+		int hyphenPos = coupleId.indexOf("-");
+		
+		int lowestId = Integer.parseInt(coupleId.substring(0, hyphenPos));
+		int biggestId = Integer.parseInt(coupleId.substring(hyphenPos + 1));
+		
+		return lowestId != firstComponentId ? lowestId :  biggestId;
+	}
 
 	/**
 	 * Gets the key String value that will be the first, alphabetically sorted.

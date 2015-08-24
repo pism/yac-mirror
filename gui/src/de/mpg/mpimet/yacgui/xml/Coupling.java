@@ -96,9 +96,12 @@ public class Coupling {
 			int oldTransientId = t.getId();
 			String transientStandardName = t.getTransientStandardName();
 			
-			int newTransientId = -1;
+			int newTransientId = 0;
 			if (!transientsContain(transientStandardName)) {
-				newTransientId = this.transients.size() + 1; 
+				
+				//generating new lowest available id
+				while (this.transients.get(++newTransientId) != null);
+
 				t.setId(newTransientId);
 				this.transients.put(newTransientId, t);
 			} else {
@@ -134,9 +137,12 @@ public class Coupling {
 			int oldGridId = g.getId();
 			String aliasName = g.getAliasName();
 			
-			int newGridId = -1;
+			int newGridId = 0;
 			if (!gridsContain(aliasName)) {
-				newGridId = this.grids.size() + 1;
+				
+				//generate new lowest availabel id
+				while(this.grids.get(++newGridId) != null);
+				
 				g.setId(newGridId);
 				this.grids.put(newGridId, g);
 			} else {
@@ -149,7 +155,7 @@ public class Coupling {
 			}
 			
 			if (oldGridId != newGridId) {
-				for(Iterator<Map.Entry<Integer, TransientGridRef>> it = updatedPool.entrySet().iterator(); it.hasNext();) {
+				for (Iterator<Map.Entry<Integer, TransientGridRef>> it = updatedPool.entrySet().iterator(); it.hasNext();) {
 					Map.Entry<Integer, TransientGridRef> mapEntry = it.next();
 					
 					TransientGridRef transGridRef = mapEntry.getValue();
@@ -173,6 +179,65 @@ public class Coupling {
 		Component componentToBeAdded = new Component(newId, name, model, simulated, transientGridRefs);
 		components.put(newId, componentToBeAdded);
 		return componentToBeAdded;
+	}
+
+	public void removeComponent(Component component) {
+		boolean wasRemoved = components.remove(component.getId(), component);
+
+		if (wasRemoved) {
+
+			//remove all couples with this component
+			for (Iterator<Map.Entry<String, Couple>> iter = couples.entrySet().iterator(); iter.hasNext();) {
+				if (iter.next().getKey().contains(String.valueOf(component.getId()))) {
+					iter.remove();
+				}
+			}
+
+			//update transients list
+			for (Iterator<Map.Entry<Integer, Transient>> it = transients.entrySet().iterator(); it.hasNext();) {
+				boolean used = checkTransientUsageByComponents(it.next().getValue());
+				
+				if (!used) {
+					it.remove();
+				}
+			}
+			
+			//update grids list
+			for (Iterator<Map.Entry<Integer, Grid>> it = grids.entrySet().iterator(); it.hasNext();) {
+				boolean used = checkGridUsageByComponents(it.next().getValue());
+				
+				if (!used) {
+					it.remove();
+				}
+			}
+		}
+		
+	}
+	
+	private boolean checkGridUsageByComponents(Grid g) {
+		for (Integer componentId : components.keySet()) {
+			Map<Integer, TransientGridRef> tGRefs = components.get(componentId).getTransientGridRefs();
+			
+			for (Integer transGridRefId : tGRefs.keySet()) {
+				if (tGRefs.get(transGridRefId).getGridRef() == g.getId()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private boolean checkTransientUsageByComponents(Transient t) {
+		for (Integer componentId : components.keySet()) {
+			Map<Integer, TransientGridRef> tGRefs = components.get(componentId).getTransientGridRefs(); 
+
+			for (Integer transGridRefId : tGRefs.keySet()) {
+				if (tGRefs.get(transGridRefId).getTransientRef() == t.getId()) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -342,6 +407,6 @@ public class Coupling {
 			return false;
 		return true;
 	}
-	
+
 	
 }
