@@ -201,6 +201,7 @@ public class SelectComponentsDialog extends JDialog {
 		JPanel buttonsPanel = new JPanel();
 		
 		applyButton = new JButton(LABEL_APPLY);
+		applyButton.setEnabled(false);
 		applyButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
