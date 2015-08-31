@@ -23,7 +23,11 @@ public class TransientCouple {
 	/** ID referencing same Transient on both sides */
 	private int transientId;
 	
-	/** sourceComponentRef */
+	/** 
+	 * sourceComponentRef
+	 * 
+	 * Should take value only from 1 or 2
+	 */
 	private int sourceComponentRef;
 	
 	/** ID referencing TransientGridRef on sourceComponentRef side */

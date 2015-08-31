@@ -191,10 +191,13 @@ public class SelectComponentsDialog extends JDialog {
 				String firstComponentName = componentsMap.get(selectedCouple.getComponent1Id()).getName();
 				String secondComponentName = componentsMap.get(selectedCouple.getComponent2Id()).getName();
 				
+				
 				ignoringComponentsSelectionEvents = true;
 				leftCompList.setSelectedValue(firstComponentName, true);
 				rightCompList.setSelectedValue(secondComponentName, true);
 				ignoringComponentsSelectionEvents = false;
+				
+				applyButton.setEnabled(true);
 			}
 		});
 		

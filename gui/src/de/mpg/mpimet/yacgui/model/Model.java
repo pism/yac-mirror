@@ -162,7 +162,9 @@ public class Model {
 				
 				// sourceAlign
 				int sourceComponentRef = transientCouple.getSourceComponentRef();
-				Align sourceAlign = (sourceComponentRef == leftSide.component.getId()) ? Align.LEFT : Align.RIGHT;
+				int sourceComponentId = couple.getComponentIdForComponentRef(sourceComponentRef);
+				
+				Align sourceAlign = leftSide.component.getId() == sourceComponentId ? Align.LEFT : Align.RIGHT;
 				Side sourceSide = getSide(sourceAlign);
 				Side targetSide = getSide(sourceAlign.getOther());
 				
@@ -463,9 +465,10 @@ public class Model {
 		Connection con = null;
 		try {
 			con = connections.addConnection(sourceAlign, sourceIndex, targetIndex, false);
-			TransientCouple transientCouple = createDefaultTransientCouple(con);
-			
 			Couple activeCouple = coupling.getCouples().get(activeCoupleId);
+
+			TransientCouple transientCouple = createDefaultTransientCouple(con, activeCouple);
+			
 			activeCouple.getTransientCouples().add(transientCouple);
 		} catch (IllegalConnectionException e) {
 			ConsoleErrorHandler.error(e);
@@ -668,9 +671,10 @@ public class Model {
 	 * 
 	 * @param connection
 	 *            representing TransientCouple
+	 * @param activeCouple 
 	 * @return TransientCouple with default values
 	 */
-	private TransientCouple createDefaultTransientCouple(Connection connection) {
+	private TransientCouple createDefaultTransientCouple(Connection connection, Couple activeCouple) {
 
 		int sourceIndex = connection.getSourceIndex();
 		int targetIndex = connection.getTargetIndex();
@@ -681,7 +685,8 @@ public class Model {
 		TransientGridRef targetTgr = getSide(targetAlign).sortedTransientGridRefs.get(targetIndex);
 		int transientId = sourceTgr.getTransientRef();
 		
-		int sourceComponentRef = getSide(sourceAlign).component.getId();
+		int sourceComponentId = getSide(sourceAlign).component.getId();
+		int sourceComponentRef = (sourceComponentId == activeCouple.getComponent1Id() ? 1 : 2);
 		
 		int sourceTransientGridRefId = sourceTgr.getId();
 		int targetTransienGridtRefId = targetTgr.getId();

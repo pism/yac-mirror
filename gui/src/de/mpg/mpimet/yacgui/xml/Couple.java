@@ -30,6 +30,24 @@ public class Couple {
 	public int getComponent2Id() {
 		return component2Id;
 	}
+	
+	/**
+	 * Returns the component id for component referenced by componentRef property of TransientCouple.
+	 * @see TransientCouple#sourceComponentRef
+	 * 
+	 * @param componentRef
+	 * @return
+	 */
+	public int getComponentIdForComponentRef(int componentRef) {
+		switch (componentRef) {
+		case 1:
+			return component1Id;
+		case 2:
+			return component2Id;
+		default:
+			throw new IllegalArgumentException("ComponentRef argument is limited only to \"1\" or \"2\" values");	
+		}
+	}
 
 	public List<TransientCouple> getTransientCouples() {
 		return transientCouples;
