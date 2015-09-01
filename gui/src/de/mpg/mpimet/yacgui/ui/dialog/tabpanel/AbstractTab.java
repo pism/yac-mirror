@@ -1,12 +1,15 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
@@ -33,6 +36,7 @@ public abstract class AbstractTab extends JPanel {
 
 	private static final String LABEL_SAVE = "Save";
 	private static final String LABEL_CLOSE = "Close";
+	private static final int BUTTONS_VIEW_HEIGHT = 150;
 	
 	protected onCouplingDialogEventsListener onDialogEventsListener;
 	
@@ -52,11 +56,12 @@ public abstract class AbstractTab extends JPanel {
 		add(createCenterPanel());
 		add(createDefaultButtonsPanel());
 		add(createButtonsPanel());
-		pack();
+		
+		onDialogEventsListener.updateWindowSize();
 	}
 	
 	private JPanel createDefaultButtonsPanel() {
-		JPanel panel = new JPanel();
+		JPanel panel = new JPanel(new FlowLayout());
 
 		//default button
 		final JButton saveDefaultBut = new JButton();
@@ -96,6 +101,7 @@ public abstract class AbstractTab extends JPanel {
 		panel.add(loadDefaultBut);
 		
 		panel.setBorder(BorderFactory.createTitledBorder(DEFAULT_TITLE));
+		panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, BUTTONS_VIEW_HEIGHT));
 		return panel;
 	}
 
@@ -110,7 +116,7 @@ public abstract class AbstractTab extends JPanel {
 	    return "<html>" + orig.replaceAll("\n", "<br>") + "</html>";
 	}
 	
-	protected abstract JPanel createCenterPanel();
+	protected abstract JComponent createCenterPanel();
 	public abstract void loadParameters();
 		
 	protected JPanel createButtonsPanel() {
@@ -133,10 +139,7 @@ public abstract class AbstractTab extends JPanel {
 			}
 		});
 		bottom.add(closeButton);
+		bottom.setMaximumSize(new Dimension(Integer.MAX_VALUE, BUTTONS_VIEW_HEIGHT));
 		return bottom;
-	}
-	
-	protected void pack() {
-		onDialogEventsListener.updateWindowSize();
 	}
 }

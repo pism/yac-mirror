@@ -1,5 +1,6 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -7,11 +8,14 @@ import java.awt.event.ItemListener;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -26,6 +30,9 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	private static final String LABEL_USE_TARGET_MASK = "Use target mask";
 
 	public static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
+	
+	public static final int VIEW_PORT_WIDTH = 420;
+	public static final int MAX_VIEWPORT_HEIGHT = 530;
 
 	private JPanel interpltnsContainerPanel;
 	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
@@ -53,7 +60,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	}
 
 	@Override
-	protected JPanel createCenterPanel() {
+	protected JComponent createCenterPanel() {
 		JPanel panel = new JPanel();
 		panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
 		
@@ -112,8 +119,14 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		panel.add(newButton);
 		
 		loadParameters();
-
-		return panel;
+		
+		JScrollPane listScroller = new JScrollPane(panel);
+		Dimension preferredSize = listScroller.getPreferredSize();
+		int height = Math.min(preferredSize.height, MAX_VIEWPORT_HEIGHT);
+		
+		listScroller.getViewport().setPreferredSize(new Dimension(VIEW_PORT_WIDTH, height));
+		listScroller.setBorder(BorderFactory.createEmptyBorder());
+		return listScroller;
 	}
 	
 	@Override
@@ -142,7 +155,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
 			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
 		}
-		onInterpolationUpdate();
+		onDialogEventsListener.updateWindowSize();
 	}
 
 	private void addInterpolationPanel(InterpolationPanel panel) {
@@ -152,7 +165,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 
 	@Override
 	public void onInterpolationUpdate() {
-		onDialogEventsListener.updateWindowSize();
+		revalidate();
 	}
 	
 	@Override

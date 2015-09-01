@@ -49,12 +49,12 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
 	//for conservative and average
-	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation: ";
-	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage: ";
+	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
+	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
 	
 	//for patch-recovery
-	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation: ";
+	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation";
 	private static final String LABEL_EXTEND_SOURCE_PATCH = "extend source patch: ";
 	private static final String LABEL_POLYNOMIAL_ORDER = "polynomial order: ";
 	private static final String LABEL_GAUSS_ORDER = "gauss order: ";
@@ -226,12 +226,9 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel = new JPanel();
 			
 			//average partial coverage
-			JPanel averagePartialCoveragePanel = new JPanel();
-			averagePartialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
-			JCheckBox averagePartialCoverageCheckBox = new JCheckBox();
-			averagePartialCoveragePanel.add(averagePartialCoverageCheckBox);
+			JCheckBox averagePartialCoverageCheckBox = new JCheckBox(LABEL_PARTIAL_COVERAGE);
 			parameterComponents.put(LABEL_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
-			parametersPanel.add(averagePartialCoveragePanel);
+			parametersPanel.add(averagePartialCoverageCheckBox);
 			break;
 		case N_NEAREST_NEIGHBOR:
 			parametersPanel = new JPanel();
@@ -264,20 +261,14 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//enforced conservation
-			JPanel enforcedConsrvnPanel = new JPanel();
-			enforcedConsrvnPanel.add(new JLabel(LABEL_ENFORCED_CONSERVATION));
-			JCheckBox enforcedConsrvnCheckBox = new JCheckBox(); 
-			enforcedConsrvnPanel.add(enforcedConsrvnCheckBox);
+			JCheckBox enforcedConsrvnCheckBox = new JCheckBox(LABEL_ENFORCED_CONSERVATION); 
 			parameterComponents.put(LABEL_ENFORCED_CONSERVATION, enforcedConsrvnCheckBox);
-			parametersPanel.add(enforcedConsrvnPanel);
+			parametersPanel.add(enforcedConsrvnCheckBox);
 			
 			// partial coverage
-			JPanel partialCoveragePanel = new JPanel();
-			partialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
-			JCheckBox partialCoverageCheckBox = new JCheckBox();
-			partialCoveragePanel.add(partialCoverageCheckBox);
+			JCheckBox partialCoverageCheckBox = new JCheckBox(LABEL_PARTIAL_COVERAGE);
 			parameterComponents.put(LABEL_PARTIAL_COVERAGE, partialCoverageCheckBox);
-			parametersPanel.add(partialCoveragePanel);
+			parametersPanel.add(partialCoverageCheckBox);
 			
 			// normalisation
 			JPanel normalisationPanel = new JPanel();
@@ -293,12 +284,9 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//allow extrapolation
-			JPanel allowExtrapolPanel = new JPanel();
-			allowExtrapolPanel.add(new JLabel(LABEL_ALLOW_EXTRAPOLATION));
-			JCheckBox allowExtrapolCheckBox = new JCheckBox();
-			allowExtrapolPanel.add(allowExtrapolCheckBox);
+			JCheckBox allowExtrapolCheckBox = new JCheckBox(LABEL_ALLOW_EXTRAPOLATION);
 			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowExtrapolCheckBox);
-			parametersPanel.add(allowExtrapolPanel);
+			parametersPanel.add(allowExtrapolCheckBox);
 			
 			//extend Source Patch
 			JPanel extendSourcePatchPanel = new JPanel();
