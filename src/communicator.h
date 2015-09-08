@@ -157,13 +157,18 @@ struct communicator_vtable {
                                struct communicator * comm, void * user_data,
                                func_recv_callback allgather_callback,
                                enum yac_message_priority priority);
-
    void (*scatterv_callback)(void * send_buffer, unsigned * counts, 
                              enum yac_comm_data_type data_type, unsigned root,
                              unsigned tag, struct communicator * comm,
                              void * user_data,
                              func_recv_callback scatterv_callback,
                              enum yac_message_priority priority);
+   void (*alltoallv_callback)(void * send_buffer, unsigned * counts,
+                              enum yac_comm_data_type data_type,
+                              unsigned tag, struct communicator * comm,
+                              void * user_data,
+                              func_recv_callback alltoallv_callback,
+                              enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -533,6 +538,29 @@ void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
                                 void * user_data,
                                 func_recv_callback scatterv_callback,
                                 enum yac_message_priority priority);
+
+/**
+ * exchanges data between all processes within the %communicator
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] counts number of elements for each process in comm
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] tag tag for identifying the alltoallv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to alltoallv_callback if the
+ *                      respective routine is called
+ * @param[in] alltoallv_callback pointer to a routine that is called once the
+ *                               alltoallv operation is finished
+ * @param[in] priority priority of the alltoallv operation
+ * @remarks while the alltoallv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
+                                 enum yac_comm_data_type data_type,
+                                 unsigned tag, struct communicator * comm,
+                                 void * user_data,
+                                 func_recv_callback alltoallv_callback,
+                                 enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

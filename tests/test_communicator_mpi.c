@@ -38,6 +38,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "tests.h"
 
@@ -77,6 +78,14 @@ void allgatherv_callback(struct communicator * comm, struct comm_message message
 // callback functions passed to yac_comm_scatterv_callback
 void scatterv_callback(struct communicator * comm, struct comm_message message,
                        void * orig_data);
+
+// callback functions passed to yac_comm_alltoallv_callback
+void alltoallv_callback(struct communicator * comm, struct comm_message message,
+                        void * orig_data);
+
+// callback functions passed to yac_comm_alltoallv_callback (in random test)
+void alltoallv_rand_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data);
 
 int main (void) {
 
@@ -415,7 +424,33 @@ int main (void) {
 
         if (user_data[1] != 1)
           PUT_ERR("error in yac_comm_scatterv_callback\n");
+      }
 
+      { // test alltoallv with callback
+
+        unsigned size = yac_get_comm_size(comm);
+        unsigned rank = yac_get_comm_rank(comm);
+        unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+        for (unsigned i = 0, offset = 0; i < size; ++i)
+          for (unsigned j = 0; j <= rank; ++j, ++offset)
+            data[offset] = (rank * (rank + 1)) / 2 + j;
+        unsigned tag = 1;
+        unsigned * counts = malloc(size * sizeof(*counts));
+        for (unsigned i = 0; i < size; ++i)
+            counts[i] = rank + 1;
+        unsigned user_data = 0;
+
+        yac_comm_alltoallv_callback(data, counts, COMM_UINT, tag, comm,
+                                    &user_data, alltoallv_callback,
+                                    MSG_PRIO_HIGH);
+
+        yac_comm_wait(comm, tag);
+
+        if (user_data != 1)
+          PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+        free(counts);
+        free(data);
       }
 
       //---------------
@@ -789,6 +824,33 @@ int main (void) {
 
           free(data);
           free(counts);
+        }
+
+        { // test alltoallv with callback
+
+          unsigned size = yac_get_comm_size(comm);
+          unsigned rank = yac_get_comm_rank(comm);
+          unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+          for (unsigned i = 0, offset = 0; i < size; ++i)
+            for (unsigned j = 0; j <= rank; ++j, ++offset)
+              data[offset] = (rank * (rank + 1)) / 2 + j;
+          unsigned tag = 1;
+          unsigned * counts = malloc(size * sizeof(*counts));
+          for (unsigned i = 0; i < size; ++i)
+              counts[i] = rank + 1;
+          unsigned user_data = 0;
+
+          yac_comm_alltoallv_callback(data, counts, COMM_UINT, tag, comm,
+                                      &user_data, alltoallv_callback,
+                                      MSG_PRIO_HIGH);
+
+          yac_comm_wait(comm, tag);
+
+          if (user_data != 1)
+            PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+          free(counts);
+          free(data);
         }
       }
 
@@ -1239,6 +1301,108 @@ int main (void) {
                   PUT_ERR("error in yac_comm_scatterv_callback\n");
             }
           }
+
+          { // test alltoallv with callback
+
+            unsigned size = yac_get_comm_size(split_comm);
+            unsigned rank = yac_get_comm_rank(split_comm);
+            unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+            for (unsigned i = 0, offset = 0; i < size; ++i)
+              for (unsigned j = 0; j <= rank; ++j, ++offset)
+                data[offset] = (rank * (rank + 1)) / 2 + j;
+            unsigned tag = 1;
+            unsigned * counts = malloc(size * sizeof(*counts));
+            for (unsigned i = 0; i < size; ++i)
+                counts[i] = rank + 1;
+            unsigned user_data = 0;
+
+            yac_comm_alltoallv_callback(data, counts, COMM_UINT, tag, split_comm,
+                                        &user_data,
+                                        (func)?alltoallv_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+            while (yac_comm_wait(split_comm, tag));
+
+            if (func)
+              if (user_data != 1)
+                PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+            free(counts);
+            free(data);
+          }
+
+          { // test alltoallv with callback (with pseudo random input)
+#define NUM_RAND_TESTS 100
+
+            unsigned size = yac_get_comm_size(split_comm);
+            unsigned rank = yac_get_comm_rank(split_comm);
+            unsigned tag = 1;
+
+            unsigned * counts = malloc(size * size * sizeof(*counts));
+            unsigned * local_counts = counts + size * rank;
+
+            srand(23094875);
+
+            for (unsigned t = 0; t < NUM_RAND_TESTS; ++t) {
+
+              for (unsigned i = 0; i < size * size; ++i)
+                counts[i] = rand()%10;
+
+              unsigned data_size = 0;
+              for (unsigned i = 0; i < size * size; ++i)
+                data_size += counts[i];
+
+              unsigned * data = malloc(data_size * sizeof(*data));
+              for (unsigned i = 0; i < data_size; ++i)
+                data[i] = rand();
+
+              unsigned * local_data = data;
+              for (unsigned i = 0; i < rank; ++i)
+                for (unsigned j = 0; j < size; ++j)
+                  local_data += counts[i * size + j];
+
+              unsigned ref_data_size = 0;
+              for (unsigned i = 0; i < size; ++i)
+                ref_data_size += counts[i * size + rank];
+
+              unsigned * ref_data =
+                malloc((2 + ref_data_size) * sizeof(*ref_data));
+              ref_data[0] = 0;
+              ref_data[1] = ref_data_size;
+              {
+                unsigned * curr_data = data;
+                unsigned * curr_ref_data = ref_data + 2;
+
+                for (unsigned i = 0; i < size; ++i) {
+                  for (unsigned j = 0; j < size; ++j) {
+
+                    if (j == rank) {
+
+                      memcpy(curr_ref_data, curr_data,
+                             counts[i * size + j] * sizeof(*curr_ref_data));
+                      curr_ref_data += counts[i * size + j];
+                    }
+                    curr_data += counts[i * size + j];
+                  }
+                }
+              }
+
+              yac_comm_alltoallv_callback(local_data, local_counts, COMM_UINT,
+                                          tag, split_comm, ref_data,
+                                          (func)?alltoallv_rand_callback:NULL,
+                                          MSG_PRIO_HIGH);
+
+              while (yac_comm_wait(split_comm, tag));
+
+              if (func)
+                if (ref_data[0] != 1)
+                  PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+              free(data);
+            }
+            free(counts);
+#undef NUM_RAND_TESTS
+          }
         }
 
         yac_free_communicator(split_comm);
@@ -1414,6 +1578,55 @@ void scatterv_callback(struct communicator * comm, struct comm_message message,
     PUT_ERR("error in message.src_rank\n");
 
   ((unsigned *)orig_data)[1] = 1;
+}
+
+void alltoallv_callback(struct communicator * comm,
+                        struct comm_message message, void * orig_data) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned count = (comm_size * (comm_size + 1)) / 2;
+  unsigned * buffer = (unsigned*)(message.buffer);
+
+  if (count != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < count; ++i)
+    if (buffer[i] != i)
+      PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
+  ((unsigned*)orig_data)[0]++;
+}
+
+void alltoallv_rand_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data) {
+
+  unsigned ref_count = ((unsigned*)orig_data)[1];
+  unsigned * ref_data = (unsigned*)orig_data + 2;
+
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned * buffer = (unsigned*)(message.buffer);
+
+  if (ref_count != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < ref_count; ++i)
+    if (buffer[i] != ref_data[i])
+      PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
+  ((unsigned*)orig_data)[0]++;
 }
 
 #else

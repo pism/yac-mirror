@@ -155,6 +155,12 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
                                        void * user_data,
                                        func_recv_callback scatterv_callback,
                                        enum yac_message_priority priority);
+static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned tag, struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback alltoallv_callback,
+                                        enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -183,7 +189,8 @@ static struct communicator_vtable
       .gatherv_callback    = comm_gatherv_callback_mpi,
       .allgather_callback  = comm_allgather_callback_mpi,
       .allgatherv_callback = comm_allgatherv_callback_mpi,
-      .scatterv_callback   = comm_scatterv_callback_mpi
+      .scatterv_callback   = comm_scatterv_callback_mpi,
+      .alltoallv_callback  = comm_alltoallv_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -238,6 +245,25 @@ struct temp_scatterv_data {
   void * user_data;
   enum yac_message_priority priority;
   func_recv_callback scatterv_callback;
+};
+
+struct temp_alltoallv_data {
+
+  unsigned num_ranks; // number of logical ranks (always a power of two and >=
+                      //                          comm_size)
+  unsigned local_rank;
+  unsigned dst_rank_mask;
+
+  void * buffer, * send_buffer, *tmp_buffer;
+  unsigned max_buffer_size, max_send_buffer_size, max_tmp_buffer_size;
+  unsigned * data_size_per_rank, * send_data_size_per_rank,
+           * msg_data_size_per_rank, * tmp_data_size_per_rank;
+
+  enum yac_comm_data_type data_type;
+  enum yac_message_priority priority;
+
+  func_recv_callback alltoallv_callback;
+  void * user_data;
 };
 
 //! global requests of all priorities
@@ -1717,6 +1743,345 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
     comm_recv_callback_mpi(recv_count, data_type, recv_rank, tag, comm,
                            temp_data, recv_scatterv_callback, NULL, priority);
   }
+}
+
+static struct temp_alltoallv_data *
+new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
+                        unsigned dst_rank_mask,
+                        enum yac_comm_data_type data_type,
+                        enum yac_message_priority priority,
+                        func_recv_callback alltoallv_callback,
+                        void * user_data) {
+
+  struct temp_alltoallv_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->num_ranks = num_ranks;
+  temp_data->local_rank = local_rank;
+  temp_data->dst_rank_mask = dst_rank_mask;
+  temp_data->buffer = NULL;
+  temp_data->send_buffer = NULL;
+  temp_data->tmp_buffer = NULL;
+  temp_data->max_buffer_size = 0;
+  temp_data->max_send_buffer_size = 0;
+  temp_data->max_tmp_buffer_size = 0;
+  temp_data->data_size_per_rank =
+    calloc(num_ranks, sizeof(*(temp_data->data_size_per_rank)));
+  temp_data->send_data_size_per_rank =
+    calloc(num_ranks, sizeof(*(temp_data->send_data_size_per_rank)));
+  temp_data->tmp_data_size_per_rank =
+    calloc(num_ranks, sizeof(*(temp_data->tmp_data_size_per_rank)));
+  temp_data->msg_data_size_per_rank =
+    calloc(num_ranks, sizeof(*(temp_data->msg_data_size_per_rank)));
+  temp_data->data_type = data_type;
+  temp_data->priority = priority;
+  temp_data->alltoallv_callback = alltoallv_callback;
+  temp_data->user_data = user_data;
+
+  return temp_data;
+}
+
+void delete_temp_alltoallv_data(struct temp_alltoallv_data * temp_data) {
+
+  free(temp_data->buffer);
+  free(temp_data->data_size_per_rank);
+  free(temp_data->send_buffer);
+  free(temp_data->send_data_size_per_rank);
+  free(temp_data->tmp_buffer);
+  free(temp_data->tmp_data_size_per_rank);
+  free(temp_data->msg_data_size_per_rank);
+  free(temp_data);
+}
+
+void merge_buffers(void * in_buffer_a, unsigned * in_size_per_package_a,
+                   void * in_buffer_b, unsigned * in_size_per_package_b,
+                   void ** out_buffer_a, unsigned * max_out_buffer_size_a,
+                   unsigned * out_size_per_package_a,
+                   void ** out_buffer_b, unsigned * max_out_buffer_size_b,
+                   unsigned * out_size_per_package_b,
+                   unsigned num_packages, unsigned even_in_out_a,
+                   unsigned a_first) {
+
+  char * in_buffer[2];
+  unsigned * in_size_per_package[2];
+
+  if (a_first) {
+    in_buffer[0] = in_buffer_a;
+    in_buffer[1] = in_buffer_b;
+    in_size_per_package[0] = in_size_per_package_a;
+    in_size_per_package[1] = in_size_per_package_b;
+  } else {
+    in_buffer[0] = in_buffer_b;
+    in_buffer[1] = in_buffer_a;
+    in_size_per_package[0] = in_size_per_package_b;
+    in_size_per_package[1] = in_size_per_package_a;
+  }
+
+  char * out_buffer[2];
+  unsigned * out_size_per_package[2];
+  unsigned * max_out_buffer_size[2];
+
+  if (even_in_out_a) {
+    out_buffer[0] = *out_buffer_a;
+    out_buffer[1] = *out_buffer_b;
+    out_size_per_package[0] = out_size_per_package_a;
+    out_size_per_package[1] = out_size_per_package_b;
+    max_out_buffer_size[0] = max_out_buffer_size_a;
+    max_out_buffer_size[1] = max_out_buffer_size_b;
+  } else {
+    out_buffer[0] = *out_buffer_b;
+    out_buffer[1] = *out_buffer_a;
+    out_size_per_package[0] = out_size_per_package_b;
+    out_size_per_package[1] = out_size_per_package_a;
+    max_out_buffer_size[0] = max_out_buffer_size_b;
+    max_out_buffer_size[1] = max_out_buffer_size_a;
+  }
+
+  { // compute out buffer sizes and ensure that the out_buffers are big enough
+    unsigned out_buffer_sizes[2] = {0,0};
+
+    for (unsigned i = 0; i < num_packages; ++i) {
+      out_buffer_sizes[i&1] += in_size_per_package[0][i];
+      out_buffer_sizes[i&1] += in_size_per_package[1][i];
+    }
+
+    for (unsigned i = 0; i < 2; ++i) {
+
+      char * tmp_out_buffer = out_buffer[i];
+      ENSURE_ARRAY_SIZE(tmp_out_buffer, *max_out_buffer_size[i],
+                        out_buffer_sizes[i]);
+      out_buffer[i] = tmp_out_buffer;
+    }
+  }
+
+  if (even_in_out_a) {
+    *out_buffer_a = out_buffer[0];
+    *out_buffer_b = out_buffer[1];
+  } else {
+    *out_buffer_b = out_buffer[0];
+    *out_buffer_a = out_buffer[1];
+  }
+
+  // merge in buffers into out buffers
+  for (unsigned i = 0; i < num_packages; ++i) {
+
+    unsigned flag = i & 1;
+
+    out_size_per_package[flag][i/2] = 0;
+
+    for (unsigned j = 0; j < 2; ++j) {
+
+      memcpy(out_buffer[flag], in_buffer[j], in_size_per_package[j][i]);
+      out_size_per_package[flag][i/2] += in_size_per_package[j][i];
+      out_buffer[flag] += in_size_per_package[j][i];
+      in_buffer[j] += in_size_per_package[j][i];
+    }
+  }
+}
+
+static void recv_data_alltoallv_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data);
+
+static void recv_data_size_alltoallv_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+  struct temp_alltoallv_data * temp_data =
+    (struct temp_alltoallv_data *)user_data;
+
+  memcpy(temp_data->msg_data_size_per_rank, msg.buffer,
+         msg.count * get_data_type_size(msg.type));
+
+  unsigned data_size = get_data_type_size(temp_data->data_type);
+  unsigned total_count = 0;
+
+  for (unsigned i = 0; i < msg.count; ++i)
+    total_count += temp_data->msg_data_size_per_rank[i] / data_size;
+
+  yac_comm_recv_callback(total_count, temp_data->data_type, msg.src_rank,
+                         msg.tag, comm, temp_data, recv_data_alltoallv_callback,
+                         NULL, temp_data->priority);
+}
+
+unsigned compute_orig_rank(unsigned logical_rank, unsigned comm_size,
+                           unsigned max_mask) {
+
+  unsigned mask = 1;
+  while (mask < max_mask){
+    if (logical_rank & mask) {
+      unsigned rank = logical_rank ^ mask;
+      if (rank >= comm_size) rank =
+        compute_orig_rank(rank, comm_size, mask);
+      if (rank < comm_size) return rank;
+    }
+    mask <<= 1;
+  };
+
+  return -1;
+}
+
+static void recv_data_alltoallv_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_alltoallv_data * temp_data =
+    (struct temp_alltoallv_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  merge_buffers(temp_data->buffer, temp_data->data_size_per_rank,
+                msg.buffer, temp_data->msg_data_size_per_rank,
+                &(temp_data->tmp_buffer), &(temp_data->max_tmp_buffer_size),
+                temp_data->tmp_data_size_per_rank,
+                &(temp_data->send_buffer), &(temp_data->max_send_buffer_size),
+                temp_data->send_data_size_per_rank,
+                temp_data->num_ranks,
+                !(temp_data->local_rank & temp_data->dst_rank_mask),
+                msg.src_rank > msg.dst_rank);
+
+  {
+    {
+      void * tmp = temp_data->buffer;
+      temp_data->buffer = temp_data->tmp_buffer;
+      temp_data->tmp_buffer = tmp;
+    }
+    {
+      unsigned * tmp = temp_data->data_size_per_rank;
+      temp_data->data_size_per_rank = temp_data->tmp_data_size_per_rank;
+      temp_data->tmp_data_size_per_rank = tmp;
+    }
+    {
+      unsigned tmp = temp_data->max_buffer_size;
+      temp_data->max_buffer_size = temp_data->max_tmp_buffer_size;
+      temp_data->max_tmp_buffer_size = tmp;
+    }
+  }
+
+  temp_data->num_ranks >>= 1;
+
+  // if only data of the local process is left
+  if (temp_data->num_ranks == 0) {
+
+    // deliver data
+    struct comm_message tmp_msg = msg;
+
+    tmp_msg.count = temp_data->data_size_per_rank[0] /
+                    get_data_type_size(temp_data->data_type);
+    tmp_msg.buffer = temp_data->buffer;
+    tmp_msg.src_rank = tmp_msg.dst_rank;
+
+    if (temp_data->alltoallv_callback != NULL)
+      temp_data->alltoallv_callback(comm, tmp_msg, temp_data->user_data);
+
+    // clean up
+    delete_temp_alltoallv_data(temp_data);
+
+  } else {
+
+    unsigned dst_rank_logical =
+      temp_data->local_rank ^ temp_data->dst_rank_mask;
+    temp_data->dst_rank_mask <<= 1;
+
+    // a process with rank dst_rank might not exist, in that case compute the
+    // process that mimics the respective rank
+    unsigned dst_rank;
+    if (dst_rank_logical >= comm_size)
+      dst_rank =
+        compute_orig_rank(dst_rank_logical, comm_size, temp_data->dst_rank_mask);
+    else
+      dst_rank = dst_rank_logical;
+
+    // if the destination process is the same as the local one
+    if (msg.dst_rank == dst_rank) {
+
+      // the "process" does not yet exist, we have to create it
+      struct temp_alltoallv_data * new_temp_data =
+        new_temp_alltoallv_data(temp_data->num_ranks, dst_rank_logical,
+                                temp_data->dst_rank_mask, temp_data->data_type,
+                                temp_data->priority, NULL, NULL);
+
+      struct comm_message tmp_msg = msg;
+
+      tmp_msg.count = 0;
+      for (unsigned i = 0; i < temp_data->num_ranks; ++i)
+        tmp_msg.count += temp_data->send_data_size_per_rank[i];
+      tmp_msg.buffer = temp_data->send_buffer;
+      tmp_msg.src_rank = tmp_msg.dst_rank;
+      {
+        unsigned * tmp = temp_data->send_data_size_per_rank;
+        temp_data->send_data_size_per_rank =
+          new_temp_data->msg_data_size_per_rank;
+        new_temp_data->msg_data_size_per_rank = tmp;
+      }
+
+      // call recv_data_alltoallv_callback for the "new" process
+      recv_data_alltoallv_callback(comm, tmp_msg, new_temp_data);
+
+      tmp_msg.count = 0;
+      tmp_msg.buffer = NULL;
+      memset(temp_data->msg_data_size_per_rank, 0,
+             temp_data->num_ranks * get_data_type_size(temp_data->data_type));
+
+      // call recv_data_alltoallv_callback for the "original" process
+      recv_data_alltoallv_callback(comm, tmp_msg, temp_data);
+
+    } else {
+
+      // send data
+      unsigned total_size = 0;
+      for (unsigned i = 0; i < temp_data->num_ranks; ++i)
+        total_size += temp_data->send_data_size_per_rank[i];
+      total_size /= get_data_type_size(temp_data->data_type);
+      yac_comm_bsend(temp_data->send_data_size_per_rank, temp_data->num_ranks,
+                     COMM_UINT, dst_rank, msg.tag, comm);
+      yac_comm_bsend(temp_data->send_buffer, total_size, temp_data->data_type,
+                     dst_rank, msg.tag, comm);
+
+      // set up receive for 
+      yac_comm_recv_callback(temp_data->num_ranks, COMM_UINT, dst_rank, msg.tag,
+                             comm, temp_data, recv_data_size_alltoallv_callback,
+                             NULL, temp_data->priority);
+    }
+  }
+}
+
+static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned tag, struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback alltoallv_callback,
+                                        enum yac_message_priority priority) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  unsigned num_ranks = 1;
+  while (num_ranks < comm_size) num_ranks <<= 1;
+
+  struct temp_alltoallv_data * temp_data =
+    new_temp_alltoallv_data(num_ranks, comm_rank, 1, data_type, priority,
+                            alltoallv_callback, user_data);
+
+  unsigned data_size = get_data_type_size(data_type);
+  memcpy(temp_data->data_size_per_rank, counts, comm_size * sizeof(*counts));
+  for (unsigned i = 0; i < comm_size; ++i)
+    temp_data->data_size_per_rank[i] *= data_size;
+
+  unsigned buffer_size = 0;
+  for (unsigned i = 0; i < comm_size; ++i)
+    buffer_size += counts[i];
+  buffer_size *= data_size;
+  temp_data->buffer = malloc(buffer_size);
+  memcpy(temp_data->buffer, send_buffer, buffer_size);
+
+  struct comm_message msg = {.buffer = NULL,
+                             .type = data_type,
+                             .count = 0,
+                             .tag = tag,
+                             .dst_rank = comm_rank,
+                             .src_rank = comm_rank};
+
+  recv_data_alltoallv_callback(comm, msg, temp_data);
 }
 
 static void comm_finalize_mpi() {

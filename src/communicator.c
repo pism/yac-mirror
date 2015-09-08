@@ -390,11 +390,11 @@ void yac_comm_allgatherv_callback(void * send_buffer, unsigned * counts,
 }
 
 void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
-                               enum yac_comm_data_type data_type, unsigned root,
-                               unsigned tag, struct communicator * comm,
-                               void * user_data,
-                               func_recv_callback scatterv_callback,
-                               enum yac_message_priority priority) {
+                                enum yac_comm_data_type data_type, unsigned root,
+                                unsigned tag, struct communicator * comm,
+                                void * user_data,
+                                func_recv_callback scatterv_callback,
+                                enum yac_message_priority priority) {
 
    if (comm->vtable->scatterv_callback == NULL)
       yac_internal_abort_message("ERROR: comm_scatterv_callback not implemented",
@@ -402,6 +402,21 @@ void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
 
    comm->vtable->scatterv_callback(send_buffer, counts, data_type, root, tag,
                                   comm, user_data, scatterv_callback, priority);
+}
+
+void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
+                                 enum yac_comm_data_type data_type,
+                                 unsigned tag, struct communicator * comm,
+                                 void * user_data,
+                                 func_recv_callback alltoallv_callback,
+                                 enum yac_message_priority priority) {
+
+   if (comm->vtable->alltoallv_callback == NULL)
+      yac_internal_abort_message(
+        "ERROR: comm_alltoallv_callback not implemented", __FILE__, __LINE__);
+
+   comm->vtable->alltoallv_callback(send_buffer, counts, data_type, tag, comm,
+                                    user_data, alltoallv_callback, priority);
 }
 
 void yac_add_comm_finalize_callback(void (*callback)(void)) {
