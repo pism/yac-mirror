@@ -39,14 +39,23 @@ public class InterpolationFactory {
 
 	private static AverageInterpolation createAverage(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 1);
+			checkAttributesSize(attributes, 2);
 			
 			String[] attribute = attributes.get(0);
 			checkAttributeLength(attribute);
 			checkAttributeName(attribute, Dom.Attribute.PARTIAL_COVERAGE);
-			boolean partialCoverage = Boolean.parseBoolean(attribute[1]);
 			
-			return new AverageInterpolation(partialCoverage);
+			String[] attribute2 = attributes.get(1);
+			checkAttributeLength(attribute2);
+			checkAttributeName(attribute2, Dom.Attribute.WEIGHTED);
+			
+			boolean partialCoverage = Boolean.parseBoolean(attribute[1]);
+			if (!Weighted.isValidString(attribute2[1])) {
+				throw new IllegalArgumentException("Weighted String invalid");
+			}
+			Weighted weighted = Weighted.objectFromString(attribute2[1]);
+			
+			return new AverageInterpolation(partialCoverage, weighted);
 		} catch (IllegalArgumentException e) {
 			throw new Error(e);
 		}

@@ -84,6 +84,8 @@ public class Default {
 		case AVERAGE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
+			//TODO to check default value for weighted
+			attributes.add(new String[] {Dom.Attribute.WEIGHTED, Dom.Value.ARITHMETIC_AVERAGE});
 			break;
 		case N_NEAREST_NEIGHBOR:
 			attributes = new ArrayList<String[]>();
