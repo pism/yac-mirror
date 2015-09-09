@@ -22,32 +22,44 @@ public class XmlFileChooser {
 	private static String lastUsedFileName = "coupling.xml";
 
 	/**
-	 * Creates JFileChooser for opening a File.
+	 * Creates and shows JFileChooser for opening a File. Filters files with '.xml' extension.
 	 * 
-	 * <p>
-	 * Filters files with '.xml' extension.
-	 * 
-	 * <p>
-	 * If use cancels file choosing dialog, returned File will be null.
-	 * 
-	 * @return File chosen by user
+	 * @return File array containing user file selections,
+	 * 			in case of not multiple selection - array with single element
+	 * 			in case of dialog cancel - null
 	 */
-	public static File chooseFileOpen(JPanel parentPanel) {
+	public static File[] chooseFileOpen(JPanel parentPanel, boolean multipleSelection) {
 		JFileChooser fileChooser = new JFileChooser(lastUsedDirectory);
 		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, FILTER_FILE_EXTENSION);
 		fileChooser.addChoosableFileFilter(filter);
+		fileChooser.setMultiSelectionEnabled(multipleSelection);
 		int status = fileChooser.showOpenDialog(parentPanel);
 		
-		File file = null;
+		File[] files = null;
 		if (status == JFileChooser.APPROVE_OPTION) {
-			file = fileChooser.getSelectedFile();
-			if (file != null) {
-				lastUsedDirectory = file.getParentFile();
+			if (multipleSelection) {
+				files = fileChooser.getSelectedFiles();
+			} else {
+				files = new File[] {fileChooser.getSelectedFile()};
+			}
+			if (files != null && files.length > 0 && files[0] != null) {
+				lastUsedDirectory = files[0].getParentFile();
 			}
 		} else if (status == JFileChooser.CANCEL_OPTION) {
 			ConsoleErrorHandler.verbose(CANCEL_LOG);
 		}
-		return file;
+		return files;
+	}
+	
+	/**
+	 * Helper method to choose single file. 
+	 * @see XmlFileChooser#chooseFileOpen(JPanel, boolean)
+	 * 
+	 * @param parentPanel
+	 * @return
+	 */
+	public static File chooseFileOpen(JPanel parentPanel) {
+		return chooseFileOpen(parentPanel, false)[0];
 	}
 
 	/**

@@ -174,8 +174,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	 *            component XML file, can be null
 	 */
 	public void openComponent(Align align, File componentFile) {
-		
-		// we load new component with specific align
+		// we load new component with specific align, check first overwriting
 		if (align != null) {
 			if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
 				int option = gui.showOverwriteCoupledComponentWarningDialog(false);
@@ -183,90 +182,113 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 					return;
 				}
 			}
-		} else { //no specific align: fill it from left to right
-			if (state == GuiState.EMPTY || state == GuiState.RIGHT_LOADED) {
-				align = Align.LEFT;
-			} else if (state == GuiState.LEFT_LOADED) {
-				align = Align.RIGHT;
+		}
+		
+		//get the file(s) to load
+		File[] files = null;
+		if (componentFile != null) {
+			files = new File[] {componentFile};
+		} else {
+			//if we load components via menu Couple -> Add components, then align = null, so we allow
+			//to make multiple components loading
+			boolean multipleSelection = align == null;
+			
+			files = XmlFileChooser.chooseFileOpen(gui.getContentPanel(), multipleSelection);
+		}
+		
+		for (File file : files) {
+			if (file == null) {
+				continue;
 			}
+			
+			Component component = null;
+			try {
+				XmlDomHandler domHandler = new XmlDomHandler(file.getPath(), XmlType.COMPONENT);
+				component = domHandler.buildComponent();
+			} catch (XmlDomHandlerException e) {
+				ConsoleErrorHandler.error(e.getMessage());
+				continue;
+			}
+			
+			if (checkIdenticalComponents(component)) {
+				continue;
+			}
+			
+			//no specific align: fill it from left to right
+			if (align == null) { 
+				if (state == GuiState.EMPTY || state == GuiState.RIGHT_LOADED) {
+					align = Align.LEFT;
+				} else if (state == GuiState.LEFT_LOADED) {
+					align = Align.RIGHT;
+				}
+			}
+			
+			model.addComponent(component, align);
+			
+			if (align != null) {
+				updateGuiWithComponent(align);
+	
+				switch (state) {
+				case EMPTY:
+					if (align.isLeft()) { // EMPTY -> LEFT_LOADED
+						goToStateLeftLoaded();
+					} else {	// EMPTY -> RIGHT_LOADED
+						goToStateRightLoaded();
+					}
+					break;
+				case LEFT_LOADED:
+					if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
+						goToStateFullyLoaded();
+						fileStatus.edit();
+					}
+					break;
+				case RIGHT_LOADED:
+					if (align.isLeft()) {	// RIGHT_LOADED -> FULLY_LOADED
+						goToStateFullyLoaded();
+						fileStatus.edit();
+					}
+					break;
+				case FULLY_LOADED:
+					// FULLY_LOADED -> FULLY_LOADED: it means we updated one of the components with another one
+					
+					goToStateFullyLoaded(); //re-enable fully_loaded state
+					fileStatus.edit();
+					
+					model.getConnections().clear();
+					gui.resetGlassPane();
+					
+					uncheckUnconnectedTransientCheckBoxes(align.getOther());
+					
+					resetLastSelectedTransientPanelIndices();
+					enableAllCheckBoxes();
+					break;
+				default:
+					break;
+				}
+			}
+			
+			//reset align in case of multiple component loading
+			align = null;
 		}
 		
-		if (componentFile == null) {
-			componentFile = XmlFileChooser.chooseFileOpen(gui.getContentPanel());
-		}
-		// if file choosing dialog has been canceled by the user
-		if (componentFile == null) {
-			return;
-		}
-
-		Component component = null;
-		try {
-			XmlDomHandler domHandler = new XmlDomHandler(componentFile.getPath(), XmlType.COMPONENT);
-			component = domHandler.buildComponent();
-		} catch (XmlDomHandlerException e) {
-			ConsoleErrorHandler.error(e.getMessage());
-			return;
-		}
-		
+		updateSelectComponentDialogIfExist();
+	}
+	
+	private boolean checkIdenticalComponents(Component component) {
 		if (model.getCoupling().getComponentsMap().size() > 0) {
 			Map<Integer, Component> componentsMap = model.getCoupling().getComponentsMap();
 			
 			for (Map.Entry<Integer, Component> entry : componentsMap.entrySet()) {
 				
 				if (entry.getValue().getName().equals(component.getName())) {
-					gui.showIdenticalComponentWarningDialog();
-					return;
+					gui.showIdenticalComponentWarningDialog(component.getName());
+					return true;
 				}
 			}
 		}
-		
-		model.addComponent(component, align);
-		
-		if (align != null) {
-			updateGuiWithComponent(align);
-
-			switch (state) {
-			case EMPTY:
-				if (align.isLeft()) { // EMPTY -> LEFT_LOADED
-					goToStateLeftLoaded();
-				} else {	// EMPTY -> RIGHT_LOADED
-					goToStateRightLoaded();
-				}
-				break;
-			case LEFT_LOADED:
-				if (align.isRight()) { // LEFT_LOADED -> FULLY_LOADED
-					goToStateFullyLoaded();
-					fileStatus.edit();
-				}
-				break;
-			case RIGHT_LOADED:
-				if (align.isLeft()) {	// RIGHT_LOADED -> FULLY_LOADED
-					goToStateFullyLoaded();
-					fileStatus.edit();
-				}
-				break;
-			case FULLY_LOADED:
-				// FULLY_LOADED -> FULLY_LOADED: it means we updated one of the components with another one
-				
-				goToStateFullyLoaded(); //re-enable fully_loaded state
-				fileStatus.edit();
-				
-				model.getConnections().clear();
-				gui.resetGlassPane();
-				
-				uncheckUnconnectedTransientCheckBoxes(align.getOther());
-				
-				resetLastSelectedTransientPanelIndices();
-				enableAllCheckBoxes();
-				break;
-			default:
-				break;
-			}
-		}
-		
-		updateSelectComponentDialogIfExist();
+		return false;
 	}
-	
+
 	public void removeComponent(Align align) {
 		
 		if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {

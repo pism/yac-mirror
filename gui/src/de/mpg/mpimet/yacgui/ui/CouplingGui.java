@@ -52,7 +52,7 @@ public class CouplingGui extends JFrame {
 	private static final String MENU_EXIT_TOOLTIP = "Exit application";
 	
 	private static final String MENU_COUPLE = "Couple";
-	private static final String MENU_ADD_COMPONENT = "Add component";
+	private static final String MENU_ADD_COMPONENTS = "Add component(s)";
 	private static final String MENU_ADD_COMPONENT_TOOLTIP = "Add additional component to current coupling";
 	private static final String MENU_SELECT_COMPONENTS = "Select active components";
 	private static final String MENU_SELECT_COMPONENTS_TOOLTIP = "Select active components from already loaded one";
@@ -174,8 +174,8 @@ public class CouplingGui extends JFrame {
 		return n;
 	}
 	
-	public void showIdenticalComponentWarningDialog() {
-		JOptionPane.showMessageDialog(this, "The name of chosen component is identical to one of "
+	public void showIdenticalComponentWarningDialog(String name) {
+		JOptionPane.showMessageDialog(this, "The name of chosen component (" + name + ") is identical to one of "
 				+ "the components loaded before.\nPlease load new component.\n\n"
 				+ "Hint: All loaded components can be displayed using "
 				+ "Menu \"Couple\" -> Select active components.", "Warning", JOptionPane.WARNING_MESSAGE);
@@ -317,7 +317,7 @@ public class CouplingGui extends JFrame {
 		fileMenu.setMnemonic(KeyEvent.VK_C);
 		
 		// Couple -> Add component
-		JMenuItem addComp = new JMenuItem(MENU_ADD_COMPONENT);
+		JMenuItem addComp = new JMenuItem(MENU_ADD_COMPONENTS);
 		addComp.setToolTipText(MENU_ADD_COMPONENT_TOOLTIP);
 		addComp.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, ActionEvent.CTRL_MASK));
 		addComp.addActionListener(new ActionListener() {			
