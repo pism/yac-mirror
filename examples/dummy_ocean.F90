@@ -5,6 +5,7 @@ PROGRAM dummy_ocean
 #endif
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
+       &                       yac_fget_localcomm, yac_fget_pair_rootcomm,  &
        &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
        &                       yac_fdef_elements, yac_fdef_points,          &
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
@@ -205,6 +206,9 @@ PROGRAM dummy_ocean
   ENDDO
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
+
+  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummy_atmosphere" )
+  ! CALL mpi_comm_size ( local_comm, npes, ierror )
 
   DEALLOCATE(field_id)
 

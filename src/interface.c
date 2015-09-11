@@ -77,6 +77,8 @@ struct temp_subdomain {
   unsigned is_final;
 };
 
+static int nbr_defined_components = 0;
+
 static int nbr_defined_domains = 0;
 static int current_domain_id_size = 0;
 static int *list_of_domain_ids;
@@ -166,12 +168,12 @@ char * yac_get_end_datetime () {
 void yac_get_localcomm ( MPI_Fint *comm, int comp_id ) {
 
   struct component * comp = yac_unique_id_to_pointer(comp_id);
-  MPI_Comm comp_comm;
+  MPI_Comm tmp_comm;
 
   /* replace with communicator generated within init_comp */
 
-  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), &comp_comm);
-  *comm = MPI_Comm_c2f(comp_comm);
+  MPI_Comm_dup(yac_get_comm_mpi(yac_component_get_communicator(comp)), &tmp_comm);
+  *comm = MPI_Comm_c2f(tmp_comm);
 }
 
 /* c interface routine */
@@ -208,6 +210,54 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+#ifdef USE_MPI
+
+/* internal routine to serve the Fortran interface */
+
+void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
+
+  struct communicator * tmp_comm;
+
+  yac_get_pair_rootcomm_ ( tmp_comm, comp_name1, comp_name2 );
+
+  *comm = MPI_Comm_c2f(yac_get_comm_mpi(tmp_comm));
+}
+
+/* c interface routine */
+
+void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
+
+  struct communicator * tmp_comm;
+
+  yac_get_pair_rootcomm_ ( tmp_comm, comp_name1, comp_name2 );
+
+  // *comm = yac_get_comm_mpi(tmp_comm);
+}
+
+#else
+
+/* internal routine to serve the Fortran interface */
+
+void yac_get_pair_rootcomm ( int *comm, const char * comp_name1, const char * comp_name2 ) {
+
+  comm = 0;
+
+  return;
+}
+
+/* c interface routine */
+
+void yac_cget_pair_rootcomm ( int * comm, const char * comp_name1, const char * comp_name2 ) {
+
+  comm = 0;
+
+  return;
+}
+
+#endif
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
   struct component * component = yac_component_new(comp_name);
@@ -232,6 +282,7 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       yac_redirstdout ( comp_name, lenstr, 1, 0, 1, &ierr );
 #endif
   }
+  nbr_defined_components++;
 }
 
 /* ---------------------------------------------------------------------- */

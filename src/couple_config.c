@@ -253,8 +253,8 @@ generate_interpolation_method_stack(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
-	    transient->data.src.interpolation_methods[i]
-	                  .average.distance_weighted,
+            transient->data.src.interpolation_methods[i]
+                          .average.distance_weighted,
             transient->data.src.interpolation_methods[i]
               .average.partial_coverage);
         break;
@@ -1905,6 +1905,31 @@ void yac_setup_couple_config(unsigned num_components,
   generate_interpolations();
 
   couple_config.status = INITIALISED;
+}
+
+void yac_get_pair_rootcomm_ ( struct communicator *comm,
+                              char const * comp_name1,
+                              char const * comp_name2 ) {
+
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + i;
+
+    const char * local_component_name = yac_component_get_name(curr_comp_pair->local_component);
+
+    if ( ( strcmp(comp_name1,local_component_name                  ) == 0  &&
+           strcmp(comp_name2,curr_comp_pair->remote_component_name ) == 0 ) ||
+         ( strcmp(comp_name2,local_component_name                  ) == 0  &&
+           strcmp(comp_name1,curr_comp_pair->remote_component_name ) == 0 ) ) {
+
+      /* this assignment does not work properly */
+
+      comm = yac_comm_dup ( curr_comp_pair->comm );
+
+      printf ("yac_get_pair_rootcomm_ delivers a communicator for %s with %s\n", comp_name1, comp_name2 );
+    }
+  }
 }
 
 void yac_enddef_couple_config() {

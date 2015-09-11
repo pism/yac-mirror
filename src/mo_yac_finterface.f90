@@ -13,6 +13,7 @@
 !!  - yac_ffinalize
 !!  - yac_fsearch
 !!
+!!  - yac_fdef_comp
 !!  - yac_fdef_datetime
 !!  - yac_fdef_subdomain
 !!  - yac_fconnect_subdomains
@@ -24,9 +25,11 @@
 !!  - yac_fput
 !!  - yac_fget
 !!
+!!  - yac_fget_local_comm
+!!  - yac_fget_pair_rootcomm
 !!  - yac_fget_nbr_fields
 !!  - yac_fget_field_ids
-!!  - yac_fget_model-timestep
+!!  - yac_fget_model_timestep
 !!  - yac_fget_coupling_timestep
 !!
 !!  - yac_abort_message
@@ -202,7 +205,7 @@ module mo_yac_finterface
      subroutine yac_fdef_comp ( comp_name, comp_id )
 
        character(len=*), intent(in) :: comp_name !< [IN]   comp name
-       integer, intent(out)                       :: comp_id   !< [OUT]  component identifier
+       integer, intent(out)         :: comp_id   !< [OUT]  component identifier
 
      end subroutine yac_fdef_comp
 
@@ -1212,6 +1215,42 @@ module mo_yac_finterface
        integer ( kind=c_int ), value :: comp_id
 
      end subroutine yac_get_localcomm
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting back a MPI communicator for
+  !!   communication between a pair of component root proceses
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
+
+       character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
+       character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
+       integer, intent (out) :: local_communicator !< [OUT] MPI communicator
+
+     end subroutine yac_fget_pair_rootcomm
+
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_get_pair_rootcomm ( local_communicator, comp_name1, comp_name2 ) &
+    &      bind ( c, name='yac_get_pair_rootcomm' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       integer ( kind=c_int ) :: local_communicator
+       character ( kind=c_char), dimension(*) :: comp_name1
+       character ( kind=c_char), dimension(*) :: comp_name2
+
+     end subroutine yac_get_pair_rootcomm
 
   end interface
 
