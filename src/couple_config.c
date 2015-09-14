@@ -584,15 +584,21 @@ void generate_transient_src(struct transient * transient) {
         else
           extension = 1;
 
+        extrapolation = 0;
+
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
-                                                "allow_extrapolation" ) == 1)
-          extrapolation =
-            yac_xml_get_interpolation_parameter_value_int(
+                                                "allow_extrapolation" ) == 1) {
+          const char * extrapolation_str =
+            yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "allow_extrapolation" );
-        else
-           extrapolation = 0;
+
+          if (!strcmp(extrapolation_str, "true") ||
+              !strcmp(extrapolation_str, "True") ||
+              !strcmp(extrapolation_str, "TRUE"))
+            extrapolation = 1;
+        }
 
         transient->data.src.interpolation_methods[i]
           .patch_recovery.p_order = p_order;
