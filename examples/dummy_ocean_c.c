@@ -93,9 +93,6 @@ int main () {
   size = 1;
 #endif
 
-  //int lenstr = (int) strlen(comp_name);
-  //yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
-
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   // Announce one subdomain (patch) to the coupler
@@ -203,6 +200,10 @@ int main () {
                      &field_id[i] );
 
   yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+
+  yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_atmosphere" );
+  MPI_Comm_size ( local_comm, &size );
+  printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
 
   free ( field_id );
 

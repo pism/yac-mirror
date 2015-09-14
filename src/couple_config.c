@@ -1907,9 +1907,10 @@ void yac_setup_couple_config(unsigned num_components,
   couple_config.status = INITIALISED;
 }
 
-void yac_get_pair_rootcomm_ ( struct communicator *comm,
-                              char const * comp_name1,
-                              char const * comp_name2 ) {
+struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
+                                               char const * comp_name2 ) {
+
+  struct communicator * comm;
 
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
@@ -1923,13 +1924,10 @@ void yac_get_pair_rootcomm_ ( struct communicator *comm,
          ( strcmp(comp_name2,local_component_name                  ) == 0  &&
            strcmp(comp_name1,curr_comp_pair->remote_component_name ) == 0 ) ) {
 
-      /* this assignment does not work properly */
-
       comm = yac_comm_dup ( curr_comp_pair->comm );
-
-      printf ("yac_get_pair_rootcomm_ delivers a communicator for %s with %s\n", comp_name1, comp_name2 );
     }
   }
+  return comm;
 }
 
 void yac_enddef_couple_config() {

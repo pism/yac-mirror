@@ -11,7 +11,7 @@ PROGRAM dummy_ocean
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_redirstdout, CELL
+       &                       CELL
 
   IMPLICIT NONE
 
@@ -57,7 +57,7 @@ PROGRAM dummy_ocean
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-  INTEGER :: local_comm, npes, rank
+  INTEGER :: local_comm, npes, rank, pair_comm
 
 #ifdef USE_MPI
   CALL mpi_init (ierror)
@@ -82,9 +82,6 @@ PROGRAM dummy_ocean
   npes = 1
   rank = 0
 #endif
-
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
@@ -207,8 +204,9 @@ PROGRAM dummy_ocean
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
 
-  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummy_atmosphere" )
-  ! CALL mpi_comm_size ( local_comm, npes, ierror )
+  CALL yac_fget_pair_rootcomm ( pair_comm, TRIM(comp_name), "dummy_atmosphere" )
+  CALL mpi_comm_size ( pair_comm, npes, ierror )
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
   DEALLOCATE(field_id)
 

@@ -5,7 +5,7 @@ PROGRAM dummy_io
 #endif
 
   USE mo_yac_finterface, ONLY: yac_finit, yac_fget_localcomm, &
-       &                       yac_ffinalize, yac_redirstdout
+       &                       yac_fsearch, yac_ffinalize
 
   IMPLICIT NONE
 
@@ -49,14 +49,15 @@ PROGRAM dummy_io
   npes = 1
 #endif
 
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
-
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
   comp_ids(1) = 0
 
   CALL yac_fsearch ( 1, comp_ids, 0, field_ids, ierror )
+
+  ! CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummy_ocean" )
+  ! CALL mpi_comm_size ( local_comm, npes, ierror )
+  ! WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
   CALL yac_ffinalize
 

@@ -216,10 +216,7 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 
 void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
 
-  struct communicator * tmp_comm;
-
-  yac_get_pair_rootcomm_ ( tmp_comm, comp_name1, comp_name2 );
-
+  struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
   *comm = MPI_Comm_c2f(yac_get_comm_mpi(tmp_comm));
 }
 
@@ -227,11 +224,8 @@ void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char
 
 void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
 
-  struct communicator * tmp_comm;
-
-  yac_get_pair_rootcomm_ ( tmp_comm, comp_name1, comp_name2 );
-
-  // *comm = yac_get_comm_mpi(tmp_comm);
+  struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
+  *comm = yac_get_comm_mpi(tmp_comm);
 }
 
 #else

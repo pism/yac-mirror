@@ -16,7 +16,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
-       &                       yac_redirstdout, yac_abort_message, CELL
+       &                       yac_abort_message, CELL
 
   IMPLICIT NONE
 
@@ -90,9 +90,6 @@ PROGRAM dummy_atmosphere
   npes = 1
   rank = 1
 #endif
-
-  i = LEN_TRIM(comp_name)
-  CALL yac_redirstdout ( TRIM(comp_name), i, 1, rank, npes, ierror )
 
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": local size is ", npes
 
@@ -216,7 +213,8 @@ PROGRAM dummy_atmosphere
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
 
   CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummy_ocean" )
-  ! CALL mpi_comm_size ( local_comm, npes, ierror )
+  CALL mpi_comm_size ( local_comm, npes, ierror )
+  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
   DEALLOCATE(field_id)
 
