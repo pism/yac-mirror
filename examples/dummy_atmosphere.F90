@@ -175,7 +175,7 @@ PROGRAM dummy_atmosphere
   ! Mask generation
   ALLOCATE(cell_mask(nbr_cells))
   DO i = 1, nbr_cells
-     cell_mask(i) = 0
+     cell_mask(i) = 1
   ENDDO
 
   CALL yac_fdef_mask (      &

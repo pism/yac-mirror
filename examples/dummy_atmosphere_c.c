@@ -116,7 +116,7 @@ int main () {
 
   */
 
-  buffer_lon[0] =  0.0; buffer_lat[0] =  1.0;
+  buffer_lon[0] =  0.0; buffer_lat[0] =  1.1;
   buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
   buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
   buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
@@ -177,7 +177,7 @@ int main () {
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
   for ( i = 0; i < nbr_cells; ++i )
-    cell_mask[i] = 0;
+    cell_mask[i] = 1;
 
   yac_cdef_mask ( cell_mask,
                   cell_point_ids[0],

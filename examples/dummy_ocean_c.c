@@ -180,7 +180,7 @@ int main () {
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
   for ( i = 0; i < nbr_cells; ++i )
-    cell_mask[i] = 0;
+    cell_mask[i] = 1;
 
   yac_cdef_mask ( cell_mask,
                   cell_point_ids[0],
