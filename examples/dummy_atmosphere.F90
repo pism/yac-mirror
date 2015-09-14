@@ -26,7 +26,7 @@ PROGRAM dummy_atmosphere
   INTEGER, PARAMETER :: dp = SELECTED_REAL_KIND(pd,rd) !< double precision
   INTEGER, PARAMETER :: wp = dp                        !< selected working precision
 
-  INTEGER, PARAMETER :: no_of_fields = 10
+  INTEGER, PARAMETER :: no_of_fields = 14
   INTEGER, PARAMETER :: max_char_length = 132
 
   INTEGER, PARAMETER :: nbr_subdomain_ids = 1
@@ -72,12 +72,12 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! Initialise the coupler
-  xml_filename = "coupling_aquaplanet.xml"
+  xml_filename = "dummyicon.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
-  comp_name = "dummy_atmosphere"
+  comp_name = "dummyicon-atmosphere"
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 
@@ -186,20 +186,39 @@ PROGRAM dummy_atmosphere
 
   DEALLOCATE (cell_mask)
 
-  field_name(1) =  "TAUX"   ! bundled field containing two components
-  field_name(2) =  "TAUY"   ! bundled field containing two components
-  field_name(3) =  "SFWFLX" ! bundled field containing three components
-  field_name(4) =  "SFTEMP"
-  field_name(5) =  "THFLX"  ! bundled field containing four components
-  field_name(6) =  "ICEATM" ! bundled field containing four components
-  field_name(7) =  "SST"
-  field_name(8) =  "OCEANU"
-  field_name(9) =  "OCEANV"
-  field_name(10) = "ICEOCE" ! bundled field containing four components
+  field_name(1) =  "surface_downward_eastward_stress"  ! bundled field containing two components
+  field_name(2) =  "surface_downward_northward_stress" ! bundled field containing two components
+  field_name(3) =  "surface_fresh_water_flux"          ! bundled field containing three components
+  field_name(4) =  "surface_temperature"
+  field_name(5) =  "total_heat_flux"                   ! bundled field containing four components
+  field_name(6) =  "atmosphere_sea_ice_bundle"         ! bundled field containing four components
+  field_name(7) =  "sea_surface_temperature"
+  field_name(8) =  "eastward_sea_water_velocity"
+  field_name(9) =  "northward_sea_water_velocity"
+  field_name(10) = "ocean_sea_ice_bundle"              ! bundled field containing four components
+  field_name(11) = "atmos_out1"                        ! output field
+  field_name(12) = "atmos_out2"                        ! output field
+  field_name(13) = "atmos_out3"                        ! output field
+  field_name(14) = "atmos_out4"                        ! output field
 
   ALLOCATE(field_id(no_of_fields))
 
-  DO i = 1, no_of_fields
+  ! fields for coupling
+
+  DO i = 1, no_of_fields-4
+     CALL yac_fdef_field (  &
+          & field_name(i),  &
+          & comp_id,        &
+          & domain_id,      &
+          & cell_point_ids, &
+          & cell_mask_ids,  &
+          & 1,              &
+          & field_id(i) )
+  ENDDO
+
+  ! fields for output server
+
+  DO i = no_of_fields-3, no_of_fields
      CALL yac_fdef_field (  &
           & field_name(i),  &
           & comp_id,        &
@@ -212,7 +231,7 @@ PROGRAM dummy_atmosphere
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
 
-  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummy_ocean" )
+  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummyicon-io" )
   CALL mpi_comm_size ( local_comm, npes, ierror )
   WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
@@ -234,6 +253,8 @@ PROGRAM dummy_atmosphere
   !   field_id(8) represents "OCEANU" u component of ocean surface current
   !   field_id(9) represents "OCEANV" v component of ocean surface current
   !   field_id(10)represents "ICEOCE" ice thickness, concentration and temperatures
+  !
+  !   field_id(11) - field_id(14) represent output fields
   !
   !   Get some info back from the xml files
   !
