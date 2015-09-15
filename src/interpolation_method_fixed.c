@@ -68,7 +68,7 @@ static struct interpolation_method_vtable
 
 struct interpolation_method_fixed_tags {
 
-   unsigned global_id_exchange;
+   unsigned global_id_exchange[2];
 };
 
 struct interpolation_method_fixed {
@@ -81,7 +81,6 @@ struct interpolation_method_fixed {
    struct communicator * comm;
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_fixed_tags tags;
-   void * exchange_results_handle;
 };
 
 static void
@@ -104,8 +103,9 @@ generate_tag_string(char * buf, size_t buffer_size,
 static void
 generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * method) {
 
-   char const * str_base_str           = "interpolation method fixed";
-   char const * str_global_id_exchange = "global id exchange";
+   char const * str_base_str             = "interpolation method fixed";
+   char const * str_global_id_exchange_a = "global id exchange a";
+   char const * str_global_id_exchange_b = "global id exchange b";
 
    struct global_search * search;
 
@@ -123,7 +123,7 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_global_id_exchange);
+   max_tag_strlen = strlen(str_global_id_exchange_a);
 
    unsigned max_str_buf_size;
 
@@ -139,8 +139,14 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange);
-   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
+                       str_global_id_exchange_a);
+   method->tags.global_id_exchange[0] = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_b);
+   method->tags.global_id_exchange[1] = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -286,10 +292,9 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    data->num_interpolated_points = num_interpolated_points;
 
    // exchange results with other source processes
-   method_fixed->exchange_results_handle = 
-      yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                                num_points, method_fixed->tags.global_id_exchange,
-                                method_fixed->comm, do_search_continue_fixed, data);
+   yac_exchange_results(method[0], global_ids, *num_interpolated_points,
+                        num_points, method_fixed->tags.global_id_exchange,
+                        method_fixed->comm, do_search_continue_fixed, data);
 
    return;
 }
@@ -301,8 +306,10 @@ enddef_interpolation_method_fixed(struct interpolation_method ** method) {
 
    method_fixed = (struct interpolation_method_fixed *)(method[0]);
 
-   yac_exchange_results_finish(method[0], method_fixed->exchange_results_handle,
-                               method_fixed->comm);
+   while(yac_comm_wait(method_fixed->comm,
+                       method_fixed->tags.global_id_exchange[0]) ||
+         yac_comm_wait(method_fixed->comm,
+                       method_fixed->tags.global_id_exchange[1]));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
