@@ -710,7 +710,7 @@ static void free_communicator_local(struct communicator * comm) {
 
    --num_local_comms;
    if (num_local_comms == 0) {
-	 free(local_comms);
+     free(local_comms);
      local_comms = NULL;
    }
 }
