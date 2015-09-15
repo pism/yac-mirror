@@ -164,7 +164,7 @@ int main (void) {
          yac_comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data,
                                 recv_callback, NULL, MSG_PRIO_HIGH);
 
-         yac_comm_wait(comm, 0);
+         while (yac_comm_wait(comm, 0));
 
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
@@ -181,7 +181,7 @@ int main (void) {
 
          yac_comm_bsend(send_data, 4, COMM_UINT, 0, 0, comm);
 
-         yac_comm_wait(comm, 0);
+         while (yac_comm_wait(comm, 0));
 
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
@@ -201,7 +201,7 @@ int main (void) {
          yac_comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[1],
                                 recv_callback, NULL, MSG_PRIO_HIGH);
 
-         yac_comm_wait(comm, 0);
+         while (yac_comm_wait(comm, 0));
 
          if (num_received_messages != 2)
             PUT_ERR("error in comm_recv_callback\n")
@@ -221,7 +221,7 @@ int main (void) {
          yac_comm_bsend(send_data[0], 4, COMM_UINT, 0, 0, comm);
          yac_comm_bsend(send_data[1], 4, COMM_UINT, 0, 0, comm);
 
-         yac_comm_wait(comm, 0);
+         while (yac_comm_wait(comm, 0));
 
          if (num_received_messages != 2)
             PUT_ERR("error in comm_recv_callback\n")
@@ -241,8 +241,8 @@ int main (void) {
          yac_comm_recv_callback(4, COMM_UINT, 0, 1, comm, send_data[1],
                                 recv_callback, NULL, MSG_PRIO_HIGH);
 
-         yac_comm_wait(comm, 0);
-         yac_comm_wait(comm, 1);
+         while (yac_comm_wait(comm, 0) ||
+                yac_comm_wait(comm, 1));
 
          if (num_received_messages != 2)
             PUT_ERR("error in comm_recv_callback\n")
@@ -262,8 +262,8 @@ int main (void) {
          yac_comm_recv_callback(4, COMM_UINT, 0, 0, comm, send_data[0],
                                 recv_callback, NULL, MSG_PRIO_HIGH);
 
-         yac_comm_wait(comm, 0);
-         yac_comm_wait(comm, 1);
+         while (yac_comm_wait(comm, 0) ||
+                yac_comm_wait(comm, 1));
 
          if (num_received_messages != 2)
             PUT_ERR("error in comm_recv_callback\n")
@@ -340,7 +340,8 @@ int main (void) {
         yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
                                 COMM_UINT, root, tag, comm, user_data,
                                 bcast_callback, MSG_PRIO_HIGH);
-        yac_comm_wait(comm, tag);
+
+        while (yac_comm_wait(comm, tag));
 
         if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
       }
@@ -363,7 +364,7 @@ int main (void) {
                                   MSG_PRIO_HIGH);
         free(counts);
         free(data);
-        yac_comm_wait(comm, tag);
+        while (yac_comm_wait(comm, tag));
 
         if (user_data[1] != 1) PUT_ERR("error in yac_comm_gatherv_callback\n");
       }
@@ -379,7 +380,7 @@ int main (void) {
         yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
                                     user_data, allgather_callback,
                                     MSG_PRIO_HIGH);
-        yac_comm_wait(comm, tag);
+        while (yac_comm_wait(comm, tag));
 
         if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
       }
@@ -401,7 +402,7 @@ int main (void) {
                                      MSG_PRIO_HIGH);
         free(counts);
         free(data);
-        yac_comm_wait(comm, tag);
+        while (yac_comm_wait(comm, tag));
 
         if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
       }
@@ -420,7 +421,7 @@ int main (void) {
         yac_comm_scatterv_callback(data, counts, COMM_UINT, root, tag, comm,
                                    user_data, scatterv_callback, MSG_PRIO_HIGH);
 
-        yac_comm_wait(comm, tag);
+        while (yac_comm_wait(comm, tag));
 
         if (user_data[1] != 1)
           PUT_ERR("error in yac_comm_scatterv_callback\n");
@@ -444,7 +445,7 @@ int main (void) {
                                     &user_data, alltoallv_callback,
                                     MSG_PRIO_HIGH);
 
-        yac_comm_wait(comm, tag);
+        while (yac_comm_wait(comm, tag));
 
         if (user_data != 1)
           PUT_ERR("error in yac_comm_alltoallv_callback\n");
@@ -510,8 +511,8 @@ int main (void) {
             yac_comm_recv_callback(4, COMM_UINT, rank^1, 0, comm, send_data[0],
                                    recv_callback, NULL, MSG_PRIO_HIGH);
 
-            yac_comm_wait(comm, 0);
-            yac_comm_wait(comm, 1);
+            while (yac_comm_wait(comm, 0) ||
+                   yac_comm_wait(comm, 1));
 
             if (num_received_messages != 2)
                PUT_ERR("error in comm_recv_callback\n")
@@ -533,8 +534,8 @@ int main (void) {
             yac_comm_recv_callback(4, COMM_UINT, rank, 0, comm, send_data[0],
                                recv_callback, NULL, MSG_PRIO_HIGH);
 
-            yac_comm_wait(comm, 0);
-            yac_comm_wait(comm, 1);
+            while (yac_comm_wait(comm, 0) ||
+                   yac_comm_wait(comm, 1));
 
             if (num_received_messages != 2)
                PUT_ERR("error in comm_recv_callback\n")
@@ -556,10 +557,10 @@ int main (void) {
             yac_comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 1+(rank^1), comm);
             yac_comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 3+(rank^1), comm);
 
-            yac_comm_wait(comm, 1);
-            yac_comm_wait(comm, 2);
-            yac_comm_wait(comm, 3);
-            yac_comm_wait(comm, 4);
+            while (yac_comm_wait(comm, 1) ||
+                   yac_comm_wait(comm, 2) ||
+                   yac_comm_wait(comm, 3) ||
+                   yac_comm_wait(comm, 4));
 
             if (num_received_messages != 2)
                PUT_ERR("error in comm_recv_callback\n")
@@ -635,9 +636,9 @@ int main (void) {
                                    &prio_buffer_p, prio_recv_callback,
                                    NULL, MSG_PRIO_LOW);
 
-            yac_comm_wait(comm, MSG_PRIO_LOW);
-            yac_comm_wait(comm, MSG_PRIO_MIDDLE);
-            yac_comm_wait(comm, MSG_PRIO_HIGH);
+            while (yac_comm_wait(comm, MSG_PRIO_LOW) ||
+                   yac_comm_wait(comm, MSG_PRIO_MIDDLE) ||
+                   yac_comm_wait(comm, MSG_PRIO_HIGH));
 
             unsigned ref_prio_buffer[3] =
               {MSG_PRIO_MIDDLE, MSG_PRIO_HIGH, MSG_PRIO_LOW};
@@ -722,7 +723,7 @@ int main (void) {
             yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
                                     COMM_UINT, root, tag, comm, user_data,
                                     bcast_callback, MSG_PRIO_HIGH);
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
           }
@@ -749,7 +750,7 @@ int main (void) {
             yac_comm_gatherv_callback(data, counts, COMM_UINT, root, tag, comm,
                                       user_data, gatherv_callback,
                                       MSG_PRIO_HIGH);
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[1] != 1) PUT_ERR("error in yac_comm_gatherv_callback\n");
           }
@@ -769,7 +770,7 @@ int main (void) {
           yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
                                       user_data, allgather_callback,
                                       MSG_PRIO_HIGH);
-          yac_comm_wait(comm, tag);
+          while (yac_comm_wait(comm, tag));
 
           if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
         }
@@ -791,7 +792,7 @@ int main (void) {
                                        MSG_PRIO_HIGH);
           free(counts);
           free(data);
-          yac_comm_wait(comm, tag);
+          while (yac_comm_wait(comm, tag));
 
           if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
         }
@@ -816,7 +817,7 @@ int main (void) {
                                        user_data, scatterv_callback,
                                        MSG_PRIO_HIGH);
 
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[1] != 1)
               PUT_ERR("error in yac_comm_scatterv_callback\n");
@@ -844,7 +845,7 @@ int main (void) {
                                       &user_data, alltoallv_callback,
                                       MSG_PRIO_HIGH);
 
-          yac_comm_wait(comm, tag);
+          while (yac_comm_wait(comm, tag));
 
           if (user_data != 1)
             PUT_ERR("error in yac_comm_alltoallv_callback\n");
@@ -908,8 +909,8 @@ int main (void) {
          yac_comm_cancel_recv(comm, 1);
          yac_comm_bsend(send_data[0], 4, COMM_UINT, 0, 2, comm);
 
-         yac_comm_wait(comm, 1);
-         yac_comm_wait(comm, 2);
+         while (yac_comm_wait(comm, 1) ||
+                yac_comm_wait(comm, 2));
 
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
@@ -922,8 +923,8 @@ int main (void) {
          yac_comm_bsend(send_data[1], 4, COMM_UINT, 0, 3, comm);
          yac_comm_cancel_recv(comm, 4);
 
-         yac_comm_wait(comm, 3);
-         yac_comm_wait(comm, 4);
+         while (yac_comm_wait(comm, 3) ||
+                yac_comm_wait(comm, 4));
 
          if (num_received_messages != 1)
             PUT_ERR("error in comm_recv_callback\n")
@@ -1036,7 +1037,7 @@ int main (void) {
             yac_comm_bcast_callback((void*)data, sizeof(data)/sizeof(data[0]),
                                     COMM_UINT, root, tag, comm, user_data,
                                     bcast_callback, MSG_PRIO_HIGH);
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[2] != 1) PUT_ERR("error in yac_comm_bcast_callback\n");
           }
@@ -1063,7 +1064,7 @@ int main (void) {
             yac_comm_gatherv_callback(data, counts, COMM_UINT, root, tag, comm,
                                       user_data, gatherv_callback,
                                       MSG_PRIO_HIGH);
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[1] != 1) PUT_ERR("error in yac_comm_gatherv_callback\n");
           }
@@ -1085,7 +1086,7 @@ int main (void) {
           yac_comm_allgather_callback(data, count, COMM_UINT, tag, comm,
                                       user_data, allgather_callback,
                                       MSG_PRIO_HIGH);
-          yac_comm_wait(comm, tag);
+          while (yac_comm_wait(comm, tag));
 
           if (user_data[1] != 1) PUT_ERR("error in yac_comm_allgather_callback\n");
         }
@@ -1107,7 +1108,7 @@ int main (void) {
                                        MSG_PRIO_HIGH);
           free(counts);
           free(data);
-          yac_comm_wait(comm, tag);
+          while (yac_comm_wait(comm, tag));
 
           if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
         }
@@ -1132,7 +1133,7 @@ int main (void) {
                                        user_data, scatterv_callback,
                                        MSG_PRIO_HIGH);
 
-            yac_comm_wait(comm, tag);
+            while (yac_comm_wait(comm, tag));
 
             if (user_data[1] != 1)
               PUT_ERR("error in yac_comm_scatterv_callback\n");
