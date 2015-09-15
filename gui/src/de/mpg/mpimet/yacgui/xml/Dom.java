@@ -46,6 +46,8 @@ public class Dom {
 	public static final String ENFORCE_WRITE_RESTART = "enforce_write_restart";
 	public static final String ENFORCE_WRITE_WEIGHT_FILE = "enforce_write_weight_file";
 	
+	public static final String CREATED = "created";
+	
 	public class Attribute {
 		public static final String XMLNS = "xmlns";
 		public static final String XMLNS_XSI = "xmlns:xsi";
@@ -88,6 +90,9 @@ public class Dom {
 		
 		public static final String FILENAME = "filename";
 		public static final String YAC_LOCATION = "yac_location";
+		
+		public static final String DATE = "date";
+		public static final String TOOL = "tool";
 	}
 	
 	public class Value {

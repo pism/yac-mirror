@@ -2,8 +2,10 @@ package de.mpg.mpimet.yacgui.utils;
 
 import java.io.File;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -298,20 +300,21 @@ public class XmlDomHandler {
 			Element timestepElement = (Element) transientCoupleElement.getElementsByTagName(Dom.TIMESTEP).item(0);
 			
 			Element sourceTimestepElement = (Element) timestepElement.getElementsByTagName(Dom.SOURCE).item(0);
-			int sourceTimestep = Integer.parseInt(sourceTimestepElement.getTextContent());
+			String sourceTimestep = sourceTimestepElement.getTextContent();
 			
 			Element targetTimestepElement = (Element) timestepElement.getElementsByTagName(Dom.TARGET).item(0);
-			int targetTimestep = Integer.parseInt(targetTimestepElement.getTextContent());
+			String targetTimestep = targetTimestepElement.getTextContent();
 			
 			Element couplingPeriodElement = (Element) timestepElement.getElementsByTagName(Dom.COUPLING_PERIOD).item(0);
+			String couplingPeriod = couplingPeriodElement.getTextContent();
+
 			String couplingPeriodOperation = couplingPeriodElement.getAttribute(Dom.Attribute.OPERATION);
-			int couplingPeriod = Integer.parseInt(couplingPeriodElement.getTextContent());
 			
 			Element sourceTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.SOURCE_TIMELAG).item(0);
-			int sourceTimeLag = Integer.parseInt(sourceTimeLagElement.getTextContent());
+			String sourceTimeLag = sourceTimeLagElement.getTextContent();
 
 			Element targetTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.TARGET_TIMELAG).item(0);
-			int targetTimeLag = Integer.parseInt(targetTimeLagElement.getTextContent());
+			String targetTimeLag = targetTimeLagElement.getTextContent();
 			
 			Timestep timestep = new Timestep(sourceTimestep, targetTimestep, couplingPeriod,
 					couplingPeriodOperation, sourceTimeLag, targetTimeLag);
@@ -592,29 +595,26 @@ public class XmlDomHandler {
 					Timestep timestep = transientCouple.getTimestep();
 					Element timestepElement = doc.createElement(Dom.TIMESTEP);
 					transientCoupleElement.appendChild(timestepElement);
+					
 					Element timestepSourceElement = doc.createElement(Dom.SOURCE);
-					String sourceValue = String.valueOf(timestep.getSource());
-					timestepSourceElement.setTextContent(sourceValue);
+					timestepSourceElement.setTextContent(timestep.getSource());
 					timestepElement.appendChild(timestepSourceElement);
+					
 					Element timestepTargetElement = doc.createElement(Dom.TARGET);
-					String targetValue = String.valueOf(timestep.getTarget());
-					timestepTargetElement.setTextContent(targetValue);
+					timestepTargetElement.setTextContent(timestep.getTarget());
 					timestepElement.appendChild(timestepTargetElement);
+					
 					Element couplingPeriodElement = doc.createElement(Dom.COUPLING_PERIOD);
-					String operation = timestep.getCouplingOperation().toString();
-					couplingPeriodElement.setAttribute(Dom.Attribute.OPERATION,operation);
-					int couplingPeriod = timestep.getCouplingPeriod();
-					couplingPeriodElement.setTextContent(String.valueOf(couplingPeriod));
+					couplingPeriodElement.setAttribute(Dom.Attribute.OPERATION, timestep.getCouplingOperation().toString());
+					couplingPeriodElement.setTextContent(timestep.getCouplingPeriod());
 					timestepElement.appendChild(couplingPeriodElement);
 
 					Element sourceTimeLagElement = doc.createElement(Dom.SOURCE_TIMELAG);
-					int sourceTimeLag = timestep.getSourceTimeLag();
-					sourceTimeLagElement.setTextContent(String.valueOf(sourceTimeLag));
+					sourceTimeLagElement.setTextContent(timestep.getSourceTimeLag());
 					timestepElement.appendChild(sourceTimeLagElement);
 
 					Element targetTimeLagElement = doc.createElement(Dom.TARGET_TIMELAG);
-					int targetTimeLag = timestep.getTargetTimeLag();
-					targetTimeLagElement.setTextContent(String.valueOf(targetTimeLag));
+					targetTimeLagElement.setTextContent(timestep.getTargetTimeLag());
 					timestepElement.appendChild(targetTimeLagElement);
 					
 					// <interpolation_requirements>
@@ -680,6 +680,11 @@ public class XmlDomHandler {
 					coupleElement.appendChild(transientCoupleElement);
 				}
 			}
+			
+			Element createdElement = doc.createElement(Dom.CREATED);
+			rootElement.appendChild(createdElement);
+			createdElement.setAttribute(Dom.Attribute.DATE, new SimpleDateFormat(Default.CREATED_DATE_FORMAT).format(new Date()));
+			createdElement.setAttribute(Dom.Attribute.TOOL, "CouplingGUI v." + VersionInfo.number);
 			
 			// write to xml file
 			TransformerFactory transformerFactory = TransformerFactory.newInstance();

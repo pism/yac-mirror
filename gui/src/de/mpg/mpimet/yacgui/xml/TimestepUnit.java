@@ -11,7 +11,9 @@ public enum TimestepUnit {
 	DAY("day"),
 	MONTH("month"),
 	YEAR("year"),
-	MILLISECOND("millisecond");
+	MILLISECOND("millisecond"),
+	ISO_FORMAT("ISO_format"),
+	STRING("string");
 	
 	private final String name;
 	
@@ -32,6 +34,8 @@ public enum TimestepUnit {
 		else if (name.equals(MONTH.name)) return MONTH;
 		else if (name.equals(YEAR.name)) return YEAR;
 		else if (name.equals(MILLISECOND.name)) return MILLISECOND;
+		else if (name.equals(ISO_FORMAT.name)) return ISO_FORMAT;
+		else if (name.equals(STRING.name)) return STRING;
 		return null;
 	}
 	

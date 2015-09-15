@@ -31,7 +31,7 @@ public class XmlFileChooser {
 	public static File[] chooseFileOpen(JPanel parentPanel, boolean multipleSelection) {
 		JFileChooser fileChooser = new JFileChooser(lastUsedDirectory);
 		FileFilter filter = new FileNameExtensionFilter(FILTER_DESCRIPTION, FILTER_FILE_EXTENSION);
-		fileChooser.addChoosableFileFilter(filter);
+		fileChooser.setFileFilter(filter);
 		fileChooser.setMultiSelectionEnabled(multipleSelection);
 		int status = fileChooser.showOpenDialog(parentPanel);
 		

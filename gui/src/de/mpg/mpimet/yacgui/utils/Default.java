@@ -15,6 +15,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 public class Default {
 
 	public static final String DATE_FORMAT = "Gyyyy-MM-dd'T'HH:mm:ss.SSS";
+	public static final String CREATED_DATE_FORMAT = "dd-MM-yyyy HH:mm";
 	
 	/**
 	 * Start date for coupling, should be written according {@link Default#DATE_FORMAT}
@@ -30,12 +31,12 @@ public class Default {
 
 	public static final TimestepUnit TIMESTEP_UNIT = TimestepUnit.SECOND;
 
-	public static final int TIMESTEP_SOURCE = 10;
-	public static final int TIMESTEP_TARGET = 10;
-	public static final int COUPLING_PERIOD = 60;
+	public static final String TIMESTEP_SOURCE = "10";
+	public static final String TIMESTEP_TARGET = "10";
+	public static final String COUPLING_PERIOD = "60";
 	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.ACCUMULATE;
-	public static final int SOURCE_TIMELAG = 0;
-	public static final int TARGET_TIMELAG = 0;
+	public static final String SOURCE_TIMELAG = "0";
+	public static final String TARGET_TIMELAG = "0";
 
 	public static final Double MASK_VALUE = null;
 
@@ -84,8 +85,7 @@ public class Default {
 		case AVERAGE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
-			//TODO to check default value for weighted
-			attributes.add(new String[] {Dom.Attribute.WEIGHTED, Dom.Value.ARITHMETIC_AVERAGE});
+			attributes.add(new String[] {Dom.Attribute.WEIGHTED, INTERPOLATION_ATTR_WEIGHTED});
 			break;
 		case N_NEAREST_NEIGHBOR:
 			attributes = new ArrayList<String[]>();
@@ -111,8 +111,8 @@ public class Default {
 			break;
 		case USER_FILE:
 			attributes = new ArrayList<String[]>();
-			attributes.add(new String[] { Dom.Attribute.FILENAME, null }); //TODO: after figuring out the parameter, check the default value for it
-			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION }); //TODO: after figuring out the parameter, check the default value for it
+			attributes.add(new String[] { Dom.Attribute.FILENAME, null });
+			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION });
 			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
