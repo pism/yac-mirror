@@ -113,6 +113,7 @@ the ISO-C standard.</p>
         \ref yac_cget_coupling_timestep_name <br />
         \ref yac_cget_model_timestep_id      <br />
         \ref yac_cget_model_timestep_name    <br />
+        \ref yac_cget_pair_rootcomm          <br />
         \ref yac_redirstdout                 <br />
         \ref yac_abort_message               <br />
    </dd>
@@ -143,8 +144,9 @@ the ISO-C standard.</p>
         \ref mo_yac_finterface::yac_fget_role_of_field "yac_fget_role_of_field (*)"         <br />
         \ref mo_yac_finterface::yac_fget_model_timestep "yac_fget_model_timestep (*)"       <br />
         \ref mo_yac_finterface::yac_fget_coupling_timestep "yac_fget_coupling_timestep (*)" <br />
-        \ref yac_abort_message                                                 <br />
+        \ref yac_cget_pair_rootcomm                                            <br />
         \ref yac_redirstdout                                                   <br />
+        \ref yac_abort_message                                                 <br />
    </dd>
 </dl>
 
