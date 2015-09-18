@@ -112,7 +112,7 @@ void source_main(struct communicator * global_comm,
 
    unsigned i;
 
-   // corner and cell ids for a 6 x 5 grid (x == target point position)
+   // corner and cell ids for a 6 x 5 grid
    //
    // 35-----36-----37-----38-----39-----40-----41
    //  |      |      |      |      |      |      |
@@ -353,7 +353,7 @@ void target_main(struct communicator * global_comm,
                  struct communicator * target_comm) {
 
 
-   // corner and cell ids for a 5 x 6 grid (x == target point position)
+   // corner and cell ids for a 5 x 6 grid
    //
    // 36-----37-----38-----39-----40-----41
    //  |      |      |      |      |      |

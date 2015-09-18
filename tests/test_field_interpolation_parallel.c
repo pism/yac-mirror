@@ -249,7 +249,7 @@ void source_main(struct communicator * global_comm,
 
    method_fixed = yac_new_interpolation_method_fixed(fixed_value, search);
    method_avg = yac_new_interpolation_method_avg(search, &domain, "avg stack",
-                                                 points_set, NULL, 1, 0, 0);
+                                                 points_set, NULL, 1, 0, 0, 0);
 
    //---------------------------
    // set up field interpolation

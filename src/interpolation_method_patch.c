@@ -1648,6 +1648,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
     struct source_search_results const * source_target_relation =
       yac_get_search_results_for_tgt_cell(method_patch->search, global_ids[n]);
 
+    if (source_target_relation == NULL)
+      yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
+                                 __FILE__, __LINE__);
+
     weight_provenance[n].target_cell_id           = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
     weight_provenance[n].master_rank              = domain_comm_rank;

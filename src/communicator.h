@@ -136,6 +136,39 @@ struct communicator_vtable {
    void (*translate_ranks)(struct communicator * comm_a,
                            struct communicator * comm_b,
                            unsigned * ranks);
+   void (*bcast_callback)(void * buffer, unsigned count,
+                          enum yac_comm_data_type data_type, unsigned root,
+                          unsigned tag, struct communicator * comm,
+                          void * user_data, func_recv_callback bcast_callback,
+                          enum yac_message_priority priority);
+   void (*gatherv_callback)(void * send_buffer, unsigned * counts, 
+                            enum yac_comm_data_type data_type, unsigned root,
+                            unsigned tag, struct communicator * comm,
+                            void * user_data,
+                            func_recv_callback gatherv_callback,
+                            enum yac_message_priority priority);
+   void (*allgather_callback)(void * send_buffer, unsigned count, 
+                              enum yac_comm_data_type data_type, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback allgather_callback,
+                              enum yac_message_priority priority);
+   void (*allgatherv_callback)(void * send_buffer, unsigned * counts, 
+                               enum yac_comm_data_type data_type, unsigned tag,
+                               struct communicator * comm, void * user_data,
+                               func_recv_callback allgather_callback,
+                               enum yac_message_priority priority);
+   void (*scatterv_callback)(void * send_buffer, unsigned * counts, 
+                             enum yac_comm_data_type data_type, unsigned root,
+                             unsigned tag, struct communicator * comm,
+                             void * user_data,
+                             func_recv_callback scatterv_callback,
+                             enum yac_message_priority priority);
+   void (*alltoallv_callback)(void * send_buffer, unsigned * counts,
+                              enum yac_comm_data_type data_type,
+                              unsigned tag, struct communicator * comm,
+                              void * user_data,
+                              func_recv_callback alltoallv_callback,
+                              enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -225,8 +258,9 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
  * waits until all requests in the %communicator with a specific tag have been completed
  * @param[in] comm
  * @param[in] tag tag of requests to be completet
- * @returns 1 if at least one message with the provided tag has been handled\n
- *          0 if no message with the provided tag has been handled
+ * @returns 1 if any message has been received and processed by yac_comm_wait
+ *            (message could have been with another tag on another communiator)\n
+ *          0 if no message has been received and processed
  */
 unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
 
@@ -385,6 +419,149 @@ void yac_comm_translate_ranks(struct communicator * comm_a,
  * called
  */
 void yac_add_comm_finalize_callback(void (*callback)(void));
+
+/**
+ * initiates a asynchronous collective broadcast operation, once the operation
+ * is finished locally the bcast_callback routine is called
+ * @param[in] buffer send buffer (only significant on root)
+ * @param[in] count number of entries in buffer (needs to be identical on all
+ *                  ranks)
+ * @param[in] data_type data type of the data elements in the buffer
+ * @param[in] root rank of broadcast root
+ * @param[in] tag tag for identifying the broadcast message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to bcast_callback if the
+ *                      respective routine is called
+ * @param[in] bcast_callback pointer to a routine that is called once the
+ *                           broadcast operation is finished
+ * @param[in] priority priority of the broadcast operation
+ * @remarks while the broadcast operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_bcast_callback(void * buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned root,
+                             unsigned tag, struct communicator * comm,
+                             void * user_data, func_recv_callback bcast_callback,
+                             enum yac_message_priority priority);
+
+/**
+ * gathers data from all process in the %communicator (similar to MPI_Gatherv)
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] counts array containing number of elements to be sent by each
+ *                   process (needs to be provided by all processes)
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] root rank of the process on which the data is gathered
+ * @param[in] tag tag for identifying the gatherv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to gatherv_callback if the
+ *                      respective routine is called
+ * @param[in] gatherv_callback pointer to a routine that is called once the
+ *                             gather operation is finished
+ * @param[in] priority priority of the gatherv operation
+ * @remarks while the gatherv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_gatherv_callback(void * send_buffer, unsigned * counts,
+                               enum yac_comm_data_type data_type, unsigned root,
+                               unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback gatherv_callback,
+                               enum yac_message_priority priority);
+
+/**
+ * gathers data from all process in the %communicator (similar to MPI_Allgather)
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] count number of elements to be sent by each process
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] tag tag for identifying the allgather message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allgather_callback if the
+ *                      respective routine is called
+ * @param[in] allgather_callback pointer to a routine that is called once the
+ *                               allgather operation is finished
+ * @param[in] priority priority of the allgather operation
+ * @remarks while the allgather operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_allgather_callback(void * send_buffer, unsigned count,
+                                 enum yac_comm_data_type data_type, unsigned tag,
+                                 struct communicator * comm, void * user_data,
+                                 func_recv_callback allgather_callback,
+                                 enum yac_message_priority priority);
+
+/**
+ * gathers data from all process in the %communicator (similar to MPI_Allgatherv)
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] counts array containing number of elements to be sent by each
+ *                   process (needs to be provided by all processes)
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] tag tag for identifying the allgatherv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allgatherv_callback if the
+ *                      respective routine is called
+ * @param[in] allgatherv_callback pointer to a routine that is called once the
+ *                                allgatherv operation is finished
+ * @param[in] priority priority of the allgatherv operation
+ * @remarks while the allgatherv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_allgatherv_callback(void * send_buffer, unsigned * counts,
+                                  enum yac_comm_data_type data_type, unsigned tag,
+                                  struct communicator * comm, void * user_data,
+                                  func_recv_callback allgatherv_callback,
+                                  enum yac_message_priority priority);
+
+/**
+ * scatters data from to process in the %communicator (similar to MPI_Scatterv)
+ * @param[in] send_buffer pointer to send buffer (only significant on root)
+ * @param[in] counts array containing number of elements to be received by each
+ *                   process (needs to be provided by all processes)
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] root rank of the process from which the data is scattered
+ * @param[in] tag tag for identifying the scatterv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to scatterv_callback if the
+ *                      respective routine is called
+ * @param[in] scatterv_callback pointer to a routine that is called once the
+ *                              scatterv operation is finished
+ * @param[in] priority priority of the scatterv operation
+ * @remarks while the scatterv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_scatterv_callback(void * send_buffer, unsigned * counts,
+                                enum yac_comm_data_type data_type, unsigned root,
+                                unsigned tag, struct communicator * comm,
+                                void * user_data,
+                                func_recv_callback scatterv_callback,
+                                enum yac_message_priority priority);
+
+/**
+ * exchanges data between all processes within the %communicator
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] counts number of elements for each process in comm
+ * @param[in] data_type data type of the elements to be exchanged
+ * @param[in] tag tag for identifying the alltoallv message
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to alltoallv_callback if the
+ *                      respective routine is called
+ * @param[in] alltoallv_callback pointer to a routine that is called once the
+ *                               alltoallv operation is finished
+ * @param[in] priority priority of the alltoallv operation
+ * @remarks while the alltoallv operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ */
+void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
+                                 enum yac_comm_data_type data_type,
+                                 unsigned tag, struct communicator * comm,
+                                 void * user_data,
+                                 func_recv_callback alltoallv_callback,
+                                 enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

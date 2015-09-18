@@ -198,7 +198,7 @@ void yac_delete_interpolation_method(struct interpolation_method * method);
 
 /**
  * Every interpolation method constructor needs to call this routine. This
- * ensures that calls to \ref yac_exchange_results_init from different
+ * ensures that calls to \ref yac_exchange_results from different
  * interpolation methods do not interfere with each other.
  *
  * @param[in] method interpolation method
@@ -230,8 +230,9 @@ void yac_init_interpolation_method(struct interpolation_method * method,
  *                                        the target points
  * @param[in,out] num_interpolated_points number of interpolated points
  * @param[in,out] num_points              total number of target points
- * @param[in]     tag                     tag that unique for this operation but
- *                                        identical on all participating processes
+ * @param[in]     tags                    two different tags that are unique for
+ *                                        this operation but identical on all
+ *                                         participating processes
  * @param[in]     comm                    communicator that contains all source processes
  * @param[in]     do_search_continue      callback routine that is called once
  *                                        the exchange of results is finished,
@@ -242,29 +243,21 @@ void yac_init_interpolation_method(struct interpolation_method * method,
  *                                        handled by another source process
  * @param[in]     user_data               pointer that is passed to the callback
  *                                        routine
- * @return handle that needs to be passed to \ref yac_exchange_results_finish
+ * @remark in order to ensure that the operation is finished, the user has to
+ *         call \ref yac_comm_wait for the provided tags\n
+ *         while(yac_comm_wait(comm, tags[0]) || yac_comm_wait(comm, tags[1]));
  */
-void * yac_exchange_results_init(struct interpolation_method * method,
-                                 int * global_ids,
-                                 unsigned num_interpolated_points,
-                                 unsigned num_points,
-                                 unsigned tag,
-                                 struct communicator * comm,
-                                 void (*do_search_continue)(
-                                    void * user_data,
-                                    int * global_ids_to_remove,
-                                    unsigned num_global_ids),
-                                 void * user_data);
-
-/**
- * Ensures that the exchange initiated by \ref yac_exchange_results_init is
- * complete and that the callback routine do_search_continue was called.
- * @param[in] method interpolation method
- * @param[in] handle handle returned by the matching \ref yac_exchange_results_init
- * @param[in] comm   communicator that contains all source processes
- */
-void yac_exchange_results_finish(struct interpolation_method * method,
-                                 void * handle, struct communicator * comm);
+void yac_exchange_results(struct interpolation_method * method,
+                          int * global_ids,
+                          unsigned num_interpolated_points,
+                          unsigned num_points,
+                          unsigned tags[2],
+                          struct communicator * comm,
+                          void (*do_search_continue)(
+                             void * user_data,
+                             int * global_ids_to_remove,
+                             unsigned num_global_ids),
+                          void * user_data);
 
 /**
  * This routine is only needed by by some tests that need to reset the internal

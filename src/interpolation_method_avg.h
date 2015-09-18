@@ -67,6 +67,7 @@ yac_new_interpolation_method_avg(struct global_search * search,
                                  struct mask *** masks,
                                  unsigned num_pointsets,
                                  unsigned points_idx,
+                                 unsigned distance_weighted,
                                  unsigned partial_coverage);
 
 /**
@@ -91,6 +92,7 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
                                       unsigned points_idx,
+                                      unsigned distance_weighted,
                                       unsigned use_source_mask,
                                       unsigned partial_coverage);
 
