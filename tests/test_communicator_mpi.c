@@ -87,6 +87,10 @@ void alltoallv_callback(struct communicator * comm, struct comm_message message,
 void alltoallv_rand_callback(struct communicator * comm,
                              struct comm_message message, void * orig_data);
 
+// callback functions passed to yac_comm_alltoallv_callback (using character data)
+void alltoallv_char_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data);
+
 int main (void) {
 
    { // tests with a single process in comm (if the program was started with more, then
@@ -1332,6 +1336,34 @@ int main (void) {
             free(data);
           }
 
+          { // test alltoallv with callback
+
+            unsigned size = yac_get_comm_size(split_comm);
+            unsigned rank = yac_get_comm_rank(split_comm);
+            char * data = malloc(size * sizeof(*data));
+            for (unsigned i = 0; i < size; ++i)
+              data[i] = rank;
+            unsigned tag = 1;
+            unsigned * counts = malloc(size * sizeof(*counts));
+            for (unsigned i = 0; i < size; ++i)
+                counts[i] = 1;
+            unsigned user_data = 0;
+
+            yac_comm_alltoallv_callback(data, counts, COMM_BYTE, tag, split_comm,
+                                        &user_data,
+                                        (func)?alltoallv_char_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+            while (yac_comm_wait(split_comm, tag));
+
+            if (func)
+              if (user_data != 1)
+                PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+            free(counts);
+            free(data);
+          }
+
           { // test alltoallv with callback (with pseudo random input)
 #define NUM_RAND_TESTS 100
 
@@ -1622,6 +1654,29 @@ void alltoallv_rand_callback(struct communicator * comm,
 
   for (unsigned i = 0; i < ref_count; ++i)
     if (buffer[i] != ref_data[i])
+      PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
+  ((unsigned*)orig_data)[0]++;
+}
+
+void alltoallv_char_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  char * buffer = (char*)(message.buffer);
+
+  if (comm_size != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_BYTE)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    if (buffer[i] != (i%256))
       PUT_ERR("error in message.buffer\n");
 
   if (message.src_rank != comm_rank)
