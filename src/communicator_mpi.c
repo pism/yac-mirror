@@ -821,11 +821,11 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    // TODO: this does not yet include the requests of bsends; only recv_callback
 
-   unsigned flag;
+   unsigned tag_flag, msg_flag = 0;
 
    do {
 
-      flag = 0;
+      tag_flag = 0;
 
       for (unsigned i = 0; i < mpi_comm->message_indices_size; ++i) {
 
@@ -840,19 +840,20 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
             if (global_messages[msg_index].message.tag == tag) {
 
                waitany_open_request((struct mpi_communicator *)comm);
-               flag = 1;
+               tag_flag = 1;
+               msg_flag = 1;
                break;
             }
          }
       }
 
-   } while (flag);
+   } while (tag_flag);
 
-   flag |= check_open_requests((struct mpi_communicator *)comm);
+   msg_flag |= check_open_requests((struct mpi_communicator *)comm);
 
    comm_wait_is_active = comm_wait_is_active_buffer;
 
-   return flag;
+   return msg_flag;
 }
 
 static void cancel_recv_callback_message(unsigned message_idx) {
