@@ -333,6 +333,26 @@ int main (void) {
         yac_free_communicator(null_comm);
       }
 
+      { // a packing/unpacking example
+
+        unsigned * uint_data = calloc(2, sizeof(*uint_data));
+        double * dble_data = calloc(24, sizeof(*dble_data));
+
+        unsigned pack_buffer_size = yac_comm_pack_size(2, COMM_UINT, comm) +
+                                    yac_comm_pack_size(24, COMM_DBLE, comm);
+        void * pack_buffer = malloc(pack_buffer_size);
+
+        int position = 0;
+        yac_comm_pack(uint_data, 2, COMM_UINT, pack_buffer, pack_buffer_size,
+                      &position, comm);
+        yac_comm_pack(dble_data, 24, COMM_DBLE, pack_buffer, pack_buffer_size,
+                      &position, comm);
+
+        free(pack_buffer);
+        free(dble_data);
+        free(uint_data);
+      }
+
       { // test broadcast with callback
 
         unsigned data[3] = {0,1,2};

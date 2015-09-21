@@ -2115,7 +2115,8 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
 
       tmp_msg.count = 0;
       tmp_msg.buffer = NULL;
-      memset(temp_data->msg_data_size_per_rank, 0, temp_data->num_ranks *
+      memset(temp_data->msg_data_size_per_rank, 0,
+             temp_data->num_ranks *
              sizeof(*(temp_data->msg_data_size_per_rank)));
 
       // call recv_data_alltoallv_callback for the "original" process
