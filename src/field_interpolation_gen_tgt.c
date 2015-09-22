@@ -833,7 +833,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    comm_rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
 
    // if this is the target process with the lowest rank
-   if (comm_rank == yac_get_lowest_local_domain_rank(search)) {
+   if (comm_rank == yac_get_lowest_local_domain_rank(search, NULL)) {
 
       unsigned remote_domain_size = yac_get_num_remote_domain_ranks(search);
       unsigned const * remote_domain_ranks = yac_get_remote_domain_ranks(search);

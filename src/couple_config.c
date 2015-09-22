@@ -1626,7 +1626,8 @@ static void determine_unique_field_interpolation_configs() {
         curr_comp_pair->transients[0].search;
       struct communicator * comm = yac_get_communicator(search);
       unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
-      unsigned local_comp_root_rank = yac_get_lowest_local_domain_rank(search);
+      unsigned local_comp_root_rank =
+         yac_get_lowest_local_domain_rank(search, NULL);
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
@@ -1937,8 +1938,10 @@ struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
 
         struct communicator * comm = yac_get_communicator(search);
 
-        unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
-        unsigned local_comp_root_rank  = yac_get_lowest_local_domain_rank(search);
+        unsigned remote_comp_root_rank =
+          yac_get_lowest_remote_domain_rank(search);
+        unsigned local_comp_root_rank  =
+          yac_get_lowest_local_domain_rank(search, NULL);
 
         int key = 0;
         int color = 0;

@@ -181,11 +181,15 @@ struct communicator * yac_get_communicator(struct global_search * search);
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
  * the same global %domain as the local process
- * @param[in] search
+ * @param[in]  search
+ * @param[out] local_comm_rank matching rank in the domain comm of the rank
+ *                                      returned by this routine
  * @return lowest rank of a process in the search %communicator that is part of
  *         the same global %domain as the local process
+ * @remark local_comm_rank can be NULL
  */
-unsigned yac_get_lowest_local_domain_rank(struct global_search * search);
+unsigned yac_get_lowest_local_domain_rank(struct global_search * search,
+                                          unsigned * local_comm_rank);
 
 /**
  * gets the lowest rank of a process in the search %communicator that is part of
