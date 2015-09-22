@@ -152,25 +152,31 @@ public class CouplingGui extends JFrame {
 	}
 
 	public int showOverwriteCoupledComponentWarningDialog(boolean delete) {
+		//providing these labels in order to indicate default "NO" button preselected
+		Object[] optionsLabels = {"Yes", "No"};
 		int n = JOptionPane.showOptionDialog(this, "Selected component is already coupled with at least one of other components."
 				+ "\nIn case of deleting it all related couples will be lost."
 				+ "\nAre you sure you want to " + (delete ? "delete" : "overwrite") + " this component?", 
 				(delete ? "Delete" : "Overwrite") + " selected component?", 
-				JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, null, null);
+				JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, optionsLabels, optionsLabels[1]);
 		return n;
 	}
 	
 	public int showSaveCoplingBeforeChangeDialog() {
+		//providing these labels in order to indicate default "Cancel" button preselected
+		Object[] optionsLabels = {"Yes", "No", "Cancel"};
 		int n = JOptionPane.showOptionDialog(this, "Do you want to save your current coupling first?",
 				"Save current coupling?", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE, 
-				null, null, null);
+				null, optionsLabels, optionsLabels[2]);
 		return n;
 	}
 	
 	public int showConfirmLoadingNewCouplingDialog() {
+		//providing these labels in order to indicate default "NO" button preselected
+		Object[] optionsLabels = {"Yes", "No"};
 		int n = JOptionPane.showOptionDialog(this, "Do you want to load a different coupling instead of your current setup?",
 				"Change to other coupling?", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, 
-				null, null, null);
+				null, optionsLabels, optionsLabels[1]);
 		return n;
 	}
 	
@@ -179,6 +185,16 @@ public class CouplingGui extends JFrame {
 				+ "the components loaded before.\nPlease load new component.\n\n"
 				+ "Hint: All loaded components can be displayed using "
 				+ "Menu \"Couple\" -> Select active components.", "Warning", JOptionPane.WARNING_MESSAGE);
+	}
+	
+	public int showOppositeTimestepUnitTypeWarningDialog() {
+		//providing these labels in order to indicate default "NO" button preselected
+		Object[] optionsLabels = {"Yes", "Cancel"};
+		int n = JOptionPane.showOptionDialog(this, "Selected Timestep unit has type, which is not compatible with previous selection."
+				+ "\nIn case of proceeding the timestep parameters for all existing transient couples will be reseted to default values."
+				+ "\nAre you sure you want to proceed?",  "Changing timestep unit formant", 
+				JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, optionsLabels, optionsLabels[1]);
+		return n;
 	}
 	
 	public ConnectionsGlassPane getGlassPane() {

@@ -102,8 +102,7 @@ public class TransientCouple {
 	 * Creates a completely new TransientCouple object with default parameters and ids with value zero.
 	 */
 	public TransientCouple() {
-		this(0, 0, 0, 0, Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
-				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile, null);
+		this(0, 0, 0, 0);
 	}
 	
 	/**
@@ -114,12 +113,10 @@ public class TransientCouple {
 	 * @param sourceTransientGridRefId
 	 * @param targetTransienGridtRefId
 	 */
-	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
-			int targetTransienGridtRefId) {
+	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, int targetTransienGridtRefId) {
 		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
 				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
-				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile,
-				null);
+				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile, null);
 	}
 
 	/**

@@ -59,7 +59,9 @@ public class XmlFileChooser {
 	 * @return
 	 */
 	public static File chooseFileOpen(JPanel parentPanel) {
-		return chooseFileOpen(parentPanel, false)[0];
+		File[] files = chooseFileOpen(parentPanel, false); 
+		
+		return files != null ? files[0] : null;
 	}
 
 	/**

@@ -29,6 +29,7 @@ import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
+import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -109,14 +110,14 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		if (state == GuiState.FULLY_LOADED) {
 			if (!fileStatus.isSaved()) {
 				int option = gui.showSaveCoplingBeforeChangeDialog();
-				if (option == JOptionPane.YES_OPTION) {
-					saveCoupling(false);
-				} else if (option == JOptionPane.CANCEL_OPTION) {
+				if (option == JOptionPane.CANCEL_OPTION || option == JOptionPane.CLOSED_OPTION) {
 					return;
+				} else if (option == JOptionPane.YES_OPTION) {
+					saveCoupling(false);
 				}
 			} else {
 				int option = gui.showConfirmLoadingNewCouplingDialog();
-				if (option == JOptionPane.NO_OPTION) {
+				if (option == JOptionPane.NO_OPTION || option == JOptionPane.CLOSED_OPTION) {
 					return;
 				}
 			}
@@ -178,7 +179,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		if (align != null) {
 			if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
 				int option = gui.showOverwriteCoupledComponentWarningDialog(false);
-				if (option == JOptionPane.NO_OPTION) {
+				if (option == JOptionPane.NO_OPTION || option == JOptionPane.CLOSED_OPTION) {
 					return;
 				}
 			}
@@ -194,6 +195,10 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			boolean multipleSelection = align == null;
 			
 			files = XmlFileChooser.chooseFileOpen(gui.getContentPanel(), multipleSelection);
+			
+			if (files == null) { //user cancel the dialog
+				return;
+			}
 		}
 		
 		for (File file : files) {
@@ -293,7 +298,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		
 		if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
 			int option = gui.showOverwriteCoupledComponentWarningDialog(true);
-			if (option == JOptionPane.NO_OPTION) {
+			if (option == JOptionPane.NO_OPTION || option == JOptionPane.CLOSED_OPTION) {
 				return;
 			}
 		}
@@ -614,7 +619,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		fileStatus.edit();
 		
 		for (Connection con : selectedConnections) {
-			con.setHavingInterpolations(!transientCouple.getInterpolations().isEmpty());
+			con.setHavingInterpolations(transientCouple.getInterpolations() != null && !transientCouple.getInterpolations().isEmpty());
 			model.updateTransientCoupleParameters(con, transientCouple);
 			glassPane.updateConnectionArrow(con);
 		}
@@ -848,10 +853,35 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		enableAllCheckBoxes();
 		
 		state = GuiState.FULLY_LOADED;
+		
+		selectedConnections.clear();
 	}
 
 	@Override
 	public void onSelectComponentsDialogClosed() {
 		selectComponentDialog = null;
+	}
+	
+	/**
+	 * Callback to be called when user changed the timestep unit type
+	 * 
+	 * @return true, if the user allowed to changed the type, false - otherwise
+	 */
+	public boolean onNotCompatibleTimestepUnitTypeSelected() {
+		Map<String, Couple> couples = model.getCoupling().getCouples();
+		
+		//having any couples assumes we have at least one transient couple
+		if (couples != null && !couples.isEmpty()) {
+
+			int option = gui.showOppositeTimestepUnitTypeWarningDialog();
+			if (option == JOptionPane.NO_OPTION || option == JOptionPane.CLOSED_OPTION) {
+				return false;
+			} else if (option == JOptionPane.YES_OPTION) {
+				model.resetTimestepValuesForAllTransientCouples();
+				return true;
+			}
+		}
+		//no couples found, allow user to change the type with no constrains
+		return true;
 	}
 }

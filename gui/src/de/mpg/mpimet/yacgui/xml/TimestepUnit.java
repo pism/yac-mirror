@@ -4,28 +4,36 @@
 package de.mpg.mpimet.yacgui.xml;
 
 public enum TimestepUnit {
-
-	SECOND("second"),
-	MINUTE("minute"),
-	HOUR("hour"),
-	DAY("day"),
-	MONTH("month"),
-	YEAR("year"),
-	MILLISECOND("millisecond"),
-	ISO_FORMAT("ISO_format"),
-	STRING("string");
+	
+	SECOND("second", Type.T_INTEGER),
+	MINUTE("minute", Type.T_INTEGER),
+	HOUR("hour", Type.T_INTEGER),
+	DAY("day", Type.T_INTEGER),
+	MONTH("month", Type.T_INTEGER),
+	YEAR("year", Type.T_INTEGER),
+	MILLISECOND("millisecond", Type.T_INTEGER),
+	ISO_FORMAT("ISO_format", Type.T_STRING),
+	STRING("string", Type.T_STRING);
 	
 	private final String name;
 	
-	private TimestepUnit(String s) {
-        name = s;
+	/**
+	 * Type of unit values.
+	 * ISO_FORMAT, STRING are string values, others are integers
+	 */
+	private final int unitType;
+	
+	private static class Type {
+        public static final int T_INTEGER = 1;
+        public static final int T_STRING = 2;
     }
 	
-	public boolean equalsName(String otherName) {
-		return (otherName == null) ? false : name.equals(otherName);
-	}
+	private TimestepUnit(String s, int t) {
+        name = s;
+        unitType = t;
+    }
 	
-	public static TimestepUnit objectFromString(String name) {
+	public static TimestepUnit fromString(String name) {
 		if (name == null) return null;
 		if (name.equals(SECOND.name)) return SECOND;
 		else if (name.equals(MINUTE.name)) return MINUTE;
@@ -45,5 +53,20 @@ public enum TimestepUnit {
 	@Override
 	public String toString() {
 		return name;
+	}
+
+	/**
+	 * Checks if current type is compatible with provided.
+	 * Here compatibility means that values of current type can have another type.
+	 * Example: integer values can be formatted as strings, but not vice versa.
+	 * 
+	 * @param toCompare
+	 * @return
+	 */
+	public boolean isTypeCompatibleWith(TimestepUnit toCompare) {
+		return toCompare != null && 
+				(unitType == Type.T_INTEGER && toCompare.unitType == Type.T_INTEGER ||
+				unitType == Type.T_INTEGER && toCompare.unitType == Type.T_STRING ||
+				unitType == Type.T_STRING && toCompare.unitType == Type.T_STRING);
 	}
 }

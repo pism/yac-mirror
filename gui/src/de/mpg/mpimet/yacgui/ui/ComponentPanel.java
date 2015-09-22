@@ -31,6 +31,7 @@ import javax.swing.event.ChangeListener;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
+import de.mpg.mpimet.yacgui.ui.TransientPanel.onMouseCursorViewEnterEventListener;
 import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.Utils;
 
@@ -39,7 +40,7 @@ import de.mpg.mpimet.yacgui.utils.Utils;
  * 
  * @author Maxim Yastremsky
  */
-public class ComponentPanel extends JPanel implements ChangeListener {
+public class ComponentPanel extends JPanel implements ChangeListener, onMouseCursorViewEnterEventListener {
 
 	private static final long serialVersionUID = 616085318672002223L;
 
@@ -93,7 +94,7 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		transientPanels.clear();
 		
 		for (int i = 0; i < panelDataList.size(); i++) {
-			TransientPanel panel = new TransientPanel(align, i, panelDataList.get(i));
+			TransientPanel panel = new TransientPanel(this, align, i, panelDataList.get(i));
 			transientPanels.put(i, panel);
 		}
 		closeButton.setEnabled(!transientPanels.isEmpty());
@@ -245,5 +246,14 @@ public class ComponentPanel extends JPanel implements ChangeListener {
 		visibleRect.setLocation(viewPort.getViewPosition());
 		
 		return visibleRect.contains(arrowPosInPanel);
+	}
+
+	@Override
+	public void onMouseCursorViewExit(TransientPanel cursorEnteredPanel) {
+		for (TransientPanel panel : transientPanels.values()) {
+			if (panel != cursorEnteredPanel) {
+				panel.highlightBackground(false);
+			}
+		}
 	}
 }

@@ -254,7 +254,7 @@ public class XmlDomHandler {
 		// <timestep_unit>
 		Element timestepUnitElement = (Element) document.getElementsByTagName(Dom.TIMESTEP_UNIT).item(0);
 		String timestepUnitValue = timestepUnitElement.getTextContent();
-		TimestepUnit timestepUnit = TimestepUnit.objectFromString(timestepUnitValue);
+		TimestepUnit timestepUnit = TimestepUnit.fromString(timestepUnitValue);
 
 		// <couples>
 		Element couplesElement = (Element) document.getElementsByTagName(Dom.COUPLES).item(0);
@@ -311,10 +311,10 @@ public class XmlDomHandler {
 			String couplingPeriodOperation = couplingPeriodElement.getAttribute(Dom.Attribute.OPERATION);
 			
 			Element sourceTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.SOURCE_TIMELAG).item(0);
-			String sourceTimeLag = sourceTimeLagElement.getTextContent();
+			int sourceTimeLag = Integer.parseInt(sourceTimeLagElement.getTextContent());
 
 			Element targetTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.TARGET_TIMELAG).item(0);
-			String targetTimeLag = targetTimeLagElement.getTextContent();
+			int targetTimeLag = Integer.parseInt(targetTimeLagElement.getTextContent());
 			
 			Timestep timestep = new Timestep(sourceTimestep, targetTimestep, couplingPeriod,
 					couplingPeriodOperation, sourceTimeLag, targetTimeLag);
@@ -610,11 +610,11 @@ public class XmlDomHandler {
 					timestepElement.appendChild(couplingPeriodElement);
 
 					Element sourceTimeLagElement = doc.createElement(Dom.SOURCE_TIMELAG);
-					sourceTimeLagElement.setTextContent(timestep.getSourceTimeLag());
+					sourceTimeLagElement.setTextContent(String.valueOf(timestep.getSourceTimeLag()));
 					timestepElement.appendChild(sourceTimeLagElement);
 
 					Element targetTimeLagElement = doc.createElement(Dom.TARGET_TIMELAG);
-					targetTimeLagElement.setTextContent(timestep.getTargetTimeLag());
+					targetTimeLagElement.setTextContent(String.valueOf(timestep.getTargetTimeLag()));
 					timestepElement.appendChild(targetTimeLagElement);
 					
 					// <interpolation_requirements>
@@ -684,7 +684,7 @@ public class XmlDomHandler {
 			Element createdElement = doc.createElement(Dom.CREATED);
 			rootElement.appendChild(createdElement);
 			createdElement.setAttribute(Dom.Attribute.DATE, new SimpleDateFormat(Default.CREATED_DATE_FORMAT).format(new Date()));
-			createdElement.setAttribute(Dom.Attribute.TOOL, "CouplingGUI v." + VersionInfo.number);
+			createdElement.setAttribute(Dom.Attribute.TOOL, "YAC-CouplingGUI v." + VersionInfo.number);
 			
 			// write to xml file
 			TransformerFactory transformerFactory = TransformerFactory.newInstance();

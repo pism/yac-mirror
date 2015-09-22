@@ -13,6 +13,7 @@ import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 import de.mpg.mpimet.yacgui.xml.Coupling;
 import de.mpg.mpimet.yacgui.xml.Grid;
+import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -469,6 +470,9 @@ public class Model {
 
 			TransientCouple transientCouple = createDefaultTransientCouple(con, activeCouple);
 			
+			//in case of user specified default coupling info has already interpolations
+			con.setHavingInterpolations(transientCouple.getInterpolations() != null && !transientCouple.getInterpolations().isEmpty());
+			
 			activeCouple.getTransientCouples().add(transientCouple);
 		} catch (IllegalConnectionException e) {
 			ConsoleErrorHandler.error(e);
@@ -710,5 +714,19 @@ public class Model {
 	
 	public TransientCouple getDefaultCouplingParameter() {
 		return defaultCouplingParametersDonor;
+	}
+
+	public void resetTimestepValuesForAllTransientCouples() {
+		Map<String, Couple> couples = coupling.getCouples();
+		
+		for (Map.Entry<String, Couple> coupleEntry : couples.entrySet()) {
+			List<TransientCouple> transientCouples = coupleEntry.getValue().getTransientCouples();
+			
+			if (transientCouples != null && !transientCouples.isEmpty()) {
+				for (TransientCouple transientCouple : transientCouples) {
+					transientCouple.setTimestep(Timestep.getDefault());
+				}
+			}
+		}
 	}
 }

@@ -27,14 +27,18 @@ import de.mpg.mpimet.yacgui.utils.Align;
  * 
  */
 public class TransientPanel extends JPanel implements ActionListener, MouseListener {
+	
+	public interface onMouseCursorViewEnterEventListener {
+		void onMouseCursorViewExit(TransientPanel panel);
+	}
 
 	private static final long serialVersionUID = 4825501860818004826L;
 
-	public static final Color BACKGROUND_DEFAULT = Color.WHITE;
-	public static final Color BACKGROUND_UNDER_MOUSE = new Color(225, 225, 225);
+	public static final Color BG_DEFAULT = Color.WHITE;
+	public static final Color BG_UNDER_MOUSE = new Color(225, 225, 225);
 	
-	public static final Color BACKGROUND_SELECTED_STATE = new Color(210, 210, 210);
-	public static final Color BACKGROUND_SELECTED_UNDER_MOUSE = Color.LIGHT_GRAY;
+	public static final Color BG_SELECTED_STATE = new Color(210, 210, 210);
+	public static final Color BG_SELECTED_UNDER_MOUSE = Color.LIGHT_GRAY;
 
 	private static final int TRANSIENT_GAP = 5;
 	private static final String GRID_LABEL_PREFIX = "Grid: ";
@@ -65,12 +69,20 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 	
 	private boolean isSelectedState;
 
-	private Color backgroundColor = BACKGROUND_DEFAULT;
+	private Color bgColor = BG_DEFAULT;
+	private Color highlightedBgColor = BG_UNDER_MOUSE;
 
 	private boolean wasDoubleClick = false;
+
+	private onMouseCursorViewEnterEventListener listener;
+
+	private boolean isBgHighlighted;
 	
 	
-	public TransientPanel(Align align, int index, TransientPanelData data) {
+	public TransientPanel(onMouseCursorViewEnterEventListener listener, Align align, 
+			int index, TransientPanelData data) {
+		
+		this.listener = listener;
 
 		// init members
 		this.index = index;
@@ -79,7 +91,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 
 		// init layout
 		setLayout(new GridBagLayout());
-		setBackground(BACKGROUND_DEFAULT);
+		setBackground(BG_DEFAULT);
 
 		GridBagConstraints c = new GridBagConstraints();
 		
@@ -94,7 +106,7 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 		
 		// checkbox
 		checkBox = new JCheckBox();
-		checkBox.setBackground(BACKGROUND_DEFAULT);
+		checkBox.setBackground(BG_DEFAULT);
 		checkBox.setEnabled(false);
 		
 		//collection_size
@@ -245,7 +257,8 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
 	
 	public void setSelectedState(boolean selected) {
 		isSelectedState = selected;
-		setBackground(backgroundColor = selected ? BACKGROUND_SELECTED_STATE : BACKGROUND_DEFAULT);
+		highlightedBgColor = selected ? BG_SELECTED_UNDER_MOUSE : BG_UNDER_MOUSE;
+		setBackground(bgColor = selected ? BG_SELECTED_STATE : BG_DEFAULT);
 	}
 
 	@Override
@@ -274,21 +287,38 @@ public class TransientPanel extends JPanel implements ActionListener, MouseListe
             timer.start();
 		}
 	}
-
-	@Override
-	public void mouseEntered(MouseEvent e) {
-		setBackground(isSelectedState ? BACKGROUND_SELECTED_UNDER_MOUSE : BACKGROUND_UNDER_MOUSE);
+	
+	public void highlightBackground(boolean highlight) {
+		
+		if (isBgHighlighted == highlight) {
+			return;
+		}
+		
+		isBgHighlighted = highlight;
+		
+		Color color = isBgHighlighted ? highlightedBgColor : bgColor;
+		
+		setBackground(color);
 		if (pairedPanel != null) {
-			pairedPanel.setBackground(isSelectedState ? BACKGROUND_SELECTED_UNDER_MOUSE : BACKGROUND_UNDER_MOUSE);
+			pairedPanel.setBackground(color);
 		}
 	}
 
 	@Override
-	public void mouseExited(MouseEvent e) {
-		setBackground(backgroundColor);
-		if (pairedPanel != null) {
-			pairedPanel.setBackground(backgroundColor);
+	public void mouseEntered(MouseEvent e) {
+		
+		//workaround to keep only one transient panel highlighted.
+		// details: http://stackoverflow.com/questions/1769122/swing-wont-trigger-mouseentered-mouseexited-properly-after-mouse-wheel-events
+		if (listener != null) {
+			listener.onMouseCursorViewExit(this);
 		}
+		
+		highlightBackground(true);
+	}
+
+	@Override
+	public void mouseExited(MouseEvent e) {
+		highlightBackground(false);
 	}
 
 	@Override

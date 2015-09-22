@@ -322,8 +322,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc1.getTimestep().getTarget().equals("20"));
 			assertTrue(tc1.getTimestep().getCouplingPeriod().equals("60"));
 			assertSame(tc1.getTimestep().getCouplingOperation(), CouplingOperation.ACCUMULATE);
-			assertTrue(tc1.getTimestep().getSourceTimeLag().equals("0"));
-			assertTrue(tc1.getTimestep().getTargetTimeLag().equals("0"));
+			assertTrue(tc1.getTimestep().getSourceTimeLag() == 0);
+			assertTrue(tc1.getTimestep().getTargetTimeLag() == 0);
 			List<Interpolation> interpolations = tc1.getInterpolations();
 			assertTrue(interpolations.size() == 2);
 			assertEquals(tc1.getMaskValue(), new Double(999.0));
@@ -342,8 +342,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(tc2.getTimestep().getTarget().equals("20"));
 			assertTrue(tc2.getTimestep().getCouplingPeriod().equals("60"));
 			assertSame(tc2.getTimestep().getCouplingOperation(), CouplingOperation.ACCUMULATE);
-			assertTrue(tc2.getTimestep().getSourceTimeLag().equals("0"));
-			assertTrue(tc2.getTimestep().getTargetTimeLag().equals("0"));
+			assertTrue(tc2.getTimestep().getSourceTimeLag() == 0);
+			assertTrue(tc2.getTimestep().getTargetTimeLag() == 0);
 			interpolations = tc2.getInterpolations();
 			assertTrue(interpolations.size() == 3);
 			assertTrue(interpolations.get(0) instanceof AverageInterpolation);

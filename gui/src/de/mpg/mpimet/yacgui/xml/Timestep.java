@@ -5,19 +5,20 @@ import de.mpg.mpimet.yacgui.utils.Default;
 /**
  * Class containing timestep parameters: periods and lags.
  * 
- * Despite of most probably integer type of all variables, after adding 2 more Timestep units 
- * (ISO_Format and user string), it became more reasonable to store them as strings
- * 
  * @author Maxim Yastremsky
  */
 public class Timestep {
 	
+	//next 3 params will most probably have integers values, but after adding 2 more Timestep's units 
+	//(ISO_Format and user string), it became more reasonable to store them as strings
 	private String source;	
 	private String target;	
 	private String couplingPeriod;	
+	
 	private CouplingOperation couplingOperation;	
-	private String sourceTimeLag;
-	private String targetTimeLag;
+	
+	private int sourceTimeLag;
+	private int targetTimeLag;
 	
 	/**
 	 * @param source
@@ -28,11 +29,13 @@ public class Timestep {
 	 * @param targetTimeLag
 	 */
 	public Timestep(String source, String target, String couplingPeriod, String couplingOperation,
-			String sourceTimeLag, String targetTimeLag) {
+			int sourceTimeLag, int targetTimeLag) {
 		this.source = source;
 		this.target = target;
 		this.couplingPeriod = couplingPeriod;
+		
 		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
+		
 		this.sourceTimeLag = sourceTimeLag;
 		this.targetTimeLag = targetTimeLag;
 	}
@@ -43,8 +46,8 @@ public class Timestep {
 	 * @param donor
 	 */
 	public Timestep(Timestep donor) {
-		this(donor.source, donor.target, donor.couplingPeriod, new String(donor.couplingOperation.toString()),
-				donor.sourceTimeLag, donor.targetTimeLag);
+		this(new String(donor.source), new String(donor.target), new String(donor.couplingPeriod), 
+				new String(donor.couplingOperation.toString()), donor.sourceTimeLag, donor.targetTimeLag);
 	}
 	
 	public String getSource() {
@@ -63,11 +66,11 @@ public class Timestep {
 		return couplingOperation;
 	}
 	
-	public String getSourceTimeLag() {
+	public int getSourceTimeLag() {
 		return sourceTimeLag;
 	}
 
-	public String getTargetTimeLag() {
+	public int getTargetTimeLag() {
 		return targetTimeLag;
 	}
 	
@@ -87,11 +90,11 @@ public class Timestep {
 		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
 	}
 	
-	public void setSourceTimeLag(String sourceTimeLag) {
+	public void setSourceTimeLag(int sourceTimeLag) {
 		this.sourceTimeLag = sourceTimeLag;
 	}
 	
-	public void setTargetTimeLag(String targetTimeLag) {
+	public void setTargetTimeLag(int targetTimeLag) {
 		this.targetTimeLag = targetTimeLag;
 	}
 
@@ -111,11 +114,9 @@ public class Timestep {
 		result = prime * result
 				+ ((couplingPeriod == null) ? 0 : couplingPeriod.hashCode());
 		result = prime * result + ((source == null) ? 0 : source.hashCode());
-		result = prime * result
-				+ ((sourceTimeLag == null) ? 0 : sourceTimeLag.hashCode());
+		result = prime * result + sourceTimeLag;
 		result = prime * result + ((target == null) ? 0 : target.hashCode());
-		result = prime * result
-				+ ((targetTimeLag == null) ? 0 : targetTimeLag.hashCode());
+		result = prime * result + targetTimeLag;
 		return result;
 	}
 
@@ -143,20 +144,14 @@ public class Timestep {
 				return false;
 		} else if (!source.equals(other.source))
 			return false;
-		if (sourceTimeLag == null) {
-			if (other.sourceTimeLag != null)
-				return false;
-		} else if (!sourceTimeLag.equals(other.sourceTimeLag))
+		if (sourceTimeLag != other.sourceTimeLag)
 			return false;
 		if (target == null) {
 			if (other.target != null)
 				return false;
 		} else if (!target.equals(other.target))
 			return false;
-		if (targetTimeLag == null) {
-			if (other.targetTimeLag != null)
-				return false;
-		} else if (!targetTimeLag.equals(other.targetTimeLag))
+		if (targetTimeLag != other.targetTimeLag)
 			return false;
 		return true;
 	}

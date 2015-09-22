@@ -48,28 +48,19 @@ public class TimestepTab extends AbstractTab {
 	public void collectData() {
 		Object sourceValue = sourceTimestepInputField.getValue();
 		Object targetValue = targetTimestepInputField.getValue();
-		Object couplingPeriodtValue = couplingPeriodInputField.getValue();
-		Object sourceTimeLagValue = sourceTimeLagInputField.getValue();
-		Object targetTimeLagValue = targetTimeLagInputField.getValue();
-
-		switch (timestepUnit) {
-		case ISO_FORMAT:
-		case STRING:
-			break;
-			
-		default:
-			
-			break;
-		}
+		Object couplingPeriodValue = couplingPeriodInputField.getValue();
+		
+		int sourceTimeLagValue = ((Number) sourceTimeLagInputField.getValue()).intValue();
+		int targetTimeLagValue = ((Number) targetTimeLagInputField.getValue()).intValue();
 		
 		timestep.setSource(sourceValue.toString());
 		timestep.setTarget(targetValue.toString());
-		timestep.setCouplingPeriod(couplingPeriodtValue.toString());
-		
+		timestep.setCouplingPeriod(couplingPeriodValue.toString());
+
 		timestep.setCouplingOperation((String) operationList.getSelectedItem());
 		
-		timestep.setSourceTimeLag(sourceTimeLagValue.toString());
-		timestep.setTargetTimeLag(targetTimeLagValue.toString());
+		timestep.setSourceTimeLag(sourceTimeLagValue);
+		timestep.setTargetTimeLag(targetTimeLagValue);
 	}
 	
 	@Override
@@ -123,7 +114,7 @@ public class TimestepTab extends AbstractTab {
 		couplingPeriodInputField.setHorizontalAlignment(JTextField.RIGHT);
 		couplingPeriodPanel.add(couplingPeriodInputField);
 		couplingPeriodPanel.add(new JLabel(timestepUnitString));
-
+		
 		// operation
 		JPanel operationPanel = new JPanel();
 		operationPanel.add(new JLabel("Operation: "));
@@ -134,7 +125,7 @@ public class TimestepTab extends AbstractTab {
 		// source lag
 		JPanel sourceTimeLagPanel = new JPanel();
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
-		sourceTimeLagInputField = new JFormattedTextField(fact);
+		sourceTimeLagInputField = new JFormattedTextField();
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
@@ -143,7 +134,7 @@ public class TimestepTab extends AbstractTab {
 		// target lag
 		JPanel targetTimeLagPanel = new JPanel();
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
-		targetTimeLagInputField = new JFormattedTextField(fact);
+		targetTimeLagInputField = new JFormattedTextField();
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
@@ -171,22 +162,17 @@ public class TimestepTab extends AbstractTab {
 			sourceTimestepInputField.setValue(timestep.getSource());
 			targetTimestepInputField.setValue(timestep.getTarget());
 			couplingPeriodInputField.setValue(timestep.getCouplingPeriod());
-			
-			operationList.setSelectedItem(timestep.getCouplingOperation().toString());
-			
-			sourceTimeLagInputField.setValue(timestep.getSourceTimeLag());
-			targetTimeLagInputField.setValue(timestep.getTargetTimeLag());
 			break;
 		default:
 			sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 			targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 			couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
-			
-			operationList.setSelectedItem(timestep.getCouplingOperation().toString());
-			
-			sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
-			targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 			break;
 		}
+
+		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
+
+		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
+		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 	}
 }
