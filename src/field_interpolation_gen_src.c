@@ -282,6 +282,13 @@ struct temp_receive_interpolation_halo_data {
    unsigned * num_points_to_recv, max_num_points_to_recv;
 };
 
+struct temp_tgt_point_location_data {
+
+  func_recv_callback callback;
+  struct communicator * comm;
+  struct temp_point_search_data * search_data;
+};
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -2035,14 +2042,30 @@ receive_interpolation_halo_callback(struct communicator * comm,
                           MSG_PRIO_HIGH);
 }
 
-// in case the source process has no overlap with any target process, is requests
-// the target point location from a target process. This is required for calling
-// the interpolation method stack.
-// (the matching recv_callback call for this routine can be found in
-//  \ref yac_new_field_interpolation_gen_src)
-// (the matching send can be found in \ref recv_target_point_location_request_callback)
 static void tgt_point_location_recv_callback(struct communicator * comm,
-                                             struct comm_message msg, void * user_data) {
+                                             struct comm_message msg,
+                                             void * user_data) {
+
+  struct temp_tgt_point_location_data * temp_data =
+    (struct temp_tgt_point_location_data *)user_data;
+
+  unsigned root = yac_get_comm_rank(temp_data->comm);
+
+  yac_comm_bcast_callback(msg.buffer, 1, COMM_INT, root, msg.tag,
+                          temp_data->comm, temp_data->search_data,
+                          temp_data->callback, MSG_PRIO_HIGH);
+
+  free(user_data);
+}
+
+// in case the source process has no overlap with any target process, it
+// gets it from the local root. This is required for calling the
+// interpolation method stack.
+// (the matching yac_comm_bcast_callback call for this routine can be found in
+//  \ref yac_new_field_interpolation_gen_src)
+static void tgt_point_location_bcast_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
 
    struct temp_point_search_data * search_data =
       (struct temp_point_search_data *)user_data;
@@ -2057,9 +2080,9 @@ static void tgt_point_location_recv_callback(struct communicator * comm,
      search_data->interp_src->interp_data->num_pointsets);
 }
 
-static void tgt_point_location_recv_callback_dummy(struct communicator * comm,
-                                                   struct comm_message msg,
-                                                   void * user_data) {
+static void tgt_point_location_bcast_callback_dummy(struct communicator * comm,
+                                                    struct comm_message msg,
+                                                    void * user_data) {
 
    return;
 }
@@ -2175,16 +2198,12 @@ yac_new_field_interpolation_gen_src(struct points *** points,
      calloc(interp_src->interp_data->num_pointsets,
        sizeof(*(interp_src->interp_data->num_halo_recv_points_per_points_set)));
 
+   func_recv_callback p_tgt_point_location_bcast_callback;
+
    if (num_open_target_requests > 0) {
 
-      unsigned target_rank = yac_get_lowest_remote_domain_rank(interp_src->search);
-
-      // get the target point location
-      yac_comm_recv_callback(1, COMM_INT, target_rank,
-                             interp_src->tags.tgt_point_location_recv,
-                             interp_src->interp_data->comm, search_data,
-                             tgt_point_location_recv_callback_dummy,
-                             NULL, MSG_PRIO_HIGH);
+      p_tgt_point_location_bcast_callback =
+         tgt_point_location_bcast_callback_dummy;
 
       for (unsigned i = 0; i < comm_size; ++i)
          if (yac_source_process_has_overlap_with(interp_src->search, i))
@@ -2196,14 +2215,42 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                    MSG_PRIO_HIGH);
    } else {
 
-      unsigned target_rank = yac_get_lowest_remote_domain_rank(interp_src->search);
+      p_tgt_point_location_bcast_callback =
+         tgt_point_location_bcast_callback;
+   }
 
-      // get the target point location
+   unsigned halo_comm_local_root_rank;
+   unsigned local_root_rank =
+      yac_get_lowest_local_domain_rank(interp_src->search,
+                                       &halo_comm_local_root_rank);
+
+   if (local_root_rank == yac_get_comm_rank(interp_src->interp_data->comm)) {
+
+      struct temp_tgt_point_location_data * temp_data =
+         malloc(1 * sizeof(*temp_data));
+
+      temp_data->callback = p_tgt_point_location_bcast_callback;
+      temp_data->comm = interp_src->interp_data->halo_comm;
+      temp_data->search_data = search_data;
+
+      unsigned target_rank =
+         yac_get_lowest_remote_domain_rank(interp_src->search);
+
+      // receive the target point location and broadcast it among all source
+      // processes
       yac_comm_recv_callback(1, COMM_INT, target_rank,
                              interp_src->tags.tgt_point_location_recv,
-                             interp_src->interp_data->comm, search_data,
-                             tgt_point_location_recv_callback,
-                             NULL, MSG_PRIO_HIGH);
+                             interp_src->interp_data->comm, temp_data,
+                             tgt_point_location_recv_callback, NULL,
+                             MSG_PRIO_HIGH);
+
+   } else {
+
+      // get the target point location
+      yac_comm_bcast_callback(NULL, 1, COMM_INT, halo_comm_local_root_rank,
+                              interp_src->tags.tgt_point_location_recv,
+                              interp_src->interp_data->halo_comm, search_data,
+                              p_tgt_point_location_bcast_callback, MSG_PRIO_HIGH);
    }
 
    for (unsigned i = 0; i < halo_comm_size; ++i)
