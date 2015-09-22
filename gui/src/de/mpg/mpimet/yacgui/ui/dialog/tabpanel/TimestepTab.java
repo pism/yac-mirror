@@ -37,9 +37,8 @@ public class TimestepTab extends AbstractTab {
 	private JFormattedTextField sourceTimeLagInputField;
 	private JFormattedTextField targetTimeLagInputField;
 
-	public TimestepTab(onCouplingDialogEventsListener onDialogEventsListener, String dialogDescription, 
-			TransientCouple transientCouple, TimestepUnit timestepUnit) {
-		super(onDialogEventsListener, dialogDescription, transientCouple);
+	public TimestepTab(String dialogDescription, TransientCouple transientCouple, TimestepUnit timestepUnit) {
+		super(dialogDescription, transientCouple);
 		
 		this.timestepUnit = timestepUnit;
 		createLayout();

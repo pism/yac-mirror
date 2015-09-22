@@ -728,5 +728,9 @@ public class Model {
 				}
 			}
 		}
+		
+		if (defaultCouplingParametersDonor != null) {
+			defaultCouplingParametersDonor.setTimestep(Timestep.getDefault());
+		}
 	}
 }

@@ -44,9 +44,8 @@ public class MoreTab extends AbstractTab {
 	private JCheckBox maskValueCheckBox;
 	private JFormattedTextField maskValueTextField;
 
-	public MoreTab(onCouplingDialogEventsListener onDialogEventsListener, 
-			String dialogDescription, TransientCouple transientCouple) {
-		super(onDialogEventsListener, dialogDescription, transientCouple);
+	public MoreTab(String dialogDescription, TransientCouple transientCouple) {
+		super(dialogDescription, transientCouple);
 		createLayout();
 	}
 

@@ -31,8 +31,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 
 	public static final int DEFAULT_INTERPOLATIONS_NUMBER = 3;
 	
-	public static final int VIEW_PORT_WIDTH = 420;
+	public static final int VIEW_PORT_WIDTH = 440;
 	public static final int MAX_VIEWPORT_HEIGHT = 530;
+
+	protected static final int MAX_INTERPOLATION_NUMBER = 15;
 
 	private JPanel interpltnsContainerPanel;
 	private List<InterpolationPanel> interpolationPanelsList = new ArrayList<InterpolationPanel>();
@@ -45,9 +47,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	private JCheckBox useSourceMaskCheckBox;
 	private JCheckBox useTargetMaskCheckBox;
 
-	public InterpolationsTab(onCouplingDialogEventsListener onDialogEventsListener, 
-			String dialogDescription, TransientCouple transientCouple) {
-		super(onDialogEventsListener, dialogDescription, transientCouple);
+	private JButton addInterpolationButton;
+
+	public InterpolationsTab(String dialogDescription, TransientCouple transientCouple) {
+		super(dialogDescription, transientCouple);
 		createLayout();
 	}
 
@@ -108,15 +111,20 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		panel.add(interpltnsContainerPanel);
 
 		// button for adding more options
-		JButton newButton = new JButton("Add more interpolations");
-		newButton.addActionListener(new ActionListener() {			
+		addInterpolationButton = new JButton("Add interpolation");
+		addInterpolationButton.addActionListener(new ActionListener() {			
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				
 				addInterpolationPanel(new InterpolationPanel(InterpolationsTab.this, interpNumber++));
 				onInterpolationUpdate();
+				
+				if (interpNumber >= MAX_INTERPOLATION_NUMBER) {
+					addInterpolationButton.setEnabled(false);
+				}
 			}
 		});
-		panel.add(newButton);
+		panel.add(addInterpolationButton);
 		
 		loadParameters();
 		
@@ -155,7 +163,6 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		while (interpolationPanelsList.size() < DEFAULT_INTERPOLATIONS_NUMBER) {
 			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
 		}
-		onDialogEventsListener.updateWindowSize();
 	}
 
 	private void addInterpolationPanel(InterpolationPanel panel) {
@@ -185,6 +192,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 			interpNumber = i;
 			
 			onInterpolationUpdate();
+		}
+		
+		if (interpNumber < MAX_INTERPOLATION_NUMBER) {
+			addInterpolationButton.setEnabled(true);
 		}
 	}
 
