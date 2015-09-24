@@ -54,6 +54,7 @@ unsigned num_canceled_messages = 0;
 // callback functions passed to comm_recv_callback
 void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
 void recv_callback_cancel(struct communicator * comm, void * orig_data);
+void recv_callback_cancel_2(struct communicator * comm, void * orig_data);
 
 // callback functions to test message priorities
 void prio_recv_callback(struct communicator * comm, struct comm_message message,
@@ -959,6 +960,28 @@ int main (void) {
          num_canceled_messages = 0;
       }
 
+      { // test the cancelation of asynchronous receives when freeing a
+        // communicator
+
+         struct communicator * dup_comm = yac_comm_dup(comm);
+
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel_2, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+
+         yac_free_communicator(dup_comm);
+
+         if (num_canceled_messages != 4)
+            PUT_ERR("error in yac_free_communicator\n")
+
+         num_canceled_messages = 0;
+      }
+
       //---------------
       // cleanup
       //---------------
@@ -1496,6 +1519,14 @@ void recv_callback(struct communicator * comm, struct comm_message message,
          PUT_ERR("error in message.buffer\n")
 
    num_received_messages++;
+}
+
+void recv_callback_cancel_2(struct communicator * comm, void * orig_data) {
+
+   // just to be mean we set up a new recv_callback here  :-)
+   // (done to ensure, that yac_free_communicator really cancels all messages)
+   yac_comm_recv_callback(1, COMM_UINT, 0, 0, comm, NULL, NULL,
+                          recv_callback_cancel, MSG_PRIO_HIGH);
 }
 
 void recv_callback_cancel(struct communicator * comm, void * orig_data) {

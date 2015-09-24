@@ -1161,23 +1161,30 @@ static void free_communicator_mpi(struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   unsigned i;
+   unsigned flag;
 
-   for (i = 0; i < mpi_comm->message_indices_size; ++i) {
+   do {
+      flag = 0;
 
-      unsigned msg_index = mpi_comm->message_indices[i];
+      for (unsigned i = 0; i < mpi_comm->message_indices_size; ++i) {
 
-      if (msg_index != -1)
-         cancel_recv_callback_message(msg_index);
-   }
+         unsigned msg_index = mpi_comm->message_indices[i];
 
-   for (i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (msg_index != -1) {
+
+            cancel_recv_callback_message(msg_index);
+            flag = 1;
+         }
+      }
+   } while (flag);
+
+   for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
       free(mpi_comm->unique_tags[i].identifier_string);
    free(mpi_comm->unique_tags);
 
    free(mpi_comm->message_indices);
    if (mpi_comm->comm != MPI_COMM_NULL)
-    mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
+      mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
    free(mpi_comm);
 }
 
