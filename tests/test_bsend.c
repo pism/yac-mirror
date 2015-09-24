@@ -133,6 +133,8 @@ int main()
     }
   }
 
+  yac_finalize_bsend();
+
   if ( !flag ) {
     ierror = MPI_Finalize();
     if (ierror != MPI_SUCCESS) PUT_ERR("error in MPI_Finalize")
