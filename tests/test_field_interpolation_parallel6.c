@@ -255,6 +255,9 @@ void submain_tgt(struct communicator * global_comm,
       // check interpolation result
       //---------------------------
 
+      // ensure that the weight file has been written
+      MPI_Barrier(MPI_COMM_WORLD);
+
       // double ref_target_field[2][6];
 
       // for (unsigned i = 0; i < 2; ++i) {
@@ -498,7 +501,7 @@ void submain_src(struct communicator * global_comm,
                                           CORNER, "weight_file_in.nc");
       method_avg =
         yac_new_interpolation_method_avg_mask(search, &domain, "file/avg stack",
-                                              &points_set, NULL, 1, 0, 0, 0);
+                                              &points_set, NULL, 1, 0, 0, 0, 0);
 
       //---------------------------
       // set up field interpolation
@@ -521,15 +524,6 @@ void submain_src(struct communicator * global_comm,
       interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
                                                   "field 2");
 
-      //------------------------------
-      // check the written weight file
-      //------------------------------
-
-      if (my_rank == 0)
-        check_weight_file(filename_out, &ref_src_address[0][0][0],
-                          &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
-                          ref_num_links);
-
       //---------------------
       // do the interpolation
       //---------------------
@@ -547,6 +541,18 @@ void submain_src(struct communicator * global_comm,
       double *** source_data = &source_field_subdomain_data_;
 
       yac_put_field(interpolation, &source_data, 1);
+
+      //------------------------------
+      // check the written weight file
+      //------------------------------
+
+      // ensure that the weight file has been written
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      if (my_rank == 0)
+        check_weight_file(filename_out, &ref_src_address[0][0][0],
+                          &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
+                          ref_num_links);
 
       //---------
       // clean up

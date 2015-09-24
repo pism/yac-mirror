@@ -75,6 +75,15 @@ void yac_setup_couple_config(unsigned num_components,
 void yac_enddef_couple_config();
 
 /**
+ * returns a communicator for communicating between pairs of components
+ *
+ * @param[in]  comp_name1     name of first component
+ * @param[in]  comp_name2     name of second component
+ */
+struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
+                                               char const * comp_name2 );
+
+/**
  * frees all memory allocated for the coupling configuration
  * \remarks this routine can only be called once
  * \remarks this routine must be called after \ref yac_enddef_couple_config

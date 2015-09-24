@@ -1,0 +1,3 @@
+#! @SHELL@
+
+@MPI_LAUNCH@ -n 5 ./test_global_search_parallel2.x

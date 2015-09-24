@@ -1,6 +1,10 @@
 //#define VERBOSE
+//#define T21
+//
+// supported is T21, T31, T42, T63, T85, T106, T127, T159, T255
+//
 /**
- * @file task_list.c
+ * @file toy_reg2d_atm.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -118,8 +122,57 @@ int main () {
 
   /* Grid definition for toy-reg2d-atmosphere */
 
+#if defined T21
+
+#define NUM_CELLS_X (64)
+#define NUM_CELLS_Y (32)
+
+#elif defined T31
+
+#define NUM_CELLS_X (96)
+#define NUM_CELLS_Y (48)
+
+#elif defined T42
+
+#define NUM_CELLS_X (128)
+#define NUM_CELLS_Y (64)
+
+#elif defined T63
+
+#define NUM_CELLS_X (192)
+#define NUM_CELLS_Y (96)
+
+#elif defined T85
+
 #define NUM_CELLS_X (256)
 #define NUM_CELLS_Y (128)
+
+#elif defined T106
+
+#define NUM_CELLS_X (320)
+#define NUM_CELLS_Y (160)
+
+#elif defined T127
+
+#define NUM_CELLS_X (384)
+#define NUM_CELLS_Y (192)
+
+#elif defined T159
+
+#define NUM_CELLS_X (480)
+#define NUM_CELLS_Y (240)
+
+#elif defined T255
+
+#define NUM_CELLS_X (768)
+#define NUM_CELLS_Y (384)
+
+#else
+
+#define NUM_CELLS_X (256)
+#define NUM_CELLS_Y (128)
+
+#endif
 
   int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
   int num_procs[2];

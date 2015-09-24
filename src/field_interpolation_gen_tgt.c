@@ -833,19 +833,18 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    comm_rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
 
    // if this is the target process with the lowest rank
-   if (comm_rank == yac_get_lowest_local_domain_rank(search)) {
+   if (comm_rank == yac_get_lowest_local_domain_rank(search, NULL)) {
 
-      unsigned remote_domain_size = yac_get_num_remote_domain_ranks(search);
-      unsigned const * remote_domain_ranks = yac_get_remote_domain_ranks(search);
       int tgt_location = points[0][points_idx]->location;
 
-      // send the target location to all source processes, because source
-      // processes that have no overlap with any target process have no
+      // send the target location to a source process, which distributes
+      // it among the other source processes
+      // some source that have no overlap with any target process have no
       // communication partner that could give them this information
-      for (unsigned i = 0; i < remote_domain_size; ++i)
-         yac_comm_bsend(&tgt_location, 1, COMM_INT, remote_domain_ranks[i],
-                        interp_tgt->tags.tgt_point_location_send,
-                        interp_tgt->interp_data->comm);
+      yac_comm_bsend(&tgt_location, 1, COMM_INT,
+                     yac_get_lowest_remote_domain_rank(search),
+                     interp_tgt->tags.tgt_point_location_send,
+                     interp_tgt->interp_data->comm);
    }
 
    int * has_overlap;

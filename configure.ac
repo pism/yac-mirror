@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([yac],[1.0.4],[hanke@dkrz.de])
+AC_INIT([yac],[1.0.5],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
@@ -192,10 +192,13 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_field_interpolation_parallel4.sh          \
         tests/test_field_interpolation_parallel5.sh          \
         tests/test_field_interpolation_parallel6.sh          \
+        tests/test_global_search_parallel.sh                 \
+        tests/test_global_search_parallel2.sh                \
         tests/test_couple_config_parallel.sh                 \
         tests/test_couple_config_2_parallel.sh               \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
+	tests/test_communicator_local_fail.sh                \
         examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
         util/serialrun],[chmod a+x "$ac_file"])
@@ -210,6 +213,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_toy.xml                               \
         input/coupling_aquaplanet.xml                        \
         input/coupling_dummy.xml                             \
+        input/dummyicon.xml                                  \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
         input/perf_toy.xml                                   \

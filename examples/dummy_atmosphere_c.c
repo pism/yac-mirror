@@ -91,9 +91,6 @@ int main () {
   size = 1;
 #endif
 
-  //int lenstr = (int) strlen(comp_name);
-  //yac_redirstdout ( comp_name, lenstr, 1, rank, size, &ierror );
-
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   // Announce one subdomain (patch) to the coupler
@@ -119,7 +116,7 @@ int main () {
 
   */
 
-  buffer_lon[0] =  0.0; buffer_lat[0] =  1.0;
+  buffer_lon[0] =  0.0; buffer_lat[0] =  1.1;
   buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
   buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
   buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
@@ -180,7 +177,7 @@ int main () {
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
   for ( i = 0; i < nbr_cells; ++i )
-    cell_mask[i] = 0;
+    cell_mask[i] = 1;
 
   yac_cdef_mask ( cell_mask,
                   cell_point_ids[0],
@@ -200,6 +197,10 @@ int main () {
                      &field_id[i] );
 
   yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+
+  yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_ocean" );
+  MPI_Comm_size ( local_comm, &size );
+  printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
 
   // these queries can only be fulfilled once the search has been completed.
 

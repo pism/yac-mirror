@@ -14,7 +14,8 @@ noinst_PROGRAMS =       \
 	config_xml_example.x  \
 	explore_patch_recovery.x \
 	perf_toy_icon.x       \
-	perf_toy_cube.x
+	perf_toy_cube.x       \
+	yac_ioserver.x
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
 AM_FCFLAGS = -I../src
@@ -88,6 +89,8 @@ dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
+yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
+
 explore_patch_recovery_x_LDADD = $(LDADD)
 
 ICON2vtk_x_SOURCES = ICON2vtk.c
@@ -135,3 +138,5 @@ task_list_x_SOURCES = task_list.c ../tests/tests.c
 config_xml_example_x_SOURCES = config_xml_example.c
 
 explore_patch_recovery_x_SOURCES = explore_patch_recovery.c
+
+yac_ioserver_x_SOURCES = yac_ioserver.c

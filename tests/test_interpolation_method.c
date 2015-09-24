@@ -368,7 +368,7 @@ int main (void) {
       method_fixed = yac_new_interpolation_method_fixed(fixed_value, search_src);
       method_avg =
         yac_new_interpolation_method_avg(search_src, &domain_src, "avg stack",
-                                     points_set_src, NULL, 1, 0, 0);
+                                     points_set_src, NULL, 1, 0, 0, 0);
 
       //----------------
       // do the search
@@ -924,10 +924,10 @@ int main (void) {
 
       method_avg[0] = yac_new_interpolation_method_avg(search[0], &l_domain_p1_src,
                                                    "avg stack", point_sets[0],
-                                                   NULL, 1, 0, 0);
+                                                   NULL, 1, 0, 0, 0);
       method_avg[1] = yac_new_interpolation_method_avg(search[1], &l_domain_p2_src,
                                                    "avg stack", point_sets[1],
-                                                   NULL, 1, 0, 0);
+                                                   NULL, 1, 0, 0, 0);
 
       //----------
       // do search
@@ -1249,10 +1249,10 @@ int main (void) {
 
       method_avg[0] = yac_new_interpolation_method_avg(search[0], &l_domain_p1_src,
                                                    "avg stack", point_sets[0],
-                                                   NULL, 2, 0, 0);
+                                                   NULL, 2, 0, 0, 0);
       method_avg[1] = yac_new_interpolation_method_avg(search[1], &l_domain_p2_src,
                                                    "avg stack", point_sets[1],
-                                                   NULL, 2, 0, 0);
+                                                   NULL, 2, 0, 0, 0);
 
       //----------
       // do search
@@ -1780,11 +1780,11 @@ int main (void) {
       method_avg[0] =
         yac_new_interpolation_method_avg(search[0], &l_domain_p1_src,
                                          "avg/nnn stack", point_sets[0],
-                                                   NULL, 1, 0, 0);
+                                                   NULL, 1, 0, 0, 0);
       method_avg[1] =
         yac_new_interpolation_method_avg(search[1], &l_domain_p2_src,
                                          "avg/nnn stack", point_sets[1],
-                                                   NULL, 1, 0, 0);
+                                                   NULL, 1, 0, 0, 0);
       method_nnn[0] =
         yac_new_interpolation_method_nnn(search[0], &l_domain_p1_src,
                                          "avg/nnn stack", point_sets[0], NULL,

@@ -76,7 +76,7 @@ int main (void) {
 
       comm_p1 = yac_local_comm_new();
       comm_p2 = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -153,7 +153,7 @@ int main (void) {
          yac_enddef_domain(&l_domain_p2);
 
       //---------
-      // testing 
+      // testing
       //---------
       // init global search on both processes
 
@@ -284,7 +284,7 @@ int main (void) {
 
       comm_p1 = yac_local_comm_new();
       comm_p2 = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -361,7 +361,7 @@ int main (void) {
          yac_enddef_domain(&l_domain_p2);
 
       //---------
-      // testing 
+      // testing
       //---------
       // init global search on both processes
 
@@ -453,7 +453,7 @@ int main (void) {
 
       comm_p1 = yac_local_comm_new();
       comm_p2 = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -530,7 +530,7 @@ int main (void) {
          yac_enddef_domain(&l_domain_p2);
 
       //---------
-      // testing 
+      // testing
       //---------
       // init global search on both processes
 
@@ -620,7 +620,7 @@ int main (void) {
 
       comm_p1 = yac_local_comm_new();
       comm_p2 = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -836,7 +836,7 @@ int main (void) {
       comm_source_p1 = yac_local_comm_new();
       comm_source_p2 = yac_local_comm_new();
       comm_target = yac_local_comm_new();
-      
+
       // named comms for the domains on all processes
       struct communicator * comm_named_source_p1, * comm_named_source_p2,
                           * comm_named_target;
@@ -1338,7 +1338,7 @@ int main (void) {
 
       comm_p1 = yac_local_comm_new();
       comm_p2 = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -1415,7 +1415,7 @@ int main (void) {
          yac_enddef_domain(&l_domain_p2);
 
       //---------
-      // testing 
+      // testing
       //---------
       // init global search on both processes
 
@@ -2068,7 +2068,7 @@ int main (void) {
          comm_src[i] = yac_local_comm_new();
       for (int i = 0; i < NUM_TGT; ++i)
          comm_tgt[i] = yac_local_comm_new();
-      
+
       // named comms for the domains on both processes
       struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
@@ -2321,6 +2321,732 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
    }
+
+   {
+      // the global source domain is a 7x7 grid (4 processes):
+      //
+      // 56-----57-----58-----59-----60-----61-----62-----63
+      //  |      |      |      |      |      |      |      |
+      //  |  42  |  43  |  44  |  45  |  46  |  47  |  48  |
+      //  |      |      |      |      |      |      |      |
+      // 48-----49-----50-----51-----52-----53-----54-----55
+      //  |      |      |      |      |      |      |      |
+      //  |  35  |  36  |  37  |  38  |  39  |  40  |  41  |
+      //  |      |      |      |      |      |      |      |
+      // 40-----41-----42-----43-----44-----45-----46-----47
+      //  |      |      |      |      |      |      |      |
+      //  |  28  |  29  |  30  |  31  |  32  |  33  |  34  |
+      //  |      |      |      |      |      |      |      |
+      // 32-----33-----34-----35-----36-----37-----38-----39
+      //  |      |      |      |      |      |      |      |
+      //  |  21  |  22  |  23  |  24  |  25  |  26  |  27  |
+      //  |      |      |      |      |      |      |      |
+      // 24-----25-----26-----27-----28-----29-----30-----31
+      //  |      |      |      |      |      |      |      |
+      //  |  14  |  15  |  16  |  17  |  18  |  19  |  20  |
+      //  |      |      |      |      |      |      |      |
+      // 16-----17-----18-----19-----20-----21-----22-----23
+      //  |      |      |      |      |      |      |      |
+      //  |  07  |  08  |  09  |  10  |  11  |  12  |  13  |
+      //  |      |      |      |      |      |      |      |
+      // 08-----09-----10-----11-----12-----13-----14-----15
+      //  |      |      |      |      |      |      |      |
+      //  |  00  |  01  |  02  |  03  |  04  |  05  |  06  |
+      //  |      |      |      |      |      |      |      |
+      // 00-----01-----02-----03-----04-----05-----06-----07
+      //
+      // the domain is distributed among the processes as follows:
+      // (index == process)
+      //
+      // 3---3---3---3---3---3---3---3
+      // | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+      // 3---3---3---3---3---3---3---3
+      // | 3 | 3 | 3 | 3 | 3 | 3 | 3 |
+      // 3---3---3---1---2---2---3---3
+      // | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+      // 1---1---1---2---2---2---2---2
+      // | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+      // 1---1---1---1---2---2---2---2
+      // | 1 | 1 | 1 | 2 | 2 | 2 | 2 |
+      // 1---1---1---0---0---0---2---2
+      // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+      // 0---0---0---0---0---0---0---0
+      // | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+      // 0---0---0---0---0---0---0---0
+      //
+      // the global target domain is also a 7x7 grid (1 process)
+      //
+      //---------------
+      // setup
+      //---------------
+
+      // comm worlds on both processes
+
+#undef NUM_SRC
+#undef NUM_TGT
+#define NUM_SRC 4
+#define NUM_TGT 1
+
+      struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_src[i] = yac_local_comm_new();
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_tgt[i] = yac_local_comm_new();
+
+      // named comms for the domains on both processes
+      struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
+
+      // define domains on source
+
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{7,3},{4,5},{5,5},{7,3}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[NUM_SRC][8] = {{0,1,2,3,4,5,6,7},{0,1,2,3,4},
+                                              {2,3,4,5,6,7},{0,1,2,3,4,5,6,7}};
+      double coordinates_y_src[NUM_SRC][8] = {{0,1,2,3},{1,2,3,4,5,6},
+                                              {1,2,3,4,5,6},{4,5,6,7}};
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j ) {
+         for ( unsigned i = 0; i < 8; ++i ) {
+            coordinates_x_src[j][i] *= rad;
+            coordinates_y_src[j][i] *= rad;
+         }
+      }
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i],
+                                          coordinates_y_src[i],
+                                          num_cells_src[i], cyclic_src);
+
+      struct subdomain subdomain_src[NUM_SRC];
+
+      int global_corner_ids_src[NUM_SRC][36] = {{ 0, 1, 2, 3, 4, 5, 6, 7,
+                                                  8, 9,10,11,12,13,14,15,
+                                                 16,17,18,19,20,21,22,23,
+                                                 24,25,26,27,28,29,30,31},
+                                                { 8, 9,10,11,12,
+                                                 16,17,18,19,20,
+                                                 24,25,26,27,28,
+                                                 32,33,34,35,36,
+                                                 40,41,42,43,44,
+                                                 48,49,50,51,52},
+                                                {10,11,12,13,14,15,
+                                                 18,19,20,21,22,23,
+                                                 26,27,28,29,30,31,
+                                                 34,35,36,37,38,39,
+                                                 42,43,44,45,46,47,
+                                                 50,51,52,53,54,55},
+                                                {32,33,34,35,36,37,38,39,
+                                                 40,41,42,43,44,45,46,47,
+                                                 48,49,50,51,52,53,54,55,
+                                                 56,57,58,59,60,61,62,63}};
+      unsigned corner_is_on_rank_src[NUM_SRC][36] = {{-1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                       1, 1, 1,-1,-1,-1, 2, 2},
+                                                     { 0, 0, 0, 0, 0,
+                                                      -1,-1,-1, 0, 0,
+                                                      -1,-1,-1,-1, 2,
+                                                      -1,-1,-1, 2, 2,
+                                                       3, 3, 3,-1, 2,
+                                                       3, 3, 3, 3, 3},
+                                                     { 0, 0, 0, 0, 0, 0,
+                                                       1, 0, 0, 0,-1,-1,
+                                                       1, 1,-1,-1,-1,-1,
+                                                       1,-1,-1,-1,-1,-1,
+                                                       3, 1,-1,-1, 3, 3,
+                                                       3, 3, 3, 3, 3, 3},
+                                                     { 1, 1, 1, 2, 2, 2, 2, 2,
+                                                      -1,-1,-1, 1, 2, 2,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][25] = {{ 0, 1, 2, 3, 4, 5, 6,
+                                                7, 8, 9,10,11,12,13,
+                                               14,15,16,17,18,19,20},
+                                              { 7, 8, 9,10,
+                                               14,15,16,17,
+                                               21,22,23,24,
+                                               28,29,30,31,
+                                               35,36,37,38},
+                                              { 9,10,11,12,13,
+                                               16,17,18,19,20,
+                                               23,24,25,26,27,
+                                               30,31,32,33,34,
+                                               37,38,39,40,41},
+                                              {28,29,30,31,32,33,34,
+                                               35,36,37,38,39,40,41,
+                                               42,43,44,45,46,47,48}};
+      unsigned cell_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                     1, 1, 1, 2, 2, 2, 2},
+                                                   { 0, 0, 0, 0,
+                                                    -1,-1,-1, 2,
+                                                    -1,-1,-1, 2,
+                                                    -1,-1,-1, 2,
+                                                     3, 3, 3, 3},
+                                                   { 0, 0, 0, 0, 0,
+                                                     1,-1,-1,-1,-1,
+                                                     1,-1,-1,-1,-1,
+                                                     1,-1,-1,-1,-1,
+                                                     3, 3, 3, 3, 3},
+                                                   { 1, 1, 1, 2, 2, 2, 2,
+                                                     3, 3, 3, 3, 3, 3, 3,
+                                                     3, 3, 3, 3, 3, 3, 3}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                 global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                 global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_src[NUM_SRC];
+
+      struct subdomain * blocks_src[NUM_SRC];
+
+      for (unsigned i = 0; i < NUM_SRC; ++i)
+         blocks_src[i] = &subdomain_src[i];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
+
+      // define a domain on the target
+
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[NUM_TGT][2] = {{7,7}};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[NUM_TGT][8] = {{0,1,2,3,4,5,6,7}};
+      double coordinates_y_tgt[NUM_TGT][8] = {{0,1,2,3,4,5,6,7}};
+
+      for ( unsigned i = 0; i < NUM_TGT; ++i ) {
+         for ( unsigned j = 0; j < 8; ++j ) {
+            coordinates_x_tgt[i][j] *= rad;
+            coordinates_y_tgt[i][j] *= rad;
+         }
+      }
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt[i],
+                                          coordinates_y_tgt[i],
+                                          num_cells_tgt[i], cyclic_tgt);
+
+      struct subdomain subdomain_tgt[NUM_TGT];
+
+      int global_corner_ids_tgt[NUM_TGT][64] = {{ 0, 1, 2, 3, 4, 5, 6, 7,
+                                                  8, 9,10,11,12,13,14,15,
+                                                 16,17,18,19,20,21,22,23,
+                                                 24,25,26,27,28,29,30,31,
+                                                 32,33,34,35,36,37,38,39,
+                                                 40,41,42,43,44,45,46,47,
+                                                 48,49,50,51,52,53,54,55,
+                                                 56,57,58,59,60,61,62,63}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][64] = {{-1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1,
+                                                      -1,-1,-1,-1,-1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][49] = {{ 0, 1, 2, 3, 4, 5, 6,
+                                                7, 8, 9,10,11,12,13,
+                                               14,15,16,17,18,19,20,
+                                               21,22,23,24,25,26,27,
+                                               28,29,30,31,32,33,34,
+                                               35,36,37,38,39,40,41,
+                                               42,43,44,45,46,47,48}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][49] = {{-1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1,
+                                                    -1,-1,-1,-1,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                 global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                 global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT];
+
+      for (unsigned i = 0; i < NUM_TGT; ++i)
+         blocks_tgt[i] = &subdomain_tgt[i];
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
+
+      //---------------------
+      // check source results
+      //---------------------
+
+      // for all src processes
+      for (k = 0; k < NUM_SRC; ++k) {
+
+         for (i = 0; i < NUM_TGT; ++i)
+            if (yac_source_process_has_overlap_with(search[k], i))
+               PUT_ERR("error in routine source_process_has_overlap_with\n");
+      }
+
+      //---------------------------------------
+      // clean up
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_global_search_delete(search[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_domain(&l_domain_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_delete_grid(grid_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_delete_grid(grid_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_communicator(comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_communicator(comm_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_communicator(comm_named_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_communicator(comm_named_tgt[i]);
+   }
+
+   {
+      // the global source domain is a 6x5 grid (4 processes):
+      //
+      // 35-----36-----37-----38-----39-----40-----41
+      //  |      |      |      |      |      |      |
+      //  |  24  |  25  |  26  |  27  |  28  |  29  |
+      //  |      |      |      |      |      |      |
+      // 28-----29-----30-----31-----32-----33-----34
+      //  |      |      |      |      |      |      |
+      //  |  18  |  19  |  20  |  21  |  22  |  23  |
+      //  |      |      |      |      |      |      |
+      // 21-----22-----23-----24-----25-----26-----27
+      //  |      |      |      |      |      |      |
+      //  |  12  |  13  |  14  |  15  |  16  |  17  |
+      //  |      |      |      |      |      |      |
+      // 14-----15-----16-----17-----18-----19-----20
+      //  |      |      |      |      |      |      |
+      //  |  06  |  07  |  08  |  09  |  10  |  11  |
+      //  |      |      |      |      |      |      |
+      // 07-----08-----09-----10-----11-----12-----13
+      //  |      |      |      |      |      |      |
+      //  |  00  |  01  |  02  |  03  |  04  |  05  |
+      //  |      |      |      |      |      |      |
+      // 00-----01-----02-----03-----04-----05-----06
+      //
+      // the domain is distributed among the processes as follows:
+      // (index == process)
+      //
+      // +---+---+---+---+---+---+
+      // | 2 | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+---+
+      // | 2 | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+---+
+      // | 2 | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+---+
+      // | 0 | 0 | 0 | 1 | 1 | 1 |
+      // +---+---+---+---+---+---+
+      // | 0 | 0 | 0 | 1 | 1 | 1 |
+      // +---+---+---+---+---+---+
+      //
+      // the global target domain is also a 5x6 grid (4 process)
+      //
+      // 36-----37-----38-----39-----40-----41
+      //  |      |      |      |      |      |
+      //  |  25  |  26  |  27  |  28  |  29  |
+      //  |      |      |      |      |      |
+      // 30-----31-----32-----33-----34-----35
+      //  |      |      |      |      |      |
+      //  |  20  |  21  |  22  |  23  |  24  |
+      //  |      |      |      |      |      |
+      // 24-----25-----26-----27-----28-----29
+      //  |      |      |      |      |      |
+      //  |  15  |  16  |  17  |  18  |  19  |
+      //  |      |      |      |      |      |
+      // 18-----19-----20-----21-----22-----23
+      //  |      |      |      |      |      |
+      //  |  10  |  11  |  12  |  13  |  14  |
+      //  |      |      |      |      |      |
+      // 12-----13-----14-----15-----16-----17
+      //  |      |      |      |      |      |
+      //  |  05  |  06  |  07  |  08  |  09  |
+      //  |      |      |      |      |      |
+      // 06-----07-----08-----09-----10-----11
+      //  |      |      |      |      |      |
+      //  |  00  |  01  |  02  |  03  |  04  |
+      //  |      |      |      |      |      |
+      // 00-----01-----02-----03-----04-----05
+      //
+      // the domain is distributed among the processes as follows:
+      // (index == process)
+      //
+      // +---+---+---+---+---+
+      // | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+
+      // | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+
+      // | 2 | 2 | 3 | 3 | 3 |
+      // +---+---+---+---+---+
+      // | 0 | 0 | 0 | 1 | 1 |
+      // +---+---+---+---+---+
+      // | 0 | 0 | 0 | 1 | 1 |
+      // +---+---+---+---+---+
+      // | 0 | 0 | 0 | 1 | 1 |
+      // +---+---+---+---+---+
+      //
+      //---------------
+      // setup
+      //---------------
+
+      // comm worlds on both processes
+
+#undef NUM_SRC
+#undef NUM_TGT
+#define NUM_SRC 4
+#define NUM_TGT 4
+
+      struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_tgt[i] = yac_local_comm_new();
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_src[i] = yac_local_comm_new();
+
+      // named comms for the domains on both processes
+      struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
+
+      // define domains on source
+
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{4,3}, {4,3}, {4,4}, {4,4}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[NUM_SRC][5] = {{-3,-2,-1,0,1},{-1,0,1,2,3},
+                                              {-3,-2,-1,0,1},{-1,0,1,2,3}};
+      double coordinates_y_src[NUM_SRC][5] = {{-3,-2,-1,0},{-3,-2,-1,0},
+                                              {-2,-1,0,1,2},{-2,-1,0,1,2}};
+
+      for ( unsigned j = 0; j < NUM_SRC; ++j ) {
+         for ( unsigned i = 0; i < 5; ++i ) {
+            coordinates_x_src[j][i] *= rad;
+            coordinates_y_src[j][i] *= rad;
+         }
+      }
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i],
+                                          coordinates_y_src[i],
+                                          num_cells_src[i], cyclic_src);
+
+      struct subdomain subdomain_src[NUM_SRC];
+
+      int global_corner_ids_src[NUM_SRC][25] =
+        {{0,1,2,3,4, 7,8,9,10,11, 14,15,16,17,18, 21,22,23,24,25},
+         {2,3,4,5,6, 9,10,11,12,13, 16,17,18,19,20, 23,24,25,26,27},
+         {7,8,9,10,11, 14,15,16,17,18, 21,22,23,24,25, 28,29,30,31,32, 35,36,37,38,39},
+         {9,10,11,12,13, 16,17,18,19,20, 23,24,25,26,27, 30,31,32,33,34, 37,38,39,40,41}};
+      unsigned corner_is_on_rank_src[NUM_SRC][25] = 
+        {{-1,-1,-1,-1,1, -1,-1,-1,-1,1, -1,-1,-1,-1,1, 2,2,2,2,3},
+         {0,-1,-1,-1,-1, 0,-1,-1,-1,-1, 0,-1,-1,-1,-1, 2,3,3,3,3},
+         {0,0,0,0,1, -1,-1,-1,-1,3, -1,-1,-1,-1,3, -1,-1,-1,-1,3, -1,-1,-1,-1,3},
+         {0,1,1,1,1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][16] = 
+        {{0,1,2,3, 6,7,8,9, 12,13,14,15},
+         {2,3,4,5, 8,9,10,11, 14,15,16,17},
+         {6,7,8,9, 12,13,14,15, 18,19,20,21, 24,25,26,27},
+         {8,9,10,11, 14,15,16,17, 20,21,22,23, 26,27,28,29}};
+      unsigned cell_is_on_rank_src[NUM_SRC][16] =
+        {{-1,-1,-1,1, -1,-1,-1,1, 2,2,2,3},
+         {0,-1,-1,-1, 0,-1,-1,-1, 2,3,3,3},
+         {0,0,0,1, -1,-1,-1,3, -1,-1,-1,3, -1,-1,-1,3},
+         {0,1,1,1, 2,-1,-1,-1, 2,-1,-1,-1, 2,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                 global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                 global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_src[NUM_SRC];
+
+      struct subdomain * blocks_src[NUM_SRC];
+
+      for (unsigned i = 0; i < NUM_SRC; ++i)
+         blocks_src[i] = &subdomain_src[i];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
+
+      // define a domain on the target
+
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[NUM_TGT][2] = {{4,4},{3,4},{3,4},{4,4}};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[NUM_TGT][6] = {{-2.5,-1.5,-0.5,0.5,1.5},
+                                              {-0.5,0.5,1.5,2.5},
+                                              {-2.5,-1.5,-0.5,0.5},
+                                              {-1.5,-0.5,0.5,1.5,2.5}};
+      double coordinates_y_tgt[NUM_TGT][6] = {{-2.5,-1.5,-0.5,0.5,1.5},
+                                              {-2.5,-1.5,-0.5,0.5,1.5},
+                                              {-0.5,0.5,1.5,2.5,3.5},
+                                              {-0.5,0.5,1.5,2.5,3.5}};
+
+      for ( unsigned i = 0; i < NUM_TGT; ++i ) {
+         for ( unsigned j = 0; j < 6; ++j ) {
+            coordinates_x_tgt[i][j] *= rad;
+            coordinates_y_tgt[i][j] *= rad;
+         }
+      }
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt[i],
+                                          coordinates_y_tgt[i],
+                                          num_cells_tgt[i], cyclic_tgt);
+
+      struct subdomain subdomain_tgt[NUM_TGT];
+
+      int global_corner_ids_tgt[NUM_TGT][25] =
+        {{0,1,2,3,4, 6,7,8,9,10, 12,13,14,15,16, 18,19,20,21,22, 24,25,26,27,28},
+         {2,3,4,5, 8,9,10,11, 14,15,16,17, 20,21,22,23, 26,27,28,29},
+         {12,13,14,15, 18,19,20,21, 24,25,26,27, 30,31,32,33, 36,37,38,39},
+         {13,14,15,16,17, 19,20,21,22,23, 15,26,27,28,29, 31,32,33,34,35, 37,38,39,40,41}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][25] =
+        {{-1,-1,-1,-1,1, -1,-1,-1,-1,1, -1,-1,-1,-1,1, -1,-1,-1,-1,1, 2,2,2,3,3},
+         {0,-1,-1,-1, 0,-1,-1,-1, 0,-1,-1,-1, 0,-1,-1,-1, 3,3,3,3},
+         {0,0,0,0, -1,-1,-1,3, -1,-1,-1,3, -1,-1,-1,3, -1,-1,-1,3},
+         {0,0,0,1,1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1, 2,-1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][16] =
+        {{0,1,2,3, 5,6,7,8, 10,11,12,13, 15,16,17,18},
+         {2,3,4, 7,8,9, 12,13,14, 17,18,19},
+         {10,11,12, 15,16,17, 20,21,22, 25,26,27},
+         {11,12,13,14, 16,17,18,19, 21,22,23,24, 26,27,28,29}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][16] =
+        {{-1,-1,-1,1, -1,-1,-1,1, -1,-1,-1,1, 2,2,3,3},
+         {0,-1,-1, 0,-1,-1, 0,-1,-1, 3,3,3},
+         {0,0,0, -1,-1,3, -1,-1,3, -1,-1,3},
+         {0,0,1,1, 2,-1,-1,-1, 2,-1,-1,-1, 2,-1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                 global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                 global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                 NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT];
+
+      for (unsigned i = 0; i < NUM_TGT; ++i)
+         blocks_tgt[i] = &subdomain_tgt[i];
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
+
+      //---------------------
+      // check source results
+      //---------------------
+
+      // number of overlapping source cells per target
+      unsigned ref_num_src_per_tgt[30] = {4,4,4,4,4,
+                                          4,4,4,4,4,
+                                          4,4,4,4,4,
+                                          4,4,4,4,4,
+                                          2,2,2,2,2,
+                                          0,0,0,0,0};
+
+      int ref_src_per_tgt[30][4] = {{0,1,6,7},{1,2,7,8},{2,3,8,9},{3,4,9,10},{4,5,10,11},
+                                    {6,7,12,13},{7,8,13,14},{8,9,14,15},{9,10,15,16},{10,11,16,17},
+                                    {12,13,18,19},{13,14,19,20},{14,15,20,21},{15,16,21,22},{16,17,22,23},
+                                    {18,19,24,25},{19,20,25,26},{20,21,26,27},{21,22,27,28},{22,23,28,29},
+                                    {24,25},{25,26},{26,27},{27,28},{28,29},
+                                    {-1},{-1},{-1},{-1},{-1}};
+
+      unsigned tgt_cell_owner[74] = {0,0,0,1,1, 0,0,0,1,1, 0,0,0,1,1,
+                                     2,2,3,3,3, 2,2,3,3,3, 2,2,3,3,3};
+
+      int global_tgt_ids[30];
+      for (unsigned i = 0; i < 30; ++i) global_tgt_ids[i] = i;
+
+      struct source_search_results const * src_search_results[4][30];
+
+      // for all src processes
+      for (i = 0; i < NUM_SRC; ++i)
+        yac_get_search_results_for_tgt_cells(search[i], global_tgt_ids, 30,
+                                             src_search_results[i]);
+
+      // for all target cells
+      for (unsigned i = 0; i < 30; ++i) {
+
+        unsigned src_proc_mask = 0;
+        for (unsigned j = 0; j < ref_num_src_per_tgt[i]; ++j)
+          for (unsigned k = 0; k < NUM_SRC; ++k)
+            for (unsigned l = 0; l < num_cells_src[k][0] * num_cells_src[k][1]; ++l)
+              src_proc_mask |=
+                (ref_src_per_tgt[i][j] == global_cell_ids_src[k][l]) << k;
+
+        // for all src processes
+        for (j = 0; j < NUM_SRC; ++j) {
+
+          unsigned src_overlaps_with_tgt_cell = src_proc_mask & (1 << j);
+
+          struct source_search_results const * curr_result =
+            yac_get_search_results_for_tgt_cell(search[j], global_tgt_ids[i]);
+
+          if (curr_result != src_search_results[j][i])
+            PUT_ERR("error in get_search_results_for_tgt_cells\n");
+
+          if (curr_result == NULL) continue;
+
+          if (curr_result->global_id != i)
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong global id\n");
+
+          if (curr_result->tgt_rank != tgt_cell_owner[i])
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong rank\n");
+
+          if (curr_result->tgt_domain == NULL)
+            PUT_ERR("error in get_search_results_for_tgt_cell; no target domain\n");
+
+          if (!src_overlaps_with_tgt_cell) {
+            if (curr_result != NULL)
+              PUT_ERR("error in get_search_results_for_tgt_cell\n");
+            continue;
+          }
+
+          unsigned ref_num_other_src_ranks = 0;
+          unsigned ref_other_src_ranks[NUM_SRC - 1];
+
+          for (unsigned k = 0; k < NUM_SRC; ++k) {
+            if ((k == j) || !(src_proc_mask & (1 << k))) continue;
+            ref_other_src_ranks[ref_num_other_src_ranks] = k + 4;
+            ref_num_other_src_ranks++;
+          }
+
+          if (curr_result->num_other_src_ranks != ref_num_other_src_ranks)
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong number "
+                    "of other source ranks\n");
+
+          if (!check_ids((int*)(curr_result->other_src_ranks),
+                         (int*)(ref_other_src_ranks), ref_num_other_src_ranks))
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong "
+                    "other source ranks\n");
+
+          unsigned curr_ref_num_src_per_tgt = 0;
+          unsigned curr_ref_src_per_tgt[4];
+
+          for (unsigned k = 0; k < ref_num_src_per_tgt[i]; ++k) {
+            for (unsigned l = 0; l < num_cells_src[j][0] * num_cells_src[j][1]; ++l)
+              if (global_cell_ids_src[j][l] == ref_src_per_tgt[i][k]) {
+              curr_ref_src_per_tgt[curr_ref_num_src_per_tgt] = l;
+              curr_ref_num_src_per_tgt++;
+            }
+          }
+
+          if (curr_result->num_overlapping_src_cells_per_subdomain[0] !=
+              curr_ref_num_src_per_tgt)
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong number of source cells\n");
+
+          if (!check_ids((int*)(curr_result->overlapping_src_cells[0]),
+              (int*)curr_ref_src_per_tgt, curr_ref_num_src_per_tgt))
+            PUT_ERR("error in get_search_results_for_tgt_cell; wrong source cells\n");
+        }
+
+      }
+
+      //---------------------------------------
+      // clean up
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_global_search_delete(search[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_domain(&l_domain_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_delete_grid(grid_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_delete_grid(grid_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_communicator(comm_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_communicator(comm_tgt[i]);
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_communicator(comm_named_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_free_communicator(comm_named_tgt[i]);
+   }
+
+   yac_comm_finalize();
 
    return TEST_EXIT_CODE;
 }

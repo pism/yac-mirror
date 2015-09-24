@@ -76,6 +76,45 @@ struct local_communicator {
    unsigned unique_tags_array_size;
 };
 
+struct temp_gatherv_data {
+
+  unsigned * counts;
+  void * user_data;
+  enum yac_message_priority priority;
+  unsigned num_open_recv;
+  func_recv_callback gatherv_callback;
+  void * buffer;
+};
+
+struct temp_allgather_data {
+  unsigned count;
+  unsigned tag;
+  enum yac_message_priority priority;
+  enum yac_comm_data_type data_type;
+  unsigned recv_count;
+  void * buffer;
+  void * user_data;
+  func_recv_callback allgather_callback;
+};
+
+struct temp_allgatherv_data {
+  unsigned * counts;
+  enum yac_message_priority priority;
+  enum yac_comm_data_type data_type;
+  void * buffer;
+  void * user_data;
+  func_recv_callback allgatherv_callback;
+};
+
+struct temp_alltoallv_data {
+  func_recv_callback alltoallv_callback;
+  void * user_data;
+  enum yac_message_priority priority;
+  enum yac_comm_data_type data_type;
+  unsigned data_size, count, max_buffer_size;
+  void * buffer;
+};
+
 static unsigned get_comm_size_local(struct communicator * comm);
 static unsigned get_comm_rank_local(struct communicator * comm);
 static void comm_bsend_local(void const * send_buffer, unsigned count,
@@ -110,30 +149,77 @@ static void comm_unpack_local(void * in_buffer, int in_size, int * position,
 static void comm_translate_ranks_local(struct communicator * comm_a,
                                        struct communicator * comm_b,
                                        unsigned * ranks);
+static void comm_bcast_callback_local(void * buffer, unsigned count,
+                                      enum yac_comm_data_type data_type,
+                                      unsigned root, unsigned tag,
+                                      struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback bcast_callback,
+                                      enum yac_message_priority priority);
+static void comm_gatherv_callback_local(void * send_buffer, unsigned * counts,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned root, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback gatherv_callback,
+                                        enum yac_message_priority priority);
+static void comm_allgather_callback_local(void * send_buffer, unsigned count,
+                                          enum yac_comm_data_type data_type,
+                                          unsigned tag,
+                                          struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback allgather_callback,
+                                          enum yac_message_priority priority);
+static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts,
+                                           enum yac_comm_data_type data_type,
+                                           unsigned tag,
+                                           struct communicator * comm,
+                                           void * user_data,
+                                           func_recv_callback allgatherv_callback,
+                                           enum yac_message_priority priority);
+static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
+                                         enum yac_comm_data_type data_type,
+                                         unsigned root, unsigned tag,
+                                         struct communicator * comm,
+                                         void * user_data,
+                                         func_recv_callback scatterv_callback,
+                                         enum yac_message_priority priority);
+static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
+                                          enum yac_comm_data_type data_type,
+                                          unsigned tag, struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback alltoallv_callback,
+                                          enum yac_message_priority priority);
 static void comm_finalize_local();
 
 static struct communicator_vtable
    local_communicator_vtable = {
-      .free            = free_communicator_local,
-      .get_size        = get_comm_size_local,
-      .get_rank        = get_comm_rank_local,
-      .bsend           = comm_bsend_local,
-      .recv_callback   = comm_recv_callback_local,
-      .recv            = comm_recv_local,
-      .wait            = comm_wait_local,
-      .cancel_recv     = comm_cancel_recv_local,
-      .allgather       = NULL,
-      .allgatherv      = NULL,
-      .dup             = NULL,
-      .split           = NULL,
-      .split_intercomm = NULL,
-      .get_remote_size = NULL,
-      .abort           = comm_abort_local,
-      .get_unique_tag  = get_unique_comm_tag_local,
-      .pack_size       = comm_pack_size_local,
-      .pack            = comm_pack_local,
-      .unpack          = comm_unpack_local,
-      .translate_ranks = comm_translate_ranks_local
+      .free                = free_communicator_local,
+      .get_size            = get_comm_size_local,
+      .get_rank            = get_comm_rank_local,
+      .bsend               = comm_bsend_local,
+      .recv_callback       = comm_recv_callback_local,
+      .recv                = comm_recv_local,
+      .wait                = comm_wait_local,
+      .cancel_recv         = comm_cancel_recv_local,
+      .allgather           = NULL,
+      .allgatherv          = NULL,
+      .dup                 = NULL,
+      .split               = NULL,
+      .split_intercomm     = NULL,
+      .get_remote_size     = NULL,
+      .abort               = comm_abort_local,
+      .get_unique_tag      = get_unique_comm_tag_local,
+      .pack_size           = comm_pack_size_local,
+      .pack                = comm_pack_local,
+      .unpack              = comm_unpack_local,
+      .translate_ranks     = comm_translate_ranks_local,
+      .bcast_callback      = comm_bcast_callback_local,
+      .gatherv_callback    = comm_gatherv_callback_local,
+      .allgather_callback  = comm_allgather_callback_local,
+      .allgatherv_callback = comm_allgatherv_callback_local,
+      .scatterv_callback   = comm_scatterv_callback_local,
+      .alltoallv_callback  = comm_alltoallv_callback_local
    };
 
 static void remove_local_comm_message_from_list
@@ -172,6 +258,21 @@ static void add_local_comm_message_to_end_of_list(
 
       temp->next = message;
    }
+}
+
+static unsigned get_data_size(enum yac_comm_data_type type) {
+    switch (type) {
+       case COMM_UINT: return sizeof(unsigned);
+       case COMM_INT: return sizeof(int);
+       case COMM_DBLE: return sizeof(double);
+       case COMM_BYTE: return 1;
+       case COMM_PACKED: return 1;
+       default :
+          yac_internal_abort_message(
+             "ERROR: invalid datatype in comm_pack_size_local.",
+             __FILE__, __LINE__);
+          return 0;
+    };
 }
 
 struct communicator * yac_named_local_comm_new(
@@ -289,36 +390,7 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
 
    // make a copy of the buffer
    void * buffer;
-   unsigned buffer_size;
-
-   switch (data_type) {
-      case COMM_UINT: {
-      
-         buffer_size = sizeof(unsigned);
-         break;
-      }
-      case COMM_INT: {
-
-         buffer_size = sizeof(int);
-         break;
-      }
-      case COMM_DBLE: {
-
-         buffer_size = sizeof(double);
-         break;
-      }
-      case COMM_BYTE:
-      case COMM_PACKED: {
-         buffer_size = 1;
-         break;
-      }
-      default : {
-         buffer_size = 0;
-         break;
-      }
-   };
-
-   buffer_size *= count;
+   unsigned buffer_size = get_data_size(data_type) * count;
 
    buffer = malloc(buffer_size);
 
@@ -368,6 +440,9 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
       // remove receive message from list of open receives
       remove_local_comm_message_from_list(&(recv_comm->open_receives),
                                           recv_msg);
+
+      if (send_msg->message.count > recv_msg->message.count)
+        yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
 
       // deliver message
       if (recv_msg->recv_callback != NULL)
@@ -419,6 +494,9 @@ static void comm_recv_callback_local(unsigned count,
 
       // remove send message from list of open sends
       remove_local_comm_message_from_list(&(local_comm->open_sends), send_msg);
+
+      if (send_msg->message.count > count)
+        yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
 
       // call callback routine
       if (recv_callback != NULL)
@@ -472,36 +550,7 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
 
     *count = send_msg->message.count;
 
-    unsigned buffer_size;
-
-    switch (data_type) {
-      case COMM_UINT: {
-      
-        buffer_size = sizeof(unsigned);
-        break;
-      }
-      case COMM_INT: {
-    
-        buffer_size = sizeof(int);
-        break;
-      }
-      case COMM_DBLE: {
-    
-        buffer_size = sizeof(double);
-        break;
-      }
-      case COMM_BYTE:
-      case COMM_PACKED: {
-        buffer_size = 1;
-        break;
-      }
-      default : {
-        buffer_size = 0;
-        break;
-      }
-    };
-
-    buffer_size *= send_msg->message.count;
+    unsigned buffer_size = get_data_size(data_type) * send_msg->message.count;
 
     memcpy(recv_buffer, send_msg->message.buffer, buffer_size);
 
@@ -710,7 +759,7 @@ static void free_communicator_local(struct communicator * comm) {
 
    --num_local_comms;
    if (num_local_comms == 0) {
-	 free(local_comms);
+     free(local_comms);
      local_comms = NULL;
    }
 }
@@ -718,39 +767,7 @@ static void free_communicator_local(struct communicator * comm) {
 static int comm_pack_size_local(int count, enum yac_comm_data_type type,
                                 struct communicator * comm) {
 
-   int buffer_size;
-
-   switch (type) {
-      case COMM_UINT: {
-      
-         buffer_size = sizeof(unsigned);
-         break;
-      }
-      case COMM_INT: {
-
-         buffer_size = sizeof(int);
-         break;
-      }
-      case COMM_DBLE: {
-
-         buffer_size = sizeof(double);
-         break;
-      }
-      case COMM_BYTE:
-      case COMM_PACKED: {
-         buffer_size = 1;
-         break;
-      }
-      default: {
-
-         yac_internal_abort_message("ERROR: invalid datatype in comm_pack_size_local.",
-                                    __FILE__, __LINE__);
-         buffer_size = 0;
-         break;
-      }
-   };
-
-   return buffer_size * count;
+   return get_data_size(type) * count;
 }
 
 static void comm_pack_local(void * in_buffer, int in_count,
@@ -842,6 +859,412 @@ static void comm_translate_ranks_local(struct communicator * comm_a,
          ranks[curr_comm_local->rank] = curr_parent_comm_local->rank;
       }
    }
+}
+
+static void comm_bcast_callback_local(void * buffer, unsigned count,
+                                      enum yac_comm_data_type data_type,
+                                      unsigned root, unsigned tag,
+                                      struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback bcast_callback,
+                                      enum yac_message_priority priority) {
+
+  struct local_communicator * comm_local = (struct local_communicator*)comm;
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (root >= comm_size)
+    yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
+
+  if (comm_local->rank == root)
+    for(unsigned i = 0; i < comm_size; ++i)
+      comm_bsend_local(buffer, count, data_type, i, tag, comm);
+
+  comm_recv_callback_local(count, data_type, root, tag, comm, user_data,
+                           bcast_callback, NULL, priority);
+}
+
+static void gatherv_callback_local(struct communicator * comm,
+                                   struct comm_message msg, void * user_data) {
+
+  struct temp_gatherv_data * temp_data =
+    (struct temp_gatherv_data*)user_data;
+  unsigned comm_size = get_comm_size_local(comm);
+
+  unsigned offset = 0;
+
+  for (unsigned i = 0; i < msg.src_rank; ++i) offset += temp_data->counts[i];
+
+  memcpy((char*)(temp_data->buffer) + offset * get_data_size(msg.type),
+         msg.buffer, msg.count * get_data_size(msg.type));
+
+  temp_data->num_open_recv--;
+
+  if (!temp_data->num_open_recv) {
+
+    unsigned total_count = 0;
+
+    for (unsigned i = 0; i < comm_size; ++i)
+      total_count += temp_data->counts[i];
+
+    msg.buffer = temp_data->buffer;
+    msg.count = total_count;
+    msg.src_rank = msg.dst_rank;
+
+    if (temp_data->gatherv_callback)
+      temp_data->gatherv_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data->counts);
+    free(temp_data->buffer);
+    free(temp_data);
+  }
+}
+
+static void comm_gatherv_callback_local(void * send_buffer, unsigned * counts,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned root, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback gatherv_callback,
+                                        enum yac_message_priority priority) {
+
+  struct local_communicator * comm_local = (struct local_communicator*)comm;
+  unsigned comm_size = get_comm_size_local(comm);
+  unsigned comm_rank = get_comm_rank_local(comm);
+
+  if (root >= comm_size)
+    yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
+
+  comm_bsend_local(send_buffer, counts[comm_rank], data_type, root, tag, comm);
+
+  if (root == comm_local->rank) {
+
+    unsigned total_count = 0;
+
+    for (unsigned i = 0; i < comm_size; ++i) total_count += counts[i];
+
+    struct temp_gatherv_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+    temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+    memcpy(temp_data->counts, counts, comm_size * sizeof(*(temp_data->counts)));
+    temp_data->user_data = user_data;
+    temp_data->priority = priority;
+    temp_data->num_open_recv = comm_size;
+    temp_data->gatherv_callback = gatherv_callback;
+    temp_data->buffer = malloc(total_count * get_data_size(data_type));
+
+    for (unsigned i = 0; i < comm_size; ++i)
+      comm_recv_callback_local(counts[i], data_type, i, tag, comm, temp_data,
+                               gatherv_callback_local, NULL, priority);
+  } else {
+
+    struct comm_message msg;
+
+    msg.buffer = NULL;
+    msg.type = data_type;
+    msg.count = 0;
+    msg.tag = tag;
+    msg.dst_rank = comm_rank;
+    msg.src_rank = comm_rank;
+
+    if (gatherv_callback) gatherv_callback(comm, msg, user_data);
+  }
+}
+
+static void first_phase_allgather_callback(struct communicator * comm,
+                                           struct comm_message msg,
+                                           void * user_data) {
+
+  struct temp_allgather_data * temp_data =
+    (struct temp_allgather_data*)user_data;
+
+  if (temp_data->count != msg.count)
+    yac_internal_abort_message(
+      "ERROR: invalid count in first_phase_allgather_callback.",
+      __FILE__, __LINE__);
+
+  if (temp_data->data_type != msg.type)
+    yac_internal_abort_message(
+      "ERROR: invalid data_type in first_phase_allgather_callback.",
+      __FILE__, __LINE__);
+
+  unsigned data_size = msg.count * get_data_size(msg.type);
+
+  memcpy(((char*)temp_data->buffer) + data_size * msg.src_rank, msg.buffer,
+         data_size);
+
+  temp_data->recv_count++;
+
+  if (temp_data->recv_count == get_comm_size_local(comm)) {
+
+    comm_bcast_callback_local(temp_data->buffer, temp_data->count *
+                              get_comm_size_local(comm), temp_data->data_type,
+                              0, temp_data->tag, comm, temp_data->user_data,
+                              temp_data->allgather_callback,
+                              temp_data->priority);
+    free(temp_data->buffer);
+    free(temp_data);
+
+  } else {
+
+    comm_recv_callback_local(temp_data->count, temp_data->data_type,
+                             COMM_ANYSOURCE, temp_data->tag, comm,
+                             temp_data, first_phase_allgather_callback, NULL,
+                             temp_data->priority);
+  }
+}
+
+static void comm_allgather_callback_local(void * send_buffer, unsigned count,
+                                          enum yac_comm_data_type data_type,
+                                          unsigned tag,
+                                          struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback allgather_callback,
+                                          enum yac_message_priority priority) {
+
+  // gather data on rank 0
+  comm_bsend_local(send_buffer, count, data_type, 0, tag, comm);
+
+  if (get_comm_rank_local(comm) == 0) {
+
+    struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->count = count;
+    temp_data->data_type = data_type;
+    temp_data->tag = tag;
+    temp_data->priority = priority;
+    temp_data->buffer = malloc(get_data_size(data_type) * count *
+                               get_comm_size_local(comm));
+    temp_data->recv_count = 0;
+    temp_data->user_data = user_data;
+    temp_data->allgather_callback = allgather_callback;
+
+    comm_recv_callback_local(count, data_type, COMM_ANYSOURCE, tag, comm,
+                             temp_data, first_phase_allgather_callback, NULL,
+                             priority);
+
+  } else {
+
+    comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
+                              data_type, 0, tag, comm, user_data,
+                              allgather_callback, priority);
+  }
+}
+
+static void first_phase_allgatherv_callback(struct communicator * comm,
+                                            struct comm_message msg,
+                                            void * user_data) {
+
+  struct temp_allgatherv_data * temp_data =
+    (struct temp_allgatherv_data*)user_data;
+
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (temp_data->counts[msg.src_rank] != msg.count)
+    yac_internal_abort_message(
+      "ERROR: invalid count in first_phase_allgathers_callback.",
+      __FILE__, __LINE__);
+
+  if (temp_data->data_type != msg.type)
+    yac_internal_abort_message(
+      "ERROR: invalid data_type in first_phase_allgather_callback.",
+      __FILE__, __LINE__);
+
+  unsigned data_size = get_data_size(msg.type);
+
+  char * buffer_p = (char*)(temp_data->buffer);
+
+  for (unsigned i = 0; i < msg.src_rank; ++i)
+    buffer_p += temp_data->counts[i] * data_size;
+
+  memcpy(buffer_p, msg.buffer, data_size * msg.count);
+
+  // if all messages have been received
+  if (msg.src_rank == comm_size - 1) {
+
+    unsigned count = 0;
+
+    for (unsigned i = 0; i < comm_size; ++i) count += temp_data->counts[i];
+
+    comm_bcast_callback_local(temp_data->buffer, count, temp_data->data_type,
+                              0, msg.tag, comm, temp_data->user_data,
+                              temp_data->allgatherv_callback,
+                              temp_data->priority);
+    free(temp_data->buffer);
+    free(temp_data->counts);
+    free(temp_data);
+
+  } else {
+
+    unsigned src_rank = msg.src_rank + 1;
+
+    comm_recv_callback_local(temp_data->counts[src_rank], temp_data->data_type,
+                             src_rank, msg.tag, comm, temp_data,
+                             first_phase_allgatherv_callback, NULL,
+                             temp_data->priority);
+  }
+}
+
+static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts,
+                                           enum yac_comm_data_type data_type,
+                                           unsigned tag,
+                                           struct communicator * comm,
+                                           void * user_data,
+                                           func_recv_callback allgatherv_callback,
+                                           enum yac_message_priority priority) {
+
+  unsigned comm_rank = get_comm_rank_local(comm);
+  unsigned comm_size = get_comm_size_local(comm);
+
+  unsigned count = 0;
+
+  for (unsigned i = 0; i < comm_size; ++i) count += counts[i];
+
+  if (comm_rank == 0) {
+
+    struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->counts = malloc(comm_size * sizeof(*(temp_data->counts)));
+    memcpy(temp_data->counts, counts, comm_size * sizeof(*(temp_data->counts)));
+    temp_data->data_type = data_type;
+    temp_data->priority = priority;
+    temp_data->buffer = malloc(get_data_size(data_type) * count);
+    temp_data->user_data = user_data;
+    temp_data->allgatherv_callback = allgatherv_callback;
+
+    struct comm_message msg;
+    msg.buffer = send_buffer;
+    msg.type = data_type;
+    msg.count = counts[0];
+    msg.tag = tag;
+    msg.dst_rank = 0;
+    msg.src_rank = 0;
+
+    first_phase_allgatherv_callback(comm, msg, temp_data);
+
+  } else {
+
+    // gather data on rank 0
+    comm_bsend_local(send_buffer, counts[comm_rank], data_type, 0, tag, comm);
+
+    comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
+                              data_type, 0, tag, comm, user_data,
+                              allgatherv_callback, priority);
+  }
+}
+
+static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
+                                         enum yac_comm_data_type data_type,
+                                         unsigned root, unsigned tag,
+                                         struct communicator * comm,
+                                         void * user_data,
+                                         func_recv_callback scatterv_callback,
+                                         enum yac_message_priority priority) {
+
+  unsigned comm_rank = get_comm_rank_local(comm);
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (comm_rank == root) {
+
+    for (unsigned i = 0; i < comm_size; ++i) {
+
+      comm_bsend_local(send_buffer, counts[i], data_type, i, tag, comm);
+      send_buffer = (char*)send_buffer + counts[i] * get_data_size(data_type);
+    }
+  }
+
+  comm_recv_callback_local(counts[comm_rank], data_type, root, tag, comm,
+                           user_data, scatterv_callback, NULL, priority);
+}
+
+static void recv_alltoallv_count_callback(struct communicator * comm,
+                                          struct comm_message msg,
+                                          void * user_data);
+
+static void recv_alltoallv_data_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_alltoallv_data * alltoallv_user_data =
+    (struct temp_alltoallv_data *)user_data;
+
+  char * buffer = alltoallv_user_data->buffer;
+
+  ENSURE_ARRAY_SIZE(buffer, alltoallv_user_data->max_buffer_size,
+                    alltoallv_user_data->count + msg.count *
+                    alltoallv_user_data->data_size);
+
+  alltoallv_user_data->buffer = buffer;
+
+  memcpy(buffer + alltoallv_user_data->count *
+         alltoallv_user_data->data_size, msg.buffer, msg.count *
+         alltoallv_user_data->data_size);
+
+  alltoallv_user_data->count += msg.count;
+
+  if (msg.src_rank != get_comm_size_local(comm) - 1) {
+
+    comm_recv_callback_local(1, COMM_UINT, msg.src_rank + 1, msg.tag, comm,
+                             alltoallv_user_data, recv_alltoallv_count_callback,
+                             NULL, alltoallv_user_data->priority);
+  } else {
+
+    msg.src_rank = msg.dst_rank;
+    msg.count = alltoallv_user_data->count;
+    msg.buffer = alltoallv_user_data->buffer;
+
+    if (alltoallv_user_data->alltoallv_callback != NULL)
+      alltoallv_user_data->alltoallv_callback(comm, msg,
+                                              alltoallv_user_data->user_data);
+
+    free(alltoallv_user_data->buffer);
+    free(alltoallv_user_data);
+  }
+}
+
+static void recv_alltoallv_count_callback(struct communicator * comm,
+                                          struct comm_message msg,
+                                          void * user_data) {
+
+  struct temp_alltoallv_data * alltoallv_user_data =
+    (struct temp_alltoallv_data *)user_data;
+
+  comm_recv_callback_local(*(unsigned*)(msg.buffer),
+                           alltoallv_user_data->data_type, msg.src_rank,
+                           msg.tag, comm, alltoallv_user_data,
+                           recv_alltoallv_data_callback, NULL,
+                           alltoallv_user_data->priority);
+}
+
+static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
+                                          enum yac_comm_data_type data_type,
+                                          unsigned tag, struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback alltoallv_callback,
+                                          enum yac_message_priority priority) {
+
+  unsigned data_size = get_data_size(data_type);
+
+  for (unsigned i = 0; i < get_comm_size_local(comm); ++i) {
+
+    comm_bsend_local(counts + i, 1, COMM_UINT, i, tag, comm);
+    comm_bsend_local(send_buffer, counts[i], data_type, i, tag, comm);
+    send_buffer = (char*)send_buffer + data_size * counts[i];
+  }
+
+  struct temp_alltoallv_data * alltoallv_user_data =
+    malloc(1 * sizeof(*alltoallv_user_data));
+
+  alltoallv_user_data->alltoallv_callback = alltoallv_callback;
+  alltoallv_user_data->user_data = user_data;
+  alltoallv_user_data->priority = priority;
+  alltoallv_user_data->data_type = data_type;
+  alltoallv_user_data->data_size = data_size;
+  alltoallv_user_data->buffer = NULL;
+  alltoallv_user_data->count = 0;
+  alltoallv_user_data->max_buffer_size = 0;
+
+  comm_recv_callback_local(1, COMM_UINT, 0, tag, comm, alltoallv_user_data,
+                           recv_alltoallv_count_callback, NULL, priority);
+
+  return;
 }
 
 static void comm_finalize_local() {

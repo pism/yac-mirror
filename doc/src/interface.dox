@@ -13,8 +13,6 @@
    - \ref yac_cdef_elements_unstruct
    - \ref yac_cdef_mask
    - \ref yac_cdef_field
-   - \ref yac_cget_nbr_fields
-   - \ref yac_cget_field_ids
    - \ref yac_csearch
    - \ref yac_cput
    - \ref yac_cget
@@ -29,6 +27,7 @@
    - \ref yac_cget_coupling_timestep_name
    - \ref yac_cget_model_timestep_id
    - \ref yac_cget_model_timestep_name
+   - \ref yac_cget_pair_rootcomm
    - \ref yac_redirstdout
    - \ref yac_abort_message
 
@@ -346,6 +345,8 @@ comp_ids contains the list of local component IDs returned by
 yac_cdf_comp, while field_ids contains the list of local field IDs
 returned by yac_cdef_field.
 
+Upon return from yac_csearch YAC can provide a communicator which encompasses
+the root processes of of a pair of components ( see \ref yac_cget_pair_rootcomm ).
 
 
 
@@ -377,7 +378,7 @@ reuse the send_field buffer for a next message.
 
   num_points = malloc(num_pointsets * sizeof(*num_points));
 
-  /* we assume that the data comming from Fortran have the same size for each subdomain */
+  /* we assume that the data coming from Fortran have the same size for each subdomain */
 
   for ( j = 0; j < num_pointsets; j++ ) {
     num_points[j] = nbr_hor_points * collection_size;
@@ -466,7 +467,7 @@ The coupling has to be terminated by
 \endcode
 
 In case MPI_Init has been called by yac_cinit, MPI_Finalize will be
-called by yac_cfinalize. If the user hase called MPI_Init herself
+called by yac_cfinalize. If the user has called MPI_Init herself
 (before calling yac_cinit) she also has to call MPI_Finalize after the
 call to yac_cfinalize.
 
@@ -491,7 +492,22 @@ call to yac_cfinalize.
    - \ref yac_fsearch
    - \ref mo_yac_finterface::yac_fput "yac_fput (*)"
    - \ref mo_yac_finterface::yac_fget "yac_fget (*)"
+   - \ref yac_cget_pair_rootcomm
    - \ref yac_ffinalize
+   - \ref yac_fget_nbr_fields
+   - \ref yac_fget_field_ids
+   - \ref yac_fget_field_id_from_name
+   - \ref yac_fget_field_name_from_id
+   - \ref yac_fget_role_of_field_by_id
+   - \ref yac_fget_role_of_field_by_name
+   - \ref yac_fget_coupling_timestep_id
+   - \ref yac_fget_coupling_timestep_name
+   - \ref yac_fget_model_timestep_id
+   - \ref yac_fget_model_timestep_name
+   - \ref yac_fget_pair_rootcomm
+   - \ref yac_redirstdout
+   - \ref yac_abort_message
+   
 
 \remark Functions marked with (*) are overloaded with respect to the data type. See \ref mo_yac_finterface.f90 for details.
 
@@ -742,7 +758,8 @@ comp_ids contains the list of local component IDs returned by
 yac_fdef_comp, while field_ids contains the list of local field IDs
 returned by yac_fdef_field.
 
-
+Upon return from yac_fsearch YAC can provide a communicator which encompasses
+the root processes of of a pair of components ( see \ref yac_fget_pair_rootcomm ).
 
 \section FExchange Data Exchange
 

@@ -438,7 +438,7 @@ void generate_part_cube_grid_information(
     z_cell_3d[i] *= scale;
   }
 
-  // determine local rang
+  // determine local rank
   int num_cells_per_process = (*nbr_cells + size - 1)/size;
   int local_start = rank * num_cells_per_process;
   int num_local_cells = MIN(num_cells_per_process,

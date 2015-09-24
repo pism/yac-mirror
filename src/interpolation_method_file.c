@@ -82,7 +82,7 @@ static struct interpolation_method_vtable
 
 struct search_data_file_tags {
 
-  unsigned global_id_exchange;
+  unsigned global_id_exchange[2];
   unsigned link_data_request;
   unsigned link_data_request_header;
   unsigned link_data;
@@ -102,7 +102,6 @@ struct interpolation_method_file {
   unsigned points_idx;
   enum yac_location location;
   struct search_data_file_tags tags;
-  void * exchange_results_handle;
 };
 
 struct link_data {
@@ -254,7 +253,8 @@ generate_interpolation_method_file_tag(
    char const * str_link_data                  = "link data";
    char const * str_link_data_header           = "link data header";
    char const * str_ranks                      = "ranks";
-   char const * str_global_id_exchange         = "global id exchange";
+   char const * str_global_id_exchange_a       = "global id exchange a";
+   char const * str_global_id_exchange_b       = "global id exchange b";
    char const * str_src_indices_request        = "source indices request";
    char const * str_src_indices_request_header = "source indices request header";
    char const * str_dist_src_indices_1         = "distribute source indices 1";
@@ -415,8 +415,16 @@ generate_interpolation_method_file_tag(
                        target_domain_name, file_name, stack_name, method->points_idx,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
-                       str_global_id_exchange);
-   search_data_file_tags->global_id_exchange =
+                       str_global_id_exchange_a);
+   search_data_file_tags->global_id_exchange[0] =
+     yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, file_name, stack_name, method->points_idx,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_global_id_exchange_b);
+   search_data_file_tags->global_id_exchange[1] =
      yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
@@ -2008,12 +2016,11 @@ static void recv_link_data_callback(struct communicator * comm,
     // exchange results with other source processes
     // (processing continues asynchronously at do_search_continue_file
     // once the results are exchanged between the source processes)
-    method_file->exchange_results_handle =
-      yac_exchange_results_init((struct interpolation_method *)method_file,
-                                search_data->global_ids, num_interpolated_points,
-                                search_data->num_points,
-                                search_data->tags.global_id_exchange, comm,
-                                do_search_continue_file, search_data);
+    yac_exchange_results((struct interpolation_method *)method_file,
+                         search_data->global_ids, num_interpolated_points,
+                         search_data->num_points,
+                         method_file->tags.global_id_exchange, comm,
+                         do_search_continue_file, search_data);
   }
 }
 
@@ -2151,9 +2158,16 @@ enddef_interpolation_method_file(struct interpolation_method ** method) {
 
   method_file = (struct interpolation_method_file*)(method[0]);
 
-  yac_exchange_results_finish((struct interpolation_method *)method_file,
-                              method_file->exchange_results_handle,
-                              yac_get_domain_comm(method_file->domain));
+  while(yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.link_data_request_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.src_indices_request_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.link_data_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.global_id_exchange[0]) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.global_id_exchange[1]));
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);

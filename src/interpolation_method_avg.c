@@ -83,25 +83,25 @@ static struct interpolation_method_vtable
 
 struct interpolation_method_avg_tags {
 
-   unsigned global_id_exchange;
+   unsigned global_id_exchange[2];
 };
 
 struct interpolation_method_avg {
 
    struct interpolation_method_vtable * vtable;
-   void (*finish_callback)(void * user_data);
-   void * finish_user_data;
-   struct global_search * search;
+   void (*finish_callback)(void * user_data);   //!< callback routine that is called once the interpolation is finished
+   void * finish_user_data;                     //!< user data that is passed to finish_callback
+   struct global_search * search;               //!< global search object used a the basis for the interpolation
    struct domain * domain;
    struct points *** points;
    struct mask *** masks;
    unsigned num_pointsets;
-   unsigned points_idx;
+   unsigned distance_weighted;                  //!< flag to switch on and off weighting by distance
+   unsigned points_idx;                         //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
    unsigned use_source_mask;
    unsigned partial_coverage;
    struct interpolation_method_avg_tags tags;
-   void * exchange_results_handle;
 };
 
 static void generate_tag_string(char * buf, size_t buffer_size,
@@ -110,13 +110,14 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                                 char const * target_domain_name,
                                 char const * stack_name,
                                 int points_idx,
+                                unsigned distance_weighted,
                                 int unique_interpolation_method_id,
                                 char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%s", tag_base_str,
                       source_domain_name, target_domain_name, stack_name,
-                      points_idx, unique_interpolation_method_id, tag_str);
+                      points_idx, distance_weighted, unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation",
@@ -127,8 +128,9 @@ static void
 generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
                                       char const * stack_name) {
 
-   char const * str_base_str           = "interpolation method avg";
-   char const * str_global_id_exchange = "global id exchange";
+   char const * str_base_str             = "interpolation method avg";
+   char const * str_global_id_exchange_a = "global id exchange a";
+   char const * str_global_id_exchange_b = "global id exchange b";
 
    struct global_search * search;
 
@@ -146,7 +148,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_global_id_exchange);
+   max_tag_strlen = strlen(str_global_id_exchange_a);
 
    unsigned max_str_buf_size;
 
@@ -154,6 +156,7 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
                       strlen(source_domain_name) +
                       strlen(target_domain_name) +
                       strlen(stack_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                        // (+ 10) for distance_weighted
                                                         // (+ 10) for unique_method_id
                                                         // (+ 1)  for '\0'
 
@@ -162,10 +165,16 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
+                       target_domain_name, stack_name, method->points_idx, method->distance_weighted,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange);
-   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
+                       str_global_id_exchange_a);
+   method->tags.global_id_exchange[0] = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, stack_name, method->points_idx, method->distance_weighted,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_global_id_exchange_b);
+   method->tags.global_id_exchange[1] = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -178,6 +187,7 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
                                       struct mask *** masks,
                                       unsigned num_pointsets,
                                       unsigned points_idx,
+                                      unsigned distance_weighted,
                                       unsigned use_source_mask,
                                       unsigned partial_coverage) {
 
@@ -192,6 +202,7 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
    method->use_source_mask = use_source_mask;
    method->partial_coverage = partial_coverage;
    method->points_idx = points_idx;
+   method->distance_weighted = distance_weighted;
    method->domain = domain;
    method->points = points;
    method->masks = masks;
@@ -229,6 +240,7 @@ yac_new_interpolation_method_avg(struct global_search * search,
                                  struct mask *** masks,
                                  unsigned num_pointsets,
                                  unsigned points_idx,
+                                 unsigned distance_weighted,
                                  unsigned partial_coverage) {
 
    // ignore source mask is the current default,
@@ -237,6 +249,7 @@ yac_new_interpolation_method_avg(struct global_search * search,
 
    return yac_new_interpolation_method_avg_mask(search, domain, stack_name, points,
                                                 masks, num_pointsets, points_idx,
+						distance_weighted,
                                                 use_source_mask, partial_coverage);
 }
 
@@ -620,12 +633,13 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       ((struct interpolation_method_avg*)(data->method_stack[0]))->points_idx;
 
    unsigned i, j, k;
-
    unsigned num_tgt_to_src_deps;
    unsigned * src_indices;
    unsigned * num_src_per_tgt;
    double * weights;
    unsigned num_src_indices;
+
+   unsigned distance_weighted = ((struct interpolation_method_avg*)(data->method_stack[0]))->distance_weighted;
 
    num_tgt_to_src_deps = yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
 
@@ -679,9 +693,13 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
             src_indices[3*num_src_indices+1] = points_idx;
             src_indices[3*num_src_indices+2] = src_points[k];
          }
-
-         weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
-
+         if ( distance_weighted ) {
+             yac_internal_abort_message("ERROR(generate_interpolation_plan_avg): "
+                                                 "distance_weighted not fully supported yet"
+                                                 , __FILE__, __LINE__);
+         } else {
+             weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
+         }
          num_src_indices++;
       }
    }
@@ -901,7 +919,7 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
  * @param[in]  is_masked               containing for each target points whether its
  *                                     associated source points are masked
  * @param[in]  use_source_mask         true ( >0 ), if source mask shall be applied
- * @param[in]  partial_coverage		   precise how to handle target points whose associated
+ * @param[in]  partial_coverage        precise how to handle target points whose associated
  *                                     source points are masked
  * @param[in]  mask                    mask that is to be used in case partial_coverage is .true.
  * @param[in]  points_idx              which points set of the domain is to be used for
@@ -1134,11 +1152,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
-   method_avg->exchange_results_handle =
-    yac_exchange_results_init(method[0], global_ids, *num_interpolated_points,
-                              num_points, method_avg->tags.global_id_exchange,
-                              yac_get_domain_comm(method_avg->domain),
-                              do_search_continue_avg, user_data);
+   yac_exchange_results(method[0], global_ids, *num_interpolated_points,
+                        num_points, method_avg->tags.global_id_exchange,
+                        yac_get_domain_comm(method_avg->domain),
+                        do_search_continue_avg, user_data);
 }
 
 static void 
@@ -1148,9 +1165,10 @@ enddef_interpolation_method_avg(struct interpolation_method ** method) {
 
    method_avg = (struct interpolation_method_avg*)(method[0]);
 
-   yac_exchange_results_finish((struct interpolation_method *)method_avg,
-                               method_avg->exchange_results_handle,
-                               yac_get_domain_comm(method_avg->domain));
+   while(yac_comm_wait(yac_get_domain_comm(method_avg->domain),
+                       method_avg->tags.global_id_exchange[0]) ||
+         yac_comm_wait(yac_get_domain_comm(method_avg->domain),
+                       method_avg->tags.global_id_exchange[1]));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

@@ -1,11 +1,57 @@
 /**
  * \page Configuration Configuration examples for different systems
 \tableofcontents
+   - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/mistral">Mistral</A>
    - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/blizzard">Blizzard</A>
-   - MPI-Met
    - <A HREF="http://cis.zmaw.de/hardware/compute/linux-cluster-thunder.html">Thunder</A>
-   - Kubuntu
    - OSX
+   - Kubuntu
+
+
+
+\section Mistral Mistral bullx B700 DLC Intel Xeon E5-2680 v3 12-core (Haswell) Cluster
+
+\code
+module load autoconf/2.69
+module load automake/1.14.1
+
+autoreconf -i
+
+\endcode
+
+With Intel MPI use
+
+\code
+module load intel/14.0.3
+module load intelmpi/5.0.3.048
+
+configure CC=mpiicc FC=mpiifort \
+FCFLAGS="-fpp -mkl" \
+CFLAGS="-mkl -g" \
+LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
+--with-mpi-root=/sw/rhel6-x64/intel/impi/5.0.3.048/intel64 \
+--with-xml2-include=/usr/include/libxml2 \
+--with-xml2-lib=/usr/lib64/ \
+--with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14
+
+\endcode
+
+With bullx MPI  use
+
+\code
+module load intel/14.0.3
+module load bullxmpi/bullxmpi-1.2.8.4
+
+configure CC=mpicc FC=mpif90 \
+FCFLAGS="-fpp -mkl" \
+CFLAGS="-mkl -g"    \
+LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
+--with-xml2-include=/usr/include/libxml2 \
+--with-xml2-lib=/usr/lib64/ \
+--with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
+
+\endcode
+
 
 \section Blizzard Blizzard AIX61 Power6
 
@@ -54,15 +100,15 @@ configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
 module load openmpi/1.6.5-static-gcc47
 
 configure \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpicc \
+CC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpicc  \
 FC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpif90 \
 CFLAGS="-g -Wall -O0 -DUSE_MPI" \
 FCFLAGS="-cpp -g" \
-LDFLAGS="-g"
+LDFLAGS="-g" \
+--with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
+--with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
+--with-xml2-include=/usr/include/libxml2 \
+--with-xml2-lib=/usr/lib
 \endcode
 
 or
@@ -72,19 +118,35 @@ module load openmpi/1.7.4-static-intel14
 module load intel/14.0.2
 
 configure \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.7.4-static-intel14/bin/mpicc \
+CC=/sw/squeeze-x64/mpilib/openmpi-1.7.4-static-intel14/bin/mpicc  \
 FC=/sw/squeeze-x64/mpilib/openmpi-1.7.4-static-intel14/bin/mpif90 \
 CFLAGS="-O3" \
 FCFLAGS="-cpp -O3" \
-LDFLAGS="-O3"
+LDFLAGS="-O3" \
+--with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
+--with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
+--with-xml2-include=/usr/include/libxml2 \
+--with-xml2-lib=/usr/lib
 \endcode
 
 
-\section Kubuntu Kubuntu 12.04 (precise pangolin)
+
+\section OSX Apple OSX 10.10 (yosemite) (gcc 4.9.3, mpich 3.2b3)
+
+\code
+configure --enable-MPI CC=/opt/local/bin/mpicc FC=/opt/local/bin/mpif90 \
+CFLAGS=-"arch x86_64 -g" \
+FCFLAGS="-fimplicit-none -g -cpp" \
+RANLIB="ranlib -c" \
+--with-netcdf-lib=/opt/local/lib \
+--with-netcdf-include=/opt/local/include \
+--with-xml2-include=/opt/local/include/libxml2 \
+--with-xml2-lib=/opt/local/lib
+\endcode
+
+
+
+\section Kubuntu Kubuntu 12.04 (precise pangolin), not supported anymore
 
 OpenMPI-1.4.4 for use with gfortran, the respective mpi90 and mpicc are
 already included in the path.
@@ -94,23 +156,6 @@ configure FC=mpif90 CC=mpicc \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib/i386-linux-gnu \
 --with-mpi-root=/home/rene/OpenMPI-1.4.4_gfortran
-\endcode
-
-
-
-\section OSX Apple OSX 10.10 (yosemite) (gcc 4.9.1, mpich 3.2a1)
-
-\code
-configure --enable-MPI \
---with-netcdf-lib=/opt/local/lib \
---with-netcdf-include=/opt/local/include \
---with-xml2-include=/opt/local/include/libxml2 \
---with-xml2-lib=/opt/local/lib \
-CC=/opt/local/bin/mpicc \
-FC=/opt/local/bin/mpif90 \
-CFLAGS=-"arch x86_64 -g" \
-FCFLAGS="-fimplicit-none -g -cpp" \
-RANLIB="ranlib -c"
 \endcode
 
 
