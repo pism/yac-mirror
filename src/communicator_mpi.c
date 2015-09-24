@@ -527,6 +527,26 @@ static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
    return delivered_a_message;
 }
 
+static int waitany_open_request_(MPI_Comm comm) {
+
+  MPI_Status status;
+  int index;
+
+  mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
+                              &index, &status), comm);
+
+  if (index == MPI_UNDEFINED) return 0;
+
+  unsigned message_idx = global_message_ids_[index];
+  global_message_ids_[index] = -1;
+
+  push_msg_prio_stack((int)(global_messages[message_idx].priority));
+  deliver_callback_message(message_idx, &status);
+  pop_msg_prio_stack();
+
+  return 1;
+}
+
 static void waitany_open_request(struct mpi_communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -538,20 +558,10 @@ static void waitany_open_request(struct mpi_communicator * comm) {
 
    while (curr_num_open_messages == mpi_comm->num_open_messages) {
 
-      MPI_Status status;
-      int index;
-
-      mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
-                                  &index, &status), mpi_comm->comm);
-
-      if (index == MPI_UNDEFINED) continue;
-
-      unsigned message_idx = global_message_ids_[index];
-      global_message_ids_[index] = -1;
-
-      push_msg_prio_stack((int)(global_messages[message_idx].priority));
-      deliver_callback_message(message_idx, &status);
-      pop_msg_prio_stack();
+      // if there are no open receives
+      if (!waitany_open_request_(mpi_comm->comm))
+        yac_internal_abort_message(
+          "ERROR(waitany_open_request): no open request", __FILE__, __LINE__);
    }
 }
 
@@ -2189,6 +2199,29 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
 }
 
 static void comm_finalize_mpi() {
+
+   // ensure that all asynchronous receive operations are complete
+   while (waitany_open_request_(MPI_COMM_WORLD));
+   // free memory allocated statically in this file and reinitialize it
+   free(global_requests_);
+   free(global_message_ids_);
+   free(global_requests);
+   free(global_messages);
+   free(msg_prio_stack);
+   global_requests_ = NULL;
+   global_message_ids_ = NULL;
+   num_global_requests_ = 0;
+   global_requests = NULL;
+   max_priority = -1;
+   comm_wait_is_active = 0;
+   global_messages = NULL;
+   num_global_messages = 0;
+   msg_prio_stack = NULL;
+   msg_prio_stack_size = 0;
+   curr_msg_prio_stack_pos = -1;
+
+   // ensure that all asynchronous send operations are complete
+   yac_finalize_bsend();
 
   /* -------------------------------------------------------------------
      Check MPI Finalization
