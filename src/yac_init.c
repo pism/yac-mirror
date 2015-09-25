@@ -37,7 +37,7 @@
 #include "communicator_mpi.h"
 #include "communicator_local.h"
 
-struct communicator * yac_world_comm;
+struct communicator * yac_world_comm = NULL;
 
 void yac_init ( const char * xml_filename, const char * schema_filename ) {
 
