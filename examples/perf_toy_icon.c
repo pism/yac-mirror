@@ -330,6 +330,8 @@ int main () {
 
   free(num_vertices_per_cell);
   free(cell_to_vertex);
+  free(x_cells);
+  free(y_cells);
   free(x_vertices);
   free(y_vertices);
   free(cell_mask);
