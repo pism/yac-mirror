@@ -419,7 +419,7 @@ int yac_xml_redirect_stdout() {
 
   if (redirect) {
 
-    xmlFree(id_value);
+    xmlFree(value);
 
     value = (char *) xmlGetProp(redirect_node,
             (const xmlChar *) REDIRECT_OF_ROOT);
@@ -428,7 +428,7 @@ int yac_xml_redirect_stdout() {
     redirect += !xmlStrcmp((const xmlChar *)value, (const xmlChar *) FALSE_STR);
   }
 
-  xmlFree(id_value);
+  xmlFree(value);
 
   return redirect;
 }
