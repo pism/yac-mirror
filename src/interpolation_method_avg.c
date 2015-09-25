@@ -249,7 +249,7 @@ yac_new_interpolation_method_avg(struct global_search * search,
 
    return yac_new_interpolation_method_avg_mask(search, domain, stack_name, points,
                                                 masks, num_pointsets, points_idx,
-						distance_weighted,
+                                                distance_weighted,
                                                 use_source_mask, partial_coverage);
 }
 
@@ -655,6 +655,12 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
 
+      // determine coordinates of the target point
+      double target_xyz[3];
+
+      if ( distance_weighted )
+         LLtoXYZ(data->x_coordinates[i], data->y_coordinates[i], target_xyz);
+
       unsigned const * src_points;
       int const * global_src_ids;
 
@@ -669,7 +675,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
             if (rank != comm_rank) {
 
-               for (j = 0; j < num_remote_points; ++j)
+                for (j = 0; j < num_remote_points; ++j)
                   if(remote_points[j] == global_src_ids[src_points[k]])
                      break;
 
@@ -693,15 +699,52 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
             src_indices[3*num_src_indices+1] = points_idx;
             src_indices[3*num_src_indices+2] = src_points[k];
          }
+
          if ( distance_weighted ) {
-             yac_internal_abort_message("ERROR(generate_interpolation_plan_avg): "
-                                                 "distance_weighted not fully supported yet"
-                                                 , __FILE__, __LINE__);
+
+             // get the source vertex coordinates
+
+             struct grid * grid = yac_get_subdomain_grid ( *domain, src_indices[3*num_src_indices+0] );
+
+             struct grid_cell * SourceCell;
+
+             yac_get_grid_cell ( grid, i, &SourceCell );
+
+             double source_xyz[3];
+
+             LLtoXYZ(SourceCell->coordinates_x[k], SourceCell->coordinates_y[k], source_xyz);
+
+             // get the distance and use it as an equivalent for weight
+
+             weights[num_src_indices] = get_vector_angle(target_xyz, source_xyz );
+
          } else {
+
              weights[num_src_indices] = 1.0 / (double) num_src_per_tgt[i];
+
          }
          num_src_indices++;
       }
+   }
+
+   if ( distance_weighted ) {
+
+       for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
+
+          double distance_sum = 0.0;
+
+          for (k = 0; k < num_src_per_tgt[i]; ++k)
+            distance_sum += weights[num_src_indices+k];
+
+          distance_sum /= distance_sum;
+
+          for (k = 0; k < num_src_per_tgt[i]; ++k) {
+             weights[num_src_indices] = weights[num_src_indices] * distance_sum;
+             num_src_indices++;
+          }
+
+       }
+
    }
 
    unsigned num_pointsets =

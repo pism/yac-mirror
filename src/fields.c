@@ -31,6 +31,7 @@
  */
 
 #include <stdlib.h>
+#include <string.h>
 #include "event.h"
 #include "utils.h"
 #include "component.h"
@@ -92,11 +93,36 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
    else
        cpl_field->global_comp_id = -1;
 
-   cpl_field->name            = field_name;
+   cpl_field->name            = malloc((strlen(field_name) + 1));
+   strcpy(cpl_field->name, field_name);
    cpl_field->local_comp_id   = local_comp_id;
    cpl_field->domain          = domain;
-   cpl_field->points          = points;
-   cpl_field->masks           = masks;
+   if (points != NULL) {
+      unsigned nbr_subdomains = yac_get_num_subdomains(domain);
+      cpl_field->points =
+         malloc(nbr_subdomains * sizeof(*cpl_field->points));
+      for (unsigned i = 0; i < nbr_subdomains; ++i) {
+         cpl_field->points[i] =
+            malloc(num_pointsets * sizeof(**cpl_field->points));
+         for (unsigned j = 0; j < num_pointsets; ++j)
+            cpl_field->points[i][j] = points[i][j];
+      }
+   } else {
+      cpl_field->points = NULL;
+   }
+   if (masks != NULL) {
+      unsigned nbr_subdomains = yac_get_num_subdomains(domain);
+      cpl_field->masks =
+         malloc(nbr_subdomains * sizeof(*cpl_field->masks));
+      for (unsigned i = 0; i < nbr_subdomains; ++i) {
+         cpl_field->masks[i] =
+            malloc(num_pointsets * sizeof(**cpl_field->masks));
+         for (unsigned j = 0; j < num_pointsets; ++j)
+            cpl_field->masks[i][j] = masks[i][j];
+      }
+   } else {
+      cpl_field->masks = NULL;
+   }
    cpl_field->num_pointsets   = num_pointsets;
    cpl_field->collection_size = 0;
    cpl_field->exchange_type   = NOTHING;
@@ -416,5 +442,12 @@ void yac_coupling_field_delete(struct coupling_field * cpl_field) {
     yac_delete_field_interpolation(cpl_field->exchange_data.get.interpolation);
   }
 
+  if (cpl_field->points != NULL)
+    for (unsigned i = 0; i < num_subdomains; ++i) free(cpl_field->points[i]);
+  if (cpl_field->masks != NULL)
+    for (unsigned i = 0; i < num_subdomains; ++i) free(cpl_field->masks[i]);
+  free(cpl_field->points);
+  free(cpl_field->masks);
+  free(cpl_field->name);
   free(cpl_field);
 }

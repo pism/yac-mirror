@@ -260,8 +260,10 @@ void yac_exchange_results(struct interpolation_method * method,
                           void * user_data);
 
 /**
- * This routine is only needed by by some tests that need to reset the internal
+ * This routine is only needed by some tests that need to reset the internal
  * state of interpolation method at the end of each test.
+ * In addition it is used by \ref yac_finalize to free the memory stored
+ * statically in interpolation_method.c
  */
 void yac_reset_interpolation_method(void);
 

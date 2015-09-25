@@ -125,7 +125,6 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
       *nbr_cells = temp_nbr_cells;
 
-      *cell_mask = malloc(temp_nbr_cells * sizeof(**cell_mask));
       *cell_mask = temp_cell_mask;
    }
 

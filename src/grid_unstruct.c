@@ -180,6 +180,14 @@ struct unstruct_grid {
    struct grid_search * grid_search;
 };
 
+
+// static data used by get_corner_edges_unstruct
+static unsigned * corners = NULL;
+static unsigned size_corners = 0;
+// static data used by get_cell_edge_indices_unstruct
+static unsigned * edges = NULL;
+static unsigned size_edges = 0;
+
 static unsigned get_num_cell_corners_unstruct (struct grid * grid, unsigned cell_index) {
 
    struct unstruct_grid * unstruct_grid;
@@ -773,9 +781,6 @@ static unsigned const * get_corner_edges_unstruct(struct grid * grid, unsigned c
 
    unstruct_grid = (struct unstruct_grid *)grid;
 
-   static unsigned * corners = NULL;
-   static unsigned size_corners = 0;
-
    if (unstruct_grid->corner_to_corner.num_elements == 0)
       generate_unstruct_edges (grid);
 
@@ -833,9 +838,6 @@ static unsigned const * get_cell_edge_indices_unstruct(struct grid * grid, unsig
    struct unstruct_grid * unstruct_grid;
 
    unstruct_grid = (struct unstruct_grid *)grid;
-
-   static unsigned * edges = NULL;
-   static unsigned size_edges = 0;
 
    if (unstruct_grid->corner_to_corner.num_elements == 0)
       generate_unstruct_edges (grid);
@@ -1385,6 +1387,13 @@ static void delete_grid_unstruct(struct grid * grid) {
 
    if (unstruct_grid->grid_search != NULL)
       yac_delete_grid_search(unstruct_grid->grid_search);
+
+   free(corners);
+   corners = NULL;
+   size_corners = 0;
+   free(edges);
+   edges = NULL;
+   size_edges = 0;
 
    free(unstruct_grid);
 }
