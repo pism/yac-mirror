@@ -418,12 +418,17 @@ int yac_xml_redirect_stdout() {
   redirect = !xmlStrcmp((const xmlChar *)value, (const xmlChar *) TRUE_STR);
 
   if (redirect) {
+
+    xmlFree(id_value);
+
     value = (char *) xmlGetProp(redirect_node,
             (const xmlChar *) REDIRECT_OF_ROOT);
 
     // increment only if redirect of all processes is requested
     redirect += !xmlStrcmp((const xmlChar *)value, (const xmlChar *) FALSE_STR);
   }
+
+  xmlFree(id_value);
 
   return redirect;
 }
