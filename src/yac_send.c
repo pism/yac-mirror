@@ -533,4 +533,50 @@ static void error_in_testany (int ibeg, int ind, int error)
    requests [ind] = MPI_REQUEST_NULL;
 }
 
+//taken from http://beige.ucs.indiana.edu/I590/node85.html
+static void mpi_err_handler(int error_code, MPI_Comm comm) {
+
+   if (error_code != MPI_SUCCESS) {
+
+      int rank;
+
+      MPI_Comm_rank(comm, &rank);
+
+      char error_string[1024];
+      int length_of_error_string, error_class;
+
+      MPI_Error_class(error_code, &error_class);
+      MPI_Error_string(error_class, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Error_string(error_code, error_string, &length_of_error_string);
+      fprintf(stderr, "%3d: %s\n", rank, error_string);
+      MPI_Abort(comm, error_code);
+   }
+}
+
+void yac_finalize_bsend(void) {
+
+  // wait until all Isend's are completed
+  mpi_err_handler(MPI_Waitall(nalloc, requests, MPI_STATUSES_IGNORE),
+                  MPI_COMM_WORLD);
+
+  // free all buffers
+  for (int i = 0; i < nalloc; ++i)
+    free(buffers[i]);
+
+  // free the rest of the memory
+  free(requests);
+  free(buffers);
+  free(lengths);
+
+  // reinitialise static data
+  dalloc = 0.0;
+  requests = NULL;
+  buffers = NULL;
+  lengths = NULL;
+  nalloc = 0;
+  max_alloc = 0;
+  ierror = 0;
+}
+
 #endif /* USE_MPI */

@@ -75,6 +75,15 @@ extern struct communicator * yac_world_comm;
 
   int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
                  int dest, int tag, MPI_Comm comm );
+
+ /**
+  * Ensures that all send operations done with \ref yac_bsend are completed.
+  * Afterwards, all memory allocated by yac_bsend is free'd.
+  * \remark The user must ensure that no asynchronous receive operations are
+  *         active when calling this routine. Otherwise, there is the
+  *         possibility for a deadlock.
+  */
+  void yac_finalize_bsend(void);
 #endif
 
 /* =======================================================================

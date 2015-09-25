@@ -253,8 +253,8 @@ generate_interpolation_method_stack(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
-	    transient->data.src.interpolation_methods[i]
-	                  .average.distance_weighted,
+            transient->data.src.interpolation_methods[i]
+                          .average.distance_weighted,
             transient->data.src.interpolation_methods[i]
               .average.partial_coverage);
         break;
@@ -584,15 +584,21 @@ void generate_transient_src(struct transient * transient) {
         else
           extension = 1;
 
+        extrapolation = 0;
+
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx, i,
-                                                "allow_extrapolation" ) == 1)
-          extrapolation =
-            yac_xml_get_interpolation_parameter_value_int(
+                                                "allow_extrapolation" ) == 1) {
+          const char * extrapolation_str =
+            yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "allow_extrapolation" );
-        else
-           extrapolation = 0;
+
+          if (!strcmp(extrapolation_str, "true") ||
+              !strcmp(extrapolation_str, "True") ||
+              !strcmp(extrapolation_str, "TRUE"))
+            extrapolation = 1;
+        }
 
         transient->data.src.interpolation_methods[i]
           .patch_recovery.p_order = p_order;
@@ -1620,7 +1626,8 @@ static void determine_unique_field_interpolation_configs() {
         curr_comp_pair->transients[0].search;
       struct communicator * comm = yac_get_communicator(search);
       unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
-      unsigned local_comp_root_rank = yac_get_lowest_local_domain_rank(search);
+      unsigned local_comp_root_rank =
+         yac_get_lowest_local_domain_rank(search, NULL);
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
@@ -1905,6 +1912,49 @@ void yac_setup_couple_config(unsigned num_components,
   generate_interpolations();
 
   couple_config.status = INITIALISED;
+}
+
+struct communicator * yac_get_pair_rootcomm_ ( char const * comp_name1,
+                                               char const * comp_name2 ) {
+
+  struct communicator * pair_rootcomm;
+
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + i;
+
+    if (curr_comp_pair->num_transients > 0) {
+
+      const char * local_component_name = yac_component_get_name(curr_comp_pair->local_component);
+
+      if ( ( strcmp(comp_name1,local_component_name                  ) == 0  &&
+             strcmp(comp_name2,curr_comp_pair->remote_component_name ) == 0 ) ||
+           ( strcmp(comp_name2,local_component_name                  ) == 0  &&
+             strcmp(comp_name1,curr_comp_pair->remote_component_name ) == 0 ) ) {
+
+        struct global_search * search =
+          curr_comp_pair->transients[0].search;
+
+        struct communicator * comm = yac_get_communicator(search);
+
+        unsigned remote_comp_root_rank =
+          yac_get_lowest_remote_domain_rank(search);
+        unsigned local_comp_root_rank  =
+          yac_get_lowest_local_domain_rank(search, NULL);
+
+        int key = 0;
+        int color = 0;
+
+        if ( local_comp_root_rank  == yac_get_comm_rank(comm) ||
+             remote_comp_root_rank == yac_get_comm_rank(comm) ) {
+          color = 1;
+        }
+        pair_rootcomm = yac_comm_split ( curr_comp_pair->comm, color, key );
+      }
+    }
+  }
+  return pair_rootcomm;
 }
 
 void yac_enddef_couple_config() {

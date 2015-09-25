@@ -1165,6 +1165,21 @@ subroutine yac_fget_localcomm ( local_communicator, comp_id )
 
 end subroutine yac_fget_localcomm
 
+! ----------------------------------------------------------------------
+
+subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
+
+   use, intrinsic :: iso_c_binding, only : c_null_char
+   use mo_yac_finterface, dummy => yac_fget_pair_rootcomm
+
+   integer, intent (out) :: local_communicator !< [OUT] component MPI communicator
+   character(len=*), intent(in) :: comp_name1  !< [IN]  first component name
+   character(len=*), intent(in) :: comp_name2  !< [IN]  second component name
+
+   call yac_get_pair_rootcomm ( local_communicator, TRIM(comp_name1) // c_null_char, TRIM(comp_name2)  // c_null_char )
+
+end subroutine yac_fget_pair_rootcomm
+
 ! ------------------- search/end of definition -------------------------
 
 subroutine yac_fsearch ( nbr_comps, comp_ids, nbr_fields, field_ids, ierror )

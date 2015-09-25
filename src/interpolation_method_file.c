@@ -2159,6 +2159,12 @@ enddef_interpolation_method_file(struct interpolation_method ** method) {
   method_file = (struct interpolation_method_file*)(method[0]);
 
   while(yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.link_data_request_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.src_indices_request_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
+                      method_file->tags.link_data_header) ||
+        yac_comm_wait(yac_get_domain_comm(method_file->domain),
                       method_file->tags.global_id_exchange[0]) ||
         yac_comm_wait(yac_get_domain_comm(method_file->domain),
                       method_file->tags.global_id_exchange[1]));

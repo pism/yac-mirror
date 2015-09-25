@@ -527,6 +527,26 @@ static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
    return delivered_a_message;
 }
 
+static int waitany_open_request_(MPI_Comm comm) {
+
+  MPI_Status status;
+  int index;
+
+  mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
+                              &index, &status), comm);
+
+  if (index == MPI_UNDEFINED) return 0;
+
+  unsigned message_idx = global_message_ids_[index];
+  global_message_ids_[index] = -1;
+
+  push_msg_prio_stack((int)(global_messages[message_idx].priority));
+  deliver_callback_message(message_idx, &status);
+  pop_msg_prio_stack();
+
+  return 1;
+}
+
 static void waitany_open_request(struct mpi_communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -538,20 +558,10 @@ static void waitany_open_request(struct mpi_communicator * comm) {
 
    while (curr_num_open_messages == mpi_comm->num_open_messages) {
 
-      MPI_Status status;
-      int index;
-
-      mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
-                                  &index, &status), mpi_comm->comm);
-
-      if (index == MPI_UNDEFINED) continue;
-
-      unsigned message_idx = global_message_ids_[index];
-      global_message_ids_[index] = -1;
-
-      push_msg_prio_stack((int)(global_messages[message_idx].priority));
-      deliver_callback_message(message_idx, &status);
-      pop_msg_prio_stack();
+      // if there are no open receives
+      if (!waitany_open_request_(mpi_comm->comm))
+        yac_internal_abort_message(
+          "ERROR(waitany_open_request): no open request", __FILE__, __LINE__);
    }
 }
 
@@ -821,11 +831,11 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    // TODO: this does not yet include the requests of bsends; only recv_callback
 
-   unsigned flag;
+   unsigned tag_flag, msg_flag = 0;
 
    do {
 
-      flag = 0;
+      tag_flag = 0;
 
       for (unsigned i = 0; i < mpi_comm->message_indices_size; ++i) {
 
@@ -840,19 +850,20 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
             if (global_messages[msg_index].message.tag == tag) {
 
                waitany_open_request((struct mpi_communicator *)comm);
-               flag = 1;
+               tag_flag = 1;
+               msg_flag = 1;
                break;
             }
          }
       }
 
-   } while (flag);
+   } while (tag_flag);
 
-   flag |= check_open_requests((struct mpi_communicator *)comm);
+   msg_flag |= check_open_requests((struct mpi_communicator *)comm);
 
    comm_wait_is_active = comm_wait_is_active_buffer;
 
-   return flag;
+   return msg_flag;
 }
 
 static void cancel_recv_callback_message(unsigned message_idx) {
@@ -1160,23 +1171,30 @@ static void free_communicator_mpi(struct communicator * comm) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   unsigned i;
+   unsigned flag;
 
-   for (i = 0; i < mpi_comm->message_indices_size; ++i) {
+   do {
+      flag = 0;
 
-      unsigned msg_index = mpi_comm->message_indices[i];
+      for (unsigned i = 0; i < mpi_comm->message_indices_size; ++i) {
 
-      if (msg_index != -1)
-         cancel_recv_callback_message(msg_index);
-   }
+         unsigned msg_index = mpi_comm->message_indices[i];
 
-   for (i = 0; i < mpi_comm->num_unique_tags; ++i)
+         if (msg_index != -1) {
+
+            cancel_recv_callback_message(msg_index);
+            flag = 1;
+         }
+      }
+   } while (flag);
+
+   for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
       free(mpi_comm->unique_tags[i].identifier_string);
    free(mpi_comm->unique_tags);
 
    free(mpi_comm->message_indices);
    if (mpi_comm->comm != MPI_COMM_NULL)
-    mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
+      mpi_err_handler(MPI_Comm_free(&(mpi_comm->comm)), MPI_COMM_WORLD);
    free(mpi_comm);
 }
 
@@ -1185,6 +1203,7 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
+#ifndef WITHOUT_PACK_EXTERNAL
    MPI_Aint asize;
 
    mpi_err_handler(MPI_Pack_external_size(datarep, count, get_mpi_datatype(type),
@@ -1194,6 +1213,12 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
    if ( size != asize)
      yac_internal_abort_message("ERROR: Conversion in comm_pack_size_mpi does not work!",
                                         __FILE__, __LINE__);
+#else
+   int size;
+
+   mpi_err_handler(MPI_Pack_size(count, get_mpi_datatype(type), mpi_comm->comm,
+                                 &size), mpi_comm->comm);
+#endif
    return size;
 }
 
@@ -1202,14 +1227,16 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
                           int out_buffer_size, int * position,
                           struct communicator * comm) {
 
+   struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
+
+#ifndef WITHOUT_PACK_EXTERNAL
+
    MPI_Aint a_out_buffer_size = (MPI_Aint) out_buffer_size;
    MPI_Aint a_position        = (MPI_Aint)(*position);
 
    if ( *position != a_position || a_out_buffer_size != out_buffer_size )
      yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
                                         __FILE__, __LINE__);
-
-   struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
    mpi_err_handler(MPI_Pack_external(datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
                                      a_out_buffer_size, &a_position), mpi_comm->comm);
@@ -1218,6 +1245,10 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
    if ( *position != a_position )
      yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
                                         __FILE__, __LINE__);
+#else
+   mpi_err_handler(MPI_Pack(in_buffer, in_count, get_mpi_datatype(type), out_buffer,
+                            out_buffer_size, position, mpi_comm->comm), mpi_comm->comm);
+#endif
 }
 
 static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
@@ -1227,6 +1258,7 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
+#ifndef WITHOUT_PACK_EXTERNAL
    MPI_Aint a_in_size = (MPI_Aint) in_size;
    MPI_Aint a_position = (MPI_Aint)(*position);
 
@@ -1241,6 +1273,10 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
    if ( *position != a_position )
      yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
                                         __FILE__, __LINE__);
+#else
+   mpi_err_handler(MPI_Unpack(in_buffer, in_size, position, out_buffer, out_count,
+                              get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
+#endif
 }
 
 static void comm_translate_ranks_mpi(struct communicator * comm_a,
@@ -2097,7 +2133,8 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
       tmp_msg.count = 0;
       tmp_msg.buffer = NULL;
       memset(temp_data->msg_data_size_per_rank, 0,
-             temp_data->num_ranks * get_data_type_size(temp_data->data_type));
+             temp_data->num_ranks *
+             sizeof(*(temp_data->msg_data_size_per_rank)));
 
       // call recv_data_alltoallv_callback for the "original" process
       recv_data_alltoallv_callback(comm, tmp_msg, temp_data);
@@ -2162,6 +2199,29 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
 }
 
 static void comm_finalize_mpi() {
+
+   // ensure that all asynchronous receive operations are complete
+   while (waitany_open_request_(MPI_COMM_WORLD));
+   // free memory allocated statically in this file and reinitialize it
+   free(global_requests_);
+   free(global_message_ids_);
+   free(global_requests);
+   free(global_messages);
+   free(msg_prio_stack);
+   global_requests_ = NULL;
+   global_message_ids_ = NULL;
+   num_global_requests_ = 0;
+   global_requests = NULL;
+   max_priority = -1;
+   comm_wait_is_active = 0;
+   global_messages = NULL;
+   num_global_messages = 0;
+   msg_prio_stack = NULL;
+   msg_prio_stack_size = 0;
+   curr_msg_prio_stack_pos = -1;
+
+   // ensure that all asynchronous send operations are complete
+   yac_finalize_bsend();
 
   /* -------------------------------------------------------------------
      Check MPI Finalization

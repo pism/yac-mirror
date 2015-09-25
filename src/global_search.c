@@ -2074,14 +2074,8 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    // find the root of the local domain
    unsigned local_domain_root_idx = 0;
    unsigned local_domain_root =
-      search->local_domain_ranks[local_domain_root_idx];
+      yac_get_lowest_local_domain_rank(search, &local_domain_root_idx);
 
-   for (unsigned i = 1; i < domain_size; ++i) {
-      if (local_domain_root > search->local_domain_ranks[i]) {
-         local_domain_root_idx = i;
-         local_domain_root = search->local_domain_ranks[local_domain_root_idx];
-      }
-   }
    struct intermediate_global_search_data * search_data;
 
    search_data = malloc(1 * sizeof(*search_data));
@@ -2315,14 +2309,27 @@ struct communicator * yac_get_communicator(struct global_search * search) {
    return search->comm;
 }
 
-unsigned yac_get_lowest_local_domain_rank(struct global_search * search) {
+unsigned yac_get_lowest_local_domain_rank(struct global_search * search,
+                                          unsigned * local_comm_rank) {
 
-   unsigned i, lowest;
+   unsigned lowest = search->local_domain_ranks[0];
 
-   lowest = search->local_domain_ranks[0];
-   for (i = 1; i < search->local_domain_size; ++i)
-      if (lowest > search->local_domain_ranks[i])
-         lowest = search->local_domain_ranks[i];
+   if (local_comm_rank == NULL) {
+
+     for (unsigned i = 1; i < search->local_domain_size; ++i)
+        if (lowest > search->local_domain_ranks[i])
+           lowest = search->local_domain_ranks[i];
+   } else {
+
+      *local_comm_rank = 0;
+      
+      for (unsigned i = 1; i < search->local_domain_size; ++i) {
+         if (lowest > search->local_domain_ranks[i]) {
+            *local_comm_rank = i;
+            lowest = search->local_domain_ranks[i];
+         }
+      }
+   }
 
    return lowest;
 }

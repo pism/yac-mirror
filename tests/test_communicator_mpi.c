@@ -54,6 +54,7 @@ unsigned num_canceled_messages = 0;
 // callback functions passed to comm_recv_callback
 void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
 void recv_callback_cancel(struct communicator * comm, void * orig_data);
+void recv_callback_cancel_2(struct communicator * comm, void * orig_data);
 
 // callback functions to test message priorities
 void prio_recv_callback(struct communicator * comm, struct comm_message message,
@@ -85,6 +86,10 @@ void alltoallv_callback(struct communicator * comm, struct comm_message message,
 
 // callback functions passed to yac_comm_alltoallv_callback (in random test)
 void alltoallv_rand_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data);
+
+// callback functions passed to yac_comm_alltoallv_callback (using character data)
+void alltoallv_char_callback(struct communicator * comm,
                              struct comm_message message, void * orig_data);
 
 int main (void) {
@@ -327,6 +332,26 @@ int main (void) {
 
         null_comm = yac_comm_split(comm, -1, -1);
         yac_free_communicator(null_comm);
+      }
+
+      { // a packing/unpacking example
+
+        unsigned * uint_data = calloc(2, sizeof(*uint_data));
+        double * dble_data = calloc(24, sizeof(*dble_data));
+
+        unsigned pack_buffer_size = yac_comm_pack_size(2, COMM_UINT, comm) +
+                                    yac_comm_pack_size(24, COMM_DBLE, comm);
+        void * pack_buffer = malloc(pack_buffer_size);
+
+        int position = 0;
+        yac_comm_pack(uint_data, 2, COMM_UINT, pack_buffer, pack_buffer_size,
+                      &position, comm);
+        yac_comm_pack(dble_data, 24, COMM_DBLE, pack_buffer, pack_buffer_size,
+                      &position, comm);
+
+        free(pack_buffer);
+        free(dble_data);
+        free(uint_data);
       }
 
       { // test broadcast with callback
@@ -935,6 +960,28 @@ int main (void) {
          num_canceled_messages = 0;
       }
 
+      { // test the cancelation of asynchronous receives when freeing a
+        // communicator
+
+         struct communicator * dup_comm = yac_comm_dup(comm);
+
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel_2, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+         yac_comm_recv_callback(1, COMM_UINT, 0, 0, dup_comm, NULL, NULL,
+                                recv_callback_cancel, MSG_PRIO_HIGH);
+
+         yac_free_communicator(dup_comm);
+
+         if (num_canceled_messages != 4)
+            PUT_ERR("error in yac_free_communicator\n")
+
+         num_canceled_messages = 0;
+      }
+
       //---------------
       // cleanup
       //---------------
@@ -1332,6 +1379,34 @@ int main (void) {
             free(data);
           }
 
+          { // test alltoallv with callback
+
+            unsigned size = yac_get_comm_size(split_comm);
+            unsigned rank = yac_get_comm_rank(split_comm);
+            char * data = malloc(size * sizeof(*data));
+            for (unsigned i = 0; i < size; ++i)
+              data[i] = rank;
+            unsigned tag = 1;
+            unsigned * counts = malloc(size * sizeof(*counts));
+            for (unsigned i = 0; i < size; ++i)
+                counts[i] = 1;
+            unsigned user_data = 0;
+
+            yac_comm_alltoallv_callback(data, counts, COMM_BYTE, tag, split_comm,
+                                        &user_data,
+                                        (func)?alltoallv_char_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+            while (yac_comm_wait(split_comm, tag));
+
+            if (func)
+              if (user_data != 1)
+                PUT_ERR("error in yac_comm_alltoallv_callback\n");
+
+            free(counts);
+            free(data);
+          }
+
           { // test alltoallv with callback (with pseudo random input)
 #define NUM_RAND_TESTS 100
 
@@ -1444,6 +1519,14 @@ void recv_callback(struct communicator * comm, struct comm_message message,
          PUT_ERR("error in message.buffer\n")
 
    num_received_messages++;
+}
+
+void recv_callback_cancel_2(struct communicator * comm, void * orig_data) {
+
+   // just to be mean we set up a new recv_callback here  :-)
+   // (done to ensure, that yac_free_communicator really cancels all messages)
+   yac_comm_recv_callback(1, COMM_UINT, 0, 0, comm, NULL, NULL,
+                          recv_callback_cancel, MSG_PRIO_HIGH);
 }
 
 void recv_callback_cancel(struct communicator * comm, void * orig_data) {
@@ -1622,6 +1705,29 @@ void alltoallv_rand_callback(struct communicator * comm,
 
   for (unsigned i = 0; i < ref_count; ++i)
     if (buffer[i] != ref_data[i])
+      PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
+  ((unsigned*)orig_data)[0]++;
+}
+
+void alltoallv_char_callback(struct communicator * comm,
+                             struct comm_message message, void * orig_data) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  char * buffer = (char*)(message.buffer);
+
+  if (comm_size != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_BYTE)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    if (buffer[i] != (i%256))
       PUT_ERR("error in message.buffer\n");
 
   if (message.src_rank != comm_rank)

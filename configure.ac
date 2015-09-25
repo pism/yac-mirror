@@ -213,6 +213,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_toy.xml                               \
         input/coupling_aquaplanet.xml                        \
         input/coupling_dummy.xml                             \
+        input/dummyicon.xml                                  \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
         input/mesh_compA_convex.txt                          \

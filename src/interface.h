@@ -124,6 +124,27 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/** Providing a MPI communicator for communication between the component root processes
+
+     @param[in] comp_name1  - name of the first component
+     @param[in] comp_name2  - name of the second component
+     @param[in] local_communicator - returned local communicator
+
+*/
+#ifdef USE_MPI
+     void yac_get_pair_rootcomm ( MPI_Fint *local_communicator, const char * comp_name1, const char * comp_name2 );
+#else
+     void yac_get_pair_rootcomm ( int *local_communicator, const char * comp_name1, const char * comp_name2 );
+#endif
+
+#ifdef USE_MPI
+     void yac_cget_pair_rootcomm ( MPI_Comm *local_communicator, const char * comp_name1, const char * comp_name2 );
+#else
+     void yac_cget_pair_rootcomm ( int *local_communicator, const char * comp_name1, const char * comp_name2 );
+#endif
+
+/* -------------------------------------------------------------------------------- */
+
 /** Elementary definition of the grid.
 
      @param[in] comp_id        - local component ID (from yac_def_comp), handle to the component struct
@@ -464,7 +485,7 @@ void yac_cget_role_of_field_by_id ( int field_id, int *role );
 */
 
 void yac_cget_coupling_timestep_name ( const char * field_name,
-		                               char *timestep_string );
+                                       char *timestep_string );
 
 /* ---------------------------------------------------------------------- */
 
@@ -476,7 +497,7 @@ void yac_cget_coupling_timestep_name ( const char * field_name,
 */
 
 void yac_cget_coupling_timestep_id ( const int field_id,
-		                             char *timestep_string );
+                                     char *timestep_string );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -488,7 +509,7 @@ void yac_cget_coupling_timestep_id ( const int field_id,
 */
 
 void yac_cget_model_timestep_name ( const char * field_name,
-	  		                        char *timestep_string );
+                                    char *timestep_string );
 
 /* -------------------------------------------------------------------------------- */
 
@@ -500,7 +521,7 @@ void yac_cget_model_timestep_name ( const char * field_name,
 */
 
 void yac_cget_model_timestep_id ( int field_id,
-  		                          char *timestep_string );
+                                  char *timestep_string );
 
 /* --------------------------------------------------------------------------------
            auxiliary routines

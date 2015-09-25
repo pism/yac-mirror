@@ -207,6 +207,8 @@ static void recv_global_ids_callback(struct communicator * comm,
     num_values_per_rank[global_ids_rank[i].rank]++;
   }
 
+  free(global_ids_rank);
+
   // distribute global ids to be removed
   yac_comm_alltoallv_callback(global_ids, num_values_per_rank, COMM_INT,
                               temp_data->tag, comm, temp_data,
@@ -310,6 +312,7 @@ yac_exchange_results(struct interpolation_method * method,
                                COMM_PACKED, tags[0], comm, temp_data,
                                recv_global_ids_callback, MSG_PRIO_HIGH);
 
+  free(send_buffer_sizes);
   free(send_buffer);
 }
 
