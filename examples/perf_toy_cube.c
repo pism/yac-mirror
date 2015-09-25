@@ -284,6 +284,17 @@ int main () {
 
   vtk_close(vtk_file);
 
+  free(global_corner_id_rank);
+  free(global_corner_id);
+  free(global_cell_id_rank);
+  free(global_cell_id);
+  free(x_cells);
+  free(y_cells);
+  free(x_vertices);
+  free(y_vertices);
+  free(num_vertices_per_cell);
+  free(cell_to_vertex);
+
   yac_cfinalize();
 
   MPI_Finalize();
