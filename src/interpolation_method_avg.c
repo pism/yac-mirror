@@ -627,10 +627,10 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
-   struct domain * domain =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->domain;
-   unsigned points_idx =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->points_idx;
+   struct interpolation_method_avg * method_avg = (struct interpolation_method_avg*)(data->method_stack[0]);
+
+   struct domain * domain = method_avg->domain;
+   unsigned points_idx = method_avg->points_idx;
 
    unsigned i, j, k;
    unsigned num_tgt_to_src_deps;
@@ -639,7 +639,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    double * weights;
    unsigned num_src_indices;
 
-   unsigned distance_weighted = ((struct interpolation_method_avg*)(data->method_stack[0]))->distance_weighted;
+   unsigned distance_weighted = method_avg->distance_weighted;
 
    num_tgt_to_src_deps = yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
 
@@ -747,8 +747,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    }
 
-   unsigned num_pointsets =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->num_pointsets;
+   unsigned num_pointsets = method_avg->num_pointsets;
 
    unsigned * num_remote_points_;
 
