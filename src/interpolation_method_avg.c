@@ -731,20 +731,44 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
        for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
 
-          double distance_sum = 0.0;
+           double distance_sum = 0.0;
 
-          for (k = 0; k < num_src_per_tgt[i]; ++k)
-            distance_sum += 1.0 / weights[num_src_indices+k];
+           for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-          distance_sum /= distance_sum;
+               if ( weights[num_src_indices+k] > 0.0 ) {
+                   distance_sum += 1.0 / weights[num_src_indices+k];
+               } else {
+                   // go for special case as source and target are at the same location
+                   break;
+               }
+           }
 
-          for (k = 0; k < num_src_per_tgt[i]; ++k) {
-             weights[num_src_indices] = ( 1.0 / weights[num_src_indices] ) * distance_sum;
-             num_src_indices++;
-          }
+           if ( k < num_src_per_tgt[i] ) {
 
+               // special case: source and target at same location
+
+               for ( int jj = 0; jj < num_src_per_tgt[i]; ++jj )
+                 weights[num_src_indices+jj] = 0.0;
+
+               weights[num_src_indices+k] = 1.0;
+
+               num_src_indices++;
+
+           } else {
+
+               // normal case: all points contribute
+
+               for (k = 0; k < num_src_per_tgt[i]; ++k)
+                 distance_sum += 1.0 / weights[num_src_indices+k];
+
+               distance_sum /= distance_sum;
+
+               for (k = 0; k < num_src_per_tgt[i]; ++k) {
+                   weights[num_src_indices] = ( 1.0 / weights[num_src_indices] ) * distance_sum;
+                   num_src_indices++;
+               }
+           }
        }
-
    }
 
    unsigned num_pointsets = method_avg->num_pointsets;
