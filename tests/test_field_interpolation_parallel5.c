@@ -63,7 +63,7 @@
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
 
-#ifdef HAVE_C_NETCDF
+#if defined USE_MPI && defined HAVE_C_NETCDF
 static void
 write_weight_file(char const * file_name, int * src_address, int * tgt_address,
                   double * weights, unsigned num_links);
@@ -208,10 +208,6 @@ unsigned cell_is_on_rank[4][2][6] =
 
 int main (void) {
 
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
-
   generate_ref_weights();
 
   for (unsigned i = 0; i < 4; ++i) {
@@ -251,7 +247,6 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }
 
 void submain_tgt(struct communicator * global_comm,
@@ -727,7 +722,7 @@ generate_ref_weights() {
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
 
-#else // HAVE_C_NETCDF
+#else // defined USE_MPI && defined HAVE_C_NETCDF
 
 int main(void) {
    return EXIT_SKIP_TEST;
