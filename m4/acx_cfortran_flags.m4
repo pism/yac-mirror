@@ -45,8 +45,8 @@ AC_DEFUN([ACX_XLF_QEXTNAME_ADD_APPENDUS],
      [*-ibm-aix*],
      [AC_MSG_CHECKING([if -Dappendus needs to be added to CPPFLAGS for cfortran.h])
       AS_IF([$CC -qversion 2>&1 | grep '^IBM XL C' >/dev/null],
-        [acx_temp_qextname_f77flags=`echo "$F77FLAGS" | sed -n 's/^\(.* \)*-qextname\( .*\)*$/-qextname/;t print;b;: print;p'`
-         acx_temp_qextname_fcflags=`echo "$FCFLAGS" | sed -n 's/^\(.* \)*-qextname\( .*\)*$/-qextname/;t print;b;: print;p'`
+        [acx_temp_qextname_f77flags=`echo "$FFLAGS" | sed -n '/-qextname/{ s/^\(.* \)*-qextname\( .*\)*$/-qextname/;p;}'`
+         acx_temp_qextname_fcflags=`echo "$FCFLAGS" | sed -n '/-qextname/{ s/^\(.* \)*-qextname\( .*\)*$/-qextname/;p;}'`
       dnl pretend the same option as for FC was used if F77 isn't used at all
       dnl also in case a non-xl compiler is used it will append an underscore
          AC_PROVIDE_IFELSE([AC_PROG_F77],,
@@ -75,13 +75,15 @@ AC_DEFUN([_ACX_FIND_CFORTRAN_DEF],
    AC_LANG_CASE([Fortran],[save_FC=$FC ; acx_FC=$FC],
      [Fortran 77],[save_F77=$F77 ; acx_FC=$F77])
    AS_CASE([$host],
-     [x86_64-*-linux-*|i*86-*-linux-*|*-apple-darwin*|ia64-*-linux-*],
+     [x86_64-*-linux-*|i*86-*-linux-*|*-apple-darwin*|ia64-*-linux-*|x86_64-*-freebsd*|i*86-*-freebsd*],
      [acx_temp=`$acx_FC -V 2>&1`
       AS_IF([echo "$acx_temp" | grep '^Copyright.*\(The Portland Group\|NVIDIA CORPORATION\)' >/dev/null],
         [AS_VAR_SET([acx_cf_flag],[-DgFortran])],
         [echo "$acx_temp" | grep '^NAG Fortran Compiler Release' >/dev/null],
         [AS_VAR_SET([acx_cf_flag],[-DNAGf90Fortran])],
         [echo "$acx_temp" | grep '^Intel(R) Fortran.*Compiler' >/dev/null],
+        [AS_VAR_SET([acx_cf_flag],[-DgFortran])],
+        [echo "$acx_temp" | grep '^Cray Fortran' >/dev/null],
         [AS_VAR_SET([acx_cf_flag],[-DgFortran])],
         [acx_temp=`$acx_FC --version 2>&1` \
          && echo $acx_temp | grep '^GNU Fortran' >/dev/null],
@@ -92,7 +94,7 @@ dnl check if compiling with f2c bindings or with default bindings
             AS_IF([echo "]AC_LANG_CASE([Fortran],[$FCFLAGS],
               [Fortran 77],[$FFLAGS])[" | grep '^\(.* \)*-ff2c\( .*\)*$' >/dev/null],
               [AS_VAR_SET([acx_cf_flag],[-Df2cFortran])],
-              [AS_VAR_SET([acx_cf_flag],[-DgFortran])])])]
+              [AS_VAR_SET([acx_cf_flag],[-DgFortran])])])],
         [acx_temp=`$acx_FC -v 2>&1` \
          && echo $acx_temp | grep '^f2c'],
         [AS_VAR_SET([acx_cf_flag],[-Df2cFortran])])],
@@ -115,7 +117,10 @@ AC_DEFUN([ACX_FIND_CFORTRAN_DEF],
      [acx_cv_cf_flag=''
 dnl test if user already provided a flag
       AS_FOR([MACRO],[macro],[pgiFortran NAGf90Fortran f2cFortran hpuxFortran apolloFortran sunFortran IBMR2Fortran CRAYFortran PATHSCALE_COMPILER gFortran mipsFortran DECFortran vmsFortran CONVEXFortran PowerStationFortran AbsoftUNIXFortran AbsoftProFortran SXFortran],
-        [acx_temp=`echo "$CPPFLAGS $CFLAGS" | sed -n 's/^\(.* \)*-D\('"MACRO"'\)\( .*\)*$/\2/;t print;b;:print;p'`
+        [acx_temp=`echo "$CPPFLAGS $CFLAGS" | sed -n 's/^\(.* \)*-D\('"MACRO"'\)\( .*\)*$/\2/;t print
+b
+: print
+p'`
          AS_IF([test x"$acx_temp" != x],
            [AS_IF([test x"$acx_cv_cf_flag" = x],
               [acx_cv_cf_flag="$acx_temp (user-specified)"],
@@ -124,25 +129,31 @@ dnl test if user already provided a flag
 dnl find automatically from machine/compiler
       AS_IF([test x"$acx_cv_cf_flag" = x],
         [AC_PROVIDE_IFELSE([AC_PROG_FC],
-           [AC_LANG_PUSH([Fortran])
-            AS_VAR_PUSHDEF([acx_cf_flag],[acx_cv_]_AC_LANG_ABBREV[_cf_flag])
-            _ACX_FIND_CFORTRAN_DEF
-            AS_VAR_POPDEF([acx_cf_flag])
-            AC_LANG_POP([Fortran])])
+           [AS_IF([test -n "$FC" -a X"$FC" != Xno],
+              [AC_LANG_PUSH([Fortran])
+               AS_VAR_PUSHDEF([acx_cf_flag],[acx_cv_]_AC_LANG_ABBREV[_cf_flag])
+               _ACX_FIND_CFORTRAN_DEF
+               AS_VAR_POPDEF([acx_cf_flag])
+               AC_LANG_POP([Fortran])])])
          AC_PROVIDE_IFELSE([AC_PROG_F77],
-           [AC_LANG_PUSH([Fortran 77])
-            AS_VAR_PUSHDEF([acx_cf_flag],[acx_cv_]_AC_LANG_ABBREV[_cf_flag])
-            _ACX_FIND_CFORTRAN_DEF
-            AS_VAR_POPDEF([acx_cf_flag])
-            AC_LANG_POP([Fortran 77])])
+           [AS_IF([test -n "$F77" -a X"$F77" != Xno],
+              [AC_LANG_PUSH([Fortran 77])
+               AS_VAR_PUSHDEF([acx_cf_flag],[acx_cv_]_AC_LANG_ABBREV[_cf_flag])
+               _ACX_FIND_CFORTRAN_DEF
+               AS_VAR_POPDEF([acx_cf_flag])
+               AC_LANG_POP([Fortran 77])])])
 dnl check f77 flag matches fc flag
          AC_PROVIDE_IFELSE([AC_PROG_F77],
            [AC_PROVIDE_IFELSE([AC_PROG_FC],
               [dnl both FC and F77 are configured
-               AS_IF([test x"$acx_cv_f77_cf_flag" = x"$acx_cv_fc_cf_flag],
+               AS_IF([test -z "$FC" -o X"$FC" != Xno],
+                 [acx_cv_cf_flag="$acx_cv_fc_cf_flag (probed)"],
+                 [test -z "$F77" -o X"$F77" != Xno],
                  [acx_cv_cf_flag="$acx_cv_f77_cf_flag (probed)"],
-                 [AC_MSG_ERROR([cfortran.h flag for $F77 does not match the flag for $FC.
-Have you configured compatible compilers?])])
+                 [AS_IF([test x"$acx_cv_f77_cf_flag" = x"$acx_cv_fc_cf_flag"],
+                    [acx_cv_cf_flag="$acx_cv_f77_cf_flag (probed)"],
+                    [AC_MSG_ERROR([cfortran.h flag for $F77 does not match the flag for $FC.
+Have you configured compatible compilers?])])])
               ])],[acx_cv_cf_flag="$acx_cv_fc_cf_flag (probed)"])
         ])
      ])
