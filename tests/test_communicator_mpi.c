@@ -51,44 +51,44 @@ unsigned num_errors = 0;
 unsigned num_received_messages = 0;
 unsigned num_canceled_messages = 0;
 
-// callback functions passed to comm_recv_callback
+// callback function passed to comm_recv_callback
 void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
 void recv_callback_cancel(struct communicator * comm, void * orig_data);
 void recv_callback_cancel_2(struct communicator * comm, void * orig_data);
 
-// callback functions to test message priorities
+// callback function to test message priorities
 void prio_recv_callback(struct communicator * comm, struct comm_message message,
                         void * user_data);
 
-// callback functions passed to yac_comm_bcast_callback
+// callback function passed to yac_comm_bcast_callback
 void bcast_callback(struct communicator * comm, struct comm_message message,
                     void * orig_data);
 
-// callback functions passed to yac_comm_gatherv_callback
+// callback function passed to yac_comm_gatherv_callback
 void gatherv_callback(struct communicator * comm, struct comm_message message,
                       void * orig_data);
 
-// callback functions passed to yac_comm_allgather_callback
+// callback function passed to yac_comm_allgather_callback
 void allgather_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
 
-// callback functions passed to yac_comm_allgatherv_callback
+// callback function passed to yac_comm_allgatherv_callback
 void allgatherv_callback(struct communicator * comm, struct comm_message message,
                          void * orig_data);
 
-// callback functions passed to yac_comm_scatterv_callback
+// callback function passed to yac_comm_scatterv_callback
 void scatterv_callback(struct communicator * comm, struct comm_message message,
                        void * orig_data);
 
-// callback functions passed to yac_comm_alltoallv_callback
+// callback function passed to yac_comm_alltoallv_callback
 void alltoallv_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
 
-// callback functions passed to yac_comm_alltoallv_callback (in random test)
+// callback function passed to yac_comm_alltoallv_callback (in random test)
 void alltoallv_rand_callback(struct communicator * comm,
                              struct comm_message message, void * orig_data);
 
-// callback functions passed to yac_comm_alltoallv_callback (using character data)
+// callback function passed to yac_comm_alltoallv_callback (using character data)
 void alltoallv_char_callback(struct communicator * comm,
                              struct comm_message message, void * orig_data);
 
@@ -450,6 +450,9 @@ int main (void) {
 
         if (user_data[1] != 1)
           PUT_ERR("error in yac_comm_scatterv_callback\n");
+
+        free(counts);
+        free(data);
       }
 
       { // test alltoallv with callback
@@ -1348,6 +1351,9 @@ int main (void) {
                 if (user_data[1] != 1)
                   PUT_ERR("error in yac_comm_scatterv_callback\n");
             }
+
+            free(counts);
+            free(data);
           }
 
           { // test alltoallv with callback
@@ -1474,6 +1480,7 @@ int main (void) {
                 if (ref_data[0] != 1)
                   PUT_ERR("error in yac_comm_alltoallv_callback\n");
 
+              free(ref_data);
               free(data);
             }
             free(counts);
@@ -1603,6 +1610,7 @@ void allgather_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned count = *(unsigned*)orig_data;
   unsigned * buffer = (unsigned*)(message.buffer);
 
@@ -1616,6 +1624,9 @@ void allgather_callback(struct communicator * comm, struct comm_message message,
     if (buffer[i] != i)
       PUT_ERR("error in message.buffer\n");
 
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
   ((unsigned *)orig_data)[1] = 1;
 }
 
@@ -1623,6 +1634,7 @@ void allgatherv_callback(struct communicator * comm, struct comm_message message
                         void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned count = comm_size * (comm_size + 1) / 2;
   unsigned * buffer = (unsigned*)(message.buffer);
 
@@ -1635,6 +1647,9 @@ void allgatherv_callback(struct communicator * comm, struct comm_message message
   for (unsigned i = 0; i < count; ++i)
     if (buffer[i] != i)
       PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
 
   ((unsigned *)orig_data)[0] = 1;
 }
