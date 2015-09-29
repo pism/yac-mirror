@@ -97,6 +97,12 @@ struct field_interpolation_src_tags {
    unsigned put;
 };
 
+struct link_data_tags {
+  unsigned alltoallv_link_data;
+  unsigned allreduce_num_links;
+  unsigned min_max_allgather;
+};
+
 /**
  * request from target processes for data that needs to be interpolated
  */
@@ -110,49 +116,6 @@ struct field_interpolation_gen_request {
    enum yac_location point_location;
 
    unsigned rank;
-};
-
-struct link {
-
-  int src_index;
-  int tgt_index;
-  double * weights;
-};
-
-struct temp_link_data_tags {
-
-  unsigned link_reorder;
-  unsigned link_reorder_header;
-  unsigned link_gather;
-  unsigned link_gather_header;
-  unsigned min_max;
-};
-
-struct temp_link_data {
-
-  struct temp_link_data_tags tags;
-
-  char * weight_file_name;
-
-  unsigned num_open_msgs;
-
-  unsigned num_io_procs;
-  unsigned io_proc_step;
-
-  unsigned total_num_links;
-  unsigned max_num_weights_per_link;
-
-  int min_tgt_index;
-  int max_tgt_index;
-
-  unsigned * num_links_per_proc;
-  int ** src_indices_per_proc;
-  int ** tgt_indices_per_proc;
-  double ** weights_per_proc;
-  unsigned * max_num_weights_per_link_per_proc;
-
-  unsigned * total_num_links_per_io_proc;
-  unsigned * num_links_per_io_proc;
 };
 
 struct field_interpolation_data_src {
@@ -209,7 +172,7 @@ struct field_interpolation_gen_src {
    unsigned num_interpolation_methods;
 
    struct field_interpolation_gen_src_tags tags;
-   struct temp_link_data_tags link_data_tags;
+   struct link_data_tags link_data_tags;
 
    struct field_interpolation_data_src * interp_data;
 };
@@ -260,23 +223,41 @@ struct temp_recv_init_head_data {
    unsigned contains_point_data_coords;
 };
 
-struct temp_reorder_link_data {
-
-  struct temp_link_data * temp_link_data;
-  unsigned num_links;
-};
-
-struct temp_gather_link_data {
-  struct temp_link_data * temp_link_data;
-  unsigned num_links;
-  unsigned max_num_weights_per_link;
-};
-
 struct temp_tgt_point_location_data {
 
   func_recv_callback callback;
   struct communicator * comm;
   struct temp_point_search_data * search_data;
+};
+
+struct link {
+
+  int src_index;
+  int tgt_index;
+  double * weights;
+};
+
+struct temp_alltoallv_link_data {
+
+  unsigned io_proc_idx;
+  unsigned num_io_procs;
+  unsigned num_weights_per_link;
+  char * weight_file_name;
+  unsigned * num_links_per_io_proc;
+  struct link * links;
+  double * weights;
+  unsigned num_links;
+  struct link_data_tags tags;
+};
+
+struct temp_min_max_data {
+  struct link_data_tags tags;
+  unsigned num_links;
+  unsigned max_num_weights_per_link;
+  unsigned * src_indices;
+  unsigned * tgt_indices;
+  double * weights;
+  char * weight_file_name;
 };
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
@@ -307,11 +288,9 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    char const * str_point_data                 = "point data";
    char const * str_tgt_point_location_recv    = "tgt point location";
 
-   char const * str_link_reorder               = "link reorder";
-   char const * str_link_reorder_header        = "link reorder header";
-   char const * str_link_gather                = "link gather";
-   char const * str_link_gather_header         = "link gather header";
-   char const * str_min_max                    = "min max";
+   char const * str_alltoallv_link_data        = "alltoallv link data";
+   char const * str_allreduce_num_links        = "allreduce num links";
+   char const * str_min_max_allgather          = "allgather min max";
 
    struct global_search * search;
 
@@ -376,24 +355,16 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    interp_src->tags.tgt_point_location_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_link_reorder);
-   interp_src->link_data_tags.link_reorder = yac_get_unique_comm_tag(search_comm, str_buf);
+                       local_field_name, remote_field_name, str_alltoallv_link_data);
+   interp_src->link_data_tags.alltoallv_link_data = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_link_reorder_header);
-   interp_src->link_data_tags.link_reorder_header = yac_get_unique_comm_tag(search_comm, str_buf);
+                       local_field_name, remote_field_name, str_allreduce_num_links);
+   interp_src->link_data_tags.allreduce_num_links = yac_get_unique_comm_tag(search_comm, str_buf);
 
    generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_link_gather);
-   interp_src->link_data_tags.link_gather = yac_get_unique_comm_tag(search_comm, str_buf);
-
-   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_link_gather_header);
-   interp_src->link_data_tags.link_gather_header = yac_get_unique_comm_tag(search_comm, str_buf);
-
-   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_min_max);
-   interp_src->link_data_tags.min_max = yac_get_unique_comm_tag(search_comm, str_buf);
+                       local_field_name, remote_field_name, str_min_max_allgather);
+   interp_src->link_data_tags.min_max_allgather = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -1053,14 +1024,12 @@ static void handle_error(int status) {
  * write link data to file
  */
 static void
-write_links_to_file(char const * file_name, struct link * links,
-                    unsigned num_links, unsigned num_weights_per_link,
-                    unsigned file_link_offset) {
+write_links_to_file(struct temp_alltoallv_link_data * temp_data) {
 
   int ncid, status;
 
   // create file
-  status = nc_open(file_name, NC_WRITE | NC_SHARE, &ncid);
+  status = nc_open(temp_data->weight_file_name, NC_WRITE | NC_SHARE, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
   // inquire variable ids
@@ -1075,6 +1044,9 @@ write_links_to_file(char const * file_name, struct link * links,
 
   // write mapping data
 
+  unsigned num_links = temp_data->num_links;
+  unsigned num_weights_per_link = temp_data->num_weights_per_link;
+  struct link * links = temp_data->links;
   int * src_address = malloc(num_links * sizeof(*src_address));
   int * tgt_address = malloc(num_links * sizeof(*tgt_address));
   double * weights =
@@ -1087,6 +1059,10 @@ write_links_to_file(char const * file_name, struct link * links,
            num_weights_per_link * sizeof(*weights));
   }
 
+  unsigned file_link_offset = 0;
+  for (unsigned i = 0; i < temp_data->io_proc_idx; ++i)
+    file_link_offset += temp_data->num_links_per_io_proc[i];
+
   size_t start[2] = {file_link_offset, 0};
   size_t count[2] = {num_links, num_weights_per_link};
   status = nc_put_vara_int(ncid, var_src_add_id, start, count, src_address);
@@ -1096,177 +1072,26 @@ write_links_to_file(char const * file_name, struct link * links,
   status = nc_put_vara_double(ncid, var_weight_id, start, count, weights);
   if (status != NC_NOERR) handle_error(status);
 
-  free(src_address);
-  free(tgt_address);
-  free(weights);
-
   // close file
   status = nc_close(ncid);
   if (status != NC_NOERR) handle_error(status);
+
+  free(weights);
+  free(tgt_address);
+  free(src_address);
+  free(temp_data->links);
+  free(temp_data->weights);
+  free(temp_data->num_links_per_io_proc);
+  free(temp_data);
 }
 #else
 static void
-write_links_to_file(char const * file_name, struct link * links,
-                    unsigned num_links, unsigned num_weights_per_link,
-                    unsigned file_link_offset) {
+write_links_to_file(struct temp_alltoallv_link_data * temp_data) {
 
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
 #endif // HAVE_C_NETCDF
-
-static int compare_links (const void * a, const void * b)
-{
-  struct link * link_a = (struct link*)a;
-  struct link * link_b = (struct link*)b;
-
-  if (link_a->tgt_index != link_b->tgt_index)
-    return ( link_a->tgt_index - link_b->tgt_index );
-  else
-    return ( link_a->src_index - link_b->src_index );
-}
-
-static void
-reorder_link_data_callback(struct communicator * comm,
-                           struct comm_message msg, void * user_data);
-
-/**
- * receives link data from other io processes
- * once all link data is received, it is sorted among the io processes
- */
-static void
-reorder_link_data_cont_callback(struct communicator * comm,
-                                struct comm_message msg, void * user_data) {
-
-  struct temp_reorder_link_data * temp_data =
-    (struct temp_reorder_link_data *)user_data;
-  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
-  unsigned num_links = temp_data->num_links;
-
-  free(temp_data);
-
-  unsigned idx = msg.src_rank / temp_link_data->io_proc_step;
-
-  int position = 0;
-
-  temp_link_data->src_indices_per_proc[idx] =
-    malloc(num_links * sizeof(**temp_link_data->src_indices_per_proc));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->src_indices_per_proc[idx], num_links,
-                  COMM_INT, comm);
-  temp_link_data->tgt_indices_per_proc[idx] =
-    malloc(num_links * sizeof(**temp_link_data->tgt_indices_per_proc));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->tgt_indices_per_proc[idx], num_links,
-                  COMM_INT, comm);
-  temp_link_data->weights_per_proc[idx] =
-    malloc(num_links * temp_link_data->max_num_weights_per_link *
-           sizeof(**temp_link_data->weights_per_proc));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->weights_per_proc[idx], num_links *
-                  temp_link_data->max_num_weights_per_link, COMM_DBLE, comm);
-  temp_link_data->num_links_per_io_proc[idx] = num_links;
-
-  // if all link data has been receive
-  if (!--(temp_link_data->num_open_msgs)) {
-
-    unsigned idx = msg.dst_rank / temp_link_data->io_proc_step;
-    unsigned num_links = temp_link_data->total_num_links_per_io_proc[idx];
-
-    double * weights =
-      malloc(num_links * temp_link_data->max_num_weights_per_link *
-             sizeof(*weights));
-    struct link * links = malloc(num_links * sizeof(*links));
-
-    for (unsigned i = 0, j = 0; i < temp_link_data->num_io_procs; ++i) {
-
-      for (unsigned k = 0; k < temp_link_data->num_links_per_io_proc[i]; ++k, ++j) {
-
-        links[j].src_index = temp_link_data->src_indices_per_proc[i][k];
-        links[j].tgt_index = temp_link_data->tgt_indices_per_proc[i][k];
-        links[j].weights =
-          weights + j * temp_link_data->max_num_weights_per_link;
-        memcpy(links[j].weights, temp_link_data->weights_per_proc[i] + k,
-               temp_link_data->max_num_weights_per_link * sizeof(*weights));
-      }
-
-      free(temp_link_data->src_indices_per_proc[i]);
-      free(temp_link_data->tgt_indices_per_proc[i]);
-      free(temp_link_data->weights_per_proc[i]);
-    }
-
-    free(temp_link_data->num_links_per_io_proc);
-    free(temp_link_data->src_indices_per_proc);
-    free(temp_link_data->tgt_indices_per_proc);
-    free(temp_link_data->weights_per_proc);
-
-    qsort(links, num_links, sizeof(*links), compare_links);
-
-    unsigned file_link_offset = 0;
-
-    for (unsigned i = 0; i < msg.dst_rank / temp_link_data->io_proc_step; ++i)
-      file_link_offset += temp_link_data->total_num_links_per_io_proc[i];
-    free(temp_link_data->total_num_links_per_io_proc);
-
-    // write link data to file
-    write_links_to_file(temp_link_data->weight_file_name, links, num_links,
-                        temp_link_data->max_num_weights_per_link,
-                        file_link_offset);
-
-    free(temp_link_data);
-    free(links);
-    free(weights);
-  } else {
-
-    // set up new receive for the link data from the other io processes
-    yac_comm_recv_callback(temp_link_data->num_io_procs + 1, COMM_UINT,
-                           COMM_ANYSOURCE,
-                           temp_link_data->tags.link_reorder_header, comm,
-                           temp_link_data, reorder_link_data_callback, NULL,
-                           MSG_PRIO_MIDDLE);
-  }
-}
-
-/**
- * receives information about link data from other io processes
- * sets up receive for actual link data if necessary
- */
-static void
-reorder_link_data_callback(struct communicator * comm,
-                           struct comm_message msg, void * user_data) {
-
-  struct temp_reorder_link_data * temp_data = malloc(1 * sizeof(*temp_data));
-
-  temp_data->temp_link_data = (struct temp_link_data*)user_data;
-
-  unsigned * num_links_per_io_proc = (unsigned *)(msg.buffer);
-
-  for (unsigned i = 0; i < temp_data->temp_link_data->num_io_procs; ++i)
-    temp_data->temp_link_data->total_num_links_per_io_proc[i] +=
-      num_links_per_io_proc[i];
-
-  temp_data->num_links =
-    num_links_per_io_proc[msg.dst_rank /
-                          temp_data->temp_link_data->io_proc_step];
-
-  unsigned recv_buffer_size =
-    num_links_per_io_proc[temp_data->temp_link_data->num_io_procs];
-
-  if (recv_buffer_size > 0)
-    yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
-                           temp_data->temp_link_data->tags.link_reorder,
-                           comm, temp_data, reorder_link_data_cont_callback,
-                           NULL, MSG_PRIO_MIDDLE);
-  else {
-    struct comm_message temp_msg = msg;
-    temp_msg.buffer = malloc(0);
-    temp_msg.type = COMM_PACKED;
-    temp_msg.count = 0;
-    temp_msg.tag = temp_data->temp_link_data->tags.link_reorder;
-    reorder_link_data_cont_callback(comm, temp_msg, temp_data);
-    free(temp_msg.buffer);
-  }
-}
 
 #ifdef HAVE_C_NETCDF
 /**
@@ -1320,343 +1145,6 @@ create_link_file(char const * file_name, unsigned num_links,
 }
 
 #endif // HAVE_C_NETCDF
-
-/**
- * receives the minimum and maximum target index values of all links gathered on
- * the io processes
- */
-static void
-recv_min_max_callback(struct communicator * comm,
-                      struct comm_message msg, void * user_data) {
-
-  struct temp_link_data * temp_link_data = (struct temp_link_data*)user_data;
-
-  int min_tgt_index = ((int*)(msg.buffer))[0];
-  int max_tgt_index = ((int*)(msg.buffer))[1];
-  unsigned total_num_links = ((unsigned*)(msg.buffer))[2];
-  unsigned max_num_weights_per_link = ((unsigned*)(msg.buffer))[3];
-
-  if (temp_link_data->total_num_links == 0) {
-    temp_link_data->min_tgt_index = min_tgt_index;
-    temp_link_data->max_tgt_index = max_tgt_index;
-  } else if (total_num_links > 0) {
-    temp_link_data->min_tgt_index = MIN(min_tgt_index,
-                                        temp_link_data->min_tgt_index);
-    temp_link_data->max_tgt_index = MAX(max_tgt_index,
-                                        temp_link_data->max_tgt_index);
-  }
-
-  temp_link_data->total_num_links += total_num_links;
-  temp_link_data->max_num_weights_per_link =
-    MAX(temp_link_data->max_num_weights_per_link, max_num_weights_per_link);
-
-  // if min/max from all io processes has been receive
-  if (!--(temp_link_data->num_open_msgs)) {
-
-    // if this is the io process with rank 0
-    if (msg.dst_rank == 0) {
-
-      // generate link file (this has to be done before the links to the other
-      // io processes is sent -> file exists before other processes start
-      // writing to is)
-      create_link_file(temp_link_data->weight_file_name,
-                       temp_link_data->total_num_links,
-                       temp_link_data->max_num_weights_per_link);
-    }
-
-    // redistribute link data among io processes and distribute the total number
-    // of points per io process
-
-    
-    unsigned min_tgt_index = temp_link_data->min_tgt_index;
-    unsigned max_tgt_index = temp_link_data->max_tgt_index;
-    unsigned num_link_step = (max_tgt_index - min_tgt_index) /
-                             temp_link_data->num_io_procs + 1;
-
-    unsigned * num_links_per_io_proc = calloc(temp_link_data->num_io_procs + 1,
-                                              sizeof(*num_links_per_io_proc));
-
-    unsigned num_link_msgs =
-      MIN(temp_link_data->io_proc_step,
-          yac_get_comm_size(comm) - yac_get_comm_rank(comm));
-
-    for (unsigned i = 0; i < num_link_msgs; ++i) {
-
-      for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
-
-        ++num_links_per_io_proc[(temp_link_data->tgt_indices_per_proc[i][j] -
-                                 min_tgt_index) / num_link_step];
-      }
-    }
-
-    unsigned * prefix_sum = malloc(temp_link_data->num_io_procs *
-                                   sizeof(*prefix_sum));
-
-    prefix_sum[0] = 0;
-    for (unsigned i = 1; i < temp_link_data->num_io_procs; ++i)
-      prefix_sum[i] = prefix_sum[i-1] + num_links_per_io_proc[i-1];
-
-    unsigned total_num_links =
-      prefix_sum[temp_link_data->num_io_procs - 1] +
-      num_links_per_io_proc[temp_link_data->num_io_procs - 1];
-    unsigned max_num_weights_per_link =
-      temp_link_data->max_num_weights_per_link;
-
-    int * src_indices = malloc(total_num_links * sizeof(*src_indices));
-    int * tgt_indices = malloc(total_num_links * sizeof(*tgt_indices));
-    double * weights = malloc(total_num_links * max_num_weights_per_link *
-                              sizeof(*weights));
-
-    for (unsigned i = 0; i < num_link_msgs; ++i) {
-
-      for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
-
-        unsigned idx = prefix_sum[(temp_link_data->tgt_indices_per_proc[i][j] -
-                                   min_tgt_index) / num_link_step]++;
-
-        src_indices[idx] = temp_link_data->src_indices_per_proc[i][j];
-        tgt_indices[idx] = temp_link_data->tgt_indices_per_proc[i][j];
-        unsigned k = 0;
-        for (;k < temp_link_data->max_num_weights_per_link_per_proc[i]; ++k)
-          weights[idx * max_num_weights_per_link + k] =
-            temp_link_data->weights_per_proc[i][j *
-              temp_link_data->max_num_weights_per_link_per_proc[i] + k];
-
-        for (; k < max_num_weights_per_link; ++k)
-          weights[idx * max_num_weights_per_link + k] = 0.0;
-      }
-
-      free(temp_link_data->src_indices_per_proc[i]);
-      free(temp_link_data->tgt_indices_per_proc[i]);
-      free(temp_link_data->weights_per_proc[i]);
-    }
-    free(temp_link_data->max_num_weights_per_link_per_proc);
-    free(temp_link_data->num_links_per_proc);
-    free(prefix_sum);
-
-    char * send_buffer = NULL;
-    unsigned send_buffer_size = 0;
-
-    // pack and send data for/to each io process
-    for (unsigned i = 0, offset = 0; i < temp_link_data->num_io_procs;
-         offset += num_links_per_io_proc[i++]) {
-
-      unsigned send_size = 0;
-
-      if (num_links_per_io_proc[i] != 0) {
-
-        send_size =
-          yac_comm_pack_size(2 * num_links_per_io_proc[i], COMM_INT, comm) +
-          yac_comm_pack_size(num_links_per_io_proc[i] * max_num_weights_per_link,
-                             COMM_DBLE, comm);
-
-        ENSURE_ARRAY_SIZE(send_buffer, send_buffer_size, send_size);
-
-        int position = 0;
-
-        yac_comm_pack(src_indices + offset, num_links_per_io_proc[i], COMM_INT,
-                      send_buffer, send_buffer_size, &position, comm);
-        yac_comm_pack(tgt_indices + offset, num_links_per_io_proc[i], COMM_INT,
-                      send_buffer, send_buffer_size, &position, comm);
-        yac_comm_pack(weights + offset * max_num_weights_per_link,
-                      num_links_per_io_proc[i] * max_num_weights_per_link,
-                      COMM_DBLE, send_buffer, send_buffer_size, &position, comm);
-      }
-
-      num_links_per_io_proc[temp_link_data->num_io_procs] = send_size;
-
-      unsigned rank = i * temp_link_data->io_proc_step;
-
-      if (send_size > 0)
-        yac_comm_bsend(send_buffer, send_size, COMM_PACKED, rank,
-                       temp_link_data->tags.link_reorder, comm);
-
-      yac_comm_bsend(num_links_per_io_proc, temp_link_data->num_io_procs + 1,
-                     COMM_UINT, rank, temp_link_data->tags.link_reorder_header,
-                     comm);
-    }
-
-    free(src_indices);
-    free(tgt_indices);
-    free(weights);
-
-    temp_link_data->src_indices_per_proc =
-      realloc(temp_link_data->src_indices_per_proc,
-              temp_link_data->num_io_procs *
-              sizeof(*(temp_link_data->src_indices_per_proc)));
-    temp_link_data->tgt_indices_per_proc =
-      realloc(temp_link_data->tgt_indices_per_proc,
-              temp_link_data->num_io_procs *
-              sizeof(*(temp_link_data->tgt_indices_per_proc)));
-    temp_link_data->weights_per_proc =
-      realloc(temp_link_data->weights_per_proc,
-              temp_link_data->num_io_procs *
-              sizeof(*(temp_link_data->weights_per_proc)));
-    temp_link_data->total_num_links_per_io_proc =
-      calloc(temp_link_data->num_io_procs,
-             sizeof(*(temp_link_data->total_num_links_per_io_proc)));
-    temp_link_data->num_links_per_io_proc = num_links_per_io_proc;
-    temp_link_data->num_open_msgs = temp_link_data->num_io_procs;
-
-    free(send_buffer);
-
-    // set up receive for the link data from the other io processes
-    yac_comm_recv_callback(temp_link_data->num_io_procs + 1, COMM_UINT,
-                           COMM_ANYSOURCE,
-                           temp_link_data->tags.link_reorder_header, comm,
-                           temp_link_data, reorder_link_data_callback, NULL,
-                           MSG_PRIO_MIDDLE);
-  }
-}
-
-static void
-gather_link_data_callback(struct communicator * comm,
-                          struct comm_message msg, void * user_data);
-
-/**
- * gathers link data on io processes
- * receive actual link data
- */
-static void
-gather_link_data_cont_callback(struct communicator * comm,
-                               struct comm_message msg, void * user_data) {
-
-  struct temp_gather_link_data * temp_data =
-    (struct temp_gather_link_data *)user_data;
-
-  struct temp_link_data * temp_link_data = temp_data->temp_link_data;
-  unsigned num_links = temp_data->num_links;
-  unsigned max_num_weights_per_link = temp_data->max_num_weights_per_link;
-
-  free(temp_data);
-
-  unsigned idx = msg.src_rank - msg.dst_rank;
-  int position = 0;
-
-  temp_link_data->num_links_per_proc[idx] = num_links;
-  temp_link_data->max_num_weights_per_link_per_proc[idx] =
-    max_num_weights_per_link;
-  temp_link_data->src_indices_per_proc[idx] =
-    malloc(num_links * sizeof(**(temp_link_data->src_indices_per_proc)));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->src_indices_per_proc[idx], num_links,
-                  COMM_INT, comm);
-  temp_link_data->tgt_indices_per_proc[idx] =
-    malloc(num_links * sizeof(**(temp_link_data->tgt_indices_per_proc)));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->tgt_indices_per_proc[idx], num_links,
-                  COMM_INT, comm);
-  temp_link_data->weights_per_proc[idx] =
-    malloc(num_links * max_num_weights_per_link *
-           sizeof(**(temp_link_data->weights_per_proc)));
-  yac_comm_unpack(msg.buffer, msg.count, &position,
-                  temp_link_data->weights_per_proc[idx],
-                  num_links * max_num_weights_per_link, COMM_DBLE, comm);
-
-  // if all messages have been received
-  if (!--(temp_link_data->num_open_msgs)) {
-
-    unsigned num_msgs = MIN(temp_link_data->io_proc_step,
-                            yac_get_comm_size(comm) - yac_get_comm_rank(comm));
-
-    unsigned total_num_links = 0, max_num_weights_per_link = 0;
-    int min_tgt_index = 0, max_tgt_index = 0;
-
-    for (unsigned i = 0; i < num_msgs; ++i) {
-
-      total_num_links += temp_link_data->num_links_per_proc[i];
-
-      if (temp_link_data->num_links_per_proc[i] > 0) {
-
-        min_tgt_index = temp_link_data->tgt_indices_per_proc[i][0];
-        max_tgt_index = temp_link_data->tgt_indices_per_proc[i][0];
-      }
-    }
-
-    if (total_num_links > 0){
-
-      // find min and max target index
-      for (unsigned i = 0; i < num_msgs; ++i) {
-
-        max_num_weights_per_link =
-          MAX(max_num_weights_per_link,
-              temp_link_data->max_num_weights_per_link_per_proc[i]);
-
-        for (unsigned j = 0; j < temp_link_data->num_links_per_proc[i]; ++j) {
-
-          min_tgt_index = MIN(min_tgt_index,
-                              temp_link_data->tgt_indices_per_proc[i][j]);
-          max_tgt_index = MAX(max_tgt_index,
-                              temp_link_data->tgt_indices_per_proc[i][j]);
-        }
-      }
-    }
-
-    temp_link_data->min_tgt_index = min_tgt_index;
-    temp_link_data->max_tgt_index = max_tgt_index;
-    temp_link_data->max_num_weights_per_link = max_num_weights_per_link;
-    temp_link_data->total_num_links = 0;
-    temp_link_data->num_open_msgs = temp_link_data->num_io_procs;
-
-    int min_max_msg[4] = {min_tgt_index, max_tgt_index, total_num_links,
-                          max_num_weights_per_link};
-
-    for (unsigned i = 0; i < temp_link_data->num_io_procs; ++i) {
-
-      unsigned rank = i * temp_link_data->io_proc_step;
-
-      yac_comm_bsend(min_max_msg, 4, COMM_INT, rank,
-                     temp_link_data->tags.min_max, comm);
-      yac_comm_recv_callback(4, COMM_INT, rank, temp_link_data->tags.min_max,
-                             comm, temp_link_data, recv_min_max_callback,
-                             NULL, MSG_PRIO_MIDDLE);
-    }
-  } else {
-
-    // set up receive for gathering of link data
-    yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
-                           temp_link_data->tags.link_gather_header, comm,
-                           temp_link_data, gather_link_data_callback, NULL,
-                           MSG_PRIO_MIDDLE);
-  }
-}
-
-/**
- * gathers information on link data on io processes
- * sets up receive for actual link data if required
- */
-static void
-gather_link_data_callback(struct communicator * comm,
-                          struct comm_message msg, void * user_data) {
-
-  struct temp_gather_link_data * temp_data = malloc(1 * sizeof(*temp_data));
-
-  temp_data->temp_link_data = (struct temp_link_data*)user_data;
-
-  temp_data->num_links = ((unsigned*)(msg.buffer))[0];
-  temp_data->max_num_weights_per_link = ((unsigned*)(msg.buffer))[1];
-
-  unsigned buffer_size = ((unsigned*)(msg.buffer))[2];
-
-  if (buffer_size > 0) {
-
-    // set up receive for link data
-    yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
-                           temp_data->temp_link_data->tags.link_gather, comm,
-                           temp_data, gather_link_data_cont_callback, NULL,
-                           MSG_PRIO_MIDDLE);
-  } else {
-
-     struct comm_message temp_msg = msg;
-
-     temp_msg.buffer = malloc(0);
-     temp_msg.type = COMM_PACKED;
-     temp_msg.count = 0;
-     temp_msg.tag = temp_data->temp_link_data->tags.link_gather;
-     gather_link_data_cont_callback(comm, temp_msg, temp_data);
-     free(temp_msg.buffer);
-  }
-}
 
 /**
  * exchanges required halo data between source processes in the put operation
@@ -1758,6 +1246,244 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       }
    }
    free(recv_buffer);
+}
+
+static void allreduce_num_links_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_alltoallv_link_data * temp_data =
+    (struct temp_alltoallv_link_data *)user_data;
+
+  unsigned buffer_size = temp_data->num_io_procs * sizeof(unsigned);
+  unsigned * num_links_per_io_proc = malloc(buffer_size);
+  memcpy(num_links_per_io_proc, msg.buffer, buffer_size);
+  temp_data->num_links_per_io_proc = num_links_per_io_proc;
+
+  // if the links have already been received
+  if (temp_data->links != NULL)
+    write_links_to_file(temp_data);
+}
+
+static int compare_links (const void * a, const void * b) {
+  struct link * link_a = (struct link*)a;
+  struct link * link_b = (struct link*)b;
+
+  if (link_a->tgt_index != link_b->tgt_index)
+    return ( link_a->tgt_index - link_b->tgt_index );
+  else
+    return ( link_a->src_index - link_b->src_index );
+}
+
+static void alltoallv_link_data_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_alltoallv_link_data * temp_data =
+    (struct temp_alltoallv_link_data *)user_data;
+
+  unsigned num_weights_per_link = temp_data->num_weights_per_link;
+
+  unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm) +
+                                  yac_comm_pack_size(num_weights_per_link,
+                                                     COMM_DBLE, comm);
+  unsigned num_links = msg.count / buffer_size_per_link;
+
+  temp_data->num_links = num_links;
+
+  if (msg.count % buffer_size_per_link)
+    yac_internal_abort_message("ERROR(alltoallv_link_data_callback): "
+                               "invalid buffer size", __FILE__, __LINE__);
+
+  struct link * links = malloc(num_links * sizeof(*links));
+  double * weights =
+    malloc(num_links * num_weights_per_link * sizeof(*weights));
+
+  int position = 0;
+
+  for (unsigned i = 0; i < num_links; ++i) {
+
+    yac_comm_unpack(msg.buffer, msg.count, &position, &(links[i].src_index), 1,
+                    COMM_INT, comm);
+    yac_comm_unpack(msg.buffer, msg.count, &position, &(links[i].tgt_index), 1,
+                    COMM_INT, comm);
+    links[i].weights = weights + i * num_weights_per_link;
+    yac_comm_unpack(msg.buffer, msg.count, &position, links[i].weights,
+                    num_weights_per_link, COMM_DBLE, comm);
+  }
+
+  qsort(links, num_links, sizeof(*links), compare_links);
+
+  // remark: the assignment of the following points needs to be done after the
+  //         unpacking is completed, otherwise a race condition with
+  //         allreduce_num_links_callback might occure
+  temp_data->links = links;
+  temp_data->weights = weights;
+
+  // if the number of links per io proc is known
+  if (temp_data->num_links_per_io_proc != NULL)
+    write_links_to_file(temp_data);
+}
+
+static void allgather_min_max_callback(struct communicator * comm,
+                                       struct comm_message msg,
+                                       void * user_data) {
+
+  struct temp_min_max_data * temp_data = (struct temp_min_max_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  int * min_max_msgs = (int*)(msg.buffer);
+
+  int min_tgt_index = min_max_msgs[0];
+  int max_tgt_index = min_max_msgs[1];
+  unsigned total_num_links = min_max_msgs[2];
+  unsigned max_num_weights_per_link = min_max_msgs[3];
+
+  min_max_msgs += 4;
+
+  // compute global values
+  for (unsigned i = 1; i < comm_size; ++i, min_max_msgs += 4) {
+    if (min_max_msgs[0] < min_tgt_index) min_tgt_index = min_max_msgs[0];
+    if (min_max_msgs[1] > max_tgt_index) max_tgt_index = min_max_msgs[1];
+    total_num_links += min_max_msgs[2];
+    if (min_max_msgs[3] > max_num_weights_per_link)
+      max_num_weights_per_link = min_max_msgs[3];
+  }
+
+  // if this is root
+  if (msg.dst_rank == 0) {
+
+    create_link_file(temp_data->weight_file_name, total_num_links,
+                     max_num_weights_per_link);
+  }
+
+  // redistribute link data among the io procs
+
+  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  unsigned is_io_proc = !(comm_rank % io_proc_step);
+
+  unsigned num_link_step = (max_tgt_index - min_tgt_index) / num_io_procs + 1;
+
+  unsigned * num_links_per_io_proc =
+    calloc(num_io_procs, sizeof(*num_links_per_io_proc));
+  unsigned * send_buffer_size_per_proc =
+    calloc(comm_size, sizeof(*send_buffer_size_per_proc));
+  int * positions = malloc(num_io_procs * sizeof(*positions));
+
+  for (unsigned i = 0; i < temp_data->num_links; ++i)
+    ++num_links_per_io_proc[(temp_data->tgt_indices[i] - min_tgt_index) /
+                            num_link_step];
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    send_buffer_size_per_proc[i * io_proc_step] =
+      num_links_per_io_proc[i] * (
+        yac_comm_pack_size(2, COMM_INT, comm) +
+        yac_comm_pack_size(max_num_weights_per_link, COMM_DBLE, comm));
+  }
+
+  positions[0] = 0;
+  for (unsigned i = 1; i < num_io_procs; ++i)
+    positions[i] = positions[i-1] +
+                   send_buffer_size_per_proc[(i-1) * io_proc_step];
+
+  unsigned send_buffer_size = yac_comm_pack_size(temp_data->num_links * 2,
+                                                 COMM_INT, comm) +
+                              yac_comm_pack_size(temp_data->num_links *
+                                                 max_num_weights_per_link,
+                                                 COMM_DBLE, comm);
+  void * send_buffer = malloc(send_buffer_size);
+
+  double * dummy_weights = NULL;
+
+  if (temp_data->max_num_weights_per_link < max_num_weights_per_link) {
+    dummy_weights = malloc((max_num_weights_per_link -
+                            temp_data->max_num_weights_per_link) *
+                           sizeof(*dummy_weights));
+    for (unsigned i = 0; i < max_num_weights_per_link -
+                             temp_data->max_num_weights_per_link; ++i)
+      dummy_weights[i] = 0.0;
+  }
+
+  for(unsigned i = 0; i < temp_data->num_links; ++i) {
+
+    unsigned io_proc_idx =
+      (temp_data->tgt_indices[i] - min_tgt_index) / num_link_step;
+
+    yac_comm_pack(temp_data->src_indices + i, 1, COMM_INT, send_buffer,
+                  send_buffer_size, positions + io_proc_idx, comm);
+    yac_comm_pack(temp_data->tgt_indices + i, 1, COMM_INT, send_buffer,
+                  send_buffer_size, positions + io_proc_idx, comm);
+    yac_comm_pack(temp_data->weights + i * temp_data->max_num_weights_per_link,
+                  temp_data->max_num_weights_per_link, COMM_DBLE, send_buffer,
+                  send_buffer_size, positions + io_proc_idx, comm);
+
+    if (temp_data->max_num_weights_per_link < max_num_weights_per_link)
+      yac_comm_pack(dummy_weights, max_num_weights_per_link -
+                    temp_data->max_num_weights_per_link, COMM_DBLE, send_buffer,
+                    send_buffer_size_per_proc[io_proc_idx * io_proc_step],
+                    positions + io_proc_idx, comm);
+  }
+
+  // the following is just to ensure that the packing does not leave any holes
+  // in the send buffer (should theoretically never happen)
+  char * to_buffer = send_buffer;
+  int buffer_start = 0;
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    unsigned packed_size = positions[i] - buffer_start;
+    char * from_buffer = send_buffer + buffer_start;
+    buffer_start += send_buffer_size_per_proc[i * io_proc_step];
+    send_buffer_size_per_proc[i * io_proc_step] = packed_size;
+    // should never happen
+    if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+    to_buffer += packed_size;
+  }
+
+  char * weight_file_name = temp_data->weight_file_name;
+  struct link_data_tags tags = temp_data->tags;
+  free(temp_data->src_indices);
+  free(temp_data->tgt_indices);
+  free(temp_data->weights);
+  free(temp_data);
+
+  {
+    struct temp_alltoallv_link_data * temp_data;
+
+    if (is_io_proc) {
+      temp_data = malloc(1 * sizeof(*temp_data));
+      temp_data->io_proc_idx = comm_rank / io_proc_step;
+      temp_data->num_io_procs = num_io_procs;
+      temp_data->num_weights_per_link = max_num_weights_per_link;
+      temp_data->weight_file_name = weight_file_name;
+      temp_data->num_links_per_io_proc = NULL;
+      temp_data->links = NULL;
+      temp_data->weights = NULL;
+      temp_data->tags = tags;
+    } else {
+      temp_data = NULL;
+    }
+
+    // gather link data
+    yac_comm_alltoallv_callback(send_buffer, send_buffer_size_per_proc,
+                                COMM_PACKED, tags.alltoallv_link_data, comm,
+                                temp_data,
+                                (is_io_proc)?alltoallv_link_data_callback:NULL,
+                                MSG_PRIO_MIDDLE);
+
+    // determine number of links per io process
+    yac_comm_allreduce_callback(num_links_per_io_proc, num_io_procs, COMM_UINT,
+                                COMM_SUM, tags.allreduce_num_links, comm,
+                                temp_data,
+                                (is_io_proc)?allreduce_num_links_callback:NULL,
+                                MSG_PRIO_MIDDLE);
+  }
+
+  free(dummy_weights);
+  free(send_buffer);
+  free(positions);
+  free(send_buffer_size_per_proc);
+  free(num_links_per_io_proc);
 }
 
 static void
@@ -1882,91 +1608,46 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   free(src_indices_per_plan);
   free(weights_per_plan);
 
-  //------------------------------
-  // reorder link data on io procs
-  //------------------------------
+  int min_tgt_index = 0;
+  int max_tgt_index = 0;
 
-  struct communicator * halo_comm =
-    interp_src->interp_data->halo_comm;
+  if (num_links > 0) {
 
-  unsigned comm_size = yac_get_comm_size(halo_comm);
-  unsigned comm_rank = yac_get_comm_rank(halo_comm);
-  
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
-  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  unsigned is_io_proc = !(comm_rank % io_proc_step);
+    min_tgt_index = tgt_indices[0];
+    max_tgt_index = tgt_indices[0];
 
-  if (is_io_proc) {
-
-    // collect link data on io processes
-
-    struct temp_link_data * temp_link_data =
-      malloc(1 * sizeof(*temp_link_data));
-
-    temp_link_data->tags = interp_src->link_data_tags;
-    temp_link_data->num_open_msgs = MIN(io_proc_step, comm_size - comm_rank);
-    temp_link_data->io_proc_step = io_proc_step;
-    temp_link_data->num_io_procs = num_io_procs;
-    temp_link_data->num_links_per_proc =
-      calloc(temp_link_data->num_open_msgs,
-             sizeof(*temp_link_data->num_links_per_proc));
-    temp_link_data->max_num_weights_per_link_per_proc =
-      calloc(temp_link_data->num_open_msgs,
-             sizeof(*temp_link_data->max_num_weights_per_link_per_proc));
-    temp_link_data->src_indices_per_proc =
-      calloc(temp_link_data->num_open_msgs,
-             sizeof(*temp_link_data->src_indices_per_proc));
-    temp_link_data->tgt_indices_per_proc =
-      calloc(temp_link_data->num_open_msgs,
-             sizeof(*temp_link_data->tgt_indices_per_proc));
-    temp_link_data->weights_per_proc =
-      calloc(temp_link_data->num_open_msgs,
-             sizeof(*temp_link_data->weights_per_proc));
-    temp_link_data->weight_file_name =
-      interp_src->weight_file_name;
-
-    // set up receive for gathering of link data
-    yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
-                           temp_link_data->tags.link_gather_header, halo_comm,
-                           temp_link_data, gather_link_data_callback, NULL,
-                           MSG_PRIO_MIDDLE);
+    for (unsigned i = 0; i < num_links; ++i) {
+      if (tgt_indices[i] < min_tgt_index) min_tgt_index = tgt_indices[i];
+      else if (tgt_indices[i] > max_tgt_index) max_tgt_index = tgt_indices[i];
+    }
+  } else {
+    min_tgt_index = 0;
+    max_tgt_index = 0;
   }
 
-  // send links to the io process responsible for the local process
-  {
-    int buffer_size =
-      yac_comm_pack_size(2 * num_links, COMM_INT, halo_comm) +
-      yac_comm_pack_size(num_links * max_num_weights_per_link, COMM_DBLE,
-                         halo_comm);
+  //--------------------------------------------------------------------------
+  // allgather min/max tgt index, max num weights per file and num links,
+  // afterwards redistribute link data among io procs
+  //--------------------------------------------------------------------------
 
-    void * buffer = malloc(buffer_size);
+  struct temp_min_max_data * temp_data = malloc(1 * sizeof(*temp_data));
 
-    int position = 0;
+  temp_data->tags = interp_src->link_data_tags;
+  temp_data->num_links = num_links;
+  temp_data->max_num_weights_per_link = max_num_weights_per_link;
+  temp_data->src_indices = src_indices;
+  temp_data->tgt_indices = tgt_indices;
+  temp_data->weights = weights;
+  temp_data->weight_file_name = interp_src->weight_file_name;
 
-    yac_comm_pack(src_indices, num_links, COMM_INT, buffer, buffer_size,
-                  &position, halo_comm);
-    yac_comm_pack(tgt_indices, num_links, COMM_INT, buffer, buffer_size,
-                  &position, halo_comm);
-    yac_comm_pack(weights, num_links * max_num_weights_per_link, COMM_DBLE,
-                  buffer, buffer_size, &position, halo_comm);
+  int min_max_msg[4] = {min_tgt_index, max_tgt_index, num_links,
+                        max_num_weights_per_link};
 
-    unsigned io_proc_rank = comm_rank - (comm_rank%io_proc_step);
-
-    if (buffer_size > 0)
-      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, io_proc_rank,
-                     interp_src->link_data_tags.link_gather, halo_comm);
-
-    unsigned header[3] = {num_links, max_num_weights_per_link, buffer_size};
-
-    yac_comm_bsend(header, 3, COMM_UINT, io_proc_rank,
-                   interp_src->link_data_tags.link_gather_header, halo_comm);
-
-    free(buffer);
-  }
-
-  free(src_indices);
-  free(tgt_indices);
-  free(weights);
+  // allgather min_max_msg's
+  yac_comm_allgather_callback(min_max_msg, 4, COMM_INT,
+                              temp_data->tags.min_max_allgather,
+                              interp_src->interp_data->halo_comm, temp_data,
+                              allgather_min_max_callback, MSG_PRIO_MIDDLE);
 }
 
 /**
@@ -2242,15 +1923,11 @@ field_interpolation_gen_src_enddef(
       write_interpolation_to_file(interp_src);
 
       while (yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.link_gather_header) ||
+                           interp_src->link_data_tags.alltoallv_link_data) ||
              yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.link_gather) ||
+                           interp_src->link_data_tags.allreduce_num_links) ||
              yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.min_max) ||
-             yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.link_reorder_header) ||
-             yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.link_reorder));
+                           interp_src->link_data_tags.min_max_allgather));
    }
 }
 
@@ -2452,4 +2129,3 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
 
    free(interpolation);
 }
-
