@@ -970,6 +970,22 @@ static void comm_gatherv_callback_local(void * send_buffer, unsigned * counts,
   }
 }
 
+static void final_allgather_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct temp_allgather_data * temp_data =
+    (struct temp_allgather_data*)user_data;
+
+  msg.src_rank = msg.dst_rank;
+
+  if (temp_data->allgather_callback != NULL)
+    temp_data->allgather_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->buffer);
+  free(temp_data);
+}
+
 static void first_phase_allgather_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
@@ -998,11 +1014,8 @@ static void first_phase_allgather_callback(struct communicator * comm,
 
     comm_bcast_callback_local(temp_data->buffer, temp_data->count *
                               get_comm_size_local(comm), temp_data->data_type,
-                              0, temp_data->tag, comm, temp_data->user_data,
-                              temp_data->allgather_callback,
-                              temp_data->priority);
-    free(temp_data->buffer);
-    free(temp_data);
+                              0, temp_data->tag, comm, temp_data,
+                              final_allgather_callback, temp_data->priority);
 
   } else {
 
@@ -1043,10 +1056,32 @@ static void comm_allgather_callback_local(void * send_buffer, unsigned count,
 
   } else {
 
+    struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->buffer = NULL;
+    temp_data->user_data = user_data;
+    temp_data->allgather_callback = allgather_callback;
+
     comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
-                              data_type, 0, tag, comm, user_data,
-                              allgather_callback, priority);
+                              data_type, 0, tag, comm, temp_data,
+                              final_allgather_callback, priority);
   }
+}
+
+static void final_allgatherv_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct temp_allgatherv_data * temp_data =
+    (struct temp_allgatherv_data*)user_data;
+
+  msg.src_rank = msg.dst_rank;
+
+  if (temp_data->allgatherv_callback != NULL)
+    temp_data->allgatherv_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->counts);
+  free(temp_data->buffer);
+  free(temp_data);
 }
 
 static void first_phase_allgatherv_callback(struct communicator * comm,
@@ -1085,12 +1120,8 @@ static void first_phase_allgatherv_callback(struct communicator * comm,
     for (unsigned i = 0; i < comm_size; ++i) count += temp_data->counts[i];
 
     comm_bcast_callback_local(temp_data->buffer, count, temp_data->data_type,
-                              0, msg.tag, comm, temp_data->user_data,
-                              temp_data->allgatherv_callback,
-                              temp_data->priority);
-    free(temp_data->buffer);
-    free(temp_data->counts);
-    free(temp_data);
+                              0, msg.tag, comm, temp_data,
+                              final_allgatherv_callback, temp_data->priority);
 
   } else {
 
@@ -1141,12 +1172,18 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
 
   } else {
 
+    struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->counts = NULL;
+    temp_data->buffer = NULL;
+    temp_data->user_data = user_data;
+    temp_data->allgatherv_callback = allgatherv_callback;
+
     // gather data on rank 0
     comm_bsend_local(send_buffer, counts[comm_rank], data_type, 0, tag, comm);
 
     comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
-                              data_type, 0, tag, comm, user_data,
-                              allgatherv_callback, priority);
+                              data_type, 0, tag, comm, temp_data,
+                              final_allgatherv_callback, priority);
   }
 }
 
