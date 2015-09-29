@@ -1,20 +1,26 @@
 package de.mpg.mpimet.yacgui.ui;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.utils.Align;
@@ -29,6 +35,9 @@ public class CouplingGui extends JFrame {
 	// window size: we use the standard of SVGA (800x600)
 	private static final int WIDTH = 800;
 	private static final int HEIGHT = 600;
+	
+	private static final int DIALOG_WIDTH = 450;
+	private static final int DIALOG_HEIGHT = 300;
 	
 	// menu indices
 	private static final int MENU_FILE_INDEX = 0;
@@ -360,5 +369,41 @@ public class CouplingGui extends JFrame {
 		menuBar.add(fileMenu, MENU_FILE_INDEX);
 		menuBar.add(coupleMenu, MENU_COUPLE_INDEX);
 		setJMenuBar(menuBar);
+	}
+
+	public void showSelectProperXmlFileDialog(String message) {
+		JOptionPane.showMessageDialog(this, "The selected xml file doesn't seem to be appropriate. " 
+				+ message, "Warning", JOptionPane.WARNING_MESSAGE);
+	}
+
+	public void showCouldntParseXmlFileDialog(String xsdMessages) {
+		
+		JPanel dialogPanel = new JPanel();
+		dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.PAGE_AXIS));
+		dialogPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+		String dialogMessage = "The selected xml file couldn't be parsed.\n";
+		if (xsdMessages == null) {
+			dialogMessage += "For more details provide with corresponding xsd file in the same directory.";
+			dialogPanel.add(new JLabel(dialogMessage));
+		} else {
+			dialogPanel.setPreferredSize(new Dimension(DIALOG_WIDTH, DIALOG_HEIGHT));
+			dialogMessage += "Logs from xsd validation:";
+			dialogPanel.add(new JLabel(dialogMessage));
+			
+			
+			JTextArea message = new JTextArea(xsdMessages);
+            // make it look & act like a label
+            message.setWrapStyleWord(true);
+            message.setLineWrap(true);
+            message.setEditable(false);
+            message.setFocusable(false);
+            message.setOpaque(false);
+			
+			JScrollPane scrollPane = new JScrollPane(message);
+			dialogPanel.add(scrollPane);
+		}
+		
+		JOptionPane.showMessageDialog(this, dialogPanel, "Warning", JOptionPane.WARNING_MESSAGE);
 	}
 }

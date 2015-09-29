@@ -23,7 +23,7 @@ import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog.SelectComponentsDialogActionsListener;
 import de.mpg.mpimet.yacgui.utils.Align;
-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler.XmlType;
@@ -132,12 +132,16 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			return;
 		}
 
-		Coupling coupling;
+		Coupling coupling = null;
+		XmlDomHandler domHandler = null;
 		try {
-			XmlDomHandler domHandler = new XmlDomHandler(couplingFile.getPath(), XmlType.COUPLING);
+			domHandler = new XmlDomHandler(couplingFile.getPath(), XmlType.COUPLING);
 			coupling = domHandler.buildCoupling();
-		} catch (XmlDomHandlerException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+		} catch (XmlDomHandlerException e) { //bad xml: not expected root element
+			gui.showSelectProperXmlFileDialog(e.getMessage());
+			return;
+		} catch (Exception e) {
+			handleDomParsingException(domHandler);
 			return;
 		}
 
@@ -148,7 +152,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		updateGlassPaneWithConnections();
 		
 		saveFileInfo(couplingFile);
-		ConsoleErrorHandler.verbose("Couple has been loaded into GUI.");
+		Logger.logInfo("Couple has been loaded into GUI.");
 
 		goToStateFullyLoaded();
 		
@@ -207,11 +211,15 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			}
 			
 			Component component = null;
+			XmlDomHandler domHandler = null;
 			try {
-				XmlDomHandler domHandler = new XmlDomHandler(file.getPath(), XmlType.COMPONENT);
+				domHandler = new XmlDomHandler(file.getPath(), XmlType.COMPONENT);
 				component = domHandler.buildComponent();
 			} catch (XmlDomHandlerException e) {
-				ConsoleErrorHandler.error(e.getMessage());
+				gui.showSelectProperXmlFileDialog(e.getMessage());
+				continue;
+			} catch (Exception e) {
+				handleDomParsingException(domHandler);
 				continue;
 			}
 			
@@ -279,6 +287,14 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		updateSelectComponentDialogIfExist();
 	}
 	
+	private void handleDomParsingException(XmlDomHandler domHandler) {
+		String xsdMessages = null;
+		if (domHandler.isCorrespondingXsdFileAvailable()) {
+			xsdMessages = domHandler.getErrorHandlerMessages();
+		}
+		gui.showCouldntParseXmlFileDialog(xsdMessages);
+	}
+
 	private boolean checkIdenticalComponents(Component component) {
 		if (model.getCoupling().getComponentsMap().size() > 0) {
 			Map<Integer, Component> componentsMap = model.getCoupling().getComponentsMap();
@@ -390,18 +406,13 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			fileStatus = new FileStatus(gui);
 		}
 		
-		try {
-			model.getCoupling().setDates(gui.getSettingsPanel().getDates());
-			model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
-			model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
+		model.getCoupling().setDates(gui.getSettingsPanel().getDates());
+		model.getCoupling().setStdoutRedirect(gui.getSettingsPanel().isStdoutRedirect());
+		model.getCoupling().setRootRedirect(gui.getSettingsPanel().isRootRedirect());
 
-			XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
-			
-			fileStatus.save();
-		} catch (XmlDomHandlerException e) {
-			ConsoleErrorHandler.error(e.getMessage());
-			return;
-		}
+		XmlDomHandler.writeCouplingToFile(saveDestination, model.getCoupling());
+		
+		fileStatus.save();
 	}
 	
 	public void setTimestepUnit(TimestepUnit unit) {

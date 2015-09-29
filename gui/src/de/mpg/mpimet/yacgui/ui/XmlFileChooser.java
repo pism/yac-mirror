@@ -7,7 +7,7 @@ import javax.swing.JPanel;
 import javax.swing.filechooser.FileFilter;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+import de.mpg.mpimet.yacgui.utils.Logger;
 
 /**
  * File chooser for opening XML files.
@@ -46,7 +46,7 @@ public class XmlFileChooser {
 				lastUsedDirectory = files[0].getParentFile();
 			}
 		} else if (status == JFileChooser.CANCEL_OPTION) {
-			ConsoleErrorHandler.verbose(CANCEL_LOG);
+			Logger.logInfo(CANCEL_LOG);
 		}
 		return files;
 	}
@@ -82,7 +82,7 @@ public class XmlFileChooser {
 				lastUsedFileName =  destinationFile.getName();
 			}
 		} else if (status == JFileChooser.CANCEL_OPTION) {
-			ConsoleErrorHandler.verbose(CANCEL_LOG);
+			Logger.logInfo(CANCEL_LOG);
 		}
 		return destinationFile;
 	}

@@ -7,7 +7,7 @@ import java.util.Set;
 
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.utils.Align;
-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
@@ -181,7 +181,7 @@ public class Model {
 					connections.addConnection(sourceAlign, sourceIndex, targetIndex, transientCouple.getInterpolations() != null 
 							&& !transientCouple.getInterpolations().isEmpty());
 				} catch (IllegalConnectionException e) {
-					ConsoleErrorHandler.error(e);
+					Logger.logError("IllegalConnectionException during adding new connection", e);
 				}
 			}
 			
@@ -199,9 +199,6 @@ public class Model {
 		// check if coupling is complete
 		checkValidComponentsSize(coupling);
 		
-		// will existing coupling or component be overwritten?
-		checkOverwrite();
-
 		// clear data
 		resetData();
 
@@ -475,7 +472,7 @@ public class Model {
 			
 			activeCouple.getTransientCouples().add(transientCouple);
 		} catch (IllegalConnectionException e) {
-			ConsoleErrorHandler.error(e);
+			System.err.println(e.getMessage());;
 		}
 		return con;
 	}
@@ -584,24 +581,9 @@ public class Model {
 	 */
 	private boolean checkComponentOverwrite(Align align) {
 		if (getSide(align).component != null) {
-			ConsoleErrorHandler.warning("Overriding existing Component.");
 			return true;
 		}
 		return false;
-	}
-
-	/**
-	 * Checks if left or right component or both exist. If yes, a warning will
-	 * be printed by ConsoleErrorHandler.
-	 */
-	private void checkOverwrite() {
-		if (leftSide.component != null && rightSide.component != null) {
-			ConsoleErrorHandler.warning("Overriding existing Coupling.");
-		} else if (leftSide.component != null) {
-			ConsoleErrorHandler.warning("Overriding left Component.");
-		} else if (rightSide.component != null) {
-			ConsoleErrorHandler.warning("Overriding right Component.");
-		}
 	}
 
 	/**
@@ -642,7 +624,6 @@ public class Model {
 		int size = getSide(align).sortedTransientGridRefs.size();
 		if (index >= size) {
 			String message = "transientGridRefs of " + align + " only has " + size + " elements";
-			ConsoleErrorHandler.error(message);
 			throw new IndexOutOfBoundsException(message);
 		}
 	}

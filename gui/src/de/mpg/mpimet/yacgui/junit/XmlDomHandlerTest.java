@@ -20,7 +20,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
-import de.mpg.mpimet.yacgui.utils.ConsoleErrorHandler;
+import de.mpg.mpimet.yacgui.utils.XmlDomErrorHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
@@ -402,7 +402,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			try {
 				file.createNewFile();
 			} catch (IOException e) {
-				ConsoleErrorHandler.error(e.getMessage());
+				e.printStackTrace();
 			}
 		}
 		return file;

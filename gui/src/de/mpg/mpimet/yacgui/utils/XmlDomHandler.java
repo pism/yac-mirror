@@ -15,7 +15,6 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.OutputKeys;
 import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerConfigurationException;
 import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
@@ -49,20 +48,35 @@ public class XmlDomHandler {
 	
 	private static final String JAXP_SCHEMA_LANGUAGE = "http://java.sun.com/xml/jaxp/properties/schemaLanguage";
 	private static final String W3C_XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
-	private static final String JAXP_SCHEMA_SOURCE = "http://java.sun.com/xml/jaxp/properties/schemaSource";
 	
-	private static final String componentSchema = "res/xsd/component.xsd";
-	private static final String couplingSchema = "res/xsd/coupling.xsd";
-	
-	/**
-	 * Dom can either satisfy coupling.xsd or component.xsd.
-	 */
 	public enum XmlType {
-		COUPLING, COMPONENT
+		COUPLING(Dom.COUPLING),
+		COMPONENT(Dom.COMPONENT);
+		
+		private String rootElement;
+		
+		private XmlType(String rootElement) {
+			this.rootElement = rootElement;
+		}
+		
+		public String getRootElement() {
+			return rootElement;
+		}
 	}
 
 	protected Document document;
 	protected XmlType xmlType;
+	private XmlDomErrorHandler xmlDomErrorHandler;
+	private boolean isXsdFileAvailable;
+
+	private void checkRootTagName(XmlType type) throws XmlDomHandlerException {
+		String rootName = document.getDocumentElement().getNodeName();
+		
+		if (!type.getRootElement().equals(rootName)) {
+			String message = "Root element of xml file should be '" + type.getRootElement() + "', but it is '" + rootName + "'.";
+			throw new XmlDomHandlerException(message);
+		}
+	}
 	
 	/**
 	 * @param filename	Path to xml file to be parsed
@@ -71,69 +85,73 @@ public class XmlDomHandler {
 	public XmlDomHandler(String filename, XmlType type) throws XmlDomHandlerException {
 		parseXml(filename, type);
 	}
-
+	
 	/**
-	 * TODO: error handling: print on console, not closing GUI
-	 * TODO: error handling: allow different exceptions, not error
+	 * Parses provided xml file and validates it according founded xsd file.
 	 * 
 	 * @param filename
-	 * @throws XmlDomHandlerException 
+	 * @param type
 	 */
 	public void parseXml(String filename, XmlType type) throws XmlDomHandlerException {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 		
 		if (type != null) {
-
 			factory.setValidating(true);
 			factory.setNamespaceAware(true);
 			factory.setAttribute(JAXP_SCHEMA_LANGUAGE, W3C_XML_SCHEMA);
-			
-			switch (type) {
-			case COMPONENT:
-				factory.setAttribute(JAXP_SCHEMA_SOURCE, new File(componentSchema));
-				break;
-			case COUPLING:
-				factory.setAttribute(JAXP_SCHEMA_SOURCE, new File(couplingSchema));
-				break;
-			default:
-				break;
-			}
 		}
 			
 		try {
 			DocumentBuilder builder = factory.newDocumentBuilder();
-			builder.setErrorHandler(new ConsoleErrorHandler());
+			xmlDomErrorHandler = new XmlDomErrorHandler();
+			builder.setErrorHandler(xmlDomErrorHandler);
 			document = builder.parse(filename);
-			determineSchema();
+
+			checkRootTagName(type);
+			checkCorrespondingXsdFile(filename);
+			
 		} catch (ParserConfigurationException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+			Logger.logError("ParserConfigurationException during DocumentBuilder.parse(..)", e);
 			throw new XmlDomHandlerException(e.getMessage());
 		} catch (SAXException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+			Logger.logError("SAXException during DocumentBuilder.parse(..)", e);
 			throw new XmlDomHandlerException(e.getMessage());
 		} catch (IOException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+			Logger.logError("IOException during DocumentBuilder.parse(..)", e);
 			throw new XmlDomHandlerException(e.getMessage());
 		}
 	}
+	
+	private void checkCorrespondingXsdFile(String filename) {
+		//get the root element and extract from it the xsd file name
+		Element element = document.getDocumentElement();
+		String attribute = element.getAttribute(Dom.Attribute.XSI_SCHEMALOCATION);
+		String[] parts = null;
+		
+		//this implementation is not really clean
+		//should have the value: "http://www.w3schools.com <file-name>.xsd"
+		if (attribute != null && (parts = attribute.split(" ")).length == 2) {
+			String xsdFilePath = new File(filename).getParent() + "/" + parts[1];
+			isXsdFileAvailable = new File(xsdFilePath).exists();
+		}
+	}
+
+	public String getErrorHandlerMessages() {
+		if (xmlDomErrorHandler != null) {
+			return xmlDomErrorHandler.getStoredErrorMessages();
+		}
+		return null;
+	}
 
 	/**
-	 * Creates a {@link Component} from this XmlDomHandler's {@link Document} 
-	 * that validates against component.xsd.
+	 * Builds a component from previously parsed xml file.
 	 * 
-	 * @return built Component
-	 * @throws XmlDomHandlerException if DOM does not validate to 
-	 * component.xsd
+	 * @return a component
 	 */
-	public Component buildComponent() throws XmlDomHandlerException {
-		if (xmlType != XmlType.COMPONENT) {
-			String message = "DOM does not hold xml validating to component.xsd.";
-			ConsoleErrorHandler.error(message);
-			throw new XmlDomHandlerException(message);
-		}
+	public Component buildComponent() {
 		
 		Element componentElement = (Element) document.getElementsByTagName(Dom.COMPONENT).item(0);
-		Component component = parseCommonComponentInfo(componentElement);
+		Component component = parseComponentCommonInfo(componentElement);
 		
 		// <transients>
 		Map<Integer, Transient> transients = parseTransients(document.getElementsByTagName(Dom.TRANSIENT));
@@ -145,7 +163,7 @@ public class XmlDomHandler {
 		return component;
 	}
 
-	private Component parseCommonComponentInfo(Element componentElement) {
+	private Component parseComponentCommonInfo(Element componentElement) {
 		//general component info
 		int id = -1;
 		if (componentElement.hasAttribute(Dom.Attribute.ID)) { // couple case
@@ -199,20 +217,11 @@ public class XmlDomHandler {
 	}
 
 	/**
-	 * Creates {@link Coupling} from this XmlDomHandler's {@link Document} that 
-	 * validates against coupling.xsd.
+	 * Builds a Coupling from previously parsed xml file.
 	 * 
 	 * @return built Coupling
-	 * @throws XmlDomHandlerException if DOM does not validate against 
-	 * coupling.xml
 	 */
-	public Coupling buildCoupling() throws XmlDomHandlerException {
-		if (xmlType != XmlType.COUPLING) {
-			String message = "DOM does not hold xml validating to coupling.xsd.";
-			ConsoleErrorHandler.error(message);
-			throw new XmlDomHandlerException(message);
-		}
-		
+	public Coupling buildCoupling() {
 		// <redirect properties>
 		Element redirectElement = (Element) document.getElementsByTagName(Dom.REDIRECT).item(0);
 		boolean stdoutRedirect = false;
@@ -225,13 +234,11 @@ public class XmlDomHandler {
 		
 		// <components>
 		NodeList componentNodes = document.getElementsByTagName(Dom.COMPONENT);
-		
 		Map<Integer, Component> components = new HashMap<Integer, Component>();
-		
 		for (int i = 0; i < componentNodes.getLength(); i++) {
 			Element componentElement = (Element) componentNodes.item(i);
 			
-			Component component = parseCommonComponentInfo(componentElement);
+			Component component = parseComponentCommonInfo(componentElement);
 			components.put(component.getId(), component);
 		}
 
@@ -396,20 +403,15 @@ public class XmlDomHandler {
 	}
 
 	/**
-	 * Writes given {@link Coupling} to given File, producing an xml file that 
-	 * validates against coupling.xsd.
+	 * Writes given {@link Coupling} to given File.
 	 * 
 	 * @param destination	the File to write to, must not be null
 	 * @param coupling		the Coupling to write to File
-	 * @throws XmlDomHandlerException if destination is null
 	 */
-	public static void writeCouplingToFile(File destination, Coupling coupling)
-			throws XmlDomHandlerException {
-
+	public static void writeCouplingToFile(File destination, Coupling coupling) {
+		
 		if (destination == null) {
-			String message = "File destination is null.";
-			ConsoleErrorHandler.error(message);
-			throw new XmlDomHandlerException(message);
+			throw new IllegalArgumentException("destination file = null");
 		}
 
 		try {
@@ -417,8 +419,7 @@ public class XmlDomHandler {
 			DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
 			DocumentBuilder docBuilder = docFactory.newDocumentBuilder();
 
-			// building the tree
-			// root element: <coupling>
+			// building the tree, root element: <coupling>
 			Document doc = docBuilder.newDocument();
 			Element rootElement = doc.createElement(Dom.COUPLING);
 			doc.appendChild(rootElement);
@@ -695,36 +696,16 @@ public class XmlDomHandler {
 			DOMSource source = new DOMSource(doc);
 			StreamResult result = new StreamResult(destination);
 			transformer.transform(source, result);
-			ConsoleErrorHandler.verbose("File saved to " + destination.getPath());
+			Logger.logInfo("File saved to " + destination.getPath());
 
 		} catch (ParserConfigurationException e) {
-			ConsoleErrorHandler.error(e.getMessage());
-		} catch (TransformerConfigurationException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+			e.printStackTrace();
 		} catch (TransformerException e) {
-			ConsoleErrorHandler.error(e.getMessage());
+			e.printStackTrace();
 		}
 	}
 
-	/**
-	 * Checks whether this XmlDomHandler's {@link Document} is of type 
-	 * {@link XmlType#COUPLING} or {@link XmlType#COMPONENT}, and assigns private 
-	 * member {@link #xmlType} to it.
-	 * 
-	 * @throws XmlDomHandlerException if Document is neither of type 
-	 * {@link XmlType#COMPONENT} nor of type {@link XmlType#COMPONENT}
-	 */
-	private void determineSchema() throws XmlDomHandlerException {
-		String rootName = document.getDocumentElement().getNodeName();
-		if (rootName.equals(Dom.COUPLING)) {
-			xmlType = XmlType.COUPLING;
-		} else if (rootName.equals(Dom.COMPONENT)) {
-			xmlType = XmlType.COMPONENT;
-		} else {
-			String message = "Root element should either be 'coupling' or " +
-					"'component' but is '" + rootName + "'.";
-			ConsoleErrorHandler.error(message);
-			throw new XmlDomHandlerException(message);
-		}
+	public boolean isCorrespondingXsdFileAvailable() {
+		return isXsdFileAvailable;
 	}
 }
