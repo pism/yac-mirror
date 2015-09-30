@@ -52,6 +52,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_spmap.h"
 #include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
 #include "field_interpolation_gen.h"
@@ -122,6 +123,10 @@ struct transient {
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
+        struct {
+          enum yac_interpolation_list type;
+          int nn;
+        } spmap;
         struct {
           enum yac_interpolation_list type;
           enum yac_location location;
@@ -304,6 +309,18 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .patch_recovery.extrapolation, transient->points_idx,
             transient->data.src.use_source_mask);
+        break;
+      }
+      case (SOURCE_POINT_MAPPING):
+      {
+        interp_method =
+          yac_new_interpolation_method_spmap_mask(
+              search, yac_get_coupling_field_domain(transient->field),
+              method_stack_name, transient->points, transient->masks,
+              transient->num_pointsets,
+              transient->data.src.interpolation_methods[i].spmap.nn,
+              transient->points_idx,
+              transient->data.src.use_source_mask);
         break;
       }
       case (USER_FILE):
@@ -609,6 +626,23 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i]
           .patch_recovery.extrapolation = extrapolation;
         break;
+      }
+      case (SOURCE_POINT_MAPPING):
+      {
+        int nn;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "n") == 0)
+          yac_internal_abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
+                                     __FILE__, __LINE__ );
+
+        nn =
+          yac_xml_get_interpolation_parameter_value_int(
+            transient->couple_idx, transient->transient_idx, i, "n" );
+
+        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
+       break;
       }
       case (FIXED_VALUE):
       {
