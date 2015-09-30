@@ -767,14 +767,11 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
                // normal case: all points contribute
 
-               for (k = 0; k < num_src_per_tgt[i]; ++k)
-                 distance_sum += 1.0 / weights[num_src_indices+k];
-
-               distance_sum /= distance_sum;
+               distance_sum = 1.0 / distance_sum;
 
                for (k = 0; k < num_src_per_tgt[i]; ++k) {
                    weights[num_src_indices] = ( 1.0 / weights[num_src_indices] ) * distance_sum;
-                   num_src_indices++;
+                  num_src_indices++;
                }
            }
        }
