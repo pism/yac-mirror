@@ -56,36 +56,47 @@
 #include "couple_config.h"
 #include "config_xml.h"
 
-struct pre_subdomain {
-
-  char * name;
-  struct grid * grid;
-  struct global_mapping corner; // contains mapping information
-  struct global_mapping cell;   // contains mapping information
-  struct global_mapping edge;   // contains mapping information
-};
-
-union subdomain_union {
-
-  struct pre_subdomain pre;
-  struct subdomain final;
-};
-
-struct temp_subdomain {
-
-  union subdomain_union data;
-  unsigned is_final;
-};
-
 static int nbr_defined_components = 0;
+static int current_components_size = 0;
+static struct component ** list_of_components = NULL;
+
+static int nbr_defined_subdomains = 0;
+static int current_subdomains_size = 0;
+static struct {
+  struct subdomain * subdomain;
+  unsigned initialised;
+  char * name;
+  struct {
+    double * x_vertices;
+    double * y_vertices;
+    struct dep_list cell_to_vertex;
+    struct grid * grid;
+  } grid_data;
+  struct {
+    int * global_ids;
+    unsigned * global_ranks;
+  } corner, cell, edge;
+} * list_of_subdomains = NULL;
 
 static int nbr_defined_domains = 0;
-static int current_domain_id_size = 0;
-static int *list_of_domain_ids;
+static int current_domains_size = 0;
+static struct domain ** list_of_domains = NULL;
 
 static int nbr_defined_fields = 0;
 static int current_field_id_size = 0;
-static int *list_of_field_ids;
+static int *list_of_field_ids = NULL;
+
+static int nbr_defined_points = 0;
+static int current_defined_points_size = 0;
+static struct {
+  double * x_points;
+  double * y_points;
+  struct points * points;
+} * list_of_points = NULL;
+
+static int nbr_defined_masks = 0;
+static int current_masks_size = 0;
+static struct mask ** list_of_masks = NULL;
 
 static char job_start_datetime[MAX_CALENDAR_STR_LEN];
 static char job_end_datetime[MAX_CALENDAR_STR_LEN];
@@ -112,18 +123,68 @@ void yac_cfinalize () {
 
   /* free memory */
 
+  yac_free_couple_config();
+
   int i;
+
+  for (i = 0; i < nbr_defined_components; ++i)
+    yac_component_delete(list_of_components[i]);
+  free(list_of_components);
+
   for ( i = 0; i < nbr_defined_fields; ++ i ) {
     struct coupling_field * cpl_field = yac_unique_id_to_pointer(list_of_field_ids[i]);
     yac_coupling_field_delete ( cpl_field );
   }
+  free(list_of_field_ids);
+  nbr_defined_fields = 0;
+  current_field_id_size = 0;
+  list_of_field_ids = NULL;
 
-  for ( i = 0; i < nbr_defined_domains; ++ i ) {
-    struct domain * domain = yac_unique_id_to_pointer(list_of_domain_ids[i]);
-    yac_free_domain ( domain );
+  for (i = 0; i < nbr_defined_domains; ++ i) {
+    yac_free_domain(list_of_domains[i]);
+    free(list_of_domains[i]);
   }
+  free(list_of_domains);
+  nbr_defined_domains = 0;
+  current_domains_size = 0;
+  list_of_domains = NULL;
 
-  yac_free_couple_config();
+  for (i = 0; i < nbr_defined_subdomains; ++i) {
+    free(list_of_subdomains[i].corner.global_ids);
+    free(list_of_subdomains[i].corner.global_ranks);
+    free(list_of_subdomains[i].cell.global_ids);
+    free(list_of_subdomains[i].cell.global_ranks);
+    free(list_of_subdomains[i].edge.global_ids);
+    free(list_of_subdomains[i].edge.global_ranks);
+    if (list_of_subdomains[i].grid_data.grid != NULL) {
+      free(list_of_subdomains[i].grid_data.x_vertices);
+      free(list_of_subdomains[i].grid_data.y_vertices);
+      yac_free_dep_list(&(list_of_subdomains[i].grid_data.cell_to_vertex));
+      yac_delete_grid(list_of_subdomains[i].grid_data.grid);
+    }
+    free(list_of_subdomains[i].subdomain);
+  }
+  free(list_of_subdomains);
+
+  for (i = 0; i < nbr_defined_points; ++i) {
+    free(list_of_points[i].x_points);
+    free(list_of_points[i].y_points);
+    yac_free_points(list_of_points[i].points);
+    free(list_of_points[i].points);
+  }
+  free(list_of_points);
+  nbr_defined_points = 0;
+  current_defined_points_size = 0;
+  list_of_points = NULL;
+
+  for (i = 0; i < nbr_defined_masks; ++i) {
+    yac_free_mask(list_of_masks[i]);
+    free(list_of_masks[i]);
+  }
+  free(list_of_masks);
+  list_of_masks = NULL;
+  nbr_defined_masks = 0;
+  current_masks_size = 0;
 
   /* close MPI */
 
@@ -276,7 +337,10 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
       yac_redirstdout ( comp_name, lenstr, 1, 0, 1, &ierr );
 #endif
   }
+
   nbr_defined_components++;
+  ENSURE_ARRAY_SIZE(list_of_components, current_components_size, nbr_defined_components);
+  list_of_components[nbr_defined_components-1] = component;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -290,29 +354,31 @@ void yac_cdef_subdomain ( int const comp_id,
 
   component = yac_unique_id_to_pointer(comp_id);
 
-  subdomain = malloc(1 * sizeof(*subdomain));
+  unsigned subdomain_idx = nbr_defined_subdomains;
+  nbr_defined_subdomains++;
+  ENSURE_ARRAY_SIZE(list_of_subdomains, current_subdomains_size,
+                    nbr_defined_subdomains);
+  list_of_subdomains[subdomain_idx].subdomain =
+    malloc(sizeof(*(list_of_subdomains[subdomain_idx].subdomain)));
+  list_of_subdomains[subdomain_idx].initialised = 1 == 0;
+  list_of_subdomains[subdomain_idx].name =
+    malloc(strlen(subdomain_name)+strlen(yac_component_get_name(component))+1);
 
-  subdomain->is_final = 1 == 0;
-  subdomain->data.pre.name = malloc((strlen(subdomain_name) +
-                                     strlen(yac_component_get_name(component))+1) *
-                                    sizeof(*(subdomain->data.pre.name)));
+  strcpy(list_of_subdomains[subdomain_idx].name,
+         yac_component_get_name(component));
+  strcpy(list_of_subdomains[subdomain_idx].name +
+         strlen(yac_component_get_name(component)), subdomain_name);
 
-  strcpy(subdomain->data.pre.name, yac_component_get_name(component));
-  strcpy(subdomain->data.pre.name+strlen(yac_component_get_name(component)),
-                                         subdomain_name);
+  list_of_subdomains[subdomain_idx].grid_data.grid = NULL;
 
-  subdomain->data.pre.grid = NULL;
+  list_of_subdomains[subdomain_idx].corner.global_ids   = NULL;
+  list_of_subdomains[subdomain_idx].corner.global_ranks = NULL;
+  list_of_subdomains[subdomain_idx].cell.global_ids     = NULL;
+  list_of_subdomains[subdomain_idx].cell.global_ranks   = NULL;
+  list_of_subdomains[subdomain_idx].edge.global_ids     = NULL;
+  list_of_subdomains[subdomain_idx].edge.global_ranks   = NULL;
 
-  subdomain->data.pre.corner.global_ids   = NULL;
-  subdomain->data.pre.corner.global_ranks = NULL;
-  subdomain->data.pre.cell.global_ids     = NULL;
-  subdomain->data.pre.cell.global_ranks   = NULL;
-  subdomain->data.pre.edge.global_ids     = NULL;
-  subdomain->data.pre.edge.global_ranks   = NULL;
-
-  *subdomain_id = yac_pointer_to_unique_id(subdomain);
-
-  return;
+  *subdomain_id = subdomain_idx;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -325,59 +391,55 @@ void yac_cconnect_subdomains ( int const comp_id,
   if (nbr_subdomain_ids <= 0)
     yac_internal_abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
 
-  int i;
+  struct subdomain ** subdomains =
+    malloc(nbr_subdomain_ids * sizeof(*subdomains));
 
-  struct temp_subdomain * curr_subdomain;
-  struct subdomain ** subdomains;
-
-  subdomains = malloc(nbr_subdomain_ids * sizeof(*subdomains));
-
-  curr_subdomain = yac_unique_id_to_pointer(subdomain_ids[0]);
-
-  char * domain_name;
-
-  domain_name = curr_subdomain->data.pre.name;
+  char * domain_name = list_of_subdomains[subdomain_ids[0]].name;
 
   struct communicator * component_comm =
     yac_component_get_communicator(yac_unique_id_to_pointer(comp_id));
 
-  for (i = 0; i < nbr_subdomain_ids; i++ ) {
+  for (int i = 0; i < nbr_subdomain_ids; i++ ) {
 
-    curr_subdomain = yac_unique_id_to_pointer(subdomain_ids[i]);
-    subdomains[i] = (struct subdomain*)&(curr_subdomain->data);
+    unsigned subdomain_idx = subdomain_ids[i];
 
-    if (strcmp(domain_name, curr_subdomain->data.pre.name))
-      yac_internal_abort_message ( "ERROR: domain names do not match.", __FILE__, __LINE__ );
+    subdomains[i] = list_of_subdomains[subdomain_idx].subdomain;
 
-    if (curr_subdomain->is_final)
-      yac_internal_abort_message ("Subdomain used for more than one domain.", __FILE__, __LINE__ );
+    if (strcmp(domain_name, list_of_subdomains[subdomain_idx].name))
+      yac_internal_abort_message("ERROR: domain names do not match.",
+                                 __FILE__, __LINE__);
 
-    if (i != 0)
-      free(curr_subdomain->data.pre.name);
-    curr_subdomain->is_final = 1 == 1;
+    if (list_of_subdomains[subdomain_idx].initialised)
+      yac_internal_abort_message("Subdomain used for more than one domain.",
+                                 __FILE__, __LINE__ );
 
-    yac_init_subdomain_unstruct( (struct subdomain*)&(curr_subdomain->data.final),
-                                 curr_subdomain->data.pre.grid, component_comm,
-                                 curr_subdomain->data.pre.corner.global_ids,
-                                 curr_subdomain->data.pre.corner.global_ranks,
-                                 curr_subdomain->data.pre.cell.global_ids,
-                                 curr_subdomain->data.pre.cell.global_ranks,
-                                 curr_subdomain->data.pre.edge.global_ids,
-                                 curr_subdomain->data.pre.edge.global_ranks
-                                 );
+    if (i != 0) free(list_of_subdomains[subdomain_idx].name);
+    list_of_subdomains[subdomain_idx].initialised = 1 == 1;
+
+    yac_init_subdomain_unstruct(
+      list_of_subdomains[subdomain_idx].subdomain,
+      list_of_subdomains[subdomain_idx].grid_data.grid, component_comm,
+      list_of_subdomains[subdomain_idx].corner.global_ids,
+      list_of_subdomains[subdomain_idx].corner.global_ranks,
+      list_of_subdomains[subdomain_idx].cell.global_ids,
+      list_of_subdomains[subdomain_idx].cell.global_ranks,
+      list_of_subdomains[subdomain_idx].edge.global_ids,
+      list_of_subdomains[subdomain_idx].edge.global_ranks);
   }
 
   // routines to connect the grids
 
-  struct domain * domain;
+  struct domain * domain = malloc(1 * sizeof(*domain));
 
-  domain = malloc(1 * sizeof(*domain));
+  yac_init_domain(domain, component_comm, subdomains, nbr_subdomain_ids,
+                  domain_name);
 
-  yac_init_domain(domain, component_comm, subdomains, nbr_subdomain_ids, domain_name );
+  free(subdomains);
 
   /**
    *  \todo
-   *  - The enddef_domain call should be moved to a dedicated enddef routine for the initialisation process
+   *  - The enddef_domain call should be moved to a dedicated enddef routine
+   *    for the initialisation process.
    **/
 
   yac_enddef_domain(domain);
@@ -387,8 +449,8 @@ void yac_cconnect_subdomains ( int const comp_id,
   *domain_id = yac_pointer_to_unique_id(domain);
 
   nbr_defined_domains++;
-  ENSURE_ARRAY_SIZE(list_of_domain_ids, current_domain_id_size, nbr_defined_domains);
-  list_of_domain_ids[nbr_defined_domains-1] = *domain_id;
+  ENSURE_ARRAY_SIZE(list_of_domains, current_domains_size, nbr_defined_domains);
+  list_of_domains[nbr_defined_domains-1] = domain;
 
   return;
 }
@@ -402,10 +464,8 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
                              double const *y_points,
                              int *point_id ) {
 
-  struct temp_subdomain * subdomain;
   enum yac_location location;
-
-  subdomain = yac_unique_id_to_pointer(subdomain_id);
+  unsigned subdomain_idx = subdomain_id;
 
   unsigned point_array_size[2];
 
@@ -414,15 +474,14 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
   double * user_x_points = NULL;
   double * user_y_points = NULL;
 
-  if (subdomain->is_final) {
-    if (subdomain->data.final.grid == NULL)
-      yac_internal_abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
-    yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-  } else {
-    if (subdomain->data.pre.grid == NULL)
-      yac_internal_abort_message("ERROR: yac_cdef_points_reg2d: grid not yet defined\n", __FILE__, __LINE__);
-    yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
-  }
+  if (list_of_subdomains[subdomain_idx].grid_data.grid == NULL)
+    yac_internal_abort_message(
+      "ERROR: yac_cdef_points_reg2d: grid not yet defined\n",
+      __FILE__, __LINE__);
+
+  yac_get_coordinate_array_sizes(
+    list_of_subdomains[subdomain_idx].grid_data.grid, location,
+    point_array_size);
 
   if (x_points != NULL) {
     user_x_points = malloc(point_array_size[0] * sizeof(*user_x_points));
@@ -436,18 +495,18 @@ void yac_cdef_points_reg2d ( int const subdomain_id,
     for ( unsigned i = 0; i < point_array_size[1]; ++i ) user_y_points[i] *= rad;
   }
 
-  struct points * points;
+  struct points * points = malloc(1 * sizeof(points[0]));
 
-  points = malloc(1 * sizeof(points[0]));
-
-  if (subdomain->is_final)
-    yac_init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
-  else
-    yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+  yac_init_points(points, list_of_subdomains[subdomain_idx].grid_data.grid,
+                  location, user_x_points, user_y_points);
 
   *point_id = yac_pointer_to_unique_id(points);
 
-  return;
+  nbr_defined_points++;
+  ENSURE_ARRAY_SIZE(list_of_points, current_defined_points_size, nbr_defined_points);
+  list_of_points[nbr_defined_points-1].x_points = user_x_points;
+  list_of_points[nbr_defined_points-1].y_points = user_y_points;
+  list_of_points[nbr_defined_points-1].points = points;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -459,10 +518,8 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
                                 double const *y_points,
                                 int *point_id ) {
 
-  struct temp_subdomain * subdomain;
   enum yac_location location;
-
-  subdomain = yac_unique_id_to_pointer(subdomain_id);
+  unsigned subdomain_idx = subdomain_id;
 
   unsigned point_array_size[2];
 
@@ -471,15 +528,13 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
   double * user_x_points = NULL;
   double * user_y_points = NULL;
 
-  if (subdomain->is_final) {
-    if (subdomain->data.final.grid == NULL)
-      yac_internal_abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
-    yac_get_coordinate_array_sizes(subdomain->data.final.grid, location, point_array_size);
-  } else {
-    if (subdomain->data.final.grid == NULL)
-      yac_internal_abort_message("ERROR: yac_cdef_points_unstruct: grid not yet defined\n", __FILE__, __LINE__);
-    yac_get_coordinate_array_sizes(subdomain->data.pre.grid, location, point_array_size);
-  }
+  if (list_of_subdomains[subdomain_idx].grid_data.grid == NULL)
+    yac_internal_abort_message(
+      "ERROR: yac_cdef_points_unstruct: grid not yet defined\n",
+      __FILE__, __LINE__);
+  yac_get_coordinate_array_sizes(
+    list_of_subdomains[subdomain_idx].grid_data.grid, location,
+    point_array_size);
 
   if (x_points != NULL) {
     user_x_points = malloc( nbr_points * sizeof (user_x_points[0]));
@@ -493,18 +548,18 @@ void yac_cdef_points_unstruct ( int const subdomain_id,
     for ( unsigned i = 0; i < nbr_points; ++i ) user_y_points[i] *= rad;
   }
 
-  struct points * points;
+  struct points * points = malloc(1 * sizeof(points[0]));
 
-  points = malloc(1 * sizeof(points[0]));
-
-  if (subdomain->is_final)
-    yac_init_points(points, subdomain->data.final.grid, location, user_x_points, user_y_points);
-  else
-    yac_init_points(points, subdomain->data.pre.grid, location, user_x_points, user_y_points);
+  yac_init_points(points, list_of_subdomains[subdomain_idx].grid_data.grid,
+                  location, user_x_points, user_y_points);
 
   *point_id = yac_pointer_to_unique_id(points);
 
-  return;
+  nbr_defined_points++;
+  ENSURE_ARRAY_SIZE(list_of_points, current_defined_points_size, nbr_defined_points);
+  list_of_points[nbr_defined_points-1].x_points = user_x_points;
+  list_of_points[nbr_defined_points-1].y_points = user_y_points;
+  list_of_points[nbr_defined_points-1].points = points;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -527,12 +582,12 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
 
   struct dep_list cell_to_vertex;
 
-  struct temp_subdomain * subdomain;
+  unsigned subdomain_idx = subdomain_id;
 
-  subdomain = yac_unique_id_to_pointer(subdomain_id);
-
-  if (subdomain->is_final)
-    yac_internal_abort_message( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+  if (list_of_subdomains[subdomain_idx].initialised)
+    yac_internal_abort_message(
+      "Domain was built before grid definition was finished.",
+      __FILE__, __LINE__ );
 
   /* store connectivity data data */
 
@@ -574,11 +629,12 @@ void yac_cdef_elements_unstruct ( int const subdomain_id,
      user_y_vertices[i] *= rad;
   }
 
-  subdomain->data.pre.grid = yac_unstruct_grid_new (
-                       user_x_vertices,
-                       user_y_vertices,
-                       nbr_vertices,
-                       cell_to_vertex);
+  list_of_subdomains[subdomain_idx].grid_data.grid =
+    yac_unstruct_grid_new(user_x_vertices, user_y_vertices, nbr_vertices,
+                          cell_to_vertex);
+  list_of_subdomains[subdomain_idx].grid_data.x_vertices = user_x_vertices;
+  list_of_subdomains[subdomain_idx].grid_data.y_vertices = user_y_vertices;
+  list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex = cell_to_vertex;
 
   return;
 }
@@ -591,12 +647,12 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
                                double *x_vertices,
                                double *y_vertices ) {
 
-  struct temp_subdomain * subdomain;
+  unsigned subdomain_idx = subdomain_id;
 
-  subdomain = yac_unique_id_to_pointer(subdomain_id);
-
-  if (subdomain->is_final)
-    yac_internal_abort_message ( "Domain was built before grid definition was finished.", __FILE__, __LINE__ );
+  if (list_of_subdomains[subdomain_idx].initialised)
+    yac_internal_abort_message(
+      "Domain was built before grid definition was finished.",
+      __FILE__, __LINE__);
 
   double *user_x_vertices;
   double *user_y_vertices;
@@ -624,13 +680,13 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   for ( unsigned i = 0; i < nbr_vertices[0] + (cyclic[0]?0:1); ++i ) user_x_vertices[i] *= rad;
   for ( unsigned i = 0; i < nbr_vertices[1] + (cyclic[1]?0:1); ++i ) user_y_vertices[i] *= rad;
 
-  subdomain->data.pre.grid = yac_reg2d_grid_new (
-                    user_x_vertices,
-                    user_y_vertices,
-                    user_nbr_cells,
-                    user_cyclic);
-
-  return;
+  list_of_subdomains[subdomain_idx].grid_data.grid =
+    yac_reg2d_grid_new(user_x_vertices, user_y_vertices, user_nbr_cells,
+                       user_cyclic);
+  list_of_subdomains[subdomain_idx].grid_data.x_vertices = user_x_vertices;
+  list_of_subdomains[subdomain_idx].grid_data.y_vertices = user_y_vertices;
+  yac_init_dep_list(
+    &(list_of_subdomains[subdomain_idx].grid_data.cell_to_vertex));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -649,7 +705,9 @@ void yac_cdef_mask ( int const * mask_data,
 
   *mask_id = yac_pointer_to_unique_id(mask);
 
-  return;
+  nbr_defined_masks++;
+  ENSURE_ARRAY_SIZE(list_of_masks, current_masks_size, nbr_defined_masks);
+  list_of_masks[nbr_defined_masks-1] = mask;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -660,67 +718,79 @@ void yac_cdef_index_location ( int const subdomain_id,
                                int const * global_index,
                                int const * global_index_rank ) {
 
-  struct temp_subdomain * subdomain;
+  unsigned subdomain_idx = subdomain_id;
 
-  subdomain = yac_unique_id_to_pointer(subdomain_id);
-
-  if (subdomain->is_final)
-    yac_internal_abort_message ( "Domain was built before global id definition was finished.", __FILE__, __LINE__ );
+  if (list_of_subdomains[subdomain_idx].initialised)
+    yac_internal_abort_message(
+      "Domain was built before global id definition was finished.",
+      __FILE__, __LINE__);
 
   switch (location) {
 
   case (CORNER):
 
-    if (subdomain->data.pre.corner.global_ids != NULL)
-      free(subdomain->data.pre.corner.global_ids);
-    if (subdomain->data.pre.corner.global_ranks != NULL)
-      free(subdomain->data.pre.corner.global_ranks);
-    subdomain->data.pre.corner.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
-    subdomain->data.pre.corner.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
+    if (list_of_subdomains[subdomain_idx].corner.global_ids != NULL)
+      free(list_of_subdomains[subdomain_idx].corner.global_ids);
+    if (list_of_subdomains[subdomain_idx].corner.global_ranks != NULL)
+      free(list_of_subdomains[subdomain_idx].corner.global_ranks);
+    list_of_subdomains[subdomain_idx].corner.global_ids   =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].corner.global_ids[0]));
+    list_of_subdomains[subdomain_idx].corner.global_ranks =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].corner.global_ranks[0]));
 
-    memcpy ( subdomain->data.pre.corner.global_ids,
-             global_index,
-             nbr_entries * sizeof(subdomain->data.pre.corner.global_ids[0]) );
+    memcpy(list_of_subdomains[subdomain_idx].corner.global_ids,
+           global_index, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].corner.global_ids[0]));
 
-    memcpy ( subdomain->data.pre.corner.global_ranks,
-             global_index_rank,
-             nbr_entries * sizeof(subdomain->data.pre.corner.global_ranks[0]) );
+    memcpy(list_of_subdomains[subdomain_idx].corner.global_ranks,
+           global_index_rank, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].corner.global_ranks[0]));
     break;
 
   case (CELL):
 
-    if (subdomain->data.pre.cell.global_ids != NULL)
-      free(subdomain->data.pre.cell.global_ids);
-    if (subdomain->data.pre.cell.global_ranks != NULL)
-      free(subdomain->data.pre.cell.global_ranks);
-    subdomain->data.pre.cell.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
-    subdomain->data.pre.cell.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
+    if (list_of_subdomains[subdomain_idx].cell.global_ids != NULL)
+      free(list_of_subdomains[subdomain_idx].cell.global_ids);
+    if (list_of_subdomains[subdomain_idx].cell.global_ranks != NULL)
+      free(list_of_subdomains[subdomain_idx].cell.global_ranks);
+    list_of_subdomains[subdomain_idx].cell.global_ids   =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].cell.global_ids[0]));
+    list_of_subdomains[subdomain_idx].cell.global_ranks =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].cell.global_ranks[0]));
 
-    memcpy ( subdomain->data.pre.cell.global_ids,
-             global_index,
-             nbr_entries * sizeof(subdomain->data.pre.cell.global_ids[0]) );
-
-    memcpy ( subdomain->data.pre.cell.global_ranks,
-             global_index_rank,
-             nbr_entries * sizeof(subdomain->data.pre.cell.global_ranks[0]) );
+    memcpy(list_of_subdomains[subdomain_idx].cell.global_ids,
+           global_index, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].cell.global_ids[0]));
+          
+    memcpy(list_of_subdomains[subdomain_idx].cell.global_ranks,
+           global_index_rank, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].cell.global_ranks[0]));
     break;
 
   case (EDGE):
 
-    if (subdomain->data.pre.edge.global_ids != NULL)
-      free(subdomain->data.pre.edge.global_ids);
-    if (subdomain->data.pre.edge.global_ranks != NULL)
-      free(subdomain->data.pre.edge.global_ranks);
-    subdomain->data.pre.edge.global_ids   = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
-    subdomain->data.pre.edge.global_ranks = malloc ( nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
+    if (list_of_subdomains[subdomain_idx].edge.global_ids != NULL)
+      free(list_of_subdomains[subdomain_idx].edge.global_ids);
+    if (list_of_subdomains[subdomain_idx].edge.global_ranks != NULL)
+      free(list_of_subdomains[subdomain_idx].edge.global_ranks);
+    list_of_subdomains[subdomain_idx].edge.global_ids   =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].edge.global_ids[0]));
+    list_of_subdomains[subdomain_idx].edge.global_ranks =
+      malloc(nbr_entries *
+             sizeof(list_of_subdomains[subdomain_idx].edge.global_ranks[0]));
 
-    memcpy ( subdomain->data.pre.edge.global_ids,
-             global_index,
-             nbr_entries * sizeof(subdomain->data.pre.edge.global_ids[0]) );
-
-    memcpy ( subdomain->data.pre.edge.global_ranks,
-             global_index_rank,
-             nbr_entries * sizeof(subdomain->data.pre.edge.global_ranks[0]) );
+    memcpy(list_of_subdomains[subdomain_idx].edge.global_ids,
+           global_index, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].edge.global_ids[0]));
+          
+    memcpy(list_of_subdomains[subdomain_idx].edge.global_ranks,
+           global_index_rank, nbr_entries *
+           sizeof(list_of_subdomains[subdomain_idx].edge.global_ranks[0]));
     break;
   }
 
@@ -781,7 +851,15 @@ void yac_cdef_field ( char const * name,
 
   struct coupling_field * cpl_field =
     yac_coupling_field_new(field_name, component_id, domain, points, masks,
-                       num_pointsets);
+                           num_pointsets);
+
+  if (points != NULL)
+    for (unsigned i = 0; i < nbr_subdomains; ++i) free(points[i]);
+  if (masks != NULL)
+    for (unsigned i = 0; i < nbr_subdomains; ++i) free(masks[i]);
+  free(points);
+  free(masks);
+  free(field_name);
 
   *field_id = yac_pointer_to_unique_id(cpl_field);
 

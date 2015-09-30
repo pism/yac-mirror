@@ -34,9 +34,14 @@
 #include "yacpar.h"
 #include "utils.h"
 #include "communicator.h"
+#include "interpolation_method.h"
+#include "config_xml.h"
 
 void yac_finalize ( ) {
 
+  yac_free_communicator(yac_world_comm);
   yac_comm_finalize();
+  yac_reset_interpolation_method();
   yac_free_pointer_unique_lookup();
+  yac_xml_destroy_config_xml();
 }
