@@ -10,7 +10,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import de.mpg.mpimet.yacgui.utils.Logger;
 
 /**
- * File chooser for opening XML files.
+ * File chooser for opening XML files. Keeps track of last used directory.
  */
 public class XmlFileChooser {
 

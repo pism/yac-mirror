@@ -23,6 +23,11 @@ import de.mpg.mpimet.yacgui.xml.Calendar;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 
+/**
+ * Bottom panel of GUI, contains controls for setting the dates, timestep unit and redirect settings
+ * 
+ * @author Maxim Yastremsky
+ */
 public class SettingsPanel extends JPanel {
 
 	private static final long serialVersionUID = -8928464335165056558L;

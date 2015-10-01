@@ -25,7 +25,7 @@ import javax.swing.event.ListSelectionListener;
 import javax.swing.table.AbstractTableModel;
 
 import de.mpg.mpimet.yacgui.model.Model;
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.xml.Component;
 import de.mpg.mpimet.yacgui.xml.Couple;
 

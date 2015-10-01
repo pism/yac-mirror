@@ -2,16 +2,13 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import java.util.List;
 
+import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 public class InterpolationFactory {
-	
-	
-	//TODO: refactor not efficient methods
-	//TODO: why do we throw Errors not Exceptions?
 	
 	public static Interpolation createInterpolation(String method, List<String[]> attributes) {
 		if (!InterpolationMethod.isValidName(method)) {
@@ -57,7 +54,8 @@ public class InterpolationFactory {
 			
 			return new AverageInterpolation(partialCoverage, weighted);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	
@@ -84,13 +82,14 @@ public class InterpolationFactory {
 			
 			return new NNearestNeighborInterpolation(n, weighted);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	
 	//TODO: Due to the order of element attributes is not specified by XML standard
 	// we DO NOT have to assume proper order of attributes in coming list
-	// HUGE refactoring of all methods is needed
+	// HUGE refactoring of all methods should be considered
 	
 	//FIXME hot fix was made to check them in proper order, fix it later
 	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
@@ -118,7 +117,8 @@ public class InterpolationFactory {
 			Normalisation normalisation = Normalisation.objectFromString(attribute3[1]);
 			return new ConservativeInterpolation(enforcedConservation, partialCoverage, normalisation);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	
@@ -152,7 +152,8 @@ public class InterpolationFactory {
 			
 			return new PatchRecoveryInterpolation(allowExtrapolation, extendSourcePatch, polynomialOrder, gaussOrder);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	
@@ -165,7 +166,8 @@ public class InterpolationFactory {
 			double userValue = Double.parseDouble(attribute[1]);
 			return new FixedValueInterpolation(userValue);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	
@@ -189,7 +191,8 @@ public class InterpolationFactory {
 			YacLocation yacLocation = YacLocation.objectFromString(attribute2[1]);
 			return new UserFileInterpolation(filename, yacLocation);
 		} catch (IllegalArgumentException e) {
-			throw new Error(e);
+			Logger.logError(e.getMessage());
+			return null;
 		}
 	}
 	

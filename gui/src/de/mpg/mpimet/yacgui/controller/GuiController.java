@@ -13,6 +13,7 @@ import javax.swing.SwingUtilities;
 
 import de.mpg.mpimet.yacgui.model.Connection;
 import de.mpg.mpimet.yacgui.model.Model;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.ui.ComponentPanel;
 import de.mpg.mpimet.yacgui.ui.ConnectionsGlassPane;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
@@ -22,7 +23,6 @@ import de.mpg.mpimet.yacgui.ui.XmlFileChooser;
 import de.mpg.mpimet.yacgui.ui.dialog.CouplingDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog;
 import de.mpg.mpimet.yacgui.ui.dialog.SelectComponentsDialog.SelectComponentsDialogActionsListener;
-import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
@@ -35,7 +35,7 @@ import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 
 /**
- * Main controller  including most of the logic to build a couple from two components
+ * Main controller class, includes most of the logic to build a couple from components
  * 
  * @author Maxim Yastremsky, Teresa Holfeld
  */
@@ -51,13 +51,17 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	protected File saveDestination;
 	protected FileStatus fileStatus;
 	
+	/**
+	 * List of selected components. Those which are selected by mouse clicks and pressed ctrl.
+	 */
 	private List<Connection> selectedConnections;
 
 	private SelectComponentsDialog selectComponentDialog;
 
 	/**
 	 * Represents the state the GUI is in.<br>
-	 * The GUI will only have its full functionality if it is fully loaded.
+	 * The GUI will only have its full functionality if it is fully loaded (min 2 components).
+	 *
 	 */
 	protected enum GuiState {
 		EMPTY,
@@ -141,7 +145,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			gui.showSelectProperXmlFileDialog(e.getMessage());
 			return;
 		} catch (Exception e) {
-			handleDomParsingException(domHandler);
+			gui.showCouldntParseXmlFileDialog(domHandler.getErrorHandlerMessages());
 			return;
 		}
 
@@ -219,7 +223,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 				gui.showSelectProperXmlFileDialog(e.getMessage());
 				continue;
 			} catch (Exception e) {
-				handleDomParsingException(domHandler);
+				gui.showCouldntParseXmlFileDialog(domHandler.getErrorHandlerMessages());
 				continue;
 			}
 			
@@ -270,7 +274,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 					model.getConnections().clear();
 					gui.resetGlassPane();
 					
-					uncheckUnconnectedTransientCheckBoxes(align.getOther());
+					uncheckUnconnectedTransientCheckBoxes(align.getOpposite());
 					
 					resetLastSelectedTransientPanelIndices();
 					enableAllCheckBoxes();
@@ -287,14 +291,13 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		updateSelectComponentDialogIfExist();
 	}
 	
-	private void handleDomParsingException(XmlDomHandler domHandler) {
-		String xsdMessages = null;
-		if (domHandler.isCorrespondingXsdFileAvailable()) {
-			xsdMessages = domHandler.getErrorHandlerMessages();
-		}
-		gui.showCouldntParseXmlFileDialog(xsdMessages);
-	}
-
+	/**
+	 * Checks if the selected component's name is already available in already loaded set
+	 * 
+	 * @param component to be loaded
+	 * 
+	 * @return true, if identical component found. False otherwise
+	 */
 	private boolean checkIdenticalComponents(Component component) {
 		if (model.getCoupling().getComponentsMap().size() > 0) {
 			Map<Integer, Component> componentsMap = model.getCoupling().getComponentsMap();
@@ -310,6 +313,11 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		return false;
 	}
 
+	/**
+	 * Removes a component in specific aligh from model
+	 * 
+	 * @param align where component should be removed
+	 */
 	public void removeComponent(Align align) {
 		
 		if (state == GuiState.FULLY_LOADED && model.isComponentCoupled(align)) {
@@ -339,7 +347,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			
 			//if we still have >=2 components to show 
 			if (components.size() >= 2) {
-				int existingComponentId = model.getComponentId(align.getOther());
+				int existingComponentId = model.getComponentId(align.getOpposite());
 				
 				int secondComponentId = 0;
 				
@@ -380,7 +388,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 				model.getConnections().clear();
 				gui.resetGlassPane();
 				
-				uncheckUnconnectedTransientCheckBoxes(align.getOther());
+				uncheckUnconnectedTransientCheckBoxes(align.getOpposite());
 				
 				resetLastSelectedTransientPanelIndices();
 			}
@@ -393,7 +401,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	
 
 	/**
-	 * Save coupling to known file location.<br>
+	 * Saves coupling to known file location.<br>
 	 * If no file location is set, "save as" dialog will be opened.
 	 */
 	public void saveCoupling(boolean saveAs) {
@@ -434,7 +442,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	public void onTransientCheckBoxCheck(Align align, int index) {
 		model.setLastSelectedTransientPanelIndex(align, index);
 
-		if (!model.hasLastSelectedTransient(align.getOther())) { // if source (first from two) checkbox
+		if (!model.hasLastSelectedTransient(align.getOpposite())) { // if source (first from two) checkbox
 
 			//disable all other at the same side
 			disableAllCheckBoxesBut(align, index);
@@ -442,12 +450,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			// disable all but the ones with the same transient standard name and the same col. size
 			String transientStandardName = model.getTransientStandardName(align, index);
 			int collectionSize = model.getCollectionSize(align, index);
-			disableAllCheckBoxesBut(align.getOther(), transientStandardName, collectionSize);
+			disableAllCheckBoxesBut(align.getOpposite(), transientStandardName, collectionSize);
 		
 		} else { // if target (the second) checkbox for a couple
 			fileStatus.edit();
 			
-			Align sourceAlign = align.getOther(); // from there to here
+			Align sourceAlign = align.getOpposite(); // from there to here
 			int sourceIndex = model.getLastSelectedTransientPanelIndex(sourceAlign);
 			Connection connection = model.addConnection(sourceAlign, sourceIndex, index);
 			
@@ -461,6 +469,11 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 	}
 
+	/**
+	 * Pairs a transient panel with another one if they were coupled.
+	 * 
+	 * @param c - a connection to specify two transient panels
+	 */
 	private void pairTransientPanels(Connection c) {
 		TransientPanel panel1 = gui.getComponentPanel(c.getSourceAlign()).getTransientPanel(c.getSourceIndex()); 
 		TransientPanel panel2 = gui.getComponentPanel(c.getTargetAlign()).getTransientPanel(c.getTargetIndex());
@@ -469,6 +482,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		panel2.setPairedWith(panel1);
 	}
 	
+	/**
+	 * Unpairs a pair of transient panels, {@link GuiController#pairTransientPanels(Connection)}
+	 * 
+	 * @param align
+	 * @param index
+	 */
 	private void unpairTransientPanels(Align align, int index) {
 		TransientPanel panel1 = gui.getComponentPanel(align).getTransientPanel(index); 
 		TransientPanel panel2 = panel1.getPairedPanel();
@@ -503,7 +522,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 			unpairTransientPanels(align, index);
 
 			uncheckUnconnectedTransientCheckBoxes(align);
-			uncheckUnconnectedTransientCheckBoxes(align.getOther());
+			uncheckUnconnectedTransientCheckBoxes(align.getOpposite());
 			
 			updateSelectComponentDialogIfExist();
 		}
@@ -512,6 +531,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		enableAllCheckBoxes();
 	}
 
+	/**
+	 * Callback to be called when the user made a double click on transient panel.
+	 * If clicked transient panel is connected shows the coupling dialog for selected transient panels
+	 * 
+	 * @param transPanel
+	 */
 	public void onTransientPanelDoubleClick(TransientPanel transPanel) {
 		if (state != GuiState.FULLY_LOADED) {
 			return;
@@ -583,8 +608,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	}
 
 	/**
-	 * Method to manage selecting of transient panels for which connections later
-	 * can be edited
+	 * Makes the selected transient panel selected
 	 * 
 	 * @param transPanel - transient panel that was clicked
 	 * @param controlDown - whether the control button was pressed
@@ -610,6 +634,13 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 	}
 	
+	/**
+	 * Updates a state of TransientPanel
+	 * 
+	 * @param selected
+	 * @param align
+	 * @param index
+	 */
 	private void setTransientsSelectedState(boolean selected, Align align, int index) {
 		TransientPanel panel1 = gui.getComponentPanel(align).getTransientPanel(index); 
 		TransientPanel panel2 = panel1.getPairedPanel();
@@ -636,6 +667,9 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 	}
 	
+	/**
+	 * Resets the model and gui to empty state
+	 */
 	private void reset() {
 		model.resetData();
 		gui.resetComponentPanels();
@@ -850,6 +884,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		return model.getDefaultCouplingParameter();
 	}
 
+	/**
+	 * Callback method when an user selected two components in SelectComponentsDialog
+	 * 
+	 * @param leftCompId
+	 * @param rightCompId
+	 */
 	@Override
 	public void onComponentsSelected(int leftCompId, int rightCompId) {
 		model.loadComponents(leftCompId, rightCompId);
@@ -881,7 +921,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	public boolean onNotCompatibleTimestepUnitTypeSelected() {
 		Map<String, Couple> couples = model.getCoupling().getCouples();
 		
-		//having any couples assumes we have at least one transient couple
+		//having couples means we have at least one transient couple
 		if (couples != null && !couples.isEmpty()) {
 
 			int option = gui.showOppositeTimestepUnitTypeWarningDialog();

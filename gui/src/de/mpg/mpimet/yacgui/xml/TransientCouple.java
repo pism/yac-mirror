@@ -5,7 +5,6 @@ import java.util.List;
 
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
-
 /**
  * Java representation of {@code <transient_couple>} xml element.
  * 

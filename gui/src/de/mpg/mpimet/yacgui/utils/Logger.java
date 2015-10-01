@@ -8,6 +8,11 @@ import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 
+/**
+ * Helper logger class for feeling like a master of logs. :)
+ * 
+ * @author Maxim Yastremsky
+ */
 public class Logger {
 	
 	private static final String DEFAULT_LOG_FILENAME = "CouplingGui_log.txt";

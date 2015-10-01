@@ -30,13 +30,13 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
 import de.mpg.mpimet.yacgui.ui.TransientPanel.onMouseCursorViewEnterEventListener;
-import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.Utils;
 
 /**
- * Panel that contains component's data and the button above to open new component 
+ * Panel that contains component's data and control buttons above 
  * 
  * @author Maxim Yastremsky
  */

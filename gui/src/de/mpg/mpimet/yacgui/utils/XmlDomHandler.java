@@ -44,6 +44,11 @@ import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
 
+/**
+ * Main store/parse class. Responsible for parsing coupling, components, as well storing coupling.
+ * 
+ * @author Maxim Yastremsky
+ */
 public class XmlDomHandler {
 	
 	private static final String JAXP_SCHEMA_LANGUAGE = "http://java.sun.com/xml/jaxp/properties/schemaLanguage";
@@ -136,11 +141,18 @@ public class XmlDomHandler {
 		}
 	}
 
+	/**
+	 * Returns error messages from xsd validation, in case if corresponding xsd file was found,
+	 * otherwise null;
+	 * 
+	 * @return xsd validation messages
+	 */
 	public String getErrorHandlerMessages() {
-		if (xmlDomErrorHandler != null) {
+		if (xmlDomErrorHandler == null || !isXsdFileAvailable) {
+			return null;
+		} else {
 			return xmlDomErrorHandler.getStoredErrorMessages();
 		}
-		return null;
 	}
 
 	/**
@@ -703,9 +715,5 @@ public class XmlDomHandler {
 		} catch (TransformerException e) {
 			e.printStackTrace();
 		}
-	}
-
-	public boolean isCorrespondingXsdFileAvailable() {
-		return isXsdFileAvailable;
 	}
 }

@@ -1,5 +1,5 @@
 /**
- * Provides the classes representing the java models of specific xml tags of main coupling xml file.
+ * Provides the classes representing java models of specific xml tags of main coupling xml file.
  *
  * @since 1.0
  */

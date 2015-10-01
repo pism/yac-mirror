@@ -1,6 +1,6 @@
 package de.mpg.mpimet.yacgui.model;
 
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
 public class IllegalConnectionException extends Exception {
 
@@ -16,7 +16,7 @@ public class IllegalConnectionException extends Exception {
 
 	private static String createMessagePrefix(Align sourceAlign, int sourceIndex, int targetIndex) {
 		String messagePrefix = "Connection " + sourceAlign.toString() + ":" + sourceIndex 
-				+ "->" + sourceAlign.getOther().toString() + ":" + targetIndex + " : ";
+				+ "->" + sourceAlign.getOpposite().toString() + ":" + targetIndex + " : ";
 		return messagePrefix;
 	}
 }

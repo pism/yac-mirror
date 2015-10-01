@@ -23,7 +23,8 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
+import de.mpg.mpimet.yacgui.utils.VersionInfo;
 
 /**
  * Main application window.
@@ -41,13 +42,13 @@ public class CouplingGui extends JFrame {
 	
 	// menu indices
 	private static final int MENU_FILE_INDEX = 0;
+	private static final int MENU_COUPLE_INDEX = 1;
+	private static final int MENU_HELP_INDEX = 2;
 	
 	private static final int MENU_OPEN_INDEX = 0;
 	private static final int MENU_SAVE_INDEX = 1;
 	private static final int MENU_SAVE_AS_INDEX = 2;
 	private static final int MENU_EXIT_INDEX = 4;
-	
-	private static final int MENU_COUPLE_INDEX = 1;
 	
 	// menu labels
 	private static final String MENU_FILE = "File";
@@ -55,6 +56,8 @@ public class CouplingGui extends JFrame {
 	private static final String MENU_SAVE = "Save";
 	private static final String MENU_SAVE_AS = "Save as...";
 	private static final String MENU_EXIT = "Exit";
+	private static final String MENU_HELP = "Help";
+	private static final String MENU_ABOUT = "About";
 	private static final String MENU_OPEN_TOOLTIP = "Open component XML";
 	private static final String MENU_SAVE_TOOLTIP = "Save current coupling";
 	private static final String MENU_SAVE_AS_TOOLTIP = "Save coupling as...";
@@ -362,12 +365,31 @@ public class CouplingGui extends JFrame {
 				guiController.showSelectComponentsDialog();
 			}
 		});
-		
+
 		coupleMenu.add(addComp);
 		coupleMenu.add(selectActComp);
+		
+		// Main menu entries
+		JMenu helpMenu = new JMenu(MENU_HELP);
+		fileMenu.setMnemonic(KeyEvent.VK_H);
+		
+		JMenuItem aboutItem = new JMenuItem(MENU_ABOUT);
+		aboutItem.addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				JOptionPane.showMessageDialog(CouplingGui.this, "CouplingGui - it is a java swing application "
+						+ "for simplifying the building of coupling xml files from two or more components xml files."
+						+ "\n\nVersion " + VersionInfo.number,
+						"About CouplingGui application", JOptionPane.INFORMATION_MESSAGE);
+			}
+		});
+		
+		helpMenu.add(aboutItem);
+		
 
 		menuBar.add(fileMenu, MENU_FILE_INDEX);
 		menuBar.add(coupleMenu, MENU_COUPLE_INDEX);
+		menuBar.add(helpMenu, MENU_HELP_INDEX);
 		setJMenuBar(menuBar);
 	}
 

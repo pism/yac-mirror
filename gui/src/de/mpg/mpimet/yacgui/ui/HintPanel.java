@@ -7,6 +7,9 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+/**
+ * Shows the file name of coupling file
+ */
 public class HintPanel extends JPanel {
 
 	private static final long serialVersionUID = 8475751505006519027L;

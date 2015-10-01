@@ -4,7 +4,6 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
  * Base class for all types of interpolations.
  * 
  * @author Maxim Yastremsky
- * 
  */
 public abstract class Interpolation {
 	

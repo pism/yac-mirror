@@ -70,8 +70,6 @@ public class Default {
 	 * 
 	 * @param method	String representation of {@link InterpolationMethod}
 	 * @return Interpolation with default values as parameters.
-	 * 
-	 * TODO: to think about moving  this method to another place
 	 */
 	public static Interpolation defaultInterpolation(String method) {
 		if (!InterpolationMethod.isValidName(method)) {

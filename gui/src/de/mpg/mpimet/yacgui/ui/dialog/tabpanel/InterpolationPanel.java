@@ -32,7 +32,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
- * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
+ * Panel which holds combobox with interpolation options and parameters panels in case if the 
  * selected interpolation has any.
  * 
  * @author Maxim Yastremsky maxim.yastremsky@mpimet.mpg.de

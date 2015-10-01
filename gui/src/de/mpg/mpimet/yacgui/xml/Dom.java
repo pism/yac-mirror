@@ -96,7 +96,6 @@ public class Dom {
 	}
 	
 	public class Value {
-		// TODO change to own namespace
 		public static final String XMLNS = "http://www.w3schools.com"; 
 		public static final String XMLNS_XSI = "http://www.w3.org/2001/XMLSchema-instance";
 		public static final String XSI_SCHEMALOCATION = "http://www.w3schools.com coupling.xsd";

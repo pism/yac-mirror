@@ -13,8 +13,8 @@ import org.junit.Ignore;
 import org.junit.Test;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
-import de.mpg.mpimet.yacgui.utils.Align;
 
 /**
  * JUnit tests for {@link GuiController}.

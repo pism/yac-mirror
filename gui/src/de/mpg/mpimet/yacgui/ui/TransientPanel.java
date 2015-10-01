@@ -20,11 +20,10 @@ import javax.swing.JPanel;
 import javax.swing.Timer;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
 /**
  * Panel to show TransientsGridRef content
- * 
  */
 public class TransientPanel extends JPanel implements ActionListener, MouseListener {
 	

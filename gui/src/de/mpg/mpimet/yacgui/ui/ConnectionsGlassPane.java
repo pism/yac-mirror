@@ -12,10 +12,10 @@ import java.util.List;
 import javax.swing.JComponent;
 
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
 /**
- * GlassPane of CouplingGui. Connection lines are drawn on this.
+ * GlassPane of CouplingGui. Used for drawing the connection lines.
  */
 public class ConnectionsGlassPane extends JComponent {
 
@@ -84,7 +84,7 @@ public class ConnectionsGlassPane extends JComponent {
         for (final Arrow a : arrows) {
         	
         	boolean sourcePointVisible = gui.getComponentPanel(a.sourceAlign).isArrowPointVisible(a.sourceIndex);
-        	boolean destPointVisible = gui.getComponentPanel(a.sourceAlign.getOther()).isArrowPointVisible(a.destIndex);
+        	boolean destPointVisible = gui.getComponentPanel(a.sourceAlign.getOpposite()).isArrowPointVisible(a.destIndex);
         	
     		a.paint(graphics, sourcePointVisible, destPointVisible);
         }
@@ -128,7 +128,7 @@ public class ConnectionsGlassPane extends JComponent {
 	    	//drawing the body
 			sourcePos = gui.getComponentPanel(sourceAlign).
 					getRelativeCheckBoxArrowPosition(sourceIndex, ConnectionsGlassPane.this);
-			destPos = gui.getComponentPanel(sourceAlign.getOther()).
+			destPos = gui.getComponentPanel(sourceAlign.getOpposite()).
 					getRelativeCheckBoxArrowPosition(destIndex, ConnectionsGlassPane.this);
 			
 			Graphics2D g2d = (Graphics2D) g;

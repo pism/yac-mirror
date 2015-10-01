@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.Set;
 
 import de.mpg.mpimet.yacgui.ui.TransientPanel.TransientPanelData;
-import de.mpg.mpimet.yacgui.utils.Align;
 import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.xml.Component;
@@ -19,10 +18,41 @@ import de.mpg.mpimet.yacgui.xml.Transient;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
 import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 
+/**
+ * Class containing the data model of coupling
+ * 
+ * @author Maxim Yastremsky
+ */
 public class Model {
 
 	protected static final int NONE = -1;
+	
+	/**
+	 * Enumeration to specify a position of a component in GUI (left or right side).
+	 */
+	public enum Align {
+		LEFT,
+		RIGHT;
+		
+		public Align getOpposite() {
+			switch (this) {
+			case LEFT: return RIGHT;
+			case RIGHT: return LEFT;
+			default: return null;
+			}
+		}
+		
+		public boolean isLeft() {
+			return this.equals(LEFT);
+		}
+		
+		public boolean isRight() {
+			return this.equals(RIGHT);
+		}
+	}
 
+	/** Helper class to hold the data of component loaded in left or right part of GUI
+	 */
 	protected class Side {
 		
 		public Component component;
@@ -167,7 +197,7 @@ public class Model {
 				
 				Align sourceAlign = leftSide.component.getId() == sourceComponentId ? Align.LEFT : Align.RIGHT;
 				Side sourceSide = getSide(sourceAlign);
-				Side targetSide = getSide(sourceAlign.getOther());
+				Side targetSide = getSide(sourceAlign.getOpposite());
 				
 				int sourceTransientGridRefId = transientCouple.getSourceTransientGridRefId();
 				int sourceIndex = sourceSide.getIndexInSortedTransientGridRefsArray(sourceTransientGridRefId);
@@ -472,11 +502,17 @@ public class Model {
 			
 			activeCouple.getTransientCouples().add(transientCouple);
 		} catch (IllegalConnectionException e) {
-			System.err.println(e.getMessage());;
+			Logger.logError(e.getMessage());;
 		}
 		return con;
 	}
 	
+	/**
+	 * Returns true, if component specified with align is coupled with any other component
+	 * 
+	 * @param align
+	 * @return
+	 */
 	public boolean isComponentCoupled(Align align) {
 		String componentId = String.valueOf(getSide(align).component.getId());
 		Set<String> keys = coupling.getCouples().keySet();
@@ -534,6 +570,7 @@ public class Model {
 	 *            to search for
 	 * @return index of corresponding TransientCouple element in the list
 	 */
+	//TODO to check if is possible to optimize these methods (without getting always the index)
 	private int getTransientCoupleIndex(List<TransientCouple> transientCouples, Connection connection) {
 		
 		int sourceIndex = connection.getSourceIndex();
@@ -553,7 +590,6 @@ public class Model {
 		return -1;
 	}
 	
-	//TODO to check if is possible to optimize these methods (without getting always the index and so on)
 	/**
 	 * Updates the parameters of TransientCouple specified by connection to parameters of
 	 * TransientCouple passed as argument.
@@ -636,12 +672,12 @@ public class Model {
 	}
 
 	/**
-	 * Replaces side with given half.
+	 * Replaces side with given side.
 	 * 
 	 * @param align
 	 *            tells if left or right half will be set
 	 * @param side
-	 *            the half setting the values
+	 *            the side setting the values
 	 */
 	private void setSide(Align align, Side side) {
 		if (align.isLeft()) {
@@ -697,6 +733,10 @@ public class Model {
 		return defaultCouplingParametersDonor;
 	}
 
+	/**
+	 * Resets all transient couples' timestep values to default.
+	 * @see TimestepUnit#isTypeCompatibleWith(TimestepUnit)
+	 */
 	public void resetTimestepValuesForAllTransientCouples() {
 		Map<String, Couple> couples = coupling.getCouples();
 		
