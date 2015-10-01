@@ -413,7 +413,6 @@ public class CouplingGui extends JFrame {
 			dialogMessage += "Logs from xsd validation:";
 			dialogPanel.add(new JLabel(dialogMessage));
 			
-			
 			JTextArea message = new JTextArea(xsdMessages);
             // make it look & act like a label
             message.setWrapStyleWord(true);
@@ -428,4 +427,32 @@ public class CouplingGui extends JFrame {
 		
 		JOptionPane.showMessageDialog(this, dialogPanel, "Warning", JOptionPane.WARNING_MESSAGE);
 	}
+	
+	public void showXsdValidationDetailsDialog(String xsdMessages) {
+		
+		if (xsdMessages == null || xsdMessages.isEmpty()) {
+			return;
+		}
+		
+		JPanel dialogPanel = new JPanel();
+		dialogPanel.setLayout(new BoxLayout(dialogPanel, BoxLayout.PAGE_AXIS));
+		dialogPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
+
+		dialogPanel.add(new JLabel("Results of xsd validation process:\n"));
+		dialogPanel.setPreferredSize(new Dimension(DIALOG_WIDTH, DIALOG_HEIGHT));
+			
+		JTextArea message = new JTextArea(xsdMessages);
+        // make it look & act like a label
+        message.setWrapStyleWord(true);
+        message.setLineWrap(true);
+        message.setEditable(false);
+        message.setFocusable(false);
+        message.setOpaque(false);
+		
+		JScrollPane scrollPane = new JScrollPane(message);
+		dialogPanel.add(scrollPane);
+		
+		JOptionPane.showMessageDialog(this, dialogPanel, "Warning", JOptionPane.WARNING_MESSAGE);
+	}
+	
 }

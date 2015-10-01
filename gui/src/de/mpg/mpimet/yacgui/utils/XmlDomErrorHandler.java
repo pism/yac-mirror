@@ -20,6 +20,7 @@ public class XmlDomErrorHandler implements ErrorHandler {
 	@Override
 	public void error(SAXParseException exception) throws SAXException {
 		storeMessage(exception.getMessage());
+		Logger.logInfo(exception.getMessage());
 	}
 
 	private String storeMessage(String message) {
@@ -30,11 +31,13 @@ public class XmlDomErrorHandler implements ErrorHandler {
 	@Override
 	public void fatalError(SAXParseException exception) throws SAXException {
 		storeMessage(exception.getMessage());
+		Logger.logInfo(exception.getMessage());
 	}
 
 	@Override
 	public void warning(SAXParseException exception) throws SAXException {
 		storeMessage(exception.getMessage());
+		Logger.logInfo(exception.getMessage());
 	}
 	
 	public String getStoredErrorMessages() {

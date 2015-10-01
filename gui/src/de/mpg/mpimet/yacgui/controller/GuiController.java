@@ -161,6 +161,12 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		goToStateFullyLoaded();
 		
 		updateSelectComponentDialogIfExist();
+		
+		//in case of some xsd validation messages available - showing them
+		String xsdValidationDetails = domHandler.getErrorHandlerMessages();
+		if (xsdValidationDetails != null && !xsdValidationDetails.isEmpty()) {
+			gui.showXsdValidationDetailsDialog(xsdValidationDetails);
+		}
 	}
 
 	private void updateSelectComponentDialogIfExist() {
