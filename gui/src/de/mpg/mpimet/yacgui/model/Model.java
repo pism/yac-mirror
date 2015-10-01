@@ -163,11 +163,6 @@ public class Model {
 	
 	/**
 	 * Loads two components into the model to show them in UI.
-	 * 
-	 * @param couple
-	 *				the Couple to update data
-	 * @param leftRightInverse
-	 * 					
 	 */
 	public void loadComponents(int leftCompId, int rightCompId) {
 		
@@ -639,7 +634,6 @@ public class Model {
 	 * 
 	 * @param coupling
 	 *            Coupling to be checked
-	 * @throws 
 	 */
 	private void checkValidComponentsSize(Coupling coupling) {
 		if (coupling.getComponentsMap().size() < 2) {

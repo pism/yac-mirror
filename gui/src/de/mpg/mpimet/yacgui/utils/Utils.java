@@ -28,7 +28,7 @@ import de.mpg.mpimet.yacgui.xml.TransientGridRef;
 public class Utils {
 
 	/**
-	 * Returns string id (form of <id1>-<id2>) for possible couple between components. Keeps track
+	 * Returns string id (form of id1-id2) for possible couple between components. Keeps track
 	 * of ascending order of components' ids in the final string.
 	 * 
 	 * @param comp1Id

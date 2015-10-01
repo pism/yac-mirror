@@ -20,7 +20,6 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
-import de.mpg.mpimet.yacgui.utils.XmlDomErrorHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandler;
 import de.mpg.mpimet.yacgui.utils.XmlDomHandlerException;
 import de.mpg.mpimet.yacgui.xml.Component;
@@ -60,8 +59,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	}
 
 	/**
-	 * Test method for
-	 * {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#XmlDomHandler(java.lang.String)}.
+	 * Test method for {@link XmlDomHandler}.
 	 */
 	@Test
 	public void testXmlDomHandler() {
@@ -79,7 +77,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	}
 
 	/**
-	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(java.lang.String)}.
+	 * Test method for {@link XmlDomHandler#parseXml(String, XmlType)}.
 	 */
 	@Test
 	public void testParseXml() {
@@ -97,18 +95,16 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	}
 	
 	/**
-	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(java.lang.String)}.
-	 * @throws XmlDomHandlerException 
+	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
 	 */
 	@Test
-	public void testParseXmlException_FileNotFound() 
-			throws XmlDomHandlerException {
+	public void testParseXmlException_FileNotFound() throws XmlDomHandlerException {
 		thrown.expect(XmlDomHandlerException.class);
 		parseXml("not-existent.xml", null);
 	}
 	
 	/**
-	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(java.lang.String)}.
+	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
 	 * @throws XmlDomHandlerException 
 	 */
 	@Test
@@ -120,7 +116,7 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	}
 	
 	/**
-	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(java.lang.String)}.
+	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
 	 * @throws XmlDomHandlerException 
 	 */
 	@Test

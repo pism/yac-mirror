@@ -3,7 +3,6 @@ de.mpg.mpimet.yacgui.controller
 de.mpg.mpimet.yacgui.junit
 de.mpg.mpimet.yacgui.model
 de.mpg.mpimet.yacgui.ui
-de.mpg.mpimet.yacgui.ui.couple
 de.mpg.mpimet.yacgui.ui.dialog
 de.mpg.mpimet.yacgui.ui.dialog.tabpanel
 de.mpg.mpimet.yacgui.utils
