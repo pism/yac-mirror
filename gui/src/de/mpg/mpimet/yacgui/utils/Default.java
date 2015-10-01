@@ -50,7 +50,6 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_N = "1";
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	
-	// TODO: to check default values of Conservative interpolation
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
 	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
 	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.FRACAREA;

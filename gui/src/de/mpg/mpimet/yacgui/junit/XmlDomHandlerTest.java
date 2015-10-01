@@ -46,7 +46,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 
 	private final static String FILE_COUPLING = "res/xml/coupling.xml";
 	private final static String FILE_COMPONENT1 = "res/xml/component1.xml";
-	private final static String FILE_INVALID = "res/xml/coupling_invalid.xml";
 	private final static String FILE_INTERPOLATION = "res/xml/interpolation.xml";
 	private final static String COUPLING = "coupling";
 	private final static String COMPONENT = "component";
@@ -70,7 +69,6 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			
 			// this: new XmlDomHandler(FILE_COUPLING) has been called
 			assertNotNull(document);
-			assertNotNull(xmlType);
 		} catch (XmlDomHandlerException e) {
 			throw new Error(e);
 		}
@@ -108,25 +106,12 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	 * @throws XmlDomHandlerException 
 	 */
 	@Test
-	public void testParseXmlException_notValidating1() 
-			throws XmlDomHandlerException {
+	public void testParseXmlException_notValidating1() throws XmlDomHandlerException {
 		// neither COUPLING nor COMPONENT
 		thrown.expect(XmlDomHandlerException.class);
-		parseXml(FILE_INTERPOLATION, null);
+		parseXml(FILE_INTERPOLATION, XmlType.COMPONENT);
 	}
 	
-	/**
-	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
-	 * @throws XmlDomHandlerException 
-	 */
-	@Test
-	public void testParseXmlException_notValidating2() 
-			throws XmlDomHandlerException {
-		// not validating to coupling.xsd
-		thrown.expect(XmlDomHandlerException.class);
-		parseXml(FILE_INVALID, null);
-	}
-
 	/**
 	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#buildComponent()}.
 	 */
@@ -158,13 +143,12 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertEquals(simulated, "ocean");
 
 			// <transient_grid_refs>
-			Map<Integer, TransientGridRef> transientGridRefs = 
-					new HashMap<Integer, TransientGridRef>();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 2));
+			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 1));
 			transientGridRefs.put(2, new TransientGridRef(2, 2, 1, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 2));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 1));
 			transientGridRefs.put(4, new TransientGridRef(4, 4, 2, 2));
-			transientGridRefs.put(5, new TransientGridRef(5, 4, 1, 2));
+			transientGridRefs.put(5, new TransientGridRef(5, 4, 1, 1));
 			assertEquals(component.getTransientGridRefs(), transientGridRefs);
 
 			// <transients>
@@ -216,13 +200,12 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertEquals(component1.getName(), "ICON-ocean");
 			assertEquals(component1.getModel(), "some_model...");
 			assertEquals(component1.getSimulated(), "ocean");
-			Map<Integer, TransientGridRef> transientGridRefs = 
-					new HashMap<Integer, TransientGridRef>();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 2));
-			transientGridRefs.put(2, new TransientGridRef(2, 1, 2, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 3, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 4, 4, 2));
-			transientGridRefs.put(5, new TransientGridRef(5, 5, 5, 2));
+			Map<Integer, TransientGridRef> transientGridRefs = new HashMap<Integer, TransientGridRef>();
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 1, 1));
+			transientGridRefs.put(2, new TransientGridRef(2, 1, 2, 1));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 3, 1));
+			transientGridRefs.put(4, new TransientGridRef(4, 4, 4, 1));
+			transientGridRefs.put(5, new TransientGridRef(5, 5, 5, 1));
 			assertEquals(component1.getTransientGridRefs(), transientGridRefs);
 			assertNull(component1.getTransients());
 			assertNull(component1.getGrids());
@@ -233,11 +216,11 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(component2.getModel().equals("..."));
 			assertTrue(component2.getSimulated().equals("atmosphere"));
 			transientGridRefs.clear();
-			transientGridRefs.put(1, new TransientGridRef(1, 1, 2, 2));
-			transientGridRefs.put(2, new TransientGridRef(2, 2, 2, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 4, 6, 2));
-			transientGridRefs.put(5, new TransientGridRef(5, 5, 6, 2));
+			transientGridRefs.put(1, new TransientGridRef(1, 1, 2, 1));
+			transientGridRefs.put(2, new TransientGridRef(2, 2, 2, 1));
+			transientGridRefs.put(3, new TransientGridRef(3, 3, 2, 1));
+			transientGridRefs.put(4, new TransientGridRef(4, 4, 6, 1));
+			transientGridRefs.put(5, new TransientGridRef(5, 5, 6, 1));
 			assertEquals(component2.getTransientGridRefs(), transientGridRefs);
 			assertNull(component2.getTransients());
 			assertNull(component2.getGrids());
@@ -248,10 +231,10 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			assertTrue(component3.getModel().equals("..."));
 			assertTrue(component3.getSimulated().equals("atmosphere"));
 			transientGridRefs.clear();
-			transientGridRefs.put(1, new TransientGridRef(1, 6, 2, 2));
-			transientGridRefs.put(2, new TransientGridRef(2, 7, 2, 2));
-			transientGridRefs.put(3, new TransientGridRef(3, 8, 2, 2));
-			transientGridRefs.put(4, new TransientGridRef(4, 9, 6, 2));
+			transientGridRefs.put(1, new TransientGridRef(1, 6, 2, 1));
+			transientGridRefs.put(2, new TransientGridRef(2, 7, 2, 1));
+			transientGridRefs.put(3, new TransientGridRef(3, 8, 2, 1));
+			transientGridRefs.put(4, new TransientGridRef(4, 9, 6, 1));
 			assertEquals(component3.getTransientGridRefs(), transientGridRefs);
 			assertNull(component3.getTransients());
 			assertNull(component3.getGrids());
@@ -343,23 +326,28 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			interpolations = tc2.getInterpolations();
 			assertTrue(interpolations.size() == 3);
 			assertTrue(interpolations.get(0) instanceof AverageInterpolation);
+			
 			AverageInterpolation average = (AverageInterpolation) interpolations.get(0);
-			assertTrue(average.getAttributesNumber() == 1);
-			assertEquals(average.getAttributeName(0), "mask_handling");
-			assertEquals(average.getAttributeValue(0), "partial_average");
+			assertTrue(average.getAttributesNumber() == 2);
+			assertEquals(average.getAttributeName(0), "partial_coverage");
+			assertEquals(average.getAttributeValue(0), "false");
+			assertEquals(average.getAttributeName(1), "weighted");
+			assertEquals(average.getAttributeValue(1), "DISTANCE_WEIGHTED");
+			
 			assertTrue(interpolations.get(1) instanceof NNearestNeighborInterpolation);
 			NNearestNeighborInterpolation nNearestNeighbor = 
 					(NNearestNeighborInterpolation) interpolations.get(1);
-			assertTrue(nNearestNeighbor.getAttributesNumber() == 1);
+			assertTrue(nNearestNeighbor.getAttributesNumber() == 2);
 			assertEquals(nNearestNeighbor.getAttributeName(0), "n");
-			assertEquals(nNearestNeighbor.getAttributeValue(0), "2");
+			assertEquals(nNearestNeighbor.getAttributeValue(0), "3");
+			
 			assertTrue(interpolations.get(2) instanceof ConservativeInterpolation);
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolations.get(2);
-			assertTrue(conservative.getAttributesNumber() == 2);
+			assertTrue(conservative.getAttributesNumber() == 3);
 			assertEquals(conservative.getAttributeName(0), "enforced_conservation");
-			assertEquals(conservative.getAttributeValue(0), "true");
-			assertEquals(conservative.getAttributeName(1), "partial_coverage");
-			assertEquals(conservative.getAttributeValue(1), "a");
+			assertEquals(conservative.getAttributeValue(0), "false");
+			assertEquals(conservative.getAttributeName(2), "normalisation");
+			assertEquals(conservative.getAttributeValue(2), "FRACAREA");
 			debugMode = tc2.getDebugMode();
 			assertTrue(debugMode.isAtSourceBeforeInterpolation());
 			assertFalse(debugMode.isAtSourceAfterInterpolation());

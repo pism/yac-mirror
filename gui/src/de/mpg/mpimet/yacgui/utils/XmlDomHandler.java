@@ -70,7 +70,6 @@ public class XmlDomHandler {
 	}
 
 	protected Document document;
-	protected XmlType xmlType;
 	private XmlDomErrorHandler xmlDomErrorHandler;
 	private boolean isXsdFileAvailable;
 

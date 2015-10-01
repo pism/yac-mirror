@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <coupling xmlns="http://www.w3schools.com" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+   <redirect redirect_of_root="false" redirect_stdout="false"/>
    <components>
       <component id="1">
          <name>ICON-ocean</name>
          <model>some_model...</model>
          <simulated>ocean</simulated>
          <transient_grid_refs>
-            <transient_grid_ref grid_ref="1" id="1" transient_ref="1"/>
-            <transient_grid_ref grid_ref="2" id="2" transient_ref="1"/>
-            <transient_grid_ref grid_ref="3" id="3" transient_ref="3"/>
-            <transient_grid_ref grid_ref="4" id="4" transient_ref="4"/>
-            <transient_grid_ref grid_ref="5" id="5" transient_ref="5"/>
+            <transient_grid_ref collection_size="1" grid_ref="1" id="1" transient_ref="1"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="2" transient_ref="1"/>
+            <transient_grid_ref collection_size="1" grid_ref="3" id="3" transient_ref="3"/>
+            <transient_grid_ref collection_size="1" grid_ref="4" id="4" transient_ref="4"/>
+            <transient_grid_ref collection_size="1" grid_ref="5" id="5" transient_ref="5"/>
          </transient_grid_refs>
       </component>
       <component id="2">
@@ -18,11 +19,11 @@
          <model>...</model>
          <simulated>atmosphere</simulated>
          <transient_grid_refs>
-            <transient_grid_ref grid_ref="2" id="1" transient_ref="1"/>
-            <transient_grid_ref grid_ref="2" id="2" transient_ref="2"/>
-            <transient_grid_ref grid_ref="2" id="3" transient_ref="3"/>
-            <transient_grid_ref grid_ref="6" id="4" transient_ref="4"/>
-            <transient_grid_ref grid_ref="6" id="5" transient_ref="5"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="1" transient_ref="1"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="2" transient_ref="2"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="3" transient_ref="3"/>
+            <transient_grid_ref collection_size="1" grid_ref="6" id="4" transient_ref="4"/>
+            <transient_grid_ref collection_size="1" grid_ref="6" id="5" transient_ref="5"/>
          </transient_grid_refs>
       </component>
       <component id="3">
@@ -30,10 +31,10 @@
          <model>...</model>
          <simulated>atmosphere</simulated>
          <transient_grid_refs>
-            <transient_grid_ref grid_ref="2" id="1" transient_ref="6"/>
-            <transient_grid_ref grid_ref="2" id="2" transient_ref="7"/>
-            <transient_grid_ref grid_ref="2" id="3" transient_ref="8"/>
-            <transient_grid_ref grid_ref="6" id="4" transient_ref="9"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="1" transient_ref="6"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="2" transient_ref="7"/>
+            <transient_grid_ref collection_size="1" grid_ref="2" id="3" transient_ref="8"/>
+            <transient_grid_ref collection_size="1" grid_ref="6" id="4" transient_ref="9"/>
          </transient_grid_refs>
       </component>
    </components>
@@ -73,15 +74,17 @@
                <source>10</source>
                <target>20</target>
                <coupling_period operation="accumulate">60</coupling_period>
-               <lag>60</lag>
+               <source_timelag>0</source_timelag>
+               <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements interpolation_done_by="1">
-               <interpolation method="bilinear"/>
-               <interpolation method="bicubic"/>
+            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+               <interpolation method="average" partial_coverage="true" weighted="DISTANCE_WEIGHTED"/>
+               <interpolation method="n-nearest_neighbor" n="2" weighted="ARITHMETIC_AVERAGE"/>
             </interpolation_requirements>
             <mask_value>999.0</mask_value>
             <debug_mode at_source_after_interpolation="true" at_source_before_interpolation="true" at_target="false"/>
             <enforce_write_restart>true</enforce_write_restart>
+            <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
          <transient_couple transient_id="3">
             <source component_ref="2" transient_grid_ref="3"/>
@@ -90,16 +93,19 @@
                <source>10</source>
                <target>20</target>
                <coupling_period operation="accumulate">60</coupling_period>
-               <lag>30</lag>
+               <source_timelag>0</source_timelag>
+               <target_timelag>0</target_timelag>
             </timestep>
-            <interpolation_requirements interpolation_done_by="2">
-               <interpolation mask_handling="partial_average" method="average"/>
-               <interpolation method="n-nearest_neighbor" n="2"/>
-               <interpolation enforced_conservation="true" method="conservative" partial_coverage="a"/>
+            <interpolation_requirements use_source_mask="true" use_target_mask="true">
+               <interpolation method="average" partial_coverage="false" weighted="DISTANCE_WEIGHTED"/>
+               <interpolation method="n-nearest_neighbor" n="3" weighted="ARITHMETIC_AVERAGE"/>
+               <interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
             </interpolation_requirements>
             <debug_mode at_source_after_interpolation="false" at_source_before_interpolation="true" at_target="false"/>
             <enforce_write_restart>false</enforce_write_restart>
+            <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
    </couples>
+   <created date="02-10-2015 00:01" tool="YAC-CouplingGUI v.1.0.5"/>
 </coupling>

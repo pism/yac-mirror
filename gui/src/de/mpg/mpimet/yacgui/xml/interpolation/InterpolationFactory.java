@@ -90,8 +90,7 @@ public class InterpolationFactory {
 	//TODO: Due to the order of element attributes is not specified by XML standard
 	// we DO NOT have to assume proper order of attributes in coming list
 	// HUGE refactoring of all methods should be considered
-	
-	//FIXME hot fix was made to check them in proper order, fix it later
+	//hot fix was made to check them in proper order, fix it later
 	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
 		try {
 			checkAttributesSize(attributes, 3);

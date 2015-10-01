@@ -247,8 +247,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.areAllCheckBoxesDisabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -270,10 +269,8 @@ public class GuiControllerTest extends GuiController {
 		openCoupling(new File(FILE_COUPLING));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.areAllCheckBoxesEnabled());
-		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.areAllCheckBoxesEnabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).areAllCheckBoxesEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
