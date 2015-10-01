@@ -237,7 +237,7 @@ struct link {
   double * weights;
 };
 
-struct temp_alltoallv_link_data {
+struct temp_link_data {
 
   unsigned io_proc_idx;
   unsigned num_io_procs;
@@ -1024,7 +1024,7 @@ static void handle_error(int status) {
  * write link data to file
  */
 static void
-write_links_to_file(struct temp_alltoallv_link_data * temp_data) {
+write_links_to_file(struct temp_link_data * temp_data) {
 
   int ncid, status;
 
@@ -1086,7 +1086,7 @@ write_links_to_file(struct temp_alltoallv_link_data * temp_data) {
 }
 #else
 static void
-write_links_to_file(struct temp_alltoallv_link_data * temp_data) {
+write_links_to_file(struct temp_link_data * temp_data) {
 
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
@@ -1252,8 +1252,7 @@ static void allreduce_num_links_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
 
-  struct temp_alltoallv_link_data * temp_data =
-    (struct temp_alltoallv_link_data *)user_data;
+  struct temp_link_data * temp_data = (struct temp_link_data *)user_data;
 
   unsigned buffer_size = temp_data->num_io_procs * sizeof(unsigned);
   unsigned * num_links_per_io_proc = malloc(buffer_size);
@@ -1279,8 +1278,7 @@ static void alltoallv_link_data_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
 
-  struct temp_alltoallv_link_data * temp_data =
-    (struct temp_alltoallv_link_data *)user_data;
+  struct temp_link_data * temp_data = (struct temp_link_data *)user_data;
 
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
 
@@ -1448,7 +1446,7 @@ static void allgather_min_max_callback(struct communicator * comm,
   free(temp_data);
 
   {
-    struct temp_alltoallv_link_data * temp_data;
+    struct temp_link_data * temp_data;
 
     if (is_io_proc) {
       temp_data = malloc(1 * sizeof(*temp_data));
