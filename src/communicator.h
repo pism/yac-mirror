@@ -179,6 +179,10 @@ struct communicator_vtable {
                               struct communicator * comm, void * user_data,
                               func_recv_callback allreduce_callback,
                               enum yac_message_priority priority);
+   void (*barrier_callback)(unsigned tag, struct communicator * comm,
+                            void * user_data,
+                            func_recv_callback barrier_callback,
+                            enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -597,6 +601,24 @@ void yac_comm_allreduce_callback(void * buffer, unsigned count,
                                  struct communicator * comm, void * user_data,
                                  func_recv_callback allreduce_callback,
                                  enum yac_message_priority priority);
+
+/**
+ * a call to \ref yac_comm_wait for the provided tag will not return until all
+ * processes in comm have called \ref yac_comm_barrier_callback with the same
+ * tag
+ * @param[in] tag tag for identifying the barrier messages
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allreduce_callback if the
+ *                      respective routine is called
+ * @param[in] barrier_callback pointer to a routine that is called once the
+ *                             barrier operation is finished
+ * @param[in] priority priority of the barrier operation
+ */
+void yac_comm_barrier_callback(unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback barrier_callback,
+                               enum yac_message_priority priority);
+
 /**
  * terminates the parallel environment
  */

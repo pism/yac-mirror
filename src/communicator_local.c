@@ -205,6 +205,11 @@ static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                           void * user_data,
                                           func_recv_callback allreduce_callback,
                                           enum yac_message_priority priority);
+static void comm_barrier_callback_local(unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback barrier_callback,
+                                        enum yac_message_priority priority);
 static void comm_finalize_local();
 
 static struct communicator_vtable
@@ -235,7 +240,8 @@ static struct communicator_vtable
       .allgatherv_callback = comm_allgatherv_callback_local,
       .scatterv_callback   = comm_scatterv_callback_local,
       .alltoallv_callback  = comm_alltoallv_callback_local,
-      .allreduce_callback  = comm_allreduce_callback_local
+      .allreduce_callback  = comm_allreduce_callback_local,
+      .barrier_callback    = comm_barrier_callback_local
    };
 
 static void remove_local_comm_message_from_list
@@ -1422,6 +1428,23 @@ static void comm_allreduce_callback_local(void * buffer, unsigned count,
   // allgather data
   comm_allgather_callback_local(buffer, count, data_type, tag, comm, temp_data,
                                 allgather_allreduce_data_callback, priority);
+}
+
+static void allgather_barrier_data_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+  
+}
+
+static void comm_barrier_callback_local(unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback barrier_callback,
+                                        enum yac_message_priority priority) {
+
+  comm_allgather_callback_local(NULL, 0, COMM_BYTE, tag, comm, user_data,
+                                barrier_callback, priority);
 }
 
 static void comm_finalize_local() {
