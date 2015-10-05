@@ -2058,9 +2058,8 @@ void yac_setup_couple_config(unsigned num_components,
                              struct component * components[num_components],
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]) {
-#ifdef VERBOSE
-  fprintf (stderr, "WARNING: Compiled without xml support!\n");
-#endif
+  fprintf (stderr, "WARNING: yac was compiled without xml support!\n");
+  fprintf (stdout, "WARNING: yac was compiled without xml support!\n");
 }
 void yac_enddef_couple_config() {return;}
 void yac_free_couple_config() {return;}
