@@ -18,7 +18,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import de.mpg.mpimet.yacgui.utils.Default;
-import de.mpg.mpimet.yacgui.utils.Helper;
+import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
@@ -32,7 +32,7 @@ import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
- * Panel which holds comboxbox with interpolation options and parameters panels in case if the 
+ * Panel which holds combobox with interpolation options and parameters panels in case if the 
  * selected interpolation has any.
  * 
  * @author Maxim Yastremsky maxim.yastremsky@mpimet.mpg.de
@@ -49,12 +49,12 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
 	//for conservative and average
-	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation: ";
-	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage: ";
+	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
+	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
 	
 	//for patch-recovery
-	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation: ";
+	private static final String LABEL_ALLOW_EXTRAPOLATION = "allow extrapolation";
 	private static final String LABEL_EXTEND_SOURCE_PATCH = "extend source patch: ";
 	private static final String LABEL_POLYNOMIAL_ORDER = "polynomial order: ";
 	private static final String LABEL_GAUSS_ORDER = "gauss order: ";
@@ -134,7 +134,7 @@ public class InterpolationPanel extends JPanel {
 		
 		comboBoxPanel.add(comboBox);
 		
-		ImageIcon clearIcon = Helper.createImageIcon("/img/cross.png");
+		ImageIcon clearIcon = Utils.createImageIcon("/img/close-icon.png");
 		clearButton = new JButton(clearIcon);
 		clearButton.addActionListener(new ActionListener() {
 			
@@ -182,6 +182,7 @@ public class InterpolationPanel extends JPanel {
 					
 					interpolation = Default.defaultInterpolation(method);
 					showParametersPanel(true);
+					showInterpolationParameters();
 				}
 				
 				clearButton.setEnabled(index != DEFAULT_SELECTED_INDEX);
@@ -224,14 +225,24 @@ public class InterpolationPanel extends JPanel {
 		switch (method) {
 		case AVERAGE:
 			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//average partial coverage
-			JPanel averagePartialCoveragePanel = new JPanel();
-			averagePartialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
-			JCheckBox averagePartialCoverageCheckBox = new JCheckBox();
-			averagePartialCoveragePanel.add(averagePartialCoverageCheckBox);
+			JCheckBox averagePartialCoverageCheckBox = new JCheckBox(LABEL_PARTIAL_COVERAGE);
 			parameterComponents.put(LABEL_PARTIAL_COVERAGE, averagePartialCoverageCheckBox);
-			parametersPanel.add(averagePartialCoveragePanel);
+			parametersPanel.add(averagePartialCoverageCheckBox);
+			
+			// Weighted parameter
+			JPanel averageWeightedPanel = new JPanel();
+			averageWeightedPanel.add(new JLabel(LABEL_WEIGHTED));
+			
+			JComboBox<String> averageWeightedComboBox = new JComboBox<String>(new String[] {
+					Weighted.DISTANCE_WEIGHTED.toString(), Weighted.ARITHMETIC_AVERAGE.toString() });
+			averageWeightedPanel.add(averageWeightedComboBox);
+			
+			parameterComponents.put(LABEL_WEIGHTED, averageWeightedComboBox);
+			parametersPanel.add(averageWeightedPanel);
+			
 			break;
 		case N_NEAREST_NEIGHBOR:
 			parametersPanel = new JPanel();
@@ -264,20 +275,14 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//enforced conservation
-			JPanel enforcedConsrvnPanel = new JPanel();
-			enforcedConsrvnPanel.add(new JLabel(LABEL_ENFORCED_CONSERVATION));
-			JCheckBox enforcedConsrvnCheckBox = new JCheckBox(); 
-			enforcedConsrvnPanel.add(enforcedConsrvnCheckBox);
+			JCheckBox enforcedConsrvnCheckBox = new JCheckBox(LABEL_ENFORCED_CONSERVATION); 
 			parameterComponents.put(LABEL_ENFORCED_CONSERVATION, enforcedConsrvnCheckBox);
-			parametersPanel.add(enforcedConsrvnPanel);
+			parametersPanel.add(enforcedConsrvnCheckBox);
 			
 			// partial coverage
-			JPanel partialCoveragePanel = new JPanel();
-			partialCoveragePanel.add(new JLabel(LABEL_PARTIAL_COVERAGE));
-			JCheckBox partialCoverageCheckBox = new JCheckBox();
-			partialCoveragePanel.add(partialCoverageCheckBox);
+			JCheckBox partialCoverageCheckBox = new JCheckBox(LABEL_PARTIAL_COVERAGE);
 			parameterComponents.put(LABEL_PARTIAL_COVERAGE, partialCoverageCheckBox);
-			parametersPanel.add(partialCoveragePanel);
+			parametersPanel.add(partialCoverageCheckBox);
 			
 			// normalisation
 			JPanel normalisationPanel = new JPanel();
@@ -293,12 +298,9 @@ public class InterpolationPanel extends JPanel {
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
 			
 			//allow extrapolation
-			JPanel allowExtrapolPanel = new JPanel();
-			allowExtrapolPanel.add(new JLabel(LABEL_ALLOW_EXTRAPOLATION));
-			JCheckBox allowExtrapolCheckBox = new JCheckBox();
-			allowExtrapolPanel.add(allowExtrapolCheckBox);
+			JCheckBox allowExtrapolCheckBox = new JCheckBox(LABEL_ALLOW_EXTRAPOLATION);
 			parameterComponents.put(LABEL_ALLOW_EXTRAPOLATION, allowExtrapolCheckBox);
-			parametersPanel.add(allowExtrapolPanel);
+			parametersPanel.add(allowExtrapolCheckBox);
 			
 			//extend Source Patch
 			JPanel extendSourcePatchPanel = new JPanel();
@@ -378,6 +380,10 @@ public class InterpolationPanel extends JPanel {
 			AverageInterpolation average = (AverageInterpolation) interpolation;
 			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			averagePartialCoverageCheckBox.setSelected(average.getPartialCoverage());
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> averageWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			averageWeightedComboBox.setSelectedItem(average.getWeighted().toString());
 			break;
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
@@ -386,8 +392,8 @@ public class InterpolationPanel extends JPanel {
 			nInputField.setText(String.valueOf(nnearestNeighbor.getN()));
 			
 			@SuppressWarnings("unchecked")
-			JComboBox<String> weightedCheckBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
-			weightedCheckBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
+			JComboBox<String> weightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			weightedComboBox.setSelectedItem(nnearestNeighbor.getWeighted().toString());
 			break;
 		case CONSERVATIVE:
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
@@ -452,7 +458,12 @@ public class InterpolationPanel extends JPanel {
 		case AVERAGE:
 			JCheckBox averagePartialCoverageCheckBox = (JCheckBox) parameterComponents.get(LABEL_PARTIAL_COVERAGE);
 			boolean averagePartialCoverage = (averagePartialCoverageCheckBox.isSelected());
-			interpolation = new AverageInterpolation(averagePartialCoverage);
+			
+			@SuppressWarnings("unchecked")
+			JComboBox<String> averageWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
+			String averageWeightedValue = (String) averageWeightedComboBox.getSelectedItem();
+			
+			interpolation = new AverageInterpolation(averagePartialCoverage, Weighted.objectFromString(averageWeightedValue));
 			break;
 		case N_NEAREST_NEIGHBOR:
 			JFormattedTextField nInputField = (JFormattedTextField) parameterComponents.get(LABEL_N);

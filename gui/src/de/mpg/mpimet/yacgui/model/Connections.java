@@ -3,14 +3,17 @@ package de.mpg.mpimet.yacgui.model;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
 /**
  * List wrapper above connections with auxiliary methods
+ * 
+ * @author Teresa Holfeld
  */
 public class Connections {
 	
-	//TODO: to think about refactoring of this class
+	//TODO: refactoring and rethinking would help to this class
+	
 	private List<Connection> connections;
 
 	public Connections() {

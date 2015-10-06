@@ -42,6 +42,8 @@
 static struct local_communicator ** local_comms = NULL;
 static unsigned num_local_comms = 0;
 
+typedef void (*func_comm_op) (void *, void *);
+
 struct local_comm_message {
 
    struct local_comm_message * next;
@@ -113,6 +115,12 @@ struct temp_alltoallv_data {
   enum yac_comm_data_type data_type;
   unsigned data_size, count, max_buffer_size;
   void * buffer;
+};
+
+struct temp_allreduce_data {
+  void * user_data;
+  func_recv_callback allreduce_callback;
+  func_comm_op op;
 };
 
 static unsigned get_comm_size_local(struct communicator * comm);
@@ -190,6 +198,18 @@ static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
                                           void * user_data,
                                           func_recv_callback alltoallv_callback,
                                           enum yac_message_priority priority);
+static void comm_allreduce_callback_local(void * buffer, unsigned count,
+                                          enum yac_comm_data_type data_type,
+                                          enum yac_comm_op op, unsigned tag,
+                                          struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback allreduce_callback,
+                                          enum yac_message_priority priority);
+static void comm_barrier_callback_local(unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback barrier_callback,
+                                        enum yac_message_priority priority);
 static void comm_finalize_local();
 
 static struct communicator_vtable
@@ -219,7 +239,9 @@ static struct communicator_vtable
       .allgather_callback  = comm_allgather_callback_local,
       .allgatherv_callback = comm_allgatherv_callback_local,
       .scatterv_callback   = comm_scatterv_callback_local,
-      .alltoallv_callback  = comm_alltoallv_callback_local
+      .alltoallv_callback  = comm_alltoallv_callback_local,
+      .allreduce_callback  = comm_allreduce_callback_local,
+      .barrier_callback    = comm_barrier_callback_local
    };
 
 static void remove_local_comm_message_from_list
@@ -970,6 +992,22 @@ static void comm_gatherv_callback_local(void * send_buffer, unsigned * counts,
   }
 }
 
+static void final_allgather_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct temp_allgather_data * temp_data =
+    (struct temp_allgather_data*)user_data;
+
+  msg.src_rank = msg.dst_rank;
+
+  if (temp_data->allgather_callback != NULL)
+    temp_data->allgather_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->buffer);
+  free(temp_data);
+}
+
 static void first_phase_allgather_callback(struct communicator * comm,
                                            struct comm_message msg,
                                            void * user_data) {
@@ -998,11 +1036,8 @@ static void first_phase_allgather_callback(struct communicator * comm,
 
     comm_bcast_callback_local(temp_data->buffer, temp_data->count *
                               get_comm_size_local(comm), temp_data->data_type,
-                              0, temp_data->tag, comm, temp_data->user_data,
-                              temp_data->allgather_callback,
-                              temp_data->priority);
-    free(temp_data->buffer);
-    free(temp_data);
+                              0, temp_data->tag, comm, temp_data,
+                              final_allgather_callback, temp_data->priority);
 
   } else {
 
@@ -1043,10 +1078,32 @@ static void comm_allgather_callback_local(void * send_buffer, unsigned count,
 
   } else {
 
+    struct temp_allgather_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->buffer = NULL;
+    temp_data->user_data = user_data;
+    temp_data->allgather_callback = allgather_callback;
+
     comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
-                              data_type, 0, tag, comm, user_data,
-                              allgather_callback, priority);
+                              data_type, 0, tag, comm, temp_data,
+                              final_allgather_callback, priority);
   }
+}
+
+static void final_allgatherv_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct temp_allgatherv_data * temp_data =
+    (struct temp_allgatherv_data*)user_data;
+
+  msg.src_rank = msg.dst_rank;
+
+  if (temp_data->allgatherv_callback != NULL)
+    temp_data->allgatherv_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->counts);
+  free(temp_data->buffer);
+  free(temp_data);
 }
 
 static void first_phase_allgatherv_callback(struct communicator * comm,
@@ -1085,12 +1142,8 @@ static void first_phase_allgatherv_callback(struct communicator * comm,
     for (unsigned i = 0; i < comm_size; ++i) count += temp_data->counts[i];
 
     comm_bcast_callback_local(temp_data->buffer, count, temp_data->data_type,
-                              0, msg.tag, comm, temp_data->user_data,
-                              temp_data->allgatherv_callback,
-                              temp_data->priority);
-    free(temp_data->buffer);
-    free(temp_data->counts);
-    free(temp_data);
+                              0, msg.tag, comm, temp_data,
+                              final_allgatherv_callback, temp_data->priority);
 
   } else {
 
@@ -1141,12 +1194,18 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
 
   } else {
 
+    struct temp_allgatherv_data * temp_data = malloc(sizeof(*temp_data));
+    temp_data->counts = NULL;
+    temp_data->buffer = NULL;
+    temp_data->user_data = user_data;
+    temp_data->allgatherv_callback = allgatherv_callback;
+
     // gather data on rank 0
     comm_bsend_local(send_buffer, counts[comm_rank], data_type, 0, tag, comm);
 
     comm_bcast_callback_local(NULL, count * get_comm_size_local(comm),
-                              data_type, 0, tag, comm, user_data,
-                              allgatherv_callback, priority);
+                              data_type, 0, tag, comm, temp_data,
+                              final_allgatherv_callback, priority);
   }
 }
 
@@ -1265,6 +1324,127 @@ static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
                            recv_alltoallv_count_callback, NULL, priority);
 
   return;
+}
+
+static void allgather_allreduce_data_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+  struct temp_allreduce_data * temp_data =
+    (struct temp_allreduce_data *)user_data;
+  unsigned comm_size = get_comm_size_local(comm);
+  unsigned count = msg.count / comm_size;
+  unsigned data_size = get_data_size(msg.type);
+  func_comm_op op = temp_data->op;
+
+  char * buffer = malloc(count * data_size);
+
+  memcpy(buffer, msg.buffer, count * data_size);
+
+  for (unsigned i = 1; i < comm_size; ++i) {
+    msg.buffer = ((char*)(msg.buffer)) + count * data_size;
+    for (unsigned j = 0; j < count; ++j) {
+      op(((char*)(msg.buffer) + j * data_size),
+         buffer + j * data_size);
+    }
+  }
+
+  msg.count = count;
+  msg.buffer = buffer;
+
+  if (temp_data->allreduce_callback != NULL)
+    temp_data->allreduce_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data);
+  free(buffer);
+}
+
+static void comm_op_sum_uint(void * a, void * b) {
+  *(unsigned*)b = *(unsigned*)a + *(unsigned*)b;
+}
+static void comm_op_sum_int(void * a, void * b) {
+  *(int*)b = *(int*)a + *(int*)b;
+}
+static void comm_op_sum_dble(void * a, void * b) {
+  *(double*)b = *(double*)a + *(double*)b;
+}
+static void comm_op_sum_byte(void * a, void * b) {
+  *(char*)b = *(char*)a + *(char*)b;
+}
+
+static void comm_allreduce_callback_local(void * buffer, unsigned count,
+                                          enum yac_comm_data_type data_type,
+                                          enum yac_comm_op op, unsigned tag,
+                                          struct communicator * comm,
+                                          void * user_data,
+                                          func_recv_callback allreduce_callback,
+                                          enum yac_message_priority priority) {
+
+  if (data_type == COMM_PACKED)
+    yac_internal_abort_message(
+       "ERROR: invalid datatype in comm_allreduce_callback_local.",
+       __FILE__, __LINE__);
+
+  func_comm_op all_op[1][4] = {{comm_op_sum_uint,
+                                comm_op_sum_int,
+                                comm_op_sum_dble,
+                                comm_op_sum_byte}};
+  unsigned op_idx = -1;
+  unsigned data_type_idx = -1;
+  switch (op) {
+    case(COMM_SUM):
+      op_idx = 0;
+      break;
+    default:
+      yac_internal_abort_message(
+         "ERROR: invalid operation type in comm_allreduce_callback_local.",
+         __FILE__, __LINE__);
+  };
+  switch (data_type) {
+    case(COMM_UINT):
+      data_type_idx = 0;
+      break;
+    case(COMM_INT):
+      data_type_idx = 1;
+      break;
+    case(COMM_DBLE):
+      data_type_idx = 2;
+      break;
+    case(COMM_BYTE):
+      data_type_idx = 3;
+      break;
+    default:
+      yac_internal_abort_message(
+         "ERROR: invalid data type type in comm_allreduce_callback_local.",
+         __FILE__, __LINE__);
+  };
+
+  struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->user_data = user_data;
+  temp_data->allreduce_callback = allreduce_callback;
+  temp_data->op = all_op[op_idx][data_type_idx];
+
+  // allgather data
+  comm_allgather_callback_local(buffer, count, data_type, tag, comm, temp_data,
+                                allgather_allreduce_data_callback, priority);
+}
+
+static void allgather_barrier_data_callback(struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+  
+}
+
+static void comm_barrier_callback_local(unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback barrier_callback,
+                                        enum yac_message_priority priority) {
+
+  comm_allgather_callback_local(NULL, 0, COMM_BYTE, tag, comm, user_data,
+                                barrier_callback, priority);
 }
 
 static void comm_finalize_local() {

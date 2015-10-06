@@ -12,11 +12,11 @@
 			<model>some_model...</model>
 			<simulated>ocean</simulated>
 			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="1" grid_ref="1"/>
-				<transient_grid_ref id="2" transient_ref="1" grid_ref="2"/>
-				<transient_grid_ref id="3" transient_ref="3" grid_ref="3"/>
-				<transient_grid_ref id="4" transient_ref="4" grid_ref="4"/>
-				<transient_grid_ref id="5" transient_ref="5" grid_ref="5"/>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
+				<transient_grid_ref id="2" transient_ref="1" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="3" collection_size="1"/>
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="4" collection_size="1"/>
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="5" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 		<component id="2">
@@ -24,11 +24,11 @@
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="1" grid_ref="2"/>
-				<transient_grid_ref id="2" transient_ref="2" grid_ref="2"/>
-				<transient_grid_ref id="3" transient_ref="3" grid_ref="2"/>
-				<transient_grid_ref id="4" transient_ref="4" grid_ref="6"/>
-				<transient_grid_ref id="5" transient_ref="5" grid_ref="6"/>
+				<transient_grid_ref id="1" transient_ref="1" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="2" transient_ref="2" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="3" transient_ref="3" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="4" transient_ref="4" grid_ref="6" collection_size="1"/>
+				<transient_grid_ref id="5" transient_ref="5" grid_ref="6" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 		<component id="3">
@@ -36,10 +36,10 @@
 			<model>...</model>
 			<simulated>atmosphere</simulated>
 			<transient_grid_refs>
-				<transient_grid_ref id="1" transient_ref="6" grid_ref="2"/>
-				<transient_grid_ref id="2" transient_ref="7" grid_ref="2"/>
-				<transient_grid_ref id="3" transient_ref="8" grid_ref="2"/>
-				<transient_grid_ref id="4" transient_ref="9" grid_ref="6"/>
+				<transient_grid_ref id="1" transient_ref="6" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="2" transient_ref="7" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="3" transient_ref="8" grid_ref="2" collection_size="1"/>
+				<transient_grid_ref id="4" transient_ref="9" grid_ref="6" collection_size="1"/>
 			</transient_grid_refs>
 		</component>
 	</components>
@@ -85,18 +85,19 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>60</lag>
+					<source_timelag>0</source_timelag>
+                    <target_timelag>0</target_timelag>
 				</timestep>				
-				<interpolation_requirements
-					interpolation_done_by="1">
-					<interpolation method="bilinear"/>
-					<interpolation method="bicubic"/>
+				<interpolation_requirements use_source_mask="true" use_target_mask="true">
+					<interpolation method="average" partial_coverage="true" weighted="DISTANCE_WEIGHTED"/>
+					<interpolation method="n-nearest_neighbor" n="2" weighted="ARITHMETIC_AVERAGE"/>
 				</interpolation_requirements>
 				<mask_value>999.0</mask_value>
 				<debug_mode at_source_before_interpolation="true"
 					at_source_after_interpolation="true"
 					at_target="false"/>
                 <enforce_write_restart>true</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			
 			<transient_couple transient_id="3">
@@ -106,22 +107,19 @@
 					<source>10</source>
 					<target>20</target>
 					<coupling_period operation="accumulate">60</coupling_period>
-					<lag>30</lag>
+					<source_timelag>0</source_timelag>
+                    <target_timelag>0</target_timelag>
 				</timestep>				
-				<interpolation_requirements
-					interpolation_done_by="2">
-					<interpolation method="average"
-						mask_handling="partial_average"/>
-					<interpolation method="n-nearest_neighbor" 
-					    n="2"/>
-					<interpolation method="conservative"
-						enforced_conservation="true"
-						partial_coverage="a"/>
+				<interpolation_requirements use_source_mask="true" use_target_mask="true">
+					<interpolation method="average" partial_coverage="false" weighted="DISTANCE_WEIGHTED"/>
+					<interpolation method="n-nearest_neighbor" n="3" weighted="ARITHMETIC_AVERAGE"/>
+					<interpolation enforced_conservation="false" method="conservative" normalisation="FRACAREA" partial_coverage="false"/>
 				</interpolation_requirements>
 				<debug_mode at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
 					at_target="false"/>
 				<enforce_write_restart>false</enforce_write_restart>
+                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
 			</transient_couple>
 			
 		</couple>

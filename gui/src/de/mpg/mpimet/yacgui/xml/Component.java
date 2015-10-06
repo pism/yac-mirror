@@ -1,15 +1,13 @@
 package de.mpg.mpimet.yacgui.xml;
 
-import java.util.Comparator;
 import java.util.Map;
 
 /**
  * Java representation of {@code <component>} xml element.
  * 
  * @author Maxim Yastremsky
- *
  */
-public class Component {
+public class Component implements Comparable<Component> {
 	
 	private int id;
 	private String name;
@@ -25,47 +23,6 @@ public class Component {
 	/** Grid.id : Grid. Only for component.xsd */
 	private Map<Integer, Grid> grids;
 	
-	/**
-	 * Compares two Component by their id value.
-	 */
-	public static Comparator<Component> idComparator = new Comparator<Component>() {
-		@Override
-		public int compare(Component component1, Component component2) {
-			return (component1.id - component2.id);
-		}
-	};
-	
-	/**
-	 * Constructor creates a Component validating to component.xsd.
-	 * 
-	 * @param id
-	 * @param name
-	 * @param model
-	 * @param simulated
-	 * @param transientGridRefs
-	 * @param transients
-	 * @param grids
-	 */
-	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs,
-			Map<Integer, Transient> transients, Map<Integer, Grid> grids) {
-		this.id = id;
-		this.name = name;
-		this.model = model;
-		this.simulated = simulated;
-		this.transientGridRefs = transientGridRefs;
-		this.transients = transients;
-		this.grids = grids;
-	}
-
-	/**
-	 * Constructor creates a Component validating to coupling.xsd.
-	 * 
-	 * @param id
-	 * @param name
-	 * @param model
-	 * @param simulated
-	 * @param transientGridRefs
-	 */
 	public Component(int id, String name, String model, String simulated, Map<Integer, TransientGridRef> transientGridRefs) {
 		this.id = id;
 		this.name = name;
@@ -101,6 +58,14 @@ public class Component {
 	public Map<Integer, Grid> getGrids() {
 		return grids;
 	}
+	
+	public void setTransients(Map<Integer, Transient> transients) {
+		this.transients = transients;
+	}
+	
+	public void setGrids(Map<Integer, Grid> grids) {
+		this.grids = grids;
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
@@ -113,14 +78,9 @@ public class Component {
 		result = prime * result + id;
 		result = prime * result + ((model == null) ? 0 : model.hashCode());
 		result = prime * result + ((name == null) ? 0 : name.hashCode());
-		result = prime * result
-				+ ((simulated == null) ? 0 : simulated.hashCode());
-		result = prime
-				* result
-				+ ((transientGridRefs == null) ? 0 : transientGridRefs
-						.hashCode());
-		result = prime * result
-				+ ((transients == null) ? 0 : transients.hashCode());
+		result = prime * result + ((simulated == null) ? 0 : simulated.hashCode());
+		result = prime * result + ((transientGridRefs == null) ? 0 : transientGridRefs.hashCode());
+		result = prime * result + ((transients == null) ? 0 : transients.hashCode());
 		return result;
 	}
 
@@ -187,4 +147,8 @@ public class Component {
 		return true;
 	}
 
+	@Override
+	public int compareTo(Component o) {
+		return id - o.id;
+	}
 }

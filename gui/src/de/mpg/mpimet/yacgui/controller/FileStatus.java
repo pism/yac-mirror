@@ -3,7 +3,7 @@ package de.mpg.mpimet.yacgui.controller;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
 
 /**
- * FileStatus tracks the status of a file whether it has been saved or not.
+ * Helper class to track the status of a file (saved or not).
  * 
  * @author teresa
  */

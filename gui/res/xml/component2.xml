@@ -10,10 +10,10 @@
 	<model>...</model>
 	<simulated>atmosphere</simulated>
 	<transient_grid_refs>
-		<transient_grid_ref id="1" transient_ref="1" grid_ref="1"/>
-		<transient_grid_ref id="2" transient_ref="2" grid_ref="1"/>
-		<transient_grid_ref id="3" transient_ref="3" grid_ref="1"/>
-		<transient_grid_ref id="4" transient_ref="4" grid_ref="1"/>
+		<transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
+		<transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="2"/>
+		<transient_grid_ref id="3" transient_ref="3" grid_ref="1" collection_size="1"/>
+		<transient_grid_ref id="4" transient_ref="4" grid_ref="1" collection_size="2"/>
 	</transient_grid_refs>
 	<transients>
 		<transient id="1" transient_standard_name="sea_surface_temperature"/>

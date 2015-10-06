@@ -23,6 +23,11 @@ import de.mpg.mpimet.yacgui.xml.Calendar;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 
+/**
+ * Bottom panel of GUI, contains controls for setting the dates, timestep unit and redirect settings
+ * 
+ * @author Maxim Yastremsky
+ */
 public class SettingsPanel extends JPanel {
 
 	private static final long serialVersionUID = -8928464335165056558L;
@@ -90,12 +95,36 @@ public class SettingsPanel extends JPanel {
 		
 		timestepUnitLabel = new JLabel(TIMESTEP_UNIT);
 		timestepUnitComboBox = new JComboBox<TimestepUnit>(TimestepUnit.values());		
-		timestepUnitComboBox.addActionListener(new ActionListener() {
+		timestepUnitComboBox.addItemListener(new ItemListener() {
 			
+			private TimestepUnit deselectedTimestepUnit;
+
 			@Override
-			public void actionPerformed(ActionEvent e) {
-				TimestepUnit unit = (TimestepUnit) timestepUnitComboBox.getSelectedItem();
-				GuiController.getInstance().setTimestepUnit(unit);
+			public void itemStateChanged(ItemEvent e) {
+				
+				switch (e.getStateChange()) {
+				case ItemEvent.DESELECTED:
+					deselectedTimestepUnit = (TimestepUnit) e.getItem();
+					break;
+				case ItemEvent.SELECTED:
+					
+					if (deselectedTimestepUnit == null) {
+						return;
+					}
+					
+					TimestepUnit newUnit = (TimestepUnit) e.getItem();
+					
+					if (!deselectedTimestepUnit.isTypeCompatibleWith(newUnit)) {
+						boolean shouldProceed = GuiController.getInstance().onNotCompatibleTimestepUnitTypeSelected();
+					
+						if (!shouldProceed) {
+							timestepUnitComboBox.setSelectedItem(deselectedTimestepUnit);
+						}
+					}
+					GuiController.getInstance().setTimestepUnit((TimestepUnit) timestepUnitComboBox.getSelectedItem());
+					break;
+				}
+				
 			}
 		});
 		

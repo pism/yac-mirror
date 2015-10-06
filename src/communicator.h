@@ -57,6 +57,10 @@ enum yac_comm_data_type {
    COMM_BYTE,
 };
 
+enum yac_comm_op {
+  COMM_SUM,
+};
+
 // forward declaration
 struct communicator;
 
@@ -169,6 +173,16 @@ struct communicator_vtable {
                               void * user_data,
                               func_recv_callback alltoallv_callback,
                               enum yac_message_priority priority);
+   void (*allreduce_callback)(void * buffer, unsigned count,
+                              enum yac_comm_data_type data_type,
+                              enum yac_comm_op op, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback allreduce_callback,
+                              enum yac_message_priority priority);
+   void (*barrier_callback)(unsigned tag, struct communicator * comm,
+                            void * user_data,
+                            func_recv_callback barrier_callback,
+                            enum yac_message_priority priority);
 };
 
 /** \brief %communicator structure
@@ -562,6 +576,48 @@ void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
                                  void * user_data,
                                  func_recv_callback alltoallv_callback,
                                  enum yac_message_priority priority);
+
+/**
+ * applies operation to the combination of all values and distributes the result
+ * @param[in] buffer pointer to data to be combined
+ * @param[in] count number of elements in buffer
+ * @param[in] data_type data type of the elements in buffer
+ * @param[in] tag tag for identifying the allreduce messages
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allreduce_callback if the
+ *                      respective routine is called
+ * @param[in] allreduce_callback pointer to a routine that is called once the
+ *                               allreduce operation is finished
+ * @param[in] priority priority of the allreduce operation
+ * @remarks while the allreduce operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ * @remarks the number of elements in buffer has to be the same for all
+ *          processes
+ */
+void yac_comm_allreduce_callback(void * buffer, unsigned count,
+                                 enum yac_comm_data_type data_type,
+                                 enum yac_comm_op op, unsigned tag,
+                                 struct communicator * comm, void * user_data,
+                                 func_recv_callback allreduce_callback,
+                                 enum yac_message_priority priority);
+
+/**
+ * a call to \ref yac_comm_wait for the provided tag will not return until all
+ * processes in comm have called \ref yac_comm_barrier_callback with the same
+ * tag
+ * @param[in] tag tag for identifying the barrier messages
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to allreduce_callback if the
+ *                      respective routine is called
+ * @param[in] barrier_callback pointer to a routine that is called once the
+ *                             barrier operation is finished
+ * @param[in] priority priority of the barrier operation
+ */
+void yac_comm_barrier_callback(unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback barrier_callback,
+                               enum yac_message_priority priority);
 
 /**
  * terminates the parallel environment

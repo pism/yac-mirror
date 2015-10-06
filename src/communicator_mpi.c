@@ -161,6 +161,17 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
                                         void * user_data,
                                         func_recv_callback alltoallv_callback,
                                         enum yac_message_priority priority);
+static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        enum yac_comm_op op, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback allreduce_callback,
+                                        enum yac_message_priority priority);
+static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback barrier_callback,
+                                      enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -190,7 +201,9 @@ static struct communicator_vtable
       .allgather_callback  = comm_allgather_callback_mpi,
       .allgatherv_callback = comm_allgatherv_callback_mpi,
       .scatterv_callback   = comm_scatterv_callback_mpi,
-      .alltoallv_callback  = comm_alltoallv_callback_mpi
+      .alltoallv_callback  = comm_alltoallv_callback_mpi,
+      .allreduce_callback  = comm_allreduce_callback_mpi,
+      .barrier_callback    = comm_barrier_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -270,6 +283,28 @@ struct temp_alltoallv_data {
   enum yac_message_priority priority;
 
   func_recv_callback alltoallv_callback;
+  void * user_data;
+};
+
+typedef void (*func_comm_op) (void *, void *);
+
+struct temp_allreduce_data {
+  func_comm_op op;
+  unsigned rank_mask;
+  unsigned local_rank;
+  enum yac_message_priority priority;
+  void * buffer;
+  void * user_data;
+  func_recv_callback allreduce_callback;
+};
+
+struct temp_barrier_data {
+
+  unsigned step;
+
+  enum yac_message_priority priority;
+
+  func_recv_callback barrier_callback;
   void * user_data;
 };
 
@@ -2196,6 +2231,225 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
                              .src_rank = comm_rank};
 
   recv_data_alltoallv_callback(comm, msg, temp_data);
+}
+
+static void recv_data_allreduce_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_allreduce_data * temp_data =
+    (struct temp_allreduce_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  func_comm_op op = temp_data->op;
+  unsigned data_size = get_data_type_size(msg.type);
+
+  if (msg.src_rank != msg.dst_rank) {
+
+    // apply reduce operation
+    char * a = (char*)(msg.buffer);
+    char * b = (char*)(temp_data->buffer);
+    for (unsigned i = 0; i < msg.count; ++i)
+      op(a + i * data_size, b + i * data_size);
+  }
+
+  // if reduction is finished
+  if (temp_data->rank_mask >= comm_size) {
+
+    msg.src_rank = msg.dst_rank;
+    msg.buffer = temp_data->buffer;
+
+    if (temp_data->allreduce_callback != NULL)
+      temp_data->allreduce_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data->buffer);
+    free(temp_data);
+
+  } else {
+
+    unsigned logical_exchange_rank =
+      temp_data->local_rank ^ temp_data->rank_mask;
+    temp_data->rank_mask <<= 1;
+
+    // a process with rank logical_exchange_rank might not exist, in that case
+    // compute the process that mimics the respective rank
+    unsigned exchange_rank;
+    if (logical_exchange_rank >= comm_size)
+      exchange_rank = compute_orig_rank(logical_exchange_rank, comm_size,
+                                        temp_data->rank_mask);
+    else
+      exchange_rank = logical_exchange_rank;
+
+    // if the exchange rank is the same as the local on
+    if (exchange_rank == msg.dst_rank) {
+
+      // the "process" does not yet exist, we have to create it
+      struct temp_allreduce_data * new_temp_data =
+        malloc(1 * sizeof(*new_temp_data));
+      new_temp_data->op = temp_data->op;
+      new_temp_data->rank_mask = temp_data->rank_mask;
+      new_temp_data->local_rank = logical_exchange_rank;
+      new_temp_data->priority = temp_data->priority;
+      unsigned buffer_size = msg.count * data_size;
+      new_temp_data->buffer = malloc(buffer_size);
+      memcpy(new_temp_data->buffer, temp_data->buffer, buffer_size);
+      new_temp_data->user_data = NULL;
+      new_temp_data->allreduce_callback = NULL;
+
+      struct comm_message tmp_msg = msg;
+
+      tmp_msg.src_rank = msg.dst_rank;
+      tmp_msg.buffer = new_temp_data->buffer;
+
+      // call recv_data_allreduce_callback for the "new" process
+      recv_data_allreduce_callback(comm, tmp_msg, new_temp_data);
+
+      tmp_msg.src_rank = tmp_msg.dst_rank;
+      tmp_msg.buffer = temp_data->buffer;
+
+      // call recv_data_allreduce_callback for the "original" process
+      recv_data_allreduce_callback(comm, tmp_msg, temp_data);
+
+    } else {
+
+      yac_comm_bsend(temp_data->buffer, msg.count, msg.type, exchange_rank,
+                     msg.tag, comm);
+      yac_comm_recv_callback(msg.count, msg.type, exchange_rank, msg.tag, comm,
+                             temp_data, recv_data_allreduce_callback, NULL,
+                             temp_data->priority);
+    }
+  }
+}
+
+static void comm_op_sum_uint(void * a, void * b) {
+  *(unsigned*)b = *(unsigned*)a + *(unsigned*)b;
+}
+static void comm_op_sum_int(void * a, void * b) {
+  *(int*)b = *(int*)a + *(int*)b;
+}
+static void comm_op_sum_dble(void * a, void * b) {
+  *(double*)b = *(double*)a + *(double*)b;
+}
+static void comm_op_sum_byte(void * a, void * b) {
+  *(char*)b = *(char*)a + *(char*)b;
+}
+
+static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        enum yac_comm_op op, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback allreduce_callback,
+                                        enum yac_message_priority priority) {
+
+  if (data_type == COMM_PACKED)
+    yac_internal_abort_message(
+       "ERROR: invalid datatype in comm_allreduce_callback_mpi.",
+       __FILE__, __LINE__);
+
+  func_comm_op all_op[1][4] = {{comm_op_sum_uint,
+                                comm_op_sum_int,
+                                comm_op_sum_dble,
+                                comm_op_sum_byte}};
+  unsigned op_idx = -1;
+  unsigned data_type_idx = -1;
+  switch (op) {
+    case(COMM_SUM):
+      op_idx = 0;
+      break;
+    default:
+      yac_internal_abort_message(
+         "ERROR: invalid operation type in comm_allreduce_callback_local.",
+         __FILE__, __LINE__);
+  };
+  switch (data_type) {
+    case(COMM_UINT):
+      data_type_idx = 0;
+      break;
+    case(COMM_INT):
+      data_type_idx = 1;
+      break;
+    case(COMM_DBLE):
+      data_type_idx = 2;
+      break;
+    case(COMM_BYTE):
+      data_type_idx = 3;
+      break;
+    default:
+      yac_internal_abort_message(
+         "ERROR: invalid data type type in comm_allreduce_callback_local.",
+         __FILE__, __LINE__);
+  };
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  unsigned rank = yac_get_comm_rank(comm);
+  struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+  temp_data->op = all_op[op_idx][data_type_idx];
+  temp_data->rank_mask = 1;
+  temp_data->local_rank = rank;
+  temp_data->priority = priority;
+  unsigned buffer_size = count * get_data_type_size(data_type);
+  temp_data->buffer = malloc(buffer_size);
+  memcpy(temp_data->buffer, buffer, buffer_size);
+  temp_data->user_data = user_data;
+  temp_data->allreduce_callback = allreduce_callback;
+
+  struct comm_message msg = {.buffer = temp_data->buffer,
+                             .type = data_type,
+                             .count = count,
+                             .tag = tag,
+                             .dst_rank = rank,
+                             .src_rank = rank};
+
+  recv_data_allreduce_callback(comm, msg, temp_data);
+}
+
+static void recv_data_barrier_callback(struct communicator * comm,
+                                       struct comm_message msg,
+                                       void * user_data) {
+
+  struct temp_barrier_data * temp_data = (struct temp_barrier_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  if (temp_data->step >= comm_size) {
+
+    msg.src_rank = msg.dst_rank;
+
+    if (temp_data->barrier_callback != NULL)
+      temp_data->barrier_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data);
+    return;
+  }
+
+  unsigned dst_rank = (msg.dst_rank + temp_data->step) % comm_size;
+  unsigned src_rank = (comm_size + msg.dst_rank - temp_data->step) % comm_size;
+  temp_data->step <<= 1;
+
+  yac_comm_bsend(NULL, 0, COMM_BYTE, dst_rank, msg.tag, comm);
+  yac_comm_recv_callback(0, COMM_BYTE, src_rank, msg.tag, comm, temp_data,
+                         recv_data_barrier_callback, NULL, temp_data->priority);
+}
+
+static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback barrier_callback,
+                                      enum yac_message_priority priority) {
+
+  struct temp_barrier_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->user_data = user_data;
+  temp_data->barrier_callback = barrier_callback;
+  temp_data->priority = priority;
+  temp_data->step = 1;
+
+  struct comm_message msg = {.buffer = NULL, .type = COMM_BYTE, .count = 0,
+                             .tag = tag, .dst_rank = yac_get_comm_rank(comm),
+                             .src_rank = yac_get_comm_rank(comm)};
+
+  recv_data_barrier_callback(comm, msg, temp_data);
 }
 
 static void comm_finalize_mpi() {

@@ -12,10 +12,10 @@ import java.util.List;
 import javax.swing.JComponent;
 
 import de.mpg.mpimet.yacgui.model.Connection;
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
 /**
- * GlassPane of CouplingGui. Connection lines are drawn on this.
+ * GlassPane of CouplingGui. Used for drawing the connection lines.
  */
 public class ConnectionsGlassPane extends JComponent {
 
@@ -83,14 +83,10 @@ public class ConnectionsGlassPane extends JComponent {
 		
         for (final Arrow a : arrows) {
         	
-        	boolean arrowVisible = false;
+        	boolean sourcePointVisible = gui.getComponentPanel(a.sourceAlign).isArrowPointVisible(a.sourceIndex);
+        	boolean destPointVisible = gui.getComponentPanel(a.sourceAlign.getOpposite()).isArrowPointVisible(a.destIndex);
         	
-    		arrowVisible = gui.getComponentPanel(a.sourceAlign).isArrowPointVisible(a.sourceIndex);
-    		arrowVisible = arrowVisible && gui.getComponentPanel(a.sourceAlign.getOther()).isArrowPointVisible(a.destIndex);
-        	
-        	if (arrowVisible) {
-        		a.paint(graphics);
-        	}
+    		a.paint(graphics, sourcePointVisible, destPointVisible);
         }
 	}
 	
@@ -127,14 +123,13 @@ public class ConnectionsGlassPane extends JComponent {
 	        this.color = color;
 	    }
 		
-		public void paint(Graphics g) {
+		public void paint(Graphics g, boolean sourcePointVisible, boolean destPointVisible) {
 			
 	    	//drawing the body
 			sourcePos = gui.getComponentPanel(sourceAlign).
 					getRelativeCheckBoxArrowPosition(sourceIndex, ConnectionsGlassPane.this);
-			destPos = gui.getComponentPanel(sourceAlign.getOther()).
+			destPos = gui.getComponentPanel(sourceAlign.getOpposite()).
 					getRelativeCheckBoxArrowPosition(destIndex, ConnectionsGlassPane.this);
-			
 			
 			Graphics2D g2d = (Graphics2D) g;
 			g2d.setStroke(new BasicStroke(ARROW_STROKE_WIDTH, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
@@ -142,26 +137,36 @@ public class ConnectionsGlassPane extends JComponent {
 			//draw body
 			int ovalRadius = ARROW_STROKE_WIDTH * 2;
 			g2d.setColor(color);
-			g.fillOval(sourcePos.x - ovalRadius/2, sourcePos.y - ovalRadius/2, ovalRadius, ovalRadius);
-	    	g.drawLine(sourcePos.x, sourcePos.y, destPos.x, destPos.y);
-	    	
-	    	//drawing the blades
-	    	int dx = destPos.x - sourcePos.x;
-	    	int dy = destPos.y - sourcePos.y;
-	    	
-	    	double angle = Math.atan((double)dy/ (sourceAlign == Align.LEFT ? dx : -dx));
-	    	
-	    	rbPos = new Point(destPos);
-	    	rbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.cos(angle - BLADES_ANGLE)),
-	    			(int) (-BLADE_WIDTH * Math.sin(angle - BLADES_ANGLE)));
-	    	
-	    	g.drawLine(destPos.x, destPos.y, rbPos.x, rbPos.y);
-	    	
-	    	lbPos = new Point(destPos);
-	    	lbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.sin(Math.PI/2 - BLADES_ANGLE - angle)),
-	    			(int) (-BLADE_WIDTH * Math.cos(Math.PI/2 - BLADES_ANGLE - angle)));
-	    	
-	    	g.drawLine(destPos.x, destPos.y, lbPos.x, lbPos.y);
+			
+			//source point we draw anyway
+			if (sourcePointVisible) {
+				g.fillOval(sourcePos.x - ovalRadius/2, sourcePos.y - ovalRadius/2, ovalRadius, ovalRadius);
+			}
+			
+			//arrow we draw if both points are visible
+			if (sourcePointVisible && destPointVisible) {
+		    	g.drawLine(sourcePos.x, sourcePos.y, destPos.x, destPos.y);
+		    	
+		    	//drawing the blades
+		    	int dx = destPos.x - sourcePos.x;
+		    	int dy = destPos.y - sourcePos.y;
+		    	
+		    	double angle = Math.atan((double)dy / (sourceAlign == Align.LEFT ? dx : -dx));
+		    	
+		    	rbPos = new Point(destPos);
+		    	rbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.cos(angle - BLADES_ANGLE)),
+		    			(int) (-BLADE_WIDTH * Math.sin(angle - BLADES_ANGLE)));
+		    	
+		    	g.drawLine(destPos.x, destPos.y, rbPos.x, rbPos.y);
+		    	
+		    	lbPos = new Point(destPos);
+		    	lbPos.translate((int) ((sourceAlign == Align.LEFT ? -1 : 1) * BLADE_WIDTH * Math.sin(Math.PI/2 - BLADES_ANGLE - angle)),
+		    			(int) (-BLADE_WIDTH * Math.cos(Math.PI/2 - BLADES_ANGLE - angle)));
+		    	
+		    	g.drawLine(destPos.x, destPos.y, lbPos.x, lbPos.y);
+			} else if (destPointVisible) { //destination point only if we didn't draw the arrow
+				g.fillOval(destPos.x - ovalRadius/2, destPos.y - ovalRadius/2, ovalRadius, ovalRadius);
+			}
 	    }
 		
 		public void setArrowColor(Color color) {

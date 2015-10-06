@@ -1,7 +1,12 @@
 package de.mpg.mpimet.yacgui.model;
 
-import de.mpg.mpimet.yacgui.utils.Align;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 
+/**
+ * Helper class to encapsulate the coordinates of couplings
+ * 
+ * @author Maxim Yastremsky
+ */
 public class Connection {
 	
 	private Align sourceAlign;
@@ -18,7 +23,7 @@ public class Connection {
 	 * @param targetIndex	index of target transient panel
 	 */
 	public Connection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation) {
-		this(sourceAlign, sourceAlign.getOther(), sourceIndex, targetIndex, hasInterpolation);
+		this(sourceAlign, sourceAlign.getOpposite(), sourceIndex, targetIndex, hasInterpolation);
 	}
 	
 	/**
@@ -37,7 +42,7 @@ public class Connection {
 	 */
 	public Connection(Align sourceAlign, Align targetAlign, int sourceIndex, int targetIndex, boolean hasInterpolations) {
 		this.sourceAlign = sourceAlign;
-		if (targetAlign != sourceAlign.getOther()) {
+		if (targetAlign != sourceAlign.getOpposite()) {
 			throw new IllegalArgumentException("Parameter Align targetAlign has to be other than sourceAlign.");
 		}
 		this.targetAlign = targetAlign;

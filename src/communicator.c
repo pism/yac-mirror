@@ -419,6 +419,34 @@ void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
                                     user_data, alltoallv_callback, priority);
 }
 
+void yac_comm_allreduce_callback(void * buffer, unsigned count,
+                                 enum yac_comm_data_type data_type,
+                                 enum yac_comm_op op, unsigned tag,
+                                 struct communicator * comm, void * user_data,
+                                 func_recv_callback allreduce_callback,
+                                 enum yac_message_priority priority) {
+
+   if (comm->vtable->allreduce_callback == NULL)
+      yac_internal_abort_message(
+        "ERROR: comm_allreduce_callback not implemented", __FILE__, __LINE__);
+
+   comm->vtable->allreduce_callback(buffer, count, data_type, op, tag, comm,
+                                    user_data, allreduce_callback, priority);
+}
+
+void yac_comm_barrier_callback(unsigned tag, struct communicator * comm,
+                               void * user_data,
+                               func_recv_callback barrier_callback,
+                               enum yac_message_priority priority) {
+
+   if (comm->vtable->barrier_callback == NULL)
+      yac_internal_abort_message(
+        "ERROR: comm_barrier_callback not implemented", __FILE__, __LINE__);
+
+   comm->vtable->barrier_callback(tag, comm, user_data, barrier_callback,
+                                  priority);
+}
+
 void yac_add_comm_finalize_callback(void (*callback)(void)) {
 
    for (int i = 0; i < num_finalize_callback; ++i)

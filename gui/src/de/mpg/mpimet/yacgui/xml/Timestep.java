@@ -2,19 +2,23 @@ package de.mpg.mpimet.yacgui.xml;
 
 import de.mpg.mpimet.yacgui.utils.Default;
 
+/**
+ * Class containing timestep parameters: periods and lags.
+ * 
+ * @author Maxim Yastremsky
+ */
 public class Timestep {
 	
-	private int source;	
-	private int target;	
-	private int couplingPeriod;	
+	//next 3 params will most probably have integers values, but after adding 2 more Timestep's units 
+	//(ISO_Format and user string), it became more reasonable to store them as strings
+	private String source;	
+	private String target;	
+	private String couplingPeriod;	
+	
 	private CouplingOperation couplingOperation;	
+	
 	private int sourceTimeLag;
 	private int targetTimeLag;
-	
-	/**
-	 * Timestep which can be used as default for future user actions
-	 */
-	private static Timestep userDefaultTimestep;
 	
 	/**
 	 * @param source
@@ -24,12 +28,14 @@ public class Timestep {
 	 * @param sourceTimeLag
 	 * @param targetTimeLag
 	 */
-	public Timestep(int source, int target, int couplingPeriod, String couplingOperation,
+	public Timestep(String source, String target, String couplingPeriod, String couplingOperation,
 			int sourceTimeLag, int targetTimeLag) {
 		this.source = source;
 		this.target = target;
 		this.couplingPeriod = couplingPeriod;
+		
 		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
+		
 		this.sourceTimeLag = sourceTimeLag;
 		this.targetTimeLag = targetTimeLag;
 	}
@@ -40,19 +46,19 @@ public class Timestep {
 	 * @param donor
 	 */
 	public Timestep(Timestep donor) {
-		this(donor.source, donor.target, donor.couplingPeriod, new String(donor.couplingOperation.toString()),
-				donor.sourceTimeLag, donor.targetTimeLag);
+		this(new String(donor.source), new String(donor.target), new String(donor.couplingPeriod), 
+				new String(donor.couplingOperation.toString()), donor.sourceTimeLag, donor.targetTimeLag);
 	}
 	
-	public int getSource() {
+	public String getSource() {
 		return source;
 	}
 	
-	public int getTarget() {
+	public String getTarget() {
 		return target;
 	}
 	
-	public int getCouplingPeriod() {
+	public String getCouplingPeriod() {
 		return couplingPeriod;
 	}
 	
@@ -68,15 +74,15 @@ public class Timestep {
 		return targetTimeLag;
 	}
 	
-	public void setSource(int source) {
+	public void setSource(String source) {
 		this.source = source;
 	}
 
-	public void setTarget(int target) {
+	public void setTarget(String target) {
 		this.target = target;
 	}
 	
-	public void setCouplingPeriod(int couplingPeriod) {
+	public void setCouplingPeriod(String couplingPeriod) {
 		this.couplingPeriod = couplingPeriod;
 	}
 	
@@ -92,6 +98,8 @@ public class Timestep {
 		this.targetTimeLag = targetTimeLag;
 	}
 
+	
+
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
 	 */
@@ -99,11 +107,15 @@ public class Timestep {
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result + ((couplingOperation == null) ? 0 : couplingOperation.hashCode());
-		result = prime * result + couplingPeriod;
-		result = prime * result + source;
+		result = prime
+				* result
+				+ ((couplingOperation == null) ? 0 : couplingOperation
+						.hashCode());
+		result = prime * result
+				+ ((couplingPeriod == null) ? 0 : couplingPeriod.hashCode());
+		result = prime * result + ((source == null) ? 0 : source.hashCode());
 		result = prime * result + sourceTimeLag;
-		result = prime * result + target;
+		result = prime * result + ((target == null) ? 0 : target.hashCode());
 		result = prime * result + targetTimeLag;
 		return result;
 	}
@@ -122,13 +134,22 @@ public class Timestep {
 		Timestep other = (Timestep) obj;
 		if (couplingOperation != other.couplingOperation)
 			return false;
-		if (couplingPeriod != other.couplingPeriod)
+		if (couplingPeriod == null) {
+			if (other.couplingPeriod != null)
+				return false;
+		} else if (!couplingPeriod.equals(other.couplingPeriod))
 			return false;
-		if (source != other.source)
+		if (source == null) {
+			if (other.source != null)
+				return false;
+		} else if (!source.equals(other.source))
 			return false;
 		if (sourceTimeLag != other.sourceTimeLag)
 			return false;
-		if (target != other.target)
+		if (target == null) {
+			if (other.target != null)
+				return false;
+		} else if (!target.equals(other.target))
 			return false;
 		if (targetTimeLag != other.targetTimeLag)
 			return false;
@@ -147,34 +168,11 @@ public class Timestep {
 	}
 	
 	/**
-	 * Checks whether the user stored a default timestep. To access the default timestep, programmer
-	 * should use {@link Timestep#getDefault()} method.
-	 * 
-	 * @return the userDefaultTimestep
-	 */
-	public static boolean hasUserDefaultTimestep() {
-		return userDefaultTimestep != null;
-	}
-
-	/**
-	 * Copies the timestep and stores it as user default
-	 * 
-	 * @param timestep userDefaultTimestep to set
-	 */
-	public static void setUserDefaultTimestep(Timestep timestep) {
-		Timestep.userDefaultTimestep = timestep == null ? null : new Timestep(timestep);
-	}
-	
-	/**
-	 * Returns default Timestep. The user defined default timestep has privilege
+	 * Returns default Timestep
 	 */
 	public static Timestep getDefault() {
-		if (userDefaultTimestep != null) {
-			return new Timestep(userDefaultTimestep);
-		} else {
-			return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
-					Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
-					Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
-		}
+		return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,
+				Default.COUPLING_PERIOD, Default.COUPLING_OPERATION.toString(), 
+				Default.SOURCE_TIMELAG, Default.TARGET_TIMELAG);
 	}
 }

@@ -627,10 +627,10 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
-   struct domain * domain =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->domain;
-   unsigned points_idx =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->points_idx;
+   struct interpolation_method_avg * method_avg =
+      (struct interpolation_method_avg*)(data->method_stack[0]);
+   struct domain * domain = method_avg->domain;
+   unsigned points_idx = method_avg->points_idx;
 
    unsigned i, j, k;
    unsigned num_tgt_to_src_deps;
@@ -639,7 +639,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    double * weights;
    unsigned num_src_indices;
 
-   unsigned distance_weighted = ((struct interpolation_method_avg*)(data->method_stack[0]))->distance_weighted;
+   unsigned distance_weighted = method_avg->distance_weighted;
 
    num_tgt_to_src_deps = yac_get_total_num_dependencies(*(data->compact_tgt_to_src));
 
@@ -655,23 +655,36 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
    // for all points that need to be interpolated
    for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
 
-      // determine coordinates of the target point
-      double target_xyz[3];
-
-      if ( distance_weighted )
-         LLtoXYZ(data->x_coordinates[i], data->y_coordinates[i], target_xyz);
-
       unsigned const * src_points;
       int const * global_src_ids;
+      unsigned subdomain_idx = data->tgt_to_subdomain[i];
 
       src_points = yac_get_dependencies_of_element(*(data->compact_tgt_to_src), i);
-      global_src_ids = yac_get_global_ids(domain, data->tgt_to_subdomain[i], CORNER);
+      global_src_ids = yac_get_global_ids(domain, subdomain_idx, CORNER);
+
+      double target_xyz[3];
+      struct grid * src_grid = NULL;
+
+      if (method_avg->distance_weighted) {
+
+         // determine coordinates of the target point
+         LLtoXYZ(data->x_coordinates[i], data->y_coordinates[i], target_xyz);
+
+
+        if (method_avg->points != NULL &&
+            method_avg->points[subdomain_idx] != NULL &&
+            method_avg->points[subdomain_idx][points_idx] != NULL)
+          src_grid =
+            yac_get_point_grid(method_avg->points[subdomain_idx][points_idx]);
+        else
+          src_grid = yac_get_subdomain_grid(*domain, subdomain_idx);
+      }
 
       // store requests to other source processes if necessary
       for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-         if (yac_is_halo_value(domain, data->tgt_to_subdomain[i], CORNER,
-                           src_points[k], (unsigned *)&rank)) {
+         if (yac_is_halo_value(domain, subdomain_idx, CORNER, src_points[k],
+                               (unsigned *)&rank)) {
 
             if (rank != comm_rank) {
 
@@ -695,24 +708,20 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
             }
          } else {
 
-            src_indices[3*num_src_indices+0] = data->tgt_to_subdomain[i] + 1;
+            src_indices[3*num_src_indices+0] = subdomain_idx + 1;
             src_indices[3*num_src_indices+1] = points_idx;
             src_indices[3*num_src_indices+2] = src_points[k];
          }
 
-         if ( distance_weighted ) {
+         // if distance_weighted
+         if ( src_grid != NULL ) {
+
 
              // get the source vertex coordinates
-
-             struct grid * grid = yac_get_subdomain_grid ( *domain, src_indices[3*num_src_indices+0] );
-
-             struct grid_cell * SourceCell;
-
-             yac_get_grid_cell ( grid, i, &SourceCell );
-
              double source_xyz[3];
-
-             LLtoXYZ(SourceCell->coordinates_x[k], SourceCell->coordinates_y[k], source_xyz);
+             LLtoXYZ(yac_get_corner_x_coord(src_grid, src_points[k]),
+                     yac_get_corner_x_coord(src_grid, src_points[k]),
+                     source_xyz);
 
              // get the distance and use it as an equivalent for weight
 
@@ -731,24 +740,44 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
        for (i = 0, num_src_indices = 0; i < *(data->num_interpolated_points); ++i) {
 
-          double distance_sum = 0.0;
+           double distance_sum = 0.0;
 
-          for (k = 0; k < num_src_per_tgt[i]; ++k)
-            distance_sum += weights[num_src_indices+k];
+           for (k = 0; k < num_src_per_tgt[i]; ++k) {
 
-          distance_sum /= distance_sum;
+               if ( weights[num_src_indices+k] > 0.0 ) {
+                   distance_sum += 1.0 / weights[num_src_indices+k];
+               } else {
+                   // go for special case as source and target are at the same location
+                   break;
+               }
+           }
 
-          for (k = 0; k < num_src_per_tgt[i]; ++k) {
-             weights[num_src_indices] = weights[num_src_indices] * distance_sum;
-             num_src_indices++;
-          }
+           if ( k < num_src_per_tgt[i] ) {
 
+               // special case: source and target at same location
+
+               for ( int jj = 0; jj < num_src_per_tgt[i]; ++jj )
+                 weights[num_src_indices+jj] = 0.0;
+
+               weights[num_src_indices+k] = 1.0;
+
+               num_src_indices++;
+
+           } else {
+
+               // normal case: all points contribute
+
+               distance_sum = 1.0 / distance_sum;
+
+               for (k = 0; k < num_src_per_tgt[i]; ++k) {
+                   weights[num_src_indices] = ( 1.0 / weights[num_src_indices] ) * distance_sum;
+                  num_src_indices++;
+               }
+           }
        }
-
    }
 
-   unsigned num_pointsets =
-      ((struct interpolation_method_avg*)(data->method_stack[0]))->num_pointsets;
+   unsigned num_pointsets = method_avg->num_pointsets;
 
    unsigned * num_remote_points_;
 

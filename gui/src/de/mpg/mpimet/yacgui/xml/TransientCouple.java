@@ -5,7 +5,6 @@ import java.util.List;
 
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 
-
 /**
  * Java representation of {@code <transient_couple>} xml element.
  * 
@@ -23,7 +22,11 @@ public class TransientCouple {
 	/** ID referencing same Transient on both sides */
 	private int transientId;
 	
-	/** sourceComponentRef */
+	/** 
+	 * sourceComponentRef
+	 * 
+	 * Should take value only from 1 or 2
+	 */
 	private int sourceComponentRef;
 	
 	/** ID referencing TransientGridRef on sourceComponentRef side */
@@ -95,6 +98,13 @@ public class TransientCouple {
 	}
 	
 	/**
+	 * Creates a completely new TransientCouple object with default parameters and ids with value zero.
+	 */
+	public TransientCouple() {
+		this(0, 0, 0, 0);
+	}
+	
+	/**
 	 * Creates a new TransientCouple object with default parameters.
 	 * 
 	 * @param transientId
@@ -102,12 +112,10 @@ public class TransientCouple {
 	 * @param sourceTransientGridRefId
 	 * @param targetTransienGridtRefId
 	 */
-	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
-			int targetTransienGridtRefId) {
+	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, int targetTransienGridtRefId) {
 		this(transientId, sourceComponentRef, sourceTransientGridRefId, targetTransienGridtRefId,
 				Timestep.getDefault(), defaultUseSourceMask, defaultUseTargetMask, null, null, 
-				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile,
-				null);
+				DebugMode.getDefault(), defaultEnforceWriteRestart, defaultEnforceWriteWeightFile, null);
 	}
 
 	/**
@@ -117,9 +125,7 @@ public class TransientCouple {
 	 */
 	public void loadTransientCoupleData(TransientCouple couple) {
 		
-		//If the couple is even identical to current object, we don't need to update anything
-		//that happens, if we open the CoupleDialog only for single TransientCouple.
-		if (this.equals(couple)) {
+		if (couple == null || this.equals(couple)) {
 			return;
 		}
 		
@@ -135,13 +141,9 @@ public class TransientCouple {
 		this.useSourceMask = couple.useSourceMask;
 		this.useTargetMask = couple.useTargetMask;
 		
-		if (couple.interpolations != null) {
-			this.interpolations = new ArrayList<Interpolation>(couple.interpolations);
-		}
+		this.interpolations = couple.interpolations == null ? null : new ArrayList<Interpolation>(couple.interpolations);
 		
-		if (couple.maskValue != null) {
-			this.maskValue = new Double(couple.maskValue.doubleValue());
-		}
+		this.maskValue = couple.maskValue == null ? null : new Double(couple.maskValue.doubleValue());
 
 		if (couple.debugMode != null) {
 			this.debugMode = new DebugMode(couple.debugMode.isAtSourceBeforeInterpolation(),
@@ -154,7 +156,7 @@ public class TransientCouple {
 		this.enforceWriteRestart = couple.enforceWriteRestart;
 		
 		this.enforceWriteWeightFile = couple.enforceWriteWeightFile;
-		this.weightFilename = weightFilename == null ? null : new String(weightFilename);
+		this.weightFilename = couple.weightFilename == null ? null : new String(couple.weightFilename);
 	}
 
 	public int getTransientId() {
