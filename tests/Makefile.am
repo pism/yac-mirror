@@ -33,6 +33,7 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method_conserv.x         \
         test_interpolation_method_file.x            \
         test_interpolation_method_patch.x           \
+        test_interpolation_method_spmap.x           \
         test_interpolation_method_nnn.x             \
         test_interpolation_method_check.x           \
         test_interpolation_plan.x                   \
@@ -118,6 +119,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_avg.x                \
         test_interpolation_method_conserv.x            \
         test_interpolation_method_patch.x              \
+        test_interpolation_method_spmap.x              \
         test_interpolation_method_nnn.x                \
         test_interpolation_method_check.x              \
         test_interpolation_plan.x                      \
@@ -282,6 +284,8 @@ test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c test
 test_interpolation_method_file_x_LDADD = $(LDADD)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c
+
+test_interpolation_method_spmap_x_SOURCES = test_interpolation_method_spmap.c tests.c
 
 test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c tests.c
 
