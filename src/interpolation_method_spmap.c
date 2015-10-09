@@ -670,301 +670,117 @@ add_src_point_to_results(struct tgt_point_results src_point,
    }
 }
 
-/**
- * adds cells, which are adjacent to the current area that is being checked for a
- * target cell, to list of cells being checked in the next iteration
- */
-static void
-add_neighbours(struct tgt_point_search_data * search_data,
-               struct domain * domain) {
-
-   unsigned i, j, k;
-   unsigned num_neigh = 0;
-   unsigned num_cells;
-
-   num_cells = search_data->num_cells_to_be_processed + search_data->num_processed_cells;
-
-   // for all cells that have been processed in the last iteration
-   for (i = search_data->num_processed_cells; i < num_cells; ++i) {
-
-      struct dep_list cell_neigh_dep_list;
-      int const * global_ids;
-
-      // get neighs of current cell
-      cell_neigh_dep_list =
-         yac_get_cell_neigh_dep_list(
-          yac_get_subdomain_grid(*domain, search_data->local_cells[i].subdomain_id));
-      global_ids =
-        yac_get_global_ids(domain, search_data->local_cells[i].subdomain_id, CELL);
-
-      unsigned const * neighs;
-      unsigned num_cell_neigh;
-      unsigned num_added_neigh = 0;
-
-      neighs = yac_get_dependencies_of_element(cell_neigh_dep_list,
-                                               search_data->local_cells[i].local_id);
-      num_cell_neigh = cell_neigh_dep_list.num_deps_per_element[search_data->local_cells[i].local_id];
-
-      // add missing cells
-      for (j = 0; j < num_cell_neigh; ++j) {
-
-         for (k = 0; k < num_cells + num_neigh; ++k)
-            if (search_data->local_cells[k].global_id == global_ids[neighs[j]])
-               break;
-
-         if (k != num_cells + num_neigh) continue;
-
-         ENSURE_ARRAY_SIZE(search_data->local_cells, search_data->local_cells_array_size,
-                           num_cells + num_neigh + num_added_neigh + 1);
-
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].subdomain_id =
-            search_data->local_cells[i].subdomain_id;
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].local_id =
-            neighs[j];
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].global_id =
-            global_ids[neighs[j]];
-         num_added_neigh++;
-      }
-
-      num_neigh += num_added_neigh;
-   }
-
-   search_data->num_processed_cells += search_data->num_cells_to_be_processed;
-   search_data->num_cells_to_be_processed = num_neigh;
-}
-
-// computes the search distance that is to be used for the iteration of the local search
-static double
-get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
-                        struct grid_cell * cell, struct domain * domain) {
-
-   double max_angle = tgt_point_data->circle.inc_angle;
-
-   unsigned j;
-
-   for (j = 0; j < tgt_point_data->num_found_points; ++j)
-      if (tgt_point_data->results[j].distance > max_angle)
-         max_angle = tgt_point_data->results[j].distance;
-
-   struct bounding_circle cell_bnd_circle;
-
-   for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
-
-      yac_get_grid_cell(yac_get_subdomain_grid(*domain,
-         tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
-         tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
-         cell);
-
-      yac_get_cell_bounding_circle(*cell, &cell_bnd_circle);
-
-      double curr_angle;
-
-      curr_angle = get_vector_angle(tgt_point_data->circle.base_vector,
-                                        cell_bnd_circle.base_vector) +
-                   cell_bnd_circle.inc_angle;
-
-      if (curr_angle > max_angle) max_angle = curr_angle;
-   }
-
-   for (j = 0; j < tgt_point_data->num_remote_ranks; ++j)
-      if (tgt_point_data->remote_ranks[j].max_distance > max_angle)
-         max_angle = tgt_point_data->remote_ranks[j].max_distance;
-
-   return max_angle;
-}
-
-//! searches in the local data for source points
+//! searches in the local source cells and searches for targets
 static void
 spmap_search_local(struct search_data * search_data, unsigned points_idx,
                    struct domain * domain, struct points *** points,
                    struct mask *** masks, unsigned num_src_per_tgt,
-                   unsigned use_source_mask) {
+                   unsigned use_source_mask, struct intermediate_method_data * data) {
 
-   unsigned i, j, k, l;
+   unsigned i, j, l;
    struct grid_cell cell;
 
    yac_init_grid_cell(&cell);
 
    unsigned num_subdomains = yac_get_num_subdomains(domain);
 
-   unsigned * local_cell_ids = NULL;
-   unsigned local_cell_ids_array_size = 0;
-   unsigned num_cell_ids = 0;
-
-   enum yac_location location = points[0][points_idx]->location;
-
    int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
-   // for all target points
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
+   // for all source points
+   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
 
-      struct tgt_point_search_data * curr_tgt_point_data;
+	   if ( points[subdomain_id][points_idx] == NULL )
+		   yac_internal_abort_message("ERROR (spmap_search_local):"
+               " source points required\n", __FILE__, __LINE__);
 
-      curr_tgt_point_data = search_data->tgt_point_data + i;
+	   if ( points[subdomain_id][points_idx]->coordinates_x == NULL ||
+	        points[subdomain_id][points_idx]->coordinates_y == NULL )
+		   yac_internal_abort_message("ERROR (spmap_search_local):"
+               " source point coordinates required\n", __FILE__, __LINE__);
 
-      // get the bounding circle of the previous call to
-      // spmap_search_local for this target points
+	   enum yac_location location = points[subdomain_id][points_idx]->location;
 
-      do { // for as long as there are source points that need to be checked
+	   struct grid * grid = yac_get_subdomain_grid ( *domain, subdomain_id );
+	   unsigned num_source_cells = yac_get_num_grid_cells ( grid );
 
-         // compute the search range for the current iteration
-         curr_tgt_point_data->circle.inc_angle =
-            get_max_search_distance(curr_tgt_point_data, &cell, domain);
+       struct mask * mask;
+       struct tgt_point_results src_point;
 
-         // get cells that overlap with bounding circle but are not yet in
-         // the list of cell to be checked
+       if (masks != NULL)
+          mask = masks[subdomain_id][points_idx];
+       else
+          mask = NULL;
 
-         unsigned num_cells = curr_tgt_point_data->num_processed_cells +
-                              curr_tgt_point_data->num_cells_to_be_processed;
+	   for ( i = 0; i < num_source_cells; ++i ) {
 
-         for (j = 0; j < num_subdomains; ++j) {
+		   unsigned cell_id = i;
+		   unsigned num_data_points = get_num_cell_data_points ( grid, i, location );
 
-            struct grid * grid;
-            int const * global_ids;
+		   if ( num_data_points > 1 ) printf ("WARNING: more than one point per cell is defined!\n");
 
-            grid = yac_get_subdomain_grid(*domain, j);
-            global_ids = yac_get_global_ids(domain, j, CELL);
+		   unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
 
-            yac_get_matching_grid_cells(grid, curr_tgt_point_data->circle, NULL,
-                                        0, &local_cell_ids, &local_cell_ids_array_size,
-                                        &num_cell_ids, 0);
+           unsigned index = local_point_idx[0];
 
-            for (k = 0; k < num_cell_ids; ++k) {
+		   // if the point is masked and if we have to ignore masked points
+		   if (mask != NULL && mask->mask[index] && use_source_mask) continue;
 
-               for (l = 0; l < num_cells; ++l)
-                  if (global_ids[local_cell_ids[k]] ==
-                      curr_tgt_point_data->local_cells[l].global_id)
-                     break;
+		   unsigned rank;
 
-               // if the cell is not already in the list
-               if (l == num_cells) {
+		   // if current point is a halo point
+		   if (yac_is_halo_value(domain, subdomain_id, location,
+				   index, &rank)) {
 
-                  ENSURE_ARRAY_SIZE(curr_tgt_point_data->local_cells,
-                                    curr_tgt_point_data->local_cells_array_size,
-                                    num_cells+1);
+			   src_point.is_local = 0;
+			   src_point.data.remote.rank = rank;
+		   } else {
+			   src_point.is_local = 1;
+			   src_point.data.local.local_id = index;
+			   src_point.data.local.subdomain_id = subdomain_id;
+		   }
 
-                  curr_tgt_point_data->local_cells[num_cells].local_id = local_cell_ids[k];
-                  curr_tgt_point_data->local_cells[num_cells].subdomain_id = j;
-                  curr_tgt_point_data->local_cells[num_cells].global_id = global_ids[local_cell_ids[k]];
-                  curr_tgt_point_data->num_cells_to_be_processed++;
-                  num_cells++;
-               }
-            }
-         }
+		   // do this only if source point is local
 
-         // for all cells that need to be checked
-         for (j = curr_tgt_point_data->num_processed_cells; j < num_cells; ++j) {
+		   double lonlat[2], source_xyz[3];
 
-            struct grid * grid;
-            unsigned subdomain_id;
+		   yac_get_point_coordinates(points[subdomain_id][points_idx],
+				   index, lonlat);
+#if 1
+		   printf ("source point index %d\n", index);
 
-            subdomain_id = curr_tgt_point_data->local_cells[j].subdomain_id;
-            grid = yac_get_subdomain_grid(*domain, subdomain_id);
+		   printf ("source point coords %d %d\n",
+		       points[subdomain_id][points_idx]->coordinates_x[index],
+			   points[subdomain_id][points_idx]->coordinates_y[index]);
 
-            unsigned num_data_points = get_num_cell_data_points(grid,
-               curr_tgt_point_data->local_cells[j].local_id, location);
+		   printf ("source point coords %d %d\n", lonlat[0], lonlat[1]);
+#endif
+		   LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
 
-            unsigned const * local_point_idx = get_local_point_ids(grid,
-               &(curr_tgt_point_data->local_cells[j].local_id), location);
+		   src_point.distance = 9.0;
 
-            int const * global_ids = yac_get_global_ids(domain, subdomain_id,
-                                                    location);
+		   // for all target points
+		   for (l = 0; l < search_data->num_tgt_points; ++l) {
+			   struct tgt_point_search_data * curr_tgt_point_data;
 
-            unsigned rank;
+			   curr_tgt_point_data = search_data->tgt_point_data + l;
 
-            for (k = 0; k < num_data_points; ++k) {
+			   // get this out of the loop and make an array target_xyz
+			   double target_xyz[3];
+			   LLtoXYZ( data->x_coordinates[l], data->y_coordinates[l], target_xyz );
 
-               double lonlat[2], xyz[3];
+			   printf ("point coords %d %d\n", source_xyz[0], target_xyz[0]);
+			   printf ("point coords %d %d\n", source_xyz[1], target_xyz[1]);
+			   printf ("point coords %d %d\n", source_xyz[2], target_xyz[2]);
+			   double distance = get_vector_angle(source_xyz, target_xyz);
 
-               yac_get_point_coordinates(points[subdomain_id][points_idx],
-                                     local_point_idx[k], lonlat);
+			   if ( distance < src_point.distance ) src_point.distance = distance;
 
-               LLtoXYZ(lonlat[0], lonlat[1], xyz);
-
-               struct tgt_point_results src_point;
-
-               src_point.distance = get_vector_angle(xyz, curr_tgt_point_data->circle.base_vector);
-               src_point.global_id = global_ids[local_point_idx[k]];
-
-               struct mask * mask;
-
-               if (masks != NULL)
-                  mask = masks[subdomain_id][points_idx];
-               else
-                  mask = NULL;
-
-               // if the point is masked and if we have to ignore masked points
-               if (mask != NULL && mask->mask[local_point_idx[k]] && use_source_mask) continue;
-
-               // if current point is a halo point
-               if (yac_is_halo_value(domain, subdomain_id, location,
-                                 local_point_idx[k], &rank)) {
-
-                  src_point.is_local = 0;
-                  src_point.data.remote.rank = rank;
-               } else {
-                  src_point.is_local = 1;
-                  src_point.data.local.local_id = local_point_idx[k];
-                  src_point.data.local.subdomain_id = subdomain_id;
-               }
-
-               // add distances to results if they "fit"
-               add_src_point_to_results(src_point, curr_tgt_point_data, num_src_per_tgt);
-            }
-
-            // if current cell is halo cell
-            if (yac_is_halo_value(domain, subdomain_id, CELL,
-                              curr_tgt_point_data->local_cells[j].local_id, &rank)) {
-
-               // if the point is halo point in one local subdomain and belongs to a
-               // cell of another local subdomain, then the cell of the other subdomain
-               // will be checked as well, therefore we do not need to consider this
-               // point here
-               if (rank != comm_rank) {
-
-                  for (l = 0; l < curr_tgt_point_data->num_no_search_forward_ranks; ++l)
-                     if (rank == curr_tgt_point_data->no_search_forward_ranks[l])
-                        break;
-
-                  if (l != curr_tgt_point_data->num_no_search_forward_ranks)
-                     continue;
-
-                  for (l = 0; l < curr_tgt_point_data->num_remote_ranks; ++l)
-                     if (rank == curr_tgt_point_data->remote_ranks[l].rank)
-                        break;
-
-                  if (l != curr_tgt_point_data->num_remote_ranks)
-                     continue;
-
-                  ENSURE_ARRAY_SIZE(curr_tgt_point_data->remote_ranks,
-                                    curr_tgt_point_data->remote_ranks_array_size,
-                                    curr_tgt_point_data->num_remote_ranks+1);
-
-                  curr_tgt_point_data->num_remote_ranks++;
-                  curr_tgt_point_data->remote_ranks[l].rank = rank;
-                  curr_tgt_point_data->remote_ranks[l].max_distance = 0;
-               }
-            }
-         }
-
-         // if enough points have been found
-         if (curr_tgt_point_data->num_found_points == num_src_per_tgt) {
-
-            curr_tgt_point_data->num_processed_cells +=
-               curr_tgt_point_data->num_cells_to_be_processed;
-            curr_tgt_point_data->num_cells_to_be_processed = 0;
-
-         } else {
-
-            // add neighbour cells of all cells that have just been processes
-            add_neighbours(curr_tgt_point_data, domain);
-         }
-
-      } while (curr_tgt_point_data->num_cells_to_be_processed > 0);
+			   printf ("distance %d\n", distance);
+			   // add distances to results if they "fit"
+			   add_src_point_to_results(src_point, curr_tgt_point_data, num_src_per_tgt);
+		   }
+	   }
    }
-
-   yac_free_grid_cell(&cell);
-   free(local_cell_ids);
 }
 
 /**
@@ -1652,11 +1468,10 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
    // if some results are still missing
    if (search_data->num_open_remote_requests-- <= 1) {
 
-
       // local search
       spmap_search_local(search_data, method->points_idx, method->domain,
                          method->points, method->masks, method->n,
-                         method->use_source_mask);
+                         method->use_source_mask, data);
 
       int request_flag;
 
@@ -1857,14 +1672,14 @@ receive_search_request_cont_callback(struct communicator * comm,
    struct search_data * search_data = malloc(1 * sizeof(*search_data));
 
    search_data->orig_rank = msg.src_rank;
+
    unpack_tgt_search_request(msg.buffer, msg.count, &position, num_tgt_points,
                              method->domain, method->n, search_data, comm);
 
    // local search
    spmap_search_local(search_data, method->points_idx, method->domain,
                       method->points, method->masks, method->n,
-                      method->use_source_mask);
-
+                      method->use_source_mask, data);
    int request_flag;
 
    // forward search request to other processes if necessary
@@ -1955,7 +1770,7 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
                                         struct points *** points,
                                         struct mask *** masks,
                                         unsigned num_pointsets,
-                                        unsigned n, unsigned points_idx,
+                                        unsigned points_idx,
                                         unsigned use_source_mask) {
 
    struct interpolation_method_spmap * method;
@@ -1970,7 +1785,6 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
    method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
-   method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
 
@@ -2003,12 +1817,12 @@ yac_new_interpolation_method_spmap(struct global_search * search,
                                    struct points *** points,
                                    struct mask *** masks,
                                    unsigned num_pointsets,
-                                   unsigned n, unsigned points_idx) {
+                                   unsigned points_idx) {
 
    unsigned use_source_mask = 1;
 
    return (struct interpolation_method *)yac_new_interpolation_method_spmap_mask(
-      search, domain, stack_name, points, masks, num_pointsets, n, points_idx,
+      search, domain, stack_name, points, masks, num_pointsets, points_idx,
       use_source_mask);
 }
 
@@ -2199,7 +2013,7 @@ do_search_continue_spmap_2(void * user_data,
       spmap_search_local(&(data->search_data), method_spmap->points_idx,
                          method_spmap->domain, method_spmap->points,
                          method_spmap->masks, method_spmap->n,
-                         method_spmap->use_source_mask);
+                         method_spmap->use_source_mask, data);
 
       request_flag = spmap_search_remote(data, &(data->search_data));
    }

@@ -318,7 +318,6 @@ generate_interpolation_method_stack(
               search, yac_get_coupling_field_domain(transient->field),
               method_stack_name, transient->points, transient->masks,
               transient->num_pointsets,
-              transient->data.src.interpolation_methods[i].spmap.nn,
               transient->points_idx,
               transient->data.src.use_source_mask);
         break;

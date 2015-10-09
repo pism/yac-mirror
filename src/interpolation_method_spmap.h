@@ -55,7 +55,6 @@
  * @param[in] points             points to be used for the weight generation
  * @param[in] masks              mask to be used for the weight generation
  * @param[in] num_pointsets      number of point sets
- * @param[in] n                  number of nearest neighbours per target point
  * @param[in] points_idx         which points set of the domain is to be used for the
  *                               interpolation
  *
@@ -69,7 +68,6 @@ yac_new_interpolation_method_spmap(struct global_search * search,
                                    struct points *** points,
                                    struct mask *** masks,
                                    unsigned num_pointsets,
-                                   unsigned n,
                                    unsigned points_idx);
 
 /**
@@ -80,7 +78,6 @@ yac_new_interpolation_method_spmap(struct global_search * search,
  * @param[in] points            points to be used for the weight generation
  * @param[in] masks             mask to be used for the weight generation
  * @param[in] num_pointsets     number of point sets
- * @param[in] n                 number of nearest neighbours per target point
  * @param[in] points_idx        which points set of the domain is to be used for the
  *                              interpolation
  * @param[in] use_source_mask   specifies how to handle masked source points
@@ -96,7 +93,6 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
                                         struct points *** points,
                                         struct mask *** masks,
                                         unsigned num_pointsets,
-                                        unsigned n,
                                         unsigned points_idx,
                                         unsigned use_source_mask);
 
