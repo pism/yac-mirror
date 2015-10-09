@@ -261,7 +261,7 @@ generate_tag_string(char * buf,  size_t buffer_size,
                     char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%s", tag_base_str,
                       source_domain_name, target_domain_name, stack_name,
                       points_idx, n, use_source_mask,
                       unique_interpolation_method_id, tag_str);
@@ -677,14 +677,12 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
                    struct mask *** masks, unsigned num_src_per_tgt,
                    unsigned use_source_mask, struct intermediate_method_data * data) {
 
-   unsigned i, j, l;
+   unsigned i, l;
    struct grid_cell cell;
 
    yac_init_grid_cell(&cell);
 
    unsigned num_subdomains = yac_get_num_subdomains(domain);
-
-   int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    // for all source points
    for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
@@ -748,11 +746,11 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
 #if 1
 		   printf ("source point index %d\n", index);
 
-		   printf ("source point coords %d %d\n",
+		   printf ("source point coords %f %f\n",
 		       points[subdomain_id][points_idx]->coordinates_x[index],
 			   points[subdomain_id][points_idx]->coordinates_y[index]);
 
-		   printf ("source point coords %d %d\n", lonlat[0], lonlat[1]);
+		   printf ("source point coords %f %f\n", lonlat[0], lonlat[1]);
 #endif
 		   LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
 
@@ -768,14 +766,14 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
 			   double target_xyz[3];
 			   LLtoXYZ( data->x_coordinates[l], data->y_coordinates[l], target_xyz );
 
-			   printf ("point coords %d %d\n", source_xyz[0], target_xyz[0]);
-			   printf ("point coords %d %d\n", source_xyz[1], target_xyz[1]);
-			   printf ("point coords %d %d\n", source_xyz[2], target_xyz[2]);
+			   printf ("point coords %f %f\n", source_xyz[0], target_xyz[0]);
+			   printf ("point coords %f %f\n", source_xyz[1], target_xyz[1]);
+			   printf ("point coords %f %f\n", source_xyz[2], target_xyz[2]);
 			   double distance = get_vector_angle(source_xyz, target_xyz);
 
 			   if ( distance < src_point.distance ) src_point.distance = distance;
 
-			   printf ("distance %d\n", distance);
+			   printf ("distance %f\n", distance);
 			   // add distances to results if they "fit"
 			   add_src_point_to_results(src_point, curr_tgt_point_data, num_src_per_tgt);
 		   }
@@ -1295,10 +1293,11 @@ generate_interpolation_plan_spmap(struct intermediate_method_data * data) {
                                   sizeof(*num_src_per_tgt_array));
    num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
 
-   //arithmetic average
+   // all data contribute with weight = 1.0
+   // equivalent to a sum over all contributing source point values
 
    for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
-       weights[i] = 1.0 / (double)num_src_per_tgt;
+       weights[i] = 1.0;
 
    for (i = 0; i < num_interpolated_points; ++i)
       num_src_per_tgt_array[i] = num_src_per_tgt;
@@ -1726,12 +1725,6 @@ static void
 recv_results_or_search_request_callback(struct communicator * comm,
                                         struct comm_message msg,
                                         void * user_data) {
-
-   struct intermediate_method_data * data;
-   struct interpolation_method_spmap * method;
-
-   data = (struct intermediate_method_data *)user_data;
-   method = (struct interpolation_method_spmap *)(data->method_stack[0]);
 
    struct comm_message temp_msg = msg;
 
