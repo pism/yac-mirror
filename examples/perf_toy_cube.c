@@ -347,8 +347,8 @@ void generate_part_cube_grid_information(
       z_cell_3d[i] += z_vertices_3d[(*cell_to_vertex)[4 * i + j]];
     }
 
-    double scale = 1.0 / sqrt(x_cell_3d[i] * x_cell_3d[i] + 
-                              y_cell_3d[i] * y_cell_3d[i] + 
+    double scale = 1.0 / sqrt(x_cell_3d[i] * x_cell_3d[i] +
+                              y_cell_3d[i] * y_cell_3d[i] +
                               z_cell_3d[i] * z_cell_3d[i]);
 
     x_cell_3d[i] *= scale;
@@ -357,18 +357,14 @@ void generate_part_cube_grid_information(
   }
 
   // determine local rang
-  int num_cells_per_process = (*nbr_cells + size - 1)/size;
-  int local_start = rank * num_cells_per_process;
-  int num_local_cells = MIN(num_cells_per_process,
-                            *nbr_cells - local_start);
+  int local_start = (*nbr_cells * rank) / size;
+  int num_local_cells = (*nbr_cells * (rank + 1)) / size - local_start;
 
   // mask for required vertices and cells
   int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
   int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
 
-  int offset = 0;
-  for (int i = 0; i < local_start; ++i)
-    offset += (*num_vertices_per_cell)[i];
+  int offset = local_start * 4;
 
   // mark all local cells and their vertices as required
   for (int i = local_start; i < local_start + num_local_cells; ++i) {
@@ -394,7 +390,7 @@ void generate_part_cube_grid_information(
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
           required_cells[i] = 1;
-          cell_is_on_rank[i] = i / num_cells_per_process;
+          cell_is_on_rank[i] = (i * size + size - 1) / *nbr_cells;
           break;
         }
       }

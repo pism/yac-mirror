@@ -368,10 +368,8 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                              x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
   // determine local rang
-  int num_cells_per_process = (*nbr_cells + size - 1)/size;
-  int local_start = rank * num_cells_per_process;
-  int num_local_cells = MIN(num_cells_per_process,
-                            *nbr_cells - local_start);
+  int local_start = (*nbr_cells * rank) / size;;
+  int num_local_cells = (*nbr_cells * (rank + 1)) / size - local_start;
 
   // mask for required vertices and cells
   int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
@@ -405,7 +403,7 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
           required_cells[i] = 1;
-          cell_is_on_rank[i] = i / num_cells_per_process;
+          cell_is_on_rank[i] = (i * size + size - 1) / *nbr_cells;
           break;
         }
       }
