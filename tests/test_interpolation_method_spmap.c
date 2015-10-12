@@ -61,7 +61,7 @@ int main (void) {
 
    static double tol = 1.0e-8;
 
-   unsigned i, j;
+   unsigned i;
 
    { // spmap recovery with one source and one target process
 
@@ -253,7 +253,7 @@ int main (void) {
 
 	  unsigned ref_num_interpolated_points = 1;
 	  int ref_global_ids[1] = {0};
-	  double ref_out_data[1] = {2.5};
+	  double ref_out_data[1] = {10};
 
 	  if (ref_num_interpolated_points != num_interpolated_points[0])
 		  PUT_ERR("wrong number of interpolated points\n");

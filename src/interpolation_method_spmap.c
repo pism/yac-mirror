@@ -381,10 +381,7 @@ compare_int(const void * a, const void * b) {
 
 static void
 init_tgt_search_data(struct tgt_point_search_data * data,
-                     unsigned num_src_per_tgt, double x_coordinate,
-                     double y_coordinate, int global_id) {
-
-   unsigned i;
+                     double x_coordinate, double y_coordinate, int global_id) {
 
    data->global_id = global_id;
    data->circle.base_point[0] = x_coordinate;
@@ -393,14 +390,13 @@ init_tgt_search_data(struct tgt_point_search_data * data,
                data->circle.base_vector);
    data->circle.inc_angle = 0;
 
-   data->results = malloc(num_src_per_tgt * sizeof(*(data->results)));
-   for (i = 0; i < num_src_per_tgt; ++i) {
+   data->results = malloc(1 * sizeof(*(data->results)));
 
-      data->results[i].source_global_id = -1;
-      data->results[i].target_global_id = -1;
-      data->results[i].distance = -1;
-      data->results[i].is_local = -1;
-   }
+   data->results[0].source_global_id = -1;
+   data->results[0].target_global_id = -1;
+   data->results[0].distance = -1;
+   data->results[0].is_local = -1;
+
    data->num_found_points = 0;
    data->local_cells = NULL;
    data->local_cells_array_size = 0;
@@ -440,8 +436,8 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
       yac_comm_unpack(buffer, buffer_size, position, &global_tgt_id, 1, COMM_INT, comm);
 
       // initialise the specific target point information
-      init_tgt_search_data(search_data->tgt_point_data+i, num_src_per_tgt, x_coordinate,
-                           y_coordinate, global_tgt_id);
+      init_tgt_search_data(search_data->tgt_point_data+i,
+			   x_coordinate, y_coordinate, global_tgt_id);
 
       // set the circle angle which is to be used for the nearest neighbour search
       search_data->tgt_point_data[i].circle.inc_angle = circle_angle;
@@ -463,10 +459,6 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
       // unpack the source points that have been found till now
       yac_comm_unpack(buffer, buffer_size, position, &num_found_points, 1, COMM_UINT, comm);
       search_data->tgt_point_data[i].num_found_points = num_found_points;
-
-      if (num_found_points > num_src_per_tgt)
-         yac_internal_abort_message("ERROR(unpack_tgt_search_request): num_found_points >"
-                                    " num_src_per_tgt\n", __FILE__, __LINE__);
 
       for (j = 0; j < num_found_points; ++j) {
          search_data->tgt_point_data[i].results[j].is_local = 0;
@@ -581,7 +573,6 @@ send_forward_search_results(struct search_data * search_data,
 
 static struct tgt_point_search_data *
 tgt_point_search_data_new(unsigned num_points,
-                          unsigned num_src_per_tgt,
                           double * x_coordinates,
                           double * y_coordinates,
                           int * global_ids) {
@@ -593,7 +584,7 @@ tgt_point_search_data_new(unsigned num_points,
    unsigned i;
 
    for (i = 0; i < num_points; ++i)
-      init_tgt_search_data(data+i, num_src_per_tgt,
+      init_tgt_search_data(data+i,
                            (x_coordinates != NULL) ? x_coordinates[i] : 0, 
                            (y_coordinates != NULL) ? y_coordinates[i] : 0,
                            global_ids[i]);
@@ -665,9 +656,7 @@ add_src_point_to_results(struct tgt_point_results src_point,
 
   if ( i < search_data->num_found_points ) {
 
-      size_t copy_size;
-
-      copy_size = ( search_data->num_found_points - i) * sizeof(*((*search_data).results));
+      size_t copy_size = ( search_data->num_found_points - i) * sizeof(*((*search_data).results));
 
       if (copy_size > 0)
 	memmove(search_data->results+i+1, search_data->results+i, copy_size);
@@ -676,16 +665,10 @@ add_src_point_to_results(struct tgt_point_results src_point,
   // if an additional source point has to be mapped to the target
 
   if ( i == search_data->num_found_points ) {
-
-      //TODO: this produces a core dump
-      search_data->results = realloc(search_data->results, search_data->num_found_points * sizeof(*(search_data->results)));
-
-      search_data->results[i] = src_point;
       search_data->num_found_points++;
-      printf ("distances %d %f %f \n", i, search_data->results[0].distance, search_data->results[1].distance );
-
+      search_data->results = realloc(search_data->results, search_data->num_found_points * sizeof(*(search_data->results)));
+      search_data->results[i] = src_point;
   }
-  printf (" finished add_src_point_to_results \n");
 }
 
 //! searches in the local source cells and searches for targets
@@ -761,8 +744,6 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
 	  // do this only if source point is local
 
 	  double lonlat[2], source_xyz[3];
-
-	  printf ("subdomain_id, points_idx, index %d %d %d \n", subdomain_id, points_idx, index);
 
 	  yac_get_point_coordinates(points[subdomain_id][points_idx],
 				    index, lonlat);
@@ -1256,25 +1237,29 @@ generate_interpolation_plan_spmap(struct intermediate_method_data * data) {
    if (*(data->num_interpolated_points) == 0) return NULL;
 
    unsigned points_idx;
-   unsigned num_src_per_tgt;
+
    unsigned num_interpolated_points;
    struct tgt_point_search_data * tgt_results;
    struct interpolation_method_data_request * data_request;
    unsigned num_pointsets;
 
    points_idx = ((struct interpolation_method_spmap*)(data->method_stack[0]))->points_idx;
-   num_src_per_tgt = ((struct interpolation_method_spmap*)(data->method_stack[0]))->n;
    num_interpolated_points = data->num_interpolated_points[0];
    tgt_results = data->search_data.tgt_point_data;
    data_request = ((struct interpolation_method_spmap*)(data->method_stack[0]))->data_request[0];
    num_pointsets = ((struct interpolation_method_spmap*)(data->method_stack[0]))->num_pointsets;
 
-   unsigned * src_indices;
+   unsigned i, j, k;
 
-   src_indices = malloc(3 * num_src_per_tgt * num_interpolated_points *
+   unsigned * src_indices;
+   unsigned total_num_src_per_tgt = 0;
+
+   for (i = 0; i < num_interpolated_points; ++i)
+     total_num_src_per_tgt = total_num_src_per_tgt + tgt_results[i].num_found_points;
+
+   src_indices = malloc(3 * total_num_src_per_tgt * num_interpolated_points *
                         sizeof(*src_indices));
 
-   unsigned i, j, k;
    unsigned * curr_src_indices;
 
    curr_src_indices = src_indices;
@@ -1308,7 +1293,7 @@ generate_interpolation_plan_spmap(struct intermediate_method_data * data) {
    unsigned * num_src_per_tgt_array;
    unsigned * num_remote_points;
 
-   weights = malloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
+   weights = malloc(total_num_src_per_tgt * sizeof(*weights));
    num_src_per_tgt_array = malloc(num_interpolated_points *
                                   sizeof(*num_src_per_tgt_array));
    num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
@@ -1316,11 +1301,11 @@ generate_interpolation_plan_spmap(struct intermediate_method_data * data) {
    // all data contribute with weight = 1.0
    // equivalent to a sum over all contributing source point values
 
-   for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
+   for (i = 0; i < total_num_src_per_tgt; ++i)
        weights[i] = 1.0;
 
    for (i = 0; i < num_interpolated_points; ++i)
-      num_src_per_tgt_array[i] = num_src_per_tgt;
+      num_src_per_tgt_array[i] = tgt_results[i].num_found_points;
    num_remote_points[points_idx] = data_request->num_values;
 
    // generate a plan to execute the interpolation
@@ -2171,7 +2156,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    data->global_ids = global_ids;
    search_data = &(data->search_data);
    //TODO: method_spmap->n needs to be replaced by a flexible num_src_per_target
-   search_data->tgt_point_data = tgt_point_search_data_new(num_points, method_spmap->n,
+   search_data->tgt_point_data = tgt_point_search_data_new(num_points,
                                                            x_coordinates, y_coordinates,
                                                            global_ids);
    search_data->num_tgt_points = num_points;
