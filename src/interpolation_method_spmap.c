@@ -133,7 +133,6 @@ struct interpolation_method_spmap {
    struct points *** points;
    struct mask *** masks;
    unsigned num_pointsets;
-   unsigned n;                                //!< number of assigned source points per target point (default 1, but extendible)
    unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_spmap_tags tags;
@@ -412,7 +411,7 @@ init_tgt_search_data(struct tgt_point_search_data * data,
 static void
 unpack_tgt_search_request(void * buffer, unsigned buffer_size,
                           int * position, unsigned num_tgt_points,
-                          struct domain * domain, unsigned num_src_per_tgt,
+                          struct domain * domain,
                           struct search_data * search_data,
                           struct communicator * comm) {
 
@@ -437,7 +436,7 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
 
       // initialise the specific target point information
       init_tgt_search_data(search_data->tgt_point_data+i,
-			   x_coordinate, y_coordinate, global_tgt_id);
+                           x_coordinate, y_coordinate, global_tgt_id);
 
       // set the circle angle which is to be used for the nearest neighbour search
       search_data->tgt_point_data[i].circle.inc_angle = circle_angle;
@@ -635,7 +634,7 @@ get_local_point_ids(struct grid * grid, unsigned * cell_id,
  */
 static void
 add_src_point_to_results(struct tgt_point_results src_point,
-			 struct tgt_point_search_data * search_data) {
+                         struct tgt_point_search_data * search_data) {
 
   if ( search_data->num_found_points == 0 ) {
       search_data->results[0] = src_point;
@@ -659,7 +658,7 @@ add_src_point_to_results(struct tgt_point_results src_point,
       size_t copy_size = ( search_data->num_found_points - i) * sizeof(*((*search_data).results));
 
       if (copy_size > 0)
-	memmove(search_data->results+i+1, search_data->results+i, copy_size);
+        memmove(search_data->results+i+1, search_data->results+i, copy_size);
   }
 
   // if an additional source point has to be mapped to the target
@@ -674,9 +673,9 @@ add_src_point_to_results(struct tgt_point_results src_point,
 //! searches in the local source cells and searches for targets
 static void
 spmap_search_local(struct search_data * search_data, unsigned points_idx,
-		   struct domain * domain, struct points *** points,
-		   struct mask *** masks, unsigned use_source_mask,
-		   struct intermediate_method_data * data) {
+                   struct domain * domain, struct points *** points,
+                   struct mask *** masks, unsigned use_source_mask,
+                   struct intermediate_method_data * data) {
 
   unsigned i, l;
   struct grid_cell cell;
@@ -689,13 +688,13 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
 
       if ( points[subdomain_id][points_idx] == NULL )
-	yac_internal_abort_message("ERROR (spmap_search_local):"
-	    " source points required\n", __FILE__, __LINE__);
+        yac_internal_abort_message("ERROR (spmap_search_local):"
+            " source points required\n", __FILE__, __LINE__);
 
       if ( points[subdomain_id][points_idx]->coordinates_x == NULL ||
-	  points[subdomain_id][points_idx]->coordinates_y == NULL )
-	yac_internal_abort_message("ERROR (spmap_search_local):"
-	    " source point coordinates required\n", __FILE__, __LINE__);
+          points[subdomain_id][points_idx]->coordinates_y == NULL )
+        yac_internal_abort_message("ERROR (spmap_search_local):"
+            " source point coordinates required\n", __FILE__, __LINE__);
 
       enum yac_location location = points[subdomain_id][points_idx]->location;
 
@@ -708,73 +707,75 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
       struct tgt_point_results src_point;
 
       if (masks != NULL)
-	mask = masks[subdomain_id][points_idx];
+        mask = masks[subdomain_id][points_idx];
       else
-	mask = NULL;
+        mask = NULL;
 
       for ( i = 0; i < num_source_cells; ++i ) {
 
-	  unsigned cell_id = i;
-	  unsigned num_data_points = get_num_cell_data_points ( grid, i, location );
+          unsigned cell_id = i;
+          unsigned num_data_points = get_num_cell_data_points ( grid, i, location );
 
-	  if ( num_data_points > 1 ) printf ("WARNING: more than one point per cell is defined!\n");
+          if ( num_data_points > 1 ) printf ("WARNING: more than one point per cell is defined!\n");
 
-	  unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
+          unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
 
-	  unsigned index = local_point_idx[0];
+          unsigned index = local_point_idx[0];
 
-	  // if the point is masked and if we have to ignore masked points
-	  if (mask != NULL && mask->mask[index] && use_source_mask) continue;
+          // if the point is masked and if we have to ignore masked points
+          if (mask != NULL && mask->mask[index] && use_source_mask) continue;
 
-	  unsigned rank;
+          unsigned rank;
 
-	  // if current point is a halo point
-	  if (yac_is_halo_value(domain, subdomain_id, location,
-				index, &rank)) {
+          // if current point is a halo point
+          if (yac_is_halo_value(domain, subdomain_id, location,
+                                index, &rank)) {
 
-	      src_point.is_local = 0;
-	      src_point.data.remote.rank = rank;
-	  } else {
-	      src_point.is_local = 1;
-	      src_point.data.local.local_id = index;
-	      src_point.data.local.subdomain_id = subdomain_id;
-	      src_point.source_global_id = global_ids[index];
-	  }
+              src_point.is_local = 0;
+              src_point.data.remote.rank = rank;
+          } else {
+              src_point.is_local = 1;
+              src_point.data.local.local_id = index;
+              src_point.data.local.subdomain_id = subdomain_id;
+              src_point.source_global_id = global_ids[index];
+          }
 
-	  // do this only if source point is local
+          // do this only if source point is local
+          if ( src_point.is_local ) {
 
-	  double lonlat[2], source_xyz[3];
+              double lonlat[2], source_xyz[3];
 
-	  yac_get_point_coordinates(points[subdomain_id][points_idx],
-				    index, lonlat);
+              yac_get_point_coordinates(points[subdomain_id][points_idx],
+                                        index, lonlat);
 
-	  LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
+              LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
 
-	  src_point.distance = 9.0;
+              src_point.distance = 9.0;
 
-	  // for all target points
-	  for (l = 0; l < search_data->num_tgt_points; ++l) {
-	      struct tgt_point_search_data * curr_tgt_point_data;
+              // for all target points
+              for (l = 0; l < search_data->num_tgt_points; ++l) {
+                  struct tgt_point_search_data * curr_tgt_point_data;
 
-	      curr_tgt_point_data = search_data->tgt_point_data + l;
+                  curr_tgt_point_data = search_data->tgt_point_data + l;
 
-	      // get this out of the loop and make an array target_xyz
-	      double target_xyz[3];
-	      LLtoXYZ( data->x_coordinates[l], data->y_coordinates[l], target_xyz );
+                  // get this out of the loop and make an array target_xyz
+                  double target_xyz[3];
+                  LLtoXYZ( data->x_coordinates[l], data->y_coordinates[l], target_xyz );
 
-	      double distance = get_vector_angle(source_xyz, target_xyz);
+                  double distance = get_vector_angle(source_xyz, target_xyz);
 
-	      if ( distance < src_point.distance ) {
-		  src_point.distance = distance;
-		  src_point.target_global_id = curr_tgt_point_data->global_id;
-		  add_src_point_to_results(src_point, curr_tgt_point_data);
-	      } else if ( distance == src_point.distance &&
-		  src_point.target_global_id < curr_tgt_point_data->global_id ) {
-		  src_point.distance = distance;
-		  src_point.target_global_id = curr_tgt_point_data->global_id;
-		  add_src_point_to_results(src_point, curr_tgt_point_data);
-	      }
-	  }
+                  if ( distance < src_point.distance ) {
+                      src_point.distance = distance;
+                      src_point.target_global_id = curr_tgt_point_data->global_id;
+                      add_src_point_to_results(src_point, curr_tgt_point_data);
+                  } else if ( distance == src_point.distance &&
+                      src_point.target_global_id < curr_tgt_point_data->global_id ) {
+                      src_point.distance = distance;
+                      src_point.target_global_id = curr_tgt_point_data->global_id;
+                      add_src_point_to_results(src_point, curr_tgt_point_data);
+                  }
+              }
+          }
       }
   }
 }
@@ -984,10 +985,6 @@ reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
 static void
 check_for_failed_interpolation(struct intermediate_method_data * data) {
 
-   struct interpolation_method_spmap * method;
-
-   method = (struct interpolation_method_spmap *)(data->method_stack[0]);
-
    unsigned i;
 
    unsigned num_interpolated_points;
@@ -998,7 +995,7 @@ check_for_failed_interpolation(struct intermediate_method_data * data) {
    put_to_front = calloc(num_interpolated_points, sizeof(*put_to_front));
 
    for (i = 0; i < num_interpolated_points; ++i)
-      if (data->search_data.tgt_point_data[i].num_found_points >= method->n)
+      if (data->search_data.tgt_point_data[i].num_found_points > 0)
          put_to_front[i] = 1;
       else
          ++num_failed_points;
@@ -1474,9 +1471,9 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 
       // local search
       spmap_search_local(search_data, method->points_idx,
-			 method->domain, method->points,
-			 method->masks, method->use_source_mask,
-			 data);
+                         method->domain, method->points,
+                         method->masks, method->use_source_mask,
+                         data);
 
       int request_flag;
 
@@ -1568,7 +1565,6 @@ spmap_search_remote(struct intermediate_method_data * data,
       unsigned num_tgt_points_to_send = 0;
 
       for (j = 0; j < search_data->num_tgt_points; ++j) {
-
          // check whether there are remote ranks for this process
          if (search_data->tgt_point_data[j].num_remote_ranks == 0)
             continue;
@@ -1679,13 +1675,13 @@ receive_search_request_cont_callback(struct communicator * comm,
    search_data->orig_rank = msg.src_rank;
 
    unpack_tgt_search_request(msg.buffer, msg.count, &position, num_tgt_points,
-                             method->domain, method->n, search_data, comm);
+                             method->domain, search_data, comm);
 
    // local search
    spmap_search_local(search_data, method->points_idx,
-		      method->domain, method->points,
-		      method->masks, method->use_source_mask,
-		      data);
+                      method->domain, method->points,
+                      method->masks, method->use_source_mask,
+                      data);
    int request_flag;
 
    // forward search request to other processes if necessary
@@ -1782,7 +1778,6 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
    method->domain = domain;
    method->points = points;
    method->masks  = masks;
-   method->n      = 1;
    method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
@@ -2014,7 +2009,7 @@ do_search_continue_spmap_2(void * user_data,
       spmap_search_local(&(data->search_data), method_spmap->points_idx,
                          method_spmap->domain, method_spmap->points,
                          method_spmap->masks, method_spmap->use_source_mask,
-			 data);
+                         data);
 
       request_flag = spmap_search_remote(data, &(data->search_data));
    }
@@ -2155,7 +2150,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    data->y_coordinates = y_coordinates;
    data->global_ids = global_ids;
    search_data = &(data->search_data);
-   //TODO: method_spmap->n needs to be replaced by a flexible num_src_per_target
    search_data->tgt_point_data = tgt_point_search_data_new(num_points,
                                                            x_coordinates, y_coordinates,
                                                            global_ids);
