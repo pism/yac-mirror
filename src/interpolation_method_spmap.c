@@ -683,6 +683,7 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
   yac_init_grid_cell(&cell);
 
   unsigned num_subdomains = yac_get_num_subdomains(domain);
+  printf ("spmap_search_local num_subdomains: %d\n", num_subdomains);
 
   // for all source points
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
@@ -774,6 +775,7 @@ spmap_search_local(struct search_data * search_data, unsigned points_idx,
                       src_point.target_global_id = curr_tgt_point_data->global_id;
                       add_src_point_to_results(src_point, curr_tgt_point_data);
                   }
+                  printf ("spmap_search_local curr_tgt_point_data->num_found_points: %d\n", curr_tgt_point_data->num_found_points);
               }
           }
       }
@@ -819,6 +821,7 @@ pack_tgt_search_request(double x_coordinate, double y_coordinate,
 
    int comm_rank = yac_get_comm_rank(comm);
 
+   printf ("pack_tgt_search_request point_data->num_found_points: %d\n", point_data->num_found_points);
    // pack the current results
    yac_comm_pack(&(point_data->num_found_points), 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
    for (i = 0; i < point_data->num_found_points; ++i) {
@@ -863,6 +866,8 @@ unpack_results(void * buffer, unsigned buffer_size, int * position,
       yac_comm_unpack(buffer, buffer_size, position, &num_found_src_points, 1,
                       COMM_UINT, comm);
       yac_comm_unpack(buffer, buffer_size, position, &circle_angle, 1, COMM_DBLE, comm);
+
+      printf ("unpack_results unpack num_found_src_points: %d\n", num_found_src_points);
 
       for (j = 0; j < search_data->num_tgt_points; ++j)
          if (search_data->tgt_point_data[j].global_id == global_id)

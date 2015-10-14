@@ -62,7 +62,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 1
+#if 0
    { // spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -301,7 +301,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -342,13 +342,13 @@ int main (void) {
       double coordinates_x_src[3] = {-1,0,1};
       double coordinates_y_src[3] = {-1,0,1};
 
-      double coordinates_x_src_points[2] = {-0.5*rad, 0.5*rad};
-      double coordinates_y_src_points[2] = {-0.5*rad, 0.5*rad};
-
       for ( unsigned i = 0; i < 3; ++i ) {
          coordinates_x_src[i] *= rad;
          coordinates_y_src[i] *= rad;
       }
+
+      double coordinates_x_src_points[2] = {-0.5*rad, 0.5*rad};
+      double coordinates_y_src_points[2] = {-0.5*rad, 0.5*rad};
 
       grid_src[0] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
                                        num_cells_src, cyclic_src);
