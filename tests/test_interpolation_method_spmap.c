@@ -59,10 +59,10 @@ delete_interpolation_method_data_request_stack(
 
 int main (void) {
 
-   static double tol = 1.0e-8;
+   static double tol = 1.0e-14;
 
-   unsigned i;
-
+   unsigned i, j;
+#if 1
    { // spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -106,8 +106,8 @@ int main (void) {
          coordinates_y_src[i] *= rad;
       }
 
-      double coordinates_x_src_points[4] = {-0.5*rad, 0.5*rad};
-      double coordinates_y_src_points[4] = {-0.5*rad, 0.5*rad};
+      double coordinates_x_src_points[2] = {-0.5*rad, 0.5*rad};
+      double coordinates_y_src_points[2] = {-0.5*rad, 0.5*rad};
 
       grid_src = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src, num_cells_src, cyclic_src);
 
@@ -204,9 +204,8 @@ int main (void) {
       struct interpolation_method * method_spmap;
 
       method_spmap =
-          yac_new_interpolation_method_spmap_mask(search[0], &l_domain_src,
-                                                  "spmap stack", &point_sets, NULL, 1,
-                                                  0, 0);
+          yac_new_interpolation_method_spmap (search[0], &l_domain_src,
+                                             "spmap stack", &point_sets, NULL, 1, 0);
 
       //----------
       // do search
@@ -301,7 +300,7 @@ int main (void) {
 
       yac_reset_interpolation_method();
    }
-
+#endif
 #if 0
    { // spmap recovery with two source and one target processes
 
@@ -342,6 +341,9 @@ int main (void) {
       unsigned cyclic_src[2] = {0,0};
       double coordinates_x_src[3] = {-1,0,1};
       double coordinates_y_src[3] = {-1,0,1};
+
+      double coordinates_x_src_points[2] = {-0.5*rad, 0.5*rad};
+      double coordinates_y_src_points[2] = {-0.5*rad, 0.5*rad};
 
       for ( unsigned i = 0; i < 3; ++i ) {
          coordinates_x_src[i] *= rad;
@@ -444,8 +446,8 @@ int main (void) {
       //---------------------------------
 
       struct points cell_points_src[2];
-      yac_init_points(&cell_points_src[0], grid_src[0], CELL, NULL, NULL);
-      yac_init_points(&cell_points_src[1], grid_src[1], CELL, NULL, NULL);
+      yac_init_points(&cell_points_src[0], grid_src[0], CELL, coordinates_x_src_points, coordinates_y_src_points);
+      yac_init_points(&cell_points_src[1], grid_src[1], CELL, coordinates_x_src_points, coordinates_y_src_points);
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -464,9 +466,8 @@ int main (void) {
 
       for (int i = 0; i < 2; ++i)
         method_spmap[i] =
-           yac_new_interpolation_method_spmap(search[i], &l_domain_src[i],
-                                              "spmap stack", &point_sets[i], NULL, 1,
-                                              0, 0);
+           yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
+                                              "spmap stack", &point_sets[i], NULL, 1, 0);
 
       //----------
       // do search
@@ -525,7 +526,7 @@ int main (void) {
 
       unsigned ref_num_interpolated_points[2] = {1,0};
       int ref_global_ids[1] = {0};
-      double ref_out_data[2] = {2.5,-1};
+      double ref_out_data[2] = {10,-1};
 
       for ( j = 0; j < 2; ++j ) {
 
@@ -651,8 +652,13 @@ int main (void) {
       double coordinates_x_src[NUM_SRC][4] = {{-1.5,-0.5,0.5},
                                               {-1.5,-0.5,0.5,1.5},
                                               {-0.5,0.5,1.5}};
-
       double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
+
+      double coordinates_x_src_points[NUM_SRC][3] = {{-1.0*rad, 0.0},
+	                                             {-1.0*rad, 0.0, 1.0*rad},
+                                                     { 0.0, 1.0*rad}};
+
+      double coordinates_y_src_points[3] = {-1.0*rad, 0.0, 1.0*rad};
 
       for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
@@ -776,7 +782,7 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_points[i], coordinates_y_src_points );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -797,9 +803,8 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         method_spmap[i] =
-                yac_new_interpolation_method_spmap(search[i], &l_domain_src[i],
-                                                   "spmap stack", &point_sets[i], NULL, 1,
-                                                   0, 0);
+                yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
+                                                   "spmap stack", &point_sets[i], NULL, 1, 0);
 
       //----------
       // do search
@@ -1020,6 +1025,11 @@ int main (void) {
 
       double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
 
+      double coordinates_x_src_points[NUM_SRC][4] = {{-1.0*rad, 0.0, 1.0*rad, 2.0*rad},
+	                                             { 1.0*rad, 2.0*rad}};
+
+      double coordinates_y_src_points[3] = {-1.0*rad, 0.0, 1.0*rad};
+
       for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
             coordinates_x_src[j][i] *= rad;
@@ -1138,7 +1148,7 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_init_points(&cell_points_src[i], grid_src[i], CELL, NULL, NULL );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_points[i], coordinates_y_src_points );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -1161,9 +1171,8 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         method_spmap[i] =
-          yac_new_interpolation_method_spmap(search[i], &l_domain_src[i],
-                                             "spmap stack", &point_sets[i], NULL, 1,
-                                              0, 0);
+          yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
+                                             "spmap stack", &point_sets[i], NULL, 1, 0 );
 
       //----------
       // do search
