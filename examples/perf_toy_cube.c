@@ -315,6 +315,84 @@ int main () {
 #endif // USE_XML2
 }
 
+void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
+
+  unsigned nbr_cells = n * n * 6;
+
+  for (unsigned i = 0; i < nbr_cells; ++i)
+    cell_owner[i] = (i * size + size - 1) / nbr_cells;
+}
+
+void compute_reg2d_decomp(int size, int * num_procs) {
+
+  int best_num_procs[2] = {size, 1};
+  float curr_proc_ratio = (float)size;
+  float best_proc_ratio = (float)size;
+
+  for (int i = size - 1; i > 0; --i) {
+
+    if (size % i == 0) {
+
+      curr_proc_ratio = (float)(i) / (float)(size/i);
+
+      if (fabs(1.0 - curr_proc_ratio) < fabs(1.0 - best_proc_ratio)) {
+        best_num_procs[0] = i;
+        best_num_procs[1] = size/i;
+        best_proc_ratio = curr_proc_ratio;
+      }
+    }
+  }
+
+  num_procs[0] = best_num_procs[0];
+  num_procs[1] = best_num_procs[1];
+}
+
+void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
+
+  // distribute processes among all six sides of the cubed sphere
+  int proc_start[6 + 1];
+  for (int i = 0; i < 6 + 1; ++i)
+    proc_start[i] = (size * i) / 6;
+
+  // for each side of the cube
+  for (unsigned i = 0, offset = 0; i < 6; ++i) {
+
+    int num_procs[2];
+    int curr_num_procs = proc_start[i+1] - proc_start[i];
+
+    compute_reg2d_decomp(curr_num_procs, num_procs);
+
+    int local_start_x[num_procs[0] + 1];
+    int local_start_y[num_procs[1] + 1];
+
+    for (int j = 0; j < num_procs[0] + 1; ++j)
+      local_start_x[j] = (n * j) / num_procs[0];
+    for (int j = 0; j < num_procs[1] + 1; ++j)
+      local_start_y[j] = (n * j) / num_procs[1];
+
+    for (int p_y = 0; p_y < num_procs[1]; ++p_y) {
+      for (int row = local_start_y[p_y]; row < local_start_y[p_y+1]; ++row) {
+        for (int p_x = 0; p_x < num_procs[0]; ++p_x) {
+          for (int column = local_start_x[p_x]; column < local_start_x[p_x+1];
+               ++column) {
+
+            cell_owner[offset++] = proc_start[i] + p_x + num_procs[0] * p_y;
+          }
+        }
+      }
+    }
+  }
+}
+
+void decompose_domain(unsigned n, int size, int * cell_owner) {
+
+  if (size <= 6) {
+    decompose_domain_simple(n, size, cell_owner);
+  } else {
+    decompose_domain_2d(n, size, cell_owner);
+  }
+}
+
 void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
@@ -358,28 +436,26 @@ void generate_part_cube_grid_information(
     z_cell_3d[i] *= scale;
   }
 
-  // determine local rang
-  int local_start = (*nbr_cells * rank) / size;
-  int num_local_cells = (*nbr_cells * (rank + 1)) / size - local_start;
+  int * cell_is_on_rank = malloc(*nbr_cells * sizeof(*cell_is_on_rank));
+
+  decompose_domain(n, size, cell_is_on_rank);
 
   // mask for required vertices and cells
   int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
   int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
 
-  int offset = local_start * 4;
-
   // mark all local cells and their vertices as required
-  for (int i = local_start; i < local_start + num_local_cells; ++i) {
+  int offset = 0;
+  for (int i = 0; i < *nbr_cells; ++i, offset += (*num_vertices_per_cell)[i]) {
+
+    if (cell_is_on_rank[i] != rank) continue;
+
+    cell_is_on_rank[i] = -1;
 
     required_cells[i] = 1;
     for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
       required_vertices[(*cell_to_vertex)[offset+j]] = 1;
-
-    offset += (*num_vertices_per_cell)[i];
   }
-
-  // mask for halo cells
-  int * cell_is_on_rank = malloc(*nbr_cells * sizeof(*cell_is_on_rank));
 
   // mark all halo cells as required and generate cell_is_on_rank
   offset = 0;
@@ -392,15 +468,11 @@ void generate_part_cube_grid_information(
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
           required_cells[i] = 1;
-          cell_is_on_rank[i] = (i * size + size - 1) / *nbr_cells;
           break;
         }
       }
 
-    } else {
-      cell_is_on_rank[i] = -1;
     }
-
     offset += (*num_vertices_per_cell)[i];
   }
 
