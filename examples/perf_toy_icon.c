@@ -292,6 +292,7 @@ int main () {
   time = toc-tic;
   printf ("ICON: Time for ping-pong %f\n", time );
 
+#ifdef VTK_OUTPUT
   //----------------------------------------------------------
   // write field to vtk output file
   //----------------------------------------------------------
@@ -323,6 +324,8 @@ int main () {
   vtk_write_cell_scalars_double(vtk_file, cell_out, nbr_cells, "cell_out");
 
   vtk_close(vtk_file);
+
+#endif // VTK_OUTPUT
 
   yac_cfinalize();
 
