@@ -109,22 +109,65 @@ void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
    }
 }
 
+void rotate_vector(double * v, double * axis, double angle, double * out) {
+
+  double t = 1 - cos(angle);
+
+  double R[3][3] = {{axis[0] * axis[0] * t + cos(angle),
+                     axis[0] * axis[1] * t - axis[2] * sin(angle),
+                     axis[0] * axis[2] * t + axis[1] * sin(angle)},
+                    {axis[1] * axis[0] * t + axis[2] * sin(angle),
+                     axis[1] * axis[1] * t + cos(angle),
+                     axis[1] * axis[2] * t - axis[0] * sin(angle)},
+                    {axis[2] * axis[0] * t - axis[1] * sin(angle),
+                     axis[2] * axis[1] * t + axis[0] * sin(angle),
+                     axis[2] * axis[2] * t + cos(angle)}};
+
+  for (unsigned i = 0; i < 3; ++i) {
+    out[i] = 0;
+    for (unsigned j = 0; j < 3; ++j) {
+      out[i] += R[i][j] * v[j];
+    }
+  }
+}
+
+get_bounding_circle_point_data(struct bounding_circle bnd_circle,
+                               unsigned num_points, double * points) {
+
+  double n_x[3] = {1, 0, 0};
+  double n_y[3] = {0, 1, 0};
+  double * n;
+
+  n = (get_vector_angle(n_x, bnd_circle.base_vector) >
+       get_vector_angle(n_y, bnd_circle.base_vector))?n_x:n_y;
+
+  double temp_vector[3];
+  double start_vector[3];
+
+  crossproduct_d(bnd_circle.base_vector, n, temp_vector);
+  rotate_vector(bnd_circle.base_vector, temp_vector, bnd_circle.inc_angle,
+                start_vector);
+
+  double angle = 2.0 * M_PI / (num_points + 1);
+
+  for (unsigned i = 0; i < num_points; ++i)
+    rotate_vector(start_vector, bnd_circle.base_vector, angle * (double)i,
+                  points + 3 * i);
+}
+
 void get_equator_point_data(unsigned num_points, double * points) {
 
    // the equator is approximated by a polygon with num_points corners
 
-   double angle;
+   struct bounding_circle equator;
+   equator.base_point[0] = 0;
+   equator.base_point[0] = M_PI_2;
+   equator.base_vector[0] = 0;
+   equator.base_vector[1] = 0;
+   equator.base_vector[2] = 1;
+   equator.inc_angle = M_PI_2;
 
-   angle = 2.0 * M_PI / (num_points + 1);
-
-   unsigned i;
-
-   for (i = 0; i < num_points; ++i) {
-
-      points[3*i + 0] = sin(angle * i);
-      points[3*i + 1] = cos(angle * i);
-      points[3*i + 2] = 0;
-   }
+   get_bounding_circle_point_data(equator, num_points, points);
 }
 
 void write_grid_to_file(struct grid * grid, char * name) {
