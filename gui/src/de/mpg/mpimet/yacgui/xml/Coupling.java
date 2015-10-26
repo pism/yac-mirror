@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 
 import de.mpg.mpimet.yacgui.utils.Default;
-import de.mpg.mpimet.yacgui.utils.Helper;
+import de.mpg.mpimet.yacgui.utils.Utils;
 
 /**
  * Java representation of main {@code <coupling>} xml element.
@@ -38,6 +38,7 @@ public class Coupling {
 		components = new HashMap<Integer, Component>();
 		transients = new HashMap<Integer, Transient>();
 		grids = new HashMap<Integer, Grid>();
+		
 		dates = Default.DATES;
 		timestepUnit = Default.TIMESTEP_UNIT;
 		couples = new HashMap<String, Couple>();
@@ -95,9 +96,12 @@ public class Coupling {
 			int oldTransientId = t.getId();
 			String transientStandardName = t.getTransientStandardName();
 			
-			int newTransientId = -1;
+			int newTransientId = 0;
 			if (!transientsContain(transientStandardName)) {
-				newTransientId = this.transients.size() + 1; 
+				
+				//generating new lowest available id
+				while (this.transients.get(++newTransientId) != null);
+
 				t.setId(newTransientId);
 				this.transients.put(newTransientId, t);
 			} else {
@@ -133,9 +137,12 @@ public class Coupling {
 			int oldGridId = g.getId();
 			String aliasName = g.getAliasName();
 			
-			int newGridId = -1;
+			int newGridId = 0;
 			if (!gridsContain(aliasName)) {
-				newGridId = this.grids.size() + 1;
+				
+				//generate new lowest availabel id
+				while(this.grids.get(++newGridId) != null);
+				
 				g.setId(newGridId);
 				this.grids.put(newGridId, g);
 			} else {
@@ -148,7 +155,7 @@ public class Coupling {
 			}
 			
 			if (oldGridId != newGridId) {
-				for(Iterator<Map.Entry<Integer, TransientGridRef>> it = updatedPool.entrySet().iterator(); it.hasNext();) {
+				for (Iterator<Map.Entry<Integer, TransientGridRef>> it = updatedPool.entrySet().iterator(); it.hasNext();) {
 					Map.Entry<Integer, TransientGridRef> mapEntry = it.next();
 					
 					TransientGridRef transGridRef = mapEntry.getValue();
@@ -174,13 +181,82 @@ public class Coupling {
 		return componentToBeAdded;
 	}
 
-	public void addCouple(Couple couple) {
-		int component1Id = couple.getComponent1Id();
-		int component2Id = couple.getComponent2Id();
-		couples.put(Helper.createCoupleId(component1Id, component2Id), couple);
+	public void removeComponent(Component component) {
+		boolean wasRemoved = components.remove(component.getId(), component);
+
+		if (wasRemoved) {
+
+			//remove all couples with this component
+			for (Iterator<Map.Entry<String, Couple>> iter = couples.entrySet().iterator(); iter.hasNext();) {
+				if (iter.next().getKey().contains(String.valueOf(component.getId()))) {
+					iter.remove();
+				}
+			}
+
+			//update transients list
+			for (Iterator<Map.Entry<Integer, Transient>> it = transients.entrySet().iterator(); it.hasNext();) {
+				boolean used = checkTransientUsageByComponents(it.next().getValue());
+				
+				if (!used) {
+					it.remove();
+				}
+			}
+			
+			//update grids list
+			for (Iterator<Map.Entry<Integer, Grid>> it = grids.entrySet().iterator(); it.hasNext();) {
+				boolean used = checkGridUsageByComponents(it.next().getValue());
+				
+				if (!used) {
+					it.remove();
+				}
+			}
+		}
+		
+	}
+	
+	private boolean checkGridUsageByComponents(Grid g) {
+		for (Integer componentId : components.keySet()) {
+			Map<Integer, TransientGridRef> tGRefs = components.get(componentId).getTransientGridRefs();
+			
+			for (Integer transGridRefId : tGRefs.keySet()) {
+				if (tGRefs.get(transGridRefId).getGridRef() == g.getId()) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
-	public Map<Integer, Component> getComponents() {
+	private boolean checkTransientUsageByComponents(Transient t) {
+		for (Integer componentId : components.keySet()) {
+			Map<Integer, TransientGridRef> tGRefs = components.get(componentId).getTransientGridRefs(); 
+
+			for (Integer transGridRefId : tGRefs.keySet()) {
+				if (tGRefs.get(transGridRefId).getTransientRef() == t.getId()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Adds a new couple to couplesMap and returns its id.
+	 * 
+	 * @param couple
+	 * @return
+	 */
+	public String addCouple(Couple couple) {
+		int component1Id = couple.getComponent1Id();
+		int component2Id = couple.getComponent2Id();
+		
+		String coupleId = Utils.getCoupleId(component1Id, component2Id); 
+		couples.put(coupleId, couple);
+		
+		return coupleId;
+	}
+
+	public Map<Integer, Component> getComponentsMap() {
 		return components;
 	}
 
@@ -331,6 +407,6 @@ public class Coupling {
 			return false;
 		return true;
 	}
-	
+
 	
 }

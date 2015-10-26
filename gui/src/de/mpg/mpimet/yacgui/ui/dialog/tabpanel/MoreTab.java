@@ -44,12 +44,8 @@ public class MoreTab extends AbstractTab {
 	private JCheckBox maskValueCheckBox;
 	private JFormattedTextField maskValueTextField;
 
-	public MoreTab(OnSaveButtonClickListener onSaveButtonClickListener, 
-			WindowSizeListener listener, String dialogDescription, TransientCouple transientCouple) {
-		super(onSaveButtonClickListener, listener, dialogDescription, transientCouple);
-		this.maskValue = transientCouple.getMaskValue();
-		this.debugMode = transientCouple.getDebugMode();
-		this.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
+	public MoreTab(String dialogDescription, TransientCouple transientCouple) {
+		super(dialogDescription, transientCouple);
 		createLayout();
 	}
 
@@ -62,7 +58,7 @@ public class MoreTab extends AbstractTab {
 		
 		if (maskValueCheckBox.isSelected()) {
 			maskValue = ((Number) maskValueTextField.getValue()).doubleValue();
-			transientCouple.setMaskValue(new Double(maskValue));
+			transientCouple.setMaskValue(maskValue);
 		} else {
 			transientCouple.setMaskValue(null);
 		}
@@ -84,19 +80,16 @@ public class MoreTab extends AbstractTab {
 		// at source before interpolation
 		atSourceBeforeInterpolationCheckBox = new JCheckBox(CHECKBOX_BEFORE_INTERPOLATION);
 		atSourceBeforeInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
-		atSourceBeforeInterpolationCheckBox.setSelected(debugMode.isAtSourceBeforeInterpolation());
 		debugModePanel.add(atSourceBeforeInterpolationCheckBox);
 		
 		// at source after interpolation
 		atSourceAfterInterpolationCheckBox = new JCheckBox(CHECKBOX_AFTER_INTERPOLATION);
 		atSourceAfterInterpolationCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
-		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
 		debugModePanel.add(atSourceAfterInterpolationCheckBox);
 		
 		// at target
 		atTargetCheckBox = new JCheckBox(CHECKBOX_AT_TARGET);
 		atTargetCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
-		atTargetCheckBox.setSelected(debugMode.isAtTarget());
 		debugModePanel.add(atTargetCheckBox);
 
 		// enforce write-restart
@@ -104,13 +97,11 @@ public class MoreTab extends AbstractTab {
 		enforceWriteRestartPanel.setLayout(new BoxLayout(enforceWriteRestartPanel, BoxLayout.PAGE_AXIS));
 		enforceWriteRestartCheckBox = new JCheckBox(LABEL_ENFORCE_WRITE_RESTART);
 		enforceWriteRestartCheckBox.setAlignmentX(Component.CENTER_ALIGNMENT);
-		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
 		enforceWriteRestartPanel.add(enforceWriteRestartCheckBox);
 		
 		// mask value checkbox
 		JPanel maskPanel = new JPanel();
 		maskValueCheckBox = new JCheckBox(LABEL_MASK_VALUE);
-		maskValueCheckBox.setSelected(maskValue != null);
 		maskPanel.add(maskValueCheckBox);
 		
 		// mask value input
@@ -119,13 +110,7 @@ public class MoreTab extends AbstractTab {
 		maskValueTextField = new JFormattedTextField(format);
 		maskValueTextField.setColumns(DEFAULT_COLUMN_NUM);
 		maskValueTextField.setHorizontalAlignment(JTextField.RIGHT);
-		if (maskValue != null) {
-			maskValueTextField.setValue(new Double(maskValue));
-			maskValueTextField.setEnabled(true);
-		} else {
-			maskValueTextField.setValue(new Double(0.0));
-			maskValueTextField.setEnabled(false);
-		}		
+		
 		maskPanel.add(maskValueTextField);
 		
 		// mask value checkbox action listener
@@ -141,6 +126,32 @@ public class MoreTab extends AbstractTab {
 		moreOptionsPanel.add(enforceWriteRestartPanel);
 		moreOptionsPanel.add(Box.createVerticalGlue());
 		moreOptionsPanel.add(maskPanel);
+		
+		loadParameters();
+		
 		return moreOptionsPanel;
+	}
+	
+	@Override
+	public void loadParameters() {
+		
+		this.maskValue = transientCouple.getMaskValue();
+		this.debugMode = transientCouple.getDebugMode();
+		this.enforceWriteRestart = transientCouple.isEnforceWriteRestart();
+		
+		atSourceBeforeInterpolationCheckBox.setSelected(debugMode.isAtSourceBeforeInterpolation());
+		atSourceAfterInterpolationCheckBox.setSelected(debugMode.isAtSourceAfterInterpolation());
+		atTargetCheckBox.setSelected(debugMode.isAtTarget());
+		enforceWriteRestartCheckBox.setSelected(enforceWriteRestart);
+		
+		maskValueCheckBox.setSelected(maskValue != null);
+		
+		if (maskValue != null) {
+			maskValueTextField.setValue(new Double(maskValue));
+			maskValueTextField.setEnabled(true);
+		} else {
+			maskValueTextField.setValue(new Double(0.0));
+			maskValueTextField.setEnabled(false);
+		}		
 	}
 }

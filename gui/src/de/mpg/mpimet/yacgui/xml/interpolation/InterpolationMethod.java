@@ -1,5 +1,10 @@
 package de.mpg.mpimet.yacgui.xml.interpolation;
 
+/**
+ * Enumerates all types of available interpolations
+ * 
+ * @author Maxim Yastremsky
+ */
 public enum InterpolationMethod {
 	
 	AVERAGE("average"),

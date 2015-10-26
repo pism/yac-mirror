@@ -13,8 +13,8 @@ import org.junit.Ignore;
 import org.junit.Test;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
-import de.mpg.mpimet.yacgui.utils.Align;
 
 /**
  * JUnit tests for {@link GuiController}.
@@ -247,8 +247,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.areAllCheckBoxesDisabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).areAllCheckBoxesDisabled());
 		assertTrue(gui.getComponentPanel(Align.RIGHT).isEmpty());
 		assertTrue(glassPane.isEmpty());
 	}
@@ -270,10 +269,8 @@ public class GuiControllerTest extends GuiController {
 		openCoupling(new File(FILE_COUPLING));
 		assertFalse(gui.getComponentPanel(Align.LEFT).isEmpty());
 		assertFalse(gui.getComponentPanel(Align.RIGHT).isEmpty());
-		assertTrue(gui.getComponentPanel(Align.LEFT)
-				.areAllCheckBoxesEnabled());
-		assertTrue(gui.getComponentPanel(Align.RIGHT)
-				.areAllCheckBoxesEnabled());
+		assertTrue(gui.getComponentPanel(Align.LEFT).areAllCheckBoxesEnabled());
+		assertTrue(gui.getComponentPanel(Align.RIGHT).areAllCheckBoxesEnabled());
 		assertTrue(glassPane.isEmpty());
 	}
 	
@@ -1049,7 +1046,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING_TEST));
 		fileStatus.edit();
-		saveCoupling();
+		saveCoupling(false);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1060,7 +1057,7 @@ public class GuiControllerTest extends GuiController {
 	public void testFileStatus_saveCouplingAs() {
 		createShowRegisterGui();
 		openCoupling(new File(FILE_COUPLING));
-		saveCouplingAs();
+		saveCoupling(true);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1072,7 +1069,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		saveCoupling();
+		saveCoupling(false);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());
@@ -1084,7 +1081,7 @@ public class GuiControllerTest extends GuiController {
 		createShowRegisterGui();
 		openComponent(Align.LEFT, new File(FILE_COMPONENT1));
 		openComponent(Align.RIGHT, new File(FILE_COMPONENT2));
-		saveCouplingAs();
+		saveCoupling(true);
 		assertTrue(fileStatus.isSaved());
 		assertFalse(gui.isMenuFileSaveEnabled());
 		assertTrue(gui.isMenuFileSaveAsEnabled());

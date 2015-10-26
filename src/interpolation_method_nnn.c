@@ -139,6 +139,7 @@ struct interpolation_method_nnn {
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
    unsigned use_source_mask;
+   unsigned finished;
 };
 
 /**
@@ -223,6 +224,12 @@ struct search_data {
                                    //!< on the process that forwarded this request
 };
 
+struct temp_search_request_data {
+
+  struct intermediate_method_data * data;
+  unsigned num_tgt_points;
+};
+
 #define RESULTS_MSG_TYPE 0
 #define SEARCH_REQUEST_MSG_TYPE 1
 
@@ -238,9 +245,6 @@ struct intermediate_method_data {
    double * x_coordinates;
    double * y_coordinates;
    int * global_ids;
-   unsigned num_open_finish_messages; //!< each source process informs all others
-                                      //!< when it finished, this is the number
-                                      //!< missing finish messages
 };
 
 static void
@@ -1551,8 +1555,8 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
  * source process is received
  */
 static void
-receive_finish_msg_callback(struct communicator * comm,
-                            struct comm_message msg, void * user_data) {
+finish_barrier_callback(struct communicator * comm,
+                        struct comm_message msg, void * user_data) {
 
    struct intermediate_method_data * data;
    struct interpolation_method_nnn * method;
@@ -1560,21 +1564,13 @@ receive_finish_msg_callback(struct communicator * comm,
    data = (struct intermediate_method_data *)user_data;
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
 
-   if (data->num_open_finish_messages-- > 1) {
+   method->finished = 1;
+   yac_comm_cancel_recv(comm, method->tags.results_or_search_request_header);
 
-      yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method->tags.finished,
-                             comm, data, receive_finish_msg_callback, NULL,
-                             MSG_PRIO_HIGH);
+   free_intermediate_method_data(data);
 
-   // if this was the last finish message and if there
-   // are no open search_requests
-   } else if (data->search_data.num_open_remote_requests == 0) {
-
-      free_intermediate_method_data(data);
-
-      if (method->finish_callback != NULL)
-         method->finish_callback(method->finish_user_data);
-   }
+   if (method->finish_callback != NULL)
+      method->finish_callback(method->finish_user_data);
 }
 
 /**
@@ -1625,12 +1621,8 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    if (y_coordinates != NULL)
       y_coordinates += *(data->num_interpolated_points);
 
-   if (comm_size > 1) {
-
-      // send finish message to other processes
-      for (i = 0; i < comm_size; ++i)
-         yac_comm_bsend(&send_buffer, 1, COMM_UINT, i, method->tags.finished, comm);
-   }
+   yac_comm_barrier_callback(method->tags.finished, comm, data,
+                             finish_barrier_callback, MSG_PRIO_LOW);
 
    // call next interpolation method on stack
    if (*method_stack != NULL)
@@ -1645,14 +1637,17 @@ recv_results_or_search_request_callback(struct communicator * comm,
                                         void * user_data);
 
 static void
-set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn * method,
-                                               void * user_data) {
+set_up_recv_results_or_search_request_callback(
+   struct interpolation_method_nnn * method,
+   struct intermediate_method_data * data) {
 
-   yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
-                          method->tags.results_or_search_request_header,
-                          yac_get_domain_comm(method->domain),
-                          user_data, recv_results_or_search_request_callback,
-                          NULL, MSG_PRIO_HIGH);
+
+   if (!method->finished)
+      yac_comm_recv_callback(3, COMM_UINT, COMM_ANYSOURCE,
+                             method->tags.results_or_search_request_header,
+                             yac_get_domain_comm(method->domain),
+                             data, recv_results_or_search_request_callback,
+                             NULL, MSG_PRIO_HIGH);
 }
 
 // forward declaration of nnn_search_remote, because it is used by
@@ -1661,6 +1656,74 @@ set_up_recv_results_or_search_request_callback(struct interpolation_method_nnn *
 static int
 nnn_search_remote(struct intermediate_method_data * data,
                   struct search_data * search_data);
+
+
+static void
+recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
+                           void * user_data) {
+
+   struct intermediate_method_data * data;
+   struct interpolation_method_nnn * method;
+
+   data = (struct intermediate_method_data *)user_data;
+   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
+
+   void * recv_buffer = msg.buffer;
+   unsigned recv_buffer_size = msg.count;
+   int position = 0;
+
+   unsigned search_data_reference;
+
+   // unpack search_data_reference;
+   yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &search_data_reference, 1,
+                   COMM_UINT, comm);
+
+   struct search_data * search_data =
+      yac_unique_id_to_pointer(search_data_reference);
+
+   // unpack the results
+   unpack_results(recv_buffer, recv_buffer_size, &position, method, search_data,
+                  msg.src_rank, comm);
+
+   // if some results are still missing
+   if (search_data->num_open_remote_requests-- <= 1) {
+
+
+      // local search
+      nnn_search_local(search_data, method->points_idx, method->domain,
+                       method->points, method->masks, method->n,
+                       method->use_source_mask);
+
+      int request_flag;
+
+      // search again remotely if necessary
+      request_flag = nnn_search_remote(data, search_data);
+
+      // if the origin of the forwarded search was not the local process
+      if (search_data->orig_rank != -1) {
+
+         // if no search was forwarded
+         if (!request_flag) {
+
+            // send results to origin of forwarded search
+            send_forward_search_results(search_data, method, comm);
+
+            free_search_data(search_data);
+         }
+      } else {
+
+         // if there are no more open requests
+         if (data->search_data.num_open_remote_requests == 0) {
+
+            // everything is finished
+            finish_nnn_interpolation(data);
+         }
+      }
+   }
+
+   // set up new request
+   set_up_recv_results_or_search_request_callback(method, data);
+}
 
 /**
  * this is a callback routine, which is called once the results from a forwarded
@@ -1676,67 +1739,11 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
    data = (struct intermediate_method_data *)user_data;
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
 
-   void * recv_buffer;
-   unsigned recv_buffer_size;
-   int position = 0;
+   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[0];
 
-   recv_buffer_size = ((unsigned *)(msg.buffer))[0];
-   recv_buffer = malloc(recv_buffer_size);
-
-   // recv the results
-   yac_comm_recv(recv_buffer, &recv_buffer_size, COMM_PACKED, msg.src_rank,
-                 method->tags.results, comm);
-
-   unsigned search_data_reference;
-
-   // unpack search_data_reference;
-   yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &search_data_reference, 1,
-                   COMM_UINT, comm);
-
-   struct search_data * search_data;
-
-   search_data = yac_unique_id_to_pointer(search_data_reference);
-
-   // unpack the results
-   unpack_results(recv_buffer, recv_buffer_size, &position, method, search_data,
-                  msg.src_rank, comm);
-
-   free(recv_buffer);
-
-   // if some results are still missing
-   if (search_data->num_open_remote_requests-- > 1)
-      return;
-
-   // local search
-   nnn_search_local(search_data, method->points_idx, method->domain,
-                    method->points, method->masks, method->n,
-                    method->use_source_mask);
-
-   int request_flag;
-
-   // search again remotely if necessary
-   request_flag = nnn_search_remote(data, search_data);
-
-   // if the origin of the forwarded search was not the local process
-   if (search_data->orig_rank != -1) {
-
-      // if no search was forwarded
-      if (!request_flag) {
-
-         // send results to origin of forwarded search
-         send_forward_search_results(search_data, method, comm);
-
-         free_search_data(search_data);
-      }
-   } else {
-
-      // if there are no more open requests
-      if (data->search_data.num_open_remote_requests == 0) {
-
-         // everything is finished
-         finish_nnn_interpolation(data);
-      }
-   }
+   yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
+                          method->tags.results, comm, user_data,
+                          recv_results_cont_callback, NULL, MSG_PRIO_HIGH);
 }
 
 /**
@@ -1866,39 +1873,27 @@ nnn_search_remote(struct intermediate_method_data * data,
    return request_flag;
 }
 
-/**
- * callback routine that receives and processes a forwarded search requests
- */
 static void
-receive_search_request_callback(struct communicator * comm,
-                                struct comm_message msg,
-                                void * user_data) {
+receive_search_request_cont_callback(struct communicator * comm,
+                                     struct comm_message msg,
+                                     void * user_data) {
 
-   struct intermediate_method_data * data;
-   struct interpolation_method_nnn * method;
+   struct temp_search_request_data * temp_data =
+      (struct temp_search_request_data *)user_data;
 
-   data = (struct intermediate_method_data *)user_data;
-   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
+   struct intermediate_method_data * data = temp_data->data;
+   struct interpolation_method_nnn * method =
+      (struct interpolation_method_nnn *)(data->method_stack[0]);
+   unsigned num_tgt_points = temp_data->num_tgt_points;
+
+   free(temp_data);
 
    int position = 0;
 
-   unsigned num_tgt_points;
+   struct search_data * search_data = malloc(1 * sizeof(*search_data));
 
-   void * buffer;
-   unsigned buffer_size;
-
-   buffer_size = ((unsigned *)(msg.buffer))[0];
-   num_tgt_points = ((unsigned *)(msg.buffer))[1];
-   buffer = malloc(buffer_size * sizeof(char));
-
-   yac_comm_recv(buffer, &buffer_size, COMM_PACKED, msg.src_rank,
-             method->tags.search_request, comm);
-
-   struct search_data * search_data;
-
-   search_data = malloc(1 * sizeof(*search_data));
    search_data->orig_rank = msg.src_rank;
-   unpack_tgt_search_request(buffer, buffer_size, &position, num_tgt_points,
+   unpack_tgt_search_request(msg.buffer, msg.count, &position, num_tgt_points,
                              method->domain, method->n, search_data, comm);
 
    // local search
@@ -1917,8 +1912,35 @@ receive_search_request_callback(struct communicator * comm,
       free_search_data(search_data);
    }
 
-   // clean up
-   free(buffer);
+   // set up new request
+   set_up_recv_results_or_search_request_callback(method, data);
+}
+
+/**
+ * callback routine that receives and processes a forwarded search requests
+ */
+static void
+receive_search_request_callback(struct communicator * comm,
+                                struct comm_message msg,
+                                void * user_data) {
+
+   struct intermediate_method_data * data =
+      (struct intermediate_method_data *)user_data;
+   struct interpolation_method_nnn * method =
+      (struct interpolation_method_nnn *)(data->method_stack[0]);
+
+   struct temp_search_request_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+   unsigned buffer_size = ((unsigned *)(msg.buffer))[0];
+   unsigned num_tgt_points = ((unsigned *)(msg.buffer))[1];
+
+   temp_data->data = data;
+   temp_data->num_tgt_points = num_tgt_points;
+
+   yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
+                          method->tags.search_request, comm, temp_data,
+                          receive_search_request_cont_callback, NULL,
+                          MSG_PRIO_HIGH);
 }
 
 static void
@@ -1959,13 +1981,6 @@ recv_results_or_search_request_callback(struct communicator * comm,
          break;
       }
    }
-
-   // data might be freed in recv_results_callback, that is why we cannot
-   // extract method at this point, but have to do it before the call to
-   // recv_results_callback
-
-   // set up new request
-   set_up_recv_results_or_search_request_callback(method, user_data);
 }
 
 //! constructor for a nearest neighbour interpolation method
@@ -1996,6 +2011,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
+   method->finished = 0;
 
    yac_init_interpolation_method((struct interpolation_method *)method, search);
 
@@ -2228,27 +2244,11 @@ do_search_continue_nnn_2(void * user_data,
       request_flag = nnn_search_remote(data, &(data->search_data));
    }
 
+   // set up recv_callback for remote search requests
+   set_up_recv_results_or_search_request_callback(method_nnn, data);
+
    // if there are no remote requests
-   if (!request_flag)
-      finish_nnn_interpolation(data);
-
-   struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
-
-   if (yac_get_comm_size(domain_comm) > 1) {
-
-      // set up recv_callback for remote search requests
-      set_up_recv_results_or_search_request_callback(method_nnn, data);
-
-      // set up receive for finish messages of other processes
-      yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE, method_nnn->tags.finished,
-                             domain_comm, data, receive_finish_msg_callback, NULL,
-                             MSG_PRIO_HIGH);
-   } else {
-      free_intermediate_method_data(data);
-
-      if (method_nnn->finish_callback != NULL)
-         method_nnn->finish_callback(method_nnn->finish_user_data);
-   }
+   if (!request_flag) finish_nnn_interpolation(data);
 }
 
 /**
@@ -2370,7 +2370,6 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    search_data->num_tgt_points = num_points;
    search_data->num_open_remote_requests = 0;
    search_data->orig_rank = -1;
-   data->num_open_finish_messages = comm_size;
 
    unsigned num_matching_tgt_points = 0;
 
@@ -2441,10 +2440,11 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_1[1]) ||
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_2[0]) ||
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_2[1]) ||
+         yac_comm_wait(domain_comm,
+                       method_nnn->tags.results_or_search_request_header) ||
+         yac_comm_wait(domain_comm, method_nnn->tags.search_request) ||
+         yac_comm_wait(domain_comm, method_nnn->tags.results) ||
          yac_comm_wait(domain_comm, method_nnn->tags.finished));
-
-   yac_comm_cancel_recv(domain_comm,
-                        method_nnn->tags.results_or_search_request_header);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);

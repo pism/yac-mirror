@@ -168,6 +168,10 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         void * user_data,
                                         func_recv_callback allreduce_callback,
                                         enum yac_message_priority priority);
+static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback barrier_callback,
+                                      enum yac_message_priority priority);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -198,7 +202,8 @@ static struct communicator_vtable
       .allgatherv_callback = comm_allgatherv_callback_mpi,
       .scatterv_callback   = comm_scatterv_callback_mpi,
       .alltoallv_callback  = comm_alltoallv_callback_mpi,
-      .allreduce_callback  = comm_allreduce_callback_mpi
+      .allreduce_callback  = comm_allreduce_callback_mpi,
+      .barrier_callback    = comm_barrier_callback_mpi
    };
 
 struct mpi_communicator_message {
@@ -291,6 +296,16 @@ struct temp_allreduce_data {
   void * buffer;
   void * user_data;
   func_recv_callback allreduce_callback;
+};
+
+struct temp_barrier_data {
+
+  unsigned step;
+
+  enum yac_message_priority priority;
+
+  func_recv_callback barrier_callback;
+  void * user_data;
 };
 
 //! global requests of all priorities
@@ -2388,6 +2403,53 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                              .src_rank = rank};
 
   recv_data_allreduce_callback(comm, msg, temp_data);
+}
+
+static void recv_data_barrier_callback(struct communicator * comm,
+                                       struct comm_message msg,
+                                       void * user_data) {
+
+  struct temp_barrier_data * temp_data = (struct temp_barrier_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  if (temp_data->step >= comm_size) {
+
+    msg.src_rank = msg.dst_rank;
+
+    if (temp_data->barrier_callback != NULL)
+      temp_data->barrier_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data);
+    return;
+  }
+
+  unsigned dst_rank = (msg.dst_rank + temp_data->step) % comm_size;
+  unsigned src_rank = (comm_size + msg.dst_rank - temp_data->step) % comm_size;
+  temp_data->step <<= 1;
+
+  yac_comm_bsend(NULL, 0, COMM_BYTE, dst_rank, msg.tag, comm);
+  yac_comm_recv_callback(0, COMM_BYTE, src_rank, msg.tag, comm, temp_data,
+                         recv_data_barrier_callback, NULL, temp_data->priority);
+}
+
+static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
+                                      void * user_data,
+                                      func_recv_callback barrier_callback,
+                                      enum yac_message_priority priority) {
+
+  struct temp_barrier_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->user_data = user_data;
+  temp_data->barrier_callback = barrier_callback;
+  temp_data->priority = priority;
+  temp_data->step = 1;
+
+  struct comm_message msg = {.buffer = NULL, .type = COMM_BYTE, .count = 0,
+                             .tag = tag, .dst_rank = yac_get_comm_rank(comm),
+                             .src_rank = yac_get_comm_rank(comm)};
+
+  recv_data_barrier_callback(comm, msg, temp_data);
 }
 
 static void comm_finalize_mpi() {

@@ -19,7 +19,6 @@ public class ConservativeInterpolation extends Interpolation {
 				return DESTAREA;
 			}
 			return null; 
-			//FIXME: find out whether we can return null (Maxim Yastremsky)
 		}
 		
 		@Override

@@ -68,9 +68,12 @@ void scatterv_callback(struct communicator * comm, struct comm_message message,
 // callback function passed to yac_comm_alltoall_callback
 void alltoallv_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
-// callback function passed ti yac_comm_allreduce
+// callback function passed to yac_comm_allreduce_callback
 void allreduce_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
+// callback function passed to yac_comm_barrier_callback
+void barrier_callback(struct communicator * comm, struct comm_message message,
+                      void * orig_data);
 
 int main (void) {
 
@@ -425,6 +428,19 @@ int main (void) {
 
         if (user_data[0] != yac_get_comm_size(comm))
           PUT_ERR("error in yac_comm_allreduce_callback\n");
+      }
+
+      { // test barrier with callback
+
+        unsigned tag = 1;
+        unsigned user_data = 0;
+
+        yac_comm_barrier_callback(tag, comm, &user_data, barrier_callback,
+                                  MSG_PRIO_HIGH);
+        yac_comm_wait(comm, tag);
+
+        if (user_data != yac_get_comm_size(comm))
+          PUT_ERR("error in yac_comm_barrier_callback\n");
       }
 
       yac_free_communicator(child_comm);
@@ -833,6 +849,23 @@ int main (void) {
           PUT_ERR("error in yac_comm_allreduce_callback\n");
       }
 
+      { // test barrier with callback
+
+        struct communicator * comms[2] = {comm_a, comm_b};
+
+        unsigned tag = 1;
+        unsigned user_data = 0;
+
+        for (unsigned i = 0; i < 2; ++i)
+          yac_comm_barrier_callback(tag, comms[i], &user_data, barrier_callback,
+                                    MSG_PRIO_HIGH);
+        for (unsigned i = 0; i < 2; ++i)
+          yac_comm_wait(comms[i], tag);
+
+        if (user_data != 2)
+          PUT_ERR("error in yac_comm_barrier_callback\n");
+      }
+
       yac_free_communicator(child_comm_a);
       yac_free_communicator(child_comm_b);
       yac_free_communicator(comm_a);
@@ -1118,6 +1151,24 @@ int main (void) {
 
           free(data);
         }
+
+        { // test barrier with callback
+
+          unsigned tag = 1;
+          unsigned user_data = 0;
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_barrier_callback(tag, comms[i], &user_data,
+                                      (func)?barrier_callback:NULL,
+                                      MSG_PRIO_HIGH);
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_wait(comms[i], tag);
+
+          if (func)
+            if (user_data != comm_size)
+              PUT_ERR("error in yac_comm_barrier_callback\n");
+        }
       }
 
       for (unsigned i = 0; i < comm_size; ++i)
@@ -1322,4 +1373,17 @@ void allreduce_callback(struct communicator * comm,
     PUT_ERR("error in message.src_rank\n");
 
   ((unsigned*)orig_data)[0]++;
+}
+
+
+void barrier_callback(struct communicator * comm, struct comm_message message,
+                      void * orig_data) {
+
+  if (0 != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.src_rank != yac_get_comm_rank(comm))
+    PUT_ERR("error in message.src_rank\n");
+
+  ++*((unsigned*)orig_data);
 }

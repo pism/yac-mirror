@@ -28,3 +28,4 @@ a.out
 .settings
 /gui/.settings
 /gui/bin/
+.DS_Store
