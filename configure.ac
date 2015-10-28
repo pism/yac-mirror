@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([yac],[1.0.5],[hanke@dkrz.de])
+AC_INIT([yac],[1.1.0],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
@@ -216,6 +216,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/dummyicon.xml                                  \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
+        input/perf_toy.xml                                   \
         input/mesh_compA_convex.txt                          \
         input/mesh_compA_exact.txt                           \
 	input/cube_10x10.csv],[as_dir=examples; as_fn_mkdir_p examples

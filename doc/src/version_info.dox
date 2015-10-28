@@ -1,6 +1,17 @@
 /**
  * \page version_info Condensed release information
 
+\section version_110 Version 1.1.0 (28 Oct 2015)
+
+- first complete version of the GUI
+- reduction of MPI messages by using asychonous collective operations
+- performace improvements in couple_config and global search 
+- fix of several memory leaks
+- replaces mpi_pack, mpi_unpack, mpi_pack_size with its external counterpart
+- weighted average
+- correct behaviour or redirect stdout
+
+
 \section version_105 Version 1.0.5 (22 Jul 2015)
 
 - performance improvements for search
