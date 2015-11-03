@@ -209,6 +209,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/couple_config_test_3.xml                       \
         input/couple_config_test_4.xml                       \
         input/couple_config_test_5.xml                       \
+        input/couple_config_test_6.xml                       \
         input/couple_config_2_test_1.xml                     \
         input/coupling_toy.xml                               \
         input/coupling_aquaplanet.xml                        \

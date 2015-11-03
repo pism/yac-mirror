@@ -100,6 +100,7 @@ static const char AT_SOURCE_AFTER_INTERPOLATION[] =
       "at_source_after_interpolation";
 static const char AT_TARGET[] = "at_target";
 static const char ENFORCE_WRITE_RESTART[] = "enforce_write_restart";
+static const char ENFORCE_WRITE_WEIGHT_FILE[] = "enforce_write_weight_file";
 static const char TRUE_STR[] = "true";
 static const char FALSE_STR[] = "false";
 static const char ACCUMULATE_STR[] = "accumulate";
@@ -1633,14 +1634,48 @@ int yac_xml_enforce_write_restart(const int couple_index,
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
          transient_couple_index);
-   xmlNodePtr enforce_write_restard_node = get_node_by_name(
+   xmlNodePtr enforce_write_restart_node = get_node_by_name(
          transient_couple_node, ENFORCE_WRITE_RESTART);
 
-   if (!xmlStrcmp(enforce_write_restard_node->children->content,
+   if (!xmlStrcmp(enforce_write_restart_node->children->content,
          (const xmlChar *) TRUE_STR)) {
       return 1; // true
    }
    return 0; // false
+}
+
+int yac_xml_enforce_write_weight_file(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr enforce_write_weight_file_node = get_node_by_name(
+         transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+
+   if (!xmlStrcmp(enforce_write_weight_file_node->children->content,
+         (const xmlChar *) TRUE_STR)) {
+      return 1; // true
+   }
+   return 0; // false
+}
+
+const char *  yac_xml_get_weight_file_name(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr enforce_write_weight_file_node = get_node_by_name(
+         transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+   xmlChar * attr = xmlGetProp(enforce_write_weight_file_node, "filename");
+   if (attr == NULL) {
+      char message[100];
+      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, "filename");
+      yac_internal_abort_message(message, __FILE__, __LINE__);
+   }
+
+   return (const char *) attr;
 }
 
 int yac_xml_get_transient_collection_size(const int component_id, const int transient_grid_ref_id) {

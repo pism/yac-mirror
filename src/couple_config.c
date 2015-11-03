@@ -142,6 +142,7 @@ struct transient {
       int num_interpolations;
       struct interpolation_method ** interpolation_method_stack;
       int use_source_mask;
+      const char * weight_file_name;
     } src;
 
     struct {
@@ -760,6 +761,17 @@ void generate_transient_src(struct transient * transient) {
                                   transient->transient_idx);
   else
     transient->data.src.use_source_mask = 1; // default
+
+  if (yac_xml_enforce_write_weight_file(transient->couple_idx,
+                                        transient->transient_idx)) {
+
+    transient->data.src.weight_file_name =
+      yac_xml_get_weight_file_name(transient->couple_idx,
+                                   transient->transient_idx);
+
+  } else {
+    transient->data.src.weight_file_name = NULL;
+  }
 }
 
 static
@@ -1842,7 +1854,7 @@ generate_interpolations() {
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->data.src.interpolation_method_stack,
-                NULL);
+                curr_transient->data.src.weight_file_name);
           } else {
 
             curr_transient->interpolation_gen =
@@ -1910,6 +1922,7 @@ finalise_interpolations() {
         free(curr_transient->data.src.interpolation_methods);
         curr_transient->data.src.interpolation_methods = NULL;
         curr_transient->data.src.num_interpolations = 0;
+        yac_xml_free_xml_string(curr_transient->data.src.weight_file_name);
 
       } else
         yac_set_coupling_field_get_op(curr_transient->field,
