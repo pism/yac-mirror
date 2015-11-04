@@ -1559,6 +1559,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
         memmove(search_data->ranks + l, search_data->ranks + k,
                 search_data->num_src_per_tgt[i] *
                 sizeof(*search_data->ranks));
+        search_data->num_src_per_tgt[j] = search_data->num_src_per_tgt[i];
       }
       ++j;
       l += search_data->num_src_per_tgt[i];
