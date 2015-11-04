@@ -680,15 +680,15 @@ void generate_transient_src(struct transient * transient) {
           yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
                                       "containing weights defined by the user!", __FILE__, __LINE__);
 
-        char const * filename = NULL;
+        char const * filename =
+          yac_xml_get_interpolation_parameter_value_string(
+            transient->couple_idx, transient->transient_idx, i, "filename" );
 
-        filename =
-             yac_xml_get_interpolation_parameter_value_string(
-               transient->couple_idx, transient->transient_idx, i, "filename" );
+        transient->data.src.interpolation_methods[i].user_file.filename =
+          malloc(strlen(filename) + 1);
 
-        transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
-
-        strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
+        strcpy(transient->data.src.interpolation_methods[i].user_file.filename,
+               filename);
 
         yac_xml_free_xml_string(filename);
 
