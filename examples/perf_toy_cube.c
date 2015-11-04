@@ -445,8 +445,8 @@ void generate_part_cube_grid_information(
   int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
 
   // mark all local cells and their vertices as required
-  int offset = 0;
-  for (int i = 0; i < *nbr_cells; ++i, offset += (*num_vertices_per_cell)[i]) {
+  for (int i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
 
     if (cell_is_on_rank[i] != rank) continue;
 
@@ -458,8 +458,8 @@ void generate_part_cube_grid_information(
   }
 
   // mark all halo cells as required and generate cell_is_on_rank
-  offset = 0;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (int i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
 
     if (!required_cells[i]) {
 
@@ -473,18 +473,17 @@ void generate_part_cube_grid_information(
       }
 
     }
-    offset += (*num_vertices_per_cell)[i];
   }
 
   // mask for halo vertices
   int * vertex_is_on_rank = malloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
 
   // mark all halo vertices as required and generate vertex_is_on_rank
-  offset = 0;
   for (int i = 0; i < *nbr_vertices; ++i)
     if (required_vertices[i])
       vertex_is_on_rank[i] = -1;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (int i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
 
     if (required_cells[i] && cell_is_on_rank[i] != -1) {
 
@@ -497,8 +496,6 @@ void generate_part_cube_grid_information(
         }
       }
     }
-
-    offset += (*num_vertices_per_cell)[i];
   }
 
   // count the number of cells and vertices
@@ -544,8 +541,8 @@ void generate_part_cube_grid_information(
   // generate final cell data
   int num_cell_vertex_dependencies = 0;
   part_num_cells = 0;
-  offset = 0;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (int i = 0, offset = 0; i < *nbr_cells;
+       offset += (*num_vertices_per_cell)[i++]) {
 
     if (required_cells[i]) {
 
@@ -568,8 +565,6 @@ void generate_part_cube_grid_information(
 
       part_num_cells++;
     }
-
-    offset += (*num_vertices_per_cell)[i];
   }
 
   free(x_cell_3d);
