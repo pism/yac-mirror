@@ -62,7 +62,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 0
+#if 1
    { // spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -225,61 +225,61 @@ int main (void) {
       yac_enddef_interpolation_method(method_stack);
 
       //---------------------
-	  // do the interpolation
-	  //---------------------
+      // do the interpolation
+      //---------------------
 
-	  double in_data_raw[4] = {1,2,3,4};
-	  double * subdomain_in_data[1] = {in_data_raw};
-	  double ** in_data[2] = {NULL, subdomain_in_data};
-	  double send_buffer[1];
+      double in_data_raw[4] = {1,2,3,4};
+      double * subdomain_in_data[1] = {in_data_raw};
+      double ** in_data[1] = {subdomain_in_data};
+      double send_buffer[1];
 
-	  yac_execute_interpolation_plan_element (
-			  interpolation_plan_element_stack,
-			  in_data, send_buffer);
+      yac_execute_interpolation_plan_element (
+	  interpolation_plan_element_stack,
+	  in_data, send_buffer);
 
-	  //---------------------------------
-	  // testing results of interpolation
-	  //---------------------------------
+      //---------------------------------
+      // testing results of interpolation
+      //---------------------------------
 
-	  struct interpolation_method_data_request data_request_;
-	  struct interpolation_method_data_request * data_request = &data_request_;
+      struct interpolation_method_data_request data_request_;
+      struct interpolation_method_data_request * data_request = &data_request_;
 
-	  yac_get_source_exchange_data_interpolation_method ( method_stack, &data_request, 1 );
+      yac_get_source_exchange_data_interpolation_method ( method_stack, &data_request, 1 );
 
-	  struct interpolation_method_data_request ref_data_request = {0, NULL, NULL};
+      struct interpolation_method_data_request ref_data_request = {0, NULL, NULL};
 
-	  check_data_request(data_request, &ref_data_request, 1);
+      check_data_request(data_request, &ref_data_request, 1);
 
-	  unsigned ref_num_interpolated_points = 1;
-	  int ref_global_ids[1] = {0};
-	  double ref_out_data[1] = {10};
+      unsigned ref_num_interpolated_points = 1;
+      int ref_global_ids[1] = {0};
+      double ref_out_data[1] = {10};
 
-	  if (ref_num_interpolated_points != num_interpolated_points[0])
-		  PUT_ERR("wrong number of interpolated points\n");
+      if (ref_num_interpolated_points != num_interpolated_points[0])
+	PUT_ERR("wrong number of interpolated points\n");
 
-	  if (ref_global_ids[0] != global_ids[0])
-		  PUT_ERR("wrong global id order\n");
+      if (ref_global_ids[0] != global_ids[0])
+	PUT_ERR("wrong global id order\n");
 
-	  if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
-		  PUT_ERR("wrong result buffer\n");
+      if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
+	PUT_ERR("wrong result buffer\n");
 #ifdef VERBOSE
-	  printf ("send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+      printf ("send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
 #endif
-	  //---------------
-	  // cleanup
-	  //---------------
+      //---------------
+      // cleanup
+      //---------------
 
-	  for (i = 0; i < sizeof(method_stack) /
-	  sizeof(method_stack[0]); ++i)
-		  if (method_stack[i] != NULL)
-			  yac_delete_interpolation_method(method_stack[i]);
-	  for (i = 0; i < sizeof(interpolation_plan_element_stack) /
-	  sizeof(interpolation_plan_element_stack[0]); ++i) {
-		  yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
-		  free(interpolation_plan_element_stack[i]);
-	  }
+      for (i = 0; i < sizeof(method_stack) /
+      sizeof(method_stack[0]); ++i)
+	if (method_stack[i] != NULL)
+	  yac_delete_interpolation_method(method_stack[i]);
+      for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+      sizeof(interpolation_plan_element_stack[0]); ++i) {
+	  yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
+	  free(interpolation_plan_element_stack[i]);
+      }
 
-	  delete_interpolation_method_data_request_stack(data_request, 1);
+      delete_interpolation_method_data_request_stack(data_request, 1);
 
       yac_free_points(&cell_points_src);
 
@@ -301,7 +301,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
+#if 0
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
