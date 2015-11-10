@@ -111,6 +111,9 @@ public class Default {
 			attributes.add(new String[] { Dom.Attribute.FILENAME, null });
 			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION });
 			break;
+		case SOURCE2TARGET_MAP:
+			attributes = new ArrayList<String[]>();
+			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
