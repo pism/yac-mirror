@@ -384,7 +384,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
       for (j = 0; j < target_list[i].num_sources; ++j) {
 
          if (target_list[i].source[j].is_local) {
-            curr_src_indices[0] = target_list[i].source[j].subdomain_id;
+            curr_src_indices[0] = target_list[i].source[j].subdomain_id + 1;
             curr_src_indices[1] = points_idx;
             curr_src_indices[2] = target_list[i].source[j].local_id;
             num_src_per_tgt_array[i] += 1;
@@ -613,10 +613,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                      target_list[l].source[target_list[l].num_sources-1] = src_cell;
                   }
              } // size_of_target_list
+             if ( src_cell.distance < 9.0 ) num_served_source_cells++;
           } // is_local
-
-          if ( src_cell.distance < 9.0 ) num_served_source_cells++;
-
       } // num_source_cells
   } // subdomain_id
 

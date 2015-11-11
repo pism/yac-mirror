@@ -230,7 +230,7 @@ int main (void) {
 
       double in_data_raw[4] = {1,2,3,4};
       double * subdomain_in_data[1] = {in_data_raw};
-      double ** in_data[1] = {subdomain_in_data};
+      double ** in_data[2] = {NULL, subdomain_in_data};
       double send_buffer[1];
 
       yac_execute_interpolation_plan_element (
