@@ -34,7 +34,7 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
-
+#define VERBOSE
 #ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 #endif
@@ -387,8 +387,12 @@ void submain_tgt(struct communicator * global_comm,
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 6; ++j)
-           if (fabs(target_data[0][i][j] - ref_target_field[i][j]) > 1e-14)
+           if (fabs(target_data[0][i][j] - ref_target_field[i][j]) > 1e-14) {
+               fprintf(stderr, "tgt %lf ref tgt %lf rank %d global cell id %d\n",
+                       target_data[0][i][j], ref_target_field[i][j],
+                       my_rank, global_cell_ids[my_rank][i][j]);
                PUT_ERR("wrong interpolation result\n");
+           }
 
       //--------
       // cleanup
