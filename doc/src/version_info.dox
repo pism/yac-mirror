@@ -1,6 +1,11 @@
 /**
  * \page version_info Condensed release information
 
+\section version_111 Version 1.1.1 (planned release)
+
+- bug fixes for reading in weights from files
+
+
 \section version_110 Version 1.1.0 (28 Oct 2015)
 
 - first complete version of the GUI
