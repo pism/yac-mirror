@@ -9,15 +9,18 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
 import de.mpg.mpimet.yacgui.controller.GuiController;
+import de.mpg.mpimet.yacgui.ui.CouplingGui;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
+import de.mpg.mpimet.yacgui.junit.XmlDomHandlerTest;
 
 public class CouplingDialog extends JDialog {
 	
@@ -41,7 +44,7 @@ public class CouplingDialog extends JDialog {
 	private MoreTab moreTab;
 	
 	private TransientCouple transientCouple;
-	
+
 	public CouplingDialog(String dialogCaption, String dialogDescription, TransientCouple transientCouple,
 			TimestepUnit timestepUnit) {
 		super((JDialog) null, true);
@@ -130,6 +133,25 @@ public class CouplingDialog extends JDialog {
 				GuiController.getInstance().setTransientCoupleData(transientCouple);
 			}
 		});
+		
+		saveButton.addActionListener(new ActionListener(){
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				// TODO Auto-generated method stub
+				Object[] optionsLabels = {"Yes", "No","Cancel"};
+				int option = JOptionPane.showOptionDialog(null, "transient coupling saved! Do you want to save to file?",
+						"Save to file?", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE, 
+						null, optionsLabels, optionsLabels[2]);
+				if (option == JOptionPane.CANCEL_OPTION|| option == JOptionPane.CLOSED_OPTION) {
+					return;
+				} else if (option == JOptionPane.YES_OPTION) {
+					GuiController.getInstance().saveCoupling(false);
+				}
+			}
+			
+		});
+		
+		
 		bottom.add(saveButton);
 		final JButton closeButton = new JButton(LABEL_CLOSE);
 		closeButton.addActionListener(new ActionListener() {
