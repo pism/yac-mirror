@@ -1,4 +1,4 @@
-#undef VERBOSE
+#define VERBOSE
 /**
  * @file interpolation_method_spmap.c
  * @brief implementation of the n-Nearest Neighbour interpolation method
@@ -119,13 +119,10 @@ static struct interpolation_method_vtable
       .set_finish_callback      = set_finish_callback};
 
 struct interpolation_method_spmap_tags {
-
-   unsigned results_or_search_request_header; //!< tag for messages that contain the header for a search request or for an answer to a search request
-   unsigned search_request;           //!< tag for messages that contain the data for a search request
-   unsigned results;                  //!< tag for messages that contain the results of a search request
-   unsigned finished;                 //!< tag for messages that is send to inform other processes that a process has finished all its local work
-   unsigned global_id_exchange_1[2];  //!< tags for the first global id exchange in \ref do_search_interpolation_method_spmap
-   unsigned global_id_exchange_2[2];  //!< tags for the second global id exchange in \ref do_search_continue_spmap
+   unsigned accepts_exchange;         //!< tag for messages
+   unsigned spmap_target_exchange;    //!< tags for exchange in \ref do_search_interpolation_method_spmap
+   unsigned header1_exchange;         //!< tags for exchange in \ref do_search_interpolation_method_spmap
+   unsigned header2_exchange;         //!< tags for exchange in \ref do_search_continue_spmap
 };
 
 struct interpolation_method_spmap {
@@ -150,20 +147,49 @@ struct interpolation_method_spmap {
 struct target_cell_results {
 
    double distance;           //!< distance between the source and target point in rad
-   int source_global_id;      //!< global id of the source point
-   int target_global_id;      //!< global id of the target point
+   double coordinate_x;
+   double coordinate_y;
+   int global_source_id;      //!< global id of the source point
+   int local_source_id;       //!< local id of the source point
 
    int is_local;              //!< true if the point is available in the local domain
+   int rank;                  //!< rank when locally available
    int remote_rank;           //!< rank if local source cell is in halo
-   unsigned local_id;
    unsigned subdomain_id;
 } data;          //!< specific information on the source point (depends on
                  //!< whether the point is locally available or not)
 
 struct target_mapping {
+  int cell_can_be_interpolated;
+  int global_target_id;                //!< global id of the target point
   unsigned num_sources;                //!< number of source cells for a particular target
   unsigned source_size;                //!< number of source cells for a particular target
   struct target_cell_results * source; //!< source cells for a particular target
+  int master_rank;                     //!< rank of the source process that is
+                                       //!< responsible for interpolating this
+                                       //!< target cell
+  int num_other_src_ranks;             //!< number of source processes (not including
+                                       //!< the master) that have cells, which have
+                                       //!< an overlap with the target cell (this is
+                                       //!< only available on the respective master)
+  unsigned * servant_ranks;            //!< ranks of source processes (not including
+                                       //!< the master) that have cells, which have
+                                       //!< an overlap with the target cell (this is
+                                       //!< only available on the respective master)
+};
+
+struct send_buffer {
+  unsigned num_target_cells;        //!< number of target cells to be sent
+  unsigned buffer_array_size;       //!< size of buffer
+  int buffer_size;                  //!< size of buffer
+  int position;                     //!< position of packed buffer
+  int * ibuffer;                    //!< int buffer
+  char * cbuffer;                   //!< buffer for packing
+                                    //!< - source cell ids, its owners and number of vertices
+                                    //!< - source cell edge types
+                                    //!< - source cell coordinates
+                                    //!< - target cell IDs
+                                    //!< - number of source cells
 };
 
 struct search_data_spmap {
@@ -176,9 +202,37 @@ struct search_data_spmap {
   double * x_coordinates;                           //!< x (centre) coordinates of the target cells
   double * y_coordinates;                           //!< y (centre) coordinates of the target cells
   unsigned num_served_source_cells;                 //!< number of assigned source cells
-  unsigned size_of_target_list;                        //!< number of target cells
+  unsigned size_of_target_list;                     //!< number of target cells
   struct target_mapping * target_list;              //!<
+  unsigned num_spmap_target_messages_to_receive;    //!< number of open message for source cell exchange
+  unsigned num_accepts_messages_to_receive;         //!< number of open message for rejected target cells
+  int * target_cell_ids_to_remove;                  //!< array containing all global target cell ids of cells that have to be removed
+  int num_target_cell_ids_to_remove;                //!< number of ids in target_cell_ids_to_remove
+  unsigned * num_mapped_target_cells;               //!< number of cells that are interpolated by
+                                                    //!< the spmapping interpolation method (this is
+                                                    //!< determined in \ref do_search_spmap_continue
+                                                    //!< ( \ref remove_cells ))
 };
+
+struct local_point {
+  int global_source_id;
+  unsigned target_idx;
+  unsigned source_idx;
+};
+
+struct temp_recv_spmap_targets {
+  struct search_data_spmap * data;
+  unsigned num_target_cells;
+};
+
+static void
+recv_callback_accepts ( struct communicator * comm, struct comm_message message,
+                        void * user_data );
+
+static void
+recv_callback_spmap_targets ( struct communicator * comm,
+                              struct comm_message msg,
+                              void * user_data );
 
 #define RESULTS_MSG_TYPE 0
 #define SEARCH_REQUEST_MSG_TYPE 1
@@ -243,14 +297,10 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
                                         char const * stack_name) {
 
    char const * str_base_str                         = "interpolation method spmap";
-   char const * str_results_or_search_request_header = "results or search request header";
-   char const * str_search_request                   = "search request";
-   char const * str_results                          = "results";
-   char const * str_global_id_exchange_1_a           = "global id exchange 1 a";
-   char const * str_global_id_exchange_1_b           = "global id exchange 1 b";
-   char const * str_global_id_exchange_2_a           = "global id exchange 2 a";
-   char const * str_global_id_exchange_2_b           = "global id exchange 2 b";
-   char const * str_finished                         = "finished";
+   char const * str_accepts_exchange                 = "spmap accepts exchange";
+   char const * str_target_exchange                  = "spmap target exchange";
+   char const * str_header1_exchange                 = "header 1 exchange";
+   char const * str_header2_exchange                 = "header 2 exchange";
 
    struct global_search * search;
 
@@ -266,7 +316,7 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_results_or_search_request_header);
+   max_tag_strlen = strlen(str_accepts_exchange);
 
    unsigned max_str_buf_size;
 
@@ -285,61 +335,273 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
                        target_domain_name, stack_name, method->points_idx,
                        method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_results_or_search_request_header);
-   method->tags.results_or_search_request_header = yac_get_unique_comm_tag(comm, str_buf);
+                       str_accepts_exchange);
+   method->tags.accepts_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_search_request);
-   method->tags.search_request = yac_get_unique_comm_tag(comm, str_buf);
+                       str_target_exchange);
+   method->tags.spmap_target_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_results);
-   method->tags.results = yac_get_unique_comm_tag(comm, str_buf);
+                       str_header1_exchange);
+   method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
                        method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange_1_a);
-   method->tags.global_id_exchange_1[0] = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->use_source_mask,
-                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange_1_b);
-   method->tags.global_id_exchange_1[1] = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->use_source_mask,
-                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange_2_a);
-   method->tags.global_id_exchange_2[0] = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->use_source_mask,
-                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_global_id_exchange_2_b);
-   method->tags.global_id_exchange_2[1] = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->use_source_mask,
-                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_finished);
-   method->tags.finished = yac_get_unique_comm_tag(comm, str_buf);
+                       str_header2_exchange);
+   method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
 
+static int
+compare_local_points(const void * a, const void * b) {
+
+  return ((struct local_point *)a)->global_source_id -
+         ((struct local_point *)b)->global_source_id;
+}
+
+/**
+ * search for result source points for which the local_id and subdomain_id
+ * is not available
+ */
+static void
+detect_local_points(struct search_data_spmap * data) {
+
+   struct interpolation_method_spmap * method_spmap;
+   method_spmap = (struct interpolation_method_spmap*)(data->method_stack[0]);
+   struct domain * domain = method_spmap->domain;
+   struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
+   int comm_rank = yac_get_comm_rank(comm);
+
+   struct local_point * local_points = NULL;
+   unsigned local_points_array_size = 0;
+   unsigned num_local_points = 0;
+
+   // search for local points for which the local_id and subdomain_id is not
+   // available
+
+   printf ("Rene detect_local_points size_of_target_list %d \n", data->size_of_target_list);
+
+   for (unsigned i = 0; i < data->size_of_target_list; ++i ) {
+      printf ("Rene detect_local_points num_sources %d \n", data->target_list[i].num_sources);
+      for (unsigned k = 0; k < data->target_list[i].num_sources; ++k ) {
+
+	 printf ("Rene detect_local_points %d %d %d\n", data->target_list[i].source[k].remote_rank, comm_rank, data->target_list[i].source[k].local_source_id);
+
+	 if (data->target_list[i].source[k].remote_rank == comm_rank &&
+             data->target_list[i].source[k].local_source_id == -2 ) {
+
+            num_local_points++;
+            ENSURE_ARRAY_SIZE(local_points, local_points_array_size, num_local_points);
+            local_points[num_local_points-1].global_source_id =
+                  data->target_list[i].source[k].global_source_id;
+            local_points[num_local_points-1].target_idx = i;
+            local_points[num_local_points-1].source_idx = k;
+
+         }
+      }
+   }
+
+   // if some points were found
+   if (num_local_points > 0) {
+
+      // sort the entries by their global ids (this is required by match_global_ids)
+      qsort(local_points, num_local_points, sizeof(*local_points), compare_local_points);
+
+      int * global_ids = malloc(num_local_points * sizeof(*global_ids));
+
+      for (unsigned i = 0; i < num_local_points; ++i)
+         global_ids[i] = local_points[i].global_source_id;
+
+      unsigned * matched_global_ids_idx;
+      unsigned * local_ids;
+      unsigned curr_num_matched_global_ids = 0;
+      unsigned num_subdomains;
+
+      matched_global_ids_idx = malloc(num_local_points * sizeof(*matched_global_ids_idx));
+      local_ids = malloc(num_local_points * sizeof(*local_ids));
+
+      num_subdomains = yac_get_num_subdomains(domain);
+      printf ("Rene detect_local_points num_subdomains is %d \n", num_subdomains);
+
+      // search for the global ids within the local data
+      for (unsigned i = 0; i < num_subdomains; ++i) {
+
+	 for (unsigned m = 0; m < num_local_points; ++m)
+	   printf ("Rene detect_local_points check for global ID %d \n", global_ids[m]);
+
+         yac_match_global_ids(domain, i, CELL, global_ids, num_local_points,
+                              NULL, matched_global_ids_idx,
+                              &curr_num_matched_global_ids, local_ids, 0);
+
+         for (unsigned j = 0; j < curr_num_matched_global_ids; ++j) {
+
+            unsigned l = matched_global_ids_idx[j];
+            unsigned target_idx = local_points[l].target_idx;
+            unsigned source_idx = local_points[l].source_idx;
+            data->target_list[target_idx].source[source_idx].local_source_id =
+                  local_ids[l];
+            data->target_list[target_idx].source[source_idx].subdomain_id = i;
+            local_points[l].target_idx = -1;
+         }
+
+         if (curr_num_matched_global_ids == num_local_points) {
+            num_local_points = 0;
+            break;
+         }
+
+         unsigned new_num_local_points = 0;
+
+         // remove the points that have already been found
+         for (unsigned i = 0; i < num_local_points; ++i) {
+
+            if (local_points[i].target_idx == -1) continue;
+
+            if (i != new_num_local_points) {
+
+               global_ids[new_num_local_points] = global_ids[i];
+               local_points[new_num_local_points] = local_points[i];
+            }
+
+            new_num_local_points++;
+         }
+
+         num_local_points = new_num_local_points;
+      }
+
+      if (num_local_points != 0)
+         yac_internal_abort_message("ERROR(detect_local_points) not all global ids were in "
+                                    "the local data", __FILE__, __LINE__);
+
+      free(matched_global_ids_idx);
+      free(global_ids);
+      free(local_ids);
+   }
+
+   free(local_points);
+}
+
+// -----------------------------------------------------------------------------
+
+static int
+index_location_spmap ( unsigned len, int * list, int list_req ) {
+
+   //
+   // simple bisection algorithm, list must be ordered.
+   // -------------------------------------------------
+
+   int j1, j2, j3;
+
+   // Initialise lower and upper limits
+
+   int location = -1;
+
+   j1 = 0;
+
+   j3 = len;
+
+   while ( (j3-j1) > 0 ) {
+
+      // Compute midpoint
+
+      j2 = (j3+j1)/2;
+
+      // replace lower or upper limit
+
+      if ( (list[len-1] > list[0]) == (list_req > list[j2]) )
+         j1 = j2;
+      else
+         j3 = j2;
+
+      if ( list_req == list[j2] ) {
+         location = j2;
+         break;
+      }
+   }
+   return location;
+}
+
+// -----------------------------------------------------------------------------
+
+/**
+ * Check for source points that are required for the interpolation, which are located on
+ * other source processes or on another local subdomain (which the target point is
+ * not assigned to).
+ *
+ * @param[out] num_remote_points  number of points in remote_points
+ * @param[out] remote_points      global ids of source points, required for
+ *                               the interpolation, that are located on
+ *                               remote source domains
+ * @param[out] remote_point_ranks rank for process that has the respective
+ *                               remote point
+ * @param[in]  data              basic search data (see \ref search_data_spmap)
+ */
+static void
+check_for_remote_points ( unsigned * num_remote_points,
+                         int ** remote_points,
+                         int ** remote_point_ranks,
+                         struct search_data_spmap * data ) {
+
+  struct interpolation_method_spmap * method_spmap;
+  method_spmap = (struct interpolation_method_spmap*)(data->method_stack[0]);
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
+  int comm_rank = yac_get_comm_rank(comm);
+
+  unsigned i, j, k;
+  int remote_points_size = 0;
+  int remote_point_ranks_size = 0;
+
+  struct target_mapping * target_list = data->target_list;
+
+  *num_remote_points = 0;
+  *remote_points = NULL;
+  *remote_point_ranks = NULL;
+
+  printf ("Rene check_for_remote_points: size_of_target_list: %d\n", data->size_of_target_list);
+
+  for ( i = 0; i < data->size_of_target_list; ++i ) {
+     printf ("Rene check_for_remote_points: num_sources: %d\n", target_list[i].num_sources);
+     for  ( k = 0; k < target_list[i].num_sources; ++k ) {
+	printf ("Rene check_for_remote_points %d rank: %d\n", k, target_list[i].source[k].rank);
+
+        if ( target_list[i].source[k].rank != comm_rank) {
+
+           // avoid double entries
+           for (j = 0; j < *num_remote_points; ++j)
+              if ((*remote_points)[j] == target_list[i].source[k].global_source_id)
+                 break;
+
+           if ((j != *num_remote_points) && (*num_remote_points > 0)) continue;
+
+           // remote points
+           *num_remote_points = *num_remote_points + 1;
+
+           ENSURE_ARRAY_SIZE(*remote_points, remote_points_size,
+                 *num_remote_points);
+
+           ENSURE_ARRAY_SIZE(*remote_point_ranks, remote_point_ranks_size,
+                 *num_remote_points);
+
+           (*remote_points)[*num_remote_points-1] = target_list[i].source[k].global_source_id;
+           (*remote_point_ranks)[*num_remote_points-1] = target_list[i].source[k].rank;
+
+        }
+     }
+  }
+
+  yac_quicksort_index ( *remote_points, *num_remote_points, *remote_point_ranks );
+}
+
+// -----------------------------------------------------------------------------
 
 /**
  * generates the interpolation plan based on the results \n
@@ -350,12 +612,13 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
 
    unsigned i, j;
 
-   unsigned points_idx = ((struct interpolation_method_spmap*)(data->method_stack[0]))->points_idx;
-   struct target_mapping * target_list = data->target_list;
-   unsigned num_pointsets = ((struct interpolation_method_spmap*)(data->method_stack[0]))->num_pointsets;
+   struct interpolation_method_spmap * method_spmap;
+   method_spmap = (struct interpolation_method_spmap*)(data->method_stack[0]);
 
-   unsigned * num_remote_points = malloc(num_pointsets * sizeof(*num_remote_points));
-   num_remote_points[points_idx] = 0;
+   unsigned points_idx = method_spmap->points_idx;
+   unsigned num_pointsets = method_spmap->num_pointsets;
+
+   struct target_mapping * target_list = data->target_list;
 
    unsigned total_num_src_per_tgt = 0;
 
@@ -366,6 +629,8 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
      total_num_src_per_tgt = total_num_src_per_tgt + target_list[i].num_sources;
      num_src_per_tgt_array[i] = 0;
    }
+
+#define VERBOSE
 #ifdef VERBOSE
    printf ("generate_interpolation_plan_spmap: number of served sources: %d\n", data->num_served_source_cells);
    printf ("generate_interpolation_plan_spmap: size of target list: %d\n", data->size_of_target_list);
@@ -379,18 +644,55 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
    curr_src_indices = src_indices;
 
    total_num_src_per_tgt = 0;
+   for (i = 0; i < data->size_of_target_list; ++i) {
+      for (j = 0; j < target_list[i].num_sources; ++j) {
+	  printf ("Rene generate_interpolation_plan_spmap %d %d %d \n", data->size_of_target_list, target_list[i].num_sources, target_list[i].source[j].rank);;
+      }
+   }
+
+   detect_local_points ( data );
+
+   int * remote_points = NULL;
+   int * remote_point_ranks = NULL;
+   unsigned num_remote_points = 0;
+
+   // Prepare information about source points required for the mapping that are not
+   // locally available.
+   check_for_remote_points ( &num_remote_points, &remote_points, &remote_point_ranks, data );
+
+   struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
+   int comm_rank = yac_get_comm_rank(comm);
 
    for (i = 0; i < data->size_of_target_list; ++i) {
       for (j = 0; j < target_list[i].num_sources; ++j) {
 
-         if (target_list[i].source[j].is_local) {
-            curr_src_indices[0] = target_list[i].source[j].subdomain_id + 1;
-            curr_src_indices[1] = points_idx;
-            curr_src_indices[2] = target_list[i].source[j].local_id;
-            num_src_per_tgt_array[i] += 1;
-            total_num_src_per_tgt++;
-            curr_src_indices += 3;
-         }
+	  if ( target_list[i].source[j].rank != comm_rank ) {
+
+	      // source cell weights come from a remote rank
+
+	      int index = index_location_spmap ( num_remote_points, remote_points,
+						 target_list[i].source[j].global_source_id );
+
+	      if (index == -1)
+		yac_internal_abort_message("ERROR: could not find source point in remote data\n",
+					   __FILE__, __LINE__);
+
+	      curr_src_indices[0] = 0;
+	      curr_src_indices[1] = points_idx;
+	      curr_src_indices[2] = index;
+
+	  } else {
+
+	      // we have the source cell data in our own subdomain
+	      curr_src_indices[0] = target_list[i].source[j].subdomain_id + 1;
+	      curr_src_indices[1] = points_idx;
+	      curr_src_indices[2] = target_list[i].source[j].local_source_id;
+	  }
+
+	  printf ("generate_interpolation_plan_spmap results %d %d %d \n", curr_src_indices[0], curr_src_indices[1], curr_src_indices[2]);
+	  num_src_per_tgt_array[i] += 1;
+	  total_num_src_per_tgt++;
+	  curr_src_indices += 3;
       }
    }
 
@@ -406,12 +708,17 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
 
    // generate a plan to execute the interpolation
 
+   unsigned * num_remote_points_;
+
+   num_remote_points_ = calloc(num_pointsets, sizeof(*num_remote_points_));
+   num_remote_points_[points_idx] = num_remote_points;
+
    struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
 
    yac_init_interpolation_plan_element_wpointsum(plan, data->size_of_target_list,
                                                  src_indices, num_src_per_tgt_array, weights,
-                                                 num_remote_points, num_pointsets);
-   free(num_remote_points);
+                                                 num_remote_points_, num_pointsets);
+   free(num_remote_points_);
    free(num_src_per_tgt_array);
    free(src_indices);
    free(weights);
@@ -483,6 +790,538 @@ yac_new_interpolation_method_spmap(struct global_search * search,
       use_source_mask);
 }
 
+// -----------------------------------------------------------------------------
+
+static unsigned inline
+translate_rank(unsigned rank, unsigned * ranks) {
+
+   unsigned translated_rank = ranks[rank];
+   if (translated_rank == -1)
+      yac_internal_abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+
+   return translated_rank;
+}
+
+// -----------------------------------------------------------------------------
+
+static int
+compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+do_search_final_spmap ( struct search_data_spmap * data ) {
+
+  // remove all cells that are interpolated by other source processes
+
+  //----------------------------------------------------------
+  // generate a interpolation plan based on the collected data
+  //----------------------------------------------------------
+  printf ("Rene do_search_final_spmap \n");
+
+  data->plan_stack[0] = generate_interpolation_plan_spmap ( data );
+
+}
+
+// -----------------------------------------------------------------------------
+
+static int
+compare_sources(const void * a, const void * b) {
+
+   struct target_cell_results * w_a = (struct target_cell_results *)a;
+   struct target_cell_results * w_b = (struct target_cell_results *)b;
+
+   int ret = w_a->global_source_id - w_b->global_source_id;
+
+   if (ret == 0) ret = w_a->local_source_id - w_b->local_source_id;
+
+   return ret;
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+
+   unsigned i, j;
+
+   if (*curr_length > 0) {
+
+      for (i = 0; i < *curr_length; ++i)
+         if (a[i] >= element) break;
+
+      // if the element is already in the array
+      if ((i != *curr_length) && (a[i] == element)) return;
+
+      // copy new element into array and move bigger elements one position up
+      for (j = *curr_length; j > i; --j) {
+
+         a[j] = a[j-1];
+      }
+
+      a[i] = element;
+
+      // increase array length indicator
+      ++(*curr_length);
+
+   } else {
+
+      a[0] = element;
+      *curr_length = 1;
+
+   }
+}
+
+// -----------------------------------------------------------------------------
+
+/** remove duplicated temporary overlap entries and those
+ *  which have been marked as local_source_id = -1
+ *
+ */
+static void
+remove_source ( struct target_cell_results *sources, unsigned *num_sources ) {
+
+   unsigned i;
+   unsigned nSourceCells = *num_sources;
+   unsigned new_num_sources = 0;
+
+   if ( nSourceCells == 0 ) return;
+
+   // remove sources with local_source_id == -1
+
+   for (i = 0; i < nSourceCells; ++i) {
+      printf ("Rene remove_source %d %d %d\n", i, nSourceCells, sources[i].local_source_id);
+      if ( sources[i].local_source_id != -1) {
+         if (i != new_num_sources)
+            sources[new_num_sources] = sources[i];
+         new_num_sources++;
+      }
+   }
+
+   *num_sources = new_num_sources;
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+do_search_spmap_continue ( struct search_data_spmap * user_data ) {
+
+  // 2nd part
+  //
+  // once all spmap cells have been received by recv_callback_spmap_cells
+  // the spmap cell list shall be complete.
+  // now we can check whether the source cell information is complete for the
+  // target cells. The master ranks send back a list of target cells, which can
+  // be processed (are accepted) by the master. Thus, these can be erased on the
+  // servant side (see recv_callback_accepts)
+
+  int n, m, i;
+
+  int * sends_rank_list = NULL;
+  struct send_buffer * send_msg = NULL;
+
+  unsigned num_sends = 0;
+  int sends_rank_list_size = 0;
+
+  user_data->num_mapped_target_cells[0] = 0;
+
+  printf ("Rene do_search_spmap_continue\n");
+
+  if ( user_data->target_list == NULL ) return;
+
+  struct target_mapping * target_list = user_data->target_list;
+  struct interpolation_method_spmap * method_spmap =
+    (struct interpolation_method_spmap *) (user_data->method_stack[0]);
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
+  int comm_rank = yac_get_comm_rank(comm);
+
+  printf ("Rene do_search_spmap_continue size_of_target_list %d\n", user_data->size_of_target_list);
+
+  for ( n = 0; n < user_data->size_of_target_list; ++n ) {
+
+    printf ("Rene do_search_spmap_continue ranks %d %d\n", target_list[n].master_rank, comm_rank);
+
+    if ( target_list[n].master_rank == comm_rank ) {
+
+      for ( m = 0; m < target_list[n].num_other_src_ranks; ++m ) {
+
+        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
+
+        insertion_sort_int ( target_list[n].servant_ranks[m],
+                             sends_rank_list, &num_sends );
+      }
+    }
+  }
+
+  printf ("Rene do_search_spmap_continue num_sends %d\n", num_sends);
+
+  send_msg = malloc(num_sends * sizeof(*send_msg));
+
+  for ( i = 0; i < num_sends; ++i ) {
+    send_msg[i].ibuffer          = NULL;
+    send_msg[i].buffer_size      = 0;
+    send_msg[i].num_target_cells = 0;
+  }
+
+  for ( n = 0; n < user_data->size_of_target_list; ++n ) {
+
+      if ( target_list[n].master_rank == comm_rank ) {
+
+	  // handling of target points that can be interpolated
+
+	  user_data->num_mapped_target_cells[0]++;
+
+	  // flag target cell IDs as being interpolated
+
+	  target_list[n].cell_can_be_interpolated = 1;
+
+	  for ( m = 0; m < target_list[n].num_other_src_ranks; ++m ) {
+
+	      int index = index_location_spmap ( num_sends,
+						 sends_rank_list,
+						 target_list[n].servant_ranks[m] );
+
+	      ENSURE_ARRAY_SIZE ( send_msg[index].ibuffer,
+				  send_msg[index].buffer_size,
+				  send_msg[index].num_target_cells + 1 );
+
+	      // store target cell IDs which can be erased on the servant side in send buffer
+
+	      send_msg[index].ibuffer[send_msg[index].num_target_cells++] =
+		  target_list[n].global_target_id;
+
+	  }
+	  // reorder sources in accordance with increasing source cell id
+
+	  unsigned reorder = 0;
+
+	  for ( i = 1; i < target_list[n].num_sources; ++i )
+	    if ( target_list[n].source[i].global_source_id <=
+		target_list[n].source[i-1].global_source_id ) reorder = 1;
+
+	  if ( reorder == 1 )
+	    qsort(target_list[n].source, target_list[n].num_sources,
+		  sizeof(*(target_list[n].source)), compare_sources);
+
+	  int last_valid_id = -1;
+
+	  for (i = 0; i < target_list[n].num_sources; ++i) {
+
+	      if ( target_list[n].source[i].global_source_id == last_valid_id ) {
+		  target_list[n].source[i].local_source_id = -1;
+	      } else {
+		  last_valid_id = target_list[n].source[i].global_source_id;
+	      }
+	  }
+	  for ( i = 0; i < target_list[n].num_sources; ++i )
+
+	  remove_source ( target_list[n].source,
+			  &target_list[n].num_sources );
+      }
+
+      else {
+	  // as target point is outside of the spmap
+	  // flag target cell ID as not being interpolated
+
+	  target_list[n].cell_can_be_interpolated = 0;
+      }
+  }
+
+  // send target IDs that can be treated
+  for ( i = 0; i < num_sends; ++i ) {
+
+    printf ("Rene do_search_spmap_continue send_msg[%d].num_target_cells %d\n", i, send_msg[i].num_target_cells);
+    // send data before sending header, this does not give a
+    // conflict as messages are identified by their tag.
+
+    if ( send_msg[i].num_target_cells > 0 ) {
+      printf ("Rene do_search_spmap_continue yac_comm_bsend tags.accepts_exchange %d\n", i);
+      yac_comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
+                       method_spmap->tags.accepts_exchange, comm );
+
+      free(send_msg[i].ibuffer);
+
+    }
+
+    // send header
+
+    printf ("Rene do_search_spmap_continue yac_comm_bsend tags.header2_exchange %d\n",i);
+    yac_comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
+                     method_spmap->tags.header2_exchange, comm );
+  }
+
+  free(sends_rank_list);
+  free(send_msg);
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_spmap_targets_cont ( struct communicator * comm,
+                                   struct comm_message msg,
+                                   void * user_data ) {
+
+  struct temp_recv_spmap_targets * temp_data =
+    (struct temp_recv_spmap_targets *)user_data;
+  struct search_data_spmap * data = temp_data->data;
+  struct interpolation_method_spmap * method_spmap =
+    (struct interpolation_method_spmap*)(data->method_stack[0]);
+  unsigned num_target_cells   = temp_data->num_target_cells;
+
+  free(temp_data);
+
+  unsigned i, n;
+  unsigned offset = 0;
+  int position = 0;
+
+  printf ("Rene recv_callback_spmap_targets_cont num_target_cells %d\n", num_target_cells);
+
+  for ( n = 0; n < num_target_cells; ++n ) {
+
+     unsigned m;
+     int target_cell_id;
+     int num_sources;
+
+     yac_comm_unpack(msg.buffer, msg.count, &position,
+                     &target_cell_id, 1, COMM_INT, comm);
+
+     yac_comm_unpack(msg.buffer, msg.count, &position,
+                     &num_sources, 1, COMM_INT, comm);
+
+     for ( m = 0; m < data->size_of_target_list; ++m )
+       if ( target_cell_id == data->target_list[m].global_target_id ) break;
+
+     if ( m == data->size_of_target_list ) continue;
+
+     // increase size of data->target_list[m].sources
+
+     data->target_list[m].source =
+        realloc ( data->target_list[m].source,
+                ( data->target_list[m].num_sources + num_sources ) *
+                sizeof(*(data->target_list[m].source)) );
+
+     offset = data->target_list[m].num_sources;
+     data->target_list[m].num_sources += num_sources;
+
+     for ( i = 0; i < num_sources; ++i ) {
+
+        yac_comm_unpack(msg.buffer, msg.count, &position,
+                        &(data->target_list[m].source[offset+i].remote_rank),
+                        1, COMM_INT, comm);
+        yac_comm_unpack(msg.buffer, msg.count, &position,
+                        &(data->target_list[m].source[offset+i].global_source_id),
+                        1, COMM_INT, comm);
+
+        yac_comm_unpack(msg.buffer, msg.count, &position,
+                        &(data->target_list[m].source[offset+i].coordinate_x),
+                        1, COMM_DBLE, comm);
+        yac_comm_unpack(msg.buffer, msg.count, &position,
+                        &(data->target_list[m].source[offset+i].coordinate_y),
+                        1, COMM_DBLE, comm);
+
+        data->target_list[m].source[offset+i].local_source_id = -2;
+        data->target_list[m].source[offset+i].rank = -2;
+
+     }
+  }
+
+  // send the next header message
+
+  // Even though the following part looks rather simple, you have to be really
+  // careful when changing it!
+  //
+  // do_search_final_spmap has to be called once all accept messages and all
+  // spmap_targets messages have been received. It is only allowed to be called
+  // ONCE by EITHER recv_callback_accepts or recv_callback_spmap_targets. It is
+  // possible that both routines are on the stack. So you have to ensure, that
+  // only one call on the stack sees:
+  //
+  //   "data->num_accepts_messages_to_receive == 0 &&
+  //    data->num_spmap_target_messages_to_receive == 0"
+  //
+  // On the other hand you also have to ensure that when calling
+  // comm_recv_callback the respective message counter
+  // (num_accepts_messages_to_receive or num_spmap_target_messages_to_receive)
+  // is correct. Otherwise comm_recv_callback will be called to often,
+  // which causes a deadlock in enddef_interpolation_method_spmap.
+
+  if ( data->num_spmap_target_messages_to_receive > 1 ) {
+
+    data->num_spmap_target_messages_to_receive--;
+
+    printf ("Rene recv_callback_spmap_targets_cont comm_recv_callback tags.header1_exchange\n");
+    yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                             method_spmap->tags.header1_exchange,
+                             comm, data, recv_callback_spmap_targets, NULL,
+                             MSG_PRIO_HIGH );
+
+  } else {
+
+    // num_spmap_target_messages_to_receive must be decreased after
+    // do_search_interpolation_method_spmap_continue was called, because
+    // otherwise it would be possible that recv_callback_accepts might call
+    // do_search_final_spmap before do_search_interpolation_method_spmap_continue
+    // was finished, which is mandatory
+
+    do_search_spmap_continue ( data );
+
+    data->num_spmap_target_messages_to_receive--;
+
+    if ( data->num_accepts_messages_to_receive == 0 &&
+         data->num_spmap_target_messages_to_receive == 0 )
+      do_search_final_spmap ( data );
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_spmap_targets ( struct communicator * comm,
+                              struct comm_message msg,
+                              void * user_data ) {
+
+  unsigned num_target_cells   = ((unsigned *)(msg.buffer))[0];
+  unsigned packed_buffer_size = ((unsigned *)(msg.buffer))[1];
+
+  struct search_data_spmap * data = (struct search_data_spmap*) user_data;
+  struct interpolation_method_spmap * method_spmap =
+    (struct interpolation_method_spmap*)(data->method_stack[0]);
+
+  struct temp_recv_spmap_targets * temp_data = malloc(1 * sizeof(*temp_data));
+
+  temp_data->data = data;
+  temp_data->num_target_cells  = num_target_cells;
+
+  printf ("Rene recv_callback_spmap_targets %d\n", packed_buffer_size );
+
+  if ( packed_buffer_size > 0 ) {
+
+    // receive owners (ranks) of source cell IDs, source cell IDs, and number of
+    // vertices per source cell
+    printf ("Rene recv_callback_spmap_targets comm_recv_callback tags.spmap_target_exchange\n");
+    yac_comm_recv_callback(packed_buffer_size, COMM_PACKED, msg.src_rank,
+                           method_spmap->tags.spmap_target_exchange, comm,
+                           temp_data, recv_callback_spmap_targets_cont, NULL,
+                           MSG_PRIO_HIGH);
+
+  } else {
+
+    struct comm_message temp_msg = msg;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_PACKED;
+    temp_msg.count = 0;
+    temp_msg.tag = method_spmap->tags.spmap_target_exchange;
+    recv_callback_spmap_targets_cont(comm, temp_msg, temp_data);
+    free(temp_msg.buffer);
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_accepts_cont ( struct communicator * comm,
+                             struct comm_message message,
+                             void * user_data ) {
+
+  struct search_data_spmap * data = (struct search_data_spmap*) user_data;
+  struct interpolation_method_spmap * method_spmap =
+    (struct interpolation_method_spmap*)(data->method_stack[0]);
+
+  unsigned num_target_cells = message.count;
+
+  // receive list of target cell IDs that can be processed by the master
+
+  printf ("Rene recv_callback_accepts_cont: num_target_cells is %d\n", num_target_cells );
+
+  if ( num_target_cells > 0 ) {
+
+    data->target_cell_ids_to_remove = realloc(data->target_cell_ids_to_remove,
+                                             (data->num_target_cell_ids_to_remove +
+                                              num_target_cells) *
+                                              sizeof(*(data->target_cell_ids_to_remove)));
+
+    memcpy(data->target_cell_ids_to_remove +
+           data->num_target_cell_ids_to_remove, message.buffer,
+           num_target_cells * sizeof(*(data->target_cell_ids_to_remove)));
+
+    data->num_target_cell_ids_to_remove += num_target_cells;
+  }
+
+  // send the next header message
+
+  // Even though the following part looks rather simple, you have to be really
+  // careful when changing it!
+  //
+  // do_search_final_spmap has to be called once all accept messages and all
+  // spmap_cell messages have been received. It is only allowed to be called
+  // ONCE by EITHER recv_callback_accepts or recv_callback_spmap_cells. It is
+  // possible that both routines are on the stack. So you have to ensure, that
+  // only one call on the stack sees:
+  //
+  //    "data->num_accepts_messages_to_receive == 0 &&
+  //     data->num_spmap_cells_messages_to_receive == 0"
+  //
+  // On the other hand you also have to ensure that when calling
+  // comm_recv_callback the respective message counter
+  // (num_accepts_messages_to_receive or num_spmap_cells_messages_to_receive)
+  // is correct. Otherwise comm_recv_callback will be called to often,
+  // which causes a deadlock in enddef_interpolation_method_spmap.
+
+  data->num_accepts_messages_to_receive--;
+
+  if ( data->num_accepts_messages_to_receive > 0 ) {
+
+    printf ("Rene recv_callback_accepts_cont comm_recv_callback a) tags.header2_exchange\n");
+    yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                             method_spmap->tags.header2_exchange,
+                             comm, user_data, recv_callback_accepts, NULL,
+                             MSG_PRIO_HIGH );
+
+  } else if ( data->num_spmap_target_messages_to_receive == 0) {
+
+    do_search_final_spmap ( data );
+  }
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+recv_callback_accepts ( struct communicator * comm,
+                        struct comm_message message,
+                        void * user_data ) {
+
+  struct search_data_spmap * data = (struct search_data_spmap*) user_data;
+  struct interpolation_method_spmap * method_spmap =
+    (struct interpolation_method_spmap*)(data->method_stack[0]);
+
+  unsigned num_target_cells = *(unsigned *)(message.buffer);
+
+  // receive list of target cell IDs that can be processed by the master
+
+  printf("Rene recv_callback_accepts: num_target_cells %d\n", num_target_cells);
+  if ( num_target_cells > 0 ) {
+
+    printf ("Rene recv_callback_accepts comm_recv_callback tags.accepts_exchange\n");
+    yac_comm_recv_callback(num_target_cells, COMM_INT, message.src_rank,
+                           method_spmap->tags.accepts_exchange, comm, user_data,
+                           recv_callback_accepts_cont, NULL, MSG_PRIO_HIGH);
+  } else {
+
+    struct comm_message temp_msg = message;
+    temp_msg.buffer = malloc(0);
+    temp_msg.type = COMM_INT;
+    temp_msg.count = 0;
+    temp_msg.tag = method_spmap->tags.accepts_exchange;
+    recv_callback_accepts_cont(comm, temp_msg, user_data);
+    free(temp_msg.buffer);
+  }
+}
+
+// -----------------------------------------------------------------------------
+
 static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
@@ -499,14 +1338,16 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   num_mapped_target_cells[0] = 0;
 
   struct target_mapping * target_list = malloc ( size_of_target_list * sizeof(*target_list));
+
+  struct interpolation_method_spmap * method_spmap;
+  method_spmap = (struct interpolation_method_spmap*)(method[0]);
+
   for ( unsigned n = 0; n < size_of_target_list; ++n ) {
       target_list[n].num_sources = 0;
       target_list[n].source = NULL;
       target_list[n].source_size = 0;
   }
 
-  struct interpolation_method_spmap * method_spmap;
-  method_spmap = (struct interpolation_method_spmap*)(method[0]);
   method_spmap->data_request = data_request;
 
   struct domain * domain = method_spmap->domain;
@@ -516,9 +1357,13 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   struct mask *** masks = method_spmap->masks;
 
   unsigned points_idx = method_spmap->points_idx;
-  unsigned use_source_mask = method_spmap->use_source_mask;
   unsigned num_source_cells;
   unsigned num_served_source_cells = 0;
+
+  struct communicator * domain_comm =
+    yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
+  unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
+  unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
   // for all source points
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
@@ -539,18 +1384,22 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       struct grid * grid = yac_get_subdomain_grid ( *domain, subdomain_id );
       num_source_cells = yac_get_num_grid_cells ( grid );
 
-      struct mask * mask;
       struct target_cell_results src_cell;
+
+      struct mask * mask;
 
       if (masks != NULL)
         mask = masks[subdomain_id][points_idx];
       else
         mask = NULL;
 
+      int use_mask = method_spmap->use_source_mask &&
+                     (masks != NULL);
+
       for ( unsigned i = 0; i < num_source_cells; ++i ) {
 
           unsigned cell_id = i;
-          unsigned num_data_points = get_num_cell_data_points ( grid, i, location );
+          unsigned num_data_points = get_num_cell_data_points ( grid, cell_id, location );
 
           if ( num_data_points > 1 ) printf ("WARNING: more than one point per cell is defined!\n");
 
@@ -558,25 +1407,31 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
           unsigned index = local_point_idx[0];
 
-          // if the point is masked and if we have to ignore masked points
-          if (mask != NULL && mask->mask[index] && use_source_mask) continue;
+          // we skip the rest if the source cells is masked and
+          // if we have to ignore masked source cells
+
+          if ( use_mask && mask->mask[index] ) continue;
 
           unsigned rank;
 
-          // if current source cell is in halo
           if (yac_is_halo_value(domain, subdomain_id, location,
                                 index, &rank)) {
 
               src_cell.is_local = 0;
+              src_cell.local_source_id = -1;
               src_cell.remote_rank = rank;
+              src_cell.rank = -2;
           } else {
               src_cell.is_local = 1;
-              src_cell.local_id = index;
+              src_cell.local_source_id = index;
               src_cell.subdomain_id = subdomain_id;
-              src_cell.source_global_id = global_ids[index];
+              src_cell.global_source_id = global_ids[index];
+              src_cell.rank = domain_comm_rank;
+              src_cell.remote_rank = -2;
           }
 
-          // do this only if source cell is local
+          // we ignore halo source cells
+
           if ( src_cell.is_local ) {
 
               double lonlat[2], source_xyz[3];
@@ -590,58 +1445,339 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
               // Loop over all target cells
 
-             for (unsigned l = 0; l < size_of_target_list; ++l ) {
+             int n_target = size_of_target_list;
+
+             for (unsigned n = 0; n < size_of_target_list; ++n ) {
 
                   // get this out of the loop and make an array target_xyz
                   double target_xyz[3];
-                  LLtoXYZ( x_coordinates[l], y_coordinates[l], target_xyz );
+                  LLtoXYZ( x_coordinates[n], y_coordinates[n], target_xyz );
 
                   double distance = get_vector_angle(source_xyz, target_xyz);
 
-                  if ( distance < src_cell.distance ) {
+                  if ( distance <= src_cell.distance ) {
                       src_cell.distance = distance;
-                      src_cell.target_global_id = global_ids[l];
-                  } else if ( distance == src_cell.distance &&
-                      src_cell.target_global_id < global_ids[l] ) {
-                      src_cell.distance = distance;
-                      src_cell.target_global_id = global_ids[l];
+                      src_cell.coordinate_x = x_coordinates[n];
+                      src_cell.coordinate_y = y_coordinates[n];
                   }
 
-                  if ( distance < 9.0 ) {
-                     target_list[l].num_sources++;
-                     ENSURE_ARRAY_SIZE ( target_list[l].source, target_list[l].source_size, target_list[l].num_sources );
-                     target_list[l].source[target_list[l].num_sources-1] = src_cell;
-                  }
+                  target_list[n].global_target_id = global_ids[n];
+
+                  if ( distance <= src_cell.distance ) n_target = n;
              } // size_of_target_list
-             if ( src_cell.distance < 9.0 ) num_served_source_cells++;
+
+             if ( n_target < size_of_target_list ) {
+        	 num_served_source_cells++;
+                 target_list[n_target].num_sources++;
+                 ENSURE_ARRAY_SIZE ( target_list[n_target].source, target_list[n_target].source_size, target_list[n_target].num_sources );
+                 target_list[n_target].source[target_list[n_target].num_sources-1] = src_cell;
+             }
+
           } // is_local
       } // num_source_cells
   } // subdomain_id
 
-  for (unsigned l = 0; l < size_of_target_list; ++l )
-    if ( target_list[l].num_sources > 0 ) num_mapped_target_cells[0] += 1;
+  // set up prerequisites for communication among source processes
+  //
+  // check whether we are alone or if we have to share information
+  // with other sources for this particular target cell.
+  // in case we have to share information we have to determine
+  // master and servants for each target cells
+
+  struct communicator * global_comm = yac_get_communicator(method_spmap->search);
+  unsigned global_comm_size = yac_get_comm_size(global_comm);
+
+  unsigned * global_to_domain_ranks = malloc(global_comm_size *
+                                             sizeof(*global_to_domain_ranks));
+  for (unsigned i = 0; i < global_comm_size; ++i)
+    global_to_domain_ranks[i] = -1;
+
+  {
+    unsigned * domain_to_global_ranks = malloc(domain_comm_size *
+                                               sizeof(*domain_to_global_ranks));
+
+    yac_comm_translate_ranks(global_comm, domain_comm, domain_to_global_ranks);
+    for (unsigned i = 0; i < domain_comm_size; ++i)
+      global_to_domain_ranks[domain_to_global_ranks[i]] = i;
+    free(domain_to_global_ranks);
+  }
+
+  for (unsigned n = 0; n < size_of_target_list; ++n ) {
+
+      target_list[n].master_rank = domain_comm_rank;
+
+      struct source_search_results const * source_target_relation =
+        yac_get_search_results_for_tgt_cell(method_spmap->search, global_ids[n]);
+
+      target_list[n].num_other_src_ranks = source_target_relation->num_other_src_ranks;
+
+      if (source_target_relation == NULL)
+         yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
+               __FILE__, __LINE__);
+
+      if (source_target_relation->num_other_src_ranks > 0) {
+
+        for (unsigned i=0; i < source_target_relation->num_other_src_ranks; ++i)
+          target_list[n].master_rank =
+            MIN(target_list[n].master_rank,
+                translate_rank(source_target_relation->other_src_ranks[i],
+                               global_to_domain_ranks));
+
+        if ( domain_comm_rank == target_list[n].master_rank ) {
+
+            target_list[n].servant_ranks =
+            malloc ( source_target_relation->num_other_src_ranks *
+                     sizeof(*(target_list[n].servant_ranks)) );
+
+          for (unsigned i = 0; i < source_target_relation->num_other_src_ranks;
+               ++i)
+            target_list[n].servant_ranks[i] =
+              translate_rank(source_target_relation->other_src_ranks[i],
+                             global_to_domain_ranks);
+        }
+      }
+
+      if ( target_list[n].num_sources > 0 ) num_mapped_target_cells[0] += 1;
+  }
+
+  // from here on we work with the target_list data, which does not
+  // contain any halo source cells
+
+  int *sends_rank_list    = NULL;
+  unsigned num_receives;
+  unsigned num_sends = 0;
+
+  // determine the send and receive operations
+
+  int *receives_rank_list = NULL;
+  unsigned receives_rank_list_size = 0;
+  unsigned temp_num_receives = 0;
+  unsigned sends_rank_list_size = 0;
+
+  for (unsigned n = 0; n < size_of_target_list; ++n) {
+
+      if ( target_list[n].num_other_src_ranks != 0 ) {
+
+	  // prepare exchange among source cells for this target.
+	  // note that master_rank can be different for individual target
+	  // cells.
+
+	  if ( target_list[n].master_rank == domain_comm_rank ) {
+	      // build/fill receive lists The receive list itself is not
+	      // used. It is mainly to get the correct value for num_receives
+
+	      ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
+				 temp_num_receives +
+				 target_list[n].num_other_src_ranks );
+
+	      memcpy(receives_rank_list + temp_num_receives,
+		     target_list[n].servant_ranks,
+		     target_list[n].num_other_src_ranks *
+		     sizeof(*receives_rank_list));
+
+	      temp_num_receives += target_list[n].num_other_src_ranks;
+
+	  } else {
+
+	      // build/fill send lists
+
+	      ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size,
+				  num_sends+1 );
+
+	      sends_rank_list[num_sends++] = target_list[n].master_rank;
+	  }
+
+      }
+  }
+
+  // sort receive ranks
+  yac_mergesort(receives_rank_list, temp_num_receives,
+                sizeof(*receives_rank_list), compare_int);
+
+  // count number of unique entries in receives_rank_list
+  num_receives = temp_num_receives > 0;
+  for (unsigned i = 1; i < temp_num_receives; ++i)
+     if (receives_rank_list[i] != receives_rank_list[i-1])
+        ++num_receives;
+
+  free(receives_rank_list);
+
+  // sort send ranks
+  yac_mergesort(sends_rank_list, num_sends, sizeof(*sends_rank_list),
+                compare_int);
+
+  // remove duplicated ranks
+  yac_remove_duplicates_int(sends_rank_list, &num_sends);
+
+  sends_rank_list = realloc(sends_rank_list, num_sends *
+                            sizeof(*sends_rank_list));
 
   struct search_data_spmap * user_data;
   user_data = malloc(1 * sizeof(*user_data));
 
   // store data that is to be passed to do_search_final_spmap
   // (via recv_callback_spmap_cells)
-  user_data->method_stack                        = method;
-  user_data->plan_stack                          = plan_stack;
-  user_data->global_ids                          = global_ids;
-  user_data->x_coordinates                       = x_coordinates;
-  user_data->y_coordinates                       = y_coordinates;
-  user_data->size_of_target_list                 = size_of_target_list;
-  user_data->num_served_source_cells             = num_served_source_cells;
-  user_data->target_list                         = target_list;
+  user_data->method_stack                         = method;
+  user_data->plan_stack                           = plan_stack;
+  user_data->global_ids                           = global_ids;
+  user_data->x_coordinates                        = x_coordinates;
+  user_data->y_coordinates                        = y_coordinates;
+  user_data->size_of_target_list                  = size_of_target_list;
+  user_data->num_served_source_cells              = num_served_source_cells;
+  user_data->target_list                          = target_list;
+  user_data->num_mapped_target_cells              = num_mapped_target_cells;
+  user_data->num_spmap_target_messages_to_receive = num_receives;
+  user_data->num_accepts_messages_to_receive      = num_sends;
+  user_data->num_target_cell_ids_to_remove        = 0;
+  user_data->target_cell_ids_to_remove            = NULL;
 
-  //----------------------------------------------------------
-  // generate a interpolation plan based on the collected data
-  //----------------------------------------------------------
+  // if we do not require any weights from other source processes, we have to call
+  // do_search_spmap_continue here in order to not
+  // interfere with a call to do_search_final_spmap from recv_callback_accepts
 
-  plan_stack[0] = generate_interpolation_plan_spmap ( user_data );
+  printf ("Rene do_search_interpolation_method_spmap num_receives num_sends %d %d\n", num_receives, num_sends);
+  if (num_receives == 0)
+    do_search_spmap_continue( user_data );
+
+  // fill send buffer
+
+  struct send_buffer * send_msg = NULL;
+
+  if ( num_sends > 0 ) {
+      send_msg = calloc ( num_sends, sizeof(*send_msg) );
+
+      for ( unsigned index = 0; index < num_sends; ++index ) {
+          send_msg[index].buffer_size = 0;
+          send_msg[index].buffer_array_size = 0;
+          send_msg[index].position = 0;
+      }
+
+      // find the correct size
+
+      for ( unsigned n = 0; n < size_of_target_list; ++n ) {
+
+         if ( ( target_list[n].master_rank != domain_comm_rank ) &&
+              ( target_list[n].num_other_src_ranks != 0    ) ) {
+
+            int index = index_location_spmap ( num_sends, sends_rank_list,
+					       target_list[n].master_rank );
+
+            send_msg[index].buffer_size += yac_comm_pack_size(2+2*target_list[n].num_sources, COMM_INT, domain_comm);
+            send_msg[index].buffer_size += yac_comm_pack_size(2*target_list[n].num_sources, COMM_DBLE, domain_comm);
+
+         }
+      }
+
+      // allocate sufficient memory
+
+      for ( unsigned index = 0; index < num_sends; ++index )
+         ENSURE_ARRAY_SIZE(send_msg[index].cbuffer, send_msg[index].buffer_array_size, send_msg[index].buffer_size);
+
+      // incrementally fill send buffer
+
+      for ( unsigned n = 0; n < size_of_target_list; ++n ) {
+
+         if ( ( target_list[n].master_rank != domain_comm_rank ) &&
+              ( target_list[n].num_other_src_ranks != 0    ) ) {
+
+            int index = index_location_spmap ( num_sends, sends_rank_list,
+					       target_list[n].master_rank );
+
+            yac_comm_pack(&(target_list[n].global_target_id), 1, COMM_INT,
+                          send_msg[index].cbuffer, send_msg[index].buffer_size,
+                          &send_msg[index].position, domain_comm);
+
+            yac_comm_pack(&(target_list[n].num_sources), 1, COMM_INT,
+                          send_msg[index].cbuffer, send_msg[index].buffer_size,
+                          &send_msg[index].position, domain_comm);
+
+            for ( unsigned i = 0; i < target_list[n].num_sources; ++i ) {
+
+                yac_comm_pack(&(target_list[n].source[i].rank), 1, COMM_INT,
+                              send_msg[index].cbuffer, send_msg[index].buffer_size,
+                              &send_msg[index].position, domain_comm);
+
+                yac_comm_pack(&(target_list[n].source[i].global_source_id), 1, COMM_INT,
+                              send_msg[index].cbuffer, send_msg[index].buffer_size,
+                              &send_msg[index].position, domain_comm);
+
+                yac_comm_pack(&(target_list[n].source[i].coordinate_x), 1, COMM_DBLE,
+                              send_msg[index].cbuffer, send_msg[index].buffer_size,
+                              &send_msg[index].position, domain_comm);
+
+                yac_comm_pack(&(target_list[n].source[i].coordinate_y), 1, COMM_DBLE,
+                              send_msg[index].cbuffer, send_msg[index].buffer_size,
+                              &send_msg[index].position, domain_comm);
+            }
+
+            send_msg[index].num_target_cells++;
+
+         }
+      }
+
+      printf ("Rene do_search_interpolation_method_spmap comm_recv_callback b) tags.header2_exchange\n");
+      yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                               method_spmap->tags.header2_exchange,
+                               domain_comm, user_data, recv_callback_accepts, NULL,
+                               MSG_PRIO_HIGH );
+   }
+
+   for ( unsigned i = 0; i < num_sends; ++i ) {
+
+      // send data before sending header, this does not give a
+      // conflict as messages are identified by their tag.
+
+      if ( send_msg[i].buffer_size > 0 ) {
+         printf ("Rene do_search_interpolation_method_spmap send_msg[%d].cbuffer\n",i);
+
+         // send data
+         printf ("Rene do_search_interpolation_method_spmap yac_comm_bsend tags.spmap_target_exchange %d\n",i);
+         yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
+                        method_spmap->tags.spmap_target_exchange, domain_comm);
+
+         free(send_msg[i].cbuffer);
+      }
+
+      // send header
+
+      {
+        unsigned header[2] = {send_msg[i].num_target_cells,
+                              send_msg[i].buffer_size};
+        printf ("Rene do_search_interpolation_method_spmap yac_comm_bsend tags.header1_exchange %d\n",i);
+        yac_comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
+                       method_spmap->tags.header1_exchange, domain_comm );
+      }
+   }
+
+   free(sends_rank_list);
+   free(send_msg);
+   free(global_to_domain_ranks);
+
+   // receive first header to get the length of data, all
+   // following header messages are received inside recv_callback_spmap_targets
+   // for a well defined source use receives_rank_list[0], note
+   // that these are currently freed and not available.
+
+   if ( num_receives > 0 ) {
+     printf ("Rene do_search_interpolation_method_spmap comm_recv_callback tags.header1_exchange\n");
+     yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                              method_spmap->tags.header1_exchange,
+                              domain_comm, user_data, recv_callback_spmap_targets, NULL,
+                              MSG_PRIO_HIGH );
+   }
+   // do_search_final_spmap and do_search_interpolation_method_spmap_continue
+   // are called by the callback function in case
+   // messages have to be processed from other source ranks. If no messages
+   // are expected we call do_search_final_spmap here.
+
+   printf ("Rene do_search_interpolation_method_spmap num_receives num_sends b) %d %d\n", num_receives, num_sends);
+
+   if ( num_receives == 0 && num_sends == 0 )
+     do_search_final_spmap ( user_data );
 
 }
+
+// -----------------------------------------------------------------------------
 
 /**
  * blocking routine that ensures that the search is finished and everything
@@ -649,22 +1785,16 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
  */
 static void
 enddef_interpolation_method_spmap(struct interpolation_method ** method) {
-
+   printf ("Rene enddef_interpolation_method_spmap \n");
    struct interpolation_method_spmap * method_spmap;
 
    method_spmap = (struct interpolation_method_spmap*)(method[0]);
 
    struct communicator * domain_comm = yac_get_domain_comm(method_spmap->domain);
 
-   while(yac_comm_wait(domain_comm, method_spmap->tags.global_id_exchange_1[0]) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.global_id_exchange_1[1]) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.global_id_exchange_2[0]) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.global_id_exchange_2[1]) ||
-         yac_comm_wait(domain_comm,
-                           method_spmap->tags.results_or_search_request_header) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.search_request) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.results) ||
-         yac_comm_wait(domain_comm, method_spmap->tags.finished));
+   while(yac_comm_wait(domain_comm, method_spmap->tags.header1_exchange) ||
+         yac_comm_wait(domain_comm, method_spmap->tags.header2_exchange) ||
+         yac_comm_wait(domain_comm, method_spmap->tags.spmap_target_exchange));
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
@@ -706,4 +1836,3 @@ delete_interpolation_method_spmap(struct interpolation_method * method) {
    method_spmap->finish_callback = callback;
    method_spmap->finish_user_data = user_data;
  }
-
