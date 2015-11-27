@@ -62,7 +62,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 0
+#if 1
    { // spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -218,9 +218,9 @@ int main (void) {
       unsigned num_interpolated_points[1];
 
       yac_do_search_interpolation_method ( method_stack,
-    		  interpolation_plan_element_stack, global_ids,
-    		  coordinates_x_tgt_point, coordinates_y_tgt_point,
-			  CELL, num_points, num_interpolated_points, 1 );
+                                               interpolation_plan_element_stack, global_ids,
+                                               coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                           CELL, num_points, num_interpolated_points, 1 );
 
       yac_enddef_interpolation_method(method_stack);
 
@@ -233,9 +233,8 @@ int main (void) {
       double ** in_data[2] = {NULL, subdomain_in_data};
       double send_buffer[1];
 
-      yac_execute_interpolation_plan_element (
-	  interpolation_plan_element_stack,
-	  in_data, send_buffer);
+      yac_execute_interpolation_plan_element ( interpolation_plan_element_stack,
+                                               in_data, send_buffer);
 
       //---------------------------------
       // testing results of interpolation
@@ -255,13 +254,13 @@ int main (void) {
       double ref_out_data[1] = {10};
 
       if (ref_num_interpolated_points != num_interpolated_points[0])
-	PUT_ERR("wrong number of interpolated points\n");
+        PUT_ERR("wrong number of interpolated points\n");
 
       if (ref_global_ids[0] != global_ids[0])
-	PUT_ERR("wrong global id order\n");
+        PUT_ERR("wrong global id order\n");
 
       if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
-	PUT_ERR("wrong result buffer\n");
+        PUT_ERR("wrong result buffer\n");
 #ifdef VERBOSE
       printf ("send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
 #endif
@@ -271,12 +270,12 @@ int main (void) {
 
       for (i = 0; i < sizeof(method_stack) /
       sizeof(method_stack[0]); ++i)
-	if (method_stack[i] != NULL)
-	  yac_delete_interpolation_method(method_stack[i]);
+        if (method_stack[i] != NULL)
+          yac_delete_interpolation_method(method_stack[i]);
       for (i = 0; i < sizeof(interpolation_plan_element_stack) /
       sizeof(interpolation_plan_element_stack[0]); ++i) {
-	  yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
-	  free(interpolation_plan_element_stack[i]);
+          yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
+          free(interpolation_plan_element_stack[i]);
       }
 
       delete_interpolation_method_data_request_stack(data_request, 1);
@@ -446,8 +445,10 @@ int main (void) {
       //---------------------------------
 
       struct points cell_points_src[2];
-      yac_init_points(&cell_points_src[0], grid_src[0], CELL, coordinates_x_src_points, coordinates_y_src_points);
-      yac_init_points(&cell_points_src[1], grid_src[1], CELL, coordinates_x_src_points, coordinates_y_src_points);
+      yac_init_points(&cell_points_src[0], grid_src[0], CELL,
+                      coordinates_x_src_points, coordinates_y_src_points);
+      yac_init_points(&cell_points_src[1], grid_src[1], CELL,
+                      coordinates_x_src_points, coordinates_y_src_points);
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -474,19 +475,19 @@ int main (void) {
       //----------
 
       struct interpolation_method * method_stack[2][2] = {{method_spmap[0], NULL},{method_spmap[1], NULL}};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2][2] = {{NULL, NULL},{NULL, NULL}};
+      struct interpolation_plan_element * interpolation_plan_element_stack[2][2] =
+                                                         {{NULL, NULL},{NULL, NULL}};
       int global_ids[2][1] = {{0},{0}};
       unsigned num_points = 1;
       unsigned num_interpolated_points[2][1];
 
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-                                     global_ids[0], coordinates_x_tgt_point, coordinates_y_tgt_point,
-                                     CELL, num_points, num_interpolated_points[0], 1);
-      printf ("Rene =====================================================\n");
+                                         global_ids[0], coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                         CELL, num_points, num_interpolated_points[0], 1);
 
       yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-                                     global_ids[1], coordinates_x_tgt_point, coordinates_y_tgt_point,
-                                     CELL, num_points, num_interpolated_points[1], 1);
+                                         global_ids[1], coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                         CELL, num_points, num_interpolated_points[1], 1);
 
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
@@ -504,7 +505,6 @@ int main (void) {
 
       yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0],
                                              in_data[0], send_buffer[0]);
-
       yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1],
                                              in_data[1], send_buffer[1]);
 
@@ -533,7 +533,7 @@ int main (void) {
 
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
-         if (ref_num_interpolated_points[j] == num_interpolated_points[j][0])
+         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
             PUT_ERR("wrong number of interpolated points\n");
 
          if (ref_global_ids[0] != global_ids[j][0])
@@ -541,6 +541,7 @@ int main (void) {
 
          if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol )
             PUT_ERR("wrong result buffer\n");
+
       }
 
       //---------------
@@ -585,8 +586,8 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
-   { // spmap recovery with three source and two target processes
+#if 0
+   { // spmap recovery with three source and two target processsses
 
       // the global source domain is a 3x3 grid:
       //
@@ -656,7 +657,7 @@ int main (void) {
       double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
 
       double coordinates_x_src_points[NUM_SRC][3] = {{-1.0*rad, 0.0},
-	                                             {-1.0*rad, 0.0, 1.0*rad},
+                                                     {-1.0*rad, 0.0, 1.0*rad},
                                                      { 0.0, 1.0*rad}};
 
       double coordinates_y_src_points[3] = {-1.0*rad, 0.0, 1.0*rad};
@@ -675,8 +676,8 @@ int main (void) {
       struct subdomain subdomain_src[NUM_SRC];
 
       int global_corner_ids_src[NUM_SRC][16] = {{0,1,2, 4,5,6, 8,9,10, 12,13,14},
-                                                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
-                                                                                {1,2,3, 5,6,7, 9,10,11, 13,14,15}};
+                                                {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                                {1,2,3, 5,6,7, 9,10,11, 13,14,15}};
 
       unsigned corner_is_on_rank_src[NUM_SRC][16] = {{-1,-1,1, -1,-1,1, -1,-1,1, -1,-1,1},
                                                      {0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2},
@@ -783,7 +784,8 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_points[i], coordinates_y_src_points );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL,
+                         coordinates_x_src_points[i], coordinates_y_src_points );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -1027,7 +1029,7 @@ int main (void) {
       double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
 
       double coordinates_x_src_points[NUM_SRC][4] = {{-1.0*rad, 0.0, 1.0*rad, 2.0*rad},
-	                                             { 1.0*rad, 2.0*rad}};
+                                                     { 1.0*rad, 2.0*rad}};
 
       double coordinates_y_src_points[3] = {-1.0*rad, 0.0, 1.0*rad};
 
@@ -1149,7 +1151,8 @@ int main (void) {
       struct points cell_points_src[NUM_SRC];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_init_points(&cell_points_src[i], grid_src[i], CELL, coordinates_x_src_points[i], coordinates_y_src_points );
+         yac_init_points(&cell_points_src[i], grid_src[i], CELL,
+                         coordinates_x_src_points[i], coordinates_y_src_points );
 
       //------------------------------------------
       // set up coupling point sets on source side
@@ -1269,7 +1272,8 @@ int main (void) {
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 2.0e-1 ) {
                PUT_ERR("wrong result buffer\n");
-            // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+               printf ( "results at (%d,%d) are %f %f \n",
+                         i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
@@ -1332,16 +1336,25 @@ void check_data_request(struct interpolation_method_data_request * request,
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
 
-      if (request[i].num_values != ref_request[i].num_values)
+      if (request[i].num_values != ref_request[i].num_values) {
+         printf ("wrong number of requested points %d: %d %d\n",
+                  i, request[i].num_values, ref_request[i].num_values);
          PUT_ERR("wrong number of requested points\n");
+      }
 
       for (j = 0; j < ref_request[i].num_values; ++j) {
 
-         if (request[i].global_ids[j] != ref_request[i].global_ids[j])
+         if (request[i].global_ids[j] != ref_request[i].global_ids[j]) {
+                printf ("wrong global_id requested %d %d: %d %d\n",
+                         i, j, request[i].global_ids[j], ref_request[i].global_ids[j]);
             PUT_ERR("wrong global_id requested\n");
+         }
 
-         if (request[i].ranks[j] != ref_request[i].ranks[j])
+         if (request[i].ranks[j] != ref_request[i].ranks[j]) {
+            printf ("point from wrong rank requested %d %d: %d %d\n",
+                     i, j, request[i].ranks[j], ref_request[i].ranks[j]);
             PUT_ERR("point from wrong rank requested\n");
+         }
       }
    }
 }
