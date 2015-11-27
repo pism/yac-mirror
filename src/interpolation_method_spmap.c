@@ -608,7 +608,9 @@ check_for_remote_points ( unsigned * num_remote_points,
  * uses a wpointsum as for the interpolation plan
  */
 static struct interpolation_plan_element *
-generate_interpolation_plan_spmap(struct search_data_spmap * data) {
+generate_interpolation_plan_spmap(struct search_data_spmap * data,
+                                  int * remote_points,
+                                  unsigned num_remote_points ) {
 
    unsigned i, j;
 
@@ -649,16 +651,6 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data) {
 	  printf ("Rene generate_interpolation_plan_spmap %d %d %d \n", data->size_of_target_list, target_list[i].num_sources, target_list[i].source[j].rank);;
       }
    }
-
-   detect_local_points ( data );
-
-   int * remote_points = NULL;
-   int * remote_point_ranks = NULL;
-   unsigned num_remote_points = 0;
-
-   // Prepare information about source points required for the mapping that are not
-   // locally available.
-   check_for_remote_points ( &num_remote_points, &remote_points, &remote_point_ranks, data );
 
    struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
    int comm_rank = yac_get_comm_rank(comm);
@@ -789,6 +781,111 @@ yac_new_interpolation_method_spmap(struct global_search * search,
       search, domain, stack_name, points, masks, num_pointsets, points_idx,
       use_source_mask);
 }
+// -----------------------------------------------------------------------------
+
+/**
+ * Removes cells from the list of target cells (even if they could
+ * be interpolated by the local process). This is because they are going
+ * to be interpolated by another source process which might later
+ * request some data from the local process to do the interpolation.
+ *
+ * @param[in] num_cells_to_be_removed  number of cells that are interpolated
+ *                                     by another source process
+ * @param[in] global_ids_to_be_removed array with global ids of target cells
+ *                                     that are to be removed from the local list
+ * @param[in] data                     basic search data (see \ref search_data_patch)
+ */
+static void
+remove_target_points ( unsigned num_targets_to_be_removed,
+		       int * global_ids_to_be_removed,
+                       struct search_data_spmap * data ) {
+
+   unsigned i, j;
+
+   if (num_targets_to_be_removed > 0) {
+
+      unsigned new_num_targets;
+
+      // remove targets, which are interpolated by other source processes
+      for (i = 0, new_num_targets = 0; i < data->size_of_target_list; ++i) {
+
+	 printf ("Rene remove_target_points %d\n", num_targets_to_be_removed);
+
+         for (j = 0; j < num_targets_to_be_removed; ++j)
+            if (global_ids_to_be_removed[j] == data->global_ids[i])
+               break;
+
+         // if the current target is not to be removed
+         if (j >= num_targets_to_be_removed) {
+
+            // if no targets have been removed yet -> the order in the arrays global_ids
+            // x_coordinates and y_coordinates is still correct to this point
+            if (i != new_num_targets) {
+
+               data->target_list[new_num_targets] = data->target_list[i];
+
+               data->global_ids[new_num_targets] = data->global_ids[i];
+               data->x_coordinates[new_num_targets] = data->x_coordinates[i];
+               data->y_coordinates[new_num_targets] = data->y_coordinates[i];
+
+            }
+
+            ++new_num_targets;
+
+         } else {
+
+            // if a target is to be removed
+
+ 	    printf ("Rene remove_target_points removes global ID %d\n", data->global_ids[i]);
+
+ 	    data->target_list[i].num_sources = 0;
+
+            if ( data->target_list[i].source != NULL )        free (data->target_list[i].source);
+            if ( data->target_list[i].servant_ranks != NULL ) free (data->target_list[i].servant_ranks);
+
+         }
+      }
+
+      // write back the data that was reduced by the cells that are interpolated by
+      // another source process
+
+      data->size_of_target_list = new_num_targets;
+   }
+}
+// -----------------------------------------------------------------------------
+
+/** reorders the arrays global_ids, x_coordinates and y_coordinates such
+ * that the cells specified in the put_to_front array are at the
+ * beginning of the three arrays
+ */
+
+static void
+reorder_target_points ( int * global_ids, double * x_coordinates, double * y_coordinates,
+                        struct target_mapping * target_list, unsigned num_cells_to_front ) {
+
+   unsigned i, j;
+
+   for (i = 0; i < num_cells_to_front; ++i) {
+
+      if ( !target_list[i].cell_can_be_interpolated ) {
+
+         // find a cell to replace the current one
+         for (j = i + 1;!target_list[j].cell_can_be_interpolated;++j);
+
+         double temp_x, temp_y;
+         int temp_id;
+         struct target_mapping temp_target_list;
+
+         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+
+         temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
+         temp_target_list = target_list[i];
+         target_list[i]   = target_list[j];
+         target_list[j]   = temp_target_list;
+      }
+   }
+}
 
 // -----------------------------------------------------------------------------
 
@@ -815,14 +912,114 @@ compare_int(const void * a, const void * b) {
 static void
 do_search_final_spmap ( struct search_data_spmap * data ) {
 
+  unsigned i, n;
+
+  struct interpolation_method_spmap * method_spmap;
+  method_spmap = (struct interpolation_method_spmap*)(data->method_stack[0]);
+
   // remove all cells that are interpolated by other source processes
+
+  yac_quicksort_index ( data->target_cell_ids_to_remove,
+                        data->num_target_cell_ids_to_remove, NULL );
+
+  remove_target_points ( data->num_target_cell_ids_to_remove,
+                         data->target_cell_ids_to_remove, data );
+
+  free(data->target_cell_ids_to_remove);
+
+  // if not all cells can be interpolated
+
+  unsigned num_mapped_target_cells = data->num_mapped_target_cells[0];
+
+  if (num_mapped_target_cells != data->size_of_target_list) {
+
+     // The criteria for cell_can_be_interpolated needs to be revised
+     // Note that masks of source cells are not yet communicated to the master
+     // nor are they used or stored.
+
+     // move cells to the end for further treatment that cannot be interpolated
+
+     reorder_target_points ( data->global_ids, data->x_coordinates, data->y_coordinates,
+                             data->target_list, num_mapped_target_cells );
+  }
+
+  // detect local points for which the local_id and the subdomain_id is not known
+
+  detect_local_points ( data );
+
+  int * remote_points = NULL;
+  int * remote_point_ranks = NULL;
+  unsigned num_remote_points = 0;
+
+  check_for_remote_points ( &num_remote_points, &remote_points, &remote_point_ranks, data );
+
+  // Prepare information about source points required for the mapping that are not
+  // locally available.
+
+  check_for_remote_points ( &num_remote_points, &remote_points, &remote_point_ranks, data );
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
   //----------------------------------------------------------
   printf ("Rene do_search_final_spmap \n");
 
-  data->plan_stack[0] = generate_interpolation_plan_spmap ( data );
+  data->plan_stack[0] = generate_interpolation_plan_spmap ( data,
+							    remote_points,
+                                                            num_remote_points );
+
+  // advance interpolation plan stack if an interpolation plan was generated
+
+  if (data->plan_stack[0] != NULL) data->plan_stack++;
+
+  unsigned num_pointsets;
+  unsigned points_idx;
+
+  points_idx = method_spmap->points_idx;
+  num_pointsets = method_spmap->num_pointsets;
+
+  // structure of data_request is given and cannot be modified
+
+  method_spmap->data_request[0] = malloc(num_pointsets *
+                                     sizeof(*(method_spmap->data_request[0])));
+
+  method_spmap->data_request[0][points_idx].num_values = num_remote_points;
+  method_spmap->data_request[0][points_idx].global_ids = remote_points;
+  method_spmap->data_request[0][points_idx].ranks = remote_point_ranks;
+
+  for (i = 0; i < num_pointsets; ++i) {
+     if (i != points_idx) {
+        method_spmap->data_request[0][i].num_values = 0;
+        method_spmap->data_request[0][i].global_ids = NULL;
+        method_spmap->data_request[0][i].ranks = NULL;
+     }
+  }
+
+  for ( n = 0; n < data->size_of_target_list; ++n ) {
+     if ( data->target_list[n].servant_ranks != NULL ) free(data->target_list[n].servant_ranks);
+     if ( data->target_list[n].source        != NULL ) free(data->target_list[n].source);
+  }
+
+  free(data->target_list);
+
+  // if not all cells can be interpolated
+
+  data->size_of_target_list -= num_mapped_target_cells;
+
+  data->x_coordinates += num_mapped_target_cells;
+  data->y_coordinates += num_mapped_target_cells;
+
+  // call the do search interpolation_method for the next method
+
+  if (data->method_stack[1] != NULL)
+    data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
+                                               data->global_ids+num_mapped_target_cells,
+                                               data->x_coordinates, data->y_coordinates,
+                                               data->size_of_target_list, data->num_mapped_target_cells+1,
+                                               method_spmap->data_request+1);
+  free(data);
+
+  if (method_spmap->finish_callback != NULL)
+      method_spmap->finish_callback(method_spmap->finish_user_data);
 
 }
 
@@ -877,7 +1074,7 @@ insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
 
 // -----------------------------------------------------------------------------
 
-/** remove duplicated temporary overlap entries and those
+/** remove duplicated temporary source entries and those
  *  which have been marked as local_source_id = -1
  *
  */
@@ -1010,6 +1207,7 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
 
 	  for (i = 0; i < target_list[n].num_sources; ++i) {
 
+	      printf ("Rene do_search_spmap_continue last_valid_id %d %d\n", target_list[n].source[i].global_source_id, last_valid_id);
 	      if ( target_list[n].source[i].global_source_id == last_valid_id ) {
 		  target_list[n].source[i].local_source_id = -1;
 	      } else {
@@ -1017,9 +1215,8 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
 	      }
 	  }
 	  for ( i = 0; i < target_list[n].num_sources; ++i )
-
-	  remove_source ( target_list[n].source,
-			  &target_list[n].num_sources );
+              remove_source ( target_list[n].source,
+                             &target_list[n].num_sources );
       }
 
       else {
@@ -1322,6 +1519,7 @@ recv_callback_accepts ( struct communicator * comm,
 
 // -----------------------------------------------------------------------------
 
+// TODO: cleanup!
 static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
@@ -1343,9 +1541,10 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   method_spmap = (struct interpolation_method_spmap*)(method[0]);
 
   for ( unsigned n = 0; n < size_of_target_list; ++n ) {
-      target_list[n].num_sources = 0;
-      target_list[n].source = NULL;
-      target_list[n].source_size = 0;
+      target_list[n].num_sources   = 0;
+      target_list[n].source        = NULL;
+      target_list[n].source_size   = 0;
+      target_list[n].servant_ranks = NULL;
   }
 
   method_spmap->data_request = data_request;

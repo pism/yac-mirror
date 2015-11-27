@@ -62,7 +62,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 1
+#if 0
    { // spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -301,7 +301,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -482,6 +482,7 @@ int main (void) {
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
                                      global_ids[0], coordinates_x_tgt_point, coordinates_y_tgt_point,
                                      CELL, num_points, num_interpolated_points[0], 1);
+      printf ("Rene =====================================================\n");
 
       yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
                                      global_ids[1], coordinates_x_tgt_point, coordinates_y_tgt_point,
@@ -532,7 +533,7 @@ int main (void) {
 
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
-         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
+         if (ref_num_interpolated_points[j] == num_interpolated_points[j][0])
             PUT_ERR("wrong number of interpolated points\n");
 
          if (ref_global_ids[0] != global_ids[j][0])
@@ -584,7 +585,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with three source and two target processes
 
       // the global source domain is a 3x3 grid:

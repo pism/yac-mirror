@@ -1303,9 +1303,6 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
   if (data->plan_stack[0] != NULL) data->plan_stack++;
 
-  // struct interpolation_method_patch * method_patch;
-  // method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
-
   unsigned num_pointsets;
   unsigned points_idx;
 
