@@ -300,7 +300,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
+#if 0
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -586,7 +586,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with three source and two target processsses
 
       // the global source domain is a 3x3 grid:
@@ -882,7 +882,7 @@ int main (void) {
 
       unsigned ref_num_interpolated_points[NUM_SRC] = {4,0,0};
       int ref_global_ids[NUM_SRC][4] = {{0,1,2,3},{-1},{-1}};
-      double ref_out_data[NUM_SRC][4] = {{3,4,6,7},{-1,-1,-1,-1},{-1,-1,-1,-1}};
+      double ref_out_data[NUM_SRC][4] = {{12,9,15,9},{-1,-1,-1,-1},{-1,-1,-1,-1}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
 
@@ -896,9 +896,9 @@ int main (void) {
                PUT_ERR("wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
-            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 2.0e-1 ) {
+            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
                PUT_ERR("wrong result buffer\n");
-            // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+               // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
@@ -950,7 +950,7 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
@@ -1256,7 +1256,7 @@ int main (void) {
 
       unsigned ref_num_interpolated_points[NUM_SRC] = {2,0};
       int ref_global_ids[NUM_SRC][2] = {{0,2},{-1}};
-      double ref_out_data[NUM_SRC][2] = {{3,6},{-1}};
+      double ref_out_data[NUM_SRC][2] = {{21,24},{-1}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
 
@@ -1270,7 +1270,7 @@ int main (void) {
                PUT_ERR("wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
-            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > 2.0e-1 ) {
+            if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
                PUT_ERR("wrong result buffer\n");
                printf ( "results at (%d,%d) are %f %f \n",
                          i, j, send_buffer[j][i], ref_out_data[j][i] );
