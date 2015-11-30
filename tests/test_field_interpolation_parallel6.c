@@ -577,8 +577,7 @@ void submain_src(struct communicator * global_comm,
    yac_delete_grid(grid);
 
    // delete weight file
-   if (0) {
-   // if (my_rank == 0) {
+   if (my_rank == 0) {
      unlink(filename_in);
      unlink(filename_out);
    }

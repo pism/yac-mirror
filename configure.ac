@@ -1,5 +1,5 @@
 AC_PREREQ([2.61])
-AC_INIT([yac],[1.1.0],[hanke@dkrz.de])
+AC_INIT([yac],[1.2.0],[hanke@dkrz.de])
 AC_CONFIG_SRCDIR([src/grid.c])
 AC_CONFIG_AUX_DIR([config])
 AC_CONFIG_MACRO_DIR([m4])
@@ -209,6 +209,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/couple_config_test_3.xml                       \
         input/couple_config_test_4.xml                       \
         input/couple_config_test_5.xml                       \
+        input/couple_config_test_6.xml                       \
         input/couple_config_2_test_1.xml                     \
         input/coupling_toy.xml                               \
         input/coupling_aquaplanet.xml                        \
