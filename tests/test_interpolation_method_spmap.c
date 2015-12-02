@@ -259,11 +259,11 @@ int main (void) {
       if (ref_global_ids[0] != global_ids[0])
         PUT_ERR("wrong global id order\n");
 
-      if ( fabs(send_buffer[0]-ref_out_data[0]) > tol )
+      if ( fabs(send_buffer[0]-ref_out_data[0]) > tol ) {
         PUT_ERR("wrong result buffer\n");
-#ifdef VERBOSE
-      printf ("send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
-#endif
+        printf ("a) send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+      }
+
       //---------------
       // cleanup
       //---------------
@@ -300,7 +300,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    { // spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -539,9 +539,10 @@ int main (void) {
          if (ref_global_ids[0] != global_ids[j][0])
             PUT_ERR("wrong global id order\n");
 
-         if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol )
+         if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol ) {
             PUT_ERR("wrong result buffer\n");
-
+            printf ( "b) results at (%d,%d) are %f %f \n", i, j, send_buffer[j][0], ref_out_data[j] );
+         }
       }
 
       //---------------
@@ -898,7 +899,7 @@ int main (void) {
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
                PUT_ERR("wrong result buffer\n");
-               // printf ( "results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+               printf ( "c) results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
@@ -1272,7 +1273,7 @@ int main (void) {
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
                PUT_ERR("wrong result buffer\n");
-               printf ( "results at (%d,%d) are %f %f \n",
+               printf ( "d) results at (%d,%d) are %f %f \n",
                          i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }

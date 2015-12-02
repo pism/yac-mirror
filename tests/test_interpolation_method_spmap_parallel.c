@@ -36,10 +36,6 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
-#include <mpi.h>
-#endif
-
 #include "tests.h"
 
 #include "grid.h"
@@ -176,6 +172,18 @@ void source_main(struct communicator * global_comm,
       }
    }
 
+   double coordinates_x_src_points[4][4] = {{-2.5,-1.5,-0.5,0.5},{-0.5,0.5,1.5,2.5},
+                                            {-2.5,-1.5,-0.5,0.5},{-0.5,0.5,1.5,2.5}};
+   double coordinates_y_src_points[4][4] = {{-2.5,-1.5,-0.5},{-2.5,-1.5,-0.5},
+                                            {-1.5,-0.5,0.5,1.5},{-1.5,-0.5,0.5,1.5}};
+
+   for ( unsigned i = 0; i < 4; ++i ) {
+      for ( unsigned j = 0; j < 4; ++j ) {
+         coordinates_x_src_points[i][j] *= rad;
+         coordinates_y_src_points[i][j] *= rad;
+      }
+   }
+
    grid = yac_reg2d_grid_new(coordinates_x[my_source_rank],
                              coordinates_y[my_source_rank],
                              num_cells[my_source_rank], cyclic);
@@ -228,7 +236,9 @@ void source_main(struct communicator * global_comm,
 
    struct points cell_points;
 
-   yac_init_points(&cell_points, grid, CELL, NULL, NULL);
+   yac_init_points(&cell_points, grid, CELL,
+                   coordinates_x_src_points[my_source_rank],
+                   coordinates_y_src_points[my_source_rank]);
 
    //------------------------------------------
    // set up coupling point sets on source side
@@ -267,8 +277,8 @@ void source_main(struct communicator * global_comm,
    unsigned num_interpolated_points[1];
 
    for (unsigned i = 0; i < num_points[my_source_rank]; ++i) {
-      x_coordinates[i] = coordinates_x_tgt_cell_point[global_ids[my_source_rank][i]%5] * rad;
-      y_coordinates[i] = coordinates_y_tgt_cell_point[global_ids[my_source_rank][i]/5] * rad;
+      x_coordinates[i] = ( coordinates_x_tgt_cell_point[global_ids[my_source_rank][i]%5] * rad ) + 1.0e-12;
+      y_coordinates[i] = ( coordinates_y_tgt_cell_point[global_ids[my_source_rank][i]/5] * rad ) + 1.0e-12;
    }
 
    yac_do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
@@ -281,10 +291,10 @@ void source_main(struct communicator * global_comm,
    // do the interpolation
    //---------------------
 
-   double in_data_raw[4][2][24] = {{{4,5,6,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
-                                   {{16,17,18,22,23,24,28,29,30},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
-                                   {{16,17,18,22,23,24,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
-                                   {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
+   double in_data_raw[4][2][16] = {{{4,5,10,11,13,14,15,16,17},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
+                                  {{18},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
+                                  {{22,23,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
+                                  {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
    double * remote_data = in_data_raw[my_source_rank][0];
    double * subdomain_in_data = in_data_raw[my_source_rank][1];
    double ** in_data[2] = {&remote_data, &subdomain_in_data};
@@ -302,19 +312,19 @@ void source_main(struct communicator * global_comm,
 
    yac_get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
-   int ref_requested_global_ids[4][24] = {{3,4,5,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29},
-                                          {15,16,17,21,22,23,27,28,29},
-                                          {15,16,17,21,22,23,27,28,29},
-                                          {-1}};
-   int ref_requested_ranks[4][24] =      {{1,1,1,1,1,1,2,2,2,3,3,3,2,2,2,3,3,3,2,2,2,3,3,3},
-                                          {3,3,3,3,3,3,3,3,3},
-                                          {3,3,3,3,3,3,3,3,3},
-                                          {-1}};
+   int ref_requested_global_ids[4][9] = {{3,4,9,10,12,13,14,15,16},
+                                         {17},
+                                         {21,22,27,28,29},
+                                         {-1}};
+   int ref_requested_ranks[4][9] =      {{1,1,1,1,2,2,2,3,3},
+                                         {3},
+                                         {3,3,3,3},
+                                         {-1}};
 
    struct interpolation_method_data_request ref_data_request[4] =
-      {{24, ref_requested_global_ids[0], ref_requested_ranks[0]},
-       {9, ref_requested_global_ids[1], ref_requested_ranks[1]},
-       {9, ref_requested_global_ids[2], ref_requested_ranks[2]},
+      {{9, ref_requested_global_ids[0], ref_requested_ranks[0]},
+       {1, ref_requested_global_ids[1], ref_requested_ranks[1]},
+       {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
    unsigned ref_num_interpolated_points[4] = {12,3,8,2};
@@ -323,10 +333,10 @@ void source_main(struct communicator * global_comm,
                                      {15,16,17,18,20,21,22,23},
                                      {19,24}};
 
-   double ref_out_data[4][12] = {{4.5,5.5,6.5,7.5,10.5,11.5,12.5,13.5,16.5,17.5,18.5,19.5},
-                                 {8.5,14.5,20.5},
-                                 {22.5,23.5,24.5,25.5,25.5,26.5,27.5,28.5},
-                                 {26.5,29.5}};
+   double ref_out_data[4][12] = {{18,12,14,16,27,15,16,17},
+                                 {18,18},
+                                 {39,21,22,23,51,27,28,29},
+                                 {24,30}};
 
    check_data_request(data_request, &ref_data_request[my_source_rank], 1);
 
@@ -335,6 +345,8 @@ void source_main(struct communicator * global_comm,
      printf ( "wrong number of points [%d] : %d %d \n", my_source_rank,
               ref_num_interpolated_points[my_source_rank], num_interpolated_points[0]);
    }
+
+   double tol = 1.0e-14;
 
    for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
      if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i]) {
@@ -347,13 +359,23 @@ void source_main(struct communicator * global_comm,
 
      // in this test results should be identical, however on some systems it differs
      // in the last bits
-     double epsilon = 1.0e-14;
-     if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > epsilon ) {
+     if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > tol ) {
        PUT_ERR("wrong result buffer\n");
        printf ("wrong results           [%d] %d : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
    }
+
+   // reference sum
+
+   double reference_sum[4] = {135, 36, 240, 54};
+
+   double calculated_sum = 0;
+   for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i)
+       calculated_sum += send_buffer[i];
+
+   if ( fabs ( calculated_sum-reference_sum[my_source_rank] ) > tol )
+       PUT_ERR("wrong sum\n");
 
    //---------------
    // cleanup
@@ -519,16 +541,22 @@ check_data_request(struct interpolation_method_data_request * request,
 
    for (i = 0; i < num_points_per_subdomain; ++i) {
 
-      if (request[i].num_values != ref_request[i].num_values)
+      if (request[i].num_values != ref_request[i].num_values)  {
          PUT_ERR("wrong number of requested points\n");
+         printf ("check_data_request subdomain %d : num_values %d %d\n", i, request[i].num_values, ref_request[i].num_values);
+      }
 
       for (j = 0; j < ref_request[i].num_values; ++j) {
 
-         if (request[i].global_ids[j] != ref_request[i].global_ids[j])
+         if (request[i].global_ids[j] != ref_request[i].global_ids[j]) {
             PUT_ERR("wrong global_id requested\n");
+            printf ("check_data_request subdomain %d global_id %d : %d %d\n", i, j, request[i].global_ids[j], ref_request[i].global_ids[j]);
+         }
 
-         if (request[i].ranks[j] != ref_request[i].ranks[j])
+         if (request[i].ranks[j] != ref_request[i].ranks[j]) {
             PUT_ERR("point from wrong rank requested\n");
+            printf ("check_data_request subdomain %d rank %d : %d %d\n", i, j, request[i].ranks[j], ref_request[i].ranks[j]);
+         }
       }
    }
 }

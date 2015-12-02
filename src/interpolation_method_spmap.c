@@ -1,3 +1,4 @@
+#define DEBUG1
 /**
  * @file interpolation_method_spmap.c
  * @brief implementation of the n-Nearest Neighbour interpolation method
@@ -792,7 +793,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[1] = points_idx;
               curr_src_indices[2] = index;
 #ifdef DEBUG
-              printf ("generate_interpolation_plan_spmap remote results %d %d %d %d \n",
+              printf ("DEBUG: generate_interpolation_plan_spmap remote results %d: %d %d %d %d \n", target_list[i].global_target_id,
                        curr_src_indices[0], curr_src_indices[1], curr_src_indices[2], target_list[i].source[j].global_source_id);
 #endif
           } else {
@@ -802,7 +803,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[1] = points_idx;
               curr_src_indices[2] = target_list[i].source[j].local_source_id;
 #ifdef DEBUG
-              printf ("generate_interpolation_plan_spmap local results %d %d %d %d \n",
+              printf ("generate_interpolation_plan_spmap local results %d: %d %d %d %d \n", target_list[i].global_target_id,
                        curr_src_indices[0], curr_src_indices[1], curr_src_indices[2], target_list[i].source[j].global_source_id);
 #endif
           }
@@ -1405,7 +1406,10 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
         data->target_list[m].source[offset+i].local_source_id = -2;
         data->target_list[m].source[offset+i].rank = -1;
 #ifdef DEBUG
-        printf ("DEBUG: recv_callback_spmap_targets_cont unpack ranks %d %d\n",
+        printf ("DEBUG: recv_callback_spmap_targets_cont target ID %d has %d sources\n", data->target_list[m].global_target_id, offset);
+        printf ("DEBUG: recv_callback_spmap_targets_cont target ID %d : unpack source ID %d with ranks %d %d\n",
+		 data->target_list[m].global_target_id,
+		 data->target_list[m].source[offset+i].global_source_id,
                  data->target_list[m].source[offset+i].remote_rank,
                  data->target_list[m].source[offset+i].rank);
 #endif
@@ -1632,6 +1636,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       target_list[n].source        = NULL;
       target_list[n].source_size   = 0;
       target_list[n].servant_ranks = NULL;
+      target_list[n].global_target_id = global_target_ids[n];
   }
 
   struct interpolation_method_spmap * method_spmap;
@@ -1707,6 +1712,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
               src_cell.is_local = 0;
               src_cell.local_source_id = -1;
+              src_cell.global_source_id = global_source_ids[index];
               src_cell.remote_rank = rank;
               src_cell.rank = -1;
           } else {
@@ -1738,38 +1744,36 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
              for (unsigned n = 0; n < size_of_target_list; ++n ) {
 
-        	  target_list[n].global_target_id = global_target_ids[n];
-
                   // get this out of the loop and make an array target_xyz
                   double target_xyz[3];
                   LLtoXYZ( x_coordinates[n], y_coordinates[n], target_xyz );
-
                   double distance = get_vector_angle(source_xyz, target_xyz);
 
                   if ( distance < src_cell.distance ) {
                       n_target = n;
                       stored_target_id = global_target_ids[n];
-                      src_cell.distance = distance;
 #ifdef DEBUG
-                      printf ("DEBUG: do_search_interpolation_method_spmap checked distance %f %f\n", distance, src_cell.distance);
+                      printf ("DEBUG: do_search_interpolation_method_spmap checked distance [%d] %d : %f %f\n", n, stored_target_id, distance, src_cell.distance);
 #endif
-                  }
+                      src_cell.distance = distance;
 
-                  if ( distance == src_cell.distance &&
-                       stored_target_id > global_target_ids[n] ) {
+                  } else if ( distance == src_cell.distance ) {
+
+                    if (stored_target_id > global_target_ids[n]) {
                       n_target = n;
                       stored_target_id = global_target_ids[n];
                       src_cell.distance = distance;
 #ifdef DEBUG
-                      printf ("DEBUG: do_search_interpolation_method_spmap store equal\n");
+                      printf ("DEBUG: do_search_interpolation_method_spmap store equal [%d] %d: \n", n, stored_target_id);
 #endif
+                    }
                   }
 
              } // size_of_target_list
 
              if ( n_target < size_of_target_list ) {
 #ifdef DEBUG
-        	 printf ("DEBUG: do_search_interpolation_method_spmap store source cell %d on target %d\n",
+        	 printf ("DEBUG: do_search_interpolation_method_spmap initially store source cell %d on target %d\n",
 			 src_cell.global_source_id, target_list[n_target].global_target_id);
 #endif
                  src_cell.coordinate_x = x_coordinates[n_target];
