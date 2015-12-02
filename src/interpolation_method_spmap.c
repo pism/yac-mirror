@@ -130,36 +130,41 @@ struct interpolation_method_spmap {
    void (*finish_callback)(void * user_data); //!< callback routine that is called once the interpolation is finished
    void * finish_user_data;                   //!< user data that is passed to finish_callback
    struct global_search * search;             //!< global search object used a the basis for the interpolation
-   struct domain * domain;
-   struct points *** points;
-   struct mask *** masks;
-   unsigned num_pointsets;
+   struct domain * domain;                    //!< domain of the local process
+   struct points *** points;                  //!< source points to be used for the weight generation
+   struct mask *** masks;                     //!< mask to be used for the weight generation
+   unsigned num_pointsets;                    //!< number of point sets
    unsigned points_idx;                       //!< index of the points set of field that is to be used for the interpolation
-   struct interpolation_method_data_request ** data_request;
-   struct interpolation_method_spmap_tags tags;
-   unsigned use_source_mask;
+   struct interpolation_method_data_request ** data_request; //!< contains points required from other
+   struct interpolation_method_spmap_tags tags; //!< unique tags to handle the communication for spmapping
+   unsigned use_source_mask;                  //!< specifies how to handle masked source points
 };
 
 /**
- * contain the information for on source point that was found for a target point
+ * contains the information for one source point that was found for a target point
  */
+
 struct target_cell_results {
 
    double distance;           //!< distance between the source and target point in rad
-   double coordinate_x;
-   double coordinate_y;
+   double coordinate_x;       //!< x coordinates of the source points
+   double coordinate_y;       //!< y coordinates of the source points
    int global_source_id;      //!< global id of the source point
    int local_source_id;       //!< local id of the source point
 
    int is_local;              //!< true if the point is available in the local domain
    int rank;                  //!< rank when locally available
    int remote_rank;           //!< rank if local source cell is in halo
-   unsigned subdomain_id;
+   unsigned subdomain_id;     //!< handle to the grid struct (returned from \ref yac_cdef_subdomain)
 } data;          //!< specific information on the source point (depends on
                  //!< whether the point is locally available or not)
 
+/**
+ * contains the information for one target cells about assigned source cells
+ */
+
 struct target_mapping {
-  int cell_can_be_interpolated;
+  int cell_can_be_interpolated;        //!< .true. when target cell get assigned to at least one source cell
   int global_target_id;                //!< global id of the target point
   unsigned num_sources;                //!< number of source cells for a particular target
   unsigned source_size;                //!< number of source cells for a particular target
@@ -177,6 +182,10 @@ struct target_mapping {
                                        //!< only available on the respective master)
 };
 
+/**
+ * storage for exchange amongst source processes
+ */
+
 struct send_buffer {
   unsigned num_target_cells;        //!< number of target cells to be sent
   unsigned buffer_array_size;       //!< size of buffer
@@ -191,10 +200,14 @@ struct send_buffer {
                                     //!< - number of source cells
 };
 
+/**
+ * contains the temporary and final results of the spmapping
+ */
+
 struct search_data_spmap {
 
-  struct interpolation_method ** method_stack;
-  struct interpolation_plan_element ** plan_stack;
+  struct interpolation_method ** method_stack;      //!< current method (spmapping) of plan stack handled here
+  struct interpolation_plan_element ** plan_stack;  //!< stack containing all interpolation plans to be executed
 
   int * global_ids;                                 //!< global ids of target cells that are to be
                                                     //!< interpolated by the local process
@@ -214,14 +227,14 @@ struct search_data_spmap {
 };
 
 struct local_point {
-  int global_source_id;
-  unsigned target_idx;
-  unsigned source_idx;
+  int global_source_id;                             //!< global id of local source cell
+  unsigned target_idx;                              //!< array index
+  unsigned source_idx;                              //!< array index
 };
 
 struct temp_recv_spmap_targets {
   struct search_data_spmap * data;
-  unsigned num_target_cells;
+  unsigned num_target_cells;                        //!< number of received target cells
 };
 
 static void
@@ -266,6 +279,9 @@ get_local_point_ids(struct grid * grid, unsigned * cell_id,
          return NULL;
    };
 }
+
+// Generation of tags
+// -----------------------------------------------------------------------------
 
 static void
 generate_tag_string(char * buf,  size_t buffer_size,
@@ -358,7 +374,10 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
    free(str_buf);
 }
 
-static int
+// Some auxiliary functions of a more generic character
+// -----------------------------------------------------------------------------
+
+static int inline
 compare_local_points(const void * a, const void * b) {
 
   return ((struct local_point *)a)->global_source_id -
@@ -369,6 +388,7 @@ compare_local_points(const void * a, const void * b) {
  * search for result source points for which the local_id and subdomain_id
  * is not available
  */
+
 static void
 detect_local_points(struct search_data_spmap * data) {
 
@@ -492,6 +512,19 @@ detect_local_points(struct search_data_spmap * data) {
 
 // -----------------------------------------------------------------------------
 
+/**
+ * Check for source points that are required for the interpolation, which are located on
+ * other source processes or on another local subdomain (which the target point is
+ * not assigned to).
+ *
+ * @param[in] len  size of list
+ * @param[in] list list of integer numbers
+ * @param[in] list_req list element for which the index is requested
+ *
+ * @return returns the index of list containing list_req
+ *
+ */
+
 static int
 index_location_spmap ( unsigned len, int * list, int list_req ) {
 
@@ -532,6 +565,75 @@ index_location_spmap ( unsigned len, int * list, int list_req ) {
 
 // -----------------------------------------------------------------------------
 
+static int
+compare_sources(const void * a, const void * b) {
+
+   struct target_cell_results * w_a = (struct target_cell_results *)a;
+   struct target_cell_results * w_b = (struct target_cell_results *)b;
+
+   int ret = w_a->global_source_id - w_b->global_source_id;
+
+   if (ret == 0) ret = w_a->local_source_id - w_b->local_source_id;
+
+   return ret;
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+
+   unsigned i, j;
+
+   if (*curr_length > 0) {
+
+      for (i = 0; i < *curr_length; ++i)
+         if (a[i] >= element) break;
+
+      // if the element is already in the array
+      if ((i != *curr_length) && (a[i] == element)) return;
+
+      // copy new element into array and move bigger elements one position up
+      for (j = *curr_length; j > i; --j) {
+
+         a[j] = a[j-1];
+      }
+
+      a[i] = element;
+
+      // increase array length indicator
+      ++(*curr_length);
+
+   } else {
+
+      a[0] = element;
+      *curr_length = 1;
+
+   }
+}
+
+// -----------------------------------------------------------------------------
+
+static unsigned inline
+translate_rank(unsigned rank, unsigned * ranks) {
+
+   unsigned translated_rank = ranks[rank];
+   if (translated_rank == -1)
+      yac_internal_abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
+
+   return translated_rank;
+}
+
+// -----------------------------------------------------------------------------
+
+static int inline
+compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
+// -----------------------------------------------------------------------------
+
 /**
  * Check for source points that are required for the interpolation, which are located on
  * other source processes or on another local subdomain (which the target point is
@@ -545,6 +647,7 @@ index_location_spmap ( unsigned len, int * list, int list_req ) {
  *                               remote point
  * @param[in]  data              basic search data (see \ref search_data_spmap)
  */
+
 static void
 check_for_remote_points ( unsigned * num_remote_points,
                          int ** remote_points,
@@ -604,12 +707,20 @@ check_for_remote_points ( unsigned * num_remote_points,
   yac_quicksort_index ( *remote_points, *num_remote_points, *remote_point_ranks );
 }
 
+// The main routines
 // -----------------------------------------------------------------------------
 
 /**
  * generates the interpolation plan based on the results \n
  * uses a wpointsum as for the interpolation plan
+ *
+ * @param[in] data               basic search data (see \ref search_data_spmap)
+ * @param[in] remote_points      global ids of source points, required for
+ *                               the interpolation, that are located on
+ *                               remote source domains
+ * @param[in] num_remote_points  number of points in remote_points
  */
+
 static struct interpolation_plan_element *
 generate_interpolation_plan_spmap(struct search_data_spmap * data,
                                   int * remote_points,
@@ -733,7 +844,8 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    return plan;
 }
 
-//! constructor for a nearest neighbour interpolation method
+// -----------------------------------------------------------------------------
+
 struct interpolation_method *
 yac_new_interpolation_method_spmap_mask(struct global_search * search,
                                         struct domain * domain,
@@ -780,7 +892,8 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
    return (struct interpolation_method *)method;
 }
 
-//! constructor for a nearest neighbour interpolation method
+// -----------------------------------------------------------------------------
+
 struct interpolation_method *
 yac_new_interpolation_method_spmap(struct global_search * search,
                                    struct domain * domain,
@@ -796,6 +909,7 @@ yac_new_interpolation_method_spmap(struct global_search * search,
       search, domain, stack_name, points, masks, num_pointsets, points_idx,
       use_source_mask);
 }
+
 // -----------------------------------------------------------------------------
 
 /**
@@ -809,7 +923,9 @@ yac_new_interpolation_method_spmap(struct global_search * search,
  * @param[in] global_ids_to_be_removed array with global ids of target cells
  *                                     that are to be removed from the local list
  * @param[in] data                     basic search data (see \ref search_data_patch)
+ *
  */
+
 static void
 remove_target_points ( unsigned num_targets_to_be_removed,
                        int * global_ids_to_be_removed,
@@ -867,11 +983,19 @@ remove_target_points ( unsigned num_targets_to_be_removed,
       data->size_of_target_list = new_num_targets;
    }
 }
+
 // -----------------------------------------------------------------------------
 
 /** reorders the arrays global_ids, x_coordinates and y_coordinates such
  * that the cells specified in the put_to_front array are at the
  * beginning of the three arrays
+ *
+ * @param[in] global_ids    list global_ids global target IDs that are to be removed
+ * @param[in] x_coordinates list of x_coordinates that are to be removed
+ * @param[in] y_coordinates list of y_coordinates that are to be removed
+ * @param[in] target_list   target list which get reduced
+ * @param[in] num_cells_to_front number of target cells to be removed
+ *
  */
 
 static void
@@ -900,26 +1024,6 @@ reorder_target_points ( int * global_ids, double * x_coordinates, double * y_coo
          target_list[j]   = temp_target_list;
       }
    }
-}
-
-// -----------------------------------------------------------------------------
-
-static unsigned inline
-translate_rank(unsigned rank, unsigned * ranks) {
-
-   unsigned translated_rank = ranks[rank];
-   if (translated_rank == -1)
-      yac_internal_abort_message("ERROR: could not translate rank\n", __FILE__, __LINE__);
-
-   return translated_rank;
-}
-
-// -----------------------------------------------------------------------------
-
-static int
-compare_int(const void * a, const void * b) {
-
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
 // -----------------------------------------------------------------------------
@@ -1042,59 +1146,11 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
 
 // -----------------------------------------------------------------------------
 
-static int
-compare_sources(const void * a, const void * b) {
-
-   struct target_cell_results * w_a = (struct target_cell_results *)a;
-   struct target_cell_results * w_b = (struct target_cell_results *)b;
-
-   int ret = w_a->global_source_id - w_b->global_source_id;
-
-   if (ret == 0) ret = w_a->local_source_id - w_b->local_source_id;
-
-   return ret;
-}
-
-// -----------------------------------------------------------------------------
-
-static void
-insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
-
-   unsigned i, j;
-
-   if (*curr_length > 0) {
-
-      for (i = 0; i < *curr_length; ++i)
-         if (a[i] >= element) break;
-
-      // if the element is already in the array
-      if ((i != *curr_length) && (a[i] == element)) return;
-
-      // copy new element into array and move bigger elements one position up
-      for (j = *curr_length; j > i; --j) {
-
-         a[j] = a[j-1];
-      }
-
-      a[i] = element;
-
-      // increase array length indicator
-      ++(*curr_length);
-
-   } else {
-
-      a[0] = element;
-      *curr_length = 1;
-
-   }
-}
-
-// -----------------------------------------------------------------------------
-
 /** remove duplicated temporary source entries and those
  *  which have been marked as local_source_id = -1
  *
  */
+
 static void
 remove_source ( struct target_cell_results *sources, unsigned *num_sources ) {
 
@@ -2033,6 +2089,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                               domain_comm, user_data, recv_callback_spmap_targets, NULL,
                               MSG_PRIO_HIGH );
    }
+
    // do_search_final_spmap and do_search_interpolation_method_spmap_continue
    // are called by the callback function in case
    // messages have to be processed from other source ranks. If no messages
@@ -2052,6 +2109,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
  * blocking routine that ensures that the search is finished and everything
  * is cleaned up
  */
+
 static void
 enddef_interpolation_method_spmap(struct interpolation_method ** method) {
 #ifdef DEBUG
@@ -2090,7 +2148,7 @@ delete_interpolation_method_spmap(struct interpolation_method * method) {
 }
 
  static struct global_search *
- get_global_search(struct interpolation_method * method) {
+ get_global_search ( struct interpolation_method * method ) {
 
    return ((struct interpolation_method_spmap*)(method))->search;
  }
