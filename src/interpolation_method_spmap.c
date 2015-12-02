@@ -233,9 +233,6 @@ recv_callback_spmap_targets ( struct communicator * comm,
                               struct comm_message msg,
                               void * user_data );
 
-#define RESULTS_MSG_TYPE 0
-#define SEARCH_REQUEST_MSG_TYPE 1
-
 static unsigned
 get_num_cell_data_points(struct grid * grid, unsigned cell_id,
                          enum yac_location location) {
@@ -1559,7 +1556,6 @@ recv_callback_accepts ( struct communicator * comm,
 
 // -----------------------------------------------------------------------------
 
-// TODO: cleanup!
 static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
@@ -1573,12 +1569,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                   "(x_coordinates == NULL || y_coordinates == NULL)",
                   __FILE__, __LINE__);
 
-  num_mapped_target_cells[0] = 0;
-
   struct target_mapping * target_list = malloc ( size_of_target_list * sizeof(*target_list));
-
-  struct interpolation_method_spmap * method_spmap;
-  method_spmap = (struct interpolation_method_spmap*)(method[0]);
 
   for ( unsigned n = 0; n < size_of_target_list; ++n ) {
       target_list[n].num_sources   = 0;
@@ -1587,6 +1578,9 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       target_list[n].servant_ranks = NULL;
   }
 
+  struct interpolation_method_spmap * method_spmap;
+
+  method_spmap = (struct interpolation_method_spmap*)(method[0]);
   method_spmap->data_request = data_request;
 
   struct domain * domain = method_spmap->domain;
@@ -1596,7 +1590,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   struct mask *** masks = method_spmap->masks;
 
   unsigned points_idx = method_spmap->points_idx;
-  unsigned num_source_cells;
   unsigned num_served_source_cells = 0;
 
   struct communicator * domain_comm =
@@ -1604,7 +1597,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
   unsigned domain_comm_size = yac_get_comm_size(domain_comm);
 
-  // for all source points
+  // find targets for all source points
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
 
       if ( points[subdomain_id][points_idx] == NULL )
@@ -1621,7 +1614,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       int const * global_source_ids = yac_get_global_ids(domain, subdomain_id, location);
 
       struct grid * grid = yac_get_subdomain_grid ( *domain, subdomain_id );
-      num_source_cells = yac_get_num_grid_cells ( grid );
+      unsigned num_source_cells = yac_get_num_grid_cells ( grid );
 
       struct target_cell_results src_cell;
 
@@ -1669,6 +1662,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
               src_cell.remote_rank = -1;
           }
 
+          src_cell.distance = 9.0;
+
           // we ignore halo source cells
 
           if ( src_cell.is_local ) {
@@ -1680,12 +1675,9 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
               LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
 
-              src_cell.distance = 9.0;
-
               // Loop over all target cells
 
              int n_target = size_of_target_list;
-             double distance;
              int stored_target_id = -1;
 
              for (unsigned n = 0; n < size_of_target_list; ++n ) {
@@ -1696,7 +1688,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                   double target_xyz[3];
                   LLtoXYZ( x_coordinates[n], y_coordinates[n], target_xyz );
 
-                  distance = get_vector_angle(source_xyz, target_xyz);
+                  double distance = get_vector_angle(source_xyz, target_xyz);
 
                   if ( distance < src_cell.distance ) {
                       n_target = n;
@@ -1724,7 +1716,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
         	 printf ("DEBUG: do_search_interpolation_method_spmap store source cell %d on target %d\n",
 			 src_cell.global_source_id, target_list[n_target].global_target_id);
 #endif
-                 src_cell.distance = distance;
                  src_cell.coordinate_x = x_coordinates[n_target];
                  src_cell.coordinate_y = y_coordinates[n_target];
 
@@ -1764,6 +1755,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       global_to_domain_ranks[domain_to_global_ranks[i]] = i;
     free(domain_to_global_ranks);
   }
+
+  num_mapped_target_cells[0] = 0;
 
   for (unsigned n = 0; n < size_of_target_list; ++n ) {
 
