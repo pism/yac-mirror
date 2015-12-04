@@ -62,8 +62,6 @@ void target_main(struct communicator * global_comm,
 void source_main(struct communicator * global_comm,
                  struct communicator * source_comm);
 
-double ref_value ( unsigned i, unsigned j, unsigned polynom_order, unsigned gauss_order );
-
 int main (void) {
 
 #ifndef USE_MPI
