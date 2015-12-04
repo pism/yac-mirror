@@ -43,7 +43,8 @@ EXTRA_DIST=             \
 	dummy_io_c.c          \
 	dummy_ocean.F90       \
 	dummy_ocean_c.c       \
-	toy_coupling.c
+	toy_coupling.c        \
+	toy_common.h
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
