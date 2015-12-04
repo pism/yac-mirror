@@ -1,4 +1,3 @@
-#define DEBUG1
 /**
  * @file interpolation_method_spmap.c
  * @brief implementation of the n-Nearest Neighbour interpolation method
