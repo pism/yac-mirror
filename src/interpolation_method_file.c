@@ -1215,7 +1215,7 @@ setup_dist_src_indices(struct intermediate_method_file_data * temp_data) {
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
   struct domain * domain = temp_data->method_file->domain;
-  enum location location = temp_data->method_file->location;
+  enum yac_location location = temp_data->method_file->location;
 
   // distribute all non-halo global source indices among the source processes
   unsigned num_subdomains = yac_get_num_subdomains(domain);
