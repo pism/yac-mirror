@@ -130,7 +130,7 @@ program test_def_points
 
   call start_test("def_points")
 
-  location = 0 ! one point per cell (see definition of enum location in points.h)
+  location = 0 ! one point per cell (see definition of enum yac_location in points.h)
 
   x_points(1) =   0.0
   y_points(1) =   0.5

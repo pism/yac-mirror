@@ -400,6 +400,7 @@ reorder_target_points(struct interpolation_method_file * method_file,
 
       case (0):
         ++tmp_num_remaining_points;
+        break;
       case ((unsigned)-1):
         break;
       default:
@@ -437,6 +438,7 @@ reorder_target_points(struct interpolation_method_file * method_file,
           new_y_coordinates[remaining_offset] = method_file->y_coordinates[i];
         }
         ++remaining_offset;
+        break;
       case ((unsigned)-1):
         break;
       default:
@@ -479,7 +481,7 @@ lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
                             unsigned * local_src_ids) {
 
   int * sorted_src_indices = malloc(num_links * sizeof(*sorted_src_indices));
-  unsigned * orig_pos = malloc(num_links * sizeof(*orig_pos));
+  int * orig_pos = malloc(num_links * sizeof(*orig_pos));
 
   unsigned num_local_src_indices = 0;
 
@@ -1215,7 +1217,7 @@ setup_dist_src_indices(struct intermediate_method_file_data * temp_data) {
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
   struct domain * domain = temp_data->method_file->domain;
-  enum location location = temp_data->method_file->location;
+  enum yac_location location = temp_data->method_file->location;
 
   // distribute all non-halo global source indices among the source processes
   unsigned num_subdomains = yac_get_num_subdomains(domain);
@@ -1226,7 +1228,7 @@ setup_dist_src_indices(struct intermediate_method_file_data * temp_data) {
                              yac_get_num_total_halo_points(domain, i, location);
 
   int * src_indices = malloc(total_num_src_indices * sizeof(*src_indices));
-  unsigned * ranks = malloc(total_num_src_indices * sizeof(*ranks));
+  int * ranks = malloc(total_num_src_indices * sizeof(*ranks));
   unsigned * num_points_per_rank =
     calloc(comm_size, sizeof(*num_points_per_rank));
 
