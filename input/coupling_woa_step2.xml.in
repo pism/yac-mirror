@@ -61,10 +61,11 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -77,6 +78,7 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
                         
                         <transient_couple transient_id="2">
@@ -86,10 +88,11 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -101,7 +104,8 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
-                        </transient_couple>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                         </transient_couple>
                         
                         <transient_couple transient_id="3">
                                 <source component_ref="2" transient_grid_ref="3" />
@@ -110,10 +114,11 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -130,7 +135,8 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
-                        </transient_couple>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                         </transient_couple>
                         
                         <transient_couple transient_id="4">
                                 <source component_ref="2" transient_grid_ref="4" />
@@ -139,10 +145,11 @@
                                         <source>2</source>
                                         <target>2</target>
                                         <coupling_period operation="accumulate">2</coupling_period>
-                                        <lag>0</lag>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
@@ -158,7 +165,8 @@
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
-                        </transient_couple>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                         </transient_couple>
                  </couple>
 
         </couples>
