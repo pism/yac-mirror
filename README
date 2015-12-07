@@ -1,0 +1,62 @@
+
+I.) Building YAC
+----------------
+
+Examples on how to configure and build yac are provided on
+
+https://doc.redmine.dkrz.de/YAC/html/index.html
+
+See "Related Pages",
+    - "Configuration examples for different systems"
+
+
+1.) autoreconf
+2.) configure ...
+3.) make
+
+
+II.) Testing YAC
+----------------
+
+"make check" will run the test suite.
+
+
+In the examples directory you can try
+
+   mpirun -n 1 dummy_atmosphere_c.x : -n 1 dummy_ocean_c.x : -n 1 dummy_io_c.x
+
+or its Fortran equivalent
+
+   mpirun -n 1 dummy_atmosphere.x : -n 1 dummy_ocean.x : -n 1 dummy_io.x
+
+Several combinations of toy models are available in the examples directory as well
+
+Any one of the toy ocean models 
+- toy_mpiom_ocn.x
+- toy_reg2d_ocn.x
+- toy_icon_ocn.x
+
+can be coupled to any for the toy atmosphere models
+- toy_reg2d_atm.x
+- toy_icon_atm.x
+
+e.g.
+
+   mpirun -n 4 toy_reg2d_atm.x : -n 8 toy_mpiom_ocn.x
+
+
+III.) Access to the GUI
+-----------------------
+
+https://doc.redmine.dkrz.de/YAC/html/index.html
+
+See "Related Pages",
+"Description of how to build and run the Java GUI"
+
+
+IV:) Contact
+------------
+
+Moritz Hanke - hanke at dkrz.de
+Rene Redler  - rene.redler at mpimet.mpg.de
+
