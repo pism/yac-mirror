@@ -22,7 +22,7 @@ rm -f yac-distribution.sh
 
 # b) clean up example directory
 
-rm -f examples/*woa* examples/task_list.c *.sh
+rm -f *.sh
 
 # c) process manual and clean up gui manual directory
 
