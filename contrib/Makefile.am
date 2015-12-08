@@ -10,5 +10,13 @@ libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	      \
                       generate_cubed_sphere.c generate_cubed_sphere.h	    \
                       vtk_output.c vtk_output.h
 
+noinst_PROGRAMS = weights2vtk.x
+
+LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+
 AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE)
+
+weights2vtk_x_LDADD = libgridio.a $(LDADD)
+
+weights2vtk_x_SOURCES = weights2vtk.c
 
