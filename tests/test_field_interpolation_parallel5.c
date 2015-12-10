@@ -471,9 +471,10 @@ void submain_src(struct communicator * global_comm,
 
       struct interpolation_method * method_file, * method_avg;
 
+      enum yac_location locations[1] = {CORNER};
       method_file =
-        yac_new_interpolation_method_file(search, &domain, "file/avg stack", 1, 0,
-                                          CORNER, "weight_file_in.nc");
+        yac_new_interpolation_method_file(search, &domain, "file/avg stack",
+                                          locations, 1, "weight_file_in.nc");
       method_avg =
         yac_new_interpolation_method_avg_mask(search, &domain, "file/avg stack",
                                               points_set, NULL, 1, 0, 0, 0, 0);
@@ -582,15 +583,17 @@ write_weight_file(char const * file_name, int * src_id, int * tgt_id,
   status = nc_create(file_name, NC_CLOBBER, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
-  int dim_weight_id[2];
+  int dim_weight_id[3];
 
   // define map size dimensions
   status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
   if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "num_src_fields", 1, &dim_weight_id[2]);
+  if (status != NC_NOERR) handle_error(status);
 
-  int var_src_add_id, var_dst_add_id, var_weight_id;
+  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id;
 
   // define mapping array
   status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
@@ -599,9 +602,15 @@ write_weight_file(char const * file_name, int * src_id, int * tgt_id,
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
   if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1,
+                      &dim_weight_id[2], &var_num_links_id);
+  if (status != NC_NOERR) handle_error(status);
 
   // end definition
   status = nc_enddef(ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_put_var_int(ncid, var_num_links_id, &num_links);
   if (status != NC_NOERR) handle_error(status);
 
   // write mapping data

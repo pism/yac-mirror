@@ -83,7 +83,9 @@ static struct interpolation_method_vtable
 struct interpolation_method_file_tags {
 
   unsigned tgt_indices_alltoall;
-  unsigned src_indices_alltoall;
+  unsigned src_indices_alltoall_cell;
+  unsigned src_indices_alltoall_corner;
+  unsigned src_indices_alltoall_edge;
   unsigned link_data_alltoall_1;
   unsigned link_data_alltoall_2;
   unsigned results_alltoall;
@@ -91,8 +93,14 @@ struct interpolation_method_file_tags {
 
 struct link_data {
   int src_idx, tgt_idx;
-  unsigned rank;
+  unsigned rank, points_idx;
   double weight;
+};
+
+struct link_data_reorder {
+  int src_idx;
+  unsigned points_idx;
+  unsigned orig_pos;
 };
 
 struct dist_link_data {
@@ -108,6 +116,7 @@ struct index_data {
 struct dist_index_data {
   struct index_data * data;
   unsigned count;
+  enum yac_location location;
 };
 
 struct intermediate_method_file_data {
@@ -115,7 +124,8 @@ struct intermediate_method_file_data {
   struct interpolation_method_file * method_file;
   struct communicator * comm;
   struct dist_link_data dist_link_data;
-  struct dist_index_data dist_src_indices;
+  struct dist_index_data * dist_src_indices;
+  unsigned num_locations;
 };
 
 struct interpolation_method_file {
@@ -125,9 +135,8 @@ struct interpolation_method_file {
   void * finish_user_data;
   struct global_search * search;
   struct domain * domain;
+  enum yac_location * locations;
   unsigned num_pointsets;
-  unsigned points_idx;
-  enum yac_location location;
   struct interpolation_method_file_tags tags;
 
   struct interpolation_method ** method_stack;
@@ -155,14 +164,13 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                                 char const * target_domain_name,
                                 char const * file_name,
                                 char const * stack_name,
-                                int points_idx,
                                 int unique_interpolation_method_id,
                                 char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%d%s", tag_base_str,
                       source_domain_name, target_domain_name, file_name,
-                      stack_name, points_idx, unique_interpolation_method_id,
+                      stack_name, unique_interpolation_method_id,
                       tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
@@ -177,11 +185,13 @@ generate_interpolation_method_file_tag(
 
    char const * str_base_str                   = "interpolation method file";
 
-   char const * str_tgt_indices_alltoall = "target indices alltoall";
-   char const * str_src_indices_alltoall = "source indices alltoall";
-   char const * str_link_data_alltoall_1 = "link data alltoall 1";
-   char const * str_link_data_alltoall_2 = "link_data alltoall 2";
-   char const * str_results_alltoall     = "results alltoall";
+   char const * str_tgt_indices_alltoall        = "target indices alltoall";
+   char const * str_src_indices_alltoall_cell   = "source indices alltoall cell";
+   char const * str_src_indices_alltoall_corner = "source indices alltoall corner";
+   char const * str_src_indices_alltoall_edge   = "source indices alltoall edge";
+   char const * str_link_data_alltoall_1        = "link data alltoall 1";
+   char const * str_link_data_alltoall_2        = "link_data alltoall 2";
+   char const * str_results_alltoall            = "results alltoall";
 
    struct global_search * search;
 
@@ -199,7 +209,7 @@ generate_interpolation_method_file_tag(
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_tgt_indices_alltoall);
+   max_tag_strlen = strlen(str_src_indices_alltoall_corner);
 
    unsigned max_str_buf_size;
 
@@ -215,35 +225,49 @@ generate_interpolation_method_file_tag(
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, file_name, stack_name, method->points_idx,
+                       target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_tgt_indices_alltoall);
    tags->tgt_indices_alltoall = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, file_name, stack_name, method->points_idx,
+                       target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
-                       str_src_indices_alltoall);
-   tags->src_indices_alltoall = yac_get_unique_comm_tag(comm, str_buf);
+                       str_src_indices_alltoall_cell);
+   tags->src_indices_alltoall_cell = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, file_name, stack_name, method->points_idx,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_src_indices_alltoall_corner);
+   tags->src_indices_alltoall_corner = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_src_indices_alltoall_edge);
+   tags->src_indices_alltoall_edge = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_1);
    tags->link_data_alltoall_1 = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, file_name, stack_name, method->points_idx,
+                       target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_2);
    tags->link_data_alltoall_2 = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, file_name, stack_name, method->points_idx,
+                       target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_results_alltoall);
@@ -270,7 +294,11 @@ static int compare_link_data_tgt_idx (const void* a, const void* b) {
 
 static int compare_link_data_src_idx (const void* a, const void* b) {
 
-  return (((struct link_data*)a)->src_idx - ((struct link_data*)b)->src_idx);
+  if (((struct link_data*)a)->points_idx != ((struct link_data*)b)->points_idx)
+    return (((struct link_data*)a)->points_idx -
+            ((struct link_data*)b)->points_idx);
+  else
+    return (((struct link_data*)a)->src_idx - ((struct link_data*)b)->src_idx);
 }
 
 static int compare_link_data_rank (const void* a, const void* b) {
@@ -318,36 +346,79 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   if (status != NC_NOERR) handle_error(status);
 
   int dimid;
-  size_t dimlen;
+  size_t num_wgts;
   status = nc_inq_dimid(ncid, "num_wgts", &dimid);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &dimlen);
+  status = nc_inq_dimlen(ncid, dimid, &num_wgts);
   if (status != NC_NOERR) handle_error(status);
-  if (dimlen != 1)
+  if (num_wgts != 1)
       yac_internal_abort_message("ERROR(read_link_data): YAC only supports "
                                  "num_wgts == 1", __FILE__, __LINE__);
 
   // get number of links from file
+  size_t num_links_in_file;
   status = nc_inq_dimid(ncid, "num_links", &dimid);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &dimlen);
+  status = nc_inq_dimlen(ncid, dimid, &num_links_in_file);
   if (status != NC_NOERR) handle_error(status);
-  if (dimlen == 0)
+  if (num_links_in_file == 0)
       yac_internal_abort_message("ERROR(read_link_data): no links defined",
                                  __FILE__, __LINE__);
 
-  unsigned local_size = (dimlen + num_io_procs - 1) / num_io_procs;
+  // get number of pointsets
+  size_t num_pointsets;
+  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_pointsets);
+  if (status != NC_NOERR) handle_error(status);
+  if (num_pointsets == 0)
+      yac_internal_abort_message("ERROR(read_link_data): no point sets",
+                                 __FILE__, __LINE__);
 
-  size_t offset = MIN(local_size * io_idx, dimlen);
-  size_t count = MAX(MIN(local_size, dimlen - local_size * io_idx), 0);
+  unsigned local_size = (num_links_in_file + num_io_procs - 1) / num_io_procs;
+
+  size_t offset = MIN(local_size * io_idx, num_links_in_file);
+  size_t count = MAX(MIN(local_size, num_links_in_file - local_size * io_idx), 0);
 
   *num_links = count;
 
   *links = malloc(count * sizeof(**links));
 
-  int * address = malloc(count * sizeof(*address));
-
   int var_id;
+
+  int * num_links_per_pointset =
+    malloc(num_pointsets * sizeof(*num_links_per_pointset));
+  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, num_links_per_pointset);
+  if (count > 0) {
+    unsigned points_idx = 0, points_idx_offset = 0;
+    while ((points_idx < num_pointsets) &&
+           (points_idx_offset + num_links_per_pointset[points_idx] < offset)) {
+
+      points_idx_offset += num_links_per_pointset[points_idx];
+      ++points_idx;
+    };
+    if (points_idx >= num_pointsets)
+      yac_internal_abort_message(
+        "ERROR(read_link_data): problem in num_links_per_src_field", __FILE__,
+        __LINE__);
+    {
+      unsigned k = 0;
+      unsigned pointset_off = offset - points_idx_offset;
+      for (; (points_idx < num_pointsets) && (k < count);
+           pointset_off = 0, ++points_idx) {
+
+        for (; (pointset_off < num_links_per_pointset[points_idx]) && (k < count);
+             ++pointset_off, ++k) {
+          (*links)[k].points_idx = points_idx;
+        }
+      }
+    }
+  }
+  free(num_links_per_pointset);
+
+  int * address = malloc(count * sizeof(*address));
   status = nc_inq_varid(ncid, "src_address", &var_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_get_vara_int(ncid, var_id, &offset, &count, address);
@@ -467,6 +538,15 @@ reorder_target_points(struct interpolation_method_file * method_file,
   free(new_y_coordinates);
 }
 
+static int compare_link_data_reorder (const void* a, const void* b) {
+
+  if (((struct link_data_reorder*)a)->points_idx !=
+      ((struct link_data_reorder*)b)->points_idx)
+    return (((struct link_data_reorder*)a)->points_idx -
+            ((struct link_data_reorder*)b)->points_idx);
+  return ((struct link_data_reorder*)a)->src_idx - ((struct link_data_reorder*)b)->src_idx;
+}
+
 /**
  * determines for all given local source indices the matching subdomain id and
  * local id
@@ -476,70 +556,87 @@ reorder_target_points(struct interpolation_method_file * method_file,
 static void
 lookup_local_global_src_ids(struct link_data * links, unsigned num_links,
                             unsigned rank, struct domain * domain,
-                            enum yac_location location,
+                            enum yac_location * locations, unsigned num_pointsets,
                             unsigned * subdomain_ids,
                             unsigned * local_src_ids) {
 
-  int * sorted_src_indices = malloc(num_links * sizeof(*sorted_src_indices));
-  int * orig_pos = malloc(num_links * sizeof(*orig_pos));
+  if (num_links == 0) return;
 
   unsigned num_local_src_indices = 0;
+
+  struct link_data_reorder * links_reorder =
+    malloc(num_links * sizeof(*links_reorder));
 
   for (unsigned i = 0; i < num_links; ++i) {
 
     if (links[i].rank == rank) {
 
-      sorted_src_indices[num_local_src_indices] = links[i].src_idx;
-      orig_pos[num_local_src_indices] = i;
+      links_reorder[num_local_src_indices].src_idx = links[i].src_idx;
+      links_reorder[num_local_src_indices].points_idx = links[i].points_idx;
+      links_reorder[num_local_src_indices].orig_pos = i;
       num_local_src_indices++;
       links[i].rank = -1;
     } else
       subdomain_ids[i] = -1;
   }
 
-  yac_quicksort_index(sorted_src_indices, num_local_src_indices, orig_pos);
+  if (num_local_src_indices == 0) {
+    free(links_reorder);
+    return;
+  }
+
+  qsort(links_reorder, num_local_src_indices, sizeof(*links_reorder),
+        compare_link_data_reorder);
+
+  unsigned * num_local_points_per_pointset =
+    calloc(num_pointsets, sizeof(*num_local_points_per_pointset));
+  int * src_indices = malloc(num_local_src_indices * sizeof(*src_indices));
+
+  for (unsigned i = 0; i < num_local_src_indices; ++i) {
+
+    src_indices[i] = links_reorder[i].src_idx;
+    num_local_points_per_pointset[links_reorder[i].points_idx]++;
+  }
 
   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   unsigned * matching_ids_idx = malloc(num_local_src_indices *
                                        sizeof(*matching_ids_idx));
+  unsigned * temp_local_src_ids = malloc(num_local_src_indices *
+                                         sizeof(*temp_local_src_ids));
   unsigned num_matching_ids;
-  unsigned * temp_local_ids = malloc(num_local_src_indices *
-                                     sizeof(*temp_local_ids));
 
-  for (unsigned i = 0; i < num_subdomains; ++i) {
+  for (unsigned i = 0, offset = 0; i < num_pointsets;
+       offset += num_local_points_per_pointset[i++]) {
 
-    yac_match_global_ids(domain, i, location, sorted_src_indices,
-                         num_local_src_indices, NULL, matching_ids_idx,
-                         &num_matching_ids, temp_local_ids, 0);
+    for (unsigned j = 0; j < num_subdomains; ++j) {
 
-    for (unsigned j = 0; j < num_matching_ids; ++j) {
+      yac_match_global_ids(domain, j, locations[i], src_indices + offset,
+                           num_local_points_per_pointset[i], NULL,
+                           matching_ids_idx, &num_matching_ids,
+                           temp_local_src_ids, 0);
 
-      local_src_ids[orig_pos[matching_ids_idx[j]]] = temp_local_ids[j];
-      subdomain_ids[orig_pos[matching_ids_idx[j]]] = i;
+      for (unsigned k = 0; k < num_matching_ids; ++k) {
+        unsigned orig_pos =
+          links_reorder[offset + matching_ids_idx[k]].orig_pos;
+        subdomain_ids[orig_pos] = j;
+        local_src_ids[orig_pos] = temp_local_src_ids[k];
+      }
     }
   }
 
+  free(temp_local_src_ids);
   free(matching_ids_idx);
-  free(temp_local_ids);
-  free(sorted_src_indices);
-  free(orig_pos);
+  free(src_indices);
+  free(num_local_points_per_pointset);
+  free(links_reorder);
 }
 
 static void
 generate_data_request(struct interpolation_method_file * method_file,
                       struct link_data * links, unsigned num_links,
-                      unsigned * local_src_ids, unsigned * num_remote_points) {
-
-  unsigned total_remote_src_indices = 0;
-
-  for (unsigned i = 0; i < num_links; ++i)
-    if (links[i].rank != -1) ++total_remote_src_indices;
-
-  if (total_remote_src_indices == 0) {
-    *num_remote_points = 0;
-    return;
-  }
+                      unsigned * local_src_ids,
+                      unsigned * num_remote_points_per_pointset) {
 
   // initialise data request
   method_file->data_request[0] =
@@ -548,18 +645,30 @@ generate_data_request(struct interpolation_method_file * method_file,
     method_file->data_request[0];
 
   for (unsigned i = 0; i < method_file->num_pointsets; ++i) {
+
     data_request[i].num_values = 0;
     data_request[i].global_ids = NULL;
     data_request[i].ranks = NULL;
+    num_remote_points_per_pointset[i] = 0;
   }
 
-  data_request += method_file->points_idx;
+  unsigned total_remote_src_indices = 0;
+
+  for (unsigned i = 0; i < num_links; ++i) {
+
+    if (links[i].points_idx >= method_file->num_pointsets)
+      yac_internal_abort_message(
+        "ERROR(generate_data_request): points_idx to big", __FILE__, __LINE__);
+
+    if (links[i].rank != -1) ++total_remote_src_indices;
+  }
+
+  if (total_remote_src_indices == 0) return;
 
   int * remote_src_indices = malloc(total_remote_src_indices *
                                     sizeof(*remote_src_indices));
   unsigned * remote_src_indices_orig_pos =
     malloc(total_remote_src_indices * sizeof(*remote_src_indices_orig_pos));
-  unsigned * ranks = malloc(total_remote_src_indices * sizeof(*ranks));
 
   for (unsigned i = 0, j = 0; i < num_links; ++i) {
     if (links[i].rank != -1) {
@@ -572,9 +681,15 @@ generate_data_request(struct interpolation_method_file * method_file,
   yac_quicksort_index(remote_src_indices, total_remote_src_indices,
                       (int*)remote_src_indices_orig_pos);
 
+  unsigned * ranks = malloc(total_remote_src_indices * sizeof(*ranks));
+  unsigned * points_idx = malloc(total_remote_src_indices * sizeof(*points_idx)); 
+
   unsigned num_unique_src_indices = 1;
   local_src_ids[remote_src_indices_orig_pos[0]] = 0;
   ranks[0] = links[remote_src_indices_orig_pos[0]].rank;
+  points_idx[0] = links[remote_src_indices_orig_pos[0]].points_idx;
+  num_remote_points_per_pointset[
+    links[remote_src_indices_orig_pos[0]].points_idx]++;
 
   for (unsigned i = 1; i < total_remote_src_indices; ++i) {
 
@@ -582,7 +697,11 @@ generate_data_request(struct interpolation_method_file * method_file,
 
       remote_src_indices[num_unique_src_indices] =  remote_src_indices[i];
       ranks[num_unique_src_indices] =
-         links[remote_src_indices_orig_pos[i]].rank;
+        links[remote_src_indices_orig_pos[i]].rank;
+      points_idx[num_unique_src_indices] =
+        links[remote_src_indices_orig_pos[i]].points_idx;
+      num_remote_points_per_pointset[
+        links[remote_src_indices_orig_pos[i]].points_idx]++;
 
       local_src_ids[remote_src_indices_orig_pos[i]] = num_unique_src_indices++;
     } else {
@@ -593,14 +712,33 @@ generate_data_request(struct interpolation_method_file * method_file,
 
   free(remote_src_indices_orig_pos);
 
-  data_request->num_values = num_unique_src_indices;
-  data_request->global_ids = realloc(remote_src_indices,
-                                     num_unique_src_indices *
-                                     sizeof(*data_request->global_ids));
-  data_request->ranks = realloc(ranks, num_unique_src_indices *
-                                sizeof(*data_request->global_ids));
+  for (unsigned i = 0; i < method_file->num_pointsets; ++i) {
 
-  *num_remote_points = num_unique_src_indices;
+    unsigned num_values = num_remote_points_per_pointset[i];
+
+    if (num_values > 0) {
+
+      data_request[i].num_values = 0;
+      data_request[i].global_ids =
+        malloc(num_values * sizeof(*(data_request[i].global_ids)));
+      data_request[i].ranks =
+        malloc(num_values * sizeof(*(data_request[i].ranks)));
+    }
+  }
+
+  for (unsigned i = 0; i < num_unique_src_indices; ++i) {
+
+    unsigned curr_points_idx = points_idx[i];
+    data_request[curr_points_idx].global_ids[
+      data_request[curr_points_idx].num_values] = remote_src_indices[i];
+    data_request[curr_points_idx].ranks[
+      data_request[curr_points_idx].num_values] = ranks[i];
+    data_request[curr_points_idx].num_values++;
+  }
+
+  free(remote_src_indices);
+  free(ranks);
+  free(points_idx);
 }
 
 /**
@@ -611,7 +749,8 @@ static struct interpolation_plan_element *
 generate_interpolation_plan(struct interpolation_method_file * method_file,
                             struct link_data * links, unsigned num_links,
                             unsigned * flags, unsigned * subdomain_ids,
-                            unsigned * local_src_ids, unsigned num_remote_points) {
+                            unsigned * local_src_ids,
+                            unsigned * num_remote_points_per_pointset) {
 
   if (num_links == 0) return NULL;
 
@@ -622,25 +761,18 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
     // for remote points subdomain_ids is -1 and local_src_ids contains
     // an entry matching the data_request
     src_indices[3 * i + 0] = subdomain_ids[i] + 1;
-    src_indices[3 * i + 1] = method_file->points_idx;
+    src_indices[3 * i + 1] = links[i].points_idx;
     src_indices[3 * i + 2] = local_src_ids[i];
   }
 
   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
-
-  unsigned num_remote_points_per_points_set[method_file->num_pointsets];
-
-  for (unsigned i = 0; i < method_file->num_pointsets; ++i)
-    num_remote_points_per_points_set[i] = 0;
-  num_remote_points_per_points_set[method_file->points_idx] = num_remote_points;
-
   double * weights = malloc(num_links * sizeof(*weights));
 
   for (unsigned i = 0; i < num_links; ++i) weights[i] = links[i].weight;
 
   yac_init_interpolation_plan_element_wpointsum(
     plan, *(method_file->num_interpolated_points), src_indices, flags, weights,
-    num_remote_points_per_points_set, method_file->num_pointsets);
+    num_remote_points_per_pointset, method_file->num_pointsets);
 
   free(weights);
   free(src_indices);
@@ -656,7 +788,7 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
     (struct interpolation_method_file *)user_data;
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
-                            yac_comm_pack_size(1, COMM_UINT, comm) +
+                            yac_comm_pack_size(2, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
   unsigned uint_pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
@@ -692,6 +824,8 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
       yac_comm_unpack(msg.buffer, msg.count, &position,
                       &(links[link_idx].rank), 1, COMM_UINT, comm);
       yac_comm_unpack(msg.buffer, msg.count, &position,
+                      &(links[link_idx].points_idx), 1, COMM_UINT, comm);
+      yac_comm_unpack(msg.buffer, msg.count, &position,
                       &(links[link_idx].weight), 1, COMM_DBLE, comm);
     }
   }
@@ -718,23 +852,26 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
   // source points that are locally available
   //--------------------------------------------------------------------
   lookup_local_global_src_ids(links, num_links, yac_get_comm_rank(comm),
-                              method_file->domain, method_file->location,
-                              subdomain_ids, local_src_ids);
+                              method_file->domain, method_file->locations,
+                              method_file->num_pointsets, subdomain_ids,
+                              local_src_ids);
 
   //--------------------------------------------------------------------
   // generate data request and prepare local indices
   //--------------------------------------------------------------------
-  unsigned num_remote_points;
+  unsigned * num_remote_points_per_pointset =
+    malloc(method_file->num_pointsets * sizeof(*num_remote_points_per_pointset));
   generate_data_request(method_file, links, num_links, local_src_ids,
-                        &num_remote_points);
+                        num_remote_points_per_pointset);
   //--------------------------------------------------------------------
   // generate interpolation plan
   //--------------------------------------------------------------------
   method_file->plan_stack[0] =
     generate_interpolation_plan(method_file, links, num_links, flags,
                                 subdomain_ids, local_src_ids,
-                                num_remote_points);
+                                num_remote_points_per_pointset);
   if (method_file->plan_stack[0] != NULL) method_file->plan_stack++;
+  free(num_remote_points_per_pointset);
   free(local_src_ids);
   free(subdomain_ids);
   free(links);
@@ -783,7 +920,7 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
   unsigned * flags = calloc(num_req, sizeof(*flags));
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
-                            yac_comm_pack_size(1, COMM_UINT, comm) +
+                            yac_comm_pack_size(2, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
   unsigned uint_pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
@@ -866,6 +1003,8 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
                     send_buffer_size, &position, comm);
       yac_comm_pack(&(links[link_idx].rank), 1, COMM_UINT, send_buffer,
                     send_buffer_size, &position, comm);
+      yac_comm_pack(&(links[link_idx].points_idx), 1, COMM_UINT, send_buffer,
+                    send_buffer_size, &position, comm);
       yac_comm_pack(&(links[link_idx].weight), 1, COMM_DBLE, send_buffer,
                     send_buffer_size, &position, comm);
     }
@@ -939,7 +1078,7 @@ link_data_alltoall_2_callback(struct communicator * comm,
     (struct interpolation_method_file *)user_data;
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
-                            yac_comm_pack_size(1, COMM_UINT, comm) +
+                            yac_comm_pack_size(2, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
 
   unsigned num_links = msg.count / link_pack_size;
@@ -961,6 +1100,9 @@ link_data_alltoall_2_callback(struct communicator * comm,
                     COMM_INT, comm);
     yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(method_file->dist_link_data.links[i].rank), 1,
+                    COMM_UINT, comm);
+    yac_comm_unpack(msg.buffer, msg.count, &position,
+                    &(method_file->dist_link_data.links[i].points_idx), 1,
                     COMM_UINT, comm);
     yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(method_file->dist_link_data.links[i].weight), 1,
@@ -987,38 +1129,63 @@ link_data_alltoall_2_callback(struct communicator * comm,
 static void
 finalise_dist_link_data(struct intermediate_method_file_data * temp_data) {
 
-  unsigned src_idx = 0, link_idx = 0;
-
-  unsigned num_src_indices = temp_data->dist_src_indices.count;
+  unsigned link_idx = 0;
+  unsigned num_locations = temp_data->num_locations;
   unsigned num_links = temp_data->dist_link_data.count;
-  struct index_data * src_indices = temp_data->dist_src_indices.data;
   struct link_data * links = temp_data->dist_link_data.links;
 
-  // determine owners of the source indices of all links
-  while ((src_idx < num_src_indices) && (link_idx < num_links)) {
+  // sort links based on location and source indices
+  qsort(temp_data->dist_link_data.links, num_links,
+        sizeof(*temp_data->dist_link_data.links), compare_link_data_src_idx);
 
-    if (src_indices[src_idx].index < links[link_idx].src_idx) {
-      src_idx++;
-    } else if (src_indices[src_idx].index == links[link_idx].src_idx) {
-      links[link_idx].rank = src_indices[src_idx].rank;
-      link_idx++;
-    } else {
-      links[link_idx].rank = -1; // no process has the respective source index
-      link_idx++;
+  // determine owners of the source indices of all links
+  while (link_idx < num_links) {
+
+    unsigned curr_points_idx = links[link_idx].points_idx;
+    unsigned location_idx;
+    for (location_idx = 0; location_idx < temp_data->num_locations;
+         ++location_idx)
+      if (temp_data->dist_src_indices[location_idx].location ==
+          temp_data->method_file->locations[curr_points_idx]) break;
+
+    if (temp_data->dist_src_indices[location_idx].location !=
+        temp_data->method_file->locations[curr_points_idx])
+      yac_internal_abort_message(
+        "ERROR(finalise_dist_link_data): invalid location", 
+        __FILE__, __LINE__);
+
+    unsigned src_idx = 0;
+    unsigned num_src_indices = temp_data->dist_src_indices[location_idx].count;
+    struct index_data * src_indices =
+      temp_data->dist_src_indices[location_idx].data;
+
+    while ((src_idx < num_src_indices) && (link_idx < num_links) &&
+           (curr_points_idx == links[link_idx].points_idx)) {
+
+      if (src_indices[src_idx].index < links[link_idx].src_idx) {
+        src_idx++;
+      } else if (src_indices[src_idx].index == links[link_idx].src_idx) {
+        links[link_idx].rank = src_indices[src_idx].rank;
+        link_idx++;
+      } else {
+        links[link_idx].rank = -1; // no process has the respective source index
+        link_idx++;
+      }
     }
+
+    if ((link_idx < num_links) &&
+        (curr_points_idx == links[link_idx].points_idx)) break;
   }
 
   for (; link_idx < num_links; ++link_idx)
     links[link_idx].rank = -1; // no process has the respective source index
-
-  free(src_indices);
 
   struct communicator * comm =
     yac_get_domain_comm(temp_data->method_file->domain);
   unsigned comm_size = yac_get_comm_size(comm);
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
-                            yac_comm_pack_size(1, COMM_UINT, comm) +
+                            yac_comm_pack_size(2, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
 
   unsigned * send_size_per_rank =
@@ -1051,6 +1218,8 @@ finalise_dist_link_data(struct intermediate_method_file_data * temp_data) {
                   send_buffer_size, &position, comm);
     yac_comm_pack(&(links[i].rank), 1, COMM_UINT, send_buffer,
                   send_buffer_size, &position, comm);
+    yac_comm_pack(&(links[i].points_idx), 1, COMM_UINT, send_buffer,
+                  send_buffer_size, &position, comm);
     yac_comm_pack(&(links[i].weight), 1, COMM_DBLE, send_buffer,
                   send_buffer_size, &position, comm);
   }
@@ -1065,6 +1234,9 @@ finalise_dist_link_data(struct intermediate_method_file_data * temp_data) {
   free(send_size_per_rank);
   free(send_buffer);
   free(links);
+  for (unsigned i = 0; i < temp_data->num_locations; ++i)
+    free(temp_data->dist_src_indices[i].data);
+  free(temp_data->dist_src_indices);
   free(temp_data);
 }
 
@@ -1076,6 +1248,7 @@ link_data_alltoall_1_callback(struct communicator * comm,
     (struct intermediate_method_file_data *)user_data;
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
+                            yac_comm_pack_size(1, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
 
   unsigned num_links = msg.count / link_pack_size;
@@ -1096,21 +1269,22 @@ link_data_alltoall_1_callback(struct communicator * comm,
                     &(temp_data->dist_link_data.links[i].tgt_idx), 1,
                     COMM_INT, comm);
     yac_comm_unpack(msg.buffer, msg.count, &position,
+                    &(temp_data->dist_link_data.links[i].points_idx), 1,
+                    COMM_UINT, comm);
+    yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(temp_data->dist_link_data.links[i].weight), 1,
                     COMM_DBLE, comm);
 
     offset += link_pack_size;
   }
 
-  // sort links based on source indices
-  qsort(temp_data->dist_link_data.links, num_links,
-        sizeof(*temp_data->dist_link_data.links), compare_link_data_src_idx);
-
   temp_data->dist_link_data.count = num_links;
 
   // if the source indices have already been distributed
-  if (temp_data->dist_src_indices.count != (unsigned)-1)
-    finalise_dist_link_data(temp_data);
+  for (unsigned i = 0; i < temp_data->num_locations; ++i)
+    if (temp_data->dist_src_indices[i].count == (unsigned)-1) return;
+
+  finalise_dist_link_data(temp_data);
 }
 
 static void
@@ -1130,6 +1304,7 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
     calloc(comm_size, sizeof(*send_size_per_rank));
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
+                            yac_comm_pack_size(1, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
 
   for (unsigned i = 0; i < num_links; ++i) {
@@ -1153,6 +1328,8 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
     yac_comm_pack(&(links[i].src_idx), 1, COMM_INT, send_buffer,
                   send_buffer_size, &position, comm);
     yac_comm_pack(&(links[i].tgt_idx), 1, COMM_INT, send_buffer,
+                  send_buffer_size, &position, comm);
+    yac_comm_pack(&(links[i].points_idx), 1, COMM_UINT, send_buffer,
                   send_buffer_size, &position, comm);
     yac_comm_pack(&(links[i].weight), 1, COMM_DBLE, send_buffer,
                   send_buffer_size, &position, comm);
@@ -1188,39 +1365,69 @@ src_indices_alltoall_callback(struct communicator * comm,
   struct intermediate_method_file_data * temp_data =
     (struct intermediate_method_file_data *)user_data;
 
+  enum yac_location location;
+
+  if (temp_data->method_file->tags.src_indices_alltoall_cell == msg.tag)
+    location = CELL;
+  else if (temp_data->method_file->tags.src_indices_alltoall_corner == msg.tag)
+    location = CORNER;
+  else if (temp_data->method_file->tags.src_indices_alltoall_edge == msg.tag)
+    location = EDGE;
+  else
+    yac_internal_abort_message("ERROR(src_indices_alltoall_callback): "
+                               "invalid location", __FILE__, __LINE__);
+
+  unsigned dist_src_indices_idx;
+
+  for (dist_src_indices_idx = 0;
+       dist_src_indices_idx < temp_data->num_locations; ++dist_src_indices_idx)
+    if (temp_data->dist_src_indices[dist_src_indices_idx].location ==
+        location) break;
+
+  if (dist_src_indices_idx == temp_data->num_locations)
+    yac_internal_abort_message(
+      "ERROR(src_indices_alltoall_callback): location not found",
+      __FILE__, __LINE__);
+
   unsigned num_src_indices = msg.count / 2;
 
-  temp_data->dist_src_indices.data =
+  temp_data->dist_src_indices[dist_src_indices_idx].data =
     malloc(num_src_indices *
-           sizeof(*(temp_data->dist_src_indices.data)));
+           sizeof(*(temp_data->dist_src_indices[dist_src_indices_idx].data)));
 
   int * recv_buffer = msg.buffer;
 
   for (unsigned i = 0; i < num_src_indices; ++i) {
-    temp_data->dist_src_indices.data[i].index = recv_buffer[2 * i + 0];
-    temp_data->dist_src_indices.data[i].rank = recv_buffer[2 * i + 1];
+    temp_data->dist_src_indices[dist_src_indices_idx].data[i].index =
+      recv_buffer[2 * i + 0];
+    temp_data->dist_src_indices[dist_src_indices_idx].data[i].rank =
+      recv_buffer[2 * i + 1];
   }
 
   // sort source indices
-  qsort(temp_data->dist_src_indices.data, num_src_indices,
-        sizeof(*temp_data->dist_src_indices.data), compare_index_data_index);
+  qsort(temp_data->dist_src_indices[dist_src_indices_idx].data, num_src_indices,
+        sizeof(*temp_data->dist_src_indices[dist_src_indices_idx].data),
+        compare_index_data_index);
 
   // this indicates that the source indices have been distributed
-  temp_data->dist_src_indices.count = num_src_indices;
+  temp_data->dist_src_indices[dist_src_indices_idx].count = num_src_indices;
 
   // if the links have already been distributed
-  if (temp_data->dist_link_data.count != (unsigned)-1)
-    finalise_dist_link_data(temp_data);
+  if (temp_data->dist_link_data.count == (unsigned)-1) return;
+  for (unsigned i = 0; i < temp_data->num_locations; ++i)
+    if (temp_data->dist_src_indices[i].count == (unsigned)-1) return;
+
+  finalise_dist_link_data(temp_data);
 }
 
 static void
-setup_dist_src_indices(struct intermediate_method_file_data * temp_data) {
+setup_dist_src_indices(struct intermediate_method_file_data * temp_data,
+                       enum yac_location location) {
 
   struct communicator * comm = temp_data->comm;
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
   struct domain * domain = temp_data->method_file->domain;
-  enum yac_location location = temp_data->method_file->location;
 
   // distribute all non-halo global source indices among the source processes
   unsigned num_subdomains = yac_get_num_subdomains(domain);
@@ -1262,11 +1469,27 @@ setup_dist_src_indices(struct intermediate_method_file_data * temp_data) {
   free(ranks);
   free(src_indices);
 
+  unsigned tag;
+
+  switch (location) {
+    case (CELL):
+      tag = temp_data->method_file->tags.src_indices_alltoall_cell;
+      break;
+    case (CORNER):
+      tag = temp_data->method_file->tags.src_indices_alltoall_corner;
+      break;
+    case (EDGE):
+      tag = temp_data->method_file->tags.src_indices_alltoall_edge;
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR(setup_dist_src_indices): invalid location", __FILE__, __LINE__);
+  };
+
   // distribute source indices among all processes
   yac_comm_alltoallv_callback(send_buffer, num_points_per_rank, COMM_INT,
-                              temp_data->method_file->tags.src_indices_alltoall,
-                              comm, temp_data, src_indices_alltoall_callback,
-                              MSG_PRIO_HIGH);
+                              tag, comm, temp_data,
+                              src_indices_alltoall_callback, MSG_PRIO_HIGH);
 
   free(send_buffer);
   free(num_points_per_rank);
@@ -1279,9 +1502,8 @@ struct interpolation_method *
 yac_new_interpolation_method_file(struct global_search * search,
                                   struct domain * domain,
                                   char const * stack_name,
+                                  enum yac_location * locations,
                                   unsigned num_pointsets,
-                                  unsigned points_idx,
-                                  enum yac_location location,
                                   char const * file_name) {
 
   struct interpolation_method_file * method_file =
@@ -1292,9 +1514,10 @@ yac_new_interpolation_method_file(struct global_search * search,
   method_file->finish_user_data = NULL;
   method_file->search = search;
   method_file->domain = domain;
-  method_file->points_idx = points_idx;
+  method_file->locations = malloc(num_pointsets * sizeof(*(locations)));
+  memcpy(method_file->locations, locations,
+         num_pointsets * sizeof(*(locations)));
   method_file->num_pointsets = num_pointsets;
-  method_file->location = location;
   method_file->dist_tgt_indices.count = (unsigned)-1;
   method_file->dist_link_data.count = (unsigned)-1;
 
@@ -1309,12 +1532,34 @@ yac_new_interpolation_method_file(struct global_search * search,
 
   temp_data->method_file = method_file;
   temp_data->comm = yac_get_domain_comm(method_file->domain);
-  temp_data->dist_src_indices.count = (unsigned)-1;
   temp_data->dist_link_data.count = (unsigned)-1;
+
+  {
+    unsigned cell_flag = 0, corner_flag = 0, edge_flag = 0;
+    for (unsigned i = 0; i < num_pointsets; ++i) {
+      switch (locations[i]) {
+        case (CELL):   cell_flag = 1;   break;
+        case (CORNER): corner_flag = 1; break;
+        case (EDGE):   edge_flag = 1;   break;
+      };
+    }
+    temp_data->num_locations = cell_flag + corner_flag + edge_flag;
+    temp_data->dist_src_indices =
+      malloc(temp_data->num_locations * sizeof(*(temp_data->dist_src_indices)));
+    if (cell_flag)
+      temp_data->dist_src_indices[0].location = CELL;
+    if (corner_flag)
+      temp_data->dist_src_indices[cell_flag].location = CORNER;
+    if (edge_flag)
+      temp_data->dist_src_indices[cell_flag+corner_flag].location = CORNER;
+  }
 
   // set up a distributed directory for all global indices and their owners in
   // the source domain
-  setup_dist_src_indices(temp_data);
+  for (unsigned i = 0; i < temp_data->num_locations; ++i)
+    temp_data->dist_src_indices[i].count = (unsigned)-1;
+  for (unsigned i = 0; i < temp_data->num_locations; ++i)
+    setup_dist_src_indices(temp_data, locations[i]);
 
   // set up a distributed directory for all links from the weight files
   setup_dist_link_data(temp_data, file_name);
@@ -1456,7 +1701,9 @@ enddef_interpolation_method_file(struct interpolation_method ** method) {
   struct communicator * comm = yac_get_domain_comm(method_file->domain);
 
   while(yac_comm_wait(comm, method_file->tags.tgt_indices_alltoall) ||
-        yac_comm_wait(comm, method_file->tags.src_indices_alltoall) ||
+        yac_comm_wait(comm, method_file->tags.src_indices_alltoall_cell) ||
+        yac_comm_wait(comm, method_file->tags.src_indices_alltoall_corner) ||
+        yac_comm_wait(comm, method_file->tags.src_indices_alltoall_edge) ||
         yac_comm_wait(comm, method_file->tags.link_data_alltoall_1) ||
         yac_comm_wait(comm, method_file->tags.link_data_alltoall_2) ||
         yac_comm_wait(comm, method_file->tags.results_alltoall));
@@ -1481,7 +1728,11 @@ get_source_exchange_data_interpolation_method_file(
 static
 void delete_interpolation_method_file(struct interpolation_method * method) {
 
-   free(method);
+  struct interpolation_method_file * method_file =
+    (struct interpolation_method_file*)method;
+
+  free(method_file->locations);
+  free(method);
 }
 
 static struct global_search *

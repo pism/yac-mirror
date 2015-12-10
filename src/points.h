@@ -45,6 +45,7 @@ enum yac_location {
    CELL =   0,
    CORNER = 1,
    EDGE =   2,
+   LOC_UNDEFINED = 3,
 };
 
 struct points {

@@ -90,7 +90,9 @@ static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_ids, double * x_coordinates,
-                                     double * y_coordinates, unsigned num_points,
+                                     double * y_coordinates,
+                                     enum yac_location tgt_location,
+                                     unsigned num_points,
                                      unsigned * num_interpolated_points,
                                      struct interpolation_method_data_request ** data_request);
 
@@ -284,6 +286,7 @@ struct search_data_spmap {
                                                     //!< interpolated by the local process
   double * target_x_coord;                          //!< x (centre) coordinates of the target cells
   double * target_y_coord;                          //!< y (centre) coordinates of the target cells
+  enum yac_location tgt_location;                   //!< location of the target points
   unsigned size_of_target_list;                     //!< number of target cells
   struct target_mapping * target_list;              //!<
   unsigned num_answers_to_collect;                  //!<
@@ -1898,6 +1901,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                  data->global_target_ids+num_mapped_target_cells,
                                                  data->target_x_coord, data->target_y_coord,
+                                                 data->tgt_location,
                                                  data->size_of_target_list,
                                                  data->num_mapped_target_cells+1,
                                                  method->data_request+1);
@@ -3248,7 +3252,9 @@ static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_target_ids, double * target_x_coord,
-                                     double * target_y_coord, unsigned size_of_target_list,
+                                     double * target_y_coord,
+                                     enum yac_location tgt_location,
+                                     unsigned size_of_target_list,
                                      unsigned * num_mapped_target_cells,
                                      struct interpolation_method_data_request ** data_request) {
 #ifdef DEBUG
@@ -3279,6 +3285,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   user_data->global_target_ids                    = global_target_ids;
   user_data->target_x_coord                       = target_x_coord;
   user_data->target_y_coord                       = target_y_coord;
+  user_data->tgt_location                         = tgt_location;
   user_data->size_of_target_list                  = size_of_target_list;
   user_data->target_list                          = target_list;
   user_data->num_answers_to_collect               = 0;

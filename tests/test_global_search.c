@@ -2190,6 +2190,13 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
 
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
+
       //---------------------
       // check source results
       //---------------------
@@ -2292,11 +2299,8 @@ int main (void) {
       }
 
       //---------------------------------------
-      // finish initialisation of global search
+      // clean up
       //---------------------------------------
-
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-         yac_enddef_global_search(search[i]);
 
       for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);

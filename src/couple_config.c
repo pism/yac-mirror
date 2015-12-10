@@ -83,7 +83,6 @@ struct transient {
   struct coupling_field * field;
   struct global_search * search;
   enum transient_type type;
-  unsigned points_idx;
 
   struct field_interpolation_gen * interpolation_gen;
 
@@ -105,17 +104,20 @@ struct transient {
           enum yac_interpolation_list type;
           unsigned distance_weighted;
           unsigned partial_coverage;
+          unsigned points_idx;
         } average;
         struct {
           enum yac_interpolation_list type;
           int nn;
           unsigned distance_weighted;
+          unsigned points_idx;
         } n_nearest_neighbor;
         struct {
           enum yac_interpolation_list type;
           int enforced_conserv;
           int partial_cov;
           enum yac_interpolation_method_conserv_normalisation normalisation;
+          unsigned points_idx;
         } conservative;
         struct {
           enum yac_interpolation_list type;
@@ -123,6 +125,7 @@ struct transient {
           unsigned g_order;
           unsigned extension;
           unsigned extrapolation;
+          unsigned points_idx;
         } patch_recovery;
         struct {
           enum yac_interpolation_list type;
@@ -138,7 +141,7 @@ struct transient {
         } spmap;
         struct {
           enum yac_interpolation_list type;
-          enum yac_location location;
+          enum yac_location * locations;
           char * filename;
         } user_file;
         struct {
@@ -161,6 +164,7 @@ struct transient {
 
     struct {
       enum yac_field_interpolation_tgt_mask_handling mask_handling;
+      unsigned points_idx;
     } tgt;
   } data;
 
@@ -273,7 +277,9 @@ generate_interpolation_method_stack(
           yac_new_interpolation_method_avg(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets, transient->points_idx,
+            transient->num_pointsets,
+            transient->data.src.interpolation_methods[i]
+                          .average.points_idx,
             transient->data.src.interpolation_methods[i]
                           .average.distance_weighted,
             transient->data.src.interpolation_methods[i]
@@ -290,7 +296,9 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.distance_weighted,
             transient->data.src.interpolation_methods[i]
-              .n_nearest_neighbor.nn, transient->points_idx,
+              .n_nearest_neighbor.nn,
+            transient->data.src.interpolation_methods[i]
+              .n_nearest_neighbor.points_idx,
             transient->data.src.use_source_mask);
         break;
       }
@@ -300,7 +308,9 @@ generate_interpolation_method_stack(
           yac_new_interpolation_method_conserv(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets, transient->points_idx,
+            transient->num_pointsets,
+            transient->data.src.interpolation_methods[i]
+              .conservative.points_idx,
             transient->data.src.interpolation_methods[i]
               .conservative.enforced_conserv,
             transient->data.src.interpolation_methods[i]
@@ -323,7 +333,9 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .patch_recovery.extension,
             transient->data.src.interpolation_methods[i]
-              .patch_recovery.extrapolation, transient->points_idx,
+              .patch_recovery.extrapolation,
+            transient->data.src.interpolation_methods[i]
+              .patch_recovery.points_idx,
             transient->data.src.use_source_mask);
         break;
       }
@@ -364,10 +376,11 @@ generate_interpolation_method_stack(
           yac_new_interpolation_method_file(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name,
+            transient->data.src.interpolation_methods[i].user_file.locations,
             transient->num_pointsets,
-            transient->points_idx,
-            transient->data.src.interpolation_methods[i].user_file.location,
             transient->data.src.interpolation_methods[i].user_file.filename);
+        free(transient->data.src.interpolation_methods[i].user_file.locations);
+        free(transient->data.src.interpolation_methods[i].user_file.filename);
         break;
       }
       case (FIXED_VALUE):
@@ -469,6 +482,8 @@ void generate_transient_src(struct transient * transient) {
           partial_cov;
         transient->data.src.interpolation_methods[i].
           average.distance_weighted = distance_weighted;
+        transient->data.src.interpolation_methods[i].
+          average.points_idx = 0; //! \todo read points_idx from XML
 
         break;
       }
@@ -508,6 +523,8 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
         transient->data.src.interpolation_methods[i].
           n_nearest_neighbor.distance_weighted = distance_weighted;
+        transient->data.src.interpolation_methods[i].
+          n_nearest_neighbor.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       case (CONSERVATIVE): {
@@ -595,6 +612,8 @@ void generate_transient_src(struct transient * transient) {
           .conservative.partial_cov = partial_cov;
         transient->data.src.interpolation_methods[i]
           .conservative.normalisation = normalisation;
+        transient->data.src.interpolation_methods[i].
+          conservative.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       case (PATCH_RECOVERY):
@@ -660,6 +679,8 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extension = extension;
         transient->data.src.interpolation_methods[i]
           .patch_recovery.extrapolation = extrapolation;
+        transient->data.src.interpolation_methods[i].
+          patch_recovery.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       case (SMOOTH_PATCH_RECOVERY):
@@ -764,40 +785,6 @@ void generate_transient_src(struct transient * transient) {
       }
       case (USER_FILE):
       {
-        /* test the location */
-
-        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
-                                                transient->transient_idx, i,
-                                                "location" ) == 1) {
-            char const * point_location = NULL;
-
-            point_location =
-                yac_xml_get_interpolation_parameter_value_string(
-                  transient->couple_idx, transient->transient_idx, i, "location" );
-
-            if (strcmp(point_location,"CELL") == 0)
-              transient->data.src.interpolation_methods[i].user_file.location = CELL;
-            else if (strcmp(point_location,"CORNER") == 0)
-              transient->data.src.interpolation_methods[i].user_file.location = CORNER;
-            else if (strcmp(point_location,"EDGE") == 0)
-              transient->data.src.interpolation_methods[i].user_file.location = EDGE;
-            else
-              yac_internal_abort_message("ERROR: couple configuration: location not supported for "
-                                         "user defined weights!", __FILE__, __LINE__);
-
-            yac_xml_free_xml_string(point_location);
-
-            if ( transient->points != NULL &&
-                 transient->points[0] != NULL &&
-                 transient->points[0][transient->points_idx] != NULL ) {
-
-               if ( transient->points[0][transient->points_idx]->location !=
-                    transient->data.src.interpolation_methods[i].user_file.location )
-
-                  yac_internal_abort_message("ERROR: couple configuration: locations "
-                                             "user defined weights!", __FILE__, __LINE__);
-            }
-        }
 
         /* get the filename containing the weights */
 
@@ -819,6 +806,19 @@ void generate_transient_src(struct transient * transient) {
                filename);
 
         yac_xml_free_xml_string(filename);
+
+        transient->data.src.interpolation_methods[i].user_file.locations =
+          malloc(transient->num_pointsets * sizeof(enum yac_location));
+
+        for (unsigned j = 0; j < transient->num_pointsets; ++j) {
+          if (transient->points != NULL && transient->points[0] != NULL &&
+              transient->points[0][j] != NULL)
+            transient->data.src.interpolation_methods[i].user_file.locations[j] =
+              transient->points[0][j]->location;
+          else
+            transient->data.src.interpolation_methods[i].user_file.locations[j] =
+              LOC_UNDEFINED;
+        }
 
         break;
       }
@@ -916,6 +916,7 @@ void generate_transient_tgt(struct transient * transient) {
 
   transient->data.tgt.mask_handling =
     (use_target_mask)?TGT_NO_INTERP:TGT_IGNORE_MASK;
+  transient->data.tgt.points_idx = 0; //! \todo read points_idx from XML
 }
 
 static
@@ -984,7 +985,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->couple_idx = couple_idx;
   curr_transient->transient_idx = transient_idx;
   curr_transient->type = type;
-  curr_transient->points_idx = 0; //!< \todo get points_idx from somewhere (XML?)
   curr_transient->interpolation_gen = NULL;
 
   curr_transient->points = yac_get_coupling_field_pointsets(curr_transient->field);
@@ -2041,7 +2041,7 @@ generate_interpolations() {
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->points_idx,
+                curr_transient->data.tgt.points_idx,
                 curr_transient->data.tgt.mask_handling);
           }
 

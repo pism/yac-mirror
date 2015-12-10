@@ -73,7 +73,9 @@ static void
 do_search_interpolation_method_patch_smooth ( struct interpolation_method ** method,
                                        struct interpolation_plan_element ** plan_stack,
                                        int * global_ids, double * x_coordinates,
-                                       double * y_coordinates, unsigned num_cells,
+                                       double * y_coordinates, 
+                                       enum yac_location tgt_location,
+                                       unsigned num_cells,
                                        unsigned * num_interpolated_cells,
                                        struct interpolation_method_data_request ** data_request );
 
@@ -576,6 +578,7 @@ struct search_data_patch_smooth {
                                                   //!< interpolated by the local process
   double * x_coordinates;                         //!< x (centre) coordinates of the target cells
   double * y_coordinates;                         //!< y (centre) coordinates of the target cells
+  enum yac_location tgt_location;                 //!< location of the target points
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the patch_recovery remapping interpolation method (this is
@@ -1061,7 +1064,8 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
                                                data->x_coordinates, data->y_coordinates,
-                                               data->num_cells,data->num_interpolated_cells+1,
+                                               data->tgt_location, data->num_cells,
+                                               data->num_interpolated_cells+1,
                                                method_patch_smooth->data_request+1);
     free(data);
 
@@ -1427,7 +1431,8 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
                                                data->x_coordinates, data->y_coordinates,
-                                               data->num_cells,data->num_interpolated_cells+1,
+                                               data->tgt_location, data->num_cells,
+                                               data->num_interpolated_cells+1,
                                                method_patch_smooth->data_request+1);
   free(data);
 
@@ -1671,7 +1676,9 @@ static void
 do_search_interpolation_method_patch_smooth ( struct interpolation_method ** method,
                                        struct interpolation_plan_element ** plan_stack,
                                        int * global_ids, double * x_coordinates,
-                                       double * y_coordinates, unsigned num_cells,
+                                       double * y_coordinates, 
+                                       enum yac_location tgt_location,
+                                       unsigned num_cells,
                                        unsigned * num_interpolated_cells,
                                        struct interpolation_method_data_request ** data_request ) {
 
@@ -2004,6 +2011,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   user_data->global_ids                          = global_ids;
   user_data->x_coordinates                       = x_coordinates;
   user_data->y_coordinates                       = y_coordinates;
+  user_data->tgt_location                        = tgt_location;
   user_data->num_cells                           = num_cells;
   user_data->num_interpolated_cells              = num_interpolated_cells;
   user_data->num_patch_smooth_cells_messages_to_receive = num_receives;
