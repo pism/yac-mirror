@@ -418,9 +418,9 @@ int main (void) {
         unsigned data[3] = {0, 1, 2};
         unsigned tag = 1;
         unsigned count = 3;
-        unsigned user_data[5] = {0, 3, 0, 1, 2};
+        unsigned user_data[6] = {0, 3, COMM_UINT, 0, 1, 2};
 
-        yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_SUM, tag,
+        yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
                                     comm, user_data, allreduce_callback,
                                     MSG_PRIO_HIGH);
 
@@ -835,12 +835,12 @@ int main (void) {
         unsigned data[2][3] = {{0, 1, 2}, {2, 1, 0}};
         unsigned tag = 1;
         unsigned count = 3;
-        unsigned user_data[5] = {0, 3, 2, 2, 2};
+        unsigned user_data[6] = {0, 3, COMM_UINT, 2, 2, 2};
 
         for (unsigned i = 0; i < 2; ++i)
-          yac_comm_allreduce_callback(data[i], count, COMM_UINT, COMM_SUM, tag,
-                                      comms[i], user_data, allreduce_callback,
-                                      MSG_PRIO_HIGH);
+          yac_comm_allreduce_callback(data[i], count, COMM_UINT, COMM_OP_SUM,
+                                      tag, comms[i], user_data,
+                                      allreduce_callback, MSG_PRIO_HIGH);
 
         for (unsigned i = 0; i < 2; ++i)
           yac_comm_wait(comms[i], tag);
@@ -1123,22 +1123,109 @@ int main (void) {
           free(data);
         }
 
-        { // test allreduce with callback
+        { // test allreduce with callback (unsigned)
 
           unsigned count = 3;
           unsigned  * data = malloc(comm_size * count * sizeof(*data));
-          unsigned user_data[5] = {0, count, 0, 0, 0};
+          unsigned user_data[6] = {0, count, COMM_UINT, 0, 0, 0};
           for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
               data[i * 3 + j] = i * count + j;
-              user_data[2 + j] += i * count + j;
+              user_data[3 + j] += i * count + j;
             }
           }
           unsigned tag = 1;
 
           for (unsigned i = 0; i < comm_size; ++i)
             yac_comm_allreduce_callback(data + i * count, count, COMM_UINT,
-                                        COMM_SUM, tag, comms[i], user_data,
+                                        COMM_OP_SUM, tag, comms[i], user_data,
+                                        (func)?allreduce_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_wait(comms[i], tag);
+
+          if (func)
+            if (user_data[0] != comm_size)
+              PUT_ERR("error in yac_comm_allreduce_callback\n");
+
+          free(data);
+        }
+
+        { // test allreduce with callback (int)
+
+          unsigned count = 3;
+          int  * data = malloc(comm_size * count * sizeof(*data));
+          int user_data[6] = {0, count, COMM_INT, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[3 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_allreduce_callback(data + i * count, count, COMM_INT,
+                                        COMM_OP_SUM, tag, comms[i], user_data,
+                                        (func)?allreduce_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_wait(comms[i], tag);
+
+          if (func)
+            if (user_data[0] != comm_size)
+              PUT_ERR("error in yac_comm_allreduce_callback\n");
+
+          free(data);
+        }
+
+        { // test allreduce with callback (double)
+
+          unsigned count = 3;
+          double  * data = malloc(comm_size * count * sizeof(*data));
+          double user_data[6] = {0, count, COMM_DBLE, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[3 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_allreduce_callback(data + i * count, count, COMM_DBLE,
+                                        COMM_OP_SUM, tag, comms[i], user_data,
+                                        (func)?allreduce_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_wait(comms[i], tag);
+
+          if (func)
+            if (user_data[0] != comm_size)
+              PUT_ERR("error in yac_comm_allreduce_callback\n");
+
+          free(data);
+        }
+
+        { // test allreduce with callback (char)
+
+          unsigned count = 3;
+          char  * data = malloc(comm_size * count * sizeof(*data));
+          char user_data[6] = {0, count, COMM_BYTE, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[3 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned i = 0; i < comm_size; ++i)
+            yac_comm_allreduce_callback(data + i * count, count, COMM_BYTE,
+                                        COMM_OP_SUM, tag, comms[i], user_data,
                                         (func)?allreduce_callback:NULL,
                                         MSG_PRIO_HIGH);
 
@@ -1355,24 +1442,68 @@ void allreduce_callback(struct communicator * comm,
                         struct comm_message message, void * orig_data) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
-  unsigned count = ((unsigned*)(orig_data))[1];
-  unsigned * ref_buffer = (unsigned*)(orig_data) + 2;
-  unsigned * buffer = (unsigned*)(message.buffer);
+  unsigned count;
+  enum yac_comm_data_type type;
+  unsigned * ref_buffer_uint = (unsigned*)(orig_data) + 3;
+  unsigned * buffer_uint = (unsigned*)(message.buffer);
+  int * ref_buffer_int = (int*)(orig_data) + 3;
+  int * buffer_int = (int*)(message.buffer);
+  double * ref_buffer_dble = (double*)(orig_data) + 3;
+  double * buffer_dble = (double*)(message.buffer);
+  char * ref_buffer_byte = (char*)(orig_data) + 3;
+  char * buffer_byte = (char*)(message.buffer);
+
+  switch (message.type) {
+    case (COMM_UINT):
+      ((unsigned*)orig_data)[0]++;
+      count = ((unsigned*)(orig_data))[1];
+      type = ((unsigned*)(orig_data))[2];
+      break;
+    case (COMM_INT):
+      ((int*)orig_data)[0]++;
+      count = ((int*)(orig_data))[1];
+      type = ((int*)(orig_data))[2];
+      break;
+    case (COMM_DBLE):
+      ((double*)orig_data)[0] += 1;
+      count = ((double*)(orig_data))[1];
+      type = ((double*)(orig_data))[2];
+      break;
+    case (COMM_BYTE):
+      ((char*)orig_data)[0]++;
+      count = ((char*)(orig_data))[1];
+      type = ((char*)(orig_data))[2];
+      break;
+  };
 
   if (count != message.count)
     PUT_ERR("error in message.count\n");
 
-  if (message.type != COMM_UINT)
+  if (message.type != type)
     PUT_ERR("error in message.type\n");
 
   for (unsigned i = 0; i < count; ++i)
-    if (buffer[i] != ref_buffer[i])
-      PUT_ERR("error in message.buffer\n");
+    switch (type) {
+      case (COMM_UINT):
+        if (buffer_uint[i] != ref_buffer_uint[i])
+          PUT_ERR("error in message.buffer\n");
+        break;
+      case (COMM_INT):
+        if (buffer_int[i] != ref_buffer_int[i])
+          PUT_ERR("error in message.buffer\n");
+        break;
+      case (COMM_DBLE):
+        if (buffer_dble[i] != ref_buffer_dble[i])
+          PUT_ERR("error in message.buffer\n");
+        break;
+      case (COMM_BYTE):
+        if (buffer_byte[i] != ref_buffer_byte[i])
+          PUT_ERR("error in message.buffer\n");
+        break;
+    };
 
   if (message.src_rank != comm_rank)
     PUT_ERR("error in message.src_rank\n");
-
-  ((unsigned*)orig_data)[0]++;
 }
 
 

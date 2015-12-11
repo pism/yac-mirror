@@ -1476,7 +1476,7 @@ static void allgather_min_max_callback(struct communicator * comm,
 
     // determine number of links per io process
     yac_comm_allreduce_callback(num_links_per_io_proc, num_io_procs, COMM_UINT,
-                                COMM_SUM, tags.allreduce_num_links, comm,
+                                COMM_OP_SUM, tags.allreduce_num_links, comm,
                                 temp_data,
                                 (is_io_proc)?allreduce_num_links_callback:NULL,
                                 MSG_PRIO_MIDDLE);

@@ -163,7 +163,7 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
                                         enum yac_message_priority priority);
 static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         enum yac_comm_data_type data_type,
-                                        enum yac_comm_op op, unsigned tag,
+                                        func_comm_op op, unsigned tag,
                                         struct communicator * comm,
                                         void * user_data,
                                         func_recv_callback allreduce_callback,
@@ -285,8 +285,6 @@ struct temp_alltoallv_data {
   func_recv_callback alltoallv_callback;
   void * user_data;
 };
-
-typedef void (*func_comm_op) (void *, void *);
 
 struct temp_allreduce_data {
   func_comm_op op;
@@ -2241,17 +2239,13 @@ static void recv_data_allreduce_callback(struct communicator * comm,
     (struct temp_allreduce_data *)user_data;
 
   unsigned comm_size = yac_get_comm_size(comm);
-  func_comm_op op = temp_data->op;
   unsigned data_size = get_data_type_size(msg.type);
 
-  if (msg.src_rank != msg.dst_rank) {
-
+  if (msg.src_rank != msg.dst_rank)
     // apply reduce operation
-    char * a = (char*)(msg.buffer);
-    char * b = (char*)(temp_data->buffer);
     for (unsigned i = 0; i < msg.count; ++i)
-      op(a + i * data_size, b + i * data_size);
-  }
+      temp_data->op((char*)(msg.buffer) + i * data_size,
+                    (char*)(temp_data->buffer) + i * data_size, 1, msg.type);
 
   // if reduction is finished
   if (temp_data->rank_mask >= comm_size) {
@@ -2321,22 +2315,9 @@ static void recv_data_allreduce_callback(struct communicator * comm,
   }
 }
 
-static void comm_op_sum_uint(void * a, void * b) {
-  *(unsigned*)b = *(unsigned*)a + *(unsigned*)b;
-}
-static void comm_op_sum_int(void * a, void * b) {
-  *(int*)b = *(int*)a + *(int*)b;
-}
-static void comm_op_sum_dble(void * a, void * b) {
-  *(double*)b = *(double*)a + *(double*)b;
-}
-static void comm_op_sum_byte(void * a, void * b) {
-  *(char*)b = *(char*)a + *(char*)b;
-}
-
 static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         enum yac_comm_data_type data_type,
-                                        enum yac_comm_op op, unsigned tag,
+                                        func_comm_op op, unsigned tag,
                                         struct communicator * comm,
                                         void * user_data,
                                         func_recv_callback allreduce_callback,
@@ -2347,43 +2328,11 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
        "ERROR: invalid datatype in comm_allreduce_callback_mpi.",
        __FILE__, __LINE__);
 
-  func_comm_op all_op[1][4] = {{comm_op_sum_uint,
-                                comm_op_sum_int,
-                                comm_op_sum_dble,
-                                comm_op_sum_byte}};
-  unsigned op_idx = -1;
-  unsigned data_type_idx = -1;
-  switch (op) {
-    case(COMM_SUM):
-      op_idx = 0;
-      break;
-    default:
-      yac_internal_abort_message(
-         "ERROR: invalid operation type in comm_allreduce_callback_local.",
-         __FILE__, __LINE__);
-  };
-  switch (data_type) {
-    case(COMM_UINT):
-      data_type_idx = 0;
-      break;
-    case(COMM_INT):
-      data_type_idx = 1;
-      break;
-    case(COMM_DBLE):
-      data_type_idx = 2;
-      break;
-    case(COMM_BYTE):
-      data_type_idx = 3;
-      break;
-    default:
-      yac_internal_abort_message(
-         "ERROR: invalid data type type in comm_allreduce_callback_local.",
-         __FILE__, __LINE__);
-  };
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
 
   unsigned rank = yac_get_comm_rank(comm);
   struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
-  temp_data->op = all_op[op_idx][data_type_idx];
+  temp_data->op = op;
   temp_data->rank_mask = 1;
   temp_data->local_rank = rank;
   temp_data->priority = priority;
