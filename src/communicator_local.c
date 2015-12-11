@@ -196,6 +196,13 @@ static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
                                           void * user_data,
                                           func_recv_callback alltoallv_callback,
                                           enum yac_message_priority priority);
+static void comm_reduce_callback_local(void * buffer, unsigned count,
+                                       enum yac_comm_data_type data_type,
+                                       func_comm_op op, unsigned root,
+                                       unsigned tag, struct communicator * comm,
+                                       void * user_data,
+                                       func_recv_callback allreduce_callback,
+                                       enum yac_message_priority priority);
 static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                           enum yac_comm_data_type data_type,
                                           func_comm_op op, unsigned tag,
@@ -238,6 +245,7 @@ static struct communicator_vtable
       .allgatherv_callback = comm_allgatherv_callback_local,
       .scatterv_callback   = comm_scatterv_callback_local,
       .alltoallv_callback  = comm_alltoallv_callback_local,
+      .reduce_callback     = comm_reduce_callback_local,
       .allreduce_callback  = comm_allreduce_callback_local,
       .barrier_callback    = comm_barrier_callback_local
    };
@@ -1354,6 +1362,18 @@ static void allgather_allreduce_data_callback(struct communicator * comm,
 
   free(temp_data);
   free(buffer);
+}
+
+static void comm_reduce_callback_local(void * buffer, unsigned count,
+                                       enum yac_comm_data_type data_type,
+                                       func_comm_op op, unsigned root,
+                                       unsigned tag, struct communicator * comm,
+                                       void * user_data,
+                                       func_recv_callback reduce_callback,
+                                       enum yac_message_priority priority) {
+
+  comm_allreduce_callback_local(buffer, count, data_type, op, tag, comm,
+                                user_data, reduce_callback, priority);
 }
 
 static void comm_allreduce_callback_local(void * buffer, unsigned count,
