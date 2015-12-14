@@ -106,24 +106,28 @@ int main (void) {
 
    {
       struct interpolation_plan_element plan[2];
+      unsigned num_pointsets = 2;
 
-      unsigned num_points[2] = {5, 3};
-      unsigned num_src_per_tgt[2][5] = {{1,2,3,2,1}, {3,3,3,-1,-1}};
-      unsigned src_indices[2][9][3] =
-        {{{0,0,0}, {0,0,0},{0,0,1}, {0,0,0},{0,0,1},{0,0,2},
-          {1,0,0},{1,0,1}, {1,0,0}},
-         {{0,0,0},{1,0,0},{2,0,0}, {0,1,0},{1,1,0},{2,1,0},
-          {0,0,1},{0,1,1},{1,1,1}}};
-      double weights[2][9] = {{1,2,3,4,5,6,7,8,9},
-                              {10,11,12,13,14,15,16,17,18}};
-      unsigned num_remote_points[2][2] = {{3,0},{2,2}};
+      {
+        unsigned num_points[2] = {5, 3};
+        unsigned num_src_per_tgt[2][5] = {{1,2,3,2,1}, {3,3,3,-1,-1}};
+        unsigned src_indices[2][9][3] =
+          {{{0,0,0}, {0,0,0},{0,0,1}, {0,0,0},{0,0,1},{0,0,2},
+            {1,0,0},{1,0,1}, {1,0,0}},
+           {{0,0,0},{1,0,0},{2,0,0}, {0,1,0},{1,1,0},{2,1,0},
+            {0,0,1},{0,1,1},{1,1,1}}};
+        double weights[2][9] = {{1,2,3,4,5,6,7,8,9},
+                                {10,11,12,13,14,15,16,17,18}};
+        unsigned num_remote_points[2][2] = {{3,0},{2,2}};
 
-      for (unsigned i = 0; i < 2; ++i)
-        yac_init_interpolation_plan_element_wpointsum(&plan[i], num_points[i],
-                                                      (unsigned*)src_indices[i],
-                                                      num_src_per_tgt[i],
-                                                      weights[i],
-                                                      num_remote_points[i], 2);
+        for (unsigned i = 0; i < 2; ++i)
+          yac_init_interpolation_plan_element_wpointsum(&plan[i], num_points[i],
+                                                        (unsigned*)src_indices[i],
+                                                        num_src_per_tgt[i],
+                                                        weights[i],
+                                                        num_remote_points[i],
+                                                        num_pointsets);
+      }
 
       struct interpolation_plan_element *plan_stack[] = {&plan[0], &plan[1], NULL};
 
@@ -138,54 +142,54 @@ int main (void) {
         global_indices[i] = subdomain_global_indices[i];
       }
 
-      unsigned num_links_per_plan[2] = {0, 0};
-      unsigned num_weights_per_link_per_plan[2] = {0, 0};
-      unsigned * num_links_per_tgt_per_plan[2] = {NULL, NULL};
-      int * src_indices_per_plan[2] = {NULL, NULL};
-      double * weights_per_plan[2] = {NULL, NULL};
+      unsigned * num_links_per_point_set;
+      unsigned num_weights_per_link;
+      unsigned * num_links_per_tgt;
+      int * src_indices;
+      unsigned * pointset_indices;
+      double * weights;
 
-      yac_get_link_data(plan_stack, global_indices,  num_links_per_plan,
-                        num_weights_per_link_per_plan,
-                        num_links_per_tgt_per_plan, src_indices_per_plan,
-                        weights_per_plan);
+      yac_get_link_data(plan_stack, global_indices, &num_links_per_point_set,
+                        num_pointsets, &num_weights_per_link,
+                        &num_links_per_tgt, &src_indices, &pointset_indices,
+                        &weights);
 
-      unsigned ref_num_links_per_plan[2] = {9, 9};
-      unsigned ref_num_weights_per_link_per_plan[2] = {1, 1};
-      unsigned ref_num_links_per_tgt_per_plan[2][5] = {{1,2,3,2,1}, {3,3,3}};
-      int ref_src_indices_per_plan[2][9] = {{1,1,2,1,2,3,8,9,8},
-                                            {4,8,12,6,10,13,5,7,11}};
-      double ref_weights_per_plan[2][9] = {{1,2,3,4,5,6,7,8,9},
-                                           {10,11,12,13,14,15,16,17,18}};
+      unsigned ref_num_links_per_point_set[2] = {13, 5};
+      unsigned ref_num_weights_per_link = 1;
+      unsigned ref_num_links_per_tgt[8] = {1,2,3,2,1,3,3,3};
+      int ref_src_indices[18] = {1,1,2,1,2,3,8,9,8, 4,8,12,6,10,13,5,7,11};
+      unsigned ref_pointset_indices[18] = {0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1};
+      double ref_weights[18] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18};
 
-      for (unsigned i = 0; i < 2; ++i) {
+      if (num_weights_per_link != ref_num_weights_per_link)
+        PUT_ERR("wrong number of weights per link\n");
 
-        if (num_links_per_plan[i] != ref_num_links_per_plan[i])
-          PUT_ERR("wrong number of links\n");
+      for (unsigned i = 0; i < num_pointsets; ++i)
+        if (num_links_per_point_set[i] != ref_num_links_per_point_set[i])
+          PUT_ERR("wrong number of links per point set\n");
 
-        if (num_weights_per_link_per_plan[i] !=
-            ref_num_weights_per_link_per_plan[i])
-          PUT_ERR("wrong number of weights per link\n");
+      for (unsigned i = 0, offset = 0; i < 8; ++i) {
+        if (num_links_per_tgt[i] != ref_num_links_per_tgt[i])
+          PUT_ERR("wrong number of links for a target\n");
 
-        for (unsigned j = 0, offset = 0; j < num_points[i]; ++j) {
-          if (num_links_per_tgt_per_plan[i][j] !=
-              ref_num_links_per_tgt_per_plan[i][j])
-            PUT_ERR("wrong number of links for a target\n");
-          for (unsigned k = 0; k < ref_num_links_per_tgt_per_plan[i][j];
-               ++k, ++offset) {
-            if (src_indices_per_plan[i][offset] !=
-                ref_src_indices_per_plan[i][offset])
-              PUT_ERR("wrong source index\n");
-            if (weights_per_plan[i][offset] != ref_weights_per_plan[i][offset])
-              PUT_ERR("wrong weight\n");
-          }
+        for (unsigned j = 0; j < ref_num_links_per_tgt[i]; ++j, ++offset) {
+          if (src_indices[offset] != ref_src_indices[offset])
+            PUT_ERR("wrong source index\n");
+          if (pointset_indices[offset] != ref_pointset_indices[offset])
+            PUT_ERR("wrong pointset index\n");
+          if (weights[offset] != ref_weights[offset])
+            PUT_ERR("wrong weight\n");
         }
 
-        free(num_links_per_tgt_per_plan[i]);
-        free(src_indices_per_plan[i]);
-        free(weights_per_plan[i]);
-
-        yac_free_interpolation_plan_element(plan_stack[i]);
       }
+
+      for (unsigned i = 0; i < 2; ++i)
+        yac_free_interpolation_plan_element(plan_stack[i]);
+      free(num_links_per_point_set);
+      free(num_links_per_tgt);
+      free(src_indices);
+      free(pointset_indices);
+      free(weights);
    }
 
    return TEST_EXIT_CODE;

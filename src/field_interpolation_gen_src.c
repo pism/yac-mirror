@@ -1528,29 +1528,24 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                      interp_src->tags.halo_exchange_recv,
                      (void***)global_indices, COMM_INT);
 
-  //----------------------------------
-  // get links from interpolation plan
-  //----------------------------------
+  //----------------------------------------
+  // get links from interpolation plan stack
+  //----------------------------------------
 
-  unsigned num_interpolation_plans = 0;
-  while (interp_src->interp_data->plans[++num_interpolation_plans] != NULL);
-
-  unsigned * num_links_per_plan =
-    calloc(num_interpolation_plans, sizeof(*num_links_per_plan));
-  unsigned * num_weights_per_link_per_plan =
-    calloc(num_interpolation_plans, sizeof(*num_weights_per_link_per_plan));
-  unsigned ** num_links_per_tgt_per_plan =
-    calloc(num_interpolation_plans, sizeof(*num_links_per_tgt_per_plan));
-  int ** src_indices_per_plan = 
-    calloc(num_interpolation_plans, sizeof(*src_indices_per_plan));
-  double ** weights_per_plan = 
-    calloc(num_interpolation_plans, sizeof(*weights_per_plan));
+  unsigned * num_links_per_point_set;
+  unsigned num_weights_per_link;
+  unsigned * num_links_per_tgt;
+  int * src_indices;
+  unsigned * pointset_indices;
+  double * weights;
 
   yac_get_link_data(interp_src->interp_data->plans, global_indices,
-                    num_links_per_plan, num_weights_per_link_per_plan,
-                    num_links_per_tgt_per_plan, src_indices_per_plan,
-                    weights_per_plan);
+                    &num_links_per_point_set,
+                    interp_src->interp_data->num_pointsets,
+                    &num_weights_per_link, &num_links_per_tgt, &src_indices,
+                    &pointset_indices, &weights);
 
+  // global indices are not needed anymore
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
     free(global_indices[0][i]);
   for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
@@ -1561,55 +1556,22 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   // gather local link data
   //-----------------------
 
-  unsigned num_links = 0, max_num_weights_per_link = 0;
+  unsigned num_links = 0;
 
-  for (unsigned i = 0; i < num_interpolation_plans; ++i) {
-    num_links += num_links_per_plan[i];
-    max_num_weights_per_link = MAX(max_num_weights_per_link,
-                                   num_weights_per_link_per_plan[i]);
+  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
+    num_links += num_links_per_point_set[i];
+
+  int * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
+
+  for (unsigned num_remaining_links = num_links, tgt_idx = 0, offset = 0;
+       num_remaining_links > 0;
+       num_remaining_links -= num_links_per_tgt[tgt_idx++]) {
+
+    unsigned tgt_id = interp_src->collected_global_ids[tgt_idx];
+
+    for (unsigned i = 0; i < num_links_per_tgt[tgt_idx]; ++i, ++offset)
+      tgt_indices[offset] = tgt_id;
   }
-
-  unsigned * src_indices = malloc(num_links * sizeof(*src_indices));
-  unsigned * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
-  double * weights = malloc(num_links * max_num_weights_per_link *
-                            sizeof(*weights));
-
-  for (unsigned i = 0, tgt_offset = 0, link_idx = 0;
-       i < num_interpolation_plans; ++i) {
-
-    unsigned curr_link_idx = 0;
-    unsigned curr_tgt_idx = 0;
-
-    while (curr_link_idx < num_links_per_plan[i]) {
-
-      for (unsigned k = 0; k < num_links_per_tgt_per_plan[i][curr_tgt_idx];
-           ++k, ++link_idx, ++curr_link_idx) {
-
-        src_indices[link_idx] = src_indices_per_plan[i][curr_link_idx];
-        tgt_indices[link_idx] = interp_src->collected_global_ids[tgt_offset];
-        unsigned m = 0;
-        for (; m < num_weights_per_link_per_plan[i]; ++m)
-          weights[link_idx * max_num_weights_per_link + m] =
-            weights_per_plan[i][curr_link_idx *
-                                num_weights_per_link_per_plan[i] + m];
-
-        for (; m < max_num_weights_per_link; ++m)
-          weights[link_idx * max_num_weights_per_link + m] = 0.0;
-      }
-      tgt_offset++;
-      curr_tgt_idx++;
-    }
-
-    free(num_links_per_tgt_per_plan[i]);
-    free(src_indices_per_plan[i]);
-    free(weights_per_plan[i]);
-  }
-
-  free(num_links_per_plan);
-  free(num_weights_per_link_per_plan);
-  free(num_links_per_tgt_per_plan);
-  free(src_indices_per_plan);
-  free(weights_per_plan);
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;
@@ -1637,14 +1599,14 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
 
   temp_data->tags = interp_src->link_data_tags;
   temp_data->num_links = num_links;
-  temp_data->max_num_weights_per_link = max_num_weights_per_link;
+  temp_data->max_num_weights_per_link = num_weights_per_link;
   temp_data->src_indices = src_indices;
   temp_data->tgt_indices = tgt_indices;
   temp_data->weights = weights;
   temp_data->weight_file_name = interp_src->weight_file_names[0];
 
   int min_max_msg[4] = {min_tgt_index, max_tgt_index, num_links,
-                        max_num_weights_per_link};
+                        num_weights_per_link};
 
   // allgather min_max_msg's
   yac_comm_allgather_callback(min_max_msg, 4, COMM_INT,

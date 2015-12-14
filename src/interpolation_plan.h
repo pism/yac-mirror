@@ -50,6 +50,7 @@ struct interpolation_plan_element {
                          unsigned * num_weights_per_link_per_plan,
                          unsigned ** num_links_per_tgt_per_plan,
                          int ** src_indices_per_plan,
+                         unsigned ** pointset_indices_per_plan,
                          double ** weights_per_plan);
    void (*free_interpolation_plan_element)(struct interpolation_plan_element * plan);
 
@@ -115,51 +116,36 @@ void yac_execute_interpolation_plan_element(struct interpolation_plan_element **
 /**
  * returns link data for a given interpolation plan stack
  *
- * @param[in] plan_stack                     stack containing all interpolation
- *                                           plans to be executed\n
- *                                           the last entry has to be NULL
- * @param[in] global_indices                 global indices of the local process\n
- *                                           the first entry in global_indices
- *                                           contains an array with remote
- *                                           global indices requested by the
- *                                           respective interpolation method
- *                                           (see argument input_data of
- *                                           \ref yac_execute_interpolation_plan_element)
- * @param[out] num_links_per_plan            total number of links per plan in
- *                                           the stack
- * @param[out] num_weights_per_link_per_plan number of weights stored per link
- *                                           for each plan
- * @param[out] num_links_per_tgt_per_plan    number of links stored per target
- *                                           point that is interpolated by the
- *                                           respective interpolation plan (the
- *                                           number of target points per
- *                                           interpolation plan corresponds to
- *                                           respective entry in
- *                                           num_interpolated_points returned by
- *                                           \ref yac_do_search_interpolation_method)
- * @param[out] src_indices_per_plan          source indices of all links for
- *                                           each interpolation plan
- * @param[out] weights_per_plan              weights for each link for each
- *                                           interpolation plan
+ * @param[in] plan_stack               stack containing all interpolation plans to
+ *                                     be executed\n the last entry has to be NULL
+ * @param[in] global_indices           global indices of the local process\n the
+ *                                     first entry in global_indices contains an
+ *                                     array with remote global indices requested
+ *                                     by the respective interpolation method (see
+ *                                     argument input_data of
+ *                                     \ref yac_execute_interpolation_plan_element)
+ * @param[out] num_links_per_point_set number of links per point set
+ * @param[in]  num_pointsets           number of point set
+ * @param[out] num_weights_per_link    number of weights stored per link
+ * @param[out] num_links_per_tgt       number of links stored per target point
+ * @param[out] src_indices             source indices of all links
+ * @param[out] pointset_indices        point set index for each source point
+ * @param[out] weights                 weights for each link
  *
  * @remark the target index for each link can be determined by the
  *         global_indices returned by \ref yac_do_search_interpolation_method in
  *         combination with num_links_per_tgt_per_plan
- * @remark the number of weights for each link of the i'th interpolation plan is
- *         num_weights_per_link_per_plan[i]
- * @remark the user must provide arrays for all output arguments
- * @remark all provided output arrays must be initialised with NULL or "0"
- * @remark all provided output arrays must be at least as big as the number of
- *         valid interpolations plans in plan_stack
+ * @remark the routine allocates all output array internally and the user must
+ *         ensure that they are freed once they are not needed anymore
  * @remark not all interpolation plan types support this method (e.g. fixed)
  */
 void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
                        int *** global_indices,
-                       unsigned * num_links_per_plan,
-                       unsigned * num_weights_per_link_per_plan,
-                       unsigned ** num_links_per_tgt_per_plan,
-                       int ** src_indices_per_plan,
-                       double ** weights_per_plan);
+                       unsigned ** num_links_per_point_set,
+                       unsigned num_pointsets,
+                       unsigned * num_weights_per_link,
+                       unsigned ** num_links_per_tgt, int ** src_indices,
+                       unsigned ** pointset_indices, double ** weights);
 
 /**
  * frees all memory that is allocated within the given interpolation plan
