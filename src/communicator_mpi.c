@@ -2355,9 +2355,7 @@ static void recv_data_allreduce_callback(struct communicator * comm,
 
   if (msg.src_rank != msg.dst_rank)
     // apply reduce operation
-    for (unsigned i = 0; i < msg.count; ++i)
-      temp_data->op((char*)(msg.buffer) + i * data_size,
-                    (char*)(temp_data->buffer) + i * data_size, 1, msg.type);
+    temp_data->op(msg.buffer, temp_data->buffer, msg.count, msg.type);
 
   // if reduction is finished
   if (temp_data->rank_mask >= comm_size) {
