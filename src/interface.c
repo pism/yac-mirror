@@ -38,6 +38,8 @@
 #include <string.h>
 #include "communicator.h"
 #include "communicator_mpi.h"
+#include "couple_config.h"
+#include "config_xml.h"
 #include "component.h"
 #include "dep_list.h"
 #include "domain.h"
@@ -53,8 +55,6 @@
 #include "points.h"
 #include "search.h"
 #include "utils.h"
-#include "couple_config.h"
-#include "config_xml.h"
 
 static int nbr_defined_components = 0;
 static int current_components_size = 0;

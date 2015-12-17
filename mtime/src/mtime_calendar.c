@@ -22,6 +22,15 @@
 #include "mtime_calendar365day.h"
 #include "mtime_calendar360day.h"
 
+const int __attribute__ ((aligned (8))) NO_OF_SEC_IN_A_DAY    =    86400;
+const int __attribute__ ((aligned (8))) NO_OF_SEC_IN_A_HOUR   =     3600;
+const int __attribute__ ((aligned (8))) NO_OF_SEC_IN_A_MINUTE =       60;
+
+const int __attribute__ ((aligned (8))) NO_OF_MS_IN_A_DAY 	= 86400000;
+const int __attribute__ ((aligned (8))) NO_OF_MS_IN_HALF_DAY 	= 43200000;
+const int __attribute__ ((aligned (8))) NO_OF_MS_IN_A_HOUR 	=  3600000;
+const int __attribute__ ((aligned (8))) NO_OF_MS_IN_A_MINUTE 	=    60000;
+const int __attribute__ ((aligned (8))) NO_OF_MS_IN_A_SECOND 	=     1000;
 
 /* Used as dummy string to init data-structures in the lib. */
 //WARNING: DO NOT EDIT THESE STRINGS (unless you know what you are doing ofcourse). This will break the lib.

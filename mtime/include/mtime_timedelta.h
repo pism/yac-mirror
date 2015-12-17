@@ -118,6 +118,9 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
 struct _timedelta*
 elementwiseAddTimeDeltatoTimeDelta(struct _timedelta* td1, struct _timedelta* td2,  struct _timedelta* td_return);
 
+int64_t
+moduloTimedelta(struct _timedelta *a, struct _timedelta *p, int64_t *quot);
+
 char*
 getPTStringFromMS(int64_t _ms, char* PTstr);
 

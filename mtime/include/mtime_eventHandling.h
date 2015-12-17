@@ -5,7 +5,7 @@
  * @file mtime_eventHandling.h
  *
  * @brief  Definition of the basic event type and its methods. 
- *	   Definition of Even-Groups which contains a list of events.
+ *         Definition of Even-Groups which contains a list of events.
  *
  * @author  Luis Kornblueh, Max Planck Institute for Meteorology.
  * @author  Rahul Sinha, Max Planck Institute for Meteorology.
@@ -37,16 +37,16 @@ struct _event;
  * @struct _eventGroup
  *
  * @brief struct _eventGroup defines an Event-group. Each event group has an associated list of events.
- * 	  Event group is a place holder to 'group' events based on some user defined charteristics.
- * 	  	
+ *        Event group is a place holder to 'group' events based on some user defined charteristics.
+ *              
  */
 
 struct _eventGroup
 {
-  int64_t 		eventGroupId;		///< Event Group's ID.
-  char* 		eventGroupName;		///< Event Group's name.
+  int64_t               eventGroupId;           ///< Event Group's ID.
+  char*                 eventGroupName;         ///< Event Group's name.
 
-  struct _event* 	rootEvent;		///< Pointer to a List of events in this group.
+  struct _event*        rootEvent;              ///< Pointer to a List of events in this group.
 };
 
 struct _eventGroup*
@@ -80,35 +80,36 @@ getEventGroupRootEvent(struct _eventGroup* eg);
 
 struct _event
 {
-  struct _event* 		nextEventInGroup;	///< Pointer to the next event in a given Event Group.
+  struct _event*                nextEventInGroup;            ///< Pointer to the next event in a given Event Group.
 
-  int64_t 			eventId;		///< Auto generated. (For future use. Not in use yet).
-  char* 			eventName;		///< Event's name.
+  int64_t                       eventId;                     ///< Auto generated. (For future use. Not in use yet).
+  char*                         eventName;                   ///< Event's name.
 
-  struct _datetime* 		eventReferenceDateTime;	///< Anchor datetime. Can be NULL; Initialized to eventFirstDateTime. .
+  struct _datetime*             eventsLastEvaluationDateTime;///< Last evaluation datetime to allow for multiple queries. 
+  struct _datetime*             eventReferenceDateTime;      ///< Anchor datetime. Can be NULL; Initialized to eventFirstDateTime. .
 
-  struct _datetime* 		eventFirstDateTime;	///< Start datetime of the event. Can be NULL; Initialized to 0-01-01T00:00:00.000.
-  struct _datetime* 		eventLastDateTime;	///< Last datetime of the event. Can be NULL; stays a NULL pointer: Logically NULL.
+  struct _datetime*             eventFirstDateTime;          ///< Start datetime of the event. Can be NULL; Initialized to 0-01-01T00:00:00.000.
+  struct _datetime*             eventLastDateTime;           ///< Last datetime of the event. Can be NULL; stays a NULL pointer: Logically NULL.
 
-  struct _timedelta* 		eventInterval;		///< TimeDelta between succesive triggers. MUST be specified.
-  struct _timedelta*            eventOffset;            ///< Shift eventReferenceDateTime by 'eventOffset' . Can be NULL; stays a NULL pointer: Logically 0.
+  struct _timedelta*            eventInterval;               ///< TimeDelta between succesive triggers. MUST be specified.
+  struct _timedelta*            eventOffset;                 ///< Shift eventReferenceDateTime by 'eventOffset' . Can be NULL; stays a NULL pointer: Logically 0.
 
-  bool 				triggerCurrentEvent;	///< is this event active?
+  bool                          triggerCurrentEvent;         ///< is this event active?
 
-  bool 				nextEventIsFirst;	///< Is the next scheduled event the first to be triggered?
-  bool                          lastEventWasFinal;      ///< Was the previously triggered event final?
+  bool                          nextEventIsFirst;            ///< Is the next scheduled event the first to be triggered?
+  bool                          lastEventWasFinal;           ///< Was the previously triggered event final?
  
   //Properties of the event being triggered.
   /* The following flags make sense IFF the events are CURRENTLY in a triggered state i.e triggerCurrentEvent==true.Else the behavior is undefined.*/
-  bool 				eventisFirstInDay;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Day?
-  bool 				eventisFirstInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Month?
-  bool 				eventisFirstInYear; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Year?
-  bool 				eventisLastInDay; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Day?
-  bool 				eventisLastInMonth; 	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Month?
-  bool 				eventisLastInYear;	///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Year?
+  bool                          eventisFirstInDay;           ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Day?
+  bool                          eventisFirstInMonth;         ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Month?
+  bool                          eventisFirstInYear;          ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) First-In-Year?
+  bool                          eventisLastInDay;            ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Day?
+  bool                          eventisLastInMonth;          ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Month?
+  bool                          eventisLastInYear;           ///< Is the event being triggered (i.e event when triggerCurrentEvent is true) Last-In-Year?
 
-  struct _datetime* 		triggerNextEventDateTime;	///< Trigger the event next at this DT.
-  struct _datetime* 		triggeredPreviousEventDateTime;	///< Last Trigger event happened at this DT. Initialized with "0-01-01T00:00:00.000".
+  struct _datetime*             triggerNextEventDateTime;       ///< Trigger the event next at this DT.
+  struct _datetime*             triggeredPreviousEventDateTime; ///< Last Trigger event happened at this DT. Initialized with "0-01-01T00:00:00.000".
 };
 
 struct _event*
