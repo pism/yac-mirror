@@ -36,7 +36,7 @@
  *
  */
 
-#if defined USE_MPI
+#if defined USE_MPI && defined USE_XML2
 
 #include <mpi.h>
 #include <stdlib.h>
@@ -648,7 +648,7 @@ void get_dimensions ( int block_size[2],
 #include <stdlib.h>
 #include <stdio.h>
 int main () {
-  printf ("Examples requires compiling MPI.\n");
+  printf ("Examples requires compiling for use with MPI and XML.\n");
   return EXIT_FAILURE;
 }
 #endif
