@@ -356,7 +356,6 @@ void yac_cdef_subdomain ( int const comp_id,
                           char const * subdomain_name,
                           int * subdomain_id ) {
 
-  struct temp_subdomain * subdomain;
   struct component *component;
 
   component = yac_unique_id_to_pointer(comp_id);
