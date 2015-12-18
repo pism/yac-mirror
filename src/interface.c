@@ -276,17 +276,24 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 /* internal routine to serve the Fortran interface */
 
 void yac_get_pair_rootcomm ( MPI_Fint *comm, const char * comp_name1, const char * comp_name2 ) {
-
+#ifdef USE_XML2
   struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
   *comm = MPI_Comm_c2f(yac_get_comm_mpi(tmp_comm));
+#else
+  *comm = MPI_Comm_c2f(MPI_COMM_NULL);
+#endif
 }
 
 /* c interface routine */
 
 void yac_cget_pair_rootcomm ( MPI_Comm *comm, const char * comp_name1, const char * comp_name2 ) {
 
+#ifdef USE_XML2
   struct communicator * tmp_comm = yac_get_pair_rootcomm_ ( comp_name1, comp_name2 );
   *comm = yac_get_comm_mpi(tmp_comm);
+#else
+  *comm = MPI_Comm_c2f(MPI_COMM_NULL);
+#endif
 }
 
 #else
@@ -349,7 +356,6 @@ void yac_cdef_subdomain ( int const comp_id,
                           char const * subdomain_name,
                           int * subdomain_id ) {
 
-  struct temp_subdomain * subdomain;
   struct component *component;
 
   component = yac_unique_id_to_pointer(comp_id);
