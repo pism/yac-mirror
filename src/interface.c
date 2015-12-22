@@ -111,8 +111,10 @@ void yac_cinit ( const char * xml_filename, const char * schema_filename ) {
    * This can be overwritten by calls to yac_cdef_datetime.
    */
 
+#ifdef USE_XML2
   strcpy (job_start_datetime, yac_xml_get_start_date());
   strcpy (job_end_datetime, yac_xml_get_end_date());
+#endif
 
   return;
 }
@@ -197,6 +199,8 @@ void yac_cfinalize () {
 
 void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime ) {
 
+#ifdef USE_XML2
+
   if ( start_datetime == NULL || strlen(start_datetime) == 0 )
       strcpy (job_start_datetime, yac_xml_get_start_date());
   else strcpy (job_start_datetime, start_datetime);
@@ -204,6 +208,8 @@ void yac_cdef_datetime ( const char * start_datetime, const char * end_datetime 
   if ( end_datetime == NULL || strlen(end_datetime) == 0 )
        strcpy (job_end_datetime, yac_xml_get_end_date());
   else strcpy (job_end_datetime, end_datetime );
+
+#endif
 
   return;
 }
@@ -975,6 +981,11 @@ void yac_cget ( int const field_id,
   *ierr = -1;
   *info = NONE;
 
+#ifndef USE_XML2
+  yac_internal_abort_message("ERROR: Compiled without xml support! "
+                             "Coupling is not possible.", __FILE__, __LINE__);
+#endif
+
   cpl_field = yac_unique_id_to_pointer(field_id);
 
   if (yac_get_coupling_field_exchange_type(cpl_field) != TARGET)
@@ -1180,6 +1191,11 @@ void yac_cput ( int const field_id,
 
   *info = NONE;
   *ierr = -1;
+
+#ifndef USE_XML2
+  yac_internal_abort_message("ERROR: Compiled without xml support! "
+                             "Coupling is not possible.", __FILE__, __LINE__);
+#endif
 
   unsigned i, j, m;
 
