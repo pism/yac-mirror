@@ -45,8 +45,15 @@ int main (void) {
 
   int event_id[2];
 
+  void * model_time_step_Ptr;
+  void * coupling_time_step_Ptr;
+
   int model_time_step;
   int coupling_time_step;
+
+  char * model_time_step_iso;
+  char * coupling_time_step_iso;
+
   int lag;
 
   enum yac_reduction_type time_operation;
@@ -75,11 +82,15 @@ int main (void) {
 
   model_time_step    = 5000;
   coupling_time_step = 15000;
+
+  model_time_step_Ptr = &model_time_step;
+  coupling_time_step_Ptr = &coupling_time_step;
+
   lag                = 0;
   time_operation     = TIME_AVERAGE;
   time_unit          = C_MILLISECOND;
 
-  yac_event_add ( event_id[0], model_time_step, coupling_time_step,
+  yac_event_add ( event_id[0], model_time_step_Ptr, coupling_time_step_Ptr,
 		  time_unit, lag, time_operation,
                   "1850-01-01T00:00:00",
                   "1850-01-01T00:01:00",
@@ -89,13 +100,17 @@ int main (void) {
 
   yac_event_init ( &event_id[1] );
 
-  model_time_step    = 30;
-  coupling_time_step = 60;
+  model_time_step_iso = "PT30M";
+  coupling_time_step_iso = "PT60M";
+
+  model_time_step_Ptr = model_time_step_iso;
+  coupling_time_step_Ptr = coupling_time_step_iso;
+
   lag                = 0;
   time_operation     = TIME_AVERAGE;
-  time_unit          = C_MINUTE;
+  time_unit          = C_ISO_FORMAT;
 
-  yac_event_add ( event_id[1], model_time_step, coupling_time_step,
+  yac_event_add ( event_id[1], model_time_step_Ptr, coupling_time_step_Ptr,
                  time_unit, lag, time_operation,
                  "1850-01-01T00:00:00",
                  "1850-01-01T06:00:00",

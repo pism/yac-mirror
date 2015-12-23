@@ -220,8 +220,8 @@
 
 <xs:complexType name="timestep_type">
   <xs:sequence>
-    <xs:element name="source" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
-    <xs:element name="target" type="xs:positiveInteger" minOccurs="1" maxOccurs="1" />
+    <xs:element name="source" type="xs:string" minOccurs="1" maxOccurs="1" />
+    <xs:element name="target" type="xs:string" minOccurs="1" maxOccurs="1" />
     <xs:element name="coupling_period" type="time_type" minOccurs="1" maxOccurs="1" />
     <xs:element name="source_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
     <xs:element name="target_timelag" type="xs:nonNegativeInteger" minOccurs="1" maxOccurs="1" />
@@ -314,7 +314,7 @@
 
 <xs:complexType name="time_type">
   <xs:simpleContent>
-    <xs:extension base="xs:positiveInteger">
+    <xs:extension base="xs:string">
       <xs:attribute name="operation" type="operation_type" use="required" />
     </xs:extension>
   </xs:simpleContent>
@@ -330,13 +330,15 @@
 
 <xs:simpleType name="timestep_unit_type">
   <xs:restriction base="xs:string">
+    <xs:enumeration value="millisecond"/>
     <xs:enumeration value="second"/>
     <xs:enumeration value="minute"/>
     <xs:enumeration value="hour"/>
     <xs:enumeration value="day"/>
     <xs:enumeration value="month"/>
     <xs:enumeration value="year"/>
-    <xs:enumeration value="millisecond"/>
+    <xs:enumeration value="ISO_format"/>
+    <xs:enumeration value="string"/>
   </xs:restriction>
 </xs:simpleType>
   
