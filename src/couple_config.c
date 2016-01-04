@@ -628,20 +628,7 @@ void generate_transient_src(struct transient * transient) {
       }
       case (SOURCE_POINT_MAPPING):
       {
-        int nn;
-
-        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
-                                                transient->transient_idx, i,
-                                                "n") == 0)
-          yac_internal_abort_message("ERROR: start_search:  N_NEAREST_NEIGHBOR requires n!",
-                                     __FILE__, __LINE__ );
-
-        nn =
-          yac_xml_get_interpolation_parameter_value_int(
-            transient->couple_idx, transient->transient_idx, i, "n" );
-
-        transient->data.src.interpolation_methods[i].n_nearest_neighbor.nn = nn;
-       break;
+        break;
       }
       case (FIXED_VALUE):
       {
