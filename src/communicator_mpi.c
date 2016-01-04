@@ -2381,8 +2381,6 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
          __FILE__, __LINE__);
   };
 
-  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
-
   unsigned rank = yac_get_comm_rank(comm);
   struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
   temp_data->op = all_op[op_idx][data_type_idx];

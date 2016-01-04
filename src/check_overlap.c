@@ -178,7 +178,7 @@ int yac_point_in_cell2 (struct point point, double point_coords[3],
 
    // if we have an odd number of edge crossings -> point was inside cell
    // or the point was directly on an longitude edge
-   return (edge_crossings & 1 || through_cell_corner & 1);
+   return ( (edge_crossings & 1) || (through_cell_corner & 1) );
 }
 
 // checks whether any point of cell b is inside of cell a

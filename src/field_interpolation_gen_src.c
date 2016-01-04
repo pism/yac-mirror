@@ -929,7 +929,6 @@ exchange_halo_requests(struct field_interpolation_gen_src * interp_src,
    unsigned halo_recv_point_id = 0;
    unsigned * send_count_per_proc =
       malloc(halo_comm_size * sizeof(*send_count_per_proc));
-   unsigned total_send_count = 0;
 
    // extract, for each source process, from the total number of
    // required points, the ones that can be supplied by the respective
@@ -1564,8 +1563,8 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                                    num_weights_per_link_per_plan[i]);
   }
 
-  int * src_indices = malloc(num_links * sizeof(*src_indices));
-  int * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
+  unsigned * src_indices = malloc(num_links * sizeof(*src_indices));
+  unsigned * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
   double * weights = malloc(num_links * max_num_weights_per_link *
                             sizeof(*weights));
 
@@ -1815,10 +1814,9 @@ yac_new_field_interpolation_gen_src(struct points *** points,
 
    interp_src->interp_data->max_send_buffer_size = 0;
 
-   unsigned halo_comm_size, halo_comm_rank;
+   unsigned halo_comm_size;
 
    halo_comm_size = yac_get_comm_size(interp_src->interp_data->halo_comm);
-   halo_comm_rank = yac_get_comm_rank(interp_src->interp_data->halo_comm);
 
    interp_src->interp_data->halo_recv_points = NULL;
    interp_src->interp_data->halo_send_points = NULL;
