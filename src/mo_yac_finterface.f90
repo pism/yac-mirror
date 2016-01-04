@@ -254,7 +254,7 @@ module mo_yac_finterface
      subroutine yac_cdef_datetime ( start_datetime, end_datetime ) &
     &      bind ( c, name='yac_cdef_datetime' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char
+       use, intrinsic :: iso_c_binding, only : c_char
 
        character ( kind=c_char), dimension(*) :: start_datetime
        character ( kind=c_char), dimension(*) :: end_datetime
@@ -278,9 +278,9 @@ module mo_yac_finterface
        &                             grid_name,  &
        &                             subdomain_id )
 
-       integer, intent(in)                        :: comp_id      !< [IN]  component identifier
-       character(len=*), intent(in) :: grid_name    !< [IN]  grid name
-       integer, intent(out)                       :: subdomain_id !< [OUT] subdomain ID
+       integer, intent(in)                    :: comp_id      !< [IN]  component identifier
+       character(len=*), intent(in)           :: grid_name    !< [IN]  grid name
+       integer, intent(out)                   :: subdomain_id !< [OUT] subdomain ID
 
      end subroutine yac_fdef_subdomain
 

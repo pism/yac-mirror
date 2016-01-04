@@ -147,6 +147,7 @@ struct transient {
       int num_interpolations;
       struct interpolation_method ** interpolation_method_stack;
       int use_source_mask;
+      const char * weight_file_name;
     } src;
 
     struct {
@@ -191,6 +192,12 @@ struct component_pair_couple {
 
   struct transient * transients;
   unsigned num_transients;
+};
+
+struct temp_field_interpolation_config_idx_data {
+
+  struct component_pair_couple * comp_pair;
+  unsigned tag;
 };
 
 /**
@@ -693,15 +700,15 @@ void generate_transient_src(struct transient * transient) {
           yac_internal_abort_message("ERROR: start_search: USER_FILE requires a filename "
                                       "containing weights defined by the user!", __FILE__, __LINE__);
 
-        char const * filename = NULL;
+        char const * filename =
+          yac_xml_get_interpolation_parameter_value_string(
+            transient->couple_idx, transient->transient_idx, i, "filename" );
 
-        filename =
-             yac_xml_get_interpolation_parameter_value_string(
-               transient->couple_idx, transient->transient_idx, i, "filename" );
+        transient->data.src.interpolation_methods[i].user_file.filename =
+          malloc(strlen(filename) + 1);
 
-        transient->data.src.interpolation_methods[i].user_file.filename = calloc ( strlen(filename), sizeof(char) );
-
-        strcpy(transient->data.src.interpolation_methods[i].user_file.filename, filename);
+        strcpy(transient->data.src.interpolation_methods[i].user_file.filename,
+               filename);
 
         yac_xml_free_xml_string(filename);
 
@@ -774,6 +781,17 @@ void generate_transient_src(struct transient * transient) {
                                   transient->transient_idx);
   else
     transient->data.src.use_source_mask = 1; // default
+
+  if (yac_xml_enforce_write_weight_file(transient->couple_idx,
+                                        transient->transient_idx)) {
+
+    transient->data.src.weight_file_name =
+      yac_xml_get_weight_file_name(transient->couple_idx,
+                                   transient->transient_idx);
+
+  } else {
+    transient->data.src.weight_file_name = NULL;
+  }
 }
 
 static
@@ -895,6 +913,18 @@ void generate_transient(struct domain_pair_couple * domain_pair,
     case (T_HOUR):
       time_unit = C_HOUR;
       break;
+    case (T_DAY):
+      time_unit = C_DAY;
+      break;
+    case (T_MONTH):
+      time_unit = C_MONTH;
+      break;
+    case (T_YEAR):
+      time_unit = C_YEAR;
+      break;
+    case (T_ISO_FORMAT):
+      time_unit = C_ISO_FORMAT;
+      break;
     default:
       time_unit = 0;
       yac_internal_abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
@@ -912,23 +942,58 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   // generate an event
 
-  int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
-  int timestep;
-  int timelag;
-
-  if ( curr_transient->type == SRC ) {
-      timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
-      timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
-  } else {
-      timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
-      timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
-  }
-
   yac_event_init(&(curr_transient->event_id));
 
-  yac_event_add(curr_transient->event_id, timestep, period, time_unit,
-                timelag, reduction_operation,
-                yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+  int timelag;
+  void *timestepPtr;
+  void *periodPtr;
+
+  if ( time_unit == C_ISO_FORMAT) {
+
+      char *timestep;
+      char *period;
+
+      if ( curr_transient->type == SRC ) {
+	  timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
+      } else {
+          timestep = yac_xml_get_target_isotimestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
+      }
+
+      period = yac_xml_get_isocoupling_period(couple_idx, transient_idx);
+
+      timestepPtr = timestep;
+      periodPtr = period;
+
+
+      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
+                    timelag, reduction_operation,
+                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+
+  } else {
+
+      int timestep;
+      int period;
+
+      if ( curr_transient->type == SRC ) {
+          timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
+      } else {
+	  timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
+      }
+
+      period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+
+      timestepPtr = &timestep;
+      periodPtr = &period;
+
+      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
+                    timelag, reduction_operation,
+                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+
+  };
 
   yac_xml_free_xml_string(transient_name);
 
@@ -1419,9 +1484,9 @@ compare_local_remote_index(const void * a, const void * b) {
 }
 
 static void
-recv_field_interpolation_config_idx_callback (struct communicator * comm,
-                                              struct comm_message msg,
-                                              void * user_data) {
+bcast_field_interpolation_config_idx_callback (struct communicator * comm,
+                                               struct comm_message msg,
+                                               void * user_data) {
 
   struct component_pair_couple * comp_pair =
     (struct component_pair_couple*)user_data;
@@ -1481,6 +1546,26 @@ recv_field_interpolation_config_idx_callback (struct communicator * comm,
       free(local_remote_index);
     }
   }
+}
+
+static void
+recv_field_interpolation_config_idx_callback (struct communicator * comm,
+                                              struct comm_message msg,
+                                              void * user_data) {
+
+  struct temp_field_interpolation_config_idx_data * temp_data =
+    (struct temp_field_interpolation_config_idx_data *)user_data;
+  struct component_pair_couple * comp_pair = temp_data->comp_pair;
+  struct communicator * comp_comm =
+    yac_component_get_communicator(comp_pair->local_component);
+
+  // bcast field_interpolation_config_idx's from the other component
+  yac_comm_bcast_callback(msg.buffer, msg.count, msg.type,
+                          yac_get_comm_rank(comp_comm), temp_data->tag,
+                          comp_comm, comp_pair,
+                          bcast_field_interpolation_config_idx_callback,
+                          MSG_PRIO_HIGH);
+  free(temp_data);
 }
 
 struct transient_field_interpolation_config_idx {
@@ -1562,8 +1647,8 @@ static void determine_unique_field_interpolation_configs() {
 
   int * all_field_interpolation_config_idx = NULL;
 
-  unsigned comp_pair_tags[couple_config.num_component_pairs];
-  struct communicator * comp_pair_comm[couple_config.num_component_pairs];
+  unsigned comp_tags[couple_config.num_component_pairs];
+  unsigned comp_pair_root_tags[couple_config.num_component_pairs];
 
   // for all component pairs
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
@@ -1646,8 +1731,9 @@ static void determine_unique_field_interpolation_configs() {
         curr_comp_pair->transients[0].search;
       struct communicator * comm = yac_get_communicator(search);
       unsigned remote_comp_root_rank = yac_get_lowest_remote_domain_rank(search);
+      unsigned root;
       unsigned local_comp_root_rank =
-         yac_get_lowest_local_domain_rank(search, NULL);
+         yac_get_lowest_local_domain_rank(search, &root);
 
       struct transient_field_interpolation_config_idx *
         field_interpolation_config_idxs =
@@ -1699,46 +1785,62 @@ static void determine_unique_field_interpolation_configs() {
           send_buffer[4*i+3] =
             curr_comp_pair->transients[i].field_interpolation_config_idx;
 
-        struct global_search * search =
-          curr_comp_pair->transients[0].search;
-
-        comm = yac_get_communicator(search);
-        comp_pair_comm[i] = comm;
-
-        char tag_str[1024];
+        char tag_str[2][1024];
 
         if (send_buffer[4*0+2] == SRC) {
-          sprintf(tag_str, "couple config %s%s",
+          sprintf(tag_str[0], "bcast couple config %s%s",
+                  yac_component_get_name(curr_comp_pair->local_component),
+                  curr_comp_pair->remote_component_name);
+          sprintf(tag_str[1], "couple config %s%s",
                   yac_component_get_name(curr_comp_pair->local_component),
                   curr_comp_pair->remote_component_name);
         } else {
-          sprintf(tag_str, "couple config %s%s",
+          sprintf(tag_str[0], "bcast couple config %s%s",
+                  curr_comp_pair->remote_component_name,
+                  yac_component_get_name(curr_comp_pair->local_component));
+          sprintf(tag_str[1], "couple config %s%s",
                   curr_comp_pair->remote_component_name,
                   yac_component_get_name(curr_comp_pair->local_component));
         }
 
-        comp_pair_tags[i] = yac_get_unique_comm_tag(comm, tag_str);
+        comp_tags[i] = yac_get_unique_comm_tag(comp_comm, tag_str[0]);
+        comp_pair_root_tags[i] = yac_get_unique_comm_tag(comm, tag_str[1]);
+
       }
 
       if (local_comp_root_rank == yac_get_comm_rank(comm)) {
 
-        unsigned num_remote_ranks = yac_get_num_remote_domain_ranks(search);
-        unsigned const * remote_ranks = yac_get_remote_domain_ranks(search);
+        struct temp_field_interpolation_config_idx_data * temp_data =
+          malloc(1 * sizeof(*temp_data));
 
-        // send field_interpolation_config_idx's of local component to all ranks
+        temp_data->comp_pair = curr_comp_pair;
+        temp_data->tag = comp_tags[i];
+
+        // send field_interpolation_config_idx's of local component to root of
+        // remote component
         // of other component
-        for (unsigned j = 0; j < num_remote_ranks; ++j)
-          yac_comm_bsend(send_buffer, 4 * curr_comp_pair->num_transients, COMM_INT,
-                     remote_ranks[j], comp_pair_tags[i], comm);
-      }
+        yac_comm_bsend(send_buffer, 4 * curr_comp_pair->num_transients, COMM_INT,
+                       remote_comp_root_rank, comp_pair_root_tags[i], comm);
 
-      // set up receive_callback for field_interpolation_config_idx's from
-      // the other component (source is root of other component)
-      yac_comm_recv_callback(4 * curr_comp_pair->num_transients, COMM_INT,
-                         remote_comp_root_rank, comp_pair_tags[i], comm,
-                         curr_comp_pair,
-                         recv_field_interpolation_config_idx_callback, NULL,
-                         MSG_PRIO_HIGH);
+        // set up receive_callback for field_interpolation_config_idx's from
+        // the other component (source is root of other component)
+        // once the field_interpolation_config_idx's have been received, they
+        // are broadcasted to the other ranks of the local domain
+        yac_comm_recv_callback(4 * curr_comp_pair->num_transients, COMM_INT,
+                           remote_comp_root_rank, comp_pair_root_tags[i], comm,
+                           temp_data,
+                           recv_field_interpolation_config_idx_callback, NULL,
+                           MSG_PRIO_HIGH);
+      } else {
+
+        // set up bcast_callback for field_interpolation_config_idx's from
+        // the other component (source is root of the local component)
+        yac_comm_bcast_callback(NULL, 4 * curr_comp_pair->num_transients,
+                                COMM_INT, root, comp_tags[i], comp_comm,
+                                curr_comp_pair,
+                                bcast_field_interpolation_config_idx_callback,
+                                MSG_PRIO_HIGH);
+      }
     }
   }
 
@@ -1746,8 +1848,16 @@ static void determine_unique_field_interpolation_configs() {
   // have been exchanged and final resuls are available
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
-    if (couple_config.component_pairs[i].num_transients > 0)
-      yac_comm_wait(comp_pair_comm[i], comp_pair_tags[i]);
+    if (couple_config.component_pairs[i].num_transients > 0) {
+
+      struct component_pair_couple * curr_comp_pair =
+        couple_config.component_pairs + i;
+
+      yac_comm_wait(yac_get_communicator(curr_comp_pair->transients[0].search),
+                    comp_pair_root_tags[i]);
+      yac_comm_wait(yac_component_get_communicator(
+                      curr_comp_pair->local_component), comp_tags[i]);
+    }
   }
 
   free(recv_buffer);
@@ -1808,7 +1918,7 @@ generate_interpolations() {
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->data.src.interpolation_method_stack,
-                NULL);
+                curr_transient->data.src.weight_file_name);
           } else {
 
             curr_transient->interpolation_gen =
@@ -1876,6 +1986,7 @@ finalise_interpolations() {
         free(curr_transient->data.src.interpolation_methods);
         curr_transient->data.src.interpolation_methods = NULL;
         curr_transient->data.src.num_interpolations = 0;
+        yac_xml_free_xml_string(curr_transient->data.src.weight_file_name);
 
       } else
         yac_set_coupling_field_get_op(curr_transient->field,

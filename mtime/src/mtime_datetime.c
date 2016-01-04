@@ -654,7 +654,7 @@ getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt)
  * @brief Get the Julian Day from DateTime.
  *
  * The routine getJulianDayFromDateTime returns the equivalent Julian date to DateTime. Internally
- * it calls translation routines based on Calndar type.
+ * it calls translation routines based on Calendar type.
  *
  * @param  dt
  *         A pointer to struct _datetime. The DT's value is converted to julian day value.
@@ -673,6 +673,28 @@ getJulianDayFromDateTime(struct _datetime* dt, struct _julianday* jd)
   return date2julian(dt,jd);
 }
 
+/**
+ * @brief Get the DateTime from Julian Day.
+ *
+ * The routine getDateTimeFromJulianDay returns the equivalent DateTime to Julian date. Internally
+ * it calls translation routines based on Calendar type.
+ *
+ * @param  jd
+ *         A pointer to struct _julianday. The JD's value is converted to julian day value.
+ *
+ ** @param  dt
+ *         A pointer to struct _datetime. The DT where the converted value is stored.
+ *
+ * @return jd
+ *         A pointer to struct _datetime containing a copy of the DT value corresponding to the JD.
+ */
+
+struct _datetime*
+getDateTimeFromJulianDay(struct _julianday* jd, struct _datetime* dt)
+{
+  /* Function pointer julian2date points to the correct translation routine. */
+  return julian2date(jd, dt);
+}
 
 /**
  * @brief Get DateTime as a string.

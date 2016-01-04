@@ -730,6 +730,35 @@ static void process_data(struct yac_balance_load_handle * load_handle) {
   decrease_finish_count(redist_data);
 }
 
+static void recv_redistribution_pattern_cont_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  struct yac_balance_load_handle * load_handle =
+    (struct yac_balance_load_handle*)user_data;
+
+  unsigned * recv_buffer = (unsigned*)(msg.buffer);
+
+  // generate send and recv lists
+  load_handle->send_list =
+    malloc(load_handle->num_sends * sizeof(*(load_handle->send_list)));
+  load_handle->recv_list =
+    malloc(load_handle->num_recvs * sizeof(*(load_handle->recv_list)));
+
+  for (unsigned i = 0; i < load_handle->num_sends; ++i) {
+    load_handle->send_list[i].rank = recv_buffer[2 * i + 0];
+    load_handle->send_list[i].num_data_packages = recv_buffer[2 * i + 1];
+  }
+
+  for (unsigned i = 0; i < load_handle->num_recvs; ++i) {
+    load_handle->recv_list[i].rank =
+      recv_buffer[2 * (load_handle->num_sends + i) + 0];
+    load_handle->recv_list[i].num_data_packages =
+      recv_buffer[2 * (load_handle->num_sends + i) + 1];
+  }
+
+  process_data(load_handle);
+}
+
 /**
  * receives the redistribution pattern
  */
@@ -740,39 +769,14 @@ static void recv_redistribution_pattern_callback(struct communicator * comm,
   struct yac_balance_load_handle * load_handle =
     (struct yac_balance_load_handle*)user_data;
 
-  unsigned num_sends = ((unsigned*)(msg.buffer))[0];
-  unsigned num_recvs = ((unsigned*)(msg.buffer))[1];
+  load_handle->num_sends = ((unsigned*)(msg.buffer))[0];
+  load_handle->num_recvs = ((unsigned*)(msg.buffer))[1];
 
-  unsigned dummy = 2 * (num_sends + num_recvs);
-
-  unsigned * recv_buffer = malloc(2 * (num_sends + num_recvs) *
-                                  sizeof(*recv_buffer));
-
-  yac_comm_recv(recv_buffer, &dummy, COMM_UINT, msg.src_rank,
-                load_handle->tags.redistribution_pattern, comm);
-
-  // generate send and recv lists
-  load_handle->send_list =
-    malloc(num_sends * sizeof(*(load_handle->send_list)));
-  load_handle->num_sends = num_sends;
-  load_handle->recv_list =
-    malloc(num_recvs * sizeof(*(load_handle->recv_list)));
-  load_handle->num_recvs = num_recvs;
-
-  for (unsigned i = 0; i < num_sends; ++i) {
-    load_handle->send_list[i].rank = recv_buffer[2 * i + 0];
-    load_handle->send_list[i].num_data_packages = recv_buffer[2 * i + 1];
-  }
-
-  for (unsigned i = 0; i < num_recvs; ++i) {
-    load_handle->recv_list[i].rank = recv_buffer[2 * (num_sends + i) + 0];
-    load_handle->recv_list[i].num_data_packages =
-      recv_buffer[2 * (num_sends + i) + 1];
-  }
-
-  free(recv_buffer);
-
-  process_data(load_handle);
+  yac_comm_recv_callback(2 * (load_handle->num_sends + load_handle->num_recvs),
+                         COMM_UINT, msg.src_rank,
+                         load_handle->tags.redistribution_pattern, comm,
+                         user_data, recv_redistribution_pattern_cont_callback,
+                         NULL, MSG_PRIO_HIGH);
 }
 
 struct yac_balance_load_handle *
@@ -855,22 +859,23 @@ yac_balance_load(unsigned num_data_packages,
 void yac_balance_load_finish(struct yac_balance_load_handle * load_handle) {
 
   // ensure that the initialisation phase is finished
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.gather_num_data_packages);
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.final_gather_num_data_packages);
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.redistribution_pattern_header);
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.redistribution_pattern);
-  // wait until all data from remote processes has been received and processed
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.work_packages_header);
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.work_packages);
-  // wait for results from remote processes
-  yac_comm_wait(load_handle->comm,
-                load_handle->tags.results);
+  while(
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.gather_num_data_packages) ||
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.final_gather_num_data_packages) ||
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.redistribution_pattern_header) ||
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.redistribution_pattern) ||
+    // wait until all data from remote processes has been received and processed
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.work_packages_header) ||
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.work_packages) ||
+    // wait for results from remote processes
+    yac_comm_wait(load_handle->comm,
+                  load_handle->tags.results));
 
   free(load_handle);
 }

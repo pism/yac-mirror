@@ -100,18 +100,20 @@ static const char AT_SOURCE_AFTER_INTERPOLATION[] =
       "at_source_after_interpolation";
 static const char AT_TARGET[] = "at_target";
 static const char ENFORCE_WRITE_RESTART[] = "enforce_write_restart";
+static const char ENFORCE_WRITE_WEIGHT_FILE[] = "enforce_write_weight_file";
 static const char TRUE_STR[] = "true";
 static const char FALSE_STR[] = "false";
 static const char ACCUMULATE_STR[] = "accumulate";
 static const char AVERAGE_STR[] = "average";
 static const char NONE_STR[] = "none";
+static const char MILLISECOND_STR[] = "millisecond";
 static const char SECOND_STR[] = "second";
 static const char MINUTE_STR[] = "minute";
 static const char HOUR_STR[] = "hour";
 static const char DAY_STR[] = "day";
 static const char MONTH_STR[] = "month";
 static const char YEAR_STR[] = "year";
-static const char MILLISECOND_STR[] = "millisecond";
+static const char ISO_FORMAT_STR[] = "ISO_format";
 static const char PROLEPTIC_GREGORIAN_STR[] = "proleptic-gregorian";
 static const char REGULAR_360D_STR[] = "360d";
 static const char REGULAR_365D_STR[] = "365d";
@@ -1167,6 +1169,43 @@ int yac_xml_get_target_transient_grid_ref_id(const int couple_index,
    return id;
 }
 
+char * yac_xml_get_source_isotimestep(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
+   xmlNodePtr source_node = get_node_by_name(timestep_node, SOURCE);
+   char * value = (char *) source_node->children->content;
+   return value;
+}
+
+char * yac_xml_get_target_isotimestep(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
+   xmlNodePtr target_node = get_node_by_name(timestep_node, TARGET);
+   char * value = (char *) target_node->children->content;
+   return value;
+}
+
+char * yac_xml_get_isocoupling_period(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr timestep_node = get_node_by_name(transient_couple_node, TIMESTEP);
+   xmlNodePtr coupling_period_node = get_node_by_name(timestep_node,
+         COUPLING_PERIOD);
+   char * value = (char *) coupling_period_node->children->content;
+   return value;
+}
+
 int yac_xml_get_source_timestep(const int couple_index,
       const int transient_couple_index) {
    check_couple_parameters(couple_index, transient_couple_index, __LINE__);
@@ -1633,14 +1672,48 @@ int yac_xml_enforce_write_restart(const int couple_index,
 
    xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
          transient_couple_index);
-   xmlNodePtr enforce_write_restard_node = get_node_by_name(
+   xmlNodePtr enforce_write_restart_node = get_node_by_name(
          transient_couple_node, ENFORCE_WRITE_RESTART);
 
-   if (!xmlStrcmp(enforce_write_restard_node->children->content,
+   if (!xmlStrcmp(enforce_write_restart_node->children->content,
          (const xmlChar *) TRUE_STR)) {
       return 1; // true
    }
    return 0; // false
+}
+
+int yac_xml_enforce_write_weight_file(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr enforce_write_weight_file_node = get_node_by_name(
+         transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+
+   if (!xmlStrcmp(enforce_write_weight_file_node->children->content,
+         (const xmlChar *) TRUE_STR)) {
+      return 1; // true
+   }
+   return 0; // false
+}
+
+const char *  yac_xml_get_weight_file_name(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr enforce_write_weight_file_node = get_node_by_name(
+         transient_couple_node, ENFORCE_WRITE_WEIGHT_FILE);
+   xmlChar * attr = xmlGetProp(enforce_write_weight_file_node, (const xmlChar *) "filename");
+   if (attr == NULL) {
+      char message[100];
+      snprintf(message, sizeof(message), ATTRIBUTE_NOT_FOUND, "filename");
+      yac_internal_abort_message(message, __FILE__, __LINE__);
+   }
+
+   return (const char *) attr;
 }
 
 int yac_xml_get_transient_collection_size(const int component_id, const int transient_grid_ref_id) {
@@ -2072,7 +2145,9 @@ static enum Yac_xml_time_operation operation_enum_from_string(
 
 static enum Yac_xml_time_unit time_unit_enum_from_string(
       const char * time_unit_str) {
-   if (strcmp(time_unit_str, SECOND_STR) == 0) {
+   if (strcmp(time_unit_str, MILLISECOND_STR) == 0) {
+      return T_MILLISECOND;
+   } else if (strcmp(time_unit_str, SECOND_STR) == 0) {
       return T_SECOND;
    } else if (strcmp(time_unit_str, MINUTE_STR) == 0) {
       return T_MINUTE;
@@ -2084,10 +2159,8 @@ static enum Yac_xml_time_unit time_unit_enum_from_string(
       return T_MONTH;
    } else if (strcmp(time_unit_str, YEAR_STR) == 0) {
       return T_YEAR;
-   } else if (strcmp(time_unit_str, MILLISECOND_STR) == 0) {
-      return T_MILLISECOND;
-   } else {
-      return T_SECOND;
+   } else if (strcmp(time_unit_str, ISO_FORMAT_STR) == 0) {
+      return T_ISO_FORMAT;
    }
 }
 

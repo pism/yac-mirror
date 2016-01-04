@@ -10,9 +10,10 @@ noinst_PROGRAMS =       \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
 	toy_mpiom_ocn.x       \
-	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x \
+	perf_toy_icon.x       \
+	perf_toy_cube.x       \
 	yac_ioserver.x
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
@@ -41,7 +42,8 @@ EXTRA_DIST=             \
 	dummy_io_c.c          \
 	dummy_ocean.F90       \
 	dummy_ocean_c.c       \
-	toy_coupling.c
+	toy_coupling.c        \
+	toy_common.h
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
@@ -54,6 +56,10 @@ ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
+perf_toy_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
+perf_toy_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 toy_reg2d_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
@@ -81,8 +87,6 @@ dummy_io_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
-
 yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 explore_patch_recovery_x_LDADD = $(LDADD)
@@ -96,6 +100,10 @@ ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
 
 ICON_toy_cube_x_SOURCES = ICON_toy_cube.c
+
+perf_toy_icon_x_SOURCES = perf_toy_icon.c
+
+perf_toy_cube_x_SOURCES = perf_toy_cube.c
 
 toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
 
@@ -122,8 +130,6 @@ dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
 dummy_io_c_x_SOURCES = dummy_io_c.c
 
 dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
-
-task_list_x_SOURCES = task_list.c ../tests/tests.c
 
 config_xml_example_x_SOURCES = config_xml_example.c
 

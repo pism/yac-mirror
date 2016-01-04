@@ -66,8 +66,8 @@ void yac_event_init ( int * event_id ) {
 /* ---------------------------------------------------------------------- */
 
 void yac_event_add ( int event_id,
-                     int delta_model_time,
-                     int delta_coupling_time,
+                     void *delta_model_time,
+                     void *delta_coupling_time,
                      enum  yac_time_unit_type time_unit,
                      int lag,
                      enum yac_reduction_type time_operation,
@@ -101,40 +101,52 @@ void yac_event_add ( int event_id,
 
   /* model time step and coupling time step need to be converted */
 
+  int *delta_model_time_intPtr = (int *) delta_model_time;
+  int *delta_coupling_time_intPtr = (int *) delta_coupling_time;
+
   switch (time_unit) {
 
   case (C_MILLISECOND):
    {
-     event->model_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_model_time, PTstring ) );
+     event->model_time_step = newTimeDelta ( getPTStringFromMS ( (long int) *delta_model_time_intPtr, PTstring ) );
      if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step = newTimeDelta ( getPTStringFromMS ( (long int) delta_coupling_time, PTstring ) );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromMS ( (long int) *delta_coupling_time_intPtr, PTstring ) );
      if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_SECOND):
    {
-     event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_model_time, PTstring ) );
+     event->model_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) *delta_model_time_intPtr, PTstring ) );
      if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) delta_coupling_time, PTstring ) );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromSeconds ( (long int) *delta_coupling_time_intPtr, PTstring ) );
      if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_MINUTE):
    {
-     event->model_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_model_time, PTstring ) );
+     event->model_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) *delta_model_time_intPtr, PTstring ) );
      if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) delta_coupling_time, PTstring ) );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromMinutes ( (long int) *delta_coupling_time_intPtr, PTstring ) );
      if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }
 
   case (C_HOUR):
    {
-     event->model_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_model_time, PTstring ) );
+     event->model_time_step = newTimeDelta ( getPTStringFromHours ( (long int) *delta_model_time_intPtr, PTstring ) );
      if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
-     event->coupling_time_step = newTimeDelta ( getPTStringFromHours ( (long int) delta_coupling_time, PTstring ) );
+     event->coupling_time_step = newTimeDelta ( getPTStringFromHours ( (long int) *delta_coupling_time_intPtr, PTstring ) );
+     if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     break;
+   }
+
+  case (C_ISO_FORMAT):
+   {
+     event->model_time_step = newTimeDelta ( (char*) delta_model_time );
+     if ( event->model_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
+     event->coupling_time_step = newTimeDelta ( (char *) delta_coupling_time );
      if ( event->coupling_time_step == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
      break;
    }

@@ -32,16 +32,25 @@
 #ifndef _MTIME_CALENDAR_H
 #define _MTIME_CALENDAR_H
 
+extern const int NO_OF_SEC_IN_A_DAY;
+extern const int NO_OF_SEC_IN_A_HOUR;
+extern const int NO_OF_SEC_IN_A_MINUTE;
 
-#define NO_OF_SEC_IN_A_DAY               86400
-#define NO_OF_SEC_IN_A_HOUR              3600
-#define NO_OF_SEC_IN_A_MINUTE            60
+extern const int NO_OF_MS_IN_A_DAY;
+extern const int NO_OF_MS_IN_HALF_DAY;
+extern const int NO_OF_MS_IN_A_HOUR;
+extern const int NO_OF_MS_IN_A_MINUTE;
+extern const int NO_OF_MS_IN_A_SECOND;
 
-#define NO_OF_MS_IN_A_DAY 		86400000
-#define NO_OF_MS_IN_HALF_DAY 		43200000
-#define NO_OF_MS_IN_A_HOUR 		3600000
-#define NO_OF_MS_IN_A_MINUTE 		60000
-#define NO_OF_MS_IN_A_SECOND 		1000
+/* #define NO_OF_SEC_IN_A_DAY               86400 */
+/* #define NO_OF_SEC_IN_A_HOUR              3600 */
+/* #define NO_OF_SEC_IN_A_MINUTE            60 */
+
+/* #define NO_OF_MS_IN_A_DAY 		86400000 */
+/* #define NO_OF_MS_IN_HALF_DAY 		43200000 */
+/* #define NO_OF_MS_IN_A_HOUR 		3600000 */
+/* #define NO_OF_MS_IN_A_MINUTE 		60000 */
+/* #define NO_OF_MS_IN_A_SECOND 		1000 */
 
 #define NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 	30
 

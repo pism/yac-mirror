@@ -68,6 +68,10 @@ enum yac_time_unit_type {
    C_SECOND      = 1,
    C_MINUTE      = 2,
    C_HOUR        = 3,
+   C_DAY         = 4,
+   C_MONTH       = 5,
+   C_YEAR        = 6,
+   C_ISO_FORMAT  = 7,
 };
 
 struct event {
@@ -107,14 +111,14 @@ void yac_event_init ( int * event_id );
   * @param[in]  offset              offset to the start_date for starting the time axis
   */
 void yac_event_add ( int event_id,
-                 int model_time_step,
-                 int coupling_time_step,
-                 enum  yac_time_unit_type time_unit,
-                 int lag, 
-                 enum yac_reduction_type time_operation, 
-                 const char * start_date,
-                 const char * stop_date,
-                 const char * offset );
+                     void *model_time_step,
+                     void *coupling_time_step,
+                     enum  yac_time_unit_type time_unit,
+                     int lag,
+                     enum yac_reduction_type time_operation,
+                     const char * start_date,
+                     const char * stop_date,
+                     const char * offset );
 
 /**
  * Delete an event

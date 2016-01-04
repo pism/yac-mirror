@@ -43,7 +43,7 @@
  * ant generate_javadoc
  * \endcode
  * 
- * or direct command
+ * or
  *
  * \code
  * javadoc -version -private -d doc -classpath lib/junit-4.8.1.jar -sourcepath src -subpackages de.mpg.mpimet.yacgui
