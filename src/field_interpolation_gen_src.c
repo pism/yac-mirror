@@ -269,6 +269,9 @@ struct temp_local_link_data {
   unsigned num_pointsets;
 };
 
+static void
+write_interpolation_to_file(struct field_interpolation_gen_src * interp_src);
+
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
@@ -884,6 +887,10 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   free(found_flag);
   free(global_ids_sort_idx);
   free(halo_search_data);
+
+  // at this point we can start the writing of the weight file if required
+   if (interp_src->num_weight_file_names > 0)
+      write_interpolation_to_file(interp_src);
 }
 
 /**
@@ -1939,8 +1946,6 @@ field_interpolation_gen_src_enddef(
    interp_src->methods = NULL;
 
    if (interp_src->num_weight_file_names > 0) {
-
-      write_interpolation_to_file(interp_src);
 
       while (yac_comm_wait(interp_src->interp_data->halo_comm,
                            interp_src->link_data_tags.alltoallv_link_data) ||
