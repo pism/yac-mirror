@@ -35,10 +35,6 @@
 #include "config.h"
 #endif
 
-#ifdef HAVE_C_NETCDF
-#include <netcdf.h>
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -62,24 +58,13 @@
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
+#include "weight_file_common.h"
 
 // needs to be a multiple of 2
 #define NUM_CELLS_X 128
 #define NUM_CELLS_Y 128
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
-
-#if defined HAVE_C_NETCDF && defined USE_MPI
-static void
-write_weight_file(char const * file_name, int * src_address, int * tgt_address,
-                  double * weights, unsigned num_links, unsigned num_src_fields,
-                  unsigned * num_links_per_src_field);
-
-static void
-check_weight_file(char const * file_name, int * ref_src_address,
-                  int * ref_tgt_address, double * ref_weights,
-                  unsigned ref_num_links, unsigned ref_num_src_fields,
-                  unsigned * ref_num_links_per_src_field);
 
 static void generate_input_weights();
 
@@ -110,6 +95,10 @@ double global_coordinates_x[NUM_CELLS_X + 1];
 double global_coordinates_y[NUM_CELLS_X + 1];
 
 int main (void) {
+
+#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
+   return EXIT_SKIP_TEST;
+#else
 
   generate_input_weights();
   generate_ref_weights();
@@ -148,6 +137,7 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
+#endif
 }
 
 void submain_tgt(struct communicator * global_comm,
@@ -312,10 +302,12 @@ void submain_src(struct communicator * global_comm,
    my_rank = yac_get_comm_rank(domain_comm);
 
     // create a weight file
-   if (my_rank == 0)
+   if (my_rank == 0) {
+     enum yac_location src_location[1] = {CORNER};
      write_weight_file(filename_in, &src_address_file[0][0][0],
                        &tgt_address_file[0][0][0], &weights_file[0][0][0],
-                       num_links_file, 1, &num_links_file);
+                       num_links_file, src_location, 1, &num_links_file);
+   }
 
    struct grid * grid;
    unsigned num_cells[2] = {NUM_CELLS_X_2+1,NUM_CELLS_Y_2+1};
@@ -548,10 +540,12 @@ void submain_src(struct communicator * global_comm,
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
 
-      if (my_rank == 0)
+      if (my_rank == 0) {
+        enum yac_location ref_src_locations[1] = {CORNER};
         check_weight_file(filename_out, &ref_src_address[0][0][0],
                           &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
-                          ref_num_links, 1, &ref_num_links);
+                          ref_num_links, ref_src_locations, 1, &ref_num_links);
+      }
 
       //---------
       // clean up
@@ -577,182 +571,9 @@ void submain_src(struct communicator * global_comm,
 
    // delete weight file
    if (my_rank == 0) {
-     // unlink(filename_in);
-     // unlink(filename_out);
+     unlink(filename_in);
+     unlink(filename_out);
    }
-}
-
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
-
-static void
-write_weight_file(char const * file_name, int * src_id, int * tgt_id,
-                  double * weights, unsigned num_links, unsigned num_src_fields,
-                  unsigned * num_links_per_src_field) {
-
-  int ncid, status;
-
-  // create file
-  status = nc_create(file_name, NC_CLOBBER, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  int dim_weight_id[3];
-
-  // define map size dimensions
-  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]);
-  if (status != NC_NOERR) handle_error(status);
-
-  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id;
-
-  // define mapping array
-  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1, dim_weight_id + 2, &var_num_links_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  // end definition
-  status = nc_enddef(ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  // write mapping data
-
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-
-  for (unsigned i = 0; i < num_links; i++) {
-    src_address[i] = src_id[i] + 1;
-    tgt_address[i] = tgt_id[i] + 1;
-  }
-
-  status = nc_put_var_int(ncid, var_src_add_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  free(src_address);
-  free(tgt_address);
-
-  status = nc_put_var_double(ncid, var_weight_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
-static void
-check_weight_file(char const * file_name, int * ref_src_address,
-                  int * ref_tgt_address, double * ref_weights,
-                  unsigned ref_num_links, unsigned ref_num_src_fields,
-                  unsigned * ref_num_links_per_src_field) {
-
-  int ncid, status;
-
-  // open file
-  status = nc_open(file_name, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  int dimid;
-  size_t dimlen;
-  status = nc_inq_dimid(ncid, "num_wgts", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &dimlen);
-  if (status != NC_NOERR) handle_error(status);
-  if (dimlen != 1)
-      yac_internal_abort_message("ERROR(check_weight_file): test only supports "
-                                 "num_wgts == 1", __FILE__, __LINE__);
-
-  // get number of links from file
-  size_t num_links;
-  status = nc_inq_dimid(ncid, "num_links", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_links);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_links == 0)
-      yac_internal_abort_message("ERROR(check_weight_file): no links defined",
-                                 __FILE__, __LINE__);
-  if (ref_num_links != num_links)
-    PUT_ERR("wrong number of links in weight file\n");
-
-  // get number of links from file
-  size_t num_src_fields;
-  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_src_fields);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_src_fields == 0)
-      yac_internal_abort_message("ERROR(check_weight_file): no source fields",
-                                 __FILE__, __LINE__);
-  if (ref_num_src_fields != num_src_fields)
-    PUT_ERR("wrong number of source fields in weight file\n");
-
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-  double * weights = malloc(num_links * sizeof(*weights));
-  int * num_links_per_src_field =
-    malloc(num_src_fields * sizeof(*num_links_per_src_field));
-
-  // read data
-  int var_id;
-  status = nc_inq_varid(ncid, "src_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid(ncid, "dst_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid(ncid, "remap_matrix", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_double(ncid, var_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, num_links_per_src_field);
-  if (status != NC_NOERR) handle_error(status);
-
-  // check data
-  for (unsigned i = 0; i < num_links; ++i)
-    if (ref_src_address[i] != src_address[i] - 1)
-      PUT_ERR("wrong src_address\n");
-  for (unsigned i = 0; i < num_links; ++i)
-    if (ref_tgt_address[i] != tgt_address[i] - 1)
-      PUT_ERR("wrong tgt_address\n");
-  for (unsigned i = 0; i < num_links; ++i)
-    if (fabs(ref_weights[i] - weights[i]) > 1e-10)
-      PUT_ERR("wrong weight\n");
-  for (unsigned i = 0; i < num_src_fields; ++i)
-    if (ref_num_links_per_src_field[i] != num_links_per_src_field[i])
-      PUT_ERR("wrong number of links per source field\n");
-
-  // clean up
-  free(src_address);
-  free(tgt_address);
-  free(weights);
-  free(num_links_per_src_field);
-
-  // close file
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
 }
 
 static void
@@ -800,10 +621,3 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
 
-#else // defined USE_MPI && defined HAVE_C_NETCDF
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-
-#endif

@@ -1,0 +1,326 @@
+/**
+ * @file weight_file_common.c
+ *
+ * @copyright Copyright  (C)  2016 DKRZ, MPI-M
+ *
+ * @version 1.0
+ *
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *
+ */
+/*
+ * Keywords:
+ *
+ * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *
+ * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ *
+ */
+ 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#include <string.h>
+
+#include "tests.h"
+#include "weight_file_common.h"
+#include "points.h"
+#include "interpolation_method_file.h"
+
+#ifdef HAVE_C_NETCDF
+
+#include <netcdf.h>
+
+static void handle_error(int status) {
+  const char *err_string;
+  err_string = nc_strerror(status);
+  printf ("%s \n", err_string);
+  if (status != NC_NOERR) {
+    exit(EXIT_FAILURE);
+  }
+}
+
+void write_weight_file(char const * file_name, int const * src_id,
+                       int const * tgt_id, double const * weights,
+                       unsigned num_links,
+                       enum yac_location const * src_locations,
+                       unsigned num_src_fields,
+                       unsigned const * num_links_per_src_field) {
+
+  int ncid, status;
+
+  // create file
+  status = nc_create(file_name, NC_CLOBBER, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  int dim_weight_id[4];
+
+  // define map size dimensions
+  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]);
+  if (status != NC_NOERR) handle_error(status);
+
+  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
+      src_var_locs_id;
+
+  // define mapping array
+  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1, dim_weight_id + 2, &var_num_links_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
+                      &src_var_locs_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  // end definition
+  status = nc_enddef(ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  // write mapping data
+
+  int * src_address = malloc(num_links * sizeof(*src_address));
+  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+
+  for (unsigned i = 0; i < num_links; i++) {
+    src_address[i] = src_id[i] + 1;
+    tgt_address[i] = tgt_id[i] + 1;
+  }
+
+  status = nc_put_var_int(ncid, var_src_add_id, src_address);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
+  if (status != NC_NOERR) handle_error(status);
+
+  free(src_address);
+  free(tgt_address);
+
+  status = nc_put_var_double(ncid, var_weight_id, weights);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field);
+  if (status != NC_NOERR) handle_error(status);
+
+  for (unsigned i = 0; i < num_src_fields; ++i) {
+
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+    memset(loc_str, '\0', YAC_MAX_LOC_STR_LEN);
+
+    switch (src_locations[i]) {
+      case(CELL):
+        memcpy(loc_str, "CELL", 4);
+        break;
+      case (CORNER):
+        memcpy(loc_str, "CORNER", 6);
+        break;
+      case (EDGE):
+        memcpy(loc_str, "EDGE", 4);
+        break;
+      case (LOC_UNDEFINED):
+        memcpy(loc_str, "UNDEFINED", 9);
+        break;
+      default:
+        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
+    }
+
+    size_t str_start[2] = {i, 0};
+    size_t str_count[2] = {1, strlen(loc_str)};
+
+    status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
+                              loc_str);
+    if (status != NC_NOERR) handle_error(status);
+  }
+
+  status = nc_close(ncid);
+  if (status != NC_NOERR) handle_error(status);
+}
+
+void check_weight_file(char const * file_name, int const * ref_src_address,
+                       int const * ref_tgt_address, double const * ref_weights,
+                       unsigned ref_num_links,
+                       enum yac_location const * ref_src_locations,
+                       unsigned ref_num_src_fields,
+                       unsigned const * ref_num_links_per_src_field) {
+
+  int ncid, status;
+
+  // open file
+  status = nc_open(file_name, NC_NOWRITE, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  int dimid;
+  size_t num_wgts;
+  status = nc_inq_dimid(ncid, "num_wgts", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_wgts);
+  if (status != NC_NOERR) handle_error(status);
+  if (num_wgts != 1)
+      yac_internal_abort_message("ERROR(check_weight_file): test only supports "
+                                 "num_wgts == 1", __FILE__, __LINE__);
+
+  // get number of links from file
+  size_t num_links;
+  status = nc_inq_dimid(ncid, "num_links", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_links);
+  if (status != NC_NOERR) handle_error(status);
+  if (num_links == 0)
+      yac_internal_abort_message("ERROR(check_weight_file): no links defined",
+                                 __FILE__, __LINE__);
+  if (ref_num_links != num_links)
+    PUT_ERR("wrong number of links in weight file\n");
+
+  // get number of source fields from file
+  size_t num_src_fields;
+  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_src_fields);
+  if (status != NC_NOERR) handle_error(status);
+  if (num_src_fields == 0)
+      yac_internal_abort_message("ERROR(check_weight_file): no source fields",
+                                 __FILE__, __LINE__);
+  if (ref_num_src_fields != num_src_fields)
+    PUT_ERR("wrong number of source fields in weight file\n");
+
+  // get max location string length from file
+  size_t max_loc_str_len;
+  status = nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &max_loc_str_len);
+  if (status != NC_NOERR) handle_error(status);
+  if (max_loc_str_len != YAC_MAX_LOC_STR_LEN)
+      yac_internal_abort_message("ERROR(check_weight_file): wrong max location "
+                                 "string length", __FILE__, __LINE__);
+
+  int * src_address = malloc(num_links * sizeof(*src_address));
+  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+  double * weights = malloc(num_links * sizeof(*weights));
+  int * num_links_per_src_field =
+    malloc(num_src_fields * sizeof(*num_links_per_src_field));
+  enum yac_location * src_locations =
+    malloc(num_src_fields * sizeof(*src_locations));
+
+  // read data
+  int var_id;
+  status = nc_inq_varid(ncid, "src_address", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, src_address);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "dst_address", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, tgt_address);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "remap_matrix", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_double(ncid, var_id, weights);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, num_links_per_src_field);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "src_locations", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  for (unsigned i = 0; i < num_src_fields; ++i) {
+
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+
+    size_t str_start[2] = {i, 0};
+    size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
+
+    status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
+    if (status != NC_NOERR) handle_error(status);
+
+    if (!strncmp("CELL", loc_str, YAC_MAX_LOC_STR_LEN))
+      src_locations[i] = CELL;
+    else if (!strncmp("CORNER", loc_str, YAC_MAX_LOC_STR_LEN))
+      src_locations[i] = CORNER;
+    else if (!strncmp("EDGE", loc_str, YAC_MAX_LOC_STR_LEN))
+      src_locations[i] = EDGE;
+    else if (!strncmp("UNDEFINED", loc_str, YAC_MAX_LOC_STR_LEN))
+      src_locations[i] = LOC_UNDEFINED;
+    else
+        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
+  }
+
+  // check data
+  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+    if (ref_src_address[i] != src_address[i] - 1)
+      PUT_ERR("wrong src_address\n");
+  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+    if (ref_tgt_address[i] != tgt_address[i] - 1)
+      PUT_ERR("wrong tgt_address\n");
+  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+    if (fabs(ref_weights[i] - weights[i]) > 1e-10)
+      PUT_ERR("wrong weight\n");
+  for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
+    if (ref_num_links_per_src_field[i] != num_links_per_src_field[i])
+      PUT_ERR("wrong number of links per source field\n");
+  for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
+    if (ref_src_locations[i] != src_locations[i])
+      PUT_ERR("wrong source location\n");
+
+  // clean up
+  free(src_address);
+  free(tgt_address);
+  free(weights);
+  free(num_links_per_src_field);
+  free(src_locations);
+
+  // close file
+  status = nc_close(ncid);
+  if (status != NC_NOERR) handle_error(status);
+}
+
+#else // HAVE_C_NETCDF
+
+void write_weight_file(char const * file_name, int const * src_address,
+                       int const * tgt_address, double const * weights,
+                       unsigned num_links,
+                       enum yac_location const * src_locations,
+                       unsigned num_src_fields,
+                       unsigned const * num_links_per_src_field) {
+
+  yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
+                             "netcdf support", __FILE__, __LINE__);
+}
+
+void check_weight_file(char const * file_name, int const * ref_src_address,
+                       int const * ref_tgt_address, double const * ref_weights,
+                       unsigned ref_num_links,
+                       enum yac_location const * ref_src_locations,
+                       unsigned ref_num_src_fields,
+                       unsigned const * ref_num_links_per_src_field) {
+
+  yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
+                             "netcdf support", __FILE__, __LINE__);
+}
+
+#endif

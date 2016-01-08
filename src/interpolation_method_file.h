@@ -38,6 +38,8 @@
 #include "points.h"
 #include "interpolation_method.h"
 
+#define YAC_MAX_LOC_STR_LEN 10
+
 /** \example test_interpolation_method_file.c
 * This shows how the file interpolation works
 */
@@ -48,7 +50,7 @@
  *                          interpolation
  * @param[in] domain        %domain of the local process
  * @param[in] stack_name    name of the interpolation stack
- * @param[in] locations     location for each pointset
+ * @param[in] src_locations location for each pointset
  * @param[in] num_pointsets number of point sets of the field
  * @param[in] file_name     name of file that contains the link and weights
  *                          information
@@ -57,7 +59,7 @@ struct interpolation_method *
 yac_new_interpolation_method_file(struct global_search * search,
                                   struct domain * domain,
                                   char const * stack_name,
-                                  enum yac_location * locations,
+                                  enum yac_location * src_locations,
                                   unsigned num_pointsets,
                                   char const * file_name);
 

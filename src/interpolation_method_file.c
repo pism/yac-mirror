@@ -135,7 +135,7 @@ struct interpolation_method_file {
   void * finish_user_data;
   struct global_search * search;
   struct domain * domain;
-  enum yac_location * locations;
+  enum yac_location * src_locations;
   unsigned num_pointsets;
   struct interpolation_method_file_tags tags;
 
@@ -319,6 +319,7 @@ static void handle_error(int status) {
 
 static void
 read_link_data(struct link_data ** links, unsigned * num_links,
+               enum yac_location * src_locations, unsigned num_pointsets,
                char const * file_name, struct communicator * comm) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -353,7 +354,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   if (status != NC_NOERR) handle_error(status);
   if (num_wgts != 1)
       yac_internal_abort_message("ERROR(read_link_data): YAC only supports "
-                                 "num_wgts == 1", __FILE__, __LINE__);
+                                 "num_wgts == 1\n", __FILE__, __LINE__);
 
   // get number of links from file
   size_t num_links_in_file;
@@ -366,14 +367,143 @@ read_link_data(struct link_data ** links, unsigned * num_links,
                                  __FILE__, __LINE__);
 
   // get number of pointsets
-  size_t num_pointsets;
+  size_t tmp_num_pointsets;
   status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_pointsets);
+  status = nc_inq_dimlen(ncid, dimid, &tmp_num_pointsets);
   if (status != NC_NOERR) handle_error(status);
-  if (num_pointsets == 0)
-      yac_internal_abort_message("ERROR(read_link_data): no point sets",
+  if (tmp_num_pointsets == 0)
+      yac_internal_abort_message("ERROR(read_link_data): no point sets in file\n",
                                  __FILE__, __LINE__);
+  if (tmp_num_pointsets != num_pointsets) {
+    if (io_idx == 0) fprintf(stderr, "number of source fields from file: %d "
+                             "interface: %d\n", tmp_num_pointsets, num_pointsets);
+    yac_internal_abort_message("ERROR(read_link_data): number of source "
+                               "fields in file do not match with the number "
+                               "provided through the interface\n",
+                               __FILE__, __LINE__);
+  }
+
+  // get max location string length from file
+  size_t max_loc_str_len;
+  status = nc_inq_dimid(ncid, "max_loc_str_len", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &max_loc_str_len);
+  if (status != NC_NOERR) handle_error(status);
+  if (max_loc_str_len != YAC_MAX_LOC_STR_LEN)
+      yac_internal_abort_message("ERROR(read_link_data): wrong max location "
+                                 "string length in weight file", __FILE__,
+                                 __LINE__);
+
+  int var_id;
+
+  // get source locations
+  enum yac_location * tmp_src_locations =
+    malloc(num_pointsets * sizeof(*tmp_src_locations));
+  status = nc_inq_varid(ncid, "src_locations", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  char const * str_cell = "CELL",
+             * str_corner = "CORNER",
+             * str_edge = "EDGE",
+             * str_undef = "UNDEFINED";
+
+  for (unsigned i = 0; i < num_pointsets; ++i) {
+
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+
+    size_t str_start[2] = {i, 0};
+    size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
+
+    status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
+    if (status != NC_NOERR) handle_error(status);
+
+    if (!strncmp(str_cell, loc_str, YAC_MAX_LOC_STR_LEN))
+      tmp_src_locations[i] = CELL;
+    else if (!strncmp(str_corner, loc_str, YAC_MAX_LOC_STR_LEN))
+      tmp_src_locations[i] = CORNER;
+    else if (!strncmp(str_edge, loc_str, YAC_MAX_LOC_STR_LEN))
+      tmp_src_locations[i] = EDGE;
+    else if (!strncmp(str_undef, loc_str, YAC_MAX_LOC_STR_LEN))
+      tmp_src_locations[i] = LOC_UNDEFINED;
+    else
+        yac_internal_abort_message("ERROR: invalid location\n",
+                                   __FILE__, __LINE__);
+
+  }
+
+  for (unsigned i = 0; i < num_pointsets; ++i) {
+
+    if (tmp_src_locations[i] != src_locations[i]) {
+
+      if (io_idx == 0) {
+        fprintf(stderr, "source locations:\n"
+                        "%*s : %*s\n",
+                        MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
+                        "weight file",
+                        MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
+                        "interface");
+        for (unsigned i = 0; i < num_pointsets; ++i) {
+
+          char const * str_file_src_loc, * str_interface_src_loc;
+
+          switch(tmp_src_locations[i]) {
+            case(CELL):
+              str_file_src_loc = str_cell;
+              break;
+            case(CORNER):
+              str_file_src_loc = str_corner;
+              break;
+            case(EDGE):
+              str_file_src_loc = str_edge;
+              break;
+            case(LOC_UNDEFINED):
+              str_file_src_loc = str_undef;
+              break;
+          }
+
+          switch(src_locations[i]) {
+            case(CELL):
+              str_interface_src_loc = str_cell;
+              break;
+            case(CORNER):
+              str_interface_src_loc = str_corner;
+              break;
+            case(EDGE):
+              str_interface_src_loc = str_edge;
+              break;
+            case(LOC_UNDEFINED):
+              str_interface_src_loc = str_undef;
+              break;
+            default:
+              yac_internal_abort_message("ERROR(read_link_data): invalid source"
+                                         " location\n", __FILE__, __LINE__);
+          }
+
+          fprintf(stderr, "%*s : %*s\n",
+                  MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
+                  str_file_src_loc,
+                  MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
+                  str_interface_src_loc);
+        }
+      }
+
+      yac_internal_abort_message("ERROR(read_link_data): source locations in "
+                                 "file do not match with the locations "
+                                 "provided through the interface\n",
+                                 __FILE__, __LINE__);
+    }
+  }
+
+  free(tmp_src_locations);
+
+  // get number of links per pointset
+  int * num_links_per_pointset =
+    malloc(num_pointsets * sizeof(*num_links_per_pointset));
+  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, num_links_per_pointset);
+  if (status != NC_NOERR) handle_error(status);
 
   unsigned local_size = (num_links_in_file + num_io_procs - 1) / num_io_procs;
 
@@ -384,13 +514,6 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   *links = malloc(count * sizeof(**links));
 
-  int var_id;
-
-  int * num_links_per_pointset =
-    malloc(num_pointsets * sizeof(*num_links_per_pointset));
-  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, num_links_per_pointset);
   if (count > 0) {
     unsigned points_idx = 0, points_idx_offset = 0;
     while ((points_idx < num_pointsets) &&
@@ -418,6 +541,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   }
   free(num_links_per_pointset);
 
+  // get links
   int * address = malloc(count * sizeof(*address));
   status = nc_inq_varid(ncid, "src_address", &var_id);
   if (status != NC_NOERR) handle_error(status);
@@ -852,7 +976,7 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
   // source points that are locally available
   //--------------------------------------------------------------------
   lookup_local_global_src_ids(links, num_links, yac_get_comm_rank(comm),
-                              method_file->domain, method_file->locations,
+                              method_file->domain, method_file->src_locations,
                               method_file->num_pointsets, subdomain_ids,
                               local_src_ids);
 
@@ -1146,10 +1270,10 @@ finalise_dist_link_data(struct intermediate_method_file_data * temp_data) {
     for (location_idx = 0; location_idx < temp_data->num_locations;
          ++location_idx)
       if (temp_data->dist_src_indices[location_idx].location ==
-          temp_data->method_file->locations[curr_points_idx]) break;
+          temp_data->method_file->src_locations[curr_points_idx]) break;
 
     if (temp_data->dist_src_indices[location_idx].location !=
-        temp_data->method_file->locations[curr_points_idx])
+        temp_data->method_file->src_locations[curr_points_idx])
       yac_internal_abort_message(
         "ERROR(finalise_dist_link_data): invalid location", 
         __FILE__, __LINE__);
@@ -1297,7 +1421,9 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
   // read link data (each IO process has only a section of the global data)
   unsigned num_links;
   struct link_data * links;
-  read_link_data(&links, &num_links, file_name, comm);
+  read_link_data(&links, &num_links, temp_data->method_file->src_locations,
+                 temp_data->method_file->num_pointsets,
+                 file_name, comm);
 
   unsigned * ranks = malloc(num_links * sizeof(*ranks));
   unsigned * send_size_per_rank =
@@ -1502,7 +1628,7 @@ struct interpolation_method *
 yac_new_interpolation_method_file(struct global_search * search,
                                   struct domain * domain,
                                   char const * stack_name,
-                                  enum yac_location * locations,
+                                  enum yac_location * src_locations,
                                   unsigned num_pointsets,
                                   char const * file_name) {
 
@@ -1514,9 +1640,9 @@ yac_new_interpolation_method_file(struct global_search * search,
   method_file->finish_user_data = NULL;
   method_file->search = search;
   method_file->domain = domain;
-  method_file->locations = malloc(num_pointsets * sizeof(*(locations)));
-  memcpy(method_file->locations, locations,
-         num_pointsets * sizeof(*(locations)));
+  method_file->src_locations = malloc(num_pointsets * sizeof(*(src_locations)));
+  memcpy(method_file->src_locations, src_locations,
+         num_pointsets * sizeof(*(src_locations)));
   method_file->num_pointsets = num_pointsets;
   method_file->dist_tgt_indices.count = (unsigned)-1;
   method_file->dist_link_data.count = (unsigned)-1;
@@ -1537,7 +1663,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   {
     unsigned cell_flag = 0, corner_flag = 0, edge_flag = 0;
     for (unsigned i = 0; i < num_pointsets; ++i) {
-      switch (locations[i]) {
+      switch (src_locations[i]) {
         case (CELL):   cell_flag = 1;   break;
         case (CORNER): corner_flag = 1; break;
         case (EDGE):   edge_flag = 1;   break;
@@ -1559,7 +1685,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   for (unsigned i = 0; i < temp_data->num_locations; ++i)
     temp_data->dist_src_indices[i].count = (unsigned)-1;
   for (unsigned i = 0; i < temp_data->num_locations; ++i)
-    setup_dist_src_indices(temp_data, locations[i]);
+    setup_dist_src_indices(temp_data, src_locations[i]);
 
   // set up a distributed directory for all links from the weight files
   setup_dist_link_data(temp_data, file_name);
@@ -1731,7 +1857,7 @@ void delete_interpolation_method_file(struct interpolation_method * method) {
   struct interpolation_method_file * method_file =
     (struct interpolation_method_file*)method;
 
-  free(method_file->locations);
+  free(method_file->src_locations);
   free(method);
 }
 

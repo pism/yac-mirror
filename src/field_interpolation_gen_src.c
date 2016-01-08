@@ -44,6 +44,7 @@
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
 #include "interpolation_method.h"
+#include "interpolation_method_file.h"
 #include "interpolation_plan.h"
 #include "utils.h"
 #include "ensure_array_size.h"
@@ -254,6 +255,7 @@ struct temp_io_proc_data {
   struct link * links;
   double * weights;
   unsigned num_links;
+  unsigned num_pointsets;
   struct link_data_tags tags;
 };
 
@@ -266,6 +268,7 @@ struct temp_local_link_data {
   unsigned * pointset_indices;
   double * weights;
   char * weight_file_name;
+  enum yac_location * locations;
   unsigned num_pointsets;
 };
 
@@ -1066,6 +1069,9 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
   int * tgt_address = malloc(num_links * sizeof(*tgt_address));
   double * weights =
     malloc(num_links * num_weights_per_link * sizeof(*weights));
+  unsigned * num_links_per_pointset = temp_data->num_links_per_io_proc +
+                                      temp_data->num_pointsets *
+                                      temp_data->io_proc_idx;
 
   for (unsigned i = 0; i < num_links; i++) {
     src_address[i] = links[i].src_index + 1;
@@ -1074,18 +1080,34 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
            num_weights_per_link * sizeof(*weights));
   }
 
-  unsigned file_link_offset = 0;
-  for (unsigned i = 0; i < temp_data->io_proc_idx; ++i)
-    file_link_offset += temp_data->num_links_per_io_proc[i];
+  unsigned file_link_offset = 0, link_offset = 0;
 
-  size_t start[2] = {file_link_offset, 0};
-  size_t count[2] = {num_links, num_weights_per_link};
-  status = nc_put_vara_int(ncid, var_src_add_id, start, count, src_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_vara_int(ncid, var_dst_add_id, start, count, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_vara_double(ncid, var_weight_id, start, count, weights);
-  if (status != NC_NOERR) handle_error(status);
+  for (unsigned i = 0; i < temp_data->num_pointsets; ++i) {
+
+    for (unsigned j = 0; j < temp_data->io_proc_idx; ++j)
+      file_link_offset +=
+        temp_data->num_links_per_io_proc[j * temp_data->num_pointsets + i];
+
+    if (num_links_per_pointset[i] == 0) continue;
+
+    size_t start[2] = {file_link_offset, 0};
+    size_t count[2] = {num_links_per_pointset[i], num_weights_per_link};
+    status = nc_put_vara_int(ncid, var_src_add_id, start, count,
+                             src_address + link_offset);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_put_vara_int(ncid, var_dst_add_id, start, count,
+                             tgt_address + link_offset);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_put_vara_double(ncid, var_weight_id, start, count,
+                                weights + link_offset);
+    if (status != NC_NOERR) handle_error(status);
+
+    link_offset += num_links_per_pointset[i];
+
+    for (unsigned j = temp_data->io_proc_idx; j < temp_data->num_io_procs; ++j)
+      file_link_offset +=
+        temp_data->num_links_per_io_proc[j * temp_data->num_pointsets + i];
+  }
 
   // close file
   status = nc_close(ncid);
@@ -1114,8 +1136,8 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
  */
 static void
 create_link_file(char const * file_name, unsigned num_links,
-                 unsigned num_weights_per_link, unsigned num_pointsets,
-                 unsigned * num_links_per_pointset) {
+                 unsigned num_weights_per_link, enum yac_location * locations,
+                 unsigned num_pointsets, unsigned * num_links_per_pointset) {
 
   int ncid, status;
 
@@ -1123,7 +1145,7 @@ create_link_file(char const * file_name, unsigned num_links,
   status = nc_create(file_name, NC_CLOBBER, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
-  int dim_weight_id[3];
+  int dim_weight_id[4];
 
   // define map size dimensions
   status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
@@ -1134,8 +1156,11 @@ create_link_file(char const * file_name, unsigned num_links,
   status = nc_def_dim(ncid, "num_src_fields", num_pointsets,
                       &dim_weight_id[2]);
   if (status != NC_NOERR) handle_error(status);
+  status = nc_def_dim(ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]);
+  if (status != NC_NOERR) handle_error(status);
 
-  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id;
+  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
+      src_var_locs_id;
 
   // define mapping array
   status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
@@ -1147,6 +1172,9 @@ create_link_file(char const * file_name, unsigned num_links,
   status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1,
                       &dim_weight_id[2], &var_num_links_id);
   if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
+                      &src_var_locs_id);
+  if (status != NC_NOERR) handle_error(status);
 
   // end definition
   status = nc_enddef(ncid);
@@ -1154,6 +1182,36 @@ create_link_file(char const * file_name, unsigned num_links,
 
   status = nc_put_var_int(ncid, var_num_links_id, num_links_per_pointset);
   if (status != NC_NOERR) handle_error(status);
+
+  for (unsigned i = 0; i < num_pointsets; ++i) {
+
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+    memset(loc_str, '\0', YAC_MAX_LOC_STR_LEN);
+
+    switch (locations[i]) {
+      case(CELL):
+        memcpy(loc_str, "CELL", 4);
+        break;
+      case (CORNER):
+        memcpy(loc_str, "CORNER", 6);
+        break;
+      case (EDGE):
+        memcpy(loc_str, "EDGE", 4);
+        break;
+      case (LOC_UNDEFINED):
+        memcpy(loc_str, "UNDEFINED", 9);
+        break;
+      default:
+        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
+    }
+
+    size_t str_start[2] = {i, 0};
+    size_t str_count[2] = {1, strlen(loc_str)};
+
+    status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
+                              loc_str);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   // close file
   status = nc_close(ncid);
@@ -1280,7 +1338,8 @@ static void allreduce_num_links_callback(struct communicator * comm,
 
   struct temp_io_proc_data * temp_data = (struct temp_io_proc_data *)user_data;
 
-  unsigned buffer_size = temp_data->num_io_procs * sizeof(unsigned);
+  unsigned buffer_size = temp_data->num_io_procs * temp_data->num_pointsets *
+       sizeof(unsigned);
   unsigned * num_links_per_io_proc = malloc(buffer_size);
   memcpy(num_links_per_io_proc, msg.buffer, buffer_size);
   temp_data->num_links_per_io_proc = num_links_per_io_proc;
@@ -1374,7 +1433,7 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   // if this is root
   if (msg.dst_rank == 0) {
     create_link_file(temp_data->weight_file_name, total_num_links,
-                     num_weights_per_link, num_pointsets,
+                     num_weights_per_link, temp_data->locations, num_pointsets,
                      num_links_per_pointset);
   }
 
@@ -1387,7 +1446,7 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   unsigned num_link_step = (max_tgt_index - min_tgt_index) / num_io_procs + 1;
 
   unsigned * num_links_per_io_proc =
-    calloc(num_io_procs, sizeof(*num_links_per_io_proc));
+    calloc(num_io_procs * num_pointsets, sizeof(*num_links_per_io_proc));
   unsigned * send_buffer_size_per_proc =
     calloc(comm_size, sizeof(*send_buffer_size_per_proc));
   int * positions = malloc(num_io_procs * sizeof(*positions));
@@ -1398,11 +1457,15 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
                                                      COMM_DBLE, comm);
 
   for (unsigned i = 0; i < temp_data->num_links; ++i)
-    ++num_links_per_io_proc[(temp_data->tgt_indices[i] - min_tgt_index) /
-                            num_link_step];
+    ++num_links_per_io_proc[
+      num_pointsets * ((temp_data->tgt_indices[i]-min_tgt_index)/num_link_step) +
+      temp_data->pointset_indices[i]];
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    send_buffer_size_per_proc[i * io_proc_step] =
-      num_links_per_io_proc[i] * buffer_size_per_link;
+    send_buffer_size_per_proc[i * io_proc_step] = 0;
+    for (unsigned j = 0; j < num_pointsets; ++j)
+      send_buffer_size_per_proc[i * io_proc_step] +=
+        num_links_per_io_proc[i * num_pointsets + j];
+    send_buffer_size_per_proc[i * io_proc_step] *= buffer_size_per_link;
   }
 
   positions[0] = 0;
@@ -1461,6 +1524,7 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
       temp_data->num_weights_per_link = num_weights_per_link;
       temp_data->weight_file_name = weight_file_name;
       temp_data->num_links_per_io_proc = NULL;
+      temp_data->num_pointsets = num_pointsets;
       temp_data->links = NULL;
       temp_data->weights = NULL;
       temp_data->tags = tags;
@@ -1476,7 +1540,8 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
                                 MSG_PRIO_MIDDLE);
 
     // determine number of links per io process
-    yac_comm_allreduce_callback(num_links_per_io_proc, num_io_procs, COMM_UINT,
+    yac_comm_allreduce_callback(num_links_per_io_proc,
+                                num_io_procs * num_pointsets, COMM_UINT,
                                 COMM_OP_SUM, tags.allreduce_num_links, comm,
                                 temp_data,
                                 (is_io_proc)?allreduce_num_links_callback:NULL,
@@ -1642,6 +1707,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   temp_data->weights = weights;
   temp_data->weight_file_name = interp_src->weight_file_names[0];
   temp_data->num_pointsets = interp_src->interp_data->num_pointsets;
+  temp_data->locations = interp_src->locations;
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;

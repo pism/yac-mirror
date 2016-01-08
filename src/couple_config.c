@@ -134,10 +134,11 @@ struct transient {
           double corner_weight;
           unsigned extension;
           unsigned extrapolation;
+          unsigned points_idx;
         } smooth_patch_recovery;
         struct {
           enum yac_interpolation_list type;
-          int nn;
+          unsigned points_idx;
         } spmap;
         struct {
           enum yac_interpolation_list type;
@@ -355,7 +356,9 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .smooth_patch_recovery.extension,
             transient->data.src.interpolation_methods[i]
-              .smooth_patch_recovery.extrapolation, transient->points_idx,
+              .smooth_patch_recovery.extrapolation,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.points_idx,
             transient->data.src.use_source_mask);
         break;
       }
@@ -366,7 +369,8 @@ generate_interpolation_method_stack(
               search, yac_get_coupling_field_domain(transient->field),
               method_stack_name, transient->points, transient->masks,
               transient->num_pointsets,
-              transient->points_idx,
+              transient->data.src.interpolation_methods[i]
+                .spmap.points_idx,
               transient->data.src.use_source_mask);
         break;
       }

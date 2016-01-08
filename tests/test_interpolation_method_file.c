@@ -36,10 +36,6 @@
 #include "config.h"
 #endif
 
-#ifdef HAVE_C_NETCDF
-#include <netcdf.h>
-#endif
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -55,8 +51,7 @@
 #include "global_search.h"
 #include "interpolation_method_file.h"
 #include "utils.h"
-
-#ifdef HAVE_C_NETCDF
+#include "weight_file_common.h"
 
 double const tol = 1e-7;
 double const err_tol = 1e-14;
@@ -70,14 +65,13 @@ delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
 
-static void
-write_weight_file(char const * file_name, int * src_id, int * tgt_id,
-                  double * weights, unsigned num_links, unsigned num_src_fields,
-                  unsigned * num_links_per_src_field);
-
 static void finish_callback(void * user_data);
 
 int main (void) {
+
+#ifndef HAVE_C_NETCDF
+   return EXIT_SKIP_TEST;
+#endif
 
    { // simple weight file interpolation (one link per target point) with two
      // source processes and a single target process the source fields have two
@@ -118,10 +112,13 @@ int main (void) {
       int tgt_indices[] = {0,1,2,3,4,5,6,7,8,9,10,11};
       double weights[] = {0,1,2,3,4,5,6,7,8,9,10,11};
       unsigned num_links = 12;
+      enum yac_location src_locations[2] = {CORNER, CELL};
+      unsigned num_pointsets = 2;
+      unsigned num_links_per_pointset[2] = {num_links, 0};
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
-                        1, &num_links);
+                        src_locations, num_pointsets, num_links_per_pointset);
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
@@ -241,14 +238,14 @@ int main (void) {
 
       struct interpolation_method * method_file[2];
 
-      enum yac_location locations[2] = {CORNER, CELL};
-
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
-                                          "file stack", locations, 2, file_name);
+                                          "file stack", src_locations, 2,
+                                          file_name);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
-                                          "file stack", locations, 2, file_name);
+                                          "file stack", src_locations, 2,
+                                          file_name);
 
       //----------
       // do search
@@ -439,10 +436,13 @@ int main (void) {
                           2.1,2.2,2.3,2.4,
                           2.5,2.6,2.7,2.8};
       unsigned num_links = 28;
+      unsigned num_pointsets = 2;
+      unsigned num_links_per_pointset[2] = {num_links, 0};
+      enum yac_location src_locations[2] = {CORNER, CELL};
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
-                        1, &num_links);
+                        src_locations, num_pointsets, num_links_per_pointset);
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
@@ -562,14 +562,14 @@ int main (void) {
 
       struct interpolation_method * method_file[2];
 
-      enum yac_location locations[2] = {CORNER, CELL};
-
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
-                                          "file stack", locations, 2, file_name);
+                                          "file stack", src_locations,
+                                          num_pointsets, file_name);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
-                                          "file stack", locations, 2, file_name);
+                                          "file stack", src_locations,
+                                          num_pointsets, file_name);
 
       //----------
       // do search
@@ -742,88 +742,7 @@ delete_interpolation_method_data_request_stack(
    }
 }
 
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
-
-static void
-write_weight_file(char const * file_name, int * src_id, int * tgt_id,
-                  double * weights, unsigned num_links, unsigned num_src_fields,
-                  unsigned * num_links_per_src_field) {
-
-  int ncid, status;
-
-  // create file
-  status = nc_create(file_name, NC_CLOBBER, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  int dim_weight_id[3];
-
-  // define map size dimensions
-  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]);
-  if (status != NC_NOERR) handle_error(status);
-
-  int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id;
-
-  // define mapping array
-  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1, dim_weight_id + 2, &var_num_links_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  // end definition
-  status = nc_enddef(ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  // write mapping data
-
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-
-  for (unsigned i = 0; i < num_links; i++) {
-    src_address[i] = src_id[i] + 1;
-    tgt_address[i] = tgt_id[i] + 1;
-  }
-
-  status = nc_put_var_int(ncid, var_src_add_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  free(src_address);
-  free(tgt_address);
-
-  status = nc_put_var_double(ncid, var_weight_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
 static void finish_callback(void * user_data) {
   ++*((unsigned*)user_data);
 }
 
-#else // HAVE_C_NETCDF
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-
-#endif
