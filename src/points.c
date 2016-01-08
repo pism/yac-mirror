@@ -142,6 +142,7 @@ enum yac_location yac_get_location(int const location) {
   case (CELL):
   case (CORNER):
   case (EDGE):
+  case (LOC_UNDEFINED):
     return (enum yac_location) location;
   default:
     yac_internal_abort_message ( "ERROR: get_location: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );

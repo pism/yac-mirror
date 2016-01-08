@@ -59,6 +59,13 @@ struct points {
    struct grid * point_grid;
 };
 
+/**
+ * converts integer value into enum yac_location
+ * @param[in] location integer value containing a location
+ * @returns location as enum yac_location
+ * @remark if location does not contain a valid value,
+ *         \ref yac_internal_abort_message is called by this routine
+ */
 enum yac_location yac_get_location(int const location);
 
 /**
