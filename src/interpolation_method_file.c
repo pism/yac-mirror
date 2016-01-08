@@ -403,11 +403,6 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   status = nc_inq_varid(ncid, "src_locations", &var_id);
   if (status != NC_NOERR) handle_error(status);
 
-  char const * str_cell = "CELL",
-             * str_corner = "CORNER",
-             * str_edge = "EDGE",
-             * str_undef = "UNDEFINED";
-
   for (unsigned i = 0; i < num_pointsets; ++i) {
 
     char loc_str[YAC_MAX_LOC_STR_LEN];
@@ -418,18 +413,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
     status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
     if (status != NC_NOERR) handle_error(status);
 
-    if (!strncmp(str_cell, loc_str, YAC_MAX_LOC_STR_LEN))
-      tmp_src_locations[i] = CELL;
-    else if (!strncmp(str_corner, loc_str, YAC_MAX_LOC_STR_LEN))
-      tmp_src_locations[i] = CORNER;
-    else if (!strncmp(str_edge, loc_str, YAC_MAX_LOC_STR_LEN))
-      tmp_src_locations[i] = EDGE;
-    else if (!strncmp(str_undef, loc_str, YAC_MAX_LOC_STR_LEN))
-      tmp_src_locations[i] = LOC_UNDEFINED;
-    else
-        yac_internal_abort_message("ERROR: invalid location\n",
-                                   __FILE__, __LINE__);
-
+    tmp_src_locations[i] = yac_str2loc(loc_str);
   }
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
@@ -444,47 +428,12 @@ read_link_data(struct link_data ** links, unsigned * num_links,
                         MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
                         "interface");
         for (unsigned i = 0; i < num_pointsets; ++i) {
-
-          char const * str_file_src_loc, * str_interface_src_loc;
-
-          switch(tmp_src_locations[i]) {
-            case(CELL):
-              str_file_src_loc = str_cell;
-              break;
-            case(CORNER):
-              str_file_src_loc = str_corner;
-              break;
-            case(EDGE):
-              str_file_src_loc = str_edge;
-              break;
-            case(LOC_UNDEFINED):
-              str_file_src_loc = str_undef;
-              break;
-          }
-
-          switch(src_locations[i]) {
-            case(CELL):
-              str_interface_src_loc = str_cell;
-              break;
-            case(CORNER):
-              str_interface_src_loc = str_corner;
-              break;
-            case(EDGE):
-              str_interface_src_loc = str_edge;
-              break;
-            case(LOC_UNDEFINED):
-              str_interface_src_loc = str_undef;
-              break;
-            default:
-              yac_internal_abort_message("ERROR(read_link_data): invalid source"
-                                         " location\n", __FILE__, __LINE__);
-          }
-
+          
           fprintf(stderr, "%*s : %*s\n",
                   MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
-                  str_file_src_loc,
+                  yac_loc2str(tmp_src_locations[i]),
                   MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
-                  str_interface_src_loc);
+                  yac_loc2str(src_locations[i]));
         }
       }
 

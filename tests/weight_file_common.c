@@ -127,25 +127,7 @@ void write_weight_file(char const * file_name, int const * src_id,
 
   for (unsigned i = 0; i < num_src_fields; ++i) {
 
-    char loc_str[YAC_MAX_LOC_STR_LEN];
-    memset(loc_str, '\0', YAC_MAX_LOC_STR_LEN);
-
-    switch (src_locations[i]) {
-      case(CELL):
-        memcpy(loc_str, "CELL", 4);
-        break;
-      case (CORNER):
-        memcpy(loc_str, "CORNER", 6);
-        break;
-      case (EDGE):
-        memcpy(loc_str, "EDGE", 4);
-        break;
-      case (LOC_UNDEFINED):
-        memcpy(loc_str, "UNDEFINED", 9);
-        break;
-      default:
-        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
-    }
+    char const * loc_str = yac_loc2str(src_locations[i]);
 
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
@@ -258,16 +240,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
     if (status != NC_NOERR) handle_error(status);
 
-    if (!strncmp("CELL", loc_str, YAC_MAX_LOC_STR_LEN))
-      src_locations[i] = CELL;
-    else if (!strncmp("CORNER", loc_str, YAC_MAX_LOC_STR_LEN))
-      src_locations[i] = CORNER;
-    else if (!strncmp("EDGE", loc_str, YAC_MAX_LOC_STR_LEN))
-      src_locations[i] = EDGE;
-    else if (!strncmp("UNDEFINED", loc_str, YAC_MAX_LOC_STR_LEN))
-      src_locations[i] = LOC_UNDEFINED;
-    else
-        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
+    src_locations[i] = yac_str2loc(loc_str);
   }
 
   // check data

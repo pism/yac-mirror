@@ -175,7 +175,7 @@ struct field_interpolation_gen_src {
    unsigned num_weight_file_names;
    unsigned * num_interpolated_points_per_method;
    int * collected_global_ids;
-   enum yac_location * locations;
+   enum yac_location * src_locations;
    unsigned num_interpolation_methods;
 
    struct field_interpolation_gen_src_tags tags;
@@ -196,7 +196,7 @@ struct field_interpolation_src {
 
 struct temp_halo_search_data {
 
-   enum yac_location * locations; //!< point locations (dimension [point set idx])
+   enum yac_location * src_locations; //!< point locations (dimension [point set idx])
    struct domain * local_domain;
    struct field_interpolation_gen_src * interp_src;
 };
@@ -268,7 +268,7 @@ struct temp_local_link_data {
   unsigned * pointset_indices;
   double * weights;
   char * weight_file_name;
-  enum yac_location * locations;
+  enum yac_location * src_locations;
   unsigned num_pointsets;
 };
 
@@ -847,7 +847,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
         unsigned num_matching_global_ids;
 
         yac_match_global_ids(halo_search_data->local_domain, k,
-                             halo_search_data->locations[j],
+                             halo_search_data->src_locations[j],
                              buffer, num_points_per_pointset[j], NULL,
                              matching_global_ids_idx, &num_matching_global_ids,
                              local_ids, 0);
@@ -995,7 +995,7 @@ exchange_halo_requests(struct field_interpolation_gen_src * interp_src,
 
    struct temp_halo_search_data * halo_search_data =
       malloc(1 * sizeof(*halo_search_data));
-   halo_search_data->locations = interp_src->locations;
+   halo_search_data->src_locations = interp_src->src_locations;
    halo_search_data->local_domain = yac_get_local_domain(interp_src->search);
    halo_search_data->interp_src = interp_src;
 
@@ -1136,7 +1136,8 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
  */
 static void
 create_link_file(char const * file_name, unsigned num_links,
-                 unsigned num_weights_per_link, enum yac_location * locations,
+                 unsigned num_weights_per_link,
+                 enum yac_location * src_locations,
                  unsigned num_pointsets, unsigned * num_links_per_pointset) {
 
   int ncid, status;
@@ -1185,25 +1186,7 @@ create_link_file(char const * file_name, unsigned num_links,
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
 
-    char loc_str[YAC_MAX_LOC_STR_LEN];
-    memset(loc_str, '\0', YAC_MAX_LOC_STR_LEN);
-
-    switch (locations[i]) {
-      case(CELL):
-        memcpy(loc_str, "CELL", 4);
-        break;
-      case (CORNER):
-        memcpy(loc_str, "CORNER", 6);
-        break;
-      case (EDGE):
-        memcpy(loc_str, "EDGE", 4);
-        break;
-      case (LOC_UNDEFINED):
-        memcpy(loc_str, "UNDEFINED", 9);
-        break;
-      default:
-        yac_internal_abort_message("ERROR: invalid location\n", __FILE__, __LINE__);
-    }
+    char const * loc_str = yac_loc2str(src_locations[i]);
 
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
@@ -1221,8 +1204,9 @@ create_link_file(char const * file_name, unsigned num_links,
 
 static void
 create_link_file(char const * file_name, unsigned num_links,
-                 unsigned num_weights_per_link, unsigned num_pointsets,
-                 unsigned * num_links_per_pointset) {
+                 unsigned num_weights_per_link,
+                 enum yac_location * src_locations,
+                 unsigned num_pointsets, unsigned * num_links_per_pointset) {
 
   yac_internal_abort_message("ERROR(create_link_file): NETCDF not available",
                              __FILE__, __LINE__);
@@ -1433,7 +1417,7 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   // if this is root
   if (msg.dst_rank == 0) {
     create_link_file(temp_data->weight_file_name, total_num_links,
-                     num_weights_per_link, temp_data->locations, num_pointsets,
+                     num_weights_per_link, temp_data->src_locations, num_pointsets,
                      num_links_per_pointset);
   }
 
@@ -1637,7 +1621,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
 
      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
         global_indices[i+1][j] =
-           (int*)yac_get_global_ids(local_domain, i, interp_src->locations[j]);
+           (int*)yac_get_global_ids(local_domain, i, interp_src->src_locations[j]);
   }
 
   exchange_halo_data(interp_src->interp_data,
@@ -1707,7 +1691,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   temp_data->weights = weights;
   temp_data->weight_file_name = interp_src->weight_file_names[0];
   temp_data->num_pointsets = interp_src->interp_data->num_pointsets;
-  temp_data->locations = interp_src->locations;
+  temp_data->src_locations = interp_src->src_locations;
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;
@@ -1866,11 +1850,11 @@ yac_new_field_interpolation_gen_src(struct points *** points,
       calloc(num_interpolation_methods,
              sizeof(*(interp_src->num_interpolated_points_per_method)));
    interp_src->collected_global_ids = NULL;
-   interp_src->locations =
-      malloc(num_pointsets * sizeof(*interp_src->locations));
+   interp_src->src_locations =
+      malloc(num_pointsets * sizeof(*interp_src->src_locations));
    interp_src->num_interpolation_methods = num_interpolation_methods;
    for (unsigned i = 0; i < num_pointsets; ++i)
-      interp_src->locations[i] = points[0][i]->location;
+      interp_src->src_locations[i] = points[0][i]->location;
    interp_src->weight_file_names = NULL;
    interp_src->weight_file_names_array_size = 0;
    interp_src->num_weight_file_names = 0;
@@ -2247,7 +2231,7 @@ field_interpolation_gen_src_delete
      free(interp_src->weight_file_names[i]);
    free(interp_src->weight_file_names);
    free(interp_src->num_interpolated_points_per_method);
-   free(interp_src->locations);
+   free(interp_src->src_locations);
    free(interp_src->collected_global_ids);
 
    free(interpolation_gen);

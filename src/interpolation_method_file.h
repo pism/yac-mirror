@@ -38,8 +38,6 @@
 #include "points.h"
 #include "interpolation_method.h"
 
-#define YAC_MAX_LOC_STR_LEN 10
-
 /** \example test_interpolation_method_file.c
 * This shows how the file interpolation works
 */
