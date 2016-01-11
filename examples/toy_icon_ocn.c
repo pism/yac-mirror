@@ -128,8 +128,8 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  char * filename = "iconR2B03-grid.nc";
-  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  // char * filename = "iconR2B03-grid.nc";
+  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
 
   int num_vertices;
@@ -218,8 +218,6 @@ int main () {
 
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
 
-  free (cell_mask_own);
-
   /* Field definition for the first component (toy-icon-ocean) */
 
   component = yac_unique_id_to_pointer(comp_id);
@@ -231,8 +229,26 @@ int main () {
   printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 
-  for ( int i = 0; i < num_fields; i++ )
-    yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[i] );
+  yac_cdef_field ( fieldName[0], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[0] );
+  yac_cdef_field ( fieldName[2], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[2] );
+
+  if ( checksum_mask > 0 ) {
+    for ( int i = 0; i < num_cells; ++i ) {
+      if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
+      else cell_mask_own[i] = 1;
+    }
+  }
+  else {
+     for ( int i = 0; i < num_cells; ++i )
+        cell_mask_own[i] = 0;
+  }
+
+  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
+
+  yac_cdef_field ( fieldName[1], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[1] );
+  yac_cdef_field ( fieldName[3], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[3] );
+
+  free (cell_mask_own);
 
   toc=MPI_Wtime();
   time = toc-tic;
