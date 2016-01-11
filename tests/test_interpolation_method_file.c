@@ -120,7 +120,7 @@ int main (void) {
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
                         src_locations, num_pointsets, num_links_per_pointset,
-                        tgt_location);
+                        tgt_location, "domain_src", "domain_tgt");
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
@@ -449,7 +449,7 @@ int main (void) {
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
                         src_locations, num_pointsets, num_links_per_pointset,
-                        tgt_location);
+                        tgt_location, "domain_src", "domain_tgt");
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;

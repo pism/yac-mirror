@@ -301,7 +301,7 @@ void submain_src(struct communicator * global_comm,
      write_weight_file(filename_in, &src_address_file[0][0][0],
                        &tgt_address_file[0][0][0], &weights_file[0][0][0],
                        num_links_file, src_location, 1, &num_links_file,
-                       tgt_location);
+                       tgt_location, "domain 1", "domain 2");
    }
 
    struct grid * grid;
@@ -542,7 +542,7 @@ void submain_src(struct communicator * global_comm,
         check_weight_file(filename_out, &ref_src_address[0][0][0],
                           &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
                           ref_num_links, ref_src_locations, 1, &ref_num_links,
-                          ref_tgt_location);
+                          ref_tgt_location, "domain 1", "domain 2");
       }
 
       //---------

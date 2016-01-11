@@ -48,6 +48,8 @@
  * @param[in] num_src_fields number of source fields
  * @param[in] num_links_per_src_field number of links per source field
  * @param[in] tgt_location location of the target field
+ * @param[in] src_grid_name name of the source grid
+ * @param[in] tgt_grid_name name of the target grid
  * @remark the sum of all entries in num_links_per_src_field must be equal to
  *         num_links
  * @remark the links have to be ordered by the source field index (ascending
@@ -59,7 +61,9 @@ void write_weight_file(char const * file_name, int const * src_address,
                        enum yac_location const * src_locations,
                        unsigned num_src_fields,
                        unsigned const * num_links_per_src_field,
-                       enum yac_location tgt_location);
+                       enum yac_location tgt_location,
+                       char const * src_grid_name,
+                       char const * tgt_grid_name);
 
 /**
  * checks whether data in a weight file is identical to the reference data
@@ -74,6 +78,8 @@ void write_weight_file(char const * file_name, int const * src_address,
  * @param[in] ref_num_links_per_src_field reference number of links per source
  *                                        field
  * @param[in] ref_tgt_location reference location of the target field
+ * @param[in] ref_src_grid_name name of the source grid
+ * @param[in] ref_tgt_grid_name name of the target grid
  * @remark routine adds the number of differences found to the global variable
  *         \ref err_count__ (see \ref tests.h)
  */
@@ -83,6 +89,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
                        unsigned const * ref_num_links_per_src_field,
-                       enum yac_location ref_tgt_location);
+                       enum yac_location ref_tgt_location,
+                       char const * ref_src_grid_name,
+                       char const * ref_tgt_grid_name);
 
 #endif // WEIGHT_FILE_COMMON_H

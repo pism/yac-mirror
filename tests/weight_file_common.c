@@ -62,7 +62,9 @@ void write_weight_file(char const * file_name, int const * src_id,
                        enum yac_location const * src_locations,
                        unsigned num_src_fields,
                        unsigned const * num_links_per_src_field,
-                       enum yac_location tgt_location) {
+                       enum yac_location tgt_location,
+                       char const * src_grid_name,
+                       char const * tgt_grid_name) {
 
   int ncid, status;
 
@@ -99,6 +101,14 @@ void write_weight_file(char const * file_name, int const * src_id,
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_var(ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3],
                       &tgt_var_loc_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  // put attributes
+  status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
+                           strlen(src_grid_name), src_grid_name);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
+                           strlen(tgt_grid_name), tgt_grid_name);
   if (status != NC_NOERR) handle_error(status);
 
   // end definition
@@ -157,7 +167,9 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
                        unsigned const * ref_num_links_per_src_field,
-                       enum yac_location ref_tgt_location) {
+                       enum yac_location ref_tgt_location,
+                       char const * ref_src_grid_name,
+                       char const * ref_tgt_grid_name) {
 
   int ncid, status;
 
@@ -165,7 +177,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_open(file_name, NC_NOWRITE, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
-  int dimid;
+  int dimid, var_id;
   size_t num_wgts;
   status = nc_inq_dimid(ncid, "num_wgts", &dimid);
   if (status != NC_NOERR) handle_error(status);
@@ -174,6 +186,25 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (num_wgts != 1)
       yac_internal_abort_message("ERROR(check_weight_file): test only supports "
                                  "num_wgts == 1", __FILE__, __LINE__);
+
+  // global attributes
+
+  char * src_grid_name, * tgt_grid_name;
+  size_t src_grid_name_len = 0, tgt_grid_name_len = 0;
+  var_id = NC_GLOBAL;
+  status = nc_inq_attlen(ncid, var_id, "src_grid_name", &src_grid_name_len);
+  if (status != NC_NOERR) handle_error(status);
+  src_grid_name = malloc(src_grid_name_len + 1);
+  src_grid_name[src_grid_name_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "src_grid_name", src_grid_name);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_attlen(ncid, var_id, "dst_grid_name", &tgt_grid_name_len);
+  if (status != NC_NOERR) handle_error(status);
+  tgt_grid_name = malloc(tgt_grid_name_len + 1);
+  tgt_grid_name[tgt_grid_name_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "dst_grid_name", tgt_grid_name);
+  if (status != NC_NOERR) handle_error(status);
 
   // get number of links from file
   size_t num_links;
@@ -219,7 +250,6 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   enum yac_location tgt_location;
 
   // read data
-  int var_id;
   status = nc_inq_varid(ncid, "src_address", &var_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_get_var_int(ncid, var_id, src_address);
@@ -264,9 +294,15 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
     if (ref_src_address[i] != src_address[i] - 1)
       PUT_ERR("wrong src_address\n");
+  if ((strlen(ref_src_grid_name) != src_grid_name_len) ||
+      strncmp(ref_src_grid_name, src_grid_name, src_grid_name_len))
+    PUT_ERR("wrong src_grid_name\n");
   for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
     if (ref_tgt_address[i] != tgt_address[i] - 1)
       PUT_ERR("wrong tgt_address\n");
+  if ((strlen(ref_tgt_grid_name) != tgt_grid_name_len) ||
+      strncmp(ref_tgt_grid_name, tgt_grid_name, tgt_grid_name_len))
+    PUT_ERR("wrong tgt_grid_name\n");
   for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
     if (fabs(ref_weights[i] - weights[i]) > 1e-10)
       PUT_ERR("wrong weight\n");
@@ -279,6 +315,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   if (ref_tgt_location != tgt_location) PUT_ERR("wrong target location\n");
 
   // clean up
+  free(src_grid_name);
+  free(tgt_grid_name);
   free(src_address);
   free(tgt_address);
   free(weights);
@@ -298,7 +336,9 @@ void write_weight_file(char const * file_name, int const * src_address,
                        enum yac_location const * src_locations,
                        unsigned num_src_fields,
                        unsigned const * num_links_per_src_field,
-                       enum yac_location tgt_location) {
+                       enum yac_location tgt_location,
+                       char const * src_grid_name,
+                       char const * tgt_grid_name) {
 
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);
@@ -310,7 +350,9 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
                        unsigned const * ref_num_links_per_src_field,
-                       enum yac_location ref_tgt_location) {
+                       enum yac_location ref_tgt_location,
+                       char const * ref_src_grid_name,
+                       char const * ref_tgt_grid_name) {
 
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);

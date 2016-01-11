@@ -783,7 +783,7 @@ int main(void) {
 
          write_weight_file(filename_in, src_address, tgt_address, weights,
                            NUM_LINKS, src_locations, 2, num_links_per_src_field,
-                           tgt_location);
+                           tgt_location, "domain_src", "domain_tgt");
 #undef NUM_LINKS
 
 
@@ -935,7 +935,7 @@ int main(void) {
       check_weight_file(filename_out, ref_src_address, ref_tgt_address,
                         ref_weights, ref_num_links, ref_src_locations,
                         ref_num_pointsets, ref_num_links_per_pointset,
-                        ref_tgt_location);
+                        ref_tgt_location, "domain_src", "domain_tgt");
 
       //---------------
       // cleanup

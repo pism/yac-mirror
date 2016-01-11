@@ -272,6 +272,8 @@ struct temp_local_link_data {
   enum yac_location * src_locations;
   unsigned num_pointsets;
   enum yac_location tgt_location;
+  char const * src_grid_name;
+  char const * tgt_grid_name;
 };
 
 static void
@@ -1164,7 +1166,8 @@ create_link_file(char const * file_name, unsigned num_links,
                  unsigned num_weights_per_link,
                  enum yac_location * src_locations,
                  unsigned num_pointsets, unsigned * num_links_per_pointset,
-                 enum yac_location tgt_location) {
+                 enum yac_location tgt_location, char const * src_grid_name,
+                 char const * dst_grid_name) {
 
   int ncid, status;
 
@@ -1206,6 +1209,14 @@ create_link_file(char const * file_name, unsigned num_links,
                       &tgt_var_loc_id);
   if (status != NC_NOERR) handle_error(status);
 
+  // put attributes
+  status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
+                           strlen(src_grid_name), src_grid_name);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
+                           strlen(dst_grid_name), dst_grid_name);
+  if (status != NC_NOERR) handle_error(status);
+
   // end definition
   status = nc_enddef(ncid);
   if (status != NC_NOERR) handle_error(status);
@@ -1243,7 +1254,8 @@ create_link_file(char const * file_name, unsigned num_links,
                  unsigned num_weights_per_link,
                  enum yac_location * src_locations,
                  unsigned num_pointsets, unsigned * num_links_per_pointset,
-                 enum yac_location tgt_location) {
+                 enum yac_location tgt_location, char const * src_grid_name,
+                 char const * dst_grid_name) {
 
   yac_internal_abort_message("ERROR(create_link_file): NETCDF not available",
                              __FILE__, __LINE__);
@@ -1455,7 +1467,8 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   if (msg.dst_rank == 0) {
     create_link_file(temp_data->weight_file_name, total_num_links,
                      num_weights_per_link, temp_data->src_locations, num_pointsets,
-                     num_links_per_pointset, temp_data->tgt_location);
+                     num_links_per_pointset, temp_data->tgt_location,
+                     temp_data->src_grid_name, temp_data->tgt_grid_name);
   }
 
   // redistribute link data among the io procs
@@ -1730,6 +1743,8 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   temp_data->num_pointsets = interp_src->interp_data->num_pointsets;
   temp_data->src_locations = interp_src->src_locations;
   temp_data->tgt_location = interp_src->tgt_location;
+  temp_data->src_grid_name = yac_get_local_domain_name(interp_src->search);
+  temp_data->tgt_grid_name = yac_get_remote_domain_name(interp_src->search);
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;

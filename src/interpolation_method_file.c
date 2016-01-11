@@ -344,6 +344,7 @@ static void
 read_link_data(struct link_data ** links, unsigned * num_links,
                enum yac_location * src_locations,
                enum yac_location * tgt_location, unsigned num_pointsets,
+               char const * src_grid_name, char const * tgt_grid_name,
                char const * file_name, struct communicator * comm) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -370,6 +371,45 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   int ncid, status;
   status = nc_open(file_name, NC_NOWRITE, &ncid);
   if (status != NC_NOERR) handle_error(status);
+
+  // global attributes
+  size_t grid_name_len;
+  char * grid_name;
+  status = nc_inq_attlen(ncid, NC_GLOBAL, "src_grid_name", &grid_name_len);
+  if (status != NC_NOERR) handle_error(status);
+  grid_name = malloc(grid_name_len + 1);
+  grid_name[grid_name_len] = '\0';
+  status = nc_get_att_text(ncid, NC_GLOBAL, "src_grid_name", grid_name);
+  if (status != NC_NOERR) handle_error(status);
+  if ((strlen(src_grid_name) != grid_name_len) ||
+      strncmp(src_grid_name, grid_name, grid_name_len)) {
+    if (io_idx == 0)
+      fprintf(stderr, "grid name: %s (weight file) %s (interface)\n",
+              grid_name, src_grid_name);
+    yac_internal_abort_message(
+      "ERROR(read_link_data): source grid name from weight file does not match "
+      "with the one provided through the interface\n", __FILE__, __LINE__);
+  }
+
+  free(grid_name);
+
+  status = nc_inq_attlen(ncid, NC_GLOBAL, "dst_grid_name", &grid_name_len);
+  if (status != NC_NOERR) handle_error(status);
+  grid_name = malloc(grid_name_len + 1);
+  grid_name[grid_name_len] = '\0';
+  status = nc_get_att_text(ncid, NC_GLOBAL, "dst_grid_name", grid_name);
+  if (status != NC_NOERR) handle_error(status);
+  if ((strlen(tgt_grid_name) != grid_name_len) ||
+      strncmp(tgt_grid_name, grid_name, grid_name_len)) {
+    if (io_idx == 0)
+      fprintf(stderr, "grid name: %s (weight file) %s (interface)\n",
+              grid_name, tgt_grid_name);
+    yac_internal_abort_message(
+      "ERROR(read_link_data): target grid name from weight file does not match "
+      "with the one provided through the interface\n", __FILE__, __LINE__);
+  }
+
+  free(grid_name);
 
   int dimid;
   size_t num_wgts;
@@ -539,7 +579,6 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   if (status != NC_NOERR) handle_error(status);
   for (unsigned i = 0; i < count; ++i)
     (*links)[i].tgt_idx = address[i] - 1;
-
   free(address);
 
   double * weights = malloc(count * sizeof(*weights));
@@ -1438,6 +1477,8 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
   enum yac_location tgt_location;
   read_link_data(&links, &num_links, temp_data->method_file->src_locations,
                  &tgt_location, temp_data->method_file->num_pointsets,
+                 yac_get_local_domain_name(temp_data->method_file->search),
+                 yac_get_remote_domain_name(temp_data->method_file->search),
                  file_name, comm);
 
   // broadcast target point location from file
