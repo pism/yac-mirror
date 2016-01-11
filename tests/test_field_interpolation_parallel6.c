@@ -144,16 +144,16 @@ void submain_tgt(struct communicator * global_comm,
                  struct communicator * domain_comm) {
 
    struct grid * grid;
-   unsigned num_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
+   unsigned num_cells[2] = {NUM_CELLS_Y, NUM_CELLS_X};
 
    grid = yac_reg2d_grid_new(global_coordinates_x, global_coordinates_y,
                              num_cells, cyclic);
 
    struct subdomain subdomain;
-   int global_corner_ids[NUM_CELLS_X+1][NUM_CELLS_Y+1];
-   unsigned corner_is_on_rank[NUM_CELLS_X+1][NUM_CELLS_Y+1];
-   int global_cell_ids[NUM_CELLS_X][NUM_CELLS_Y];
-   unsigned cell_is_on_rank[NUM_CELLS_X][NUM_CELLS_Y];
+   int global_corner_ids[NUM_CELLS_Y+1][NUM_CELLS_X+1];
+   unsigned corner_is_on_rank[NUM_CELLS_Y+1][NUM_CELLS_X+1];
+   int global_cell_ids[NUM_CELLS_Y][NUM_CELLS_X];
+   unsigned cell_is_on_rank[NUM_CELLS_Y][NUM_CELLS_X];
 
    for (unsigned i = 0, id = 0; i < NUM_CELLS_Y + 1; ++i) {
      for (unsigned j = 0; j < NUM_CELLS_X + 1; ++j, ++id) {
@@ -245,30 +245,22 @@ void submain_tgt(struct communicator * global_comm,
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
 
-      // double ref_target_field[2][6];
+      double ref_target_field[NUM_CELLS_X*NUM_CELLS_Y];
 
-      // for (unsigned i = 0; i < 2; ++i) {
-        // for (unsigned j = 0; j < 6; ++j) {
+      for (unsigned i = 0; i < NUM_CELLS_X*NUM_CELLS_Y; ++i)
+        ref_target_field[i] = 0;
 
-          // if (cell_is_on_rank[my_rank][i][j] == -1) {
+      for (unsigned i = 0; i < NUM_CELLS_Y; ++i)
+        for (unsigned j = 0; j < NUM_CELLS_X; ++j)
+          for (unsigned k = 0; k < 4; ++k)
+            ref_target_field[ref_tgt_address[i][j][k]] +=
+              ((double)ref_src_address[i][j][k]) * ref_weights[i][j][k];
 
-            // ref_target_field[i][j] = 0;
-
-            // for (unsigned k = 0; k < 4; ++k)
-              // ref_target_field[i][j] +=
-                // ref_weights[4 * global_cell_ids[my_rank][i][j] + k] *
-                // (double)ref_src_address[4 * global_cell_ids[my_rank][i][j] + k];
-
-          // } else {
-            // ref_target_field[i][j] = -1;
-          // }
-        // }
-      // }
-
-      // for (unsigned i = 0; i < 2; ++i)
-        // for (unsigned j = 0; j < 6; ++j)
-          // if (target_field[i][j] != ref_target_field[i][j])
-            // PUT_ERR("wrong interpolation result\n")
+      for (unsigned i = 0; i < NUM_CELLS_Y; ++i)
+        for (unsigned j = 0; j < NUM_CELLS_X; ++j)
+          if (fabs(target_field[i][j] - ref_target_field[i * NUM_CELLS_X + j]) >
+              1e-10)
+            PUT_ERR("wrong interpolation result\n")
 
       //--------
       // cleanup
