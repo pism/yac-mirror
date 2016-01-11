@@ -770,10 +770,12 @@ int main(void) {
          for (int i = 0; i < NUM_LINKS; ++i)
            weights[i] = 1.0/9.0;
 
-         enum yac_location locations[2] = {CORNER, CELL};
+         enum yac_location src_locations[2] = {CORNER, CELL};
+         enum yac_location tgt_location = CORNER;
 
          write_weight_file(filename_in, src_address, tgt_address, weights,
-                           NUM_LINKS, locations, 2, num_links_per_src_field);
+                           NUM_LINKS, src_locations, 2, num_links_per_src_field,
+                           tgt_location);
 #undef NUM_LINKS
 
 
@@ -785,7 +787,7 @@ int main(void) {
          for (int i = 0; i < NUM_SRC; ++i) {
             method_file[i] =
               yac_new_interpolation_method_file(
-                search[i], &l_domain_src[i], "file/avg stack", locations, 2,
+                search[i], &l_domain_src[i], "file/avg stack", src_locations, 2,
                 filename_in);
             method_avg[i] =
               yac_new_interpolation_method_avg(
@@ -897,6 +899,7 @@ int main(void) {
       unsigned ref_num_links = REF_NUM_LINKS;
       unsigned ref_num_pointsets = 2;
       enum yac_location ref_src_locations[2] = {CORNER, CELL};
+      enum yac_locatioin ref_tgt_location = CORNER;
       unsigned ref_num_links_per_pointset[2] = {4 * (16 - 4), 9 * 4};
       double ref_target_field[NUM_TGT][1][16];
 #undef REF_NUM_LINKS
@@ -923,7 +926,8 @@ int main(void) {
 
       check_weight_file(filename_out, ref_src_address, ref_tgt_address,
                         ref_weights, ref_num_links, ref_src_locations,
-                        ref_num_pointsets, ref_num_links_per_pointset);
+                        ref_num_pointsets, ref_num_links_per_pointset,
+                        ref_tgt_location);
 
       //---------------
       // cleanup

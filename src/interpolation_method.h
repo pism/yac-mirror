@@ -68,6 +68,7 @@ struct interpolation_method_vtable {
                      int * global_ids,
                      double * x_coordinates,
                      double * y_coordinates,
+                     enum yac_location tgt_location,
                      unsigned num_points,
                      unsigned * num_interpolated_points,
                      struct interpolation_method_data_request ** data_request);
@@ -123,7 +124,7 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
  *                                         are moved to the end of this array.
  * @param[in,out] x_coordinates            x coordinates of the points to be interpolated.
  * @param[in,out] y_coordinates            y coordinates of the points to be interpolated.
- * @param[in]     location                 location(CELL, CORNER, EDGE) of the target points
+ * @param[in]     tgt_location             location(CELL, CORNER, EDGE) of the target points
  * @param[in]     num_points               number of points in global_ids, x_coordinates and
  *                                         y_coordinates.
  * @param[out]    num_interpolated_points  Each method returns in this array the number of
@@ -140,7 +141,8 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
 void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         struct interpolation_plan_element ** plan_stack,
                                         int * global_ids, double * x_coordinates,
-                                        double * y_coordinates, enum yac_location location,
+                                        double * y_coordinates,
+                                        enum yac_location tgt_location,
                                         unsigned num_points,
                                         unsigned * num_interpolated_points,
                                         unsigned num_pointsets);

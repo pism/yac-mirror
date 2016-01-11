@@ -113,12 +113,14 @@ int main (void) {
       double weights[] = {0,1,2,3,4,5,6,7,8,9,10,11};
       unsigned num_links = 12;
       enum yac_location src_locations[2] = {CORNER, CELL};
+      enum yac_location tgt_location = CORNER;
       unsigned num_pointsets = 2;
       unsigned num_links_per_pointset[2] = {num_links, 0};
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
-                        src_locations, num_pointsets, num_links_per_pointset);
+                        src_locations, num_pointsets, num_links_per_pointset,
+                        tgt_location);
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;
@@ -439,10 +441,12 @@ int main (void) {
       unsigned num_pointsets = 2;
       unsigned num_links_per_pointset[2] = {num_links, 0};
       enum yac_location src_locations[2] = {CORNER, CELL};
+      enum yac_location tgt_location = CORNER;
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
-                        src_locations, num_pointsets, num_links_per_pointset);
+                        src_locations, num_pointsets, num_links_per_pointset,
+                        tgt_location);
 
       // comm worlds on both processes
       struct communicator * comm_p1_src, * comm_p2_src, * comm_p1_tgt;

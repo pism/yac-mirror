@@ -85,7 +85,9 @@ static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request);
 static void
@@ -245,6 +247,7 @@ struct intermediate_method_data {
    double * x_coordinates;
    double * y_coordinates;
    int * global_ids;
+   enum yac_location tgt_location;
 };
 
 static void
@@ -1606,6 +1609,7 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    double * x_coordinates                          = data->x_coordinates;
    double * y_coordinates                          = data->y_coordinates;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
+   enum yac_location tgt_location                  = data->tgt_location;
    unsigned num_tgt_points                         = data->search_data.num_tgt_points - *(data->num_interpolated_points);
 
    x_coordinates += *(data->num_interpolated_points);
@@ -1618,7 +1622,8 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    if (*method_stack != NULL)
       (*method_stack)->vtable->do_search(
          method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
-         num_tgt_points, num_interpolated_points, method->data_request+1);
+         tgt_location, num_tgt_points, num_interpolated_points,
+         method->data_request+1);
 }
 
 static void
@@ -2309,7 +2314,9 @@ static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
@@ -2342,6 +2349,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    data->x_coordinates = x_coordinates;
    data->y_coordinates = y_coordinates;
    data->global_ids = global_ids;
+   data->tgt_location = tgt_location;
    search_data = &(data->search_data);
    search_data->tgt_point_data = tgt_point_search_data_new(num_points, method_nnn->n,
                                                            x_coordinates, y_coordinates,

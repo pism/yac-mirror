@@ -55,7 +55,9 @@ static void
 do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request);
 static void
@@ -329,6 +331,7 @@ struct search_data_avg {
                                          //!< interpolated by the local process
    double * x_coordinates;               //!< x coordinates of the target points
    double * y_coordinates;               //!< y coordinates of the target points
+   enum yac_location tgt_location;       //!< location of the target points
    unsigned num_points;                  //!< number of target points
    unsigned * num_interpolated_points;   //!< number of points that are interpolated by
                                          //!< the avg interpolation method (this is
@@ -919,7 +922,8 @@ do_search_continue_avg(void * user_data,
          data->method_stack+1, data->plan_stack,
          data->global_ids+*(data->num_interpolated_points),
          data->x_coordinates, data->y_coordinates,
-         data->num_points,data->num_interpolated_points+1,
+         data->tgt_location, data->num_points,
+         data->num_interpolated_points+1,
          method_avg->data_request+1);
 
    free(data->tgt_to_subdomain);
@@ -1097,7 +1101,9 @@ static void
 do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
@@ -1202,6 +1208,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       user_data->global_ids = global_ids;
       user_data->x_coordinates = x_coordinates;
       user_data->y_coordinates = y_coordinates;
+      user_data->tgt_location = tgt_location;
       user_data->num_points = num_points;
       user_data->num_interpolated_points = num_interpolated_points;
       user_data->compact_tgt_to_src = compact_tgt_to_src;
@@ -1214,6 +1221,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       user_data->global_ids = global_ids;
       user_data->x_coordinates = x_coordinates;
       user_data->y_coordinates = y_coordinates;
+      user_data->tgt_location = tgt_location;
       user_data->num_points = num_points;
       *num_interpolated_points = 0;
       user_data->num_interpolated_points = num_interpolated_points;

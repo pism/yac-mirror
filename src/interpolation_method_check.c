@@ -42,7 +42,9 @@ static void
 do_search_interpolation_method_check(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_ids, double * x_coordinates,
-                                     double * y_coordinates, unsigned num_points,
+                                     double * y_coordinates,
+                                     enum yac_location tgt_location,
+                                     unsigned num_points,
                                      unsigned * num_interpolated_points,
                                      struct interpolation_method_data_request ** data_request);
 static void 
@@ -109,7 +111,9 @@ static void
 do_search_interpolation_method_check(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_ids, double * x_coordinates,
-                                     double * y_coordinates, unsigned num_points,
+                                     double * y_coordinates, 
+                                     enum yac_location tgt_location,
+                                     unsigned num_points,
                                      unsigned * num_interpolated_points,
                                      struct interpolation_method_data_request ** data_request) {
 
@@ -128,8 +132,9 @@ do_search_interpolation_method_check(struct interpolation_method ** method,
 
    if (method[1] != NULL)
       method[1]->vtable->do_search(method+1, plan_stack, global_ids,
-                                   x_coordinates, y_coordinates, num_points,
-                                   num_interpolated_points+1, data_request+1);
+                                   x_coordinates, y_coordinates, tgt_location,
+                                   num_points, num_interpolated_points+1,
+                                   data_request+1);
 
    if (method_check->finish_callback != NULL)
       method_check->finish_callback(method_check->finish_user_data);

@@ -177,6 +177,7 @@ struct field_interpolation_gen_src {
    int * collected_global_ids;
    enum yac_location * src_locations;
    unsigned num_interpolation_methods;
+   enum yac_location tgt_location;
 
    struct field_interpolation_gen_src_tags tags;
    struct link_data_tags link_data_tags;
@@ -270,6 +271,7 @@ struct temp_local_link_data {
   char * weight_file_name;
   enum yac_location * src_locations;
   unsigned num_pointsets;
+  enum yac_location tgt_location;
 };
 
 static void
@@ -504,6 +506,8 @@ process_collected_target_requests(struct field_interpolation_gen_src * interp_sr
                                    "(process_collected_target_requests)\n",
                                    __FILE__, __LINE__);
    }
+
+   interp_src->tgt_location = tgt_point_location;
 
    // apply method stack to collected target information
    yac_do_search_interpolation_method(search_data->methods,
@@ -1138,7 +1142,8 @@ static void
 create_link_file(char const * file_name, unsigned num_links,
                  unsigned num_weights_per_link,
                  enum yac_location * src_locations,
-                 unsigned num_pointsets, unsigned * num_links_per_pointset) {
+                 unsigned num_pointsets, unsigned * num_links_per_pointset,
+                 enum yac_location tgt_location) {
 
   int ncid, status;
 
@@ -1148,7 +1153,7 @@ create_link_file(char const * file_name, unsigned num_links,
 
   int dim_weight_id[4];
 
-  // define map size dimensions
+  // define dimensions
   status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_dim(ncid, "num_wgts", num_weights_per_link,
@@ -1161,9 +1166,9 @@ create_link_file(char const * file_name, unsigned num_links,
   if (status != NC_NOERR) handle_error(status);
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
-      src_var_locs_id;
+      src_var_locs_id, tgt_var_loc_id;
 
-  // define mapping array
+  // define variables
   status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
@@ -1176,24 +1181,34 @@ create_link_file(char const * file_name, unsigned num_links,
   status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
                       &src_var_locs_id);
   if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3],
+                      &tgt_var_loc_id);
+  if (status != NC_NOERR) handle_error(status);
 
   // end definition
   status = nc_enddef(ncid);
   if (status != NC_NOERR) handle_error(status);
 
+  // write some basic data
+
   status = nc_put_var_int(ncid, var_num_links_id, num_links_per_pointset);
   if (status != NC_NOERR) handle_error(status);
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
-
     char const * loc_str = yac_loc2str(src_locations[i]);
-
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
-
     status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
                               loc_str);
     if (status != NC_NOERR) handle_error(status);
+  }
+
+  {
+    char const * loc_str = yac_loc2str(tgt_location);
+    size_t str_start[1] = {0};
+    size_t str_count[1] = {strlen(loc_str)};
+    status = nc_put_vara_text(ncid, tgt_var_loc_id, str_start, str_count,
+                              loc_str);
   }
 
   // close file
@@ -1206,7 +1221,8 @@ static void
 create_link_file(char const * file_name, unsigned num_links,
                  unsigned num_weights_per_link,
                  enum yac_location * src_locations,
-                 unsigned num_pointsets, unsigned * num_links_per_pointset) {
+                 unsigned num_pointsets, unsigned * num_links_per_pointset,
+                 enum yac_location tgt_location) {
 
   yac_internal_abort_message("ERROR(create_link_file): NETCDF not available",
                              __FILE__, __LINE__);
@@ -1418,7 +1434,7 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   if (msg.dst_rank == 0) {
     create_link_file(temp_data->weight_file_name, total_num_links,
                      num_weights_per_link, temp_data->src_locations, num_pointsets,
-                     num_links_per_pointset);
+                     num_links_per_pointset, temp_data->tgt_location);
   }
 
   // redistribute link data among the io procs
@@ -1692,6 +1708,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   temp_data->weight_file_name = interp_src->weight_file_names[0];
   temp_data->num_pointsets = interp_src->interp_data->num_pointsets;
   temp_data->src_locations = interp_src->src_locations;
+  temp_data->tgt_location = interp_src->tgt_location;
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;

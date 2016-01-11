@@ -415,9 +415,10 @@ void submain_src(struct communicator * global_comm,
     // create a weight file
    if (my_rank == 0) {
      enum yac_location src_locations[1] = {CORNER};
+     enum yac_location tgt_location = CELL;
      write_weight_file(filename_in, src_address_file, tgt_address_file,
                        weights_file, num_links_file, src_locations,
-                       1, &num_links_file);
+                       1, &num_links_file, tgt_location);
    }
 
    struct grid * grid[2];
@@ -525,9 +526,10 @@ void submain_src(struct communicator * global_comm,
 
       if (my_rank == 0) {
         enum yac_location ref_src_locations[1] = {CORNER};
+        enum yac_location ref_tgt_location = CELL;
         check_weight_file(filename_out, ref_src_address, ref_tgt_address,
                           ref_weights, ref_num_links, ref_src_locations,
-                          1, &ref_num_links);
+                          1, &ref_num_links, ref_tgt_location);
       }
 
       //---------

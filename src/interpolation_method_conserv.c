@@ -77,7 +77,9 @@ static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          struct interpolation_plan_element ** plan_stack,
                                          int * global_ids, double * x_coordinates,
-                                         double * y_coordinates, unsigned num_cells,
+                                         double * y_coordinates,
+                                         enum yac_location tgt_location,
+                                         unsigned num_cells,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request );
 
@@ -913,7 +915,8 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
                                                data->x_coordinates, data->y_coordinates,
-                                               data->num_cells,data->num_interpolated_cells+1,
+                                               CELL, data->num_cells,
+                                               data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
   free(data);
 
@@ -1185,9 +1188,16 @@ static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          struct interpolation_plan_element ** plan_stack,
                                          int * global_ids, double * x_coordinates,
-                                         double * y_coordinates, unsigned num_cells,
+                                         double * y_coordinates,
+                                         enum yac_location tgt_location,
+                                         unsigned num_cells,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request ) {
+
+  if (tgt_location != CELL)
+    yac_internal_abort_message("ERROR(do_search_interpolation_method_conserv): "
+                               "invalid target location (must be CELL)\n",
+                               __FILE__, __LINE__);
 
   unsigned i, j, n;
   unsigned src_subdomain_idx;

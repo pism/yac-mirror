@@ -54,7 +54,9 @@ static void
 do_search_interpolation_method_file(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids, double * x_coordinates,
-                                    double * y_coordinates, unsigned num_points,
+                                    double * y_coordinates,
+                                    enum yac_location tgt_location,
+                                    unsigned num_points,
                                     unsigned * num_interpolated_points,
                                     struct interpolation_method_data_request ** data_request);
 static void
@@ -86,6 +88,7 @@ struct interpolation_method_file_tags {
   unsigned src_indices_alltoall_cell;
   unsigned src_indices_alltoall_corner;
   unsigned src_indices_alltoall_edge;
+  unsigned tgt_location_bcast;
   unsigned link_data_alltoall_1;
   unsigned link_data_alltoall_2;
   unsigned results_alltoall;
@@ -106,6 +109,7 @@ struct link_data_reorder {
 struct dist_link_data {
   struct link_data * links;
   unsigned count;
+  enum yac_location tgt_location;
 };
 
 struct index_data {
@@ -189,6 +193,7 @@ generate_interpolation_method_file_tag(
    char const * str_src_indices_alltoall_cell   = "source indices alltoall cell";
    char const * str_src_indices_alltoall_corner = "source indices alltoall corner";
    char const * str_src_indices_alltoall_edge   = "source indices alltoall edge";
+   char const * str_tgt_location_bcast          = "target location bcast";
    char const * str_link_data_alltoall_1        = "link data alltoall 1";
    char const * str_link_data_alltoall_2        = "link_data alltoall 2";
    char const * str_results_alltoall            = "results alltoall";
@@ -251,6 +256,13 @@ generate_interpolation_method_file_tag(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_edge);
    tags->src_indices_alltoall_edge = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_tgt_location_bcast);
+   tags->tgt_location_bcast = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, file_name, stack_name,
@@ -319,7 +331,8 @@ static void handle_error(int status) {
 
 static void
 read_link_data(struct link_data ** links, unsigned * num_links,
-               enum yac_location * src_locations, unsigned num_pointsets,
+               enum yac_location * src_locations,
+               enum yac_location * tgt_location, unsigned num_pointsets,
                char const * file_name, struct communicator * comm) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -333,6 +346,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   if (!is_io_proc) {
     *links = NULL;
     *num_links = 0;
+    *tgt_location = LOC_INVALID;
     return;
   }
 
@@ -445,6 +459,15 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   }
 
   free(tmp_src_locations);
+
+  // get target location
+  status = nc_inq_varid(ncid, "dst_location", &var_id);
+  {
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+    status = nc_get_var_text(ncid, var_id, loc_str);
+    if (status != NC_NOERR) handle_error(status);
+    *tgt_location = yac_str2loc(loc_str);
+  }
 
   // get number of links per pointset
   int * num_links_per_pointset =
@@ -970,8 +993,8 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
   if (*method_stack != NULL)
      (*method_stack)->vtable->do_search(
         method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
-        num_remaining_points, num_interpolated_points,
-        method_file->data_request+1);
+        method_file->dist_tgt_indices.location, num_remaining_points,
+        num_interpolated_points, method_file->data_request+1);
 
   if (method_file->finish_callback != NULL)
     method_file->finish_callback(method_file->finish_user_data);
@@ -982,6 +1005,19 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
 
   struct communicator * comm = yac_get_domain_comm(method_file->domain);
   unsigned comm_size = yac_get_comm_size(comm);
+
+  if (method_file->dist_link_data.tgt_location !=
+      method_file->dist_tgt_indices.location) {
+
+    if (yac_get_comm_rank(comm) == 0)
+        fprintf(stderr, "target location: %s (weight file) %s (interface)\n",
+                yac_loc2str(method_file->dist_link_data.tgt_location),
+                yac_loc2str(method_file->dist_tgt_indices.location));
+    yac_internal_abort_message("ERROR(process_tgt_requests): target location "
+                               "in file does not match with the location "
+                               "provided through the interface\n",
+                               __FILE__, __LINE__);
+  }
 
   unsigned req_idx, link_idx = 0;
   unsigned num_links = method_file->dist_link_data.count;
@@ -1194,8 +1230,10 @@ link_data_alltoall_2_callback(struct communicator * comm,
 
   method_file->dist_link_data.count = num_links;
 
-  // if the target requests have already been distributed
-  if (method_file->dist_tgt_indices.count != (unsigned)-1)
+  // if the target requests and target location (from file) have already been
+  // distributed
+  if ((method_file->dist_tgt_indices.count != (unsigned)-1) &&
+      (method_file->dist_link_data.tgt_location != LOC_INVALID))
     process_tgt_requests(method_file);
 }
 
@@ -1361,6 +1399,22 @@ link_data_alltoall_1_callback(struct communicator * comm,
 }
 
 static void
+tgt_location_bcast_callback(struct communicator * comm, struct comm_message msg,
+                            void * user_data) {
+
+  struct interpolation_method_file * method_file =
+    (struct interpolation_method_file *)user_data;
+
+  method_file->dist_link_data.tgt_location =
+    yac_get_location(*(int*)(msg.buffer));
+
+  // if the links and target requests have already been distributed
+  if ((method_file->dist_link_data.count != (unsigned)-1) &&
+      (method_file->dist_tgt_indices.count != (unsigned)-1))
+    process_tgt_requests(method_file);
+}
+
+static void
 setup_dist_link_data(struct intermediate_method_file_data * temp_data,
                      char const * file_name) {
 
@@ -1370,9 +1424,18 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
   // read link data (each IO process has only a section of the global data)
   unsigned num_links;
   struct link_data * links;
+  enum yac_location tgt_location;
   read_link_data(&links, &num_links, temp_data->method_file->src_locations,
-                 temp_data->method_file->num_pointsets,
+                 &tgt_location, temp_data->method_file->num_pointsets,
                  file_name, comm);
+
+  // broadcast target point location from file
+  int tmp_tgt_location = (int)tgt_location;
+  unsigned root = 0;
+  yac_comm_bcast_callback(&tmp_tgt_location, 1, COMM_INT, root,
+                          temp_data->method_file->tags.tgt_location_bcast,
+                          comm, temp_data->method_file,
+                          tgt_location_bcast_callback, MSG_PRIO_HIGH);
 
   unsigned * ranks = malloc(num_links * sizeof(*ranks));
   unsigned * send_size_per_rank =
@@ -1594,7 +1657,9 @@ yac_new_interpolation_method_file(struct global_search * search,
          num_pointsets * sizeof(*(src_locations)));
   method_file->num_pointsets = num_pointsets;
   method_file->dist_tgt_indices.count = (unsigned)-1;
+  method_file->dist_tgt_indices.location = LOC_INVALID;
   method_file->dist_link_data.count = (unsigned)-1;
+  method_file->dist_link_data.tgt_location = LOC_INVALID;
 
   yac_init_interpolation_method((struct interpolation_method *)method_file,
                                 search);
@@ -1669,8 +1734,10 @@ tgt_indices_alltoall_callback(struct communicator * comm,
   // this indicates that the source indices have been distributed
   method_file->dist_tgt_indices.count = num_tgt_indices;
 
-  // if the links have already been distributed
-  if (method_file->dist_link_data.count != (unsigned)-1)
+  // if the links and the target location(from file) have already been
+  // distributed
+  if ((method_file->dist_link_data.count != (unsigned)-1) &&
+      (method_file->dist_link_data.tgt_location != LOC_INVALID))
     process_tgt_requests(method_file);
 }
 
@@ -1746,7 +1813,9 @@ static void
 do_search_interpolation_method_file(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
                                     int * global_ids, double * x_coordinates,
-                                    double * y_coordinates, unsigned num_points,
+                                    double * y_coordinates,
+                                    enum yac_location tgt_location,
+                                    unsigned num_points,
                                     unsigned * num_interpolated_points,
                                     struct interpolation_method_data_request ** data_request) {
 
@@ -1761,6 +1830,7 @@ do_search_interpolation_method_file(struct interpolation_method ** method,
   method_file->num_global_tgt_ids = num_points;
   method_file->num_interpolated_points = num_interpolated_points;
   method_file->data_request = data_request;
+  method_file->dist_tgt_indices.location = tgt_location;
 
   //---------------------------------------------------------------------------
   // lookup target points in distributed link data and initiate lookup of links

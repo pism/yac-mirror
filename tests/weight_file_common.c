@@ -61,7 +61,8 @@ void write_weight_file(char const * file_name, int const * src_id,
                        unsigned num_links,
                        enum yac_location const * src_locations,
                        unsigned num_src_fields,
-                       unsigned const * num_links_per_src_field) {
+                       unsigned const * num_links_per_src_field,
+                       enum yac_location tgt_location) {
 
   int ncid, status;
 
@@ -71,7 +72,7 @@ void write_weight_file(char const * file_name, int const * src_id,
 
   int dim_weight_id[4];
 
-  // define map size dimensions
+  // define dimensions
   status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
@@ -82,9 +83,9 @@ void write_weight_file(char const * file_name, int const * src_id,
   if (status != NC_NOERR) handle_error(status);
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
-      src_var_locs_id;
+      src_var_locs_id, tgt_var_loc_id;
 
-  // define mapping array
+  // define variables
   status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
@@ -95,6 +96,9 @@ void write_weight_file(char const * file_name, int const * src_id,
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
                       &src_var_locs_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_def_var(ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3],
+                      &tgt_var_loc_id);
   if (status != NC_NOERR) handle_error(status);
 
   // end definition
@@ -126,16 +130,22 @@ void write_weight_file(char const * file_name, int const * src_id,
   if (status != NC_NOERR) handle_error(status);
 
   for (unsigned i = 0; i < num_src_fields; ++i) {
-
     char const * loc_str = yac_loc2str(src_locations[i]);
-
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
-
     status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
                               loc_str);
     if (status != NC_NOERR) handle_error(status);
   }
+
+  {
+    char const * loc_str = yac_loc2str(tgt_location);
+    size_t str_start[1] = {0};
+    size_t str_count[1] = {strlen(loc_str)};
+    status = nc_put_vara_text(ncid, tgt_var_loc_id, str_start, str_count,
+                              loc_str);
+  }
+  if (status != NC_NOERR) handle_error(status);
 
   status = nc_close(ncid);
   if (status != NC_NOERR) handle_error(status);
@@ -146,7 +156,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        unsigned ref_num_links,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
-                       unsigned const * ref_num_links_per_src_field) {
+                       unsigned const * ref_num_links_per_src_field,
+                       enum yac_location ref_tgt_location) {
 
   int ncid, status;
 
@@ -205,6 +216,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
     malloc(num_src_fields * sizeof(*num_links_per_src_field));
   enum yac_location * src_locations =
     malloc(num_src_fields * sizeof(*src_locations));
+  enum yac_location tgt_location;
 
   // read data
   int var_id;
@@ -231,16 +243,21 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_inq_varid(ncid, "src_locations", &var_id);
   if (status != NC_NOERR) handle_error(status);
   for (unsigned i = 0; i < num_src_fields; ++i) {
-
     char loc_str[YAC_MAX_LOC_STR_LEN];
-
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, YAC_MAX_LOC_STR_LEN};
-
     status = nc_get_vara_text(ncid, var_id, str_start, str_count, loc_str);
     if (status != NC_NOERR) handle_error(status);
-
     src_locations[i] = yac_str2loc(loc_str);
+  }
+
+  status = nc_inq_varid(ncid, "dst_location", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  {
+    char loc_str[YAC_MAX_LOC_STR_LEN];
+    status = nc_get_var_text(ncid, var_id, loc_str);
+    if (status != NC_NOERR) handle_error(status);
+    tgt_location = yac_str2loc(loc_str);
   }
 
   // check data
@@ -259,6 +276,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
     if (ref_src_locations[i] != src_locations[i])
       PUT_ERR("wrong source location\n");
+  if (ref_tgt_location != tgt_location) PUT_ERR("wrong target location\n");
 
   // clean up
   free(src_address);
@@ -279,7 +297,8 @@ void write_weight_file(char const * file_name, int const * src_address,
                        unsigned num_links,
                        enum yac_location const * src_locations,
                        unsigned num_src_fields,
-                       unsigned const * num_links_per_src_field) {
+                       unsigned const * num_links_per_src_field,
+                       enum yac_location tgt_location) {
 
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);
@@ -290,7 +309,8 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        unsigned ref_num_links,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
-                       unsigned const * ref_num_links_per_src_field) {
+                       unsigned const * ref_num_links_per_src_field,
+                       enum yac_location ref_tgt_location) {
 
   yac_internal_abort_message("ERROR(write_weight_file): YAC compiled with "
                              "netcdf support", __FILE__, __LINE__);
