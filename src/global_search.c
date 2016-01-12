@@ -197,8 +197,6 @@ struct global_search {
 
    struct global_search_tags tags;
 
-   unsigned local_domain_name_hash;
-
    unsigned local_domain_is_source;
    unsigned local_domain_is_target;
 
@@ -2068,7 +2066,6 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search->num_remote_domains = 0;
    search->local_domain_is_source = local_domain_is_source;
    search->local_domain_is_target = local_domain_is_target;
-   search->local_domain_name_hash = yac_hash(local_domain->name);
    search->num_local_extents = 0;
    search->comm = comm;
    search->tgt_search_results = NULL;
