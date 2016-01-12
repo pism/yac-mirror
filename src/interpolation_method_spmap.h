@@ -35,17 +35,28 @@
 #ifndef INTERPOLATION_METHOD_SPMAP_H
 #define INTERPOLATION_METHOD_SPMAP_H
 
-#include "interpolation_method.h"
-
  /** \example test_interpolation_method_spmap.c
- * This shows how the n-nearest-neighbour interpolation works
+ * This shows how the source point mapping works
  */
 
 /** \example test_interpolation_method_spmap_parallel.c
- * This contains a parallel example for the n-nearest-neighbour interpolation
+ * This contains a parallel example for the source point mapping
  * method. The example uses four source processes and one target process.
  */
  
+#include "interpolation_method.h"
+
+/**
+ * @file interpolation_method_somap.h
+ * @brief source point mapping
+ *
+ * Rather a mapping than an interpolation this algorithm finds one nearest target
+ * point for a given source point. The number of source points that get assigned
+ * to a particular target point is not limited. It is ensured that each non-masked
+ * source is assigned to at least one non-masked target point.
+ *
+ */
+
 /**
  * constructor for a interpolation method of type interpolation_method_spmap
  * @param[in] search             global search object that is to be used for the

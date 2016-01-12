@@ -3,24 +3,13 @@
  * @brief implementation of the n-Nearest Neighbour interpolation method
  *
  * The Algorithm starts by matching the given target points with the
- * local source cells. The locally found target points are matched with the
- * results on the other source processes (\ref yac_exchange_results).
- * Afterwards the found target points are removed from all lists on all processes
- * except for the process, which the respective target point was assigned to.
- * (see \ref do_search_interpolation_method_spmap and \ref do_search_continue_spmap)
- *
- * The remaining target points that did not match any source cell are distributed
- * among the source processes (\ref yac_exchange_results).
- * (see \ref do_search_continue_spmap and \ref do_search_continue_spmap_2)
+ * local source cells. The found target points are removed from all
+ * lists on all processes except for the process, which the respective
+ * target point was assigned to. (see \ref do_search_interpolation_method_spmap
+ * and \ref do_search_continue_spmap)
  *
  * Once all target points are distributed, each source process tries to find
- * the required number of source points for each target points
- * The algorithm builds a bounding circle around the
- * target points and checks all source cell that overlap with this circle. In case
- * did no contain sufficient source points, it is increased until this is the case.
- * If in the process of checking cells for potential source points the algorithms
- * checks a halo cell, a search request containing the results of the local search
- * is forwarded to the respective process (\ref spmap_search_remote).
+ * the required number of source points for each target points.
  *
  * A process receiving a search request (\ref receive_search_request_callback)
  * might also need to forward the search to another source process. The algorithm
