@@ -255,6 +255,20 @@ struct domain * yac_get_remote_domain(struct global_search * search,
                                       unsigned remote_domain_rank);
 
 /**
+ * get the name of the local component
+ * @param[in] search
+ * @return name of the local component
+ */
+char const * yac_get_local_component_name(struct global_search * search);
+
+/**
+ * get the name of the remote component
+ * @param[in] search
+ * @return name of the remote component
+ */
+char const * yac_get_remote_component_name(struct global_search * search);
+
+/**
  * frees all memory associated to the global search object
  * @param[in] search
  */

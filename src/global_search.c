@@ -2412,6 +2412,16 @@ struct domain * yac_get_remote_domain(struct global_search * search,
    return NULL;
 }
 
+char const * yac_get_local_component_name(struct global_search * search) {
+
+   return search->local_component_name;
+}
+
+char const * yac_get_remote_component_name(struct global_search * search) {
+
+   return search->remote_component_name;
+}
+
 void yac_global_search_delete(struct global_search * search) {
 
    if (search == NULL)
