@@ -42,8 +42,8 @@ public class CouplingDialog extends JDialog {
 	private InterpolationsTab interpolationsTab;
 	private TimestepTab timestepTab;
 	private MoreTab moreTab;
-	
 	private TransientCouple transientCouple;
+	private GuiController m_guiController;
 
 	public CouplingDialog(String dialogCaption, String dialogDescription, TransientCouple transientCouple,
 			TimestepUnit timestepUnit) {
@@ -63,6 +63,10 @@ public class CouplingDialog extends JDialog {
 		tabbedPane.addTab(TIMESTEP, timestepTab);
 		tabbedPane.addTab(MORE, moreTab);
 		
+		// init model and controller
+		m_guiController = GuiController.getInstance();
+		//m_guiController.registerCouplingGui(couplingGui);
+		
 		add(tabbedPane);
 		add(createDefaultButtonsPanel());
 		add(createButtonsPanel());
@@ -76,7 +80,7 @@ public class CouplingDialog extends JDialog {
 		final JButton saveDefaultBut = new JButton();
 		final JButton loadDefaultBut = new JButton(USE_DEFAULT_LABEL);
 
-		if (!GuiController.getInstance().hasDefaultCouplingParams()) {
+		if (!m_guiController.hasDefaultCouplingParams()) {
 			saveDefaultBut.setText(USE_AS_DEFAULT_LABEL);
 			loadDefaultBut.setEnabled(false);
 		} else {
@@ -87,14 +91,14 @@ public class CouplingDialog extends JDialog {
 			@Override
 			public void actionPerformed(ActionEvent event) {
 				
-				if (!GuiController.getInstance().hasDefaultCouplingParams()) {
+				if (!m_guiController.hasDefaultCouplingParams()) {
 					collectAllParams();
-					GuiController.getInstance().setDefaultCouplingParams(transientCouple);
+					m_guiController.setDefaultCouplingParams(transientCouple);
 					
 					saveDefaultBut.setText(FORGET_DEFAULT_LABEL);
 					loadDefaultBut.setEnabled(true);
 				} else {
-					GuiController.getInstance().setDefaultCouplingParams(null);
+					m_guiController.setDefaultCouplingParams(null);
 					saveDefaultBut.setText(USE_AS_DEFAULT_LABEL);
 					loadDefaultBut.setEnabled(false);
 				}
@@ -104,7 +108,7 @@ public class CouplingDialog extends JDialog {
 		loadDefaultBut.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
-				TransientCouple defTransientCouple = GuiController.getInstance().getDefaultCouplingParams();
+				TransientCouple defTransientCouple = m_guiController.getDefaultCouplingParams();
 				
 				if (defTransientCouple != null) {
 					transientCouple.loadTransientCoupleData(defTransientCouple);
@@ -129,28 +133,13 @@ public class CouplingDialog extends JDialog {
 		saveButton.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
-				collectAllParams();
-				GuiController.getInstance().setTransientCoupleData(transientCouple);
+					collectAllParams();
+					m_guiController.setTransientCoupleData(transientCouple);
+					
+					// added by Junpei Xu					
+					JOptionPane.showMessageDialog(null, "transientCouple is saved");
 			}
 		});
-		
-		saveButton.addActionListener(new ActionListener(){
-			@Override
-			public void actionPerformed(ActionEvent e) {
-				// TODO Auto-generated method stub
-				Object[] optionsLabels = {"Yes", "No","Cancel"};
-				int option = JOptionPane.showOptionDialog(null, "transient coupling saved! Do you want to save to file?",
-						"Save to file?", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE, 
-						null, optionsLabels, optionsLabels[2]);
-				if (option == JOptionPane.CANCEL_OPTION|| option == JOptionPane.CLOSED_OPTION) {
-					return;
-				} else if (option == JOptionPane.YES_OPTION) {
-					GuiController.getInstance().saveCoupling(false);
-				}
-			}
-			
-		});
-		
 		
 		bottom.add(saveButton);
 		final JButton closeButton = new JButton(LABEL_CLOSE);
