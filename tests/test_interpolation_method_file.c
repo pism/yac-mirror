@@ -220,11 +220,14 @@ int main (void) {
          struct global_search * search[3];
 
          search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt",
-                                           comm_p1_src, 1,0);
+                                           comm_p1_src, 1,0, "component_src",
+                                           "component_tgt");
          search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt",
-                                           comm_p2_src, 1,0);
+                                           comm_p2_src, 1,0, "component_src",
+                                           "component_tgt");
          search[2] = yac_global_search_new(&l_domain_tgt, "domain_src",
-                                           comm_p1_tgt, 0,1);
+                                           comm_p1_tgt, 0,1, "component_tgt",
+                                           "component_src");
 
          //---------------------------------------
          // finish initialisation of global search
@@ -546,11 +549,14 @@ int main (void) {
          struct global_search * search[3];
 
          search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt",
-                                           comm_p1_src, 1,0);
+                                           comm_p1_src, 1,0, "component_src",
+                                           "component_tgt");
          search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt",
-                                           comm_p2_src, 1,0);
+                                           comm_p2_src, 1,0, "component_src",
+                                           "component_tgt");
          search[2] = yac_global_search_new(&l_domain_tgt, "domain_src",
-                                           comm_p1_tgt, 0,1);
+                                           comm_p1_tgt, 0,1, "component_tgt",
+                                           "component_src");
 
          //---------------------------------------
          // finish initialisation of global search

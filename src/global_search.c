@@ -192,6 +192,9 @@ struct global_search {
    unsigned num_remote_domains;
    char * remote_domain_name;
 
+   char * local_component_name;
+   char * remote_component_name;
+
    struct global_search_tags tags;
 
    unsigned local_domain_name_hash;
@@ -2037,10 +2040,12 @@ void global_search_receive_remote_domain_ranks
 }
 
 struct global_search * yac_global_search_new(struct domain * local_domain,
-                                             char * remote_domain_name,
+                                             char const * remote_domain_name,
                                              struct communicator * comm,
                                              unsigned local_domain_is_source,
-                                             unsigned local_domain_is_target) {
+                                             unsigned local_domain_is_target,
+                                             char const * local_component_name,
+                                             char const * remote_component_name) {
 
    struct global_search * search;
 
@@ -2077,15 +2082,22 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    yac_get_subdomain_extents(*search->local_domain, search->local_extents);
    search->num_local_extents = num_subdomains;
 
-   unsigned remote_domain_name_length;
+   size_t name_length;
 
-   remote_domain_name_length = strlen(remote_domain_name);
-   search->remote_domain_name = malloc((1 + remote_domain_name_length) *
-                                       sizeof(*(search->remote_domain_name)));
+   name_length = strlen(remote_domain_name) + 1;
+   search->remote_domain_name = malloc(name_length);
    strcpy(search->remote_domain_name, remote_domain_name);
+   name_length = strlen(local_component_name) + 1;
+   search->local_component_name = malloc(name_length);
+   strcpy(search->local_component_name, local_component_name);
+   name_length = strlen(remote_component_name) + 1;
+   search->remote_component_name = malloc(name_length);
+   strcpy(search->remote_component_name, remote_component_name);
 
    search->local_domain_size = domain_size;
-   search->local_domain_ranks = malloc(domain_size * sizeof(*(search->local_domain_ranks)));
+   search->local_domain_ranks =
+      malloc(domain_size * sizeof(*(search->local_domain_ranks)));
+   
 
    // determine ranks of all processes of the local domain within
    // the global search communicator
@@ -2413,6 +2425,8 @@ void yac_global_search_delete(struct global_search * search) {
 
    free(search->local_extents);
    free(search->remote_domain_name);
+   free(search->local_component_name);
+   free(search->remote_component_name);
 
    if (search->local_domain_is_target) {
 

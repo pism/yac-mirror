@@ -178,8 +178,10 @@ int main (void) {
 
       struct global_search * search[2];
 
-      search[0] = yac_global_search_new(&l_domain_src, "domain_tgt", comm_src, 1,0);
-      search[1] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt, 0,1);
+      search[0] = yac_global_search_new(&l_domain_src, "domain_tgt", comm_src,
+                                        1,0, "component_p1", "component_p2");
+      search[1] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
+                                        0,1, "component_p2", "component_p1");
 
       //---------------------------------------
       // finish initialisation of global search
@@ -437,9 +439,12 @@ int main (void) {
 
       struct global_search * search[3];
 
-      search[0] = yac_global_search_new(&l_domain_src[0], "domain_tgt", comm_src[0], 1,0);
-      search[1] = yac_global_search_new(&l_domain_src[1], "domain_tgt", comm_src[1], 1,0);
-      search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt, 0,1);
+      search[0] = yac_global_search_new(&l_domain_src[0], "domain_tgt", comm_src[0],
+                                        1,0, "component_p1", "component_p2");
+      search[1] = yac_global_search_new(&l_domain_src[1], "domain_tgt", comm_src[1],
+                                        1,0, "component_p1", "component_p2");
+      search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
+                                        0,1, "component_p2", "component_p1");
 
       //---------------------------------------
       // finish initialisation of global search
@@ -781,9 +786,12 @@ int main (void) {
       struct global_search * search[NUM_SRC + NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-        search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+        search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                          1,0, "component_p1", "component_p2");
       for (int i = 0; i < NUM_TGT; ++i)
-        search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+        search[NUM_SRC + i] =
+          yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
+                                0,1, "component_p2", "component_p1");
 
       //---------------------------------------
       // finish initialisation of global search
@@ -1149,9 +1157,13 @@ int main (void) {
       struct global_search * search[NUM_SRC + NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-        search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+        search[i] =
+          yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                1,0, "component_p1", "component_p2");
       for (int i = 0; i < NUM_TGT; ++i)
-        search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i], 0,1);
+        search[NUM_SRC + i] =
+          yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
+                                0,1, "component_p2", "component_p1");
 
       //---------------------------------------
       // finish initialisation of global search
@@ -1540,9 +1552,13 @@ int main (void) {
       struct global_search * search[NUM_SRC + NUM_TGT];
 
       for (int i = 0; i < NUM_SRC; ++i)
-        search[i] = yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i], 1,0);
+        search[i] =
+          yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                1,0, "component_p1", "component_p2");
       for (int i = 0; i < NUM_TGT; ++i)
-        search[NUM_SRC + i] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt[i], 0,1);
+        search[NUM_SRC + i] =
+          yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt[i],
+                                0,1, "component_p2", "component_p1");
 
       //---------------------------------------
       // finish initialisation of global search

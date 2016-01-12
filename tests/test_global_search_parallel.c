@@ -203,7 +203,8 @@ void submain_2(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1,
+                                  "component 2", "componente 1");
    yac_enddef_global_search(search);
 
    //---------------------
@@ -445,7 +446,8 @@ void submain_1(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1,
+                                  "componente 1", "component 2");
    yac_enddef_global_search(search);
 
    //---------------------

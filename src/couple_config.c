@@ -1549,7 +1549,10 @@ void generate_global_search_information() {
                               curr_domain_pair->remote_domain_name,
                               curr_comp_pair->comm,
                               curr_domain_pair->local_is_source,
-                              curr_domain_pair->local_is_target);
+                              curr_domain_pair->local_is_target,
+                              yac_component_get_name(
+                                curr_comp_pair->local_component),
+                              curr_comp_pair->remote_component_name);
     }
   }
 

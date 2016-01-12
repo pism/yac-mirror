@@ -155,8 +155,10 @@ int main (void) {
 
          struct global_search * search[2];
 
-         search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1, 1,0);
-         search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1,
+                                           1,0, "component_p1", "component_p2");
+         search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2,
+                                           0,1, "component_p2", "component_p1");
 
          // finish initialisation of global search
 
@@ -337,8 +339,10 @@ int main (void) {
 
       struct global_search * search_src, * search_tgt;
 
-      search_src = yac_global_search_new(&domain_src, "target domain", comm_src, 1, 0);
-      search_tgt = yac_global_search_new(&domain_tgt, "source domain", comm_tgt, 0, 1);
+      search_src = yac_global_search_new(&domain_src, "target domain", comm_src,
+                                         1, 0, "source component", "target component");
+      search_tgt = yac_global_search_new(&domain_tgt, "source domain", comm_tgt,
+                                         0, 1, "target component", "source component");
 
       yac_enddef_global_search(search_src);
       yac_enddef_global_search(search_tgt);
@@ -599,9 +603,12 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src,
+                                           1,0, "component_src", "component_tgt");
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src,
+                                           1,0, "component_src", "component_tgt");
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt,
+                                           0,1, "component_tgt", "component_src");
 
          //---------------------------------------
          // finish initialisation of global search
@@ -885,9 +892,12 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src,
+                                           1,0, "component_src", "component_tgt");
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src,
+                                           1,0, "component_src", "component_tgt");
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt,
+                                           0,1, "component_tgt", "component_src");
 
          //---------------------------------------
          // finish initialisation of global search
@@ -1193,9 +1203,12 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src,
+                                           1,0, "component_src", "component_tgt");
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src,
+                                           1,0, "component_src", "component_tgt");
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt,
+                                           0,1, "component_tgt", "component_src");
 
          //---------------------------------------
          // finish initialisation of global search
@@ -1488,8 +1501,12 @@ int main (void) {
          struct global_search * search_tgt;
 
          for (i = 0; i < 4; ++i)
-            search_src[i] = yac_global_search_new(domain_src+i, "target domain", comm_src[i], 1,0);
-         search_tgt = yac_global_search_new(&domain_tgt, "source domain", comm_tgt, 0,1);
+            search_src[i] =
+               yac_global_search_new(domain_src+i, "target domain", comm_src[i],
+                                     1,0, "source component", "target component");
+         search_tgt =
+            yac_global_search_new(&domain_tgt, "source domain", comm_tgt, 0,1,
+                                  "target component", "source component");
 
          // finish initialisation of global search
 
@@ -1739,9 +1756,12 @@ int main (void) {
 
          struct global_search * search[3];
 
-         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src, 1,0);
-         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src, 1,0);
-         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt, 0,1);
+         search[0] = yac_global_search_new(&l_domain_p1_src, "domain_tgt", comm_p1_src,
+                                           1,0, "component_src", "component_tgt");
+         search[1] = yac_global_search_new(&l_domain_p2_src, "domain_tgt", comm_p2_src,
+                                           1,0, "component_src", "component_tgt");
+         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_p1_tgt,
+                                           0,1, "component_tgt", "component_src");
 
          //---------------------------------------
          // finish initialisation of global search

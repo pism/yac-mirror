@@ -82,6 +82,8 @@ struct source_search_results {
  * @param[in] comm %communicator containing the all processes of both global domains
  * @param[in] local_domain_is_source specifies whether the local %domain acts as a source
  * @param[in] local_domain_is_target specifies whether the local %domain acts as a target
+ * @param[in] local_component_name name of the local component
+ * @param[in] remote_component_name name of the remote component
  * @return global search object
  * @see enddef_global_search
  *
@@ -89,10 +91,12 @@ struct source_search_results {
  * \remark the values for local_domain_is_source and local_domain_is_target must match with the values provided on the remote %domain
  */
 struct global_search * yac_global_search_new(struct domain * local_domain,
-                                             char * remote_domain_name,
+                                             char const * remote_domain_name,
                                              struct communicator * comm,
                                              unsigned local_domain_is_source,
-                                             unsigned local_domain_is_target);
+                                             unsigned local_domain_is_target,
+                                             char const * local_component_name,
+                                             char const * remote_component_name);
 
 /**
  * blocks until the global search is finished
