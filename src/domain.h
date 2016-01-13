@@ -368,7 +368,17 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
                                unsigned ** ranks, unsigned * num_ranks);
 
 /**
- *
+ * returns a list of all ranks of processes that own cells that are halo cells
+ * of the provided domain and overlap with the provided bounding circle
+ * @param[in] domain
+ * @param[in] extent bounding circle
+ * @param[in,out] ranks ranks of neighbour processes
+ * @param[in,out] curr_ranks_array_size size of ranks array (if the ranks array
+ *                                      is reallocated the size will be updated
+ *                                      as well)
+ * @param[out] num_ranks number of ranks returned by this routine
+ * @param[in] offset number of elements already in ranks (these elements will
+ *                   not be overwritten and results will be appended)
  */
 void yac_get_matching_domain_neighbours(struct domain domain,
                                         struct bounding_circle extent,
