@@ -164,6 +164,8 @@ struct tgt_reorder_data {
 
 static void generate_tag_string(char * buf, size_t buffer_size,
                                 char const * tag_base_str,
+                                char const * source_comp_name,
+                                char const * target_comp_name,
                                 char const * source_domain_name,
                                 char const * target_domain_name,
                                 char const * file_name,
@@ -172,10 +174,10 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                                 char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%d%s", tag_base_str,
-                      source_domain_name, target_domain_name, file_name,
-                      stack_name, unique_interpolation_method_id,
-                      tag_str);
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%s%d%s", tag_base_str,
+                      source_comp_name, target_comp_name, source_domain_name,
+                      target_domain_name, file_name, stack_name,
+                      unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation",
@@ -206,11 +208,11 @@ generate_interpolation_method_file_tag(
 
    comm = yac_get_domain_comm(yac_get_local_domain(search));
 
-   char const * source_domain_name;
-   char const * target_domain_name;
+   char const * source_comp_name = yac_get_local_component_name(search);
+   char const * target_comp_name = yac_get_remote_component_name(search);
 
-   source_domain_name = yac_get_local_domain_name(search);
-   target_domain_name = yac_get_remote_domain_name(search);
+   char const * source_domain_name = yac_get_local_domain_name(search);
+   char const * target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -219,6 +221,7 @@ generate_interpolation_method_file_tag(
    unsigned max_str_buf_size;
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(source_comp_name) + strlen(target_comp_name) +
                       strlen(source_domain_name) + strlen(target_domain_name) +
                       strlen(file_name) + strlen(stack_name) + 10 + 10 + 1;
                                                         // (+ 10) for points_idx
@@ -229,56 +232,64 @@ generate_interpolation_method_file_tag(
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_tgt_indices_alltoall);
    tags->tgt_indices_alltoall = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_cell);
    tags->src_indices_alltoall_cell = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_corner);
    tags->src_indices_alltoall_corner = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_src_indices_alltoall_edge);
    tags->src_indices_alltoall_edge = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_tgt_location_bcast);
    tags->tgt_location_bcast = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_1);
    tags->link_data_alltoall_1 = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
                        str_link_data_alltoall_2);
    tags->link_data_alltoall_2 = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),

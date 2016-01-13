@@ -286,11 +286,14 @@ struct temp_recv_overlapping_ranks_data {
   
 };
 
-static void generate_tag_string(char * buf, char const * domain_a,
+static void generate_tag_string(char * buf, char const * comp_a,
+                                char const * domain_a, char const * comp_b,
                                 char const * domain_b, char const * type,
                                 char const * tag_str) {
 
-   strcpy(buf, domain_a);
+   strcpy(buf, comp_a);
+   strcat(buf, domain_a);
+   strcat(buf, comp_b);
    strcat(buf, domain_b);
    strcat(buf, type);
    strcat(buf, tag_str);
@@ -298,7 +301,9 @@ static void generate_tag_string(char * buf, char const * domain_a,
 
 static
 void generate_global_search_tags(struct global_search_tags * tags,
+                                 char const * comp_a_name,
                                  char const * domain_a_name,
+                                 char const * comp_b_name,
                                  char const * domain_b_name,
                                  struct communicator * comm,
                                  struct communicator * domain_comm) {
@@ -330,6 +335,7 @@ void generate_global_search_tags(struct global_search_tags * tags,
 
    max_str_buf_size =
     max_tag_strlen + 2 * MAX(strlen(domain_a_name), strlen(domain_b_name)) +
+    2 * MAX(strlen(comp_a_name), strlen(comp_b_name)) +
     strlen(str_global_search) + 1;
 
    char * str_buf;
@@ -337,139 +343,139 @@ void generate_global_search_tags(struct global_search_tags * tags,
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain_header);
    tags->global_search_recv_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain);
    tags->global_search_recv_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_ranks_domain_header);
    tags->global_search_send_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_ranks_domain);
    tags->global_search_send_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain_header);
    tags->global_search_bcast_domain_ranks_header = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_ranks_domain);
    tags->global_search_bcast_domain_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_grid_data_header);
    tags->global_search_send_grid_data_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_grid_data);
    tags->global_search_send_grid_data = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_grid_data_header);
    tags->global_search_recv_grid_data_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_grid_data);
    tags->global_search_recv_grid_data = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_allgather_num_subdomains);
    tags->global_search_allgather_num_subdomains = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_gather_extents);
    tags->global_search_gather_extents = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_bcast_extents_header);
    tags->global_search_bcast_extents_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_bcast_extents);
    tags->global_search_bcast_extents = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_extents_header);
    tags->global_search_send_extents_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_extents);
    tags->global_search_send_extents = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_extents_header);
    tags->global_search_recv_extents_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_extents);
    tags->global_search_recv_extents = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_results_header);
    tags->global_search_send_results_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_results);
    tags->global_search_send_results = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_results_header);
    tags->global_search_recv_results_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_results);
    tags->global_search_recv_results = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_multi_match_cells_header);
    tags->global_search_send_multi_match_cells_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_multi_match_cells);
    tags->global_search_send_multi_match_cells = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_multi_match_cells_header);
    tags->global_search_recv_multi_match_cells_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_multi_match_cells);
    tags->global_search_recv_multi_match_cells = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_overlapping_ranks);
    tags->global_search_send_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_overlapping_ranks);
    tags->global_search_recv_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_a_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_overlapping_ranks);
    tags->global_search_gatherv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_b_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_overlapping_ranks);
    tags->global_search_scatterv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_b_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_num_overlapping_ranks);
    tags->global_search_send_num_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_a_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_num_overlapping_ranks);
    tags->global_search_recv_num_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, domain_a_name, domain_a_name,
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_a_name, domain_a_name,
                        str_global_search, str_global_search_num_overlapping_ranks);
    tags->global_search_allgather_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, domain_b_name, domain_b_name,
+   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_b_name, domain_b_name,
                        str_global_search, str_global_search_num_overlapping_ranks);
    tags->global_search_bcast_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
@@ -2056,8 +2062,9 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    domain_size = yac_get_comm_size(domain_comm);
 
    // generate tags
-   generate_global_search_tags(&(search->tags), local_domain->name, remote_domain_name,
-                               comm, domain_comm);
+   generate_global_search_tags(&(search->tags), local_component_name,
+                               local_domain->name, remote_component_name,
+                               remote_domain_name, comm, domain_comm);
 
    unsigned num_subdomains = yac_get_num_subdomains(local_domain);
 

@@ -207,6 +207,8 @@ recv_callback_accepts ( struct communicator * comm, struct comm_message message,
 static void
 generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_base_str,
+                      char const * source_comp_name,
+                      char const * target_comp_name,
                       char const * source_domain_name,
                       char const * target_domain_name,
                       char const * stack_name,
@@ -220,7 +222,8 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%d%s",
+                       tag_base_str, source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id,
                        polynom_order, gauss_order, extend_source_patch,
@@ -251,11 +254,11 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
   comm = yac_get_domain_comm(yac_get_local_domain(search));
 
-  char const * source_domain_name;
-  char const * target_domain_name;
+  char const * source_comp_name = yac_get_local_component_name(search);
+  char const * target_comp_name = yac_get_remote_component_name(search);
 
-  source_domain_name = yac_get_local_domain_name(search);
-  target_domain_name = yac_get_remote_domain_name(search);
+  char const * source_domain_name = yac_get_local_domain_name(search);
+  char const * target_domain_name = yac_get_remote_domain_name(search);
 
   unsigned max_tag_strlen;
 
@@ -264,8 +267,8 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   unsigned max_str_buf_size;
 
   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-    strlen(source_domain_name) +
-    strlen(target_domain_name) +
+    strlen(source_comp_name) + strlen(target_comp_name) +
+    strlen(source_domain_name) + strlen(target_domain_name) +
     strlen(stack_name) + 10      // for points_idx
                        + 10      // for unique_method_id
                        + 20      // for polynom and gauss order
@@ -277,8 +280,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                         target_comp_name, source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -287,8 +291,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                         target_comp_name, source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -297,8 +302,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                         target_comp_name, source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -307,8 +313,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                         target_comp_name, source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
@@ -317,8 +324,9 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
 
    method->tags.patch_cells_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                         target_comp_name, source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order,
                          method->allow_extrapolation, method->extend_source_patch,
