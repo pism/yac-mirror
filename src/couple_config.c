@@ -1116,12 +1116,18 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 }
 
 static struct domain *
-get_local_domain_(const char * domain_name, unsigned num_fields,
-                 struct coupling_field * coupling_fields[num_fields]) {
+get_local_domain_(const char * domain_name, int global_component_id,
+                  unsigned num_fields,
+                  struct coupling_field * coupling_fields[num_fields]) {
 
   for (unsigned i = 0; i < num_fields; ++i) {
 
-    struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
+    struct coupling_field * field = coupling_fields[i];
+
+    if (global_component_id != yac_get_coupling_field_global_comp_id(field))
+      continue;
+
+    struct domain * domain = yac_get_coupling_field_domain(field);
 
     if (strcmp(domain_name, yac_get_domain_name(domain)) == 0)
       return domain;
@@ -1260,25 +1266,6 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
   int num_transients = yac_xml_get_number_of_transient_couples(couple_idx);
 
-  const char * local_component_name =
-    yac_component_get_name(comp_pair->local_component);
-  const char * remote_component_name =
-    comp_pair->remote_component_name;
-
-  size_t max_comp_name_length;
-
-  if (strlen(local_component_name) > strlen(remote_component_name))
-    max_comp_name_length = strlen(local_component_name);
-  else
-    max_comp_name_length = strlen(remote_component_name);
-
-  if (max_comp_name_length > 1023)
-    yac_internal_abort_message("ERROR: component name is too long\n",
-                               __FILE__, __LINE__);
-
-  char local_domain_name[1024];
-  char remote_domain_name[1024];
-
   for (int transient_idx = 0; transient_idx < num_transients;
        ++transient_idx) {
 
@@ -1291,11 +1278,15 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
     enum transient_type transient_type;
 
-    if (source_comp_id == local_global_component_id)
+    int remote_global_component_id;
+
+    if (source_comp_id == local_global_component_id) {
       transient_type = SRC;
-    else if (target_comp_id == local_global_component_id)
+      remote_global_component_id = target_comp_id;
+    } else if (target_comp_id == local_global_component_id) {
       transient_type = TGT;
-    else {
+      remote_global_component_id = source_comp_id;
+    } else {
       yac_internal_abort_message("ERROR: local component is neither source nor target\n",
                                  __FILE__, __LINE__);
       exit(EXIT_FAILURE);
@@ -1316,20 +1307,19 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     const char * target_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
 
-    if ((max_comp_name_length + strlen(source_grid_name) > 1023) ||
-        (max_comp_name_length + strlen(target_grid_name) > 1023))
+    if (MAX(strlen(source_grid_name), strlen(target_grid_name)) > 1023)
       yac_internal_abort_message("ERROR: grid name is too long\n", __FILE__, __LINE__);
 
-    strcpy(local_domain_name, local_component_name);
-    strcpy(remote_domain_name, remote_component_name);
+    char const * local_domain_name;
+    char const * remote_domain_name;
 
     if (transient_type == SRC) {
 
-      strcat(local_domain_name, source_grid_name);
-      strcat(remote_domain_name, target_grid_name);
+      local_domain_name = source_grid_name;
+      remote_domain_name = target_grid_name;
     } else {
-      strcat(local_domain_name, target_grid_name);
-      strcat(remote_domain_name, source_grid_name);
+      local_domain_name = target_grid_name;
+      remote_domain_name = source_grid_name;
     }
 
     int found = 0;
@@ -1359,8 +1349,10 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     }
 
     struct domain * local_domains[2] = {
-      get_local_domain_(local_domain_name, num_fields, coupling_fields),
-      get_local_domain_(remote_domain_name, num_fields, coupling_fields)};
+      get_local_domain_(local_domain_name, local_global_component_id,
+                        num_fields, coupling_fields),
+      get_local_domain_(remote_domain_name, remote_global_component_id,
+                        num_fields, coupling_fields)};
 
     if (local_domains[0] == NULL && local_domains[1] == NULL) {
       fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
