@@ -547,8 +547,8 @@ int main (void) {
                                                1,-1,-1,-1,-1,
                                                3, 3, 3, 3, 3},
                                              { 1, 1, 1, 2, 2, 2, 2,
-                                               3, 3, 3, 3, 3, 3, 3,
-                                               3, 3, 3, 3, 3, 3, 3}};
+                                               -1, -1, -1, -1, -1, -1, -1,
+                                               -1, -1, -1, -1, -1, -1, -1}};
 
       for (int i = 0; i < NPROC; ++i)
          yac_init_subdomain_unstruct(&subdomain[i], grid[i], comm[i],
@@ -574,28 +574,284 @@ int main (void) {
       // testing
       //-------------------
 
-      for (int i = 0; i < NPROC; ++i) {
+      { // testing yac_get_domain_neighbours
 
-        unsigned ref_num_ranks[NPROC] = {2, 3, 3, 2};
-        unsigned ref_ranks[NPROC][NPROC] = {{1,2},{0,2,3},{0,1,3},{1,2}};
+        for (int i = 0; i < NPROC; ++i) {
 
-        enum yac_location locations[2] = {CELL, CORNER};
+          unsigned ref_num_ranks[NPROC] = {2, 3, 3, 2};
+          unsigned ref_ranks[NPROC][NPROC] = {{1,2},{0,2,3},{0,1,3},{1,2}};
 
-        for (unsigned  j = 0; j < 2; ++j) {
+          enum yac_location locations[2] = {CELL, CORNER};
 
-          unsigned * ranks, num_ranks;
+          for (unsigned  j = 0; j < 2; ++j) {
 
-          yac_get_domain_neighbours(l_domain[i], locations[j], &ranks, &num_ranks);
+            unsigned * ranks, num_ranks;
 
-          if (ref_num_ranks[i] != num_ranks)
-            PUT_ERR("error in yac_get_domain_neighbours num_ranks\n");
+            yac_get_domain_neighbours(l_domain[i], locations[j], &ranks, &num_ranks);
 
-          for (unsigned k = 0; k < num_ranks; ++k)
-            if (ref_ranks[i][k] != ranks[k])
-              PUT_ERR("error in yac_get_domain_neighbours ranks\n");
+            if (ref_num_ranks[i] != num_ranks)
+              PUT_ERR("error in yac_get_domain_neighbours num_ranks\n");
 
-          free(ranks);
+            for (unsigned k = 0; k < num_ranks; ++k)
+              if (ref_ranks[i][k] != ranks[k])
+                PUT_ERR("error in yac_get_domain_neighbours ranks\n");
+
+            free(ranks);
+          }
         }
+      }
+
+      { // testing yac_get_matching_domain_neighbours
+
+        unsigned * ranks = NULL, ranks_array_size = 0;
+
+        { // global circle
+
+          struct bounding_circle global_circle;
+          global_circle.base_point[0] = 0.0;
+          global_circle.base_point[1] = M_PI_2;
+          LLtoXYZ(global_circle.base_point[0], global_circle.base_point[1],
+                  global_circle.base_vector);
+          global_circle.inc_angle = M_PI;
+
+          unsigned num_ranks[NPROC];
+
+          for (int i = 0, offset = 0; i < NPROC; offset += num_ranks[i++])
+            yac_get_matching_domain_neighbours(l_domain[i], global_circle,
+                                               &ranks, &ranks_array_size,
+                                               &num_ranks[i], offset);
+
+          for (int i = 0, offset = 0; i < NPROC; offset += num_ranks[i++]) {
+
+            unsigned ref_num_ranks[NPROC] = {2, 3, 3, 2};
+            unsigned ref_ranks[NPROC][NPROC] = {{1,2},{0,2,3},{0,1,3},{1,2}};
+
+            if (ref_num_ranks[i] != num_ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+            for (unsigned j = 0; j < num_ranks[i]; ++j)
+              if (ref_ranks[i][j] != ranks[offset + j])
+                PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+          }
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 0.0 * rad;
+          circle.base_point[1] = 0.0 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 3.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[0], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 1;
+          unsigned ref_ranks[] = {1};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 3.0 * rad;
+          circle.base_point[1] = 0.0 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 4.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[0], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 2;
+          unsigned ref_ranks[] = {1, 2};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 0.0 * rad;
+          circle.base_point[1] = 0.0 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[0], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 0;
+          unsigned ref_ranks[] = {-1};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 1.5 * rad;
+          circle.base_point[1] = 3.5 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[1], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 0;
+          unsigned ref_ranks[] = {-1};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 1.5 * rad;
+          circle.base_point[1] = 2.5 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[1], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 1;
+          unsigned ref_ranks[] = {0};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 3.0 * rad;
+          circle.base_point[1] = 2.0 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[1], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 2;
+          unsigned ref_ranks[] = {0,2};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 2.5 * rad;
+          circle.base_point[1] = 4.5 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[1], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 2;
+          unsigned ref_ranks[] = {2,3};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 3.5 * rad;
+          circle.base_point[1] = 4.5 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[2], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 2;
+          unsigned ref_ranks[] = {1,3};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        {
+          struct bounding_circle circle;
+          circle.base_point[0] = 5.5 * rad;
+          circle.base_point[1] = 5.5 * rad;
+          LLtoXYZ(circle.base_point[0], circle.base_point[1],
+                  circle.base_vector);
+          circle.inc_angle = 1.0 * rad;
+
+          unsigned num_ranks;
+
+          yac_get_matching_domain_neighbours(l_domain[3], circle, &ranks,
+                                             &ranks_array_size, &num_ranks, 0);
+
+          unsigned ref_num_ranks = 1;
+          unsigned ref_ranks[] = {2};
+
+          if (ref_num_ranks != num_ranks)
+            PUT_ERR("error in yac_get_matching_domain_neighbours num_ranks\n");
+
+          for (unsigned i = 0; i < num_ranks; ++i)
+            if (ref_ranks[i] != ranks[i])
+              PUT_ERR("error in yac_get_matching_domain_neighbours ranks\n");
+        }
+
+        free(ranks);
       }
 
       //---------------------------------------
@@ -736,6 +992,7 @@ int main (void) {
          //---------------
          // testing
          //---------------
+
          { // pack whole domain
             int global_cell_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
             double * dble_buf;

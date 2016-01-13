@@ -368,6 +368,16 @@ void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
                                unsigned ** ranks, unsigned * num_ranks);
 
 /**
+ *
+ */
+void yac_get_matching_domain_neighbours(struct domain domain,
+                                        struct bounding_circle extent,
+                                        unsigned ** ranks,
+                                        unsigned * curr_ranks_array_size,
+                                        unsigned * num_ranks,
+                                        unsigned offset);
+
+/**
  * frees memory associated the a %domain
  * @param[in] domain
  */
