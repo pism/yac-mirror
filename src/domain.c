@@ -880,3 +880,56 @@ const char * yac_get_domain_name(struct domain * domain) {
 
   return domain->name;
 }
+
+void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
+                               unsigned ** ranks, unsigned * num_ranks) {
+
+  unsigned num_subdomains = domain.num_subdomains;
+  unsigned comm_rank = yac_get_comm_rank(domain.comm);
+  unsigned comm_size = yac_get_comm_size(domain.comm);
+
+  unsigned * tmp_ranks = calloc(comm_size, sizeof(*tmp_ranks));
+  unsigned tmp_num_ranks = 0;
+
+  for (unsigned i = 0; i < num_subdomains; ++i) {
+
+    struct dep_list * halo_points;
+    struct subdomain * subdomain = domain.subdomains[i];
+
+    switch (location) {
+      case (CORNER):
+        halo_points = &(subdomain->corner.halo_points);
+        break;
+      case (CELL):
+        halo_points = &(subdomain->cell.halo_points);
+        break;
+      case (EDGE):
+        halo_points = &(subdomain->edge.halo_points);
+        break;
+      default:
+        yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                                   __FILE__, __LINE__);
+        exit(EXIT_FAILURE);
+    };
+
+    if (yac_get_total_num_dependencies(*halo_points) == 0) continue;
+
+    for (unsigned j = 0; j < halo_points->num_elements; ++j)
+      if (halo_points->num_deps_per_element[j] > 0) tmp_ranks[j] = 1;
+  }
+
+  tmp_ranks[comm_rank] = 0;
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    if (tmp_ranks[i]) tmp_ranks[tmp_num_ranks++] = i;
+
+  *num_ranks = tmp_num_ranks;
+
+  if (tmp_num_ranks == 0) {
+    *ranks = NULL;
+    free(tmp_ranks);
+    return;
+  } else {
+    *ranks = realloc(tmp_ranks, tmp_num_ranks * sizeof(*tmp_ranks));
+  }
+}

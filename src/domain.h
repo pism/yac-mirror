@@ -356,6 +356,18 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm, char 
 const char * yac_get_domain_name(struct domain * domain);
 
 /**
+ * return a list of all ranks of processes that own cells/corners/edges that are
+ * halo cells/corners/edges of the provided domain
+ * @param[in] domain
+ * @param[in] location
+ * @param[out] ranks ranks of neighbour processes
+ * @param[out] num_ranks number of ranks returned by this routine
+ * @remark the user is responsible for freeing the ranks array
+ */
+void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
+                               unsigned ** ranks, unsigned * num_ranks);
+
+/**
  * frees memory associated the a %domain
  * @param[in] domain
  */
