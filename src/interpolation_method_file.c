@@ -762,6 +762,9 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
         method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
         num_remaining_points, num_interpolated_points,
         method_file->data_request+1);
+
+  if (method_file->finish_callback != NULL)
+    method_file->finish_callback(method_file->finish_user_data);
 }
 
 static void
