@@ -475,9 +475,12 @@ void yac_delete_interpolation_method(struct interpolation_method * method) {
       yac_internal_abort_message("ERROR(delete_interpolation_method): invalid input data",
                                  __FILE__, __LINE__);
 
-   for (int i = 0; i < num_ids_in_lookup; ++i)
-      if (id_lookup[i].method_pointer == method)
+   for (int i = 0; i < num_ids_in_lookup; ++i) {
+      if (id_lookup[i].method_pointer == method) {
+         id_lookup[i].search_pointer = NULL;
          id_lookup[i].method_pointer = NULL;
+      }
+   }
 
    method->vtable->delete(method);
 }
