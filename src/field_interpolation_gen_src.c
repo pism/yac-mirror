@@ -1683,6 +1683,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   // get links from interpolation plan stack
   //----------------------------------------
 
+  unsigned num_targets;
   unsigned * num_links_per_point_set;
   unsigned num_weights_per_link;
   unsigned * num_links_per_tgt;
@@ -1691,8 +1692,8 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   double * weights;
 
   yac_get_link_data(interp_src->interp_data->plans, global_indices,
-                    &num_links_per_point_set,
                     interp_src->interp_data->num_pointsets,
+                    &num_targets, &num_links_per_point_set,
                     &num_weights_per_link, &num_links_per_tgt, &src_indices,
                     &pointset_indices, &weights);
 

@@ -105,7 +105,8 @@ int main (void) {
    }
 
    {
-      struct interpolation_plan_element plan[2];
+#define NUM_PLANS 6
+      struct interpolation_plan_element plan[NUM_PLANS];
       unsigned num_pointsets = 2;
 
       {
@@ -119,9 +120,11 @@ int main (void) {
         double weights[2][9] = {{1,2,3,4,5,6,7,8,9},
                                 {10,11,12,13,14,15,16,17,18}};
         unsigned num_remote_points[2][2] = {{3,0},{2,2}};
+        unsigned plan_idx[2] = {0, 3};
 
         for (unsigned i = 0; i < 2; ++i)
-          yac_init_interpolation_plan_element_wpointsum(&plan[i], num_points[i],
+          yac_init_interpolation_plan_element_wpointsum(&plan[plan_idx[i]],
+                                                        num_points[i],
                                                         (unsigned*)src_indices[i],
                                                         num_src_per_tgt[i],
                                                         weights[i],
@@ -129,67 +132,136 @@ int main (void) {
                                                         num_pointsets);
       }
 
-      struct interpolation_plan_element *plan_stack[] = {&plan[0], &plan[1], NULL};
+      { // test yac_get_link_data
 
-      int raw_global_indices[3][2][5] =
-        {{{1,2,3,4,5},{6,7}},{{8,9},{10,11}},{{12},{13}}};
-      int *subdomain_global_indices[3][2];
-      int **global_indices[3];
+        unsigned num_points[4] = {3, 4, 5, 6};
+        double fixed_values[4] = {1.0, 2.0, 3.0, 2.0};
+        unsigned plan_idx[4] = {1, 2, 4, 5};
 
-      for (unsigned i = 0; i < 3; ++i) {
-        for (unsigned j = 0; j < 2; ++j)
-          subdomain_global_indices[i][j] = raw_global_indices[i][j];
-        global_indices[i] = subdomain_global_indices[i];
+        for (unsigned i = 0; i < 4; ++i)
+          yac_init_interpolation_plan_element_fixed(&plan[plan_idx[i]],
+                                                    num_points[i],
+                                                    fixed_values[i]);
       }
 
-      unsigned * num_links_per_point_set;
-      unsigned num_weights_per_link;
-      unsigned * num_links_per_tgt;
-      int * src_indices;
-      unsigned * pointset_indices;
-      double * weights;
+      struct interpolation_plan_element *plan_stack[NUM_PLANS + 1];
 
-      yac_get_link_data(plan_stack, global_indices, &num_links_per_point_set,
-                        num_pointsets, &num_weights_per_link,
-                        &num_links_per_tgt, &src_indices, &pointset_indices,
-                        &weights);
+      for (unsigned i = 0; i < NUM_PLANS; ++i) plan_stack[i] = &plan[i];
+      plan_stack[NUM_PLANS] = NULL;
 
-      unsigned ref_num_links_per_point_set[2] = {13, 5};
-      unsigned ref_num_weights_per_link = 1;
-      unsigned ref_num_links_per_tgt[8] = {1,2,3,2,1,3,3,3};
-      int ref_src_indices[18] = {1,1,2,1,2,3,8,9,8, 4,8,12,6,10,13,5,7,11};
-      unsigned ref_pointset_indices[18] = {0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1};
-      double ref_weights[18] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18};
+      {
+        int raw_global_indices[3][2][5] =
+          {{{1,2,3,4,5},{6,7}},{{8,9},{10,11}},{{12},{13}}};
+        int *subdomain_global_indices[3][2];
+        int **global_indices[3];
 
-      if (num_weights_per_link != ref_num_weights_per_link)
-        PUT_ERR("wrong number of weights per link\n");
-
-      for (unsigned i = 0; i < num_pointsets; ++i)
-        if (num_links_per_point_set[i] != ref_num_links_per_point_set[i])
-          PUT_ERR("wrong number of links per point set\n");
-
-      for (unsigned i = 0, offset = 0; i < 8; ++i) {
-        if (num_links_per_tgt[i] != ref_num_links_per_tgt[i])
-          PUT_ERR("wrong number of links for a target\n");
-
-        for (unsigned j = 0; j < ref_num_links_per_tgt[i]; ++j, ++offset) {
-          if (src_indices[offset] != ref_src_indices[offset])
-            PUT_ERR("wrong source index\n");
-          if (pointset_indices[offset] != ref_pointset_indices[offset])
-            PUT_ERR("wrong pointset index\n");
-          if (weights[offset] != ref_weights[offset])
-            PUT_ERR("wrong weight\n");
+        for (unsigned i = 0; i < 3; ++i) {
+          for (unsigned j = 0; j < 2; ++j)
+            subdomain_global_indices[i][j] = raw_global_indices[i][j];
+          global_indices[i] = subdomain_global_indices[i];
         }
 
+        unsigned num_targets;
+        unsigned * num_links_per_point_set;
+        unsigned num_weights_per_link;
+        unsigned * num_links_per_tgt;
+        int * src_indices;
+        unsigned * pointset_indices;
+        double * weights;
+
+        yac_get_link_data(plan_stack, global_indices, num_pointsets,
+                          &num_targets, &num_links_per_point_set,
+                          &num_weights_per_link, &num_links_per_tgt,
+                          &src_indices, &pointset_indices, &weights);
+
+        unsigned ref_num_targets = 26;
+        unsigned ref_num_links_per_point_set[2] = {13, 5};
+        unsigned ref_num_weights_per_link = 1;
+        unsigned ref_num_links_per_tgt[26] = {1,2,3,2,1, 0,0,0, 0,0,0,0, 3,3,3,
+                                              0,0,0,0,0, 0,0,0,0,0,0};
+        int ref_src_indices[18] = {1,1,2,1,2,3,8,9,8, 4,8,12,6,10,13,5,7,11};
+        unsigned ref_pointset_indices[18] = {0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,1,1};
+        double ref_weights[18] = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18};
+
+        if (num_targets != ref_num_targets)
+          PUT_ERR("wrong number of targets\n");
+
+        if (num_weights_per_link != ref_num_weights_per_link)
+          PUT_ERR("wrong number of weights per link\n");
+
+        for (unsigned i = 0; i < num_pointsets; ++i)
+          if (num_links_per_point_set[i] != ref_num_links_per_point_set[i])
+            PUT_ERR("wrong number of links per point set\n");
+
+        for (unsigned i = 0, offset = 0; i < num_targets; ++i) {
+          if (num_links_per_tgt[i] != ref_num_links_per_tgt[i])
+            PUT_ERR("wrong number of links for a target\n");
+
+          for (unsigned j = 0; j < ref_num_links_per_tgt[i]; ++j, ++offset) {
+            if (src_indices[offset] != ref_src_indices[offset])
+              PUT_ERR("wrong source index\n");
+            if (pointset_indices[offset] != ref_pointset_indices[offset])
+              PUT_ERR("wrong pointset index\n");
+            if (weights[offset] != ref_weights[offset])
+              PUT_ERR("wrong weight\n");
+          }
+
+        }
+
+        free(num_links_per_point_set);
+        free(num_links_per_tgt);
+        free(src_indices);
+        free(pointset_indices);
+        free(weights);
       }
 
-      for (unsigned i = 0; i < 2; ++i)
+      { // test yac_get_fixed_data
+
+        int global_ids[] = {-1,-1,-1,-1,-1, 3,2,1, 12,18,10,7, -1,-1,-1,
+                            8,9,5,11,6, 13,14,15,17,4,16};
+        int * global_tgt_indices;
+        unsigned num_tgt_indices;
+        unsigned * num_tgt_per_fixed_value;
+        double * fixed_values;
+        unsigned num_fixed_values;
+
+        yac_get_fixed_data(plan_stack, global_ids, &global_tgt_indices,
+                           &num_tgt_indices, &num_tgt_per_fixed_value,
+                           &fixed_values, &num_fixed_values);
+
+        unsigned ref_global_tgt_indices[18] = {1,2,3,
+                                               4,7,10,12,13,14,15,16,17,18,
+                                               5,6,8,9,11};
+        unsigned ref_num_tgt_indices = 18;
+        unsigned ref_num_tgt_per_fixed_value[3] = {3, 10, 5};
+        double ref_fixed_values[3] = {1.0, 2.0, 3.0};
+        unsigned ref_num_fixed_values = 3;
+
+        if (num_tgt_indices != ref_num_tgt_indices)
+          PUT_ERR("wrong number of target indices\n");
+
+        for (unsigned i = 0; i < num_tgt_indices; ++i)
+          if (global_tgt_indices[i] != ref_global_tgt_indices[i])
+            PUT_ERR("wrong global target index\n");
+
+        if (num_fixed_values != ref_num_fixed_values)
+          PUT_ERR("wrong number of fixed values\n");
+
+        for (unsigned i = 0; i < num_fixed_values; ++i) {
+          if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
+            PUT_ERR("wrong number of targets per fixed value\n");
+          if (fixed_values[i] != ref_fixed_values[i])
+            PUT_ERR("wrong fixed value\n");
+        }
+
+        free(global_tgt_indices);
+        free(num_tgt_per_fixed_value);
+        free(fixed_values);
+      }
+
+      for (unsigned i = 0; i < NUM_PLANS; ++i)
         yac_free_interpolation_plan_element(plan_stack[i]);
-      free(num_links_per_point_set);
-      free(num_links_per_tgt);
-      free(src_indices);
-      free(pointset_indices);
-      free(weights);
+#undef NUM_PLANS
    }
 
    return TEST_EXIT_CODE;

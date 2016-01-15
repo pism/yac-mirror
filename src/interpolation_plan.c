@@ -36,6 +36,11 @@
 #include "utils.h"
 #include "interpolation_plan.h"
 
+struct fixed_value_sort_data {
+  double value;
+  unsigned plan_idx;
+};
+
 void yac_execute_interpolation_plan_element(struct interpolation_plan_element ** plan_stack,
                                             double *** input_data, double * output_data) {
 
@@ -84,6 +89,7 @@ static void free_interpolation_plan_element_basic(struct interpolation_plan_elem
 
 static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
                                 int *** global_indices,
+                                unsigned * num_targets_per_plan,
                                 unsigned * num_links_per_plan,
                                 unsigned * num_weights_per_link_per_plan,
                                 unsigned ** num_links_per_tgt_per_plan,
@@ -91,10 +97,50 @@ static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
                                 unsigned ** pointset_indices_per_plan,
                                 double ** weights_per_plan) {
 
-  yac_internal_abort_message("ERROR(get_link_data_fixed): interpolation plan"
-                             " get_link_data does not yet support interpolation fixed_value"
-                             " for writing the interpolation stack into a file!",
-                             __FILE__, __LINE__);
+  struct interpolation_plan_element_fixed * plan =
+    plan_stack[0]->child_data;
+
+  *num_targets_per_plan = plan->num_points;
+  *num_links_per_plan = 0;
+  *num_weights_per_link_per_plan = 0;
+  *num_links_per_tgt_per_plan = NULL;
+  *src_indices_per_plan = NULL;
+  *pointset_indices_per_plan = NULL;
+  *weights_per_plan = NULL;
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_link_data(plan_stack+1, global_indices,
+                                 num_targets_per_plan+1,
+                                 num_links_per_plan+1,
+                                 num_weights_per_link_per_plan+1,
+                                 num_links_per_tgt_per_plan+1,
+                                 src_indices_per_plan+1,
+                                 pointset_indices_per_plan+1,
+                                 weights_per_plan+1);
+}
+
+void get_fixed_data_fixed(struct interpolation_plan_element ** plan_stack,
+                          int const * global_ids,
+                          int ** global_tgt_indices_per_plan,
+                          unsigned * num_tgt_indices_per_plan,
+                          double * fixed_value_per_plan) {
+
+  struct interpolation_plan_element_fixed * plan =
+    plan_stack[0]->child_data;
+
+  *global_tgt_indices_per_plan =
+    malloc(plan->num_points * sizeof(**global_tgt_indices_per_plan));
+  *num_tgt_indices_per_plan = plan->num_points;
+  *fixed_value_per_plan = plan->fixed_value;
+
+  memcpy(*global_tgt_indices_per_plan, global_ids,
+         plan->num_points * sizeof(*global_ids));
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_fixed_data(plan_stack+1, global_ids+plan->num_points,
+                                  global_tgt_indices_per_plan+1,
+                                  num_tgt_indices_per_plan+1,
+                                  fixed_value_per_plan+1);
 }
 
 void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
@@ -110,6 +156,7 @@ void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element
    plan->child_data = plan_fixed;
    plan->do_interpolation = do_interpolation_fixed;
    plan->get_link_data = get_link_data_fixed;
+   plan->get_fixed_data = get_fixed_data_fixed;
    plan->free_interpolation_plan_element = free_interpolation_plan_element_basic;
 }
 
@@ -178,6 +225,7 @@ static void free_interpolation_plan_element_wpointsum(struct interpolation_plan_
 static void
 get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
                         int *** global_indices,
+                        unsigned * num_targets_per_plan,
                         unsigned * num_links_per_plan,
                         unsigned * num_weights_per_link_per_plan,
                         unsigned ** num_links_per_tgt_per_plan,
@@ -193,6 +241,7 @@ get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
   for (unsigned i = 0; i < plan->num_interpolated_points; ++i)
     total_num_links += plan->num_src_per_tgt[i];
 
+  *num_targets_per_plan = plan->num_interpolated_points;
   *num_links_per_plan = total_num_links;
   *num_weights_per_link_per_plan = 1;
   *num_links_per_tgt_per_plan =
@@ -225,6 +274,7 @@ get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
 
   if (plan_stack[1] != NULL)
     plan_stack[1]->get_link_data(plan_stack+1, global_indices,
+                                 num_targets_per_plan+1,
                                  num_links_per_plan+1,
                                  num_weights_per_link_per_plan+1,
                                  num_links_per_tgt_per_plan+1,
@@ -235,6 +285,27 @@ get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
   for (unsigned i = 0; i < plan->num_pointsets; ++i)
     if (plan->num_remote_points_per_points_set[i] > 0)
       global_indices[0][i] -= plan->num_remote_points_per_points_set[i];
+}
+
+void get_fixed_data_wpointsum(struct interpolation_plan_element ** plan_stack,
+                              int const * global_ids,
+                              int ** global_tgt_indices_per_plan,
+                              unsigned * num_tgt_indices_per_plan,
+                              double * fixed_value_per_plan) {
+
+  struct interpolation_plan_element_wpointsum * plan =
+    plan_stack[0]->child_data;
+
+  *global_tgt_indices_per_plan = NULL;
+  *num_tgt_indices_per_plan = 0;
+  *fixed_value_per_plan = 0;
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_fixed_data(plan_stack+1,
+                                  global_ids+plan->num_interpolated_points,
+                                  global_tgt_indices_per_plan+1,
+                                  num_tgt_indices_per_plan+1,
+                                  fixed_value_per_plan+1);
 }
 
 void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_element * plan,
@@ -271,16 +342,18 @@ void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_ele
           num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
    memcpy(plan_wp->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
 
-   plan->child_data                          = plan_wp;
-   plan->do_interpolation                    = do_interpolation_wpointsum;
-   plan->get_link_data                       = get_link_data_wpointsum;
-   plan->free_interpolation_plan_element     = free_interpolation_plan_element_wpointsum;
+   plan->child_data                      = plan_wp;
+   plan->do_interpolation                = do_interpolation_wpointsum;
+   plan->get_link_data                   = get_link_data_wpointsum;
+   plan->get_fixed_data                  = get_fixed_data_wpointsum;
+   plan->free_interpolation_plan_element = free_interpolation_plan_element_wpointsum;
 }
 
 void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
                        int *** global_indices,
-                       unsigned ** num_links_per_point_set,
                        unsigned num_pointsets,
+                       unsigned * num_targets,
+                       unsigned ** num_links_per_point_set,
                        unsigned * num_weights_per_link,
                        unsigned ** num_links_per_tgt, int ** src_indices,
                        unsigned ** pointset_indices, double ** weights) {
@@ -306,6 +379,7 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
   // get results from plan stack
   //----------------------------
 
+  unsigned * num_targets_per_plan = malloc(num_plans * sizeof(*num_targets_per_plan));
   unsigned * num_links_per_plan = malloc(num_plans * sizeof(*num_links_per_plan));
   unsigned * num_weights_per_link_per_plan =
     malloc(num_plans * sizeof(*num_weights_per_link_per_plan));
@@ -317,7 +391,7 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
     calloc(num_plans, sizeof(*pointset_indices_per_plan));
   double ** weights_per_plan = calloc(num_plans, sizeof(*weights_per_plan));
 
-  plan_stack[0]->get_link_data(plan_stack, global_indices,
+  plan_stack[0]->get_link_data(plan_stack, global_indices, num_targets_per_plan,
                                num_links_per_plan,
                                num_weights_per_link_per_plan,
                                num_links_per_tgt_per_plan,
@@ -326,7 +400,9 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
 
   unsigned total_num_links = 0;
   unsigned max_num_weights_per_link = 0;
-  unsigned num_tgt = 0;
+  unsigned total_num_tgt = 0;
+  *num_links_per_point_set =
+    calloc(num_pointsets, sizeof(**num_links_per_point_set));
 
   //------------------------------
   // make results plan independant
@@ -334,13 +410,8 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
 
   for (unsigned i = 0; i < num_plans; ++i) {
 
-    unsigned curr_num_links = num_links_per_plan[i];
-    unsigned curr_num_tgt = 0;
-    total_num_links += curr_num_links;
-    while(curr_num_links > 0) {
-      curr_num_links -= num_links_per_tgt_per_plan[i][curr_num_tgt++];
-    }
-    num_tgt += curr_num_tgt;
+    total_num_tgt += num_targets_per_plan[i];
+    total_num_links += num_links_per_plan[i];
 
     if (num_weights_per_link_per_plan[i] > max_num_weights_per_link)
       max_num_weights_per_link = num_weights_per_link_per_plan[i];
@@ -348,9 +419,10 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
     for (unsigned j = 0; j < num_links_per_plan[i]; ++j)
       (*num_links_per_point_set)[pointset_indices_per_plan[i][j]]++;
   }
+  *num_targets = total_num_tgt;
   *num_weights_per_link = max_num_weights_per_link;
 
-  *num_links_per_tgt = malloc(num_tgt * sizeof(**num_links_per_tgt));
+  *num_links_per_tgt = malloc(total_num_tgt * sizeof(**num_links_per_tgt));
   *src_indices = malloc(total_num_links * sizeof(**src_indices));
   *pointset_indices = malloc(total_num_links * sizeof(**pointset_indices));
   *weights = malloc(max_num_weights_per_link * total_num_links *
@@ -360,12 +432,12 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
 
     unsigned curr_num_weights_per_link = num_weights_per_link_per_plan[i];
 
-    for (unsigned j = 0, curr_num_links = num_links_per_plan[i];
-         curr_num_links > 0; ++j, ++k) {
-
-      unsigned curr_num_links_per_tgt = num_links_per_tgt_per_plan[i][j];
-      curr_num_links -= curr_num_links_per_tgt;
-      (*num_links_per_tgt)[k] = curr_num_links_per_tgt;
+    if (num_links_per_plan[i] > 0) {
+      for (unsigned j = 0; j < num_targets_per_plan[i]; ++j, ++k)
+        (*num_links_per_tgt)[k] = num_links_per_tgt_per_plan[i][j];
+    } else {
+      for (unsigned j = 0; j < num_targets_per_plan[i]; ++j, ++k)
+        (*num_links_per_tgt)[k] = 0;
     }
 
     for (unsigned j = 0; j < num_links_per_plan[i]; ++j, ++l) {
@@ -392,10 +464,156 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
     free(weights_per_plan[i]);
   }
 
+  free(num_targets_per_plan);
   free(num_links_per_plan);
   free(num_weights_per_link_per_plan);
   free(num_links_per_tgt_per_plan);
   free(src_indices_per_plan);
   free(pointset_indices_per_plan);
   free(weights_per_plan);
+}
+
+static int compare_fixed_value_sort_data(const void * a, const void * b) {
+
+  return (((struct fixed_value_sort_data*)a)->value >
+          ((struct fixed_value_sort_data*)b)->value) -
+         (((struct fixed_value_sort_data*)a)->value < 
+          ((struct fixed_value_sort_data*)b)->value);
+}
+
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
+void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
+                        int const * global_ids, int ** global_tgt_indices,
+                        unsigned * num_tgt_indices,
+                        unsigned ** num_tgt_per_fixed_value,
+                        double ** fixed_values,
+                        unsigned * num_fixed_values) {
+
+  unsigned num_plans = 0;
+
+  for (; plan_stack[num_plans] != NULL; ++num_plans);
+  
+  if (num_plans == 0) return;
+
+  //----------------------------
+  // get results from plan stack
+  //----------------------------
+
+  int ** global_tgt_indices_per_plan =
+    malloc(num_plans * sizeof(*global_tgt_indices_per_plan));
+  unsigned * num_tgt_indices_per_plan =
+    malloc(num_plans * sizeof(*num_tgt_indices_per_plan));
+  double * fixed_value_per_plan =
+    malloc(num_plans * sizeof(*fixed_value_per_plan));
+
+  plan_stack[0]->get_fixed_data(plan_stack, global_ids,
+                                global_tgt_indices_per_plan,
+                                num_tgt_indices_per_plan,
+                                fixed_value_per_plan);
+
+  //------------------------------
+  // make results plan independant
+  //------------------------------
+
+  unsigned total_num_tgt_indices = 0;
+  unsigned total_num_fixed_values = 0;
+
+  for (unsigned i = 0; i < num_plans; ++i) {
+    total_num_tgt_indices += num_tgt_indices_per_plan[i];
+    total_num_fixed_values += num_tgt_indices_per_plan[i] > 0;
+  }
+
+  // if there are target points that get a fixed value
+  if (total_num_tgt_indices == 0) {
+
+    *global_tgt_indices = NULL;
+    *num_tgt_indices = 0;
+    *num_tgt_per_fixed_value = NULL;
+    *fixed_values = NULL;
+    *num_fixed_values = 0;
+
+    for (unsigned i = 0; i < num_plans; ++i)
+      free(global_tgt_indices_per_plan[i]);
+
+    free(global_tgt_indices_per_plan);
+    free(num_tgt_indices_per_plan);
+    free(fixed_value_per_plan);
+    return;
+  }
+
+  // check for duplicated fixed values
+  struct fixed_value_sort_data * tmp_fixed_values =
+    malloc(total_num_fixed_values * sizeof(*tmp_fixed_values));
+
+  for (unsigned i = 0, k = 0; i < num_plans; ++i) {
+    if (num_tgt_indices_per_plan[i] == 0) continue;
+    tmp_fixed_values[k].value = fixed_value_per_plan[i];
+    tmp_fixed_values[k].plan_idx = i;
+    ++k;
+  }
+  free(fixed_value_per_plan);
+
+  // determine number of unique fixed values
+  qsort(tmp_fixed_values, total_num_fixed_values, sizeof(*tmp_fixed_values),
+        compare_fixed_value_sort_data);
+
+  unsigned num_unique_fixed_values = 1;
+  double prev_fixed_value = tmp_fixed_values[0].value;
+  for (unsigned i = 1; i < total_num_fixed_values; ++i) {
+    if (prev_fixed_value != tmp_fixed_values[i].value) {
+      prev_fixed_value = tmp_fixed_values[i].value;
+      ++num_unique_fixed_values;
+    }
+  }
+
+  // copy global target points of all plans into single array
+  unsigned * tmp_num_tgt_per_fixed_value =
+    calloc(num_unique_fixed_values, sizeof(*tmp_num_tgt_per_fixed_value));
+  int * tmp_global_tgt_indices =
+    malloc(total_num_tgt_indices * sizeof(*tmp_global_tgt_indices));
+  *fixed_values = malloc(num_unique_fixed_values * sizeof(**fixed_values));
+
+  prev_fixed_value = (tmp_fixed_values[0].value == 1.0)?(-1.0):(1.0);
+
+  for(unsigned i = 0, k = -1, offset = 0; i < total_num_fixed_values; ++i) {
+
+    unsigned curr_plan_idx = tmp_fixed_values[i].plan_idx;
+    unsigned curr_num_tgt_indices = num_tgt_indices_per_plan[curr_plan_idx];
+
+    memcpy(tmp_global_tgt_indices + offset,
+           global_tgt_indices_per_plan[curr_plan_idx],
+           curr_num_tgt_indices * sizeof(*tmp_global_tgt_indices));
+
+    if (prev_fixed_value != tmp_fixed_values[i].value) {
+      prev_fixed_value = tmp_fixed_values[i].value;
+      ++k;
+      (*fixed_values)[k] = tmp_fixed_values[i].value;
+    }
+
+    tmp_num_tgt_per_fixed_value[k] += curr_num_tgt_indices;
+
+    offset += curr_num_tgt_indices;
+
+    free(global_tgt_indices_per_plan[curr_plan_idx]);
+  }
+
+  free(num_tgt_indices_per_plan);
+  free(tmp_fixed_values);
+  free(global_tgt_indices_per_plan);
+
+  // sort global target indices that have the same fixed value
+  for (unsigned i = 0, offset = 0; i < num_unique_fixed_values; ++i) {
+    qsort(tmp_global_tgt_indices + offset, tmp_num_tgt_per_fixed_value[i],
+          sizeof(*tmp_global_tgt_indices), compare_int);
+    offset += tmp_num_tgt_per_fixed_value[i];
+  }
+
+  *global_tgt_indices = tmp_global_tgt_indices;
+  *num_tgt_indices = total_num_tgt_indices;
+  *num_tgt_per_fixed_value = tmp_num_tgt_per_fixed_value;
+  *num_fixed_values = num_unique_fixed_values;
 }

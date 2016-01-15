@@ -46,12 +46,18 @@ struct interpolation_plan_element {
                             double *** input_dat, double * output_data);
    void (*get_link_data)(struct interpolation_plan_element ** plan_stack,
                          int *** global_indices,
+                         unsigned * num_targets_per_plan,
                          unsigned * num_links_per_plan,
                          unsigned * num_weights_per_link_per_plan,
                          unsigned ** num_links_per_tgt_per_plan,
                          int ** src_indices_per_plan,
                          unsigned ** pointset_indices_per_plan,
                          double ** weights_per_plan);
+   void (*get_fixed_data)(struct interpolation_plan_element ** plan_stack,
+                          int const * global_ids,
+                          int ** global_tgt_indices_per_plan,
+                          unsigned * num_tgt_indices_per_plan,
+                          double * fixed_value_per_plan);
    void (*free_interpolation_plan_element)(struct interpolation_plan_element * plan);
 
    void * child_data;
@@ -124,28 +130,56 @@ void yac_execute_interpolation_plan_element(struct interpolation_plan_element **
  *                                     by the respective interpolation method (see
  *                                     argument input_data of
  *                                     \ref yac_execute_interpolation_plan_element)
- * @param[out] num_links_per_point_set number of links per point set
  * @param[in]  num_pointsets           number of point set
+ * @param[out] num_targets             number of interpolated target points
+ * @param[out] num_links_per_point_set number of links per point set
  * @param[out] num_weights_per_link    number of weights stored per link
  * @param[out] num_links_per_tgt       number of links stored per target point
  * @param[out] src_indices             source indices of all links
  * @param[out] pointset_indices        point set index for each source point
  * @param[out] weights                 weights for each link
  *
- * @remark the target index for each link can be determined by the
- *         global_indices returned by \ref yac_do_search_interpolation_method in
- *         combination with num_links_per_tgt_per_plan
- * @remark the routine allocates all output array internally and the user must
+ * @remark the global target index for the links correspond to the order of the
+ *         indices of the array "global_ids" returned by
+ *         \ref yac_do_search_interpolation_method
+ * @remark the routine allocates all output arrays internally and the user must
  *         ensure that they are freed once they are not needed anymore
- * @remark not all interpolation plan types support this method (e.g. fixed)
  */
 void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
                        int *** global_indices,
-                       unsigned ** num_links_per_point_set,
                        unsigned num_pointsets,
+                       unsigned * num_targets,
+                       unsigned ** num_links_per_point_set,
                        unsigned * num_weights_per_link,
                        unsigned ** num_links_per_tgt, int ** src_indices,
                        unsigned ** pointset_indices, double ** weights);
+
+/**
+ * returns data for a given interpolation plan stack on target points that are
+ * supposed to receive a fixed value
+ *
+ * @param[in]  plan_stack              stack containing all interpolation plans to
+ *                                     be executed\n the last entry has to be NULL
+ * @param[in]  global_ids              global_ids array as returned by
+ *                                     \ref yac_do_search_interpolation_method
+ * @param[out] global_tgt_indices      global target indices of all target points
+ *                                     that are supposed to receive a fixed value
+ * @param[out] num_tgt_indices         number of entries in global_tgt_indices
+ * @param[out] num_tgt_per_fixed_value number of global target indices for each
+ *                                     fixed value (entries in global_tgt_indices
+ *                                     are sorted accordingly)
+ * @param[out] fixed_values            array of all fixed values that are to be used
+ * @param[out] num_fixed_values        number of entries in fixed_values
+ *
+ * @remark the routine allocates all output arrays internally and the user must
+ *         ensure that they are freed once they are not needed anymore
+ */
+void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
+                        int const * global_ids, int ** global_tgt_indices,
+                        unsigned * num_tgt_indices,
+                        unsigned ** num_tgt_per_fixed_value,
+                        double ** fixed_values,
+                        unsigned * num_fixed_values);
 
 /**
  * frees all memory that is allocated within the given interpolation plan
