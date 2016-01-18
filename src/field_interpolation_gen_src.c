@@ -108,6 +108,13 @@ struct link_data_tags {
   unsigned allreduce_meta_data;
 };
 
+struct fixed_data_tags {
+  unsigned allgather_num_fixed_values;
+  unsigned allgatherv_meta_data;
+  unsigned alltoallv_fixed_data;
+  unsigned allreduce_num_fixed;
+};
+
 /**
  * request from target processes for data that needs to be interpolated
  */
@@ -181,6 +188,7 @@ struct field_interpolation_gen_src {
 
    struct field_interpolation_gen_src_tags tags;
    struct link_data_tags link_data_tags;
+   struct fixed_data_tags fixed_data_tags;
 
    struct field_interpolation_data_src * interp_data;
 };
@@ -246,12 +254,12 @@ struct link {
   double * weights;
 };
 
-struct temp_io_proc_data {
+struct temp_link_io_proc_data {
 
   unsigned io_proc_idx;
   unsigned num_io_procs;
   unsigned num_weights_per_link;
-  char * weight_file_name;
+  char const * weight_file_name;
   unsigned * num_links_per_io_proc;
   struct link * links;
   double * weights;
@@ -260,24 +268,72 @@ struct temp_io_proc_data {
   struct link_data_tags tags;
 };
 
-struct temp_local_link_data {
+struct temp_fixed_io_proc_data {
+
+  unsigned io_proc_idx;
+  unsigned num_io_procs;
+  unsigned * num_tgt_per_io_proc;
+  char const * weight_file_name;
+  unsigned num_fixed_values;
+  int ** global_tgt_indices_per_fixed_value;
+  struct fixed_data_tags tags;
+};
+
+struct temp_link_data {
+
   struct link_data_tags tags;
+
+  // local data
   unsigned num_links;
-  unsigned num_weights_per_link;
   int * src_indices;
   int * tgt_indices;
   unsigned * pointset_indices;
   double * weights;
-  char * weight_file_name;
+
+  // meta data
   enum yac_location * src_locations;
   unsigned num_pointsets;
   enum yac_location tgt_location;
-  char const * src_grid_name;
-  char const * tgt_grid_name;
+
+  // collected data
+  unsigned total_num_links;
+  unsigned num_weights_per_link;
+  int min_tgt_index;
+  int max_tgt_index;
+  unsigned * num_links_per_pointset;
+};
+
+struct fixed_value_meta_data {
+  double value;
+  unsigned count;
+};
+
+struct temp_fixed_data {
+
+  struct fixed_data_tags tags;
+
+  // local data
+  int * global_tgt_indices;
+  unsigned num_tgt_indices;
+  unsigned * num_tgt_per_fixed_value;
+  double * fixed_values;
+  unsigned num_fixed_values;
+
+  // collected data
+  struct fixed_value_meta_data * collected_fixed_values;
+  unsigned collected_num_fixed_values;
+  int min_tgt_index;
+  int max_tgt_index;
 };
 
 struct temp_weight_file_data {
-  struct temp_local_link_data local_link_data;
+
+  char * weight_file_name;
+  char const * src_grid_name;
+  char const * tgt_grid_name;
+
+  struct temp_link_data link;
+  struct temp_fixed_data fixed;
 };
 
 static void
@@ -317,7 +373,12 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    char const * str_alltoallv_link_data        = "alltoallv link data";
    char const * str_allreduce_num_links        = "allreduce num links";
-   char const * str_allreduce_meta_data        = "allreduce meta data";
+   char const * str_allreduce_meta_data        = "allreduce link meta data";
+
+   char const * str_allgather_num_fixed_values = "allgather num fixed values";
+   char const * str_allgatherv_meta_data       = "allgatherv fixed meta data";
+   char const * str_alltoallv_fixed_data       = "alltoallv fixed data";
+   char const * str_allreduce_num_fixed        = "allreduce num fixed";
 
    struct global_search * search;
 
@@ -340,7 +401,7 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_halo_exchange);
+   max_tag_strlen = strlen(str_allgather_num_fixed_values);
 
    unsigned max_str_buf_size;
 
@@ -404,6 +465,26 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
                        local_domain_name, remote_domain_name, local_field_name,
                        remote_field_name, str_allreduce_meta_data);
    interp_src->link_data_tags.allreduce_meta_data = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_allgather_num_fixed_values);
+   interp_src->fixed_data_tags.allgather_num_fixed_values = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_allgatherv_meta_data);
+   interp_src->fixed_data_tags.allgatherv_meta_data = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_alltoallv_fixed_data);
+   interp_src->fixed_data_tags.alltoallv_fixed_data = yac_get_unique_comm_tag(search_comm, str_buf);
+
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_allreduce_num_fixed);
+   interp_src->fixed_data_tags.allreduce_num_fixed = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
 }
@@ -1069,15 +1150,75 @@ static void handle_error(int status) {
   }
 }
 
+static void
+write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
+
+  if (temp_data->num_fixed_values == 0) {
+
+    free(temp_data->global_tgt_indices_per_fixed_value);
+    free(temp_data->num_tgt_per_io_proc);
+    free(temp_data);
+    return;
+  }
+
+  int ncid, status;
+
+  // open file
+
+  status = nc_open(temp_data->weight_file_name, NC_WRITE | NC_SHARE, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  // inquire variable ids
+
+  int var_dst_add_fixed_id;
+  status = nc_inq_varid(ncid, "dst_address_fixed", &var_dst_add_fixed_id);
+  if (status != NC_NOERR) handle_error(status);
+
+  // write fixed data to file
+
+  unsigned file_tgt_offset = 0;
+  unsigned * num_tgt_per_fixed_value = temp_data->num_tgt_per_io_proc +
+                                       temp_data->num_fixed_values *
+                                       temp_data->io_proc_idx;
+
+  for (unsigned i = 0; i < temp_data->num_fixed_values; ++i) {
+
+    for (unsigned j = 0; j < temp_data->io_proc_idx; ++j)
+      file_tgt_offset +=
+        temp_data->num_tgt_per_io_proc[j * temp_data->num_fixed_values + i];
+
+    for (unsigned j = 0; j < num_tgt_per_fixed_value[i]; ++j)
+      temp_data->global_tgt_indices_per_fixed_value[i][j]++;
+
+    size_t start[1] = {file_tgt_offset};
+    size_t count[1] = {num_tgt_per_fixed_value[i]};
+    status = nc_put_vara_int(ncid, var_dst_add_fixed_id, start, count,
+                             temp_data->global_tgt_indices_per_fixed_value[i]);
+    if (status != NC_NOERR) handle_error(status);
+    free(temp_data->global_tgt_indices_per_fixed_value[i]);
+
+    for (unsigned j = temp_data->io_proc_idx; j < temp_data->num_io_procs; ++j)
+      file_tgt_offset +=
+        temp_data->num_tgt_per_io_proc[j * temp_data->num_fixed_values + i];
+  }
+
+  // clean up
+
+  free(temp_data->global_tgt_indices_per_fixed_value);
+  free(temp_data->num_tgt_per_io_proc);
+  free(temp_data);
+}
+
 /**
  * write link data to file
  */
 static void
-write_links_to_file(struct temp_io_proc_data * temp_data) {
+write_links_to_file(struct temp_link_io_proc_data * temp_data) {
 
   int ncid, status;
 
-  // create file
+  // open file
+
   status = nc_open(temp_data->weight_file_name, NC_WRITE | NC_SHARE, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
@@ -1154,7 +1295,14 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
 }
 #else
 static void
-write_links_to_file(struct temp_io_proc_data * temp_data) {
+write_fixed_to_file(struct temp_fixed_io_proc_data * temp_data) {
+
+  yac_internal_abort_message("ERROR(write_fixed_to_file): NETCDF not available",
+                             __FILE__, __LINE__);
+}
+
+static void
+write_links_to_file(struct temp_link_io_proc_data * temp_data) {
 
   yac_internal_abort_message("ERROR(write_links_to_file): NETCDF not available",
                              __FILE__, __LINE__);
@@ -1163,38 +1311,48 @@ write_links_to_file(struct temp_io_proc_data * temp_data) {
 
 #ifdef HAVE_C_NETCDF
 /**
- * create a link file with basic meta data
+ * create a weight file with basic meta data
  */
 static void
-create_link_file(char const * file_name, unsigned num_links,
-                 unsigned num_weights_per_link,
-                 enum yac_location * src_locations,
-                 unsigned num_pointsets, unsigned * num_links_per_pointset,
-                 enum yac_location tgt_location, char const * src_grid_name,
-                 char const * dst_grid_name) {
+create_weight_file(struct temp_weight_file_data * weight_file_data) {
 
   int ncid, status;
+  unsigned num_fixed_values =
+    weight_file_data->fixed.collected_num_fixed_values;
 
   // create file
-  status = nc_create(file_name, NC_CLOBBER, &ncid);
+  status = nc_create(weight_file_data->weight_file_name, NC_CLOBBER, &ncid);
   if (status != NC_NOERR) handle_error(status);
 
-  int dim_weight_id[4];
+  int dim_weight_id[6];
 
   // define dimensions
-  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
+  status = nc_def_dim(ncid, "num_links", weight_file_data->link.total_num_links,
+                      &dim_weight_id[0]);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_wgts", num_weights_per_link,
+  status = nc_def_dim(ncid, "num_wgts",
+                      weight_file_data->link.num_weights_per_link,
                       &dim_weight_id[1]);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_src_fields", num_pointsets,
-                      &dim_weight_id[2]);
+  status = nc_def_dim(ncid, "num_src_fields",
+                      weight_file_data->link.num_pointsets, &dim_weight_id[2]);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_dim(ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]);
   if (status != NC_NOERR) handle_error(status);
+  if (num_fixed_values > 0) {
+    status = nc_def_dim(ncid, "num_fixed_values", num_fixed_values,
+                        &dim_weight_id[4]);
+    if (status != NC_NOERR) handle_error(status);
+    unsigned num_fixed_dst = 0;
+    for (unsigned i = 0; i < num_fixed_values; ++i)
+      num_fixed_dst += weight_file_data->fixed.collected_fixed_values[i].count;
+    status = nc_def_dim(ncid, "num_fixed_dst", num_fixed_dst, &dim_weight_id[5]);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   int var_src_add_id, var_dst_add_id, var_weight_id, var_num_links_id,
-      src_var_locs_id, tgt_var_loc_id;
+      src_var_locs_id, tgt_var_loc_id, var_fixed_values_id,
+      var_num_dst_per_fixed_value_id, var_dst_add_fixed_id;
 
   // define variables
   status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
@@ -1212,14 +1370,34 @@ create_link_file(char const * file_name, unsigned num_links,
   status = nc_def_var(ncid, "dst_location", NC_CHAR, 1, &dim_weight_id[3],
                       &tgt_var_loc_id);
   if (status != NC_NOERR) handle_error(status);
+  if (num_fixed_values > 0) {
+    status = nc_def_var(ncid, "fixed_values", NC_DOUBLE, 1, &dim_weight_id[4],
+                        &var_fixed_values_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_var(ncid, "num_dst_per_fixed_value", NC_INT, 1, &dim_weight_id[4],
+                        &var_num_dst_per_fixed_value_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_var(ncid, "dst_address_fixed", NC_INT, 1, &dim_weight_id[5],
+                        &var_dst_add_fixed_id);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   // put attributes
   status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
-                           strlen(src_grid_name), src_grid_name);
+                           strlen(weight_file_data->src_grid_name),
+                           weight_file_data->src_grid_name);
   if (status != NC_NOERR) handle_error(status);
   status = nc_put_att_text(ncid, NC_GLOBAL, "dst_grid_name",
-                           strlen(dst_grid_name), dst_grid_name);
+                           strlen(weight_file_data->tgt_grid_name),
+                           weight_file_data->tgt_grid_name);
   if (status != NC_NOERR) handle_error(status);
+  {
+    char const * str_fixed[2] = {"FALSE", "TRUE"};
+    status = nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
+                             strlen(str_fixed[num_fixed_values > 0]),
+                             str_fixed[num_fixed_values > 0]);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   // end definition
   status = nc_enddef(ncid);
@@ -1227,11 +1405,12 @@ create_link_file(char const * file_name, unsigned num_links,
 
   // write some basic data
 
-  status = nc_put_var_int(ncid, var_num_links_id, num_links_per_pointset);
+  status = nc_put_var_int(ncid, var_num_links_id,
+                          weight_file_data->link.num_links_per_pointset);
   if (status != NC_NOERR) handle_error(status);
 
-  for (unsigned i = 0; i < num_pointsets; ++i) {
-    char const * loc_str = yac_loc2str(src_locations[i]);
+  for (unsigned i = 0; i < weight_file_data->link.num_pointsets; ++i) {
+    char const * loc_str = yac_loc2str(weight_file_data->link.src_locations[i]);
     size_t str_start[2] = {i, 0};
     size_t str_count[2] = {1, strlen(loc_str)};
     status = nc_put_vara_text(ncid, src_var_locs_id, str_start, str_count,
@@ -1240,11 +1419,28 @@ create_link_file(char const * file_name, unsigned num_links,
   }
 
   {
-    char const * loc_str = yac_loc2str(tgt_location);
+    char const * loc_str = yac_loc2str(weight_file_data->link.tgt_location);
     size_t str_start[1] = {0};
     size_t str_count[1] = {strlen(loc_str)};
     status = nc_put_vara_text(ncid, tgt_var_loc_id, str_start, str_count,
                               loc_str);
+  }
+  if (num_fixed_values > 0) {
+
+    double * fixed_values = malloc(num_fixed_values * sizeof(*fixed_values));
+    int * num_dst_per_fixed_value =
+      malloc(num_fixed_values * sizeof(*num_dst_per_fixed_value));
+    for (unsigned i = 0; i < num_fixed_values; ++i) {
+      fixed_values[i] = weight_file_data->fixed.collected_fixed_values[i].value;
+      num_dst_per_fixed_value[i] = weight_file_data->fixed.collected_fixed_values[i].count;
+    }
+    status = nc_put_var_double(ncid, var_fixed_values_id, fixed_values);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_put_var_int(ncid, var_num_dst_per_fixed_value_id,
+                            num_dst_per_fixed_value);
+    if (status != NC_NOERR) handle_error(status);
+    free(num_dst_per_fixed_value);
+    free(fixed_values);
   }
 
   // close file
@@ -1254,14 +1450,9 @@ create_link_file(char const * file_name, unsigned num_links,
 #else
 
 static void
-create_link_file(char const * file_name, unsigned num_links,
-                 unsigned num_weights_per_link,
-                 enum yac_location * src_locations,
-                 unsigned num_pointsets, unsigned * num_links_per_pointset,
-                 enum yac_location tgt_location, char const * src_grid_name,
-                 char const * dst_grid_name) {
+create_weight_file(struct temp_weight_file_data * weight_file_data) {
 
-  yac_internal_abort_message("ERROR(create_link_file): NETCDF not available",
+  yac_internal_abort_message("ERROR(create_weight_file): NETCDF not available",
                              __FILE__, __LINE__);
 }
 
@@ -1373,7 +1564,8 @@ static void allreduce_num_links_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
 
-  struct temp_io_proc_data * temp_data = (struct temp_io_proc_data *)user_data;
+  struct temp_link_io_proc_data * temp_data =
+    (struct temp_link_io_proc_data *)user_data;
 
   unsigned buffer_size = temp_data->num_io_procs * temp_data->num_pointsets *
        sizeof(unsigned);
@@ -1384,6 +1576,24 @@ static void allreduce_num_links_callback(struct communicator * comm,
   // if the links have already been received
   if (temp_data->links != NULL)
     write_links_to_file(temp_data);
+}
+
+static void allreduce_num_fixed_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_fixed_io_proc_data * temp_data =
+    (struct temp_fixed_io_proc_data *)user_data;
+
+  unsigned buffer_size = msg.count * sizeof(*temp_data->num_tgt_per_io_proc);
+  int * num_tgt_per_io_proc = malloc(buffer_size);
+  memcpy(num_tgt_per_io_proc, msg.buffer, buffer_size);
+
+  temp_data->num_tgt_per_io_proc = num_tgt_per_io_proc;
+
+  // if the links have already been received
+  if (temp_data->global_tgt_indices_per_fixed_value != NULL)
+    write_fixed_to_file(temp_data);
 }
 
 static int compare_links (const void * a, const void * b) {
@@ -1402,7 +1612,8 @@ static void alltoallv_link_data_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
 
-  struct temp_io_proc_data * temp_data = (struct temp_io_proc_data *)user_data;
+  struct temp_link_io_proc_data * temp_data =
+    (struct temp_link_io_proc_data *)user_data;
 
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
 
@@ -1450,33 +1661,77 @@ static void alltoallv_link_data_callback(struct communicator * comm,
     write_links_to_file(temp_data);
 }
 
-static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
-                                                     struct comm_message msg,
-                                                     void * user_data) {
+static void alltoallv_fixed_data_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
 
-  struct temp_weight_file_data * weight_file_data =
-    (struct temp_weight_file_data *)user_data;
+  struct temp_fixed_io_proc_data * temp_data =
+    (struct temp_fixed_io_proc_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  unsigned num_fixed_values = temp_data->num_fixed_values;
+
+  int ** global_tgt_indices_per_fixed_value =
+    calloc(num_fixed_values, sizeof(*global_tgt_indices_per_fixed_value));
+  unsigned * array_sizes = calloc(num_fixed_values, sizeof(*array_sizes));
+  unsigned * num_tgt_per_fixed_value =
+    calloc(num_fixed_values, sizeof(*num_tgt_per_fixed_value));
+  unsigned total_num_global_tgt_indices = 0;
+
+  int position = 0;
+
+  for (unsigned i = 0; i < comm_size; ++i) {
+
+    for (unsigned j = 0; j < num_fixed_values; ++j) {
+
+      unsigned count;
+
+      yac_comm_unpack(msg.buffer, msg.count, &position, &count, 1, COMM_UINT,
+                      comm);
+
+      if (count == 0) continue;
+
+      ENSURE_ARRAY_SIZE(global_tgt_indices_per_fixed_value[j],
+                        array_sizes[j], num_tgt_per_fixed_value[j] + count);
+      yac_comm_unpack(msg.buffer, msg.count, &position,
+                      global_tgt_indices_per_fixed_value[j] +
+                      num_tgt_per_fixed_value[j], count,
+                      COMM_INT, comm);
+      total_num_global_tgt_indices += count;
+      num_tgt_per_fixed_value[j] += count;
+    }
+  }
+
+  free(array_sizes);
+
+  if (position != msg.count)
+    yac_internal_abort_message("ERROR(alltoallv_fixed_data_callback): unpacking"
+                               " failed\n", __FILE__, __LINE__);
+
+  for (unsigned i = 0; i < num_fixed_values; ++i)
+    qsort(global_tgt_indices_per_fixed_value[i], num_tgt_per_fixed_value[i],
+          sizeof(**global_tgt_indices_per_fixed_value), compare_int);
+
+  free(num_tgt_per_fixed_value);
+
+  // remark: the assignment of the following array needs to be done after the
+  //         unpacking is completed, otherwise a race condition with
+  //         allreduce_num_fixed_callback might occure
+  temp_data->global_tgt_indices_per_fixed_value =
+    global_tgt_indices_per_fixed_value;
+
+  // if the number of links per io proc is known
+  if (temp_data->num_tgt_per_io_proc != NULL)
+    write_fixed_to_file(temp_data);
+}
+
+static void
+redistribute_link_data(struct temp_weight_file_data * weight_file_data,
+                       struct communicator * comm) {
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
-
-  unsigned total_num_links = ((unsigned*)msg.buffer)[0];
-  unsigned num_weights_per_link = ((unsigned*)msg.buffer)[1];
-  unsigned num_pointsets = ((unsigned*)msg.buffer)[2];
-  int min_tgt_index = ((int*)msg.buffer)[3];
-  int max_tgt_index = ((int*)msg.buffer)[4];
-  unsigned * num_links_per_pointset = ((unsigned*)msg.buffer) + 5;
-
-  // if this is root
-  if (msg.dst_rank == 0) {
-    create_link_file(weight_file_data->local_link_data.weight_file_name,
-                     total_num_links, num_weights_per_link,
-                     weight_file_data->local_link_data.src_locations,
-                     num_pointsets, num_links_per_pointset,
-                     weight_file_data->local_link_data.tgt_location,
-                     weight_file_data->local_link_data.src_grid_name,
-                     weight_file_data->local_link_data.tgt_grid_name);
-  }
 
   // redistribute link data among the io procs
 
@@ -1484,28 +1739,33 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
   unsigned is_io_proc = !(comm_rank % io_proc_step);
 
-  unsigned num_link_step = (max_tgt_index - min_tgt_index) / num_io_procs + 1;
+  unsigned num_link_step =
+    (weight_file_data->link.max_tgt_index -
+     weight_file_data->link.min_tgt_index) / num_io_procs + 1;
 
   unsigned * num_links_per_io_proc =
-    calloc(num_io_procs * num_pointsets, sizeof(*num_links_per_io_proc));
+    calloc(num_io_procs * weight_file_data->link.num_pointsets,
+           sizeof(*num_links_per_io_proc));
   unsigned * send_buffer_size_per_proc =
     calloc(comm_size, sizeof(*send_buffer_size_per_proc));
   int * positions = malloc(num_io_procs * sizeof(*positions));
 
   unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm) +
                                   yac_comm_pack_size(1, COMM_UINT, comm) +
-                                  yac_comm_pack_size(num_weights_per_link,
-                                                     COMM_DBLE, comm);
+                                  yac_comm_pack_size(
+                                    weight_file_data->link.num_weights_per_link,
+                                    COMM_DBLE, comm);
 
-  for (unsigned i = 0; i < weight_file_data->local_link_data.num_links; ++i)
+  for (unsigned i = 0; i < weight_file_data->link.num_links; ++i)
     ++num_links_per_io_proc[
-      num_pointsets * ((weight_file_data->local_link_data.tgt_indices[i]-min_tgt_index)/num_link_step) +
-      weight_file_data->local_link_data.pointset_indices[i]];
+      weight_file_data->link.num_pointsets *
+      ((weight_file_data->link.tgt_indices[i] -
+        weight_file_data->link.min_tgt_index)/num_link_step) +
+      weight_file_data->link.pointset_indices[i]];
   for (unsigned i = 0; i < num_io_procs; ++i) {
-    send_buffer_size_per_proc[i * io_proc_step] = 0;
-    for (unsigned j = 0; j < num_pointsets; ++j)
+    for (unsigned j = 0; j < weight_file_data->link.num_pointsets; ++j)
       send_buffer_size_per_proc[i * io_proc_step] +=
-        num_links_per_io_proc[i * num_pointsets + j];
+        num_links_per_io_proc[i * weight_file_data->link.num_pointsets + j];
     send_buffer_size_per_proc[i * io_proc_step] *= buffer_size_per_link;
   }
 
@@ -1514,22 +1774,24 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
     positions[i] = positions[i-1] +
                    send_buffer_size_per_proc[(i-1) * io_proc_step];
 
-  unsigned send_buffer_size = weight_file_data->local_link_data.num_links * buffer_size_per_link;
+  unsigned send_buffer_size = weight_file_data->link.num_links * buffer_size_per_link;
   void * send_buffer = malloc(send_buffer_size);
 
-  for(unsigned i = 0; i < weight_file_data->local_link_data.num_links; ++i) {
+  for(unsigned i = 0; i < weight_file_data->link.num_links; ++i) {
 
     unsigned io_proc_idx =
-      (weight_file_data->local_link_data.tgt_indices[i] - min_tgt_index) / num_link_step;
+      (weight_file_data->link.tgt_indices[i] -
+       weight_file_data->link.min_tgt_index) / num_link_step;
 
-    yac_comm_pack(weight_file_data->local_link_data.src_indices + i, 1, COMM_INT, send_buffer,
+    yac_comm_pack(weight_file_data->link.src_indices + i, 1, COMM_INT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(weight_file_data->local_link_data.tgt_indices + i, 1, COMM_INT, send_buffer,
+    yac_comm_pack(weight_file_data->link.tgt_indices + i, 1, COMM_INT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(weight_file_data->local_link_data.pointset_indices + i, 1, COMM_UINT, send_buffer,
+    yac_comm_pack(weight_file_data->link.pointset_indices + i, 1, COMM_UINT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(weight_file_data->local_link_data.weights + i * num_weights_per_link,
-                  num_weights_per_link, COMM_DBLE, send_buffer,
+    yac_comm_pack(weight_file_data->link.weights +
+                  i * weight_file_data->link.num_weights_per_link,
+                  weight_file_data->link.num_weights_per_link, COMM_DBLE, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
   }
 
@@ -1547,44 +1809,40 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
     to_buffer += packed_size;
   }
 
-  char * weight_file_name = weight_file_data->local_link_data.weight_file_name;
-  struct link_data_tags tags = weight_file_data->local_link_data.tags;
-  free(weight_file_data->local_link_data.src_indices);
-  free(weight_file_data->local_link_data.tgt_indices);
-  free(weight_file_data->local_link_data.pointset_indices);
-  free(weight_file_data->local_link_data.weights);
-  free(weight_file_data);
-
   {
-    struct temp_io_proc_data * temp_data;
+    struct temp_link_io_proc_data * temp_data;
 
     if (is_io_proc) {
       temp_data = malloc(1 * sizeof(*temp_data));
       temp_data->io_proc_idx = comm_rank / io_proc_step;
       temp_data->num_io_procs = num_io_procs;
-      temp_data->num_weights_per_link = num_weights_per_link;
-      temp_data->weight_file_name = weight_file_name;
+      temp_data->num_weights_per_link =
+        weight_file_data->link.num_weights_per_link;
+      temp_data->weight_file_name = weight_file_data->weight_file_name;
       temp_data->num_links_per_io_proc = NULL;
-      temp_data->num_pointsets = num_pointsets;
+      temp_data->num_pointsets = weight_file_data->link.num_pointsets;
       temp_data->links = NULL;
       temp_data->weights = NULL;
-      temp_data->tags = tags;
+      temp_data->tags = weight_file_data->link.tags;
     } else {
       temp_data = NULL;
     }
 
     // gather link data
     yac_comm_alltoallv_callback(send_buffer, send_buffer_size_per_proc,
-                                COMM_PACKED, tags.alltoallv_link_data, comm,
-                                temp_data,
+                                COMM_PACKED,
+                                weight_file_data->link.tags.alltoallv_link_data,
+                                comm, temp_data,
                                 (is_io_proc)?alltoallv_link_data_callback:NULL,
                                 MSG_PRIO_MIDDLE);
 
     // determine number of links per io process
     yac_comm_allreduce_callback(num_links_per_io_proc,
-                                num_io_procs * num_pointsets, COMM_UINT,
-                                COMM_OP_SUM, tags.allreduce_num_links, comm,
-                                temp_data,
+                                num_io_procs *
+                                weight_file_data->link.num_pointsets, COMM_UINT,
+                                COMM_OP_SUM,
+                                weight_file_data->link.tags.allreduce_num_links,
+                                comm, temp_data,
                                 (is_io_proc)?allreduce_num_links_callback:NULL,
                                 MSG_PRIO_MIDDLE);
   }
@@ -1593,6 +1851,218 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   free(positions);
   free(send_buffer_size_per_proc);
   free(num_links_per_io_proc);
+}
+
+static void
+free_temp_weight_file_data(struct temp_weight_file_data * weight_file_data){
+
+
+  free(weight_file_data->link.src_indices);
+  free(weight_file_data->link.tgt_indices);
+  free(weight_file_data->link.pointset_indices);
+  free(weight_file_data->link.weights);
+  free(weight_file_data->link.num_links_per_pointset);
+  free(weight_file_data->fixed.global_tgt_indices);
+  free(weight_file_data->fixed.num_tgt_per_fixed_value);
+  free(weight_file_data->fixed.fixed_values);
+  free(weight_file_data->fixed.collected_fixed_values);
+  free(weight_file_data);
+}
+
+static void
+redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
+                        struct communicator * comm) {
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  // redistribute fixed data among the io procs
+
+  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  unsigned is_io_proc = !(comm_rank % io_proc_step);
+
+  unsigned fixed_step =
+    (weight_file_data->fixed.max_tgt_index -
+     weight_file_data->fixed.min_tgt_index) / num_io_procs + 1;
+
+  unsigned * num_tgt_per_io_proc =
+    calloc(num_io_procs * weight_file_data->fixed.collected_num_fixed_values,
+           sizeof(*num_tgt_per_io_proc));
+  unsigned * send_buffer_size_per_proc =
+    calloc(comm_size, sizeof(*send_buffer_size_per_proc));
+  int * positions = malloc(num_io_procs * sizeof(*positions));
+
+  unsigned buffer_size_header = yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned buffer_size_tgt = yac_comm_pack_size(1, COMM_INT, comm);
+
+  // for all local fixed values
+  for (unsigned i = 0, offset = 0; i < weight_file_data->fixed.num_fixed_values;
+       ++i) {
+
+    unsigned fixed_value_idx = 0;
+    for (; weight_file_data->fixed.fixed_values[i] !=
+         weight_file_data->fixed.collected_fixed_values[fixed_value_idx].value;
+         ++fixed_value_idx);
+
+    for (unsigned j = 0; j < weight_file_data->fixed.num_tgt_per_fixed_value[i];
+         ++j, ++offset) {
+
+      ++num_tgt_per_io_proc[
+        weight_file_data->fixed.collected_num_fixed_values *
+        ((weight_file_data->fixed.global_tgt_indices[offset] -
+          weight_file_data->fixed.min_tgt_index)/fixed_step) + fixed_value_idx];
+    }
+  }
+
+  unsigned send_buffer_size = 0;
+
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    send_buffer_size_per_proc[i * io_proc_step] =
+      buffer_size_header * weight_file_data->fixed.collected_num_fixed_values;
+    for (unsigned j = 0; j < weight_file_data->fixed.collected_num_fixed_values;
+         ++j) {
+      send_buffer_size_per_proc[i * io_proc_step] +=
+        num_tgt_per_io_proc[
+          i * weight_file_data->fixed.collected_num_fixed_values + j] *
+        buffer_size_tgt;
+    }
+    send_buffer_size += send_buffer_size_per_proc[i * io_proc_step];
+  }
+
+  void * send_buffer = malloc(send_buffer_size);
+
+  positions[0] = 0;
+  for (unsigned i = 1; i < num_io_procs; ++i)
+    positions[i] = positions[i-1] +
+                   send_buffer_size_per_proc[(i-1) * io_proc_step];
+
+  for (unsigned i = 0;
+       i < weight_file_data->fixed.collected_num_fixed_values; ++i) {
+
+    for (unsigned j = 0; j < num_io_procs; ++j)
+      yac_comm_pack(
+        num_tgt_per_io_proc +
+        j * weight_file_data->fixed.collected_num_fixed_values + i, 1,
+        COMM_UINT, send_buffer, send_buffer_size, positions + j, comm);
+
+    unsigned offset = 0;
+    unsigned fixed_value_idx = 0;
+    for (; (fixed_value_idx < weight_file_data->fixed.num_fixed_values) &&
+         (weight_file_data->fixed.fixed_values[fixed_value_idx] !=
+          weight_file_data->fixed.collected_fixed_values[i].value);
+         offset +=
+          weight_file_data->fixed.num_tgt_per_fixed_value[fixed_value_idx++]);
+
+    if (fixed_value_idx >= weight_file_data->fixed.num_fixed_values) continue;
+
+    for (unsigned j = 0;
+         j < weight_file_data->fixed.num_tgt_per_fixed_value[fixed_value_idx];
+         ++j, ++offset) {
+
+      unsigned io_proc_idx =
+        (weight_file_data->fixed.global_tgt_indices[offset] -
+         weight_file_data->fixed.min_tgt_index) / fixed_step;
+
+      yac_comm_pack(weight_file_data->fixed.global_tgt_indices + offset, 1,
+                    COMM_UINT, send_buffer, send_buffer_size,
+                    positions + io_proc_idx, comm);
+    }
+  }
+
+  // the following is just to ensure that the packing does not leave any holes
+  // in the send buffer (should theoretically never happen)
+  char * to_buffer = send_buffer;
+  int buffer_start = 0;
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    unsigned packed_size = positions[i] - buffer_start;
+    char * from_buffer = send_buffer + buffer_start;
+    buffer_start += send_buffer_size_per_proc[i * io_proc_step];
+    send_buffer_size_per_proc[i * io_proc_step] = packed_size;
+    // should never happen
+    if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+    to_buffer += packed_size;
+  }
+
+  free(positions);
+
+  {
+    struct temp_fixed_io_proc_data * temp_data;
+
+    if (is_io_proc) {
+      temp_data = malloc(1 * sizeof(*temp_data));
+      temp_data->io_proc_idx = comm_rank / io_proc_step;
+      temp_data->num_io_procs = num_io_procs;
+      temp_data->num_tgt_per_io_proc = NULL;
+      temp_data->weight_file_name = weight_file_data->weight_file_name;
+      temp_data->num_fixed_values =
+        weight_file_data->fixed.collected_num_fixed_values;
+      temp_data->global_tgt_indices_per_fixed_value = NULL;
+      temp_data->tags = weight_file_data->fixed.tags;
+    } else {
+      temp_data = NULL;
+    }
+
+    // gather fixed data
+    yac_comm_alltoallv_callback(send_buffer, send_buffer_size_per_proc,
+                                COMM_PACKED,
+                                weight_file_data->fixed.tags.alltoallv_fixed_data,
+                                comm, temp_data,
+                                (is_io_proc)?alltoallv_fixed_data_callback:NULL,
+                                MSG_PRIO_MIDDLE);
+
+    // determine number of fixed tgt indices per io process
+    yac_comm_allreduce_callback(num_tgt_per_io_proc,
+                                num_io_procs *
+                                weight_file_data->fixed.collected_num_fixed_values,
+                                COMM_UINT, COMM_OP_SUM,
+                                weight_file_data->fixed.tags.allreduce_num_fixed,
+                                comm, temp_data,
+                                (is_io_proc)?allreduce_num_fixed_callback:NULL,
+                                MSG_PRIO_MIDDLE);
+
+    free(send_buffer);
+    free(send_buffer_size_per_proc);
+    free(num_tgt_per_io_proc);
+  }
+}
+
+static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
+                                                     struct comm_message msg,
+                                                     void * user_data) {
+
+  struct temp_weight_file_data * weight_file_data =
+    (struct temp_weight_file_data *)user_data;
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  weight_file_data->link.total_num_links = ((unsigned*)msg.buffer)[0];
+  weight_file_data->link.num_weights_per_link = ((unsigned*)msg.buffer)[1];
+  weight_file_data->link.min_tgt_index = ((int*)msg.buffer)[3];
+  weight_file_data->link.max_tgt_index = ((int*)msg.buffer)[4];
+  weight_file_data->link.num_links_per_pointset =
+    malloc(weight_file_data->link.num_pointsets *
+           sizeof(*weight_file_data->link.num_links_per_pointset));
+  memcpy(weight_file_data->link.num_links_per_pointset,
+         ((unsigned*)msg.buffer) + 5,
+         weight_file_data->link.num_pointsets *
+         sizeof(*weight_file_data->link.num_links_per_pointset));
+
+  // if the link data meta data has already been distributed
+  if (weight_file_data->fixed.collected_num_fixed_values != -1) {
+
+    // if this is root
+    if (msg.dst_rank == 0)
+      // create weight file and write fixed and link meta data
+      create_weight_file(weight_file_data);
+    
+
+    // distribute fixed and link data among I/O processes and write it to file
+    redistribute_link_data(weight_file_data, comm);
+    redistribute_fixed_data(weight_file_data, comm);
+    free_temp_weight_file_data(weight_file_data);
+  }
 }
 
 void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
@@ -1628,10 +2098,10 @@ void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
       "ERROR(weight_file_meta_data_allreduce_op): "
       "num_pointsets do not match", __FILE__, __LINE__);
   unsigned num_pointsets = ((unsigned*)invec)[2];
-  // min_tgt_idx
+  // min_tgt_index
   int * new_min_tgt_index = (int*)inoutvec + 3;
   *new_min_tgt_index = MIN(((int*)invec)[3], ((int*)inoutvec)[3]);
-  // max_tgt_idx
+  // max_tgt_index
   int * new_max_tgt_index = (int*)inoutvec + 4;
   *new_max_tgt_index = MAX(((int*)invec)[4], ((int*)inoutvec)[4]);
 
@@ -1647,6 +2117,259 @@ void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
                                     new_num_links_per_pointset[i];
 }
 
+static void
+unpack_fixed_meta_data(void * buffer, unsigned count,
+                       struct communicator * comm,
+                       struct fixed_value_meta_data ** fixed_values,
+                       unsigned * num_fixed_values,
+                       int * min_tgt_index, int * max_tgt_index) {
+
+  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm) +
+                              yac_comm_pack_size(2, COMM_INT, comm) +
+                              yac_comm_pack_size(1, COMM_UINT, comm);
+
+  unsigned tmp_num_fixed_values = count / single_pack_size;
+
+  if (tmp_num_fixed_values == 0) {
+
+    *fixed_values = NULL;
+    *num_fixed_values = 0;
+    *min_tgt_index = -1;
+    *max_tgt_index = -1;
+    return;
+  }
+
+  struct fixed_value_meta_data * tmp_fixed_values =
+    malloc(tmp_num_fixed_values * sizeof(*tmp_fixed_values));
+  int * min_max_tgt_index_per_fixed_value =
+    malloc(2 * tmp_num_fixed_values *
+           sizeof(*min_max_tgt_index_per_fixed_value));
+
+  for (unsigned i = 0, offset = 0; i < tmp_num_fixed_values;
+       ++i, offset += single_pack_size) {
+
+    int position = offset;
+
+    yac_comm_unpack(buffer, count, &position, &tmp_fixed_values[i].value,
+                    1, COMM_DBLE, comm);
+    yac_comm_unpack(buffer, count, &position,
+                    min_max_tgt_index_per_fixed_value + 2 * i + 0,
+                    1, COMM_INT, comm);
+    yac_comm_unpack(buffer, count, &position,
+                    min_max_tgt_index_per_fixed_value + 2 * i + 1,
+                    1, COMM_INT, comm);
+    yac_comm_unpack(buffer, count, &position, &tmp_fixed_values[i].count,
+                    1, COMM_UINT, comm);
+  }
+
+  int tmp_min_tgt_index = min_max_tgt_index_per_fixed_value[0];
+  int tmp_max_tgt_index = min_max_tgt_index_per_fixed_value[1];
+
+  for (unsigned i = 1; i < tmp_num_fixed_values; ++i) {
+    tmp_min_tgt_index = MIN(tmp_min_tgt_index,
+                            min_max_tgt_index_per_fixed_value[2 * i + 0]);
+    tmp_max_tgt_index = MIN(tmp_max_tgt_index,
+                            min_max_tgt_index_per_fixed_value[2 * i + 1]);
+  }
+
+  free(min_max_tgt_index_per_fixed_value);
+
+  *fixed_values = tmp_fixed_values;
+  *num_fixed_values = tmp_num_fixed_values;
+  *min_tgt_index = tmp_min_tgt_index;
+  *max_tgt_index = tmp_max_tgt_index;
+}
+
+static int compare_fixed_values(const void * a, const void * b) {
+
+  return (((struct fixed_value_meta_data*)a)->value >
+          ((struct fixed_value_meta_data*)b)->value) -
+         (((struct fixed_value_meta_data*)a)->value < 
+          ((struct fixed_value_meta_data*)b)->value);
+}
+
+static void
+determine_unique_fixed_values(struct fixed_value_meta_data * fixed_values,
+                              unsigned * num_fixed_values) {
+
+  if (*num_fixed_values == 0) return;
+
+  unsigned old_num_fixed_values, new_num_fixed_values;
+
+  old_num_fixed_values = *num_fixed_values;
+
+  qsort(fixed_values, old_num_fixed_values, sizeof(*fixed_values),
+        compare_fixed_values);
+
+  new_num_fixed_values = 1;
+  double prev_fixed_value = fixed_values[0].value;
+  for (unsigned i = 1; i < old_num_fixed_values; ++i) {
+    if (prev_fixed_value == fixed_values[i].value) {
+      prev_fixed_value = fixed_values[i].value;
+      fixed_values[new_num_fixed_values-1].count += fixed_values[i].count;
+    } else {
+      ++new_num_fixed_values;
+    }
+  }
+
+  *num_fixed_values = new_num_fixed_values;
+}
+
+static void
+allgatherv_fixed_meta_data_callback(struct communicator * comm,
+                                    struct comm_message msg,
+                                    void * user_data) {
+
+  struct temp_weight_file_data * weight_file_data =
+    (struct temp_weight_file_data *)user_data;
+
+  struct fixed_value_meta_data * fixed_values;
+  unsigned num_fixed_values;
+
+  unpack_fixed_meta_data(msg.buffer, msg.count, comm, &fixed_values,
+                         &num_fixed_values,
+                         &weight_file_data->fixed.min_tgt_index,
+                         &weight_file_data->fixed.max_tgt_index);
+
+  determine_unique_fixed_values(fixed_values, &num_fixed_values);
+
+  weight_file_data->fixed.collected_fixed_values = fixed_values;
+  weight_file_data->fixed.collected_num_fixed_values = num_fixed_values;
+
+  // if the link data meta data has already been distributed
+  if (weight_file_data->link.total_num_links != -1) {
+
+    // if this is root
+    if (msg.dst_rank == 0)
+      // create weight file and write fixed and link meta data
+      create_weight_file(weight_file_data);
+
+    // distribute fixed and link data among I/O processes and write it to file
+    redistribute_link_data(weight_file_data, comm);
+    if (weight_file_data->fixed.collected_num_fixed_values > 0)
+      redistribute_fixed_data(weight_file_data, comm);
+    free_temp_weight_file_data(weight_file_data);
+  }
+}
+
+static void
+allgather_num_fixed_values_callback(struct communicator * comm,
+                                    struct comm_message msg,
+                                    void * user_data) {
+
+  struct temp_weight_file_data * weight_file_data =
+    (struct temp_weight_file_data *)user_data;
+
+  //---------------------------------------------------------------
+  // determin minimum and maximum target index for each fixed value
+  //---------------------------------------------------------------
+
+  int * min_max_tgt_index_per_fixed_value =
+    malloc(2 * weight_file_data->fixed.num_fixed_values *
+           sizeof(*min_max_tgt_index_per_fixed_value));
+
+  for (unsigned i = 0, offset = 0;
+       i < weight_file_data->fixed.num_fixed_values; ++i) {
+
+    min_max_tgt_index_per_fixed_value[2 * i + 0] =
+      weight_file_data->fixed.global_tgt_indices[offset];
+    min_max_tgt_index_per_fixed_value[2 * i + 1] =
+      weight_file_data->fixed.global_tgt_indices[offset];
+
+    for (unsigned j = 0;
+         j < weight_file_data->fixed.num_tgt_per_fixed_value[i];
+         ++j, ++offset) {
+
+      min_max_tgt_index_per_fixed_value[2 * i + 0] =
+        MIN(min_max_tgt_index_per_fixed_value[2 * i + 0],
+            weight_file_data->fixed.global_tgt_indices[offset]);
+      min_max_tgt_index_per_fixed_value[2 * i + 1] =
+        MAX(min_max_tgt_index_per_fixed_value[2 * i + 1],
+            weight_file_data->fixed.global_tgt_indices[offset]);
+    }
+  }
+
+  //---------------------
+  // pack local meta data
+  //---------------------
+
+  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm) +
+                              yac_comm_pack_size(2, COMM_INT, comm) +
+                              yac_comm_pack_size(1, COMM_UINT, comm);
+
+  unsigned send_buffer_size =
+    weight_file_data->fixed.num_fixed_values * single_pack_size;
+
+  void * send_buffer = malloc(send_buffer_size);
+
+  for (unsigned i = 0, offset = 0;
+       i < weight_file_data->fixed.num_fixed_values;
+       ++i, offset += single_pack_size) {
+
+    unsigned position = offset;
+
+    yac_comm_pack(weight_file_data->fixed.fixed_values + i,
+                  1, COMM_DBLE, send_buffer, send_buffer_size, &position,
+                  comm);
+    yac_comm_pack(min_max_tgt_index_per_fixed_value + 2 * i,
+                  2, COMM_INT, send_buffer, send_buffer_size, &position,
+                  comm);
+    yac_comm_pack(weight_file_data->fixed.num_tgt_per_fixed_value + i,
+                  1, COMM_UINT, send_buffer, send_buffer_size, &position,
+                  comm);
+  }
+
+  free(min_max_tgt_index_per_fixed_value);
+
+  //--------------------------------------------
+  // gather remaining meta data on all processes
+  //--------------------------------------------
+
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned * num_fixed_values_per_rank = (unsigned *)(msg.buffer);
+
+  unsigned * counts = malloc(comm_size * sizeof(*counts));
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    counts[i] = single_pack_size * num_fixed_values_per_rank[i];
+
+  yac_comm_allgatherv_callback(
+    send_buffer, counts, COMM_PACKED,
+    weight_file_data->fixed.tags.allgatherv_meta_data, comm, 
+    weight_file_data, allgatherv_fixed_meta_data_callback, MSG_PRIO_MIDDLE);
+
+  free(counts);
+  free(send_buffer);
+}
+
+void
+handle_interp_stack_fixed_data(struct field_interpolation_gen_src * interp_src,
+                               int const * global_tgt_indices,
+                               struct temp_weight_file_data * weight_file_data) {
+
+  weight_file_data->fixed.tags = interp_src->fixed_data_tags;
+
+  //-----------------------------------------------------------------
+  // get fixed target point information from interpolation plan stack
+  //-----------------------------------------------------------------
+
+  yac_get_fixed_data(interp_src->interp_data->plans, global_tgt_indices,
+                     &weight_file_data->fixed.global_tgt_indices,
+                     &weight_file_data->fixed.num_tgt_indices,
+                     &weight_file_data->fixed.num_tgt_per_fixed_value,
+                     &weight_file_data->fixed.fixed_values,
+                     &weight_file_data->fixed.num_fixed_values);
+
+  //-----------------------------------------------
+  // gather number of fixed values on all processes
+  //-----------------------------------------------
+
+  yac_comm_allgather_callback(
+    &weight_file_data->fixed.num_fixed_values, 1, COMM_UINT,
+    weight_file_data->fixed.tags.allgather_num_fixed_values,
+    interp_src->interp_data->halo_comm, weight_file_data,
+    allgather_num_fixed_values_callback, MSG_PRIO_MIDDLE);
+}
 void
 handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
                               int *** global_indices,
@@ -1696,32 +2419,24 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   // afterwards redistribute link data among io procs
   //--------------------------------------------------------------------------
 
-  weight_file_data->local_link_data.tags =
+  weight_file_data->link.tags =
     interp_src->link_data_tags;
-  weight_file_data->local_link_data.num_links =
+  weight_file_data->link.num_links =
     num_links;
-  weight_file_data->local_link_data.num_weights_per_link =
-    num_weights_per_link;
-  weight_file_data->local_link_data.src_indices =
+  weight_file_data->link.src_indices =
     src_indices;
-  weight_file_data->local_link_data.tgt_indices =
+  weight_file_data->link.tgt_indices =
     tgt_indices;
-  weight_file_data->local_link_data.pointset_indices =
+  weight_file_data->link.pointset_indices =
     pointset_indices;
-  weight_file_data->local_link_data.weights =
+  weight_file_data->link.weights =
     weights;
-  weight_file_data->local_link_data.weight_file_name =
-    interp_src->weight_file_name;
-  weight_file_data->local_link_data.num_pointsets =
+  weight_file_data->link.num_pointsets =
     interp_src->interp_data->num_pointsets;
-  weight_file_data->local_link_data.src_locations =
+  weight_file_data->link.src_locations =
     interp_src->src_locations;
-  weight_file_data->local_link_data.tgt_location =
+  weight_file_data->link.tgt_location =
     interp_src->tgt_location;
-  weight_file_data->local_link_data.src_grid_name =
-    yac_get_local_domain_name(interp_src->search);
-  weight_file_data->local_link_data.tgt_grid_name =
-    yac_get_remote_domain_name(interp_src->search);
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;
@@ -1735,14 +2450,14 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   }
 
   unsigned * weight_file_meta_data =
-    malloc((5 + weight_file_data->local_link_data.num_pointsets) *
+    malloc((5 + weight_file_data->link.num_pointsets) *
            sizeof(*weight_file_meta_data));
   weight_file_meta_data[0] = num_links;
   weight_file_meta_data[1] = num_weights_per_link;
-  weight_file_meta_data[2] = weight_file_data->local_link_data.num_pointsets;
+  weight_file_meta_data[2] = weight_file_data->link.num_pointsets;
   ((int*)weight_file_meta_data)[3] = min_tgt_index;
   ((int*)weight_file_meta_data)[4] = max_tgt_index;
-  for (unsigned i = 0; i < weight_file_data->local_link_data.num_pointsets; ++i)
+  for (unsigned i = 0; i < weight_file_data->link.num_pointsets; ++i)
     weight_file_meta_data[5+i] = num_links_per_point_set[i];
 
   free(num_links_per_point_set);
@@ -1750,9 +2465,9 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
 
   // reduce meta data
   yac_comm_allreduce_callback(weight_file_meta_data,
-                              5 + weight_file_data->local_link_data.num_pointsets,
+                              5 + weight_file_data->link.num_pointsets,
                               COMM_UINT, weight_file_meta_data_allreduce_op,
-                              weight_file_data->local_link_data.tags.allreduce_meta_data,
+                              weight_file_data->link.tags.allreduce_meta_data,
                               interp_src->interp_data->halo_comm,
                               weight_file_data,
                               allreduce_weight_file_meta_data_callback,
@@ -1803,11 +2518,26 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   struct temp_weight_file_data * weight_file_data =
     malloc(1 * sizeof(*weight_file_data));
 
+  weight_file_data->link.total_num_links = -1;
+  weight_file_data->fixed.collected_num_fixed_values = -1;
+  weight_file_data->weight_file_name = interp_src->weight_file_names[0];
+  weight_file_data->src_grid_name =
+    yac_get_local_domain_name(interp_src->search);
+  weight_file_data->tgt_grid_name =
+    yac_get_remote_domain_name(interp_src->search);
+
   //-------------------------------------------
   // handle link data from interpolation stack
   //-------------------------------------------
 
   handle_interp_stack_link_data(interp_src, global_indices, weight_file_data);
+
+  //------------------------------------------------
+  // handle fixed tgt data from interpolation stack
+  //------------------------------------------------
+
+  handle_interp_stack_fixed_data(interp_src, interp_src->collected_global_ids,
+                                 weight_file_data);
 
   // global indices are not needed anymore
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
@@ -2090,7 +2820,15 @@ field_interpolation_gen_src_enddef(
              yac_comm_wait(interp_src->interp_data->halo_comm,
                            interp_src->link_data_tags.allreduce_num_links) ||
              yac_comm_wait(interp_src->interp_data->halo_comm,
-                           interp_src->link_data_tags.allreduce_meta_data));
+                           interp_src->link_data_tags.allreduce_meta_data) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->fixed_data_tags.allgather_num_fixed_values) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->fixed_data_tags.allgatherv_meta_data) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->fixed_data_tags.alltoallv_fixed_data) ||
+             yac_comm_wait(interp_src->interp_data->halo_comm,
+                           interp_src->fixed_data_tags.allreduce_num_fixed));
 
       // if the weight file is to be stored under multiple file names
       if ((interp_src->num_weight_file_names > 1) &&

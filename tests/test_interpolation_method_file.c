@@ -116,10 +116,17 @@ int main (void) {
       enum yac_location tgt_location = CORNER;
       unsigned num_pointsets = 2;
       unsigned num_links_per_pointset[2] = {num_links, 0};
+      int * tgt_id_fixed = NULL;
+      unsigned num_fixed_tgt = 0;
+      double * fixed_values = NULL;
+      unsigned * num_tgt_per_fixed_value = NULL;
+      unsigned num_fixed_values = 0;
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
                         src_locations, num_pointsets, num_links_per_pointset,
+                        tgt_id_fixed, num_fixed_tgt, fixed_values,
+                        num_tgt_per_fixed_value, num_fixed_values,
                         tgt_location, "domain_src", "domain_tgt");
 
       // comm worlds on both processes
@@ -445,10 +452,17 @@ int main (void) {
       unsigned num_links_per_pointset[2] = {num_links, 0};
       enum yac_location src_locations[2] = {CORNER, CELL};
       enum yac_location tgt_location = CORNER;
+      int * tgt_id_fixed = NULL;
+      unsigned num_fixed_tgt = 0;
+      double * fixed_values = NULL;
+      unsigned * num_tgt_per_fixed_value = NULL;
+      unsigned num_fixed_values = 0;
 
       // create weight file
       write_weight_file(file_name, src_indices, tgt_indices, weights, num_links,
                         src_locations, num_pointsets, num_links_per_pointset,
+                        tgt_id_fixed, num_fixed_tgt, fixed_values,
+                        num_tgt_per_fixed_value, num_fixed_values,
                         tgt_location, "domain_src", "domain_tgt");
 
       // comm worlds on both processes

@@ -781,8 +781,16 @@ int main(void) {
          enum yac_location src_locations[2] = {CORNER, CELL};
          enum yac_location tgt_location = CORNER;
 
+         int * tgt_id_fixed = NULL;
+         unsigned num_fixed_tgt = 0;
+         double * fixed_values = NULL;
+         unsigned * num_tgt_per_fixed_value = NULL;
+         unsigned num_fixed_values = 0;
+
          write_weight_file(filename_in, src_address, tgt_address, weights,
                            NUM_LINKS, src_locations, 2, num_links_per_src_field,
+                           tgt_id_fixed, num_fixed_tgt, fixed_values,
+                           num_tgt_per_fixed_value, num_fixed_values,
                            tgt_location, "domain_src", "domain_tgt");
 #undef NUM_LINKS
 
@@ -910,6 +918,11 @@ int main(void) {
       enum yac_locatioin ref_tgt_location = CORNER;
       unsigned ref_num_links_per_pointset[2] = {4 * (16 - 4), 9 * 4};
       double ref_target_field[NUM_TGT][1][16];
+      int const * ref_tgt_address_fixed = NULL;
+      unsigned ref_num_fixed_tgt = 0;
+      double const * ref_fixed_values = NULL;
+      unsigned const * ref_num_tgt_per_fixed_value = NULL;
+      unsigned ref_num_fixed_values = 0;
 #undef REF_NUM_LINKS
 
       for (unsigned i = 0; i < ref_num_links_per_pointset[0]; ++i)
@@ -935,7 +948,10 @@ int main(void) {
       check_weight_file(filename_out, ref_src_address, ref_tgt_address,
                         ref_weights, ref_num_links, ref_src_locations,
                         ref_num_pointsets, ref_num_links_per_pointset,
-                        ref_tgt_location, "domain_src", "domain_tgt");
+                        ref_tgt_address_fixed, ref_num_fixed_tgt,
+                        ref_fixed_values, ref_num_tgt_per_fixed_value,
+                        ref_num_fixed_values, ref_tgt_location,
+                        "domain_src", "domain_tgt");
 
       //---------------
       // cleanup
