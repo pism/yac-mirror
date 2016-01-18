@@ -276,6 +276,10 @@ struct temp_local_link_data {
   char const * tgt_grid_name;
 };
 
+struct temp_weight_file_data {
+  struct temp_local_link_data local_link_data;
+};
+
 static void
 write_interpolation_to_file(struct field_interpolation_gen_src * interp_src);
 
@@ -1450,8 +1454,8 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
                                                      struct comm_message msg,
                                                      void * user_data) {
 
-  struct temp_local_link_data * temp_data =
-    (struct temp_local_link_data *)user_data;
+  struct temp_weight_file_data * weight_file_data =
+    (struct temp_weight_file_data *)user_data;
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -1465,10 +1469,13 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
 
   // if this is root
   if (msg.dst_rank == 0) {
-    create_link_file(temp_data->weight_file_name, total_num_links,
-                     num_weights_per_link, temp_data->src_locations, num_pointsets,
-                     num_links_per_pointset, temp_data->tgt_location,
-                     temp_data->src_grid_name, temp_data->tgt_grid_name);
+    create_link_file(weight_file_data->local_link_data.weight_file_name,
+                     total_num_links, num_weights_per_link,
+                     weight_file_data->local_link_data.src_locations,
+                     num_pointsets, num_links_per_pointset,
+                     weight_file_data->local_link_data.tgt_location,
+                     weight_file_data->local_link_data.src_grid_name,
+                     weight_file_data->local_link_data.tgt_grid_name);
   }
 
   // redistribute link data among the io procs
@@ -1490,10 +1497,10 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
                                   yac_comm_pack_size(num_weights_per_link,
                                                      COMM_DBLE, comm);
 
-  for (unsigned i = 0; i < temp_data->num_links; ++i)
+  for (unsigned i = 0; i < weight_file_data->local_link_data.num_links; ++i)
     ++num_links_per_io_proc[
-      num_pointsets * ((temp_data->tgt_indices[i]-min_tgt_index)/num_link_step) +
-      temp_data->pointset_indices[i]];
+      num_pointsets * ((weight_file_data->local_link_data.tgt_indices[i]-min_tgt_index)/num_link_step) +
+      weight_file_data->local_link_data.pointset_indices[i]];
   for (unsigned i = 0; i < num_io_procs; ++i) {
     send_buffer_size_per_proc[i * io_proc_step] = 0;
     for (unsigned j = 0; j < num_pointsets; ++j)
@@ -1507,21 +1514,21 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
     positions[i] = positions[i-1] +
                    send_buffer_size_per_proc[(i-1) * io_proc_step];
 
-  unsigned send_buffer_size = temp_data->num_links * buffer_size_per_link;
+  unsigned send_buffer_size = weight_file_data->local_link_data.num_links * buffer_size_per_link;
   void * send_buffer = malloc(send_buffer_size);
 
-  for(unsigned i = 0; i < temp_data->num_links; ++i) {
+  for(unsigned i = 0; i < weight_file_data->local_link_data.num_links; ++i) {
 
     unsigned io_proc_idx =
-      (temp_data->tgt_indices[i] - min_tgt_index) / num_link_step;
+      (weight_file_data->local_link_data.tgt_indices[i] - min_tgt_index) / num_link_step;
 
-    yac_comm_pack(temp_data->src_indices + i, 1, COMM_INT, send_buffer,
+    yac_comm_pack(weight_file_data->local_link_data.src_indices + i, 1, COMM_INT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(temp_data->tgt_indices + i, 1, COMM_INT, send_buffer,
+    yac_comm_pack(weight_file_data->local_link_data.tgt_indices + i, 1, COMM_INT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(temp_data->pointset_indices + i, 1, COMM_UINT, send_buffer,
+    yac_comm_pack(weight_file_data->local_link_data.pointset_indices + i, 1, COMM_UINT, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
-    yac_comm_pack(temp_data->weights + i * num_weights_per_link,
+    yac_comm_pack(weight_file_data->local_link_data.weights + i * num_weights_per_link,
                   num_weights_per_link, COMM_DBLE, send_buffer,
                   send_buffer_size, positions + io_proc_idx, comm);
   }
@@ -1540,13 +1547,13 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
     to_buffer += packed_size;
   }
 
-  char * weight_file_name = temp_data->weight_file_name;
-  struct link_data_tags tags = temp_data->tags;
-  free(temp_data->src_indices);
-  free(temp_data->tgt_indices);
-  free(temp_data->pointset_indices);
-  free(temp_data->weights);
-  free(temp_data);
+  char * weight_file_name = weight_file_data->local_link_data.weight_file_name;
+  struct link_data_tags tags = weight_file_data->local_link_data.tags;
+  free(weight_file_data->local_link_data.src_indices);
+  free(weight_file_data->local_link_data.tgt_indices);
+  free(weight_file_data->local_link_data.pointset_indices);
+  free(weight_file_data->local_link_data.weights);
+  free(weight_file_data);
 
   {
     struct temp_io_proc_data * temp_data;
@@ -1642,7 +1649,8 @@ void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
 
 void
 handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
-                              int *** global_indices) {
+                              int *** global_indices,
+                              struct temp_weight_file_data * weight_file_data) {
 
   //----------------------------------------
   // get links from interpolation plan stack
@@ -1688,22 +1696,32 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   // afterwards redistribute link data among io procs
   //--------------------------------------------------------------------------
 
-  struct temp_local_link_data * temp_data =
-    malloc(1 * sizeof(*temp_data));
-
-  temp_data->tags = interp_src->link_data_tags;
-  temp_data->num_links = num_links;
-  temp_data->num_weights_per_link = num_weights_per_link;
-  temp_data->src_indices = src_indices;
-  temp_data->tgt_indices = tgt_indices;
-  temp_data->pointset_indices = pointset_indices;
-  temp_data->weights = weights;
-  temp_data->weight_file_name = interp_src->weight_file_names[0];
-  temp_data->num_pointsets = interp_src->interp_data->num_pointsets;
-  temp_data->src_locations = interp_src->src_locations;
-  temp_data->tgt_location = interp_src->tgt_location;
-  temp_data->src_grid_name = yac_get_local_domain_name(interp_src->search);
-  temp_data->tgt_grid_name = yac_get_remote_domain_name(interp_src->search);
+  weight_file_data->local_link_data.tags =
+    interp_src->link_data_tags;
+  weight_file_data->local_link_data.num_links =
+    num_links;
+  weight_file_data->local_link_data.num_weights_per_link =
+    num_weights_per_link;
+  weight_file_data->local_link_data.src_indices =
+    src_indices;
+  weight_file_data->local_link_data.tgt_indices =
+    tgt_indices;
+  weight_file_data->local_link_data.pointset_indices =
+    pointset_indices;
+  weight_file_data->local_link_data.weights =
+    weights;
+  weight_file_data->local_link_data.weight_file_name =
+    interp_src->weight_file_name;
+  weight_file_data->local_link_data.num_pointsets =
+    interp_src->interp_data->num_pointsets;
+  weight_file_data->local_link_data.src_locations =
+    interp_src->src_locations;
+  weight_file_data->local_link_data.tgt_location =
+    interp_src->tgt_location;
+  weight_file_data->local_link_data.src_grid_name =
+    yac_get_local_domain_name(interp_src->search);
+  weight_file_data->local_link_data.tgt_grid_name =
+    yac_get_remote_domain_name(interp_src->search);
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;
@@ -1717,13 +1735,14 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   }
 
   unsigned * weight_file_meta_data =
-    malloc((5 + temp_data->num_pointsets) * sizeof(*weight_file_meta_data));
+    malloc((5 + weight_file_data->local_link_data.num_pointsets) *
+           sizeof(*weight_file_meta_data));
   weight_file_meta_data[0] = num_links;
   weight_file_meta_data[1] = num_weights_per_link;
-  weight_file_meta_data[2] = temp_data->num_pointsets;
+  weight_file_meta_data[2] = weight_file_data->local_link_data.num_pointsets;
   ((int*)weight_file_meta_data)[3] = min_tgt_index;
   ((int*)weight_file_meta_data)[4] = max_tgt_index;
-  for (unsigned i = 0; i < temp_data->num_pointsets; ++i)
+  for (unsigned i = 0; i < weight_file_data->local_link_data.num_pointsets; ++i)
     weight_file_meta_data[5+i] = num_links_per_point_set[i];
 
   free(num_links_per_point_set);
@@ -1731,10 +1750,11 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
 
   // reduce meta data
   yac_comm_allreduce_callback(weight_file_meta_data,
-                              5 + temp_data->num_pointsets, COMM_UINT,
-                              weight_file_meta_data_allreduce_op,
-                              temp_data->tags.allreduce_meta_data,
-                              interp_src->interp_data->halo_comm, temp_data,
+                              5 + weight_file_data->local_link_data.num_pointsets,
+                              COMM_UINT, weight_file_meta_data_allreduce_op,
+                              weight_file_data->local_link_data.tags.allreduce_meta_data,
+                              interp_src->interp_data->halo_comm,
+                              weight_file_data,
                               allreduce_weight_file_meta_data_callback,
                               MSG_PRIO_MIDDLE);
 
@@ -1780,11 +1800,14 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                      interp_src->tags.halo_exchange_recv,
                      (void***)global_indices, COMM_INT);
 
+  struct temp_weight_file_data * weight_file_data =
+    malloc(1 * sizeof(*weight_file_data));
+
   //-------------------------------------------
   // handle link data from interpolation stack
   //-------------------------------------------
 
-  handle_interp_stack_link_data(interp_src, global_indices);
+  handle_interp_stack_link_data(interp_src, global_indices, weight_file_data);
 
   // global indices are not needed anymore
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
