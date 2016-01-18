@@ -1640,44 +1640,9 @@ void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
                                     new_num_links_per_pointset[i];
 }
 
-static void
-write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
-
-  //--------------------------------------------------------------------------
-  // create input data for interpolation plan containing global source indices
-  //--------------------------------------------------------------------------
-
-  int *** global_indices =
-    malloc((interp_src->interp_data->num_subdomains + 1) *
-           sizeof(*global_indices));
-  global_indices[0] =
-    malloc(interp_src->interp_data->num_pointsets *
-           sizeof(**global_indices));
-  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-     if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
-        global_indices[0][i] =
-          malloc(
-           interp_src->interp_data->num_halo_recv_points_per_points_set[i] *
-           sizeof(***global_indices));
-     else
-        global_indices[0][i] = NULL;
-
-  struct domain * local_domain = yac_get_local_domain(interp_src->search);
-
-  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
-
-     global_indices[i+1] = malloc(interp_src->interp_data->num_pointsets *
-                                  sizeof(**global_indices));
-
-     for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
-        global_indices[i+1][j] =
-           (int*)yac_get_global_ids(local_domain, i, interp_src->src_locations[j]);
-  }
-
-  exchange_halo_data(interp_src->interp_data,
-                     interp_src->tags.halo_exchange_send,
-                     interp_src->tags.halo_exchange_recv,
-                     (void***)global_indices, COMM_INT);
+void
+handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
+                              int *** global_indices) {
 
   //----------------------------------------
   // get links from interpolation plan stack
@@ -1696,13 +1661,6 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                     &num_targets, &num_links_per_point_set,
                     &num_weights_per_link, &num_links_per_tgt, &src_indices,
                     &pointset_indices, &weights);
-
-  // global indices are not needed anymore
-  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-    free(global_indices[0][i]);
-  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
-    free(global_indices[i]);
-  free(global_indices);
 
   //-----------------------
   // gather local link data
@@ -1781,6 +1739,59 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                               MSG_PRIO_MIDDLE);
 
   free(weight_file_meta_data);
+}
+
+static void
+write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
+
+  //--------------------------------------------------------------------------
+  // create input data for interpolation plan containing global source indices
+  //--------------------------------------------------------------------------
+
+  int *** global_indices =
+    malloc((interp_src->interp_data->num_subdomains + 1) *
+           sizeof(*global_indices));
+  global_indices[0] =
+    malloc(interp_src->interp_data->num_pointsets *
+           sizeof(**global_indices));
+  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
+     if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
+        global_indices[0][i] =
+          malloc(
+           interp_src->interp_data->num_halo_recv_points_per_points_set[i] *
+           sizeof(***global_indices));
+     else
+        global_indices[0][i] = NULL;
+
+  struct domain * local_domain = yac_get_local_domain(interp_src->search);
+
+  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i) {
+
+     global_indices[i+1] = malloc(interp_src->interp_data->num_pointsets *
+                                  sizeof(**global_indices));
+
+     for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
+        global_indices[i+1][j] =
+           (int*)yac_get_global_ids(local_domain, i, interp_src->src_locations[j]);
+  }
+
+  exchange_halo_data(interp_src->interp_data,
+                     interp_src->tags.halo_exchange_send,
+                     interp_src->tags.halo_exchange_recv,
+                     (void***)global_indices, COMM_INT);
+
+  //-------------------------------------------
+  // handle link data from interpolation stack
+  //-------------------------------------------
+
+  handle_interp_stack_link_data(interp_src, global_indices);
+
+  // global indices are not needed anymore
+  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
+    free(global_indices[0][i]);
+  for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
+    free(global_indices[i]);
+  free(global_indices);
 }
 
 /**
