@@ -405,9 +405,13 @@ void yac_set_finish_callback_interpolation_method(struct interpolation_method **
                                                   void (*callback)(void * user_data),
                                                   void * user_data) {
 
-   while (method[1] != NULL) ++method;
+  if ((method == NULL) || (method[0] == NULL))
+    yac_internal_abort_message(
+      "ERROR(yac_set_finish_callback_interpolation_method): no interpolation "
+      "method defined", __FILE__, __LINE__);
+  while (method[1] != NULL) ++method;
 
-   method[0]->vtable->set_finish_callback(method[0], callback, user_data);
+  method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
 void yac_init_interpolation_method(struct interpolation_method * method,
