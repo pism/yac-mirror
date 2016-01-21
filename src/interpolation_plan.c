@@ -285,11 +285,22 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
                        unsigned ** num_links_per_tgt, int ** src_indices,
                        unsigned ** pointset_indices, double ** weights) {
 
+  *num_links_per_point_set =
+    calloc(num_pointsets, sizeof(**num_links_per_point_set));
+
   unsigned num_plans = 0;
 
   for (; plan_stack[num_plans] != NULL; ++num_plans);
   
-  if (num_plans == 0) return;
+  if (num_plans == 0) {
+
+    *num_weights_per_link = 0;
+    *num_links_per_tgt = NULL;
+    *src_indices = NULL;
+    *pointset_indices = NULL;
+    *weights = NULL;
+    return;
+  }
 
   //----------------------------
   // get results from plan stack
@@ -316,8 +327,6 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
   unsigned total_num_links = 0;
   unsigned max_num_weights_per_link = 0;
   unsigned num_tgt = 0;
-  *num_links_per_point_set =
-    calloc(num_pointsets, sizeof(**num_links_per_point_set));
 
   //------------------------------
   // make results plan independant
