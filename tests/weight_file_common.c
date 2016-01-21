@@ -79,10 +79,12 @@ void write_weight_file(char const * file_name, int const * src_id,
   int dim_weight_id[6];
 
   // define dimensions
-  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
-  if (status != NC_NOERR) handle_error(status);
+  if (num_links > 0) {
+    status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
+    if (status != NC_NOERR) handle_error(status);
+  }
   status = nc_def_dim(ncid, "num_src_fields", num_src_fields, &dim_weight_id[2]);
   if (status != NC_NOERR) handle_error(status);
   status = nc_def_dim(ncid, "max_loc_str_len", YAC_MAX_LOC_STR_LEN, &dim_weight_id[3]);
@@ -99,14 +101,16 @@ void write_weight_file(char const * file_name, int const * src_id,
       var_num_dst_per_fixed_value_id, var_dst_add_fixed_id;
 
   // define variables
-  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1, dim_weight_id + 2, &var_num_links_id);
-  if (status != NC_NOERR) handle_error(status);
+  if (num_links > 0) {
+    status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_def_var(ncid, "num_links_per_src_field", NC_INT, 1, dim_weight_id + 2, &var_num_links_id);
+    if (status != NC_NOERR) handle_error(status);
+  }
   status = nc_def_var(ncid, "src_locations", NC_CHAR, 2, &dim_weight_id[2],
                       &src_var_locs_id);
   if (status != NC_NOERR) handle_error(status);
@@ -133,10 +137,14 @@ void write_weight_file(char const * file_name, int const * src_id,
                            strlen(tgt_grid_name), tgt_grid_name);
   if (status != NC_NOERR) handle_error(status);
   {
-    char const * str_fixed[2] = {"FALSE", "TRUE"};
+    char const * str_logical[2] = {"FALSE", "TRUE"};
     status = nc_put_att_text(ncid, NC_GLOBAL, "contains_fixed_dst",
-                             strlen(str_fixed[num_fixed_values > 0]),
-                             str_fixed[num_fixed_values > 0]);
+                             strlen(str_logical[num_fixed_values > 0]),
+                             str_logical[num_fixed_values > 0]);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_put_att_text(ncid, NC_GLOBAL, "contains_links",
+                             strlen(str_logical[num_links > 0]),
+                             str_logical[num_links > 0]);
     if (status != NC_NOERR) handle_error(status);
   }
 
@@ -146,27 +154,29 @@ void write_weight_file(char const * file_name, int const * src_id,
 
   // write mapping data
 
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
+  if (num_links > 0) {
+    int * src_address = malloc(num_links * sizeof(*src_address));
+    int * tgt_address = malloc(num_links * sizeof(*tgt_address));
 
-  for (unsigned i = 0; i < num_links; i++) {
-    src_address[i] = src_id[i] + 1;
-    tgt_address[i] = tgt_id[i] + 1;
+    for (unsigned i = 0; i < num_links; i++) {
+      src_address[i] = src_id[i] + 1;
+      tgt_address[i] = tgt_id[i] + 1;
+    }
+
+    status = nc_put_var_int(ncid, var_src_add_id, src_address);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
+    if (status != NC_NOERR) handle_error(status);
+
+    free(src_address);
+    free(tgt_address);
+
+    status = nc_put_var_double(ncid, var_weight_id, weights);
+    if (status != NC_NOERR) handle_error(status);
+
+    status = nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field);
+    if (status != NC_NOERR) handle_error(status);
   }
-
-  status = nc_put_var_int(ncid, var_src_add_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  free(src_address);
-  free(tgt_address);
-
-  status = nc_put_var_double(ncid, var_weight_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_put_var_int(ncid, var_num_links_id, num_links_per_src_field);
-  if (status != NC_NOERR) handle_error(status);
 
   for (unsigned i = 0; i < num_src_fields; ++i) {
     char const * loc_str = yac_loc2str(src_locations[i]);
@@ -279,29 +289,56 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   status = nc_get_att_text(ncid, var_id, "dst_grid_name", tgt_grid_name);
   if (status != NC_NOERR) handle_error(status);
 
+  size_t str_link_len;
+  char * str_link;
+  var_id = NC_GLOBAL;
+  status = nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len);
+  if (status != NC_NOERR) handle_error(status);
+  str_link = malloc(str_link_len + 1);
+  str_link[str_link_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
+  if (status != NC_NOERR) handle_error(status);
+
+  unsigned contains_links;
+  if ((strlen("FALSE") == str_link_len) &&
+      !strncmp("FALSE", str_link, str_link_len))
+      contains_links = 0;
+  else if ((strlen("TRUE") == str_link_len) &&
+      !strncmp("TRUE", str_link, str_link_len))
+      contains_links = 1;
+  else
+    yac_internal_abort_message("ERROR(check_weight_file): invalid global "
+                               "attribute contains_links", __FILE__, __LINE__);
+  free(str_link);
+    
+
   // get number of links from file
-  size_t num_links;
-  status = nc_inq_dimid(ncid, "num_links", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_links);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_links == 0)
-    yac_internal_abort_message("ERROR(check_weight_file): no links defined",
-                               __FILE__, __LINE__);
+  size_t num_links = 0;
+  if (contains_links) {
+    status = nc_inq_dimid(ncid, "num_links", &dimid);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_dimlen(ncid, dimid, &num_links);
+    if (status != NC_NOERR) handle_error(status);
+    if (num_links == 0)
+      yac_internal_abort_message("ERROR(check_weight_file): no links defined",
+                                 __FILE__, __LINE__);
+  }
   if (ref_num_links != num_links)
     PUT_ERR("wrong number of links in weight file\n");
 
   // get number of source fields from file
-  size_t num_src_fields;
-  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_src_fields);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_src_fields == 0)
-      yac_internal_abort_message("ERROR(check_weight_file): no source fields",
-                                 __FILE__, __LINE__);
-  if (ref_num_src_fields != num_src_fields)
-    PUT_ERR("wrong number of source fields in weight file\n");
+  size_t num_src_fields = 0;
+  if (contains_links) {
+    status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_dimlen(ncid, dimid, &num_src_fields);
+    if (status != NC_NOERR) handle_error(status);
+    if (num_src_fields == 0)
+        yac_internal_abort_message("ERROR(check_weight_file): no source fields",
+                                   __FILE__, __LINE__);
+    if (ref_num_src_fields != num_src_fields)
+      PUT_ERR("wrong number of source fields in weight file\n");
+  }
 
   // get max location string length from file
   size_t max_loc_str_len;
@@ -344,25 +381,27 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   int * tgt_address_fixed = malloc(num_fixed_tgt * sizeof(*tgt_address_fixed));
 
   // read data
-  status = nc_inq_varid(ncid, "src_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
+  if (contains_links) {
+    status = nc_inq_varid(ncid, "src_address", &var_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_get_var_int(ncid, var_id, src_address);
+    if (status != NC_NOERR) handle_error(status);
 
-  status = nc_inq_varid(ncid, "dst_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_varid(ncid, "dst_address", &var_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_get_var_int(ncid, var_id, tgt_address);
+    if (status != NC_NOERR) handle_error(status);
 
-  status = nc_inq_varid(ncid, "remap_matrix", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_double(ncid, var_id, weights);
-  if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_varid(ncid, "remap_matrix", &var_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_get_var_double(ncid, var_id, weights);
+    if (status != NC_NOERR) handle_error(status);
 
-  status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, num_links_per_src_field);
-  if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_get_var_int(ncid, var_id, num_links_per_src_field);
+    if (status != NC_NOERR) handle_error(status);
+  }
 
   status = nc_inq_varid(ncid, "src_locations", &var_id);
   if (status != NC_NOERR) handle_error(status);
@@ -403,33 +442,43 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   }
 
   // check data
-  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
-    if (ref_src_address[i] != src_address[i] - 1)
-      PUT_ERR("wrong src_address\n");
   if ((strlen(ref_src_grid_name) != src_grid_name_len) ||
       strncmp(ref_src_grid_name, src_grid_name, src_grid_name_len))
     PUT_ERR("wrong src_grid_name\n");
-  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
-    if (ref_tgt_address[i] != tgt_address[i] - 1)
-      PUT_ERR("wrong tgt_address\n");
   if ((strlen(ref_tgt_grid_name) != tgt_grid_name_len) ||
       strncmp(ref_tgt_grid_name, tgt_grid_name, tgt_grid_name_len))
     PUT_ERR("wrong tgt_grid_name\n");
-  for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
-    if (fabs(ref_weights[i] - weights[i]) > 1e-10)
-      PUT_ERR("wrong weight\n");
-  for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
-    if (ref_num_links_per_src_field[i] != num_links_per_src_field[i])
-      PUT_ERR("wrong number of links per source field\n");
+
+  if (contains_links != (ref_num_links > 0)) {
+    PUT_ERR("file contains links, but reference data does not\n");
+  } else if (contains_links) {
+    for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+      if (ref_src_address[i] != src_address[i] - 1)
+        PUT_ERR("wrong src_address\n");
+    if ((strlen(ref_src_grid_name) != src_grid_name_len) ||
+        strncmp(ref_src_grid_name, src_grid_name, src_grid_name_len))
+      PUT_ERR("wrong src_grid_name\n");
+    for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+      if (ref_tgt_address[i] != tgt_address[i] - 1)
+        PUT_ERR("wrong tgt_address\n");
+    if ((strlen(ref_tgt_grid_name) != tgt_grid_name_len) ||
+        strncmp(ref_tgt_grid_name, tgt_grid_name, tgt_grid_name_len))
+      PUT_ERR("wrong src_grid_name\n");
+    for (unsigned i = 0; i < MIN(num_links, ref_num_links); ++i)
+      if (fabs(ref_weights[i] - weights[i]) > 1e-10)
+        PUT_ERR("wrong weight\n");
+    for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
+      if (ref_num_links_per_src_field[i] != num_links_per_src_field[i])
+        PUT_ERR("wrong number of links per source field\n");
+  }
   for (unsigned i = 0; i < MIN(num_src_fields, ref_num_src_fields); ++i)
     if (ref_src_locations[i] != src_locations[i])
       PUT_ERR("wrong source location\n");
   if (ref_tgt_location != tgt_location) PUT_ERR("wrong target location\n");
 
-  if (contains_fixed_dst != (ref_num_fixed_values > 0))
-    PUT_ERR("wrong target location\n");
-
-  if ((contains_fixed_dst && (ref_num_fixed_values > 0))) {
+  if (contains_fixed_dst != (ref_num_fixed_values > 0)) {
+    PUT_ERR("file contains fixed target data, but reference data does not\n");
+  } else if (contains_fixed_dst) {
     if (ref_num_fixed_values != num_fixed_values) {
       PUT_ERR("wrong number of fixed values\n");
     } else {
