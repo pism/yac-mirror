@@ -1,5 +1,7 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
+import java.util.regex.Pattern;
+
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
@@ -13,6 +15,7 @@ import javax.swing.text.DefaultFormatterFactory;
 import javax.swing.text.NumberFormatter;
 
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
+import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -34,8 +37,10 @@ public class TimestepTab extends AbstractTab {
 	
 	private JComboBox<String> operationList;
 
-	private JFormattedTextField sourceTimeLagInputField;
-	private JFormattedTextField targetTimeLagInputField;
+	//private JFormattedTextField sourceTimeLagInputField;
+	private JTextField targetTimeLagInputField;
+	private JTextField sourceTimeLagInputField;
+
 
 	public TimestepTab(String dialogDescription, TransientCouple transientCouple, TimestepUnit timestepUnit) {
 		super(dialogDescription, transientCouple);
@@ -44,13 +49,20 @@ public class TimestepTab extends AbstractTab {
 		createLayout();
 	}
 	
+	private Timelag BuildTimelag(Object Timelagvalue){
+		String source =  Timelagvalue.toString();
+		boolean matcher = Pattern.matches(".*\\D.*", source);
+		Timelag newTimeLag = new Timelag(source,matcher);
+		return newTimeLag;
+	}
+	
 	public void collectData() {
 		Object sourceValue = sourceTimestepInputField.getValue();
 		Object targetValue = targetTimestepInputField.getValue();
 		Object couplingPeriodValue = couplingPeriodInputField.getValue();
 		
-		int sourceTimeLagValue = ((Number) sourceTimeLagInputField.getValue()).intValue();
-		int targetTimeLagValue = ((Number) targetTimeLagInputField.getValue()).intValue();
+		Object sourceTimeLagValue =  sourceTimeLagInputField.getText();
+		Object targetTimeLagValue =  targetTimeLagInputField.getText();
 		
 		timestep.setSource(sourceValue.toString());
 		timestep.setTarget(targetValue.toString());
@@ -58,8 +70,8 @@ public class TimestepTab extends AbstractTab {
 
 		timestep.setCouplingOperation((String) operationList.getSelectedItem());
 		
-		timestep.setSourceTimeLag(sourceTimeLagValue);
-		timestep.setTargetTimeLag(targetTimeLagValue);
+		timestep.setSourceTimeLag((String)sourceTimeLagValue);
+		timestep.setTargetTimeLag((String)targetTimeLagValue);
 	}
 	
 	@Override
@@ -69,6 +81,7 @@ public class TimestepTab extends AbstractTab {
 		
 		switch (timestepUnit) {
 		case ISO_FORMAT:
+			
 		case STRING:
 			DefaultFormatter defFormatter = new DefaultFormatter();
 			defFormatter.setOverwriteMode(false);
@@ -171,7 +184,26 @@ public class TimestepTab extends AbstractTab {
 
 		operationList.setSelectedItem(timestep.getCouplingOperation().toString());
 
-		sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
-		targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
+		//setTimeLagInputField(sourceTimeLagInputField);
+		setSourceTimeLagInputField(sourceTimeLagInputField);
+		setTargetTimeLagInputField(targetTimeLagInputField);
+
+	}
+
+	///////by Junpei Xu
+	private void setSourceTimeLagInputField(JTextField timeLagField){
+		
+//		if(timestep.getSourceTimeLag().isTimelagTypeString())
+			timeLagField.setText(timestep.getSourceTimeLag());
+//		else
+//			timeLagField.setText(new Integer(timestep.getSourceTimeLag().getTimeLagValue()).toString());
+	}
+	
+	private void setTargetTimeLagInputField(JTextField timeLagField){
+		
+//		if(timestep.getTargetTimeLag().isTimelagTypeString())
+			timeLagField.setText(timestep.getTargetTimeLag());
+//		else
+//			timeLagField.setText(new Integer(timestep.getTargetTimeLag().getTimeLagValue()).toString());
 	}
 }

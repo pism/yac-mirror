@@ -7,6 +7,7 @@ import de.mpg.mpimet.yacgui.xml.Calendar;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.Dom;
+import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;
@@ -35,8 +36,8 @@ public class Default {
 	public static final String TIMESTEP_TARGET = "10";
 	public static final String COUPLING_PERIOD = "60";
 	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.ACCUMULATE;
-	public static final int SOURCE_TIMELAG = 0;
-	public static final int TARGET_TIMELAG = 0;
+	public static final String SOURCE_TIMELAG = "0";
+	public static final String TARGET_TIMELAG = "0";
 
 	public static final Double MASK_VALUE = null;
 
