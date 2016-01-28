@@ -93,6 +93,9 @@ getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt);
 struct _julianday*
 getJulianDayFromDateTime(struct _datetime* dt, struct _julianday* jd);
 
+struct _datetime*
+getDateTimeFromJulianDay(struct _julianday* jd, struct _datetime* dt);
+
 compare_return_val
 getDateTimeIsInRange(struct _datetime* dtRef, struct _datetime* dtStart, struct _datetime* dtEnd);
 

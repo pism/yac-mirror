@@ -634,7 +634,8 @@ _match:
 	    int _ms;
             int _seconds;            
             div_t _split;
-            
+
+	    strncpy( _du_second, ts, (size_t)(te-ts));
             if (strstr(_du_second,"."))
 	      {
 		_du_ms = (strstr(_du_second,".")+1);
@@ -670,7 +671,7 @@ _match:
             duObj->second = _seconds - duObj->minute * 60;
 	  }
 	break;
-#line 674 "mtime_iso8601.c"
+#line 675 "mtime_iso8601.c"
 		}
 	}
 
@@ -683,7 +684,7 @@ _again:
 	_out: {}
 	}
 
-#line 557 "mtime_iso8601.rl"
+#line 558 "mtime_iso8601.rl"
 
     
 }

@@ -10,7 +10,6 @@ noinst_PROGRAMS =       \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
 	toy_mpiom_ocn.x       \
-	task_list.x           \
 	config_xml_example.x  \
 	explore_patch_recovery.x \
 	perf_toy_icon.x       \
@@ -43,7 +42,8 @@ EXTRA_DIST=             \
 	dummy_io_c.c          \
 	dummy_ocean.F90       \
 	dummy_ocean_c.c       \
-	toy_coupling.c
+	toy_coupling.c        \
+	toy_common.h
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
@@ -86,8 +86,6 @@ dummy_atmosphere_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 dummy_io_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
-
-task_list_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
@@ -132,8 +130,6 @@ dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
 dummy_io_c_x_SOURCES = dummy_io_c.c
 
 dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
-
-task_list_x_SOURCES = task_list.c ../tests/tests.c
 
 config_xml_example_x_SOURCES = config_xml_example.c
 

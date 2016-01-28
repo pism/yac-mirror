@@ -65,13 +65,13 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
@@ -92,20 +92,20 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="fixed_value" user_value="-2.0"/>
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-                        </transient_couple>
+                         </transient_couple>
                         
                         <transient_couple transient_id="3">
                                 <source component_ref="2" transient_grid_ref="3" />
@@ -118,14 +118,17 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="n-nearest_neighbor" n="1"/>
-                                        <interpolation method="fixed_value" user_value="999.0"/>
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                 </interpolation_requirements>
                                 <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
@@ -133,7 +136,7 @@
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-                        </transient_couple>
+                         </transient_couple>
                         
                         <transient_couple transient_id="4">
                                 <source component_ref="2" transient_grid_ref="4" />
@@ -146,21 +149,24 @@
                                         <target_timelag>0</target_timelag>
                                 </timestep>
                                 <interpolation_requirements
-                                        interpolation_done_by="1" use_source_mask="true"
+                                        use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="conservative"
                                                 enforced_conservation="true"
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
-                                        <interpolation method="n-nearest_neighbor" n="1"/>
-                                        <interpolation method="fixed_value" user_value="999.0"/>
+                                        <interpolation method="patch_recovery"
+                                                polynomial_order="3"
+                                                gauss_order="7"
+                                                extend_source_patch="1"
+                                                allow_extrapolation="0" />
                                 </interpolation_requirements>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
-                        </transient_couple>
+                         </transient_couple>
                  </couple>
 
         </couples>

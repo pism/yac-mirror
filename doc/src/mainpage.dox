@@ -4,7 +4,7 @@
 
 <h2>Autors</h2>
 
-Moritz Hanke, Rene Redler, Teresa Holfeld
+Moritz Hanke, Rene Redler
 
 <h2>Copyright</h2>
 
@@ -25,6 +25,14 @@ GNU General Public License for more details.
 You should have received a copy (COPYING) of the GNU General Public License
 along with YAC. If not, see <http://www.gnu.org/licenses/gpl.txt>.
 
+<h2>Code Availability</h2>
+
+Tagged versions of the software are available upon request. Please contact
+
+Moritz Hanke ( hanke at dkrz.de ) or
+Rene Redler ( rene.redler at mpimpet.mpg.de )
+
+and provide your name, institution and a few lines describing your intention with yac.
 
 <h2>Rationale</h2>
 
@@ -56,7 +64,6 @@ OASIS4 we stick to the following:</p>
         Internally, grid information and exchange fields are handled as double.<br />
         Fortran reals are converted to double precision before delivering it to the C world.<br />
         </dd>
-
 </dl>
 
 <h2>Software Design</h2>

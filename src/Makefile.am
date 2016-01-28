@@ -43,6 +43,8 @@ libyac_a_SOURCES =                              \
         bisection_search.c                      \
         bnd_circle.c                            \
         bucket_search.c                         \
+        bucket_search.h                         \
+        cfortran.h                              \
         check_overlap.c                         \
         clipping.c                              \
         clipping.h                              \
@@ -75,6 +77,7 @@ libyac_a_SOURCES =                              \
         field_interpolation_gen_tgt.c           \
         field_interpolation_gen_tgt.h           \
         find_overlapping_cells.c                \
+        geometry.h                              \
         geometry_tools.c                        \
         global_search.c                         \
         global_search.h                         \
@@ -127,6 +130,7 @@ libyac_a_SOURCES =                              \
         points.c                                \
         points.h                                \
         quicksort.c                             \
+        search.h                                \
         sphere_part.c                           \
         sphere_part.h                           \
         utils.c                                 \
@@ -136,10 +140,11 @@ libyac_a_SOURCES =                              \
         yac_finalize.c                          \
         yac_redirstdout.c                       \
         yac_send.c                              \
+        yacpar.h                                \
         xml/config_xml.c                        \
         xml/config_xml.h                        \
         xml/interpolation_enum.c                \
-        xml/interpolation_enum.c
+        xml/interpolation_enum.h
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
@@ -151,3 +156,7 @@ AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
 yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
+
+EXTRA_DIST = \
+	xml/interpolation.xml
+

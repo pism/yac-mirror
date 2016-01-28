@@ -70,7 +70,7 @@ unsigned yac_get_number_of_quadrature_points ( unsigned order ) {
 static unsigned const num_polynomial_coefficients[4] = {1,4,10,20};
 
 unsigned yac_get_num_polynomial_coefficients ( unsigned order ) {
-  if ( order < 0 || order > 3 ) {
+  if ( order > 3 ) {
     printf ( "Polynom order %i not supported.\n", order );
     yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
@@ -552,7 +552,7 @@ void yac_set_polynomial_terms ( unsigned order, unsigned num_rows,
 
   unsigned i;
 
-  if ( order < 0 || order > 3 )
+  if ( order > 3 )
      yac_internal_abort_message ( "ERROR: polynomial order not in the range 0 <= order <= 3 ", __FILE__, __LINE__ );
 
   for ( i = 0; i < num_rows; ++i )
@@ -733,6 +733,11 @@ void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
 
   for ( n = 0; n < num_cells; ++n ) {
      weight[n] = 0.0;
+#ifdef _CRAYC
+#if (_RELEASE_MAJOR == 8) && (_RELEASE_MINOR == 3)
+#pragma _CRI novector
+#endif
+#endif
      for ( i = 0; i < num_gausspoints[n]; ++i )
         weight[n] += MinvPT[offset[n]+i];
   }
@@ -751,7 +756,8 @@ double yac_patch_P0value ( unsigned num_cells, double *PtMinvPT, double *fi ) {
 double yac_patch_value_alt1 ( unsigned num_points, unsigned num_coeff,
                               double *Pt, double *PT, double *fi ) {
 
-  unsigned k, n, info;
+  unsigned k, n;
+  int info;
   double value = 0.0;
 
   double P[num_points*num_coeff];

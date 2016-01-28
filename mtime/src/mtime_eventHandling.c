@@ -252,6 +252,9 @@ newEvent(const char* _en,
   EVENTID = EVENTID + 1;
   e->eventId = EVENTID;
 
+  /* Last evaluation date */
+  e->eventsLastEvaluationDateTime = NULL;
+  
   /* Start Date. */
   if (_eventFirstDT)
     e->eventFirstDateTime = newDateTime(_eventFirstDT);
@@ -533,6 +536,8 @@ deallocateEvent(struct _event* e)
           e->eventName = NULL;
        }
 
+      if (e->eventsLastEvaluationDateTime != NULL)
+	deallocateDateTime(e->eventsLastEvaluationDateTime);
       deallocateDateTime(e->eventReferenceDateTime);
       deallocateDateTime(e->eventFirstDateTime);
       deallocateDateTime(e->eventLastDateTime);
@@ -651,152 +656,181 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
 bool
 isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct _timedelta* plus_slack, struct _timedelta* minus_slack)
 {
-  if ((event != NULL ) && (current_dt != NULL)){ // allowed slacks can be NULL.
- 
- 
+  
+  if ((event != NULL ) && (current_dt != NULL)) { // allowed slacks can be NULL.
+    
+    /* If Event has been triggered for a datetime and checkd once again return that state */
+    
+    if (event->eventsLastEvaluationDateTime != NULL)
+      {
+	//	fprintf(stderr, "LK test: check for equality ...\n");
+	//	{
+	//	  char trigger_time[MAX_DATETIME_STR_LEN];
+	  //	  datetimeToString(current_dt, trigger_time);
+	  //	  fprintf(stderr, "LK test: test     time %s ...\n", trigger_time);	
+	//	  memset(trigger_time, 0, (size_t) MAX_DATETIME_STR_LEN);
+	//	  datetimeToString(event->eventsLastEvaluationDateTime, trigger_time);
+	//	  fprintf(stderr, "LK test: evaluate time %s ...\n", trigger_time);	
+	//	}
+	if (compareDatetime(current_dt, event->eventsLastEvaluationDateTime) == equal_to)
+	  {
+	    //	    fprintf(stderr, "LK test: return true ...\n");
+	    return true;
+	  }
+      }
+    
+    /* Reset flags. */
+    event->triggerCurrentEvent        = false;
 
-  /* Reset flags. */
-  event->triggerCurrentEvent        = false;
-
-  event->eventisFirstInDay          = false;
-  event->eventisFirstInMonth        = false;
-  event->eventisFirstInYear         = false;
-  event->eventisLastInDay           = false;
-  event->eventisLastInMonth         = false;
-  event->eventisLastInYear          = false;
-
-
+    event->eventisFirstInDay          = false;
+    event->eventisFirstInMonth        = false;
+    event->eventisFirstInYear         = false;
+    event->eventisLastInDay           = false;
+    event->eventisLastInMonth         = false;
+    event->eventisLastInYear          = false;
    
-  //++++++++ Events trigger [start-end]. Slack is ignored outside this range. ++++++++++//
-  /* If current_dt is yet not in trigger range, Return on false. */
-  if (compareDatetime(current_dt,event->eventFirstDateTime) == less_than)
-    return false;
-  /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime. Return on false. */
-  if (event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than))
-    {
-      /* If current_dt > event->eventLastDateTime and the event has never triggered, event->lastEventWasFinal should stay false. */
-      if(!event->nextEventIsFirst)
-        event->lastEventWasFinal = true;  //No further trigger possible.
-
+    //++++++++ Events trigger [start-end]. Slack is ignored outside this range. ++++++++++//
+    /* If current_dt is yet not in trigger range, Return on false. */
+    if (compareDatetime(current_dt,event->eventFirstDateTime) == less_than)
       return false;
-    }
+    /* If last date is defined, check if current_dt is ahead of event->eventLastDateTime. Return on false. */
+    if (event->eventLastDateTime && (compareDatetime(current_dt,event->eventLastDateTime) == greater_than))
+      {
+	/* If current_dt > event->eventLastDateTime and the event has never triggered, event->lastEventWasFinal should stay false. */
+	if(!event->nextEventIsFirst)
+	  event->lastEventWasFinal = true;  //No further trigger possible.
+	
+	return false;
+      }
 
 
-  /* In case the current_dt is ahead of event->triggerNextEventDateTime, we need to update the event->triggerNextEventDateTime 
-     to the next possible trigger time or else the events will never trigger. */
-  if (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, NULL) == greater_than)
-       {
-	     /* Get the first trigger time and update. */
-             struct _timedelta* modulo_td = newTimeDelta(initDummyTDString);
-             moduloTimeDeltaFromDateTime(event->triggerNextEventDateTime, event->eventInterval, current_dt, modulo_td);
-             addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
-             /* Cleanup. */
-             deallocateTimeDelta(modulo_td);
-       }
+    /* In case the current_dt is ahead of event->triggerNextEventDateTime, we need to update the event->triggerNextEventDateTime 
+       to the next possible trigger time or else the events will never trigger. */
+    if (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, NULL) == greater_than)
+      {
+	/* Get the first trigger time and update. */
+	struct _timedelta* modulo_td = newTimeDelta(initDummyTDString);
+	moduloTimeDeltaFromDateTime(event->triggerNextEventDateTime, event->eventInterval, current_dt, modulo_td);
+	addTimeDeltaToDateTime(current_dt,modulo_td,event->triggerNextEventDateTime);
+	/* Cleanup. */
+	deallocateTimeDelta(modulo_td);
+      }
 
+    /* Check if trigger time is now. Trigger allowed with a slack provided [start-end] condition is met. */
+    if( (!event->lastEventWasFinal) && (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, minus_slack) == equal_to) )
+      {
+	/* If current Datetime is equal to next trigger datetime, Event is active. */
+	
+	/* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
+	/* If previous triggered event had a different day/month/year, this event must be FirstIn* */
+	if( (event->nextEventIsFirst == true) || (iseventNextInNextDays(event) == true))
+	  {
+	    event->eventisFirstInDay = true;
+	  }
+	if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
+	  {
+	    event->eventisFirstInMonth = true;
+	  }
+	if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
+	  {
+	    event->eventisFirstInYear = true;
+	  }
+	
+	/* Set previous-triggered-datetime to now. */
+	replaceDatetime(current_dt, event->triggeredPreviousEventDateTime);
 
+	int cmp_val_flag = -128;
+	struct _datetime* tmp_dt = newDateTime(initDummyDTString);
 
-  /* Check if trigger time is now. Trigger allowed with a slack provided [start-end] condition is met. */
-  if( (!event->lastEventWasFinal) && (isTriggerTimeInRange(current_dt, event->triggerNextEventDateTime, plus_slack, minus_slack) == equal_to) )
-    {
-      /* If current Datetime is equal to next trigger datetime, Event is active. */
-
-
-      /* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
-      /* If previous triggered event had a different day/month/year, this event must be FirstIn* */
-      if( (event->nextEventIsFirst == true) || (iseventNextInNextDays(event) == true))
-	{
-	  event->eventisFirstInDay = true;
-	}
-      if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
-	{
-	  event->eventisFirstInMonth = true;
-	}
-      if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
-	{
-	  event->eventisFirstInYear = true;
-	}
-
-      /* Set previous-triggered-datetime to now. */
-      replaceDatetime(current_dt, event->triggeredPreviousEventDateTime);
-
-
-      int cmp_val_flag = -128;
-      struct _datetime* tmp_dt = newDateTime(initDummyDTString);
-      /* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
-         if current_dt + eventInterval > eventLastDateTime */
-      if ( 
+	/* Set the new next-trigger datetime. If eventLastDateTime is defined, then update should not happen
+	   if current_dt + eventInterval > eventLastDateTime */
+	if ( 
             !( event->eventLastDateTime 
                && 
                ( 
-                 ( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), 
-                                                         event->eventLastDateTime, 
-                                                         NULL,
-							 minus_slack
-                                                       )
-                 ) == greater_than 
-               )
-             )
-         ) 
-        {
-          addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
-        }
-      else
-        event->lastEventWasFinal = true;
+		( cmp_val_flag = isTriggerTimeInRange ( addTimeDeltaToDateTime(current_dt, event->eventInterval,tmp_dt), 
+							event->eventLastDateTime, 
+							NULL,
+							minus_slack
+							)
+		  ) == greater_than 
+		 )
+	       )
+	     ) 
+	  {
+	    addTimeDeltaToDateTime(event->triggerNextEventDateTime,event->eventInterval,event->triggerNextEventDateTime);
+	  }
+	else
+	  event->lastEventWasFinal = true;
+	
+	deallocateDateTime(tmp_dt); // Cleanup.
+	
+	/* Set event.*/
+	event->triggerCurrentEvent = true;      
 
 
-      deallocateDateTime(tmp_dt); // Cleanup.
-
-      /* Set event.*/
-      event->triggerCurrentEvent = true;      
-
-
-      /* If the future event (not the current event being triggered) has a different day/month/year, current event must be LastIn*.
-         Notice that triggerNextEventDateTime is now the FUTURE event after the update above. */
-      if(
-	      (	event->eventLastDateTime 
+	/* If the future event (not the current event being triggered) has a different day/month/year, current event must be LastIn*.
+	   Notice that triggerNextEventDateTime is now the FUTURE event after the update above. */
+	if (
+	    (	event->eventLastDateTime 
 		&& 
 		(cmp_val_flag == greater_than)
-	      ) 
-	      || 
-	      (iseventNextInNextDays(event) == true)
-        )
-	{
-	  event->eventisLastInDay = true;
-	}
-      
-      if(
-              ( event->eventLastDateTime 
-                && 
-                (cmp_val_flag == greater_than)
+		) 
+	    || 
+	    (iseventNextInNextDays(event) == true)
+	    )
+	  {
+	    event->eventisLastInDay = true;
+	  }
+	
+	if(
+	   ( event->eventLastDateTime 
+	     && 
+	     (cmp_val_flag == greater_than)
+	     )
+	   ||
+	   (iseventNextInNextMonths(event) == true))
+	  {
+	    event->eventisLastInMonth = true;
+	  }
+	
+	if (
+	    ( event->eventLastDateTime 
+	      && 
+	      (cmp_val_flag == greater_than)
               )
-              ||
-              (iseventNextInNextMonths(event) == true))
-	{
-	  event->eventisLastInMonth = true;
-	}
+	    || 
+	    (iseventNextInNextYears(event) == true))
+	  {
+	    event->eventisLastInYear = true;
+	  }
 
-      if(
-              ( event->eventLastDateTime 
-                && 
-                (cmp_val_flag == greater_than)
-              )
-              || 
-              (iseventNextInNextYears(event) == true))
-	{
-	  event->eventisLastInYear = true;
-	}
+	/* Reset indicating this is no longer true. */
+	event->nextEventIsFirst = false;
 
-      /* Reset indicating this is no longer true. */
-      event->nextEventIsFirst = false;
+	if (event->eventsLastEvaluationDateTime == NULL)
+	  {
+	    event->eventsLastEvaluationDateTime = newDateTime(initDummyDTString);
+	  }
+	//	fprintf(stderr, "LK test: copy ...\n");
+	event->eventsLastEvaluationDateTime = replaceDatetime(current_dt, event->eventsLastEvaluationDateTime);
+	//	{
+	//	  char trigger_time[MAX_DATETIME_STR_LEN];
+	  //	  datetimeToString(current_dt, trigger_time);
+	  //	  fprintf(stderr, "LK test: trigger  time %s ...\n", trigger_time);	
+	//	  datetimeToString(event->eventsLastEvaluationDateTime, trigger_time);
+	//	  fprintf(stderr, "LK copy: evaluate time %s ...\n", trigger_time);	
+	//	}
+	//	fprintf(stderr, "LK test: return true ...\n");
 
-      return true;
-    }
+	return true;
+      }
 
-  return false;
-}
-else
-  return false;
+    return false;
+  }
+  else
+
+    return false;
 }
 
 

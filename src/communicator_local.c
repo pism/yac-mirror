@@ -1430,13 +1430,6 @@ static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                 allgather_allreduce_data_callback, priority);
 }
 
-static void allgather_barrier_data_callback(struct communicator * comm,
-                                              struct comm_message msg,
-                                              void * user_data) {
-
-  
-}
-
 static void comm_barrier_callback_local(unsigned tag,
                                         struct communicator * comm,
                                         void * user_data,

@@ -76,7 +76,7 @@ typedef struct Yac_xml_element_info {
 
 /// enum for time unit
 typedef enum Yac_xml_time_unit {
-   T_SECOND, T_MINUTE, T_HOUR, T_DAY, T_MONTH, T_YEAR, T_MILLISECOND
+  T_MILLISECOND, T_SECOND, T_MINUTE, T_HOUR, T_DAY, T_MONTH, T_YEAR, T_ISO_FORMAT
 } yac_xml_timestep_unit;
 
 /// enum for time yac_xml_operation in coupling period
@@ -876,6 +876,63 @@ int yac_xml_get_target_timestep(const int couple_index,
  * @returns content of \<coupling_period\> element in \<timestep\> element
  */
 int yac_xml_get_coupling_period(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets the source timestep given in ISO Format of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns value of \<source\> element in \<timestep\> element
+ */
+char * yac_xml_get_source_isotimestep(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets the target timestep given in ISO Format of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns value of \<target\> element in \<timestep\> element
+ */
+char * yac_xml_get_target_isotimestep(const int couple_index,
+      const int transient_couple_index);
+
+/**
+ * Gets coupling period given in ISO Format of given transient couple in given couple.
+ *
+ * Make sure that couple_index is in range of [0,n) where n is the number of
+ * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
+ * exceeds this range, an error will be thrown.
+ *
+ * Make sure that transient_couple_index is in range of [0,m) where m is the
+ * number of transient_couples, e.g. retrieved by
+ * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
+ * range, an error will be thrown.
+ *
+ * @param couple_index           index specifying a \<couple\> element, [0,n)
+ * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
+ * @returns content of \<coupling_period\> element in \<timestep\> element
+ */
+char * yac_xml_get_isocoupling_period(const int couple_index,
       const int transient_couple_index);
 
 /**

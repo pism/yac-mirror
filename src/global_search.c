@@ -2046,12 +2046,10 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
 
    search = malloc(1 * sizeof(*search));
 
-   unsigned comm_rank, domain_rank, domain_size;
+   unsigned domain_size;
    struct communicator * domain_comm;
 
-   comm_rank = yac_get_comm_rank(comm);
    domain_comm = yac_get_domain_comm(local_domain);
-   domain_rank = yac_get_comm_rank(domain_comm);
    domain_size = yac_get_comm_size(domain_comm);
 
    // generate tags

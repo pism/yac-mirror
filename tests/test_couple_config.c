@@ -504,7 +504,7 @@ int main (void) {
       char * weight_file_name = "weight_file.nc";
 
       // delete weight file if it extists
-      unlink(weight_file_name);
+      if (rank == 0) unlink(weight_file_name);
 
       coupling_fields[0] = yac_coupling_field_new(field_name, component_id,
                                                   &domain, point_sets, NULL, 1);
@@ -516,11 +516,12 @@ int main (void) {
       MPI_Barrier(MPI_COMM_WORLD);
 
       // check whether weight file exists
-      if (access(weight_file_name, F_OK ) == -1)
-        PUT_ERR("weight file is missing\n");
-
-      // delete weight file if it extists
-      unlink(weight_file_name);
+      if (rank == 0) {
+        if (access(weight_file_name, F_OK ) == -1)
+          PUT_ERR("weight file is missing\n");
+        // delete weight file if it extists
+        unlink(weight_file_name);
+      }
 
       yac_coupling_field_delete(coupling_fields[0]);
       yac_free_points(&points);

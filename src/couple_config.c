@@ -893,6 +893,18 @@ void generate_transient(struct domain_pair_couple * domain_pair,
     case (T_HOUR):
       time_unit = C_HOUR;
       break;
+    case (T_DAY):
+      time_unit = C_DAY;
+      break;
+    case (T_MONTH):
+      time_unit = C_MONTH;
+      break;
+    case (T_YEAR):
+      time_unit = C_YEAR;
+      break;
+    case (T_ISO_FORMAT):
+      time_unit = C_ISO_FORMAT;
+      break;
     default:
       time_unit = 0;
       yac_internal_abort_message ( "ERROR in xml configuration file: unsupported time unit", __FILE__, __LINE__ );
@@ -910,23 +922,58 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   // generate an event
 
-  int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
-  int timestep;
-  int timelag;
-
-  if ( curr_transient->type == SRC ) {
-      timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
-      timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
-  } else {
-      timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
-      timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
-  }
-
   yac_event_init(&(curr_transient->event_id));
 
-  yac_event_add(curr_transient->event_id, timestep, period, time_unit,
-                timelag, reduction_operation,
-                yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+  int timelag;
+  void *timestepPtr;
+  void *periodPtr;
+
+  if ( time_unit == C_ISO_FORMAT) {
+
+      char *timestep;
+      char *period;
+
+      if ( curr_transient->type == SRC ) {
+	  timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
+      } else {
+          timestep = yac_xml_get_target_isotimestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
+      }
+
+      period = yac_xml_get_isocoupling_period(couple_idx, transient_idx);
+
+      timestepPtr = timestep;
+      periodPtr = period;
+
+
+      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
+                    timelag, reduction_operation,
+                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+
+  } else {
+
+      int timestep;
+      int period;
+
+      if ( curr_transient->type == SRC ) {
+          timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
+      } else {
+	  timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+          timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
+      }
+
+      period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+
+      timestepPtr = &timestep;
+      periodPtr = &period;
+
+      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
+                    timelag, reduction_operation,
+                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+
+  };
 
   yac_xml_free_xml_string(transient_name);
 
@@ -1742,9 +1789,6 @@ static void determine_unique_field_interpolation_configs() {
       }
 
       if (local_comp_root_rank == yac_get_comm_rank(comm)) {
-
-        unsigned num_remote_ranks = yac_get_num_remote_domain_ranks(search);
-        unsigned const * remote_ranks = yac_get_remote_domain_ranks(search);
 
         struct temp_field_interpolation_config_idx_data * temp_data =
           malloc(1 * sizeof(*temp_data));
