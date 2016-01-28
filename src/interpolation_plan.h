@@ -106,6 +106,21 @@ void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_ele
                                                    unsigned num_pointsets);
 
 /**
+ * generates an interpolation plan that consists of multiple individual
+ * interpolation plans
+ * @param[in,out] plan      interpolation plan element
+ * @param[in]     num_plans number of entries in plans
+ * @param[in]     plans     array containing num_plans interpolation plan
+ *                          elements that are to be combined into on
+ *                          interpolation plan element
+ * @remark the entries in plans will be used by the generated interpolation plan
+ *         element and will automatically be free when this element is freed
+ */
+void yac_init_interpolation_plan_element_collection(struct interpolation_plan_element * plan,
+                                                    unsigned num_plans,
+                                                    struct interpolation_plan_element ** plans);
+
+/**
  * does an interpolation based on interpolation plans on the stack
  *
  * @param[in]  plan_stack  stack containing all interpolation plans to be executed\n
