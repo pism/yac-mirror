@@ -53,6 +53,7 @@ struct interpolation_plan_element {
                          int ** src_indices_per_plan,
                          unsigned ** pointset_indices_per_plan,
                          double ** weights_per_plan);
+   unsigned (*get_num_fixed_values)(struct interpolation_plan_element ** plan_stack);
    void (*get_fixed_data)(struct interpolation_plan_element ** plan_stack,
                           int const * global_ids,
                           int ** global_tgt_indices_per_plan,
