@@ -339,7 +339,22 @@ public class CouplingGui extends JFrame implements WindowListener  {
 		fileExit.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
-				System.exit(0);
+				isFilesaved = isMenuFileSaveEnabled();
+				if (isFilesaved) {
+					//int option = gui.showSaveCoplingBeforeChangeDialog();
+		    		Object[] optionsLabels = {"Save", "Don't Save","Cancel"};
+		            int confirm = JOptionPane.showOptionDialog(CouplingGui.this,"Do you want to save the coupling to file?",
+		            "Exit Confirmation", JOptionPane.YES_NO_CANCEL_OPTION,
+		            JOptionPane.QUESTION_MESSAGE, null, optionsLabels, optionsLabels[2]);
+					if (confirm == JOptionPane.NO_OPTION) {
+						 System.exit(1);
+					} else if (confirm == JOptionPane.YES_OPTION) {
+						guiController.saveCoupling(false);
+						System.exit(1);
+					}
+		    	}
+		    	else
+		    		System.exit(0);	
 			}
 		});
 		
