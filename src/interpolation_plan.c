@@ -119,11 +119,12 @@ static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
                                  weights_per_plan+1);
 }
 
-void get_fixed_data_fixed(struct interpolation_plan_element ** plan_stack,
-                          int const * global_ids,
-                          int ** global_tgt_indices_per_plan,
-                          unsigned * num_tgt_indices_per_plan,
-                          double * fixed_value_per_plan) {
+static void
+get_fixed_data_fixed(struct interpolation_plan_element ** plan_stack,
+                     int const * global_ids,
+                     int ** global_tgt_indices_per_plan,
+                     unsigned * num_tgt_indices_per_plan,
+                     double * fixed_value_per_plan) {
 
   struct interpolation_plan_element_fixed * plan =
     plan_stack[0]->child_data;
@@ -287,11 +288,12 @@ get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
       global_indices[0][i] -= plan->num_remote_points_per_points_set[i];
 }
 
-void get_fixed_data_wpointsum(struct interpolation_plan_element ** plan_stack,
-                              int const * global_ids,
-                              int ** global_tgt_indices_per_plan,
-                              unsigned * num_tgt_indices_per_plan,
-                              double * fixed_value_per_plan) {
+static void
+get_fixed_data_wpointsum(struct interpolation_plan_element ** plan_stack,
+                         int const * global_ids,
+                         int ** global_tgt_indices_per_plan,
+                         unsigned * num_tgt_indices_per_plan,
+                         double * fixed_value_per_plan) {
 
   struct interpolation_plan_element_wpointsum * plan =
     plan_stack[0]->child_data;
