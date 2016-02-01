@@ -91,7 +91,11 @@ struct interpolation_method_file_tags {
   unsigned tgt_location_bcast;
   unsigned link_data_alltoall_1;
   unsigned link_data_alltoall_2;
-  unsigned results_alltoall;
+  unsigned link_results_alltoall;
+  unsigned fixed_data_alltoall;
+  unsigned fixed_data_fixed_value_bcast;
+  unsigned fixed_data_num_fixed_bcast;
+  unsigned fixed_results_alltoall;
 };
 
 struct link_data {
@@ -112,6 +116,13 @@ struct dist_link_data {
   enum yac_location tgt_location;
 };
 
+struct dist_fixed_data {
+  unsigned num_fixed_values;
+  double * fixed_values;
+  unsigned * num_tgt_indices_per_fixed_value;
+  int ** global_tgt_indices_per_fixed_value;
+};
+
 struct index_data {
   int index;
   unsigned rank;
@@ -123,13 +134,36 @@ struct dist_index_data {
   enum yac_location location;
 };
 
-struct intermediate_method_file_data {
+struct intermediate_method_file_data_link {
 
   struct interpolation_method_file * method_file;
   struct communicator * comm;
   struct dist_link_data dist_link_data;
   struct dist_index_data * dist_src_indices;
   unsigned num_locations;
+};
+
+struct intermediate_method_file_data_fixed {
+
+  struct interpolation_method_file * method_file;
+  struct communicator * comm;
+  unsigned num_fixed_values;
+  double * fixed_values;
+};
+
+struct intermediate_results {
+
+  struct interpolation_method_file * method_file;
+
+  struct link_data * links;
+  unsigned num_links;
+  unsigned * link_flags;
+
+  int * global_tgt_ids;
+  unsigned num_fixed_tgt;
+  unsigned * fixed_flags;
+  double * fixed_values;
+  unsigned num_fixed_values;
 };
 
 struct interpolation_method_file {
@@ -154,6 +188,7 @@ struct interpolation_method_file {
 
   struct dist_index_data dist_tgt_indices;
   struct dist_link_data dist_link_data;
+  struct dist_fixed_data dist_fixed_data;
 };
 
 struct tgt_reorder_data {
@@ -189,16 +224,20 @@ generate_interpolation_method_file_tag(
   struct interpolation_method_file * method, char const * stack_name,
   char const * file_name, struct interpolation_method_file_tags * tags) {
 
-   char const * str_base_str                   = "interpolation method file";
+   char const * str_base_str                     = "interpolation method file";
 
-   char const * str_tgt_indices_alltoall        = "target indices alltoall";
-   char const * str_src_indices_alltoall_cell   = "source indices alltoall cell";
-   char const * str_src_indices_alltoall_corner = "source indices alltoall corner";
-   char const * str_src_indices_alltoall_edge   = "source indices alltoall edge";
-   char const * str_tgt_location_bcast          = "target location bcast";
-   char const * str_link_data_alltoall_1        = "link data alltoall 1";
-   char const * str_link_data_alltoall_2        = "link_data alltoall 2";
-   char const * str_results_alltoall            = "results alltoall";
+   char const * str_tgt_indices_alltoall         = "target indices alltoall";
+   char const * str_src_indices_alltoall_cell    = "source indices alltoall cell";
+   char const * str_src_indices_alltoall_corner  = "source indices alltoall corner";
+   char const * str_src_indices_alltoall_edge    = "source indices alltoall edge";
+   char const * str_tgt_location_bcast           = "target location bcast";
+   char const * str_link_data_alltoall_1         = "link data alltoall 1";
+   char const * str_link_data_alltoall_2         = "link_data alltoall 2";
+   char const * str_link_results_alltoall        = "link results alltoall";
+   char const * str_fixed_data_alltoall          = "fixed data alltoall";
+   char const * str_fixed_data_fixed_value_bcast = "fixed values bcase";
+   char const * str_fixed_data_num_fixed_bcast   = "num fixed bcast";
+   char const * str_fixed_results_alltoall       = "fixed results alltoall";
 
    struct global_search * search;
 
@@ -293,8 +332,40 @@ generate_interpolation_method_file_tag(
                        target_domain_name, file_name, stack_name,
                        yac_get_unique_id_interpolation_method(
                         (struct interpolation_method *)method),
-                       str_results_alltoall);
-   tags->results_alltoall = yac_get_unique_comm_tag(comm, str_buf);
+                       str_link_results_alltoall);
+   tags->link_results_alltoall = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_fixed_data_alltoall);
+   tags->fixed_data_alltoall = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_fixed_data_fixed_value_bcast);
+   tags->fixed_data_fixed_value_bcast = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_fixed_data_num_fixed_bcast);
+   tags->fixed_data_num_fixed_bcast = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
+                       target_domain_name, file_name, stack_name,
+                       yac_get_unique_id_interpolation_method(
+                        (struct interpolation_method *)method),
+                       str_fixed_results_alltoall);
+   tags->fixed_results_alltoall = yac_get_unique_comm_tag(comm, str_buf);
 
    free(str_buf);
 }
@@ -605,31 +676,38 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
 static void
 reorder_target_points(struct interpolation_method_file * method_file,
-                      unsigned * flags, unsigned * num_interpolated_points,
+                      unsigned * flags, unsigned num_fixed_values,
+                      unsigned * num_interpolated_points,
+                      unsigned * num_interpolated_points_link,
+                      unsigned ** num_interpolated_points_fixed,
                       unsigned * num_remaining_points) {
 
-  unsigned tmp_num_interpolated_points = 0;
-  unsigned tmp_num_remaining_points = 0;
+  unsigned * tmp_num_interpolated_points =
+    calloc(num_fixed_values + 2, sizeof(*tmp_num_interpolated_points));
 
-  for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
+  for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i)
+    if (flags[i] != (unsigned)-1)
+      tmp_num_interpolated_points[flags[i]]++;
 
-    switch (flags[i]) {
+  unsigned * offsets = malloc((num_fixed_values + 2) * sizeof(*offsets));
+  unsigned tmp_num_remaining_points = tmp_num_interpolated_points[0];
+  unsigned total_num_interpolated_points = tmp_num_interpolated_points[1];
 
-      case (0):
-        ++tmp_num_remaining_points;
-        break;
-      case ((unsigned)-1):
-        break;
-      default:
-        ++tmp_num_interpolated_points;
-    };
+  offsets[1] = 0;
+  for (unsigned i = 0; i < num_fixed_values; ++i) {
+    total_num_interpolated_points += tmp_num_interpolated_points[i + 2];
+    offsets[i + 2] = offsets[i + 1] + tmp_num_interpolated_points[i + 1];
+    tmp_num_interpolated_points[i] = tmp_num_interpolated_points[i + 2];
   }
+  offsets[0] = total_num_interpolated_points;
 
-  *num_interpolated_points = tmp_num_interpolated_points;
+  *num_interpolated_points_link = tmp_num_interpolated_points[1];
+  *num_interpolated_points = total_num_interpolated_points;
   *num_remaining_points = tmp_num_remaining_points;
+  *num_interpolated_points_fixed = tmp_num_interpolated_points;
 
   unsigned new_num_global_tgt_ids =
-    tmp_num_remaining_points + tmp_num_interpolated_points;
+    tmp_num_remaining_points + total_num_interpolated_points;
   int * new_global_tgt_ids =
     malloc(new_num_global_tgt_ids * sizeof(*new_global_tgt_ids));
   unsigned have_coordinates = (method_file->x_coordinates != NULL) &&
@@ -641,33 +719,23 @@ reorder_target_points(struct interpolation_method_file * method_file,
     (have_coordinates)?
     (malloc(new_num_global_tgt_ids * sizeof(*new_y_coordinates))):(NULL);
 
-  unsigned interp_offset = 0;
-  unsigned remaining_offset = tmp_num_interpolated_points;
-
   for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
 
-    switch (flags[i]) {
+    unsigned curr_flag = flags[i];
 
-      case (0):
-        new_global_tgt_ids[remaining_offset] = method_file->global_tgt_ids[i];
-        if (have_coordinates) {
-          new_x_coordinates[remaining_offset] = method_file->x_coordinates[i];
-          new_y_coordinates[remaining_offset] = method_file->y_coordinates[i];
-        }
-        ++remaining_offset;
-        break;
+    switch (curr_flag) {
       case ((unsigned)-1):
         break;
       default:
-        new_global_tgt_ids[interp_offset] = method_file->global_tgt_ids[i];
+        new_global_tgt_ids[offsets[curr_flag]] = method_file->global_tgt_ids[i];
         if (have_coordinates) {
-          new_x_coordinates[interp_offset] = method_file->x_coordinates[i];
-          new_y_coordinates[interp_offset] = method_file->y_coordinates[i];
+          new_x_coordinates[offsets[curr_flag]] = method_file->x_coordinates[i];
+          new_y_coordinates[offsets[curr_flag]] = method_file->y_coordinates[i];
         }
-        flags[interp_offset] = flags[i];
-        ++interp_offset;
+        ++offsets[curr_flag];
     };
   }
+  free(offsets);
 
   method_file->num_global_tgt_ids = new_num_global_tgt_ids;
   memcpy(method_file->global_tgt_ids, new_global_tgt_ids,
@@ -887,18 +955,12 @@ generate_data_request(struct interpolation_method_file * method_file,
   free(points_idx);
 }
 
-/**
- * generates the interpolation plan based on the results \n
- * uses a wpointsum as for the interpolation plan
- */
 static struct interpolation_plan_element *
-generate_interpolation_plan(struct interpolation_method_file * method_file,
-                            struct link_data * links, unsigned num_links,
-                            unsigned * flags, unsigned * subdomain_ids,
-                            unsigned * local_src_ids,
-                            unsigned * num_remote_points_per_pointset) {
-
-  if (num_links == 0) return NULL;
+generate_interpolation_plan_wpointsum(
+  unsigned num_pointsets, struct link_data * links, unsigned num_links,
+  unsigned * num_src_per_tgt, unsigned num_interpolated_points,
+  unsigned * subdomain_ids, unsigned * local_src_ids,
+  unsigned * num_remote_points_per_pointset) {
 
   unsigned * src_indices = malloc(3 * num_links * sizeof(*src_indices));
 
@@ -917,8 +979,8 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
   for (unsigned i = 0; i < num_links; ++i) weights[i] = links[i].weight;
 
   yac_init_interpolation_plan_element_wpointsum(
-    plan, *(method_file->num_interpolated_points), src_indices, flags, weights,
-    num_remote_points_per_pointset, method_file->num_pointsets);
+    plan, num_interpolated_points, src_indices, num_src_per_tgt,
+    weights, num_remote_points_per_pointset, num_pointsets);
 
   free(weights);
   free(src_indices);
@@ -926,12 +988,258 @@ generate_interpolation_plan(struct interpolation_method_file * method_file,
   return plan;
 }
 
-static void
-results_alltoall_callback(struct communicator * comm, struct comm_message msg,
-                          void * user_data) {
+static struct interpolation_plan_element *
+generate_interpolation_plan_fixed(unsigned num_tgt, double fixed_value) {
 
-  struct interpolation_method_file * method_file =
-    (struct interpolation_method_file *)user_data;
+  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+
+  yac_init_interpolation_plan_element_fixed(plan, num_tgt, fixed_value);
+
+  return plan;
+}
+
+/**
+ * generates the interpolation plan based on the results \n
+ */
+static struct interpolation_plan_element *
+generate_interpolation_plan(struct interpolation_method_file * method_file,
+                            struct intermediate_results * results,
+                            unsigned num_interpolated_points_link,
+                            unsigned * num_interpolated_points_fixed,
+                            unsigned * subdomain_ids, unsigned * local_src_ids,
+                            unsigned * num_remote_points_per_pointset) {
+
+  struct interpolation_plan_element * plan_wpointsum =
+    generate_interpolation_plan_wpointsum(
+      method_file->num_pointsets, results->links, results->num_links,
+      results->link_flags, num_interpolated_points_link, subdomain_ids,
+      local_src_ids, num_remote_points_per_pointset);
+
+  unsigned has_fixed = 0;
+  for (unsigned i = 0; i < results->num_fixed_tgt; ++i) {
+    if (results->fixed_flags[i] != (unsigned)-1) {
+      has_fixed = 1;
+      break;
+    }
+  }
+    
+  if (!has_fixed) return plan_wpointsum;
+
+  unsigned has_links = results->num_links > 0;
+  unsigned num_used_fixed_values = 0;
+
+  for (unsigned i = 0; i < results->num_fixed_values; ++i)
+    num_used_fixed_values += num_interpolated_points_fixed[i] > 0;
+
+  if ((!has_links) && (num_used_fixed_values == 1)) {
+    for (unsigned i = 0; i < results->num_fixed_values; ++i) {
+      if (num_interpolated_points_fixed[i] > 0) {
+        struct interpolation_plan_element * plan_fixed =
+          malloc(1 * sizeof(*plan_fixed));
+        yac_init_interpolation_plan_element_fixed(
+          plan_fixed, num_interpolated_points_fixed[i],
+          results->fixed_values[i]);
+        return plan_fixed;
+      }
+    }
+  }
+
+  struct interpolation_plan_element ** plans =
+    malloc((has_links + num_used_fixed_values) * sizeof(*plans));
+
+  if (has_links) plans[0] = plan_wpointsum;
+
+  for (unsigned i = 0, offset = has_links; i < results->num_fixed_values; ++i) {
+    if (num_interpolated_points_fixed[i] != 0) {
+      plans[offset] = malloc(1 * sizeof(**plans));
+      yac_init_interpolation_plan_element_fixed(
+        plans[offset], num_interpolated_points_fixed[i],
+        results->fixed_values[i]);
+      ++offset;
+    }
+  }
+
+  struct interpolation_plan_element * plan_coll =
+    malloc(1 * sizeof(*plan_coll));
+  yac_init_interpolation_plan_element_collection(
+    plan_coll, has_links + num_used_fixed_values, plans);
+
+  for (unsigned i = 0; i < has_links + num_used_fixed_values; ++i)
+    free(plans[i]);
+  free(plans);
+  return plan_coll;
+}
+
+static void
+reorder_link_flags(unsigned * link_flags, unsigned num_global_tgt_ids) {
+
+  for (unsigned i = 0, offset = 0; i < num_global_tgt_ids; ++i) {
+    if ((link_flags[i] != 0) && (link_flags[i] != (unsigned)-1)) {
+      if (i != offset) link_flags[offset] = link_flags[i];
+      ++offset;
+    }
+  }
+}
+
+static unsigned *
+merge_flags(struct intermediate_results * results) {
+
+  struct interpolation_method_file * method_file = results->method_file;
+
+  unsigned * merged_flags =
+    malloc(method_file->num_global_tgt_ids * sizeof(*merged_flags));
+
+  for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
+    switch(results->link_flags[i]) {
+      case (0):
+      case ((unsigned)-1):
+        merged_flags[i] = results->link_flags[i];
+        break;
+      default:
+        merged_flags[i] = 1;
+    };
+  }
+
+  for (unsigned i = 0, idx = 0; i < results->num_fixed_tgt; ++i) {
+
+    for (; method_file->global_tgt_ids[idx] != results->global_tgt_ids[i];
+         ++idx);
+
+    if (merged_flags[idx] != 0) {
+      fprintf(stderr, "Weight file contains for a target (global id %d) links "
+              "and a fixed value, which is not allowed.\n",
+              results->global_tgt_ids[i]);
+      yac_internal_abort_message("ERROR(merge_flags): tgt has link and fixed "
+                                 "value\n", __FILE__, __LINE__);
+    }
+
+    switch (results->fixed_flags[i]) {
+      case ((unsigned)-1):
+        merged_flags[idx] = (unsigned)-1;
+        break;
+      default:
+        merged_flags[idx] = results->fixed_flags[i] + 2;
+    };
+  }
+
+  return merged_flags;
+}
+
+static void
+finalise_results(struct intermediate_results * results,
+                 struct communicator * comm) {
+
+  struct interpolation_method_file * method_file = results->method_file;
+
+  //--------------------------------------------------------------------
+  // merge the link and fixed flags
+  //--------------------------------------------------------------------
+  unsigned * merged_flags = merge_flags(results);
+
+  //--------------------------------------------------------------------
+  // put valid link flags at the beginning of the array
+  //--------------------------------------------------------------------
+  reorder_link_flags(results->link_flags, method_file->num_global_tgt_ids);
+  //--------------------------------------------------------------------
+  // reorder global target indices and their coordinates (if available)
+  // target points that can be interpolated using links first, then points
+  // that receive fixed values, and at the end points that cannot be
+  // interpolated. Points that are interpolated by other source processes
+  // are ignored.
+  //--------------------------------------------------------------------
+  unsigned num_remaining_points;
+  unsigned num_interpolated_points_link;
+  unsigned * num_interpolated_points_fixed;
+  reorder_target_points(method_file, merged_flags,
+                        results->num_fixed_values,
+                        method_file->num_interpolated_points,
+                        &num_interpolated_points_link,
+                        &num_interpolated_points_fixed,
+                        &num_remaining_points);
+  free(merged_flags);
+
+  // subdomain id for each source point required for the interpolation
+  unsigned * subdomain_ids =
+    malloc(results->num_links * sizeof(*subdomain_ids));
+  // local index for each source point required for the interpolation
+  unsigned * local_src_ids =
+    malloc(results->num_links * sizeof(*local_src_ids));
+
+  //--------------------------------------------------------------------
+  // the link data contains only global ids
+  // we now determine the local indices and subdomain ids of all
+  // source points that are locally available
+  //--------------------------------------------------------------------
+  lookup_local_global_src_ids(results->links, results->num_links,
+                              yac_get_comm_rank(comm), method_file->domain,
+                              method_file->src_locations,
+                              method_file->num_pointsets, subdomain_ids,
+                              local_src_ids);
+
+  //--------------------------------------------------------------------
+  // generate data request and prepare local indices
+  //--------------------------------------------------------------------
+  unsigned * num_remote_points_per_pointset =
+    malloc(method_file->num_pointsets * sizeof(*num_remote_points_per_pointset));
+  generate_data_request(method_file, results->links, results->num_links,
+                        local_src_ids, num_remote_points_per_pointset);
+  //--------------------------------------------------------------------
+  // generate interpolation plan
+  //--------------------------------------------------------------------
+  method_file->plan_stack[0] =
+    generate_interpolation_plan(method_file, results,
+                                num_interpolated_points_link,
+                                num_interpolated_points_fixed, subdomain_ids,
+                                local_src_ids, num_remote_points_per_pointset);
+  if (method_file->plan_stack[0] != NULL) method_file->plan_stack++;
+  free(num_interpolated_points_fixed);
+  free(num_remote_points_per_pointset);
+  free(local_src_ids);
+  free(subdomain_ids);
+  free(results->links);
+  free(results->link_flags);
+  free(results->global_tgt_ids);
+  free(results->fixed_flags);
+
+  //--------------------------------------------------------------------
+  // call next interpolation in interpolation stack
+  //--------------------------------------------------------------------
+  struct interpolation_method ** method_stack = method_file->method_stack+1;
+  struct interpolation_plan_element ** plan_stack = method_file->plan_stack;
+  unsigned * num_interpolated_points = method_file->num_interpolated_points+1;
+  double * x_coordinates = method_file->x_coordinates;
+  double * y_coordinates = method_file->y_coordinates;
+  int * global_ids = method_file->global_tgt_ids +
+                     *(method_file->num_interpolated_points);
+
+  if (x_coordinates != NULL)
+     x_coordinates += *(method_file->num_interpolated_points);
+  if (y_coordinates != NULL)
+     y_coordinates += *(method_file->num_interpolated_points);
+
+  // call next interpolation method on stack
+  if (*method_stack != NULL)
+     (*method_stack)->vtable->do_search(
+        method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
+        method_file->dist_tgt_indices.location, num_remaining_points,
+        num_interpolated_points, method_file->data_request+1);
+
+  free(results->fixed_values);
+  free(results);
+
+  if (method_file->finish_callback != NULL)
+    method_file->finish_callback(method_file->finish_user_data);
+}
+
+static void
+link_results_alltoall_callback(struct communicator * comm,
+                               struct comm_message msg,
+                               void * user_data) {
+
+  struct intermediate_results * results =
+    (struct intermediate_results *)user_data;
+
+  struct interpolation_method_file * method_file = results->method_file;
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
                             yac_comm_pack_size(2, COMM_UINT, comm) +
@@ -976,98 +1284,21 @@ results_alltoall_callback(struct communicator * comm, struct comm_message msg,
     }
   }
 
-  //--------------------------------------------------------------------
-  // reorder global target indices and their coordinates (if available)
-  // target points that can be interpolated first, then points that
-  // cannot be interpolated. Points that are interpolated by other
-  // source processes are ignored
-  //--------------------------------------------------------------------
-  unsigned num_remaining_points;
-  reorder_target_points(method_file, flags,
-                        method_file->num_interpolated_points,
-                        &num_remaining_points);
+  results->links = links;
+  results->num_links = num_links;
+  results->link_flags = flags;
 
-  // subdomain id for each source point required for the interpolation
-  unsigned * subdomain_ids = malloc(num_links * sizeof(*subdomain_ids));
-  // local index for each source point required for the interpolation
-  unsigned * local_src_ids = malloc(num_links * sizeof(*local_src_ids));
-
-  //--------------------------------------------------------------------
-  // the link data contains only global ids
-  // we now determine the local indices and subdomain ids of all
-  // source points that are locally available
-  //--------------------------------------------------------------------
-  lookup_local_global_src_ids(links, num_links, yac_get_comm_rank(comm),
-                              method_file->domain, method_file->src_locations,
-                              method_file->num_pointsets, subdomain_ids,
-                              local_src_ids);
-
-  //--------------------------------------------------------------------
-  // generate data request and prepare local indices
-  //--------------------------------------------------------------------
-  unsigned * num_remote_points_per_pointset =
-    malloc(method_file->num_pointsets * sizeof(*num_remote_points_per_pointset));
-  generate_data_request(method_file, links, num_links, local_src_ids,
-                        num_remote_points_per_pointset);
-  //--------------------------------------------------------------------
-  // generate interpolation plan
-  //--------------------------------------------------------------------
-  method_file->plan_stack[0] =
-    generate_interpolation_plan(method_file, links, num_links, flags,
-                                subdomain_ids, local_src_ids,
-                                num_remote_points_per_pointset);
-  if (method_file->plan_stack[0] != NULL) method_file->plan_stack++;
-  free(num_remote_points_per_pointset);
-  free(local_src_ids);
-  free(subdomain_ids);
-  free(links);
-  free(flags);
-
-  //--------------------------------------------------------------------
-  // call next interpolation in interpolation stack
-  //--------------------------------------------------------------------
-  struct interpolation_method ** method_stack = method_file->method_stack+1;
-  struct interpolation_plan_element ** plan_stack = method_file->plan_stack;
-  unsigned * num_interpolated_points = method_file->num_interpolated_points+1;
-  double * x_coordinates = method_file->x_coordinates;
-  double * y_coordinates = method_file->y_coordinates;
-  int * global_ids = method_file->global_tgt_ids +
-                     *(method_file->num_interpolated_points);
-
-  if (x_coordinates != NULL)
-     x_coordinates += *(method_file->num_interpolated_points);
-  if (y_coordinates != NULL)
-     y_coordinates += *(method_file->num_interpolated_points);
-
-  // call next interpolation method on stack
-  if (*method_stack != NULL)
-     (*method_stack)->vtable->do_search(
-        method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
-        method_file->dist_tgt_indices.location, num_remaining_points,
-        num_interpolated_points, method_file->data_request+1);
-
-  if (method_file->finish_callback != NULL)
-    method_file->finish_callback(method_file->finish_user_data);
+  // if the link results have already been received
+  if (results->num_fixed_tgt != (unsigned)-1) finalise_results(results, comm);
 }
 
 static void
-process_tgt_requests(struct interpolation_method_file * method_file) {
+process_tgt_requests_links(struct intermediate_results * results) {
+
+  struct interpolation_method_file * method_file = results->method_file;
 
   struct communicator * comm = yac_get_domain_comm(method_file->domain);
   unsigned comm_size = yac_get_comm_size(comm);
-
-  if (method_file->dist_link_data.tgt_location !=
-      method_file->dist_tgt_indices.location) {
-
-    if (yac_get_comm_rank(comm) == 0)
-        fprintf(stderr, "target location: %s (weight file) %s (interface)\n",
-                yac_loc2str(method_file->dist_link_data.tgt_location),
-                yac_loc2str(method_file->dist_tgt_indices.location));
-    yac_internal_abort_message("ERROR(process_tgt_requests): target location "
-                               "in file does not match with the location "
-                               "provided through the interface\n",
-                               __FILE__, __LINE__);
-  }
 
   unsigned req_idx, link_idx = 0;
   unsigned num_links = method_file->dist_link_data.count;
@@ -1172,17 +1403,233 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
   free(prefix_sum);
   free(flags);
 
-  // distribute results
+  // distribute link results
   yac_comm_alltoallv_callback(send_buffer, send_size_per_rank, COMM_PACKED,
-                              method_file->tags.results_alltoall, comm,
-                              method_file, results_alltoall_callback,
+                              method_file->tags.link_results_alltoall, comm,
+                              results, link_results_alltoall_callback,
                               MSG_PRIO_LOW);
 
   free(send_buffer);
   free(send_size_per_rank);
   free(links);
   free(tgt_req);
+}
+
+static void
+fixed_results_alltoall_callback(struct communicator * comm,
+                                struct comm_message msg,
+                                void * user_data) {
+
+  struct intermediate_results * results =
+    (struct intermediate_results *)user_data;
+
+  struct interpolation_method_file * method_file = results->method_file;
+
+  unsigned fixed_data_pack_size = yac_comm_pack_size(1, COMM_INT, comm) +
+                                  yac_comm_pack_size(1, COMM_UINT, comm);
+
+  unsigned num_fixed_tgt = msg.count / fixed_data_pack_size;
+  int * global_tgt_ids = malloc(num_fixed_tgt * sizeof(*global_tgt_ids));
+  unsigned * flags = malloc(num_fixed_tgt * sizeof(*flags));
+
+  int position = 0;
+
+  for (unsigned i = 0; i < num_fixed_tgt; ++i) {
+
+    yac_comm_unpack(msg.buffer, msg.count, &position, global_tgt_ids + i, 1,
+                    COMM_INT, comm);
+    yac_comm_unpack(msg.buffer, msg.count, &position, flags + i, 1,
+                    COMM_UINT, comm);
+  }
+
+  results->global_tgt_ids = global_tgt_ids;
+  results->num_fixed_tgt = num_fixed_tgt;
+  results->fixed_flags = flags;
+
+  // if the link results have already been received
+  if (results->num_links != (unsigned)-1) finalise_results(results, comm);
+}
+
+static void
+process_tgt_requests_fixed(struct intermediate_results * results) {
+
+  struct interpolation_method_file * method_file = results->method_file;
+
+  struct communicator * comm = yac_get_domain_comm(method_file->domain);
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  unsigned num_req = method_file->dist_tgt_indices.count;
+  unsigned num_fixed_values = method_file->dist_fixed_data.num_fixed_values;
+
+  struct index_data * tgt_req = method_file->dist_tgt_indices.data;
+
+  unsigned * flags = calloc(num_req, sizeof(*flags));
+
+  // for all fixed values
+  for (unsigned fixed_value_idx = 0; fixed_value_idx < num_fixed_values;
+       ++fixed_value_idx) {
+
+    if (method_file->dist_fixed_data.num_tgt_indices_per_fixed_value[
+          fixed_value_idx] == 0) continue;
+
+    unsigned req_idx = 0, fixed_tgt_idx = 0;
+    unsigned prev_tgt_idx = (unsigned)-1;
+    int * fixed_tgt_indices =
+      method_file->dist_fixed_data.global_tgt_indices_per_fixed_value[
+        fixed_value_idx];
+
+    // while there are requests and tgt indices left
+    while ((req_idx < num_req) &&
+           (fixed_tgt_idx <
+            method_file->dist_fixed_data.num_tgt_indices_per_fixed_value[
+              fixed_value_idx])) {
+
+      // if current requested tgt index is equal to current tgt index of current
+      // fixed value
+      if (tgt_req[req_idx].index == fixed_tgt_indices[fixed_tgt_idx]) {
+
+        // if another fixed values has already been assigned to the target
+        if (flags[req_idx] != 0) {
+          fprintf(stderr, "A weight file containes for target point %d "
+                  "more than one fixed value.\n", tgt_req[req_idx].index);
+          yac_internal_abort_message(
+            "ERROR(process_tgt_requests_fixed): more than on fixed value per "
+            "target point", __FILE__, __LINE__);
+        }
+
+        // if current requested tgt index is identical to the previously found
+        // one
+        if (prev_tgt_idx == tgt_req[req_idx].index) {
+
+          // mark flag with -1 (to be removed on the respective source process)
+          flags[req_idx] = (unsigned)-1;
+
+        } else {
+
+          // set flag to fixed value index + 1
+          flags[req_idx] = fixed_value_idx + 1;
+          prev_tgt_idx = tgt_req[req_idx].index;
+        }
+
+        ++req_idx;
+
+      // if current requested tgt index is smaller than current tgt index of
+      // current fixed value
+      } else if (tgt_req[req_idx].index < fixed_tgt_indices[fixed_tgt_idx]) {
+
+        // increase request index
+        ++req_idx;
+
+      } else {
+
+        // increase tgt index of current fixed value
+        ++fixed_tgt_idx;
+      }
+    }
+  }
+
+  unsigned fixed_data_pack_size = yac_comm_pack_size(1, COMM_INT, comm) +
+                                  yac_comm_pack_size(1, COMM_UINT, comm);
+
+  unsigned * send_size_per_rank =
+    calloc(comm_size, sizeof(*send_size_per_rank));
+
+  for (unsigned i = 0; i < num_req; ++i)
+    if (flags[i] != 0)
+      send_size_per_rank[tgt_req[i].rank] += fixed_data_pack_size;
+
+  int * positions = malloc(comm_size * sizeof(*positions));
+  positions[0] = 0;
+  unsigned send_buffer_size = send_size_per_rank[0];
+
+  for (unsigned i = 1; i < comm_size; ++i) {
+
+    positions[i] = positions[i-1] + send_size_per_rank[i-1];
+    send_buffer_size += send_size_per_rank[i];
+  }
+
+  void * send_buffer = malloc(send_buffer_size);
+
+  for (unsigned i = 0; i < num_req; ++i) {
+
+    if (flags[i] == 0) continue;
+    if (flags[i] != (unsigned)-1) flags[i]--;
+
+    yac_comm_pack(&(tgt_req[i].index), 1, COMM_INT, send_buffer,
+                  send_buffer_size, positions + tgt_req[i].rank, comm);
+    yac_comm_pack(flags + i, 1, COMM_UINT, send_buffer, send_buffer_size,
+                  positions + tgt_req[i].rank, comm);
+  }
+
+  // the following is just to ensure that the packing does not leave any holes
+  // in the send buffer (should theoretically never happen)
+  char * to_buffer = send_buffer;
+  int buffer_start = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    unsigned packed_size = positions[i] - buffer_start;
+    char * from_buffer = send_buffer + buffer_start;
+    buffer_start += send_size_per_rank[i];
+    send_size_per_rank[i] = packed_size;
+    // should never happen
+    if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+    to_buffer += packed_size;
+  }
+
+  free(positions);
+  free(flags);
+
+  // distribute fixed results
+  yac_comm_alltoallv_callback(send_buffer, send_size_per_rank, COMM_PACKED,
+                              method_file->tags.fixed_results_alltoall, comm,
+                              results, fixed_results_alltoall_callback,
+                              MSG_PRIO_LOW);
+
+  free(send_buffer);
+  free(send_size_per_rank);
+
+  free(method_file->dist_fixed_data.num_tgt_indices_per_fixed_value);
+  if (method_file->dist_fixed_data.global_tgt_indices_per_fixed_value != NULL)
+    for (unsigned i = 0; i < method_file->dist_fixed_data.num_fixed_values; ++i)
+      free(method_file->dist_fixed_data.global_tgt_indices_per_fixed_value[i]);
+  free(method_file->dist_fixed_data.global_tgt_indices_per_fixed_value);
+}
+
+static void
+process_tgt_requests(struct interpolation_method_file * method_file) {
+
+  // mark target location invalid to avoid this routine being called more than
+  // once
+  enum yac_location tgt_location = method_file->dist_link_data.tgt_location;
+  method_file->dist_link_data.tgt_location = LOC_INVALID;
+
+  struct communicator * comm = yac_get_domain_comm(method_file->domain);
+
+  if (tgt_location != method_file->dist_tgt_indices.location) {
+
+    if (yac_get_comm_rank(comm) == 0)
+        fprintf(stderr, "target location: %s (weight file) %s (interface)\n",
+                yac_loc2str(tgt_location),
+                yac_loc2str(method_file->dist_tgt_indices.location));
+    yac_internal_abort_message("ERROR(process_tgt_requests): target location "
+                               "in file does not match with the location "
+                               "provided through the interface\n",
+                               __FILE__, __LINE__);
+  }
+
+  struct intermediate_results * results = malloc(1 * sizeof(*results));
+
+  results->method_file = method_file;
+  results->links = NULL;
+  results->num_links = (unsigned)-1;
+  results->link_flags = NULL;
+  results->num_fixed_values = method_file->dist_fixed_data.num_fixed_values;
+  results->fixed_values = method_file->dist_fixed_data.fixed_values;
+
+  process_tgt_requests_fixed(results);
+  process_tgt_requests_links(results);
+
   method_file->dist_link_data.count = (unsigned)-1;
+  method_file->dist_fixed_data.num_fixed_values = (unsigned)-1;
   method_file->dist_tgt_indices.count = (unsigned)-1;
 }
 
@@ -1280,15 +1727,16 @@ link_data_alltoall_2_callback(struct communicator * comm,
 
   method_file->dist_link_data.count = num_links;
 
-  // if the target requests and target location (from file) have already been
-  // distributed
+  // if the target requests, target location (from file) and fixed target points
+  // have already been distributed
   if ((method_file->dist_tgt_indices.count != (unsigned)-1) &&
-      (method_file->dist_link_data.tgt_location != LOC_INVALID))
+      (method_file->dist_link_data.tgt_location != LOC_INVALID) &&
+      (method_file->dist_fixed_data.num_fixed_values != (unsigned)-1))
     process_tgt_requests(method_file);
 }
 
 static void
-finalise_dist_link_data(struct intermediate_method_file_data * temp_data) {
+finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
 
   unsigned link_idx = 0;
   unsigned num_locations = temp_data->num_locations;
@@ -1405,8 +1853,8 @@ static void
 link_data_alltoall_1_callback(struct communicator * comm,
                               struct comm_message msg, void * user_data) {
 
-  struct intermediate_method_file_data * temp_data = 
-    (struct intermediate_method_file_data *)user_data;
+  struct intermediate_method_file_data_link * temp_data = 
+    (struct intermediate_method_file_data_link *)user_data;
 
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
                             yac_comm_pack_size(1, COMM_UINT, comm) +
@@ -1458,14 +1906,16 @@ tgt_location_bcast_callback(struct communicator * comm, struct comm_message msg,
   method_file->dist_link_data.tgt_location =
     yac_get_location(*(int*)(msg.buffer));
 
-  // if the links and target requests have already been distributed
+  // if the links, fixed target points and target requests have already
+  // been distributed
   if ((method_file->dist_link_data.count != (unsigned)-1) &&
-      (method_file->dist_tgt_indices.count != (unsigned)-1))
+      (method_file->dist_tgt_indices.count != (unsigned)-1) &&
+      (method_file->dist_fixed_data.num_fixed_values != (unsigned)-1))
     process_tgt_requests(method_file);
 }
 
 static void
-setup_dist_link_data(struct intermediate_method_file_data * temp_data,
+setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
                      char const * file_name) {
 
   struct communicator * comm = temp_data->comm;
@@ -1489,7 +1939,6 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
                           comm, temp_data->method_file,
                           tgt_location_bcast_callback, MSG_PRIO_HIGH);
 
-  unsigned * ranks = malloc(num_links * sizeof(*ranks));
   unsigned * send_size_per_rank =
     calloc(comm_size, sizeof(*send_size_per_rank));
 
@@ -1537,7 +1986,332 @@ setup_dist_link_data(struct intermediate_method_file_data * temp_data,
 
   free(send_buffer);
   free(send_size_per_rank);
-  free(ranks);
+}
+
+static void
+fixed_data_alltoall_callback(struct communicator * comm,
+                             struct comm_message msg,
+                             void * user_data) {
+
+  struct intermediate_method_file_data_fixed * temp_data =
+    (struct intermediate_method_file_data_fixed *)user_data;
+
+  int ** global_tgt_indices_per_fixed_value =
+    calloc(temp_data->num_fixed_values,
+           sizeof(*global_tgt_indices_per_fixed_value));
+  unsigned * global_tgt_indices_per_fixed_value_array_size =
+    calloc(temp_data->num_fixed_values,
+           sizeof(*global_tgt_indices_per_fixed_value_array_size));
+  unsigned * num_tgt_indices_per_fixed_value =
+    calloc(temp_data->num_fixed_values,
+           sizeof(*num_tgt_indices_per_fixed_value));
+
+  int position = 0;
+
+  while (position < msg.count) {
+
+    for (unsigned i = 0; i < temp_data->num_fixed_values; ++i) {
+
+      unsigned num_tgt_indices;
+
+      yac_comm_unpack(msg.buffer, msg.count, &position,
+                      &num_tgt_indices, 1, COMM_INT, comm);
+
+      ENSURE_ARRAY_SIZE(global_tgt_indices_per_fixed_value[i],
+                        global_tgt_indices_per_fixed_value_array_size[i],
+                        num_tgt_indices_per_fixed_value[i] + num_tgt_indices);
+
+      yac_comm_unpack(msg.buffer, msg.count, &position,
+                      global_tgt_indices_per_fixed_value[i] +
+                      num_tgt_indices_per_fixed_value[i], num_tgt_indices,
+                      COMM_UINT, comm);
+      num_tgt_indices_per_fixed_value[i] += num_tgt_indices;
+    }
+  }
+
+  free(global_tgt_indices_per_fixed_value_array_size);
+
+  struct interpolation_method_file * method_file = temp_data->method_file;
+
+  method_file->dist_fixed_data.num_fixed_values = temp_data->num_fixed_values;
+  method_file->dist_fixed_data.fixed_values = temp_data->fixed_values;
+  method_file->dist_fixed_data.num_tgt_indices_per_fixed_value =
+    num_tgt_indices_per_fixed_value;
+  method_file->dist_fixed_data.global_tgt_indices_per_fixed_value =
+    global_tgt_indices_per_fixed_value;
+
+  free(temp_data);
+
+  // if the target requests, the links and target location (from file) have
+  // already been distributed
+  if ((method_file->dist_tgt_indices.count != (unsigned)-1) &&
+      (method_file->dist_link_data.tgt_location != LOC_INVALID) &&
+      (method_file->dist_link_data.count != (unsigned)-1))
+    process_tgt_requests(method_file);
+}
+
+static void
+fixed_data_fixed_value_bcast_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct intermediate_method_file_data_fixed * temp_data =
+    (struct intermediate_method_file_data_fixed *)user_data;
+
+  unsigned buffer_size =
+    temp_data->num_fixed_values * sizeof(*temp_data->fixed_values);
+  temp_data->fixed_values = malloc(buffer_size);
+  memcpy(temp_data->fixed_values, msg.buffer, buffer_size);
+
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  unsigned * send_size_per_rank =
+    calloc(comm_size, sizeof(*send_size_per_rank));
+
+  // distribute the fixed data 
+  yac_comm_alltoallv_callback(NULL, send_size_per_rank, COMM_PACKED,
+                              temp_data->method_file->tags.fixed_data_alltoall,
+                              comm, temp_data, fixed_data_alltoall_callback,
+                              MSG_PRIO_HIGH);
+
+  free(send_size_per_rank);
+}
+
+static void
+fixed_data_num_fixed_bcast_callback(struct communicator * comm,
+                                    struct comm_message msg, void * user_data) {
+
+  struct intermediate_method_file_data_fixed * temp_data =
+    (struct intermediate_method_file_data_fixed *)user_data;
+
+  temp_data->num_fixed_values = *(unsigned*)msg.buffer;
+
+  unsigned root = 0;
+
+  yac_comm_bcast_callback( NULL, temp_data->num_fixed_values, COMM_DBLE, root,
+    temp_data->method_file->tags.fixed_data_fixed_value_bcast, comm, temp_data,
+    fixed_data_fixed_value_bcast_callback, MSG_PRIO_HIGH);
+}
+
+static void
+read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
+                unsigned ** num_tgt_indices_per_fixed_value,
+                double ** fixed_values, unsigned * num_fixed_values,
+                char const * file_name, struct communicator * comm) {
+
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  // compute which procs do io
+  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  unsigned is_io_proc = !(comm_rank % io_proc_step);
+
+  *global_tgt_indices = NULL;
+  *num_tgt_indices = 0;
+  *num_tgt_indices_per_fixed_value = NULL;
+  *fixed_values = NULL;
+  *num_fixed_values = 0;
+
+  if (!is_io_proc) return;
+
+#ifdef HAVE_C_NETCDF
+
+  //\todo use parallel netcdf if available
+
+  unsigned io_idx = comm_rank / io_proc_step;
+
+  int ncid, status, var_id, dimid;
+  status = nc_open(file_name, NC_NOWRITE, &ncid);
+  if (status != NC_NOERR) handle_error(status);
+
+  // global attributes
+  size_t str_fixed_len;
+  char * str_fixed;
+  var_id = NC_GLOBAL;
+  status = nc_inq_attlen(ncid, var_id, "contains_fixed_dst", &str_fixed_len);
+  if (status != NC_NOERR) handle_error(status);
+  str_fixed = malloc(str_fixed_len + 1);
+  str_fixed[str_fixed_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "contains_fixed_dst", str_fixed);
+  if (status != NC_NOERR) handle_error(status);
+
+  if ((strlen("FALSE") == str_fixed_len) &&
+      !strncmp("FALSE", str_fixed, str_fixed_len)) {
+
+    free(str_fixed);
+
+    // close file
+    status = nc_close(ncid);
+    if (status != NC_NOERR) handle_error(status);
+
+    return;
+  } else if ((strlen("TRUE") != str_fixed_len) ||
+             strncmp("TRUE", str_fixed, str_fixed_len))
+    yac_internal_abort_message("ERROR(read_fixed_data): invalid global "
+                               "attribute contains_fixed_dst", __FILE__,
+                               __LINE__);
+  free(str_fixed);
+
+  // get number of fixed values
+  size_t num_fixed_values_;
+  status = nc_inq_dimid(ncid, "num_fixed_values", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_fixed_values_);
+  if (status != NC_NOERR) handle_error(status);
+
+  // get number for fixed target points
+  size_t num_fixed_tgt;
+  status = nc_inq_dimid(ncid, "num_fixed_dst", &dimid);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_inq_dimlen(ncid, dimid, &num_fixed_tgt);
+  if (status != NC_NOERR) handle_error(status);
+
+  *fixed_values = malloc(num_fixed_values_ * sizeof(*fixed_values));
+  *num_tgt_indices_per_fixed_value =
+    malloc(num_fixed_values_ * sizeof(*num_tgt_indices_per_fixed_value));
+  *global_tgt_indices = malloc(num_fixed_tgt * sizeof(*global_tgt_indices));
+
+  // read data
+  status = nc_inq_varid(ncid, "fixed_values", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_double(ncid, var_id, *fixed_values);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, *num_tgt_indices_per_fixed_value);
+  if (status != NC_NOERR) handle_error(status);
+
+  status = nc_inq_varid(ncid, "dst_address_fixed", &var_id);
+  if (status != NC_NOERR) handle_error(status);
+  status = nc_get_var_int(ncid, var_id, *global_tgt_indices);
+  if (status != NC_NOERR) handle_error(status);
+
+  for (unsigned i = 0; i < num_fixed_tgt; ++i)
+    (*global_tgt_indices)[i]--;
+
+  *num_tgt_indices = num_fixed_tgt;
+  *num_fixed_values = num_fixed_values_;
+
+  // close file
+  status = nc_close(ncid);
+  if (status != NC_NOERR) handle_error(status);
+#endif
+}
+
+static void
+setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
+                      char const * file_name) {
+
+  struct communicator * comm = temp_data->comm;
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  // read link data (each IO process has only a section of the global data)
+  int * global_tgt_indices;
+  unsigned num_tgt_indices;
+  unsigned * num_tgt_indices_per_fixed_value;
+  double * fixed_values;
+  unsigned num_fixed_values;
+  read_fixed_data(&global_tgt_indices, &num_tgt_indices,
+                  &num_tgt_indices_per_fixed_value, &fixed_values,
+                  &num_fixed_values, file_name, comm);
+
+  // compute which procs do io
+  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  unsigned is_io_proc = !(comm_rank % io_proc_step);
+
+  // broadcast number of fixed values and the fixed values themselves
+  unsigned root = 0;
+  yac_comm_bcast_callback(
+    &num_fixed_values, 1, COMM_UINT, root,
+    temp_data->method_file->tags.fixed_data_num_fixed_bcast, comm, temp_data,
+    (is_io_proc)?NULL:fixed_data_num_fixed_bcast_callback, MSG_PRIO_HIGH);
+  if (!is_io_proc) return;
+  yac_comm_bcast_callback(
+    fixed_values, num_fixed_values, COMM_DBLE, root,
+    temp_data->method_file->tags.fixed_data_fixed_value_bcast, comm, temp_data,
+    NULL, MSG_PRIO_HIGH);
+
+  temp_data->num_fixed_values = num_fixed_values;
+  temp_data->fixed_values = fixed_values;
+
+  unsigned * num_tgt_per_rank =
+    calloc(comm_size * num_fixed_values, sizeof(*num_tgt_per_rank));
+  unsigned uint_pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned int_pack_size = yac_comm_pack_size(1, COMM_INT, comm);
+  unsigned * send_size_per_rank =
+    calloc(comm_size, sizeof(*send_size_per_rank));
+  unsigned send_buffer_size = 0;
+
+  for (unsigned i = 0, k = 0; i < num_fixed_values; ++i) {
+    for (unsigned j = 0; j < num_tgt_indices_per_fixed_value[i]; ++j, ++k) {
+
+      unsigned rank = compute_bucket(global_tgt_indices[k], comm_size);
+      send_size_per_rank[rank] += int_pack_size;
+      num_tgt_per_rank[rank * num_fixed_values + i]++;
+    }
+  }
+  for (unsigned i = 0; i < comm_size; ++i) {
+    if (send_size_per_rank[i] > 0)
+      send_size_per_rank[i] += uint_pack_size * num_fixed_values;
+    send_buffer_size += send_size_per_rank[i];
+  }
+
+  int * positions = malloc(comm_size * sizeof(*positions));
+
+  positions[0] = 0;
+  for (unsigned i = 1; i < comm_size; ++i)
+    positions[i] = positions[i-1] + send_size_per_rank[i - 1];
+
+  void * send_buffer = malloc(send_buffer_size);
+
+  // pack global target indices
+  for (unsigned i = 0, k = 0; i < num_fixed_values; ++i) {
+
+    for (unsigned j = 0; j < comm_size; ++j)
+      if (send_size_per_rank[j] > 0)
+        yac_comm_pack(num_tgt_per_rank + j * num_fixed_values + i, 1, COMM_UINT,
+                      send_buffer, send_buffer_size, positions + j, comm);
+
+    for (unsigned j = 0; j < num_tgt_indices_per_fixed_value[i]; ++j, ++k) {
+
+      unsigned rank = compute_bucket(global_tgt_indices[k], comm_size);
+
+      yac_comm_pack(global_tgt_indices + k, 1, COMM_INT, send_buffer,
+                    send_buffer_size, positions + rank, comm);
+    }
+  }
+
+  free(global_tgt_indices);
+  free(num_tgt_indices_per_fixed_value);
+  free(num_tgt_per_rank);
+
+  // the following is just to ensure that the packing does not leave any holes
+  // in the send buffer (should theoretically never happen)
+  char * to_buffer = send_buffer;
+  int buffer_start = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    unsigned packed_size = positions[i] - buffer_start;
+    char * from_buffer = send_buffer + buffer_start;
+    buffer_start += send_size_per_rank[i];
+    send_size_per_rank[i] = packed_size;
+    // should never happen
+    if (from_buffer != to_buffer) memmove(to_buffer, from_buffer, packed_size);
+    to_buffer += packed_size;
+  }
+
+  // distribute the fixed data 
+  yac_comm_alltoallv_callback(send_buffer, send_size_per_rank, COMM_PACKED,
+                              temp_data->method_file->tags.fixed_data_alltoall,
+                              comm, temp_data, fixed_data_alltoall_callback,
+                              MSG_PRIO_HIGH);
+
+  free(send_buffer);
+  free(positions);
+  free(send_size_per_rank);
 }
 
 static int compare_index_data_index (const void* a, const void* b) {
@@ -1552,8 +2326,8 @@ static void
 src_indices_alltoall_callback(struct communicator * comm,
                               struct comm_message msg, void * user_data) {
 
-  struct intermediate_method_file_data * temp_data =
-    (struct intermediate_method_file_data *)user_data;
+  struct intermediate_method_file_data_link * temp_data =
+    (struct intermediate_method_file_data_link *)user_data;
 
   enum yac_location location;
 
@@ -1611,7 +2385,7 @@ src_indices_alltoall_callback(struct communicator * comm,
 }
 
 static void
-setup_dist_src_indices(struct intermediate_method_file_data * temp_data,
+setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
                        enum yac_location location) {
 
   struct communicator * comm = temp_data->comm;
@@ -1712,6 +2486,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   method_file->dist_tgt_indices.location = LOC_INVALID;
   method_file->dist_link_data.count = (unsigned)-1;
   method_file->dist_link_data.tgt_location = LOC_INVALID;
+  method_file->dist_fixed_data.num_fixed_values = (unsigned)-1;
 
   yac_init_interpolation_method((struct interpolation_method *)method_file,
                                 search);
@@ -1719,12 +2494,12 @@ yac_new_interpolation_method_file(struct global_search * search,
   generate_interpolation_method_file_tag(method_file, stack_name, file_name,
                                          &(method_file->tags));
 
-  struct intermediate_method_file_data * temp_data =
-    malloc(1 * sizeof(*temp_data));
+  struct intermediate_method_file_data_link * temp_data_link =
+    malloc(1 * sizeof(*temp_data_link));
 
-  temp_data->method_file = method_file;
-  temp_data->comm = yac_get_domain_comm(method_file->domain);
-  temp_data->dist_link_data.count = (unsigned)-1;
+  temp_data_link->method_file = method_file;
+  temp_data_link->comm = yac_get_domain_comm(method_file->domain);
+  temp_data_link->dist_link_data.count = (unsigned)-1;
 
   {
     unsigned cell_flag = 0, corner_flag = 0, edge_flag = 0;
@@ -1735,26 +2510,37 @@ yac_new_interpolation_method_file(struct global_search * search,
         case (EDGE):   edge_flag = 1;   break;
       };
     }
-    temp_data->num_locations = cell_flag + corner_flag + edge_flag;
-    temp_data->dist_src_indices =
-      malloc(temp_data->num_locations * sizeof(*(temp_data->dist_src_indices)));
+    temp_data_link->num_locations = cell_flag + corner_flag + edge_flag;
+    temp_data_link->dist_src_indices =
+      malloc(temp_data_link->num_locations *
+             sizeof(*(temp_data_link->dist_src_indices)));
     if (cell_flag)
-      temp_data->dist_src_indices[0].location = CELL;
+      temp_data_link->dist_src_indices[0].location = CELL;
     if (corner_flag)
-      temp_data->dist_src_indices[cell_flag].location = CORNER;
+      temp_data_link->dist_src_indices[cell_flag].location = CORNER;
     if (edge_flag)
-      temp_data->dist_src_indices[cell_flag+corner_flag].location = CORNER;
+      temp_data_link->dist_src_indices[cell_flag+corner_flag].location = CORNER;
   }
 
   // set up a distributed directory for all global indices and their owners in
   // the source domain
-  for (unsigned i = 0; i < temp_data->num_locations; ++i)
-    temp_data->dist_src_indices[i].count = (unsigned)-1;
-  for (unsigned i = 0; i < temp_data->num_locations; ++i)
-    setup_dist_src_indices(temp_data, src_locations[i]);
+  for (unsigned i = 0; i < temp_data_link->num_locations; ++i)
+    temp_data_link->dist_src_indices[i].count = (unsigned)-1;
+  for (unsigned i = 0; i < temp_data_link->num_locations; ++i)
+    setup_dist_src_indices(temp_data_link, src_locations[i]);
 
   // set up a distributed directory for all links from the weight files
-  setup_dist_link_data(temp_data, file_name);
+  setup_dist_link_data(temp_data_link, file_name);
+
+  struct intermediate_method_file_data_fixed * temp_data_fixed =
+    malloc(1 * sizeof(*temp_data_fixed));
+
+  temp_data_fixed->method_file = method_file;
+  temp_data_fixed->comm = yac_get_domain_comm(method_file->domain);
+
+  // set up a distributed directory for all fixed target points from the weight
+  // file
+  setup_dist_fixed_data(temp_data_fixed, file_name);
 
   return (struct interpolation_method *)method_file;
 }
@@ -1786,10 +2572,11 @@ tgt_indices_alltoall_callback(struct communicator * comm,
   // this indicates that the source indices have been distributed
   method_file->dist_tgt_indices.count = num_tgt_indices;
 
-  // if the links and the target location(from file) have already been
-  // distributed
+  // if the links, fixed target points and the target location(from file) have
+  // already been distributed
   if ((method_file->dist_link_data.count != (unsigned)-1) &&
-      (method_file->dist_link_data.tgt_location != LOC_INVALID))
+      (method_file->dist_link_data.tgt_location != LOC_INVALID) &&
+      (method_file->dist_fixed_data.num_fixed_values != (unsigned)-1))
     process_tgt_requests(method_file);
 }
 
@@ -1903,7 +2690,11 @@ enddef_interpolation_method_file(struct interpolation_method ** method) {
         yac_comm_wait(comm, method_file->tags.src_indices_alltoall_edge) ||
         yac_comm_wait(comm, method_file->tags.link_data_alltoall_1) ||
         yac_comm_wait(comm, method_file->tags.link_data_alltoall_2) ||
-        yac_comm_wait(comm, method_file->tags.results_alltoall));
+        yac_comm_wait(comm, method_file->tags.link_results_alltoall) ||
+        yac_comm_wait(comm, method_file->tags.fixed_data_alltoall) ||
+        yac_comm_wait(comm, method_file->tags.fixed_data_fixed_value_bcast) ||
+        yac_comm_wait(comm, method_file->tags.fixed_data_num_fixed_bcast) ||
+        yac_comm_wait(comm, method_file->tags.fixed_results_alltoall));
 
   if (method[1] != NULL)
     method[1]->vtable->enddef(method + 1);

@@ -1362,7 +1362,7 @@ int main(void) {
       //---------------------------------
 
 #define REF_NUM_LINKS (4*4)
-#define REF_NUM_FIXED_VALUES (1)
+#define REF_NUM_FIXED_VALUES (2)
 #define REF_NUM_FIXED_TGT (12)
       int ref_src_address[REF_NUM_LINKS] = {6,7,11,12, 7,8,12,13,
                                             11,12,16,17, 12,13,17,18};
@@ -1377,11 +1377,11 @@ int main(void) {
       double ref_target_field[NUM_TGT][1][16];
 
       int const ref_tgt_address_fixed[REF_NUM_FIXED_TGT] =
-        {0,1,2,3,4,7,8,11,12,13,14,15};
+        {0,3,12,15,1,2,4,7,8,11,13,14};
       unsigned ref_num_fixed_tgt = REF_NUM_FIXED_TGT;
-      double const ref_fixed_values[REF_NUM_FIXED_VALUES] = {-2.0};
+      double const ref_fixed_values[REF_NUM_FIXED_VALUES] = {-1.0, -2.0};
       unsigned const ref_num_tgt_per_fixed_value[REF_NUM_FIXED_VALUES] =
-        {REF_NUM_FIXED_TGT};
+        {4, 8};
       unsigned ref_num_fixed_values = REF_NUM_FIXED_VALUES;
 #undef REF_NUM_FIXED_TGT
 #undef REF_NUM_FIXED_VALUES
