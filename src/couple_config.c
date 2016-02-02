@@ -52,6 +52,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_spmap.h"
 #include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
 #include "field_interpolation_gen.h"
@@ -122,6 +123,10 @@ struct transient {
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
+        struct {
+          enum yac_interpolation_list type;
+          int nn;
+        } spmap;
         struct {
           enum yac_interpolation_list type;
           enum yac_location location;
@@ -311,6 +316,17 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .patch_recovery.extrapolation, transient->points_idx,
             transient->data.src.use_source_mask);
+        break;
+      }
+      case (SOURCE_POINT_MAPPING):
+      {
+        interp_method =
+          yac_new_interpolation_method_spmap_mask(
+              search, yac_get_coupling_field_domain(transient->field),
+              method_stack_name, transient->points, transient->masks,
+              transient->num_pointsets,
+              transient->points_idx,
+              transient->data.src.use_source_mask);
         break;
       }
       case (USER_FILE):
@@ -615,6 +631,10 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extension = extension;
         transient->data.src.interpolation_methods[i]
           .patch_recovery.extrapolation = extrapolation;
+        break;
+      }
+      case (SOURCE_POINT_MAPPING):
+      {
         break;
       }
       case (FIXED_VALUE):
@@ -2135,9 +2155,8 @@ void yac_setup_couple_config(unsigned num_components,
                              struct component * components[num_components],
                              unsigned num_fields,
                              struct coupling_field * coupling_fields[num_fields]) {
-#ifdef VERBOSE
-  fprintf (stderr, "WARNING: Compiled without xml support!\n");
-#endif
+  fprintf (stderr, "WARNING: yac was compiled without xml support!\n");
+  fprintf (stdout, "WARNING: yac was compiled without xml support!\n");
 }
 void yac_enddef_couple_config() {return;}
 void yac_free_couple_config() {return;}

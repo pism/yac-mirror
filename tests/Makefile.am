@@ -33,6 +33,7 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method_conserv.x         \
         test_interpolation_method_file.x            \
         test_interpolation_method_patch.x           \
+        test_interpolation_method_spmap.x           \
         test_interpolation_method_nnn.x             \
         test_interpolation_method_check.x           \
         test_interpolation_plan.x                   \
@@ -48,9 +49,9 @@ test_PROGRAMS_ =                                    \
         test_quicksort.x                            \
         test_sphere_part.x                          \
         test_mergesort.x                            \
-	test_load_balancer.x                        \
-	test_read_cube_csv.x                        \
-	test_generate_cubed_sphere.x
+        test_load_balancer.x                        \
+        test_read_cube_csv.x                        \
+        test_generate_cubed_sphere.x
 
 xfail_test_PROGRAMS_ =
 
@@ -59,9 +60,9 @@ test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
                   test_read_fesom.x
 endif
 
-test_SCRIPTS_ =						\
-        test_global_search_parallel.sh			\
-        test_global_search_parallel2.sh			\
+test_SCRIPTS_ =						                      \
+        test_global_search_parallel.sh		      \
+        test_global_search_parallel2.sh			    \
         test_interpolation_method_parallel.sh		\
         test_field_interpolation_parallel.sh		\
         test_field_interpolation_parallel2.sh		\
@@ -69,13 +70,14 @@ test_SCRIPTS_ =						\
         test_field_interpolation_parallel4.sh		\
         test_field_interpolation_parallel5.sh		\
         test_field_interpolation_parallel6.sh		\
-        test_dummy_coupling.sh				\
-        test_dummy_coupling_c.sh			\
-        test_mpi_communicator.sh			\
+        test_dummy_coupling.sh				          \
+        test_dummy_coupling_c.sh			          \
+        test_mpi_communicator.sh			          \
         test_interpolation_method_conserv_parallel.sh	\
-        test_interpolation_method_patch_parallel.sh	\
-        test_interpolation_method_nnn_parallel.sh	\
-        test_couple_config_parallel.sh			\
+        test_interpolation_method_patch_parallel.sh	  \
+        test_interpolation_method_spmap_parallel.sh	  \
+        test_interpolation_method_nnn_parallel.sh	    \
+        test_couple_config_parallel.sh \
         test_couple_config_2_parallel.sh
 
 xfail_test_SCRIPTS_ =                                   \
@@ -118,6 +120,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_avg.x                \
         test_interpolation_method_conserv.x            \
         test_interpolation_method_patch.x              \
+        test_interpolation_method_spmap.x              \
         test_interpolation_method_nnn.x                \
         test_interpolation_method_check.x              \
         test_interpolation_plan.x                      \
@@ -142,12 +145,13 @@ noinst_PROGRAMS =                                      \
         test_field_interpolation_parallel6.x           \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
+        test_interpolation_method_spmap_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x			       \
+        test_couple_config.x			                     \
         test_couple_config_2.x                         \
-	test_load_balancer.x                           \
-	test_read_cube_csv.x                           \
-	test_generate_cubed_sphere.x
+        test_load_balancer.x                           \
+        test_read_cube_csv.x                           \
+        test_generate_cubed_sphere.x
 
 if USE_MPI
 noinst_PROGRAMS +=                          \
@@ -283,9 +287,13 @@ test_interpolation_method_file_x_LDADD = $(LDADD)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c tests.h
 
+test_interpolation_method_spmap_x_SOURCES = test_interpolation_method_spmap.c tests.c tests.h
+
 test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c tests.c tests.h
 
 test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_patch_parallel.c tests.c tests.h
+
+test_interpolation_method_spmap_parallel_x_SOURCES = test_interpolation_method_spmap_parallel.c tests.c tests.h
 
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.c tests.h
 

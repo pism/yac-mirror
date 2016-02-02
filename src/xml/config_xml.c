@@ -177,6 +177,7 @@ static const char TRANSIENT_GRID_REF_ID_NOT_FOUND[] =
       "No transient_grid_ref element found with ID %d.";
 static const char GRID_ID_NOT_FOUND[] = "No grid with ID %d found.";
 static const char NUMERIC_VALUE_INVALID[] = "Value '%s' is not a numeric value.";
+static const char WRONG_TIME_UNIT[] = "Unsupported time unit '%s'.";
 
 //! holds the document tree
 xmlDocPtr document;
@@ -2161,6 +2162,12 @@ static enum Yac_xml_time_unit time_unit_enum_from_string(
       return T_YEAR;
    } else if (strcmp(time_unit_str, ISO_FORMAT_STR) == 0) {
       return T_ISO_FORMAT;
+   } else {
+      char message[150];
+      snprintf(message, sizeof(message), WRONG_TIME_UNIT, time_unit_str);
+      strcat(message, WRONG_TIME_UNIT);
+      yac_internal_abort_message(message, __FILE__, __LINE__);
+      return T_NO_FORMAT;
    }
 }
 

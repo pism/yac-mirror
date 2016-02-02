@@ -45,7 +45,6 @@ static int compare_uint (const void * a, const void * b) {
   return ( *(unsigned*)a - *(unsigned*)b );
 }
 
-
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
@@ -670,6 +669,53 @@ void yac_get_matching_domain_cells(struct domain domain,
    *num_matching_cells = offset - offset_temp;
 }
 
+void yac_get_matching_domain_neighbours(struct domain domain,
+                                        struct bounding_circle extent,
+                                        unsigned ** ranks,
+                                        unsigned * curr_ranks_array_size,
+                                        unsigned * num_ranks,
+                                        unsigned offset) {
+
+  unsigned comm_size = yac_get_comm_size(domain.comm);
+  unsigned comm_rank = yac_get_comm_rank(domain.comm);
+
+  unsigned * rank_mask = calloc(comm_size, sizeof(*rank_mask));
+
+  unsigned * local_ids = NULL;
+  unsigned curr_local_ids_array_size = 0;
+  unsigned num_matching_cells;
+
+  for (unsigned i = 0; i < domain.num_subdomains; ++i) {
+
+    yac_get_matching_grid_cells(domain.subdomains[i]->grid, extent, NULL,
+                                0, &local_ids, &curr_local_ids_array_size,
+                                &num_matching_cells, 0);
+
+    for (unsigned j = 0; j < num_matching_cells; ++j)
+      if (domain.subdomains[i]->cell.global_ranks[local_ids[j]] != -1)
+        rank_mask[domain.subdomains[i]->cell.global_ranks[local_ids[j]]] = 1;
+  }
+
+  rank_mask[comm_rank] = 0;
+
+  unsigned tmp_num_ranks = 0;
+  for (unsigned i = 0; i < comm_size; ++i)
+    tmp_num_ranks += rank_mask[i];
+
+  ENSURE_ARRAY_SIZE(*ranks, *curr_ranks_array_size, offset + tmp_num_ranks);
+  *num_ranks = 0;
+
+  for (unsigned i = 0; i < comm_size; ++i) {
+    if (rank_mask[i] != 0) {
+      (*ranks)[offset + *num_ranks] = i;
+      ++*num_ranks;
+    }
+  }
+
+  free(local_ids);
+  free(rank_mask);
+}
+
 static
 void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
                     unsigned num_local_cell_ids, double ** dble_buf,
@@ -879,4 +925,57 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm, char 
 const char * yac_get_domain_name(struct domain * domain) {
 
   return domain->name;
+}
+
+void yac_get_domain_neighbours(struct domain domain, enum yac_location location,
+                               unsigned ** ranks, unsigned * num_ranks) {
+
+  unsigned num_subdomains = domain.num_subdomains;
+  unsigned comm_rank = yac_get_comm_rank(domain.comm);
+  unsigned comm_size = yac_get_comm_size(domain.comm);
+
+  unsigned * tmp_ranks = calloc(comm_size, sizeof(*tmp_ranks));
+  unsigned tmp_num_ranks = 0;
+
+  for (unsigned i = 0; i < num_subdomains; ++i) {
+
+    struct dep_list * halo_points;
+    struct subdomain * subdomain = domain.subdomains[i];
+
+    switch (location) {
+      case (CORNER):
+        halo_points = &(subdomain->corner.halo_points);
+        break;
+      case (CELL):
+        halo_points = &(subdomain->cell.halo_points);
+        break;
+      case (EDGE):
+        halo_points = &(subdomain->edge.halo_points);
+        break;
+      default:
+        yac_internal_abort_message("ERROR: invalid data location (get_num_halo_points)\n",
+                                   __FILE__, __LINE__);
+        exit(EXIT_FAILURE);
+    };
+
+    if (yac_get_total_num_dependencies(*halo_points) == 0) continue;
+
+    for (unsigned j = 0; j < halo_points->num_elements; ++j)
+      if (halo_points->num_deps_per_element[j] > 0) tmp_ranks[j] = 1;
+  }
+
+  tmp_ranks[comm_rank] = 0;
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    if (tmp_ranks[i]) tmp_ranks[tmp_num_ranks++] = i;
+
+  *num_ranks = tmp_num_ranks;
+
+  if (tmp_num_ranks == 0) {
+    *ranks = NULL;
+    free(tmp_ranks);
+    return;
+  } else {
+    *ranks = realloc(tmp_ranks, tmp_num_ranks * sizeof(*tmp_ranks));
+  }
 }

@@ -240,6 +240,7 @@
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
               <xs:enumeration value="patch_recovery"/>
+              <xs:enumeration value="source_point_mapping"/>
               <xs:enumeration value="fixed_value"/>
               <xs:enumeration value="user_file"/>
               <xs:enumeration value="check"/>

@@ -36,10 +36,6 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
-#include <mpi.h>
-#endif
-
 #include "tests.h"
 
 #include "grid.h"
@@ -363,7 +359,7 @@ void source_main(struct communicator * global_comm,
 
      // in this test results should be identical, however on some systems it differs
      // in the last bits
-     double epsilon = 1.0e-14;
+     double epsilon = 1.0e-9;
      if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > epsilon ) {
        PUT_ERR("wrong result buffer\n");
        printf ("wrong results           [%d] %d : %.15f %.15f \n",

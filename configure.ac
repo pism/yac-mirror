@@ -185,6 +185,7 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_interpolation_method_parallel.sh          \
         tests/test_interpolation_method_conserv_parallel.sh  \
         tests/test_interpolation_method_patch_parallel.sh    \
+        tests/test_interpolation_method_spmap_parallel.sh    \
         tests/test_interpolation_method_nnn_parallel.sh      \
         tests/test_field_interpolation_parallel.sh           \
         tests/test_field_interpolation_parallel2.sh          \
