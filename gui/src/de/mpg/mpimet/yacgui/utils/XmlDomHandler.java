@@ -37,7 +37,6 @@ import de.mpg.mpimet.yacgui.xml.DebugMode;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.Dom.Attribute;
 import de.mpg.mpimet.yacgui.xml.Grid;
-import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.Transient;

@@ -7,7 +7,6 @@ import de.mpg.mpimet.yacgui.xml.Calendar;
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 import de.mpg.mpimet.yacgui.xml.Dates;
 import de.mpg.mpimet.yacgui.xml.Dom;
-import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationFactory;

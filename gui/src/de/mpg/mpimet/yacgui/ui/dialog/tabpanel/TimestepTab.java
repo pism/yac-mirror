@@ -1,6 +1,5 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
-import java.util.regex.Pattern;
 
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
@@ -15,7 +14,7 @@ import javax.swing.text.DefaultFormatterFactory;
 import javax.swing.text.NumberFormatter;
 
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
-import de.mpg.mpimet.yacgui.xml.Timelag;
+//import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -49,12 +48,6 @@ public class TimestepTab extends AbstractTab {
 		createLayout();
 	}
 	
-	private Timelag BuildTimelag(Object Timelagvalue){
-		String source =  Timelagvalue.toString();
-		boolean matcher = Pattern.matches(".*\\D.*", source);
-		Timelag newTimeLag = new Timelag(source,matcher);
-		return newTimeLag;
-	}
 	
 	public void collectData() {
 		Object sourceValue = sourceTimestepInputField.getValue();

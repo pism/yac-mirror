@@ -510,7 +510,7 @@ public class CouplingGui extends JFrame implements WindowListener  {
 			}
     	}
     	else
-    		System.exit(1);	
+    		System.exit(0);	
 		
 	}
 

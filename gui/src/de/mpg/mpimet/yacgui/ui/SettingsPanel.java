@@ -60,6 +60,8 @@ public class SettingsPanel extends JPanel {
 
 	private JCheckBox stdoutRedirectCheckBox;
 	private JCheckBox rootRedirectCheckBox;
+	
+	private CouplingGui gui;
 
 	public SettingsPanel() {
 		createLayout();
@@ -90,6 +92,8 @@ public class SettingsPanel extends JPanel {
 				Calendar cal = (Calendar) calendarComboBox.getSelectedItem();
 				startDateChooser.setYACCalendar(cal);
 				endDateChooser.setYACCalendar(cal);
+	//			gui.setMenuFileSaveEnabled(true);
+			
 			}
 		});		
 		
