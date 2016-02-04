@@ -412,6 +412,17 @@ static void handle_error(int status) {
 #endif
 
 static void
+get_io_proc_setup(unsigned comm_size, unsigned comm_rank,
+                  unsigned * io_proc_step, unsigned * num_io_procs,
+                  unsigned * is_io_proc) {
+
+  // compute which procs do io
+  *io_proc_step = (unsigned)sqrtf((float)comm_size);
+  *num_io_procs = (comm_size + *io_proc_step - 1) / *io_proc_step;
+  *is_io_proc = !(comm_rank % *io_proc_step);
+}
+
+static void
 read_link_data(struct link_data ** links, unsigned * num_links,
                enum yac_location * src_locations,
                enum yac_location * tgt_location, unsigned num_pointsets,
@@ -421,10 +432,10 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
-  // compute which procs do io
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
-  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  unsigned is_io_proc = !(comm_rank % io_proc_step);
+  unsigned io_proc_step, num_io_procs, is_io_proc;
+
+  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
+                    &is_io_proc);
 
   if (!is_io_proc) {
     *links = NULL;
@@ -2102,10 +2113,10 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
-  // compute which procs do io
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
-  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  unsigned is_io_proc = !(comm_rank % io_proc_step);
+  unsigned io_proc_step, num_io_procs, is_io_proc;
+
+  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
+                    &is_io_proc);
 
   *global_tgt_indices = NULL;
   *num_tgt_indices = 0;
@@ -2218,10 +2229,10 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
                   &num_tgt_indices_per_fixed_value, &fixed_values,
                   &num_fixed_values, file_name, comm);
 
-  // compute which procs do io
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
-  unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
-  unsigned is_io_proc = !(comm_rank % io_proc_step);
+  unsigned io_proc_step, num_io_procs, is_io_proc;
+
+  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
+                    &is_io_proc);
 
   // broadcast number of fixed values and the fixed values themselves
   unsigned root = 0;
