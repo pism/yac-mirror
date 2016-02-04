@@ -437,12 +437,11 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
                     &is_io_proc);
 
-  if (!is_io_proc) {
-    *links = NULL;
-    *num_links = 0;
-    *tgt_location = LOC_INVALID;
-    return;
-  }
+  *links = NULL;
+  *num_links = 0;
+  *tgt_location = LOC_INVALID;
+
+  if (!is_io_proc) return;
 
 #ifdef HAVE_C_NETCDF
 
@@ -450,7 +449,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   unsigned io_idx = comm_rank / io_proc_step;
 
-  int status;
+  int status, dimid, var_id;
 
   // global attributes
   size_t grid_name_len;
@@ -491,42 +490,71 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   free(grid_name);
 
-  int dimid;
-  size_t num_wgts;
-  status = nc_inq_dimid(ncid, "num_wgts", &dimid);
+  size_t str_link_len;
+  char * str_link;
+  var_id = NC_GLOBAL;
+  status = nc_inq_attlen(ncid, var_id, "contains_links", &str_link_len);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_wgts);
+  str_link = malloc(str_link_len + 1);
+  str_link[str_link_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "contains_links", str_link);
   if (status != NC_NOERR) handle_error(status);
-  if (num_wgts != 1)
-      yac_internal_abort_message("ERROR(read_link_data): YAC only supports "
-                                 "num_wgts == 1\n", __FILE__, __LINE__);
+
+  unsigned contains_links = 0;
+  if ((strlen("TRUE") == str_link_len) &&
+      !strncmp("TRUE", str_link, str_link_len)) {
+
+    contains_links = 1;
+
+  } else if ((strlen("FALSE") != str_link_len) ||
+             strncmp("FALSE", str_link, str_link_len))
+    yac_internal_abort_message("ERROR(read_link_data): invalid global "
+                               "attribute contains_links", __FILE__,
+                               __LINE__);
+  free(str_link);
+
+  size_t num_wgts = 0;
+  if (contains_links) {
+    status = nc_inq_dimid(ncid, "num_wgts", &dimid);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_dimlen(ncid, dimid, &num_wgts);
+    if (status != NC_NOERR) handle_error(status);
+    if (num_wgts != 1)
+        yac_internal_abort_message("ERROR(read_link_data): YAC only supports "
+                                   "num_wgts == 1\n", __FILE__, __LINE__);
+  }
 
   // get number of links from file
-  size_t num_links_in_file;
-  status = nc_inq_dimid(ncid, "num_links", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &num_links_in_file);
-  if (status != NC_NOERR) handle_error(status);
-  if (num_links_in_file == 0)
-      yac_internal_abort_message("ERROR(read_link_data): no links defined",
-                                 __FILE__, __LINE__);
+
+  size_t num_links_in_file = 0;
+  if (contains_links) {
+    status = nc_inq_dimid(ncid, "num_links", &dimid);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_dimlen(ncid, dimid, &num_links_in_file);
+    if (status != NC_NOERR) handle_error(status);
+    if (num_links_in_file == 0)
+        yac_internal_abort_message("ERROR(read_link_data): no links defined",
+                                   __FILE__, __LINE__);
+  }
 
   // get number of pointsets
-  size_t tmp_num_pointsets;
-  status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &tmp_num_pointsets);
-  if (status != NC_NOERR) handle_error(status);
-  if (tmp_num_pointsets == 0)
-      yac_internal_abort_message("ERROR(read_link_data): no point sets in file\n",
+  size_t tmp_num_pointsets = 0;
+  if (contains_links) {
+    status = nc_inq_dimid(ncid, "num_src_fields", &dimid);
+    if (status != NC_NOERR) handle_error(status);
+    status = nc_inq_dimlen(ncid, dimid, &tmp_num_pointsets);
+    if (status != NC_NOERR) handle_error(status);
+    if (tmp_num_pointsets == 0)
+        yac_internal_abort_message("ERROR(read_link_data): no point sets in file\n",
+                                   __FILE__, __LINE__);
+    if (tmp_num_pointsets != num_pointsets) {
+      if (io_idx == 0) fprintf(stderr, "number of source fields from file: %d "
+                               "interface: %d\n", tmp_num_pointsets, num_pointsets);
+      yac_internal_abort_message("ERROR(read_link_data): number of source "
+                                 "fields in file do not match with the number "
+                                 "provided through the interface\n",
                                  __FILE__, __LINE__);
-  if (tmp_num_pointsets != num_pointsets) {
-    if (io_idx == 0) fprintf(stderr, "number of source fields from file: %d "
-                             "interface: %d\n", tmp_num_pointsets, num_pointsets);
-    yac_internal_abort_message("ERROR(read_link_data): number of source "
-                               "fields in file do not match with the number "
-                               "provided through the interface\n",
-                               __FILE__, __LINE__);
+    }
   }
 
   // get max location string length from file
@@ -539,8 +567,6 @@ read_link_data(struct link_data ** links, unsigned * num_links,
       yac_internal_abort_message("ERROR(read_link_data): wrong max location "
                                  "string length in weight file", __FILE__,
                                  __LINE__);
-
-  int var_id;
 
   // get source locations
   enum yac_location * tmp_src_locations =
@@ -599,6 +625,8 @@ read_link_data(struct link_data ** links, unsigned * num_links,
     if (status != NC_NOERR) handle_error(status);
     *tgt_location = yac_str2loc(loc_str);
   }
+
+  if (!contains_links) return;
 
   // get number of links per pointset
   int * num_links_per_pointset =
@@ -963,6 +991,8 @@ generate_interpolation_plan_wpointsum(
   unsigned * num_src_per_tgt, unsigned num_interpolated_points,
   unsigned * subdomain_ids, unsigned * local_src_ids,
   unsigned * num_remote_points_per_pointset) {
+
+  if (num_links == 0) return NULL;
 
   unsigned * src_indices = malloc(3 * num_links * sizeof(*src_indices));
 
