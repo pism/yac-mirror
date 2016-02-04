@@ -427,7 +427,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
                enum yac_location * src_locations,
                enum yac_location * tgt_location, unsigned num_pointsets,
                char const * src_grid_name, char const * tgt_grid_name,
-               char const * file_name, struct communicator * comm) {
+               int ncid, struct communicator * comm) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
@@ -450,9 +450,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
 
   unsigned io_idx = comm_rank / io_proc_step;
 
-  int ncid, status;
-  status = nc_open(file_name, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  int status;
 
   // global attributes
   size_t grid_name_len;
@@ -675,13 +673,6 @@ read_link_data(struct link_data ** links, unsigned * num_links,
     (*links)[i].weight = weights[i];
 
   free(weights);
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-#else // HAVE_C_NETCDF
-  yac_internal_abort_message("ERROR(read_link_data): HAVE_C_NETCDF not defined",
-                             __FILE__, __LINE__);
 #endif
 }
 
@@ -1927,7 +1918,7 @@ tgt_location_bcast_callback(struct communicator * comm, struct comm_message msg,
 
 static void
 setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
-                     char const * file_name) {
+                     int ncid) {
 
   struct communicator * comm = temp_data->comm;
   unsigned comm_size = yac_get_comm_size(comm);
@@ -1940,7 +1931,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
                  &tgt_location, temp_data->method_file->num_pointsets,
                  yac_get_local_domain_name(temp_data->method_file->search),
                  yac_get_remote_domain_name(temp_data->method_file->search),
-                 file_name, comm);
+                 ncid, comm);
 
   // broadcast target point location from file
   int tmp_tgt_location = (int)tgt_location;
@@ -2108,7 +2099,7 @@ static void
 read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
                 unsigned ** num_tgt_indices_per_fixed_value,
                 double ** fixed_values, unsigned * num_fixed_values,
-                char const * file_name, struct communicator * comm) {
+                int ncid, struct communicator * comm) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
@@ -2132,9 +2123,7 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 
   unsigned io_idx = comm_rank / io_proc_step;
 
-  int ncid, status, var_id, dimid;
-  status = nc_open(file_name, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
+  int status, var_id, dimid;
 
   // global attributes
   size_t str_fixed_len;
@@ -2151,10 +2140,6 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
       !strncmp("FALSE", str_fixed, str_fixed_len)) {
 
     free(str_fixed);
-
-    // close file
-    status = nc_close(ncid);
-    if (status != NC_NOERR) handle_error(status);
 
     return;
   } else if ((strlen("TRUE") != str_fixed_len) ||
@@ -2204,16 +2189,12 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 
   *num_tgt_indices = num_fixed_tgt;
   *num_fixed_values = num_fixed_values_;
-
-  // close file
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
 #endif
 }
 
 static void
 setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
-                      char const * file_name) {
+                      int ncid) {
 
   struct communicator * comm = temp_data->comm;
   unsigned comm_size = yac_get_comm_size(comm);
@@ -2227,7 +2208,7 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   unsigned num_fixed_values;
   read_fixed_data(&global_tgt_indices, &num_tgt_indices,
                   &num_tgt_indices_per_fixed_value, &fixed_values,
-                  &num_fixed_values, file_name, comm);
+                  &num_fixed_values, ncid, comm);
 
   unsigned io_proc_step, num_io_procs, is_io_proc;
 
@@ -2505,11 +2486,13 @@ yac_new_interpolation_method_file(struct global_search * search,
   generate_interpolation_method_file_tag(method_file, stack_name, file_name,
                                          &(method_file->tags));
 
+  struct communicator * comm = yac_get_domain_comm(method_file->domain);
+
   struct intermediate_method_file_data_link * temp_data_link =
     malloc(1 * sizeof(*temp_data_link));
 
   temp_data_link->method_file = method_file;
-  temp_data_link->comm = yac_get_domain_comm(method_file->domain);
+  temp_data_link->comm = comm;
   temp_data_link->dist_link_data.count = (unsigned)-1;
 
   {
@@ -2540,18 +2523,43 @@ yac_new_interpolation_method_file(struct global_search * search,
   for (unsigned i = 0; i < temp_data_link->num_locations; ++i)
     setup_dist_src_indices(temp_data_link, src_locations[i]);
 
+  unsigned io_proc_step, num_io_procs, is_io_proc;
+
+  get_io_proc_setup(yac_get_comm_size(comm), yac_get_comm_rank(comm),
+                    &io_proc_step, &num_io_procs, &is_io_proc);
+
+  int ncid, status;
+#ifndef HAVE_C_NETCDF
+  yac_internal_abort_message("ERROR(yac_new_interpolation_method_file): "
+                             "HAVE_C_NETCDF not defined", __FILE__, __LINE__);
+#else
+  // open weight file on io processes
+  if (is_io_proc) {
+    status = nc_open(file_name, NC_NOWRITE, &ncid);
+    if (nc_open(file_name, NC_NOWRITE, &ncid) != NC_NOERR) handle_error(status);
+  }
+#endif
+
   // set up a distributed directory for all links from the weight files
-  setup_dist_link_data(temp_data_link, file_name);
+  setup_dist_link_data(temp_data_link, ncid);
 
   struct intermediate_method_file_data_fixed * temp_data_fixed =
     malloc(1 * sizeof(*temp_data_fixed));
 
   temp_data_fixed->method_file = method_file;
-  temp_data_fixed->comm = yac_get_domain_comm(method_file->domain);
+  temp_data_fixed->comm = comm;
 
   // set up a distributed directory for all fixed target points from the weight
   // file
-  setup_dist_fixed_data(temp_data_fixed, file_name);
+  setup_dist_fixed_data(temp_data_fixed, ncid);
+
+#ifdef HAVE_C_NETCDF
+  // close weight file on io processes
+  if (is_io_proc) {
+    status = nc_close(ncid);
+    if (status != NC_NOERR) handle_error(status);
+  }
+#endif
 
   return (struct interpolation_method *)method_file;
 }
