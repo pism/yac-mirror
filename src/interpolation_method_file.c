@@ -452,6 +452,25 @@ read_link_data(struct link_data ** links, unsigned * num_links,
   int status, dimid, var_id;
 
   // global attributes
+  size_t version_len;
+  char * version;
+  status = nc_inq_attlen(ncid, NC_GLOBAL, "version", &version_len);
+  if (status != NC_NOERR) handle_error(status);
+  version = malloc(version_len + 1);
+  version[version_len] = '\0';
+  status = nc_get_att_text(ncid, NC_GLOBAL, "version", version);
+  if (status != NC_NOERR) handle_error(status);
+  if ((strlen(YAC_WEIGHT_FILE_VERSION_STRING) != version_len) ||
+      strncmp(version, YAC_WEIGHT_FILE_VERSION_STRING, version_len)) {
+    if (io_idx == 0)
+      fprintf(stderr, "version: %s (weight file) %s (interface)\n",
+              version, YAC_WEIGHT_FILE_VERSION_STRING);
+    yac_internal_abort_message(
+      "ERROR(read_link_data): version string from weight file does not match "
+      "with YAC version\n", __FILE__, __LINE__);
+  }
+  free(version);
+
   size_t grid_name_len;
   char * grid_name;
   status = nc_inq_attlen(ncid, NC_GLOBAL, "src_grid_name", &grid_name_len);

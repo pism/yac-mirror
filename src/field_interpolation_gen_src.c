@@ -1397,6 +1397,10 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
   }
 
   // put attributes
+  status = nc_put_att_text(ncid, NC_GLOBAL, "version",
+                           strlen(YAC_WEIGHT_FILE_VERSION_STRING),
+                           YAC_WEIGHT_FILE_VERSION_STRING);
+  if (status != NC_NOERR) handle_error(status);
   status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
                            strlen(weight_file_data->src_grid_name),
                            weight_file_data->src_grid_name);

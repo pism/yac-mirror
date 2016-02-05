@@ -130,6 +130,10 @@ void write_weight_file(char const * file_name, int const * src_id,
   }
 
   // put attributes
+  status = nc_put_att_text(ncid, NC_GLOBAL, "version",
+                           strlen(YAC_WEIGHT_FILE_VERSION_STRING),
+                           YAC_WEIGHT_FILE_VERSION_STRING);
+  if (status != NC_NOERR) handle_error(status);
   status = nc_put_att_text(ncid, NC_GLOBAL, "src_grid_name",
                            strlen(src_grid_name), src_grid_name);
   if (status != NC_NOERR) handle_error(status);
@@ -250,9 +254,18 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                                  "num_wgts == 1", __FILE__, __LINE__);
 
   // global attributes
+  size_t str_version_len;
+  char * str_version;
+  var_id = NC_GLOBAL;
+  status = nc_inq_attlen(ncid, var_id, "version", &str_version_len);
+  if (status != NC_NOERR) handle_error(status);
+  str_version = malloc(str_version_len + 1);
+  str_version[str_version_len] = '\0';
+  status = nc_get_att_text(ncid, var_id, "version", str_version);
+  if (status != NC_NOERR) handle_error(status);
+
   size_t str_fixed_len;
   char * str_fixed;
-  var_id = NC_GLOBAL;
   status = nc_inq_attlen(ncid, var_id, "contains_fixed_dst", &str_fixed_len);
   if (status != NC_NOERR) handle_error(status);
   str_fixed = malloc(str_fixed_len + 1);
@@ -442,6 +455,9 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
   }
 
   // check data
+  if ((strlen(YAC_WEIGHT_FILE_VERSION_STRING) != str_version_len) ||
+      strncmp(YAC_WEIGHT_FILE_VERSION_STRING, str_version, str_version_len))
+    PUT_ERR("wrong version string\n");
   if ((strlen(ref_src_grid_name) != src_grid_name_len) ||
       strncmp(ref_src_grid_name, src_grid_name, src_grid_name_len))
     PUT_ERR("wrong src_grid_name\n");

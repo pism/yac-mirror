@@ -38,6 +38,8 @@
 #include "points.h"
 #include "interpolation_method.h"
 
+#define YAC_WEIGHT_FILE_VERSION_STRING "yac weight file 1.0"
+
 /** \example test_interpolation_method_file.c
 * This shows how the file interpolation works
 */
