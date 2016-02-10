@@ -124,6 +124,7 @@ public class CouplingGui extends JFrame implements WindowListener  {
 		// init settings panel
 		settingsPanel = new SettingsPanel();
 		base.add(settingsPanel, BorderLayout.PAGE_END);
+		settingsPanel.registerCouplingGui(this);
 		
 		// init glass pane
 		glassPane = new ConnectionsGlassPane();

@@ -168,9 +168,9 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 	}
 
-	public boolean isfileStatusSaved(){
-		return fileStatus.isSaved();
-	}
+//	public boolean isfileStatusSaved(){
+//		return fileStatus.isSaved();
+//	}
 	
 	private void updateSelectComponentDialogIfExist() {
 		if (selectComponentDialog != null) {

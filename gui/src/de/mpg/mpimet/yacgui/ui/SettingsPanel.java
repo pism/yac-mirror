@@ -17,6 +17,7 @@ import javax.swing.border.Border;
 
 import com.toedter.calendar.JDateChooser;
 
+import de.mpg.mpimet.yacgui.controller.FileStatus;
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.utils.Default;
 import de.mpg.mpimet.yacgui.xml.Calendar;
@@ -62,9 +63,25 @@ public class SettingsPanel extends JPanel {
 	private JCheckBox rootRedirectCheckBox;
 	
 	private CouplingGui gui;
+	protected FileStatus fileStatus;
+
+	//protected ConnectionsGlassPane glassPane;
 
 	public SettingsPanel() {
 		createLayout();
+	}
+	
+	/**
+	 * Registers CouplingGui if not already present.
+	 * 
+	 * @param gui
+	 *            CouplingGui to register
+	 */
+	public void registerCouplingGui(CouplingGui gui) {
+		if (this.gui == null) {
+			this.gui = gui;
+			fileStatus = new FileStatus(gui);
+		}
 	}
 	
 	private void createLayout() {
@@ -77,11 +94,25 @@ public class SettingsPanel extends JPanel {
 		startDateChooser = new JDateChooser();
 		startDateChooser.setDateFormatString(Default.DATE_FORMAT);
 		startDateChooser.setFormattedDateString(Default.START_DATE);
+		startDateChooser.getCalendarButton().addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				fileStatus.edit();			
+				gui.setMenuFileSaveAsEnabled(true);
+			}
+		});		
 		
 		endDateLabel = new JLabel(END_DATE);
 		endDateChooser = new JDateChooser();
 		endDateChooser.setDateFormatString(Default.DATE_FORMAT);
 		endDateChooser.setFormattedDateString(Default.END_DATE);
+		endDateChooser.getCalendarButton().addActionListener(new ActionListener() {			
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				fileStatus.edit();			
+				gui.setMenuFileSaveAsEnabled(true);
+			}
+		});	
 		
 		calendarLabel = new JLabel(CALENDAR);
 		calendarComboBox = new JComboBox<Calendar>(Calendar.values());
@@ -92,8 +123,8 @@ public class SettingsPanel extends JPanel {
 				Calendar cal = (Calendar) calendarComboBox.getSelectedItem();
 				startDateChooser.setYACCalendar(cal);
 				endDateChooser.setYACCalendar(cal);
-	//			gui.setMenuFileSaveEnabled(true);
-			
+				fileStatus.edit();			
+				gui.setMenuFileSaveAsEnabled(true);
 			}
 		});		
 		
@@ -128,7 +159,8 @@ public class SettingsPanel extends JPanel {
 					GuiController.getInstance().setTimestepUnit((TimestepUnit) timestepUnitComboBox.getSelectedItem());
 					break;
 				}
-				
+				fileStatus.edit();
+				gui.setMenuFileSaveAsEnabled(true);
 			}
 		});
 		
@@ -145,6 +177,8 @@ public class SettingsPanel extends JPanel {
 					rootRedirectCheckBox.setEnabled(false);
 					rootRedirectCheckBox.setSelected(false);
 				}
+				fileStatus.edit();
+				gui.setMenuFileSaveAsEnabled(true);
 			}
 		});
 		
