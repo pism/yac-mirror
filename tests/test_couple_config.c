@@ -512,8 +512,10 @@ int main (void) {
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
+#ifdef USE_MPI
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
+#endif
 
       // check whether weight file exists
       if (rank == 0) {
