@@ -72,6 +72,7 @@ AS_IF([test x"$enable_MPI" = xyes],
      [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
    ACX_MPI_DEFECTS(,,
      [ACX_MPI_DEFECTS_DOCUMENT
+      AS_CASE(["$acx_subtestname"],[test_mpi_pack_external_*],[AC_MSG_FAILURE])
       AS_IF([test "$with_regard_for_quality" != no],
         [AC_MSG_FAILURE([test for known defect $subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])])])
 AS_IF([test "x$MPI_LAUNCH" = xtrue],
