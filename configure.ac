@@ -52,10 +52,36 @@ AS_IF([test x"$enable_MPI" = xno],
   ])
 AS_IF([test x"$enable_MPI" = xyes],
   [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
-   AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
-   AS_IF([test x$MPI_LAUNCH = x],
-     [AC_MSG_FAILURE([MPI launcher (MPI_LAUNCH) not found])])
-   AC_SUBST([HAVE_MPI],[1])],
+   AC_SUBST([HAVE_MPI],[1])
+   saved_CFLAGS=$CFLAGS
+   saved_FCFLAGS=$FCFLAGS
+   saved_LIBS=$LIBS
+   CFLAGS="$CFLAGS $MPI_C_INCLUDE"
+   FCFLAGS="$FCFLAGS $MPI_FC_INCLUDE"
+   LIBS="$LIBS $MPI_C_LIB"
+   ACX_MPIRUN
+   # check MPI defects
+   AC_ARG_WITH([regard-for-quality],
+     [AS_HELP_STRING([--without-regard-for-quality],
+        [ignore results of checks for known defects @<:@default: abort on error@:>@])],
+     [],[with_regard_for_quality=yes])
+   AC_ARG_WITH([pack-external],
+     [AS_HELP_STRING([--without-pack-external],
+        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_pack_external=yes])
+   AS_IF([test x"$with_pack_external" = xyes],,
+     [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
+   ACX_MPI_DEFECTS(,,
+     [ACX_MPI_DEFECTS_DOCUMENT
+      AS_CASE(["$acx_subtestname"],[test_mpi_pack_external_*],
+        [AC_MSG_ERROR([Warning, known problem with MPI_Pack_external detected, please look into the description in config/checkdoc/${acx_subtestname}.txt!])])
+      AS_IF([test "$with_regard_for_quality" != no],
+        [AC_MSG_FAILURE([test for known defect $subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])])])
+AS_IF([test "x$MPI_LAUNCH" = xtrue],
+  [AC_MSG_WARN([MPI launch command unavailable])])
+FCFLAGS=$saved_FCFLAGS
+CFLAGS=$saved_CFLAGS
+LIBS=$saved_LIBS
+   ],
   [MPI_LAUNCH="`pwd`/util/serialrun"
    AC_SUBST([MPI_LAUNCH])
    AC_SUBST([HAVE_MPI],[0])])
