@@ -74,6 +74,8 @@ static void
 write_weight_file(char const * file_name, int * src_address, int * tgt_address,
                   double * weights, unsigned num_links);
 
+static void finish_callback(void * user_data);
+
 int main (void) {
 
    { // simple weight file interpolation (one link per target point) with two
@@ -258,6 +260,13 @@ int main (void) {
       unsigned num_points = 9;
       unsigned num_interpolated_points[2];
 
+      unsigned finish_callback_flag[2] = {0, 0};
+
+      yac_set_finish_callback_interpolation_method(
+        method_stack[0], finish_callback, &finish_callback_flag[0]);
+      yac_set_finish_callback_interpolation_method(
+        method_stack[1], finish_callback, &finish_callback_flag[1]);
+
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
          global_ids[0], NULL, NULL, CORNER,
          num_points, num_interpolated_points+0, 2);
@@ -287,6 +296,9 @@ int main (void) {
       //---------------------------------
       // testing results of interpolation
       //---------------------------------
+
+      if ((finish_callback_flag[0] != 1) || (finish_callback_flag[1] != 1))
+        PUT_ERR("finish_callback has not been called\n");
 
       struct interpolation_method_data_request data_request_[2][2];
       struct interpolation_method_data_request * data_request[2] = {data_request_[0],
@@ -788,6 +800,11 @@ write_weight_file(char const * file_name, int * src_id, int * tgt_id,
   status = nc_close(ncid);
   if (status != NC_NOERR) handle_error(status);
 }
+
+static void finish_callback(void * user_data) {
+  ++*((unsigned*)user_data);
+}
+
 #else // HAVE_C_NETCDF
 
 int main(void) {

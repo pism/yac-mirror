@@ -446,6 +446,7 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 
+#ifdef HAVE_C_NETCDF
   { // tests with couple_config_test_6.xml
     yac_xml_init_config_xml("couple_config_test_6.xml", "coupling.xsd");
     yac_cdef_datetime ( NULL, NULL) ;
@@ -512,8 +513,10 @@ int main (void) {
       yac_setup_couple_config(1, components, 1, coupling_fields);
       yac_enddef_couple_config();
 
+#ifdef USE_MPI
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
+#endif
 
       // check whether weight file exists
       if (rank == 0) {
@@ -534,7 +537,7 @@ int main (void) {
 
     yac_xml_destroy_config_xml();
   }
-
+#endif
   yac_free_communicator(yac_world_comm);
 
   yac_comm_finalize();

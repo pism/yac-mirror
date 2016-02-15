@@ -31,9 +31,9 @@ AC_PROG_RANLIB
 
 # MPI check
 AC_ARG_ENABLE([MPI],
-  [AC_HELP_STRING([--enable-MPI],dnl
+  [AC_HELP_STRING([--enable-MPI],
    [compile for and use MPI environment @<:@default: auto@:>@])],
-   [AS_IF([test x"$enable_MPI" != no],
+   [AS_IF([test x"$enable_MPI" != xno],
       [force_enable_MPI=yes])])
 AS_IF([test x"$enable_MPI" = xno],
   [MPI_LIB=""],
@@ -52,10 +52,35 @@ AS_IF([test x"$enable_MPI" = xno],
   ])
 AS_IF([test x"$enable_MPI" = xyes],
   [AC_DEFINE([USE_MPI],[1],[use MPI parallel process environment])
-   AC_CHECK_PROGS([MPI_LAUNCH],[mpirun mpiexec],[])
-   AS_IF([test x$MPI_LAUNCH = x],
-     [AC_MSG_FAILURE([MPI launcher (MPI_LAUNCH) not found])])
-   AC_SUBST([HAVE_MPI],[1])],
+   AC_SUBST([HAVE_MPI],[1])
+   saved_CFLAGS=$CFLAGS
+   saved_FCFLAGS=$FCFLAGS
+   saved_LIBS=$LIBS
+   CFLAGS="$CFLAGS $MPI_C_INCLUDE"
+   FCFLAGS="$FCFLAGS $MPI_FC_INCLUDE"
+   LIBS="$LIBS $MPI_C_LIB"
+   ACX_MPIRUN
+   # check MPI defects
+   AC_ARG_WITH([regard-for-quality],
+     [AS_HELP_STRING([--without-regard-for-quality],
+        [ignore results of checks for known defects @<:@default: abort on error@:>@])],
+     [],[with_regard_for_quality=yes])
+   AC_ARG_WITH([mpi-pack-external],
+     [AS_HELP_STRING([--without-mpi-pack-external],
+        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
+   AS_IF([test x"$with_mpi_pack_external" = xyes],,
+     [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
+   ACX_MPI_DEFECTS(,,
+     [ACX_MPI_DEFECTS_DOCUMENT
+      AS_CASE(["$acx_subtestname"],[test_mpi_pack_external_*],[AC_MSG_FAILURE])
+      AS_IF([test "$with_regard_for_quality" != no],
+        [AC_MSG_FAILURE([test for known defect $subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])])])
+AS_IF([test "x$MPI_LAUNCH" = xtrue],
+  [AC_MSG_WARN([MPI launch command unavailable])])
+FCFLAGS=$saved_FCFLAGS
+CFLAGS=$saved_CFLAGS
+LIBS=$saved_LIBS
+   ],
   [MPI_LAUNCH="`pwd`/util/serialrun"
    AC_SUBST([MPI_LAUNCH])
    AC_SUBST([HAVE_MPI],[0])])
@@ -83,7 +108,8 @@ dnl
 ACX_C_PACKAGE([szip],[szlib.h],[#ifdef STDC_HEADERS
 #include <stdlib.h>
 #endif],,
-  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],[SZ_Decompress],[sz],,,dnl
+  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],
+  [SZ_BufftoBuffDecompress],[sz],,,
   [AC_MSG_NOTICE([cannot link szip library, szip compression not supported])])
 AS_IF([test $have_szip_c_bindings = no],
   [ASX_VAR_UNSET([SZIP_C_INCLUDE])
@@ -162,10 +188,30 @@ dnl
 dnl ----------------------------------------------------------------------
 dnl   test for LAPACK library functions LAPACKE_dgels/dgels
 dnl
-ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
-  [[-llapack],[-lessl]],,
-  [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])
-AS_IF([test x"$have_lapack_c_bindings" = xyes],
+AC_ARG_WITH([lapacke],
+  [AC_HELP_STRING([--without-lapacke],
+     [disable checking for base lapacke, use MKL or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+  [AS_IF([test x"$with_lapacke" = xyes],[],[test x"$with_lapacke" != xno],[with_lapacke=auto])],
+  [with_lapacke=auto])
+AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
+  [ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
+     [[-llapack],[-lessl]],,
+     [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])])
+
+AC_ARG_WITH([mkl-lapacke],
+  [AC_HELP_STRING([--without-mkl-lapacke],
+     [disable checking for Intel MKL lapacke, use base lapacke or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+  [AS_IF([test x"$with_mkl_lapacke" = xyes],[],[test x"$with_mkl_lapacke" != xno],[with_mkl_lapacke=auto])],
+  [with_mkl_lapacke=auto])
+AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
+  [ACX_C_PACKAGE([mkl],[mkl_lapacke.h],,,,[LAPACKE_dgels_work],[],
+     [[-mkl]],,
+     [AC_MSG_NOTICE([cannot link MKL library with C interface])])])
+AS_IF([test x"$have_mkl_c_bindings" = xyes],
+  [AC_DEFINE([HAVE_MKL_LAPACKE],[1],[Make use of MKL LAPACK C interface])
+   LAPACK_C_LIB=$MKL_C_LIB
+   LAPACK_C_INCLUDE=$MKL_C_INCLUDE],
+  [test x"$have_lapack_c_bindings" = xyes],
   [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
   [ACX_FORTRAN_PACKAGE([lapack],,,,,
      [dgels],[lapack essl],,,

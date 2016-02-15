@@ -10,6 +10,8 @@ gmon.out
 /aclocal.m4
 /configure
 /config
+!/config/checksrc
+!/config/checkdoc
 config.h
 config.log
 config.status

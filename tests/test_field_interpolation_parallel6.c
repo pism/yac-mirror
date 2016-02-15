@@ -69,7 +69,7 @@
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
 
-#ifdef HAVE_C_NETCDF
+#if defined HAVE_C_NETCDF && defined USE_MPI
 static void
 write_weight_file(char const * file_name, int * src_address, int * tgt_address,
                   double * weights, unsigned num_links);
@@ -109,10 +109,6 @@ double global_coordinates_y[NUM_CELLS_X + 1];
 
 int main (void) {
 
-#ifndef USE_MPI
-   return EXIT_SKIP_TEST;
-#else
-
   generate_input_weights();
   generate_ref_weights();
 
@@ -150,7 +146,6 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
-#endif
 }
 
 void submain_tgt(struct communicator * global_comm,
@@ -770,7 +765,7 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
 
-#else // HAVE_C_NETCDF
+#else // defined USE_MPI && defined HAVE_C_NETCDF
 
 int main(void) {
    return EXIT_SKIP_TEST;

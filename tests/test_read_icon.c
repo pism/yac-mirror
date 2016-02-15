@@ -49,8 +49,8 @@
 #include "config.h"
 #endif
 
-void write_grid_to_file(struct grid * grid, char * name);
-int file_exists(const char * filename);
+static void write_grid_to_file(struct grid * grid, char * name);
+static int file_exists(const char * filename);
 
 #ifdef HAVE_C_NETCDF
 int main(void) {
@@ -75,7 +75,8 @@ int main(void) {
    return TEST_EXIT_CODE;
 }
 
-void get_grid_xyz_coordinates(struct grid * grid, double * points) {
+static void
+get_grid_xyz_coordinates(struct grid * grid, double * points) {
 
    unsigned i, num_corners;
    double lon, lat;
@@ -89,7 +90,8 @@ void get_grid_xyz_coordinates(struct grid * grid, double * points) {
    }
 }
 
-void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
+static void
+get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 
    unsigned i, j, k;
    unsigned num_grid_cells;
@@ -109,7 +111,8 @@ void get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
    }
 }
 
-void rotate_vector(double * v, double * axis, double angle, double * out) {
+static void
+rotate_vector(double * v, double * axis, double angle, double * out) {
 
   double t = 1 - cos(angle);
 
@@ -131,6 +134,7 @@ void rotate_vector(double * v, double * axis, double angle, double * out) {
   }
 }
 
+static void
 get_bounding_circle_point_data(struct bounding_circle bnd_circle,
                                unsigned num_points, double * points) {
 
@@ -155,7 +159,8 @@ get_bounding_circle_point_data(struct bounding_circle bnd_circle,
                   points + 3 * i);
 }
 
-void get_equator_point_data(unsigned num_points, double * points) {
+static void
+get_equator_point_data(unsigned num_points, double * points) {
 
    // the equator is approximated by a polygon with num_points corners
 
@@ -170,7 +175,8 @@ void get_equator_point_data(unsigned num_points, double * points) {
    get_bounding_circle_point_data(equator, num_points, points);
 }
 
-void write_grid_to_file(struct grid * grid, char * name) {
+static void
+write_grid_to_file(struct grid * grid, char * name) {
 
    unsigned num_grid_corners;
    unsigned num_grid_cells;
@@ -270,7 +276,8 @@ void write_grid_to_file(struct grid * grid, char * name) {
    free(points);
 }
 
-int file_exists(const char * filename) {
+static int
+file_exists(const char * filename) {
 
    FILE * file = fopen(filename, "r");
 

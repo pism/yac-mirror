@@ -706,7 +706,6 @@ subroutine yac_fput_r4_ptr ( field_id,         &
      &                       ierror )
 
   use mo_yac_finterface, dummy => yac_fput_r4_ptr
-  use mo_yac_finterface, only : yac_r4_ptr, yac_r8_ptr, yac_fput_r8_ptr
 
   integer, intent (in)     :: field_id        !< [IN] field identifier
   integer, intent (in)     :: collection_size !< [IN] number of vertical level or bundles
@@ -834,7 +833,6 @@ subroutine yac_fput_r8_ptr ( field_id,         &
      &                       ierror )
 
   use mo_yac_finterface, dummy => yac_fput_r8_ptr
-  use mo_yac_finterface, only: yac_r8_ptr
   use iso_c_binding, only: c_ptr, c_loc
 
   integer, intent (in)     :: field_id        !< [IN] field identifier
@@ -956,7 +954,6 @@ subroutine yac_fget_r4_ptr ( field_id,         &
   &                          ierror )
 
   use mo_yac_finterface, dummy => yac_fget_r4_ptr
-  use mo_yac_finterface, only : yac_r4_ptr, yac_r8_ptr
 
   integer, intent (in)  :: field_id        !< [IN] field identifier
   integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
@@ -1083,7 +1080,6 @@ subroutine yac_fget_r8_ptr ( field_id,         &
                              ierror )
 
   use mo_yac_finterface, dummy => yac_fget_r8_ptr
-  use mo_yac_finterface, only : yac_r8_ptr
   use iso_c_binding, only: c_ptr, c_loc
 
   integer, intent (in)  :: field_id        !< [IN] field identifier

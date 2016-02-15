@@ -1586,13 +1586,9 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
 
    struct interpolation_method_nnn * method;
    struct communicator * comm;
-   unsigned comm_size;
-   unsigned send_buffer = 0;
-   unsigned i;
 
    method = (struct interpolation_method_nnn *)(data->method_stack[0]);
    comm = yac_get_domain_comm(method->domain);
-   comm_size = yac_get_comm_size(comm);
 
    // search for target points for which the number of found source
    // points is insufficient
@@ -1947,12 +1943,6 @@ static void
 recv_results_or_search_request_callback(struct communicator * comm,
                                         struct comm_message msg,
                                         void * user_data) {
-
-   struct intermediate_method_data * data;
-   struct interpolation_method_nnn * method;
-
-   data = (struct intermediate_method_data *)user_data;
-   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
 
    struct comm_message temp_msg = msg;
 
@@ -2349,9 +2339,6 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    struct domain * domain = method_nnn->domain;
 
    struct communicator * domain_comm = yac_get_domain_comm(domain);
-   unsigned comm_size;
-
-   comm_size = yac_get_comm_size(domain_comm);
 
    // initialise data that is required for the nearest neighbourhood search
 

@@ -124,15 +124,12 @@ int main () {
   int ierror = 0;
 
   int nbr_fields = 12;
-  int global_comp_id;
   int cell_point_id;
   int corner_point_id;
 
   int field_ids[12];
   int domain_id;
   int subdomain_id;
-
-  struct component * component;
 
   unsigned n = 50;
 
@@ -192,10 +189,9 @@ int main () {
 
   /* Field definition for the component */
 
-  component = yac_unique_id_to_pointer(comp_id);
-  global_comp_id = yac_component_get_global_id(component);
-
 #ifdef VERBOSE
+  struct component * component = yac_unique_id_to_pointer(comp_id);
+  int global_comp_id = yac_component_get_global_id(component);
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 

@@ -1,0 +1,9 @@
+Your MPI installation has a serious defect in its implementation of
+external32 packing of data. This is the only serialization guaranteed
+to be portable across different MPI communicators. You can elect to
+use the regular data packing routines instead, for which such
+portability is not guaranteed, but often works in practice with the
+configure argument --without-mpi-pack-external. Alternatively you can
+ignore the result of this test with the --without-regard-for-quality
+option but this will probably result in a non-working YAC build,
+i.e. multiple tests will fail.
