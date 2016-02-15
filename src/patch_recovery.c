@@ -39,9 +39,11 @@
 #include <math.h>
 #include <string.h>
 
-#ifndef HAVE_LAPACKE
+#if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
 #include <assert.h>
 #include "cfortran.h"
+#elif defined HAVE_MKL_LAPACKE
+#include <mkl_lapacke.h>
 #else
 #include <lapacke.h>
 #endif
@@ -494,7 +496,7 @@ void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
    }
 }
 
-#ifndef HAVE_LAPACKE
+#if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
 #define LAPACK_COL_MAJOR 102
 static int
 LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
