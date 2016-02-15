@@ -108,7 +108,8 @@ dnl
 ACX_C_PACKAGE([szip],[szlib.h],[#ifdef STDC_HEADERS
 #include <stdlib.h>
 #endif],,
-  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],[SZ_Decompress],[sz],,,dnl
+  [AC_MSG_NOTICE([szip library header not found, szip compression not supported])],
+  [SZ_BufftoBuffDecompress],[sz],,,
   [AC_MSG_NOTICE([cannot link szip library, szip compression not supported])])
 AS_IF([test $have_szip_c_bindings = no],
   [ASX_VAR_UNSET([SZIP_C_INCLUDE])
