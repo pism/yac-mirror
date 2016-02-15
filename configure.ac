@@ -65,10 +65,10 @@ AS_IF([test x"$enable_MPI" = xyes],
      [AS_HELP_STRING([--without-regard-for-quality],
         [ignore results of checks for known defects @<:@default: abort on error@:>@])],
      [],[with_regard_for_quality=yes])
-   AC_ARG_WITH([pack-external],
-     [AS_HELP_STRING([--without-pack-external],
-        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_pack_external=yes])
-   AS_IF([test x"$with_pack_external" = xyes],,
+   AC_ARG_WITH([mpi-pack-external],
+     [AS_HELP_STRING([--without-mpi-pack-external],
+        [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
+   AS_IF([test x"$with_mpi_pack_external" = xyes],,
      [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
    ACX_MPI_DEFECTS(,,
      [ACX_MPI_DEFECTS_DOCUMENT
