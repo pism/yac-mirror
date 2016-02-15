@@ -31,9 +31,9 @@ AC_PROG_RANLIB
 
 # MPI check
 AC_ARG_ENABLE([MPI],
-  [AC_HELP_STRING([--enable-MPI],dnl
+  [AC_HELP_STRING([--enable-MPI],
    [compile for and use MPI environment @<:@default: auto@:>@])],
-   [AS_IF([test x"$enable_MPI" != no],
+   [AS_IF([test x"$enable_MPI" != xno],
       [force_enable_MPI=yes])])
 AS_IF([test x"$enable_MPI" = xno],
   [MPI_LIB=""],
