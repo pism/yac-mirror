@@ -148,11 +148,12 @@ libyac_a_SOURCES =                              \
 
 AM_FCFLAGS = -I$(srcdir)/../src/xml
 
-AM_CFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE)
+AM_CPPFLAGS = -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include \
+	$(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) $(LAPACK_C_INCLUDE)
 
 if USE_MPI
 AM_FCFLAGS += $(FPP_DEFOPT)USE_MPI $(MPI_FC_INCLUDE)
-AM_CFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
+AM_CPPFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
 yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)

@@ -209,7 +209,8 @@ AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
      [AC_MSG_NOTICE([cannot link MKL library with C interface])])])
 AS_IF([test x"$have_mkl_c_bindings" = xyes],
   [AC_DEFINE([HAVE_MKL_LAPACKE],[1],[Make use of MKL LAPACK C interface])
-   LAPACK_C_LIB=$MKL_C_LIB],
+   LAPACK_C_LIB=$MKL_C_LIB
+   LAPACK_C_INCLUDE=$MKL_C_INCLUDE],
   [test x"$have_lapack_c_bindings" = xyes],
   [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
   [ACX_FORTRAN_PACKAGE([lapack],,,,,
