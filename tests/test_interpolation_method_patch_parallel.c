@@ -36,10 +36,6 @@
 #include <stdio.h>
 #include <math.h>
 
-#ifdef USE_MPI
-#include <mpi.h>
-#endif
-
 #include "tests.h"
 
 #include "grid.h"

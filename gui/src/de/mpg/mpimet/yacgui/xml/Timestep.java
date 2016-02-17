@@ -17,9 +17,10 @@ public class Timestep {
 	
 	private CouplingOperation couplingOperation;	
 	
-	private int sourceTimeLag;
-	private int targetTimeLag;
-	
+//	private Timelag sourceTimeLag;
+//	private Timelag targetTimeLag;
+	private String sourceTimeLag;
+	private String targetTimeLag;
 	/**
 	 * @param source
 	 * @param target
@@ -29,7 +30,7 @@ public class Timestep {
 	 * @param targetTimeLag
 	 */
 	public Timestep(String source, String target, String couplingPeriod, String couplingOperation,
-			int sourceTimeLag, int targetTimeLag) {
+			String sourceTimeLag, String targetTimeLag) {
 		this.source = source;
 		this.target = target;
 		this.couplingPeriod = couplingPeriod;
@@ -66,11 +67,11 @@ public class Timestep {
 		return couplingOperation;
 	}
 	
-	public int getSourceTimeLag() {
+	public String getSourceTimeLag() {
 		return sourceTimeLag;
 	}
 
-	public int getTargetTimeLag() {
+	public String getTargetTimeLag() {
 		return targetTimeLag;
 	}
 	
@@ -90,11 +91,11 @@ public class Timestep {
 		this.couplingOperation = CouplingOperation.objectFromString(couplingOperation);
 	}
 	
-	public void setSourceTimeLag(int sourceTimeLag) {
+	public void setSourceTimeLag(String sourceTimeLag) {
 		this.sourceTimeLag = sourceTimeLag;
 	}
 	
-	public void setTargetTimeLag(int targetTimeLag) {
+	public void setTargetTimeLag(String targetTimeLag) {
 		this.targetTimeLag = targetTimeLag;
 	}
 
@@ -114,9 +115,9 @@ public class Timestep {
 		result = prime * result
 				+ ((couplingPeriod == null) ? 0 : couplingPeriod.hashCode());
 		result = prime * result + ((source == null) ? 0 : source.hashCode());
-		result = prime * result + sourceTimeLag;
+		result = prime * result + ((sourceTimeLag == null) ? 0 : sourceTimeLag.hashCode());
 		result = prime * result + ((target == null) ? 0 : target.hashCode());
-		result = prime * result + targetTimeLag;
+		result = prime * result + ((targetTimeLag == null) ? 0 : targetTimeLag.hashCode());
 		return result;
 	}
 

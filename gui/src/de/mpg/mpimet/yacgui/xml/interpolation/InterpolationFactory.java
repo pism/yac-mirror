@@ -29,6 +29,8 @@ public class InterpolationFactory {
 			return createFixedValue(attributes);
 		case USER_FILE:
 			return createUserFile(attributes);
+		case SOURCE2TARGET_MAP:
+			return createSource2TargetMap(attributes);
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
 		}
@@ -189,6 +191,16 @@ public class InterpolationFactory {
 			}
 			YacLocation yacLocation = YacLocation.objectFromString(attribute2[1]);
 			return new UserFileInterpolation(filename, yacLocation);
+		} catch (IllegalArgumentException e) {
+			Logger.logError(e.getMessage());
+			return null;
+		}
+	}
+
+	private static Source2TargetMapInterpolation createSource2TargetMap(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 0);
+			return new Source2TargetMapInterpolation();
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

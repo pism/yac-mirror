@@ -112,6 +112,8 @@ libyac_a_SOURCES =                              \
         interpolation_method_nnn.h              \
         interpolation_method_patch.c            \
         interpolation_method_patch.h            \
+        interpolation_method_spmap.c            \
+        interpolation_method_spmap.h            \
         interpolation_method_check.c            \
         interpolation_method_check.h            \
         interpolation_plan.c                    \

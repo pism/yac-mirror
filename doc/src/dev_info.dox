@@ -3,6 +3,25 @@
 
 \tableofcontents
 
+\section dev_tips_addinterpolations Adding interpolations to YAC
+
+Here we describe the necessary steps to add another interpolation scheme to yac.
+
+The interpolation scheme itself should be programmed in new files
+interpolation_method_<interpolation_name>.[ch]. These files have to be added
+to Makefile.am which then require to invoke autoreconf.
+
+The new interpolation has to be added to interpolation_enum.c, interpolation_enum.h, and coupling.xsd.in.
+Ensure that the sequence of interpolation schemes is consistent in these threee files.
+
+interpolation_method_<interpolation_name>.h has to be included in couple_config.c. A new struct
+has to be added for the yac_interpolation_list. In order to generate the interpolation method stack
+the new case selections has to be added to generate_interpolation_method_stack. The xml parsing for
+the the new interpolation has to be provided in generate_transient_src.
+
+
+Last but not least, a new tests needs to be provided to check for the correctness of results later.
+
 \section dev_tips_debug Debugging tips
 
 \subsection dev_tips_debug_tests Tests

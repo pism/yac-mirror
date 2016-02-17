@@ -6,6 +6,9 @@ import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.awt.event.WindowListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -22,6 +25,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.border.EmptyBorder;
 
+//import de.mpg.mpimet.yacgui.controller.FileStatus;
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.model.Model.Align;
 import de.mpg.mpimet.yacgui.utils.VersionInfo;
@@ -29,7 +33,7 @@ import de.mpg.mpimet.yacgui.utils.VersionInfo;
 /**
  * Main application window.
  */
-public class CouplingGui extends JFrame {
+public class CouplingGui extends JFrame implements WindowListener  {
 
 	private static final long serialVersionUID = -3574101729200493910L;
 	
@@ -72,6 +76,7 @@ public class CouplingGui extends JFrame {
 	// GUI properties
 	private static final String TITLE = "Coupling GUI";
 	private static final int MARGIN = 10;
+	private boolean isFilesaved;
 	
 	private HintPanel menuPanel;
 	private JPanel contentPanel;
@@ -80,7 +85,8 @@ public class CouplingGui extends JFrame {
 	private ComponentPanel rightComponentPanel;
 	private ConnectionsGlassPane glassPane;
 	private GuiController guiController;
-	
+	;
+		
 	/**
 	 * Initializes AWT/Swing GUI, draws content, and shows GUI.
 	 */
@@ -95,7 +101,7 @@ public class CouplingGui extends JFrame {
 
 		// init window
 		setTitle(TITLE);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 		setSize(WIDTH, HEIGHT);
 		setLocationRelativeTo(null);
 		
@@ -118,6 +124,7 @@ public class CouplingGui extends JFrame {
 		// init settings panel
 		settingsPanel = new SettingsPanel();
 		base.add(settingsPanel, BorderLayout.PAGE_END);
+		settingsPanel.registerCouplingGui(this);
 		
 		// init glass pane
 		glassPane = new ConnectionsGlassPane();
@@ -130,6 +137,9 @@ public class CouplingGui extends JFrame {
 		
 		// show
 		setVisible(true);
+		
+		//Add window listener 
+		addWindowListener(this); 
 	}
 	
 	/**
@@ -330,7 +340,22 @@ public class CouplingGui extends JFrame {
 		fileExit.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent event) {
-				System.exit(0);
+				isFilesaved = isMenuFileSaveEnabled();
+				if (isFilesaved) {
+					//int option = gui.showSaveCoplingBeforeChangeDialog();
+		    		Object[] optionsLabels = {"Save", "Don't Save","Cancel"};
+		            int confirm = JOptionPane.showOptionDialog(CouplingGui.this,"Do you want to save the coupling to file?",
+		            "Exit Confirmation", JOptionPane.YES_NO_CANCEL_OPTION,
+		            JOptionPane.QUESTION_MESSAGE, null, optionsLabels, optionsLabels[2]);
+					if (confirm == JOptionPane.NO_OPTION) {
+						 System.exit(1);
+					} else if (confirm == JOptionPane.YES_OPTION) {
+						guiController.saveCoupling(false);
+						System.exit(1);
+					}
+		    	}
+		    	else
+		    		System.exit(0);	
 			}
 		});
 		
@@ -454,5 +479,65 @@ public class CouplingGui extends JFrame {
 		
 		JOptionPane.showMessageDialog(this, dialogPanel, "Warning", JOptionPane.WARNING_MESSAGE);
 	}
+
+	@Override
+	public void windowActivated(WindowEvent arg0) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void windowClosed(WindowEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void windowClosing(WindowEvent e) {
+		// TODO Auto-generated method stub
+		//if (true) {
+		isFilesaved = isMenuFileSaveEnabled();
+		if (isFilesaved) {
+			//int option = gui.showSaveCoplingBeforeChangeDialog();
+    		Object[] optionsLabels = {"Save", "Don't Save","Cancel"};
+            int confirm = JOptionPane.showOptionDialog(CouplingGui.this,"Do you want to save the coupling to file?",
+            "Exit Confirmation", JOptionPane.YES_NO_CANCEL_OPTION,
+            JOptionPane.QUESTION_MESSAGE, null, optionsLabels, optionsLabels[2]);
+			if (confirm == JOptionPane.NO_OPTION) {
+				 System.exit(1);
+			} else if (confirm == JOptionPane.YES_OPTION) {
+				guiController.saveCoupling(false);
+				System.exit(1);
+			}
+    	}
+    	else
+    		System.exit(0);	
+		
+	}
+
+	@Override
+	public void windowDeactivated(WindowEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void windowDeiconified(WindowEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void windowIconified(WindowEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void windowOpened(WindowEvent e) {
+		// TODO Auto-generated method stub
+		
+	}
 	
 }
+

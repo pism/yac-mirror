@@ -43,7 +43,6 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 
 	/** Singleton instance of GuiController */
 	private static GuiController instance;
-
 	protected Model model;
 	protected GuiState state;
 	protected CouplingGui gui;
@@ -169,6 +168,10 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 		}
 	}
 
+//	public boolean isfileStatusSaved(){
+//		return fileStatus.isSaved();
+//	}
+	
 	private void updateSelectComponentDialogIfExist() {
 		if (selectComponentDialog != null) {
 			selectComponentDialog.updateInfoFromModel();

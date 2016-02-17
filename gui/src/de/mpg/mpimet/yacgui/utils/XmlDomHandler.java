@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -329,10 +330,12 @@ public class XmlDomHandler {
 			String couplingPeriodOperation = couplingPeriodElement.getAttribute(Dom.Attribute.OPERATION);
 			
 			Element sourceTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.SOURCE_TIMELAG).item(0);
-			int sourceTimeLag = Integer.parseInt(sourceTimeLagElement.getTextContent());
+			String sourceTimeLag = sourceTimeLagElement.getTextContent();
+			//int sourceTimeLag = Integer.parseInt(sourceTimeLagElement.getTextContent());
 
 			Element targetTimeLagElement = (Element) timestepElement.getElementsByTagName(Dom.TARGET_TIMELAG).item(0);
-			int targetTimeLag = Integer.parseInt(targetTimeLagElement.getTextContent());
+			String targetTimeLag = targetTimeLagElement.getTextContent();
+			//int targetTimeLag = Integer.parseInt(targetTimeLagElement.getTextContent());
 			
 			Timestep timestep = new Timestep(sourceTimestep, targetTimestep, couplingPeriod,
 					couplingPeriodOperation, sourceTimeLag, targetTimeLag);
@@ -623,6 +626,7 @@ public class XmlDomHandler {
 
 					Element sourceTimeLagElement = doc.createElement(Dom.SOURCE_TIMELAG);
 					sourceTimeLagElement.setTextContent(String.valueOf(timestep.getSourceTimeLag()));
+					//sourceTimeLagElement.set
 					timestepElement.appendChild(sourceTimeLagElement);
 
 					Element targetTimeLagElement = doc.createElement(Dom.TARGET_TIMELAG);

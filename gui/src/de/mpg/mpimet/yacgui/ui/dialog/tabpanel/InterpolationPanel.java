@@ -30,6 +30,8 @@ import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weig
 import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
+import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
+ 
 
 /**
  * Panel which holds combobox with interpolation options and parameters panels in case if the 
@@ -364,6 +366,10 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_YAC_LOCATION, yacLocationComboBox);
 			parametersPanel.add(yacLocationPanel);
 			break;
+		case SOURCE2TARGET_MAP:
+			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
+			break;
 		default:
 			break;
 		}
@@ -440,6 +446,9 @@ public class InterpolationPanel extends JPanel {
 			@SuppressWarnings("unchecked")
 			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
 			yacLocationComboBox.setSelectedItem(userFileInterpolation.getYacLocation().toString());
+			break;
+		case SOURCE2TARGET_MAP:
+			Source2TargetMapInterpolation source2targetmap = (Source2TargetMapInterpolation) interpolation;
 			break;
 		default:
 			break;
@@ -522,6 +531,9 @@ public class InterpolationPanel extends JPanel {
 			
 			YacLocation yacLocation = YacLocation.objectFromString(yacLocationValue);
 			interpolation = new UserFileInterpolation(filePath, yacLocation);
+			break;
+		case SOURCE2TARGET_MAP:
+//          no parameter 
 			break;
 		default:
 			break;
