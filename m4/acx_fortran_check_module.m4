@@ -1,4 +1,4 @@
-dnl acx_fortran_check_module.m4 --- Check wether using a module succeeds
+dnl acx_fortran_check_module.m4 --- Check whether using a module succeeds
 dnl
 dnl Copyright  (C)  2010  Thomas Jahns <jahns@dkrz.de>
 dnl
