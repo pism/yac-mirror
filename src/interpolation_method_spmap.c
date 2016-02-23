@@ -238,16 +238,6 @@ struct tgt_reply_search_data {
   } * remote_ranks;
 };
 
-struct forward_list {
-  unsigned source_cells_size;
-  unsigned num_source_cells;
-  struct {
-    int rank;
-    int global_source_id;
-    enum forward_status status;
-  } * source_cells;
-} forward_list;
-
 /**
  * storage for exchange amongst source processes
  */
@@ -310,6 +300,7 @@ struct temp_recv_spmap_targets {
 };
 
 double * target_xyz;
+int num_list_entries_to_handle;                     //!< counter for forwarded source cells
 
 static void
 recv_callback_accepts ( struct communicator * comm, struct comm_message message,
@@ -896,16 +887,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           printf ( "check_results_spmap, we need to check neighbouring source processes!\n" );
 #endif
           unsigned l;
-#ifdef TODO
-          // TODO handle no-search-forward ranks
 
-          for (l = 0; l < tgt_forward_search_data->num_no_search_forward_ranks; ++l)
-            if (rank == tgt_forward_search_data->no_search_forward_ranks[l])
-              break;
-
-          if (l != tgt_forward_search_data->num_no_search_forward_ranks)
-            continue;
-#endif
           for (l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l)
             if (rank == tgt_forward_search_data->remote_ranks[l].rank)
               break;
@@ -961,9 +943,6 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
           data->target_list[target_index].source[source_index].status = CANDIDATE;
 
-          // TODO: probably we cannot work with target list but need to create a temporary list first.
-          //       Otherwise we will go over the same list again and again.
-
       }
   }
 }
@@ -1006,6 +985,8 @@ pack_and_send_forward_request ( struct tgt_forward_search_data * tgt_forward_sea
                             send_msg[l].buffer_size);
 
           // incrementally fill send buffer
+
+          num_list_entries_to_handle += tgt_forward_search_data->remote_ranks[l].num_source_cells;
 
           for ( unsigned n = 0; n < tgt_forward_search_data->remote_ranks[l].num_source_cells; ++n ) {
 
@@ -1187,16 +1168,7 @@ check_results_spmap ( struct search_data_spmap * data ) {
   tgt_forward_search_data->no_search_forward_ranks = NULL;
   tgt_forward_search_data->num_no_search_forward_ranks = 0;
 
-  struct tgt_reply_search_data * tgt_reply_search_data;
-  tgt_reply_search_data = malloc( 1 * sizeof(*tgt_reply_search_data));
-
-  tgt_reply_search_data->remote_ranks_array_size = 0;
-  tgt_reply_search_data->num_remote_ranks = 0;
-  tgt_reply_search_data->remote_ranks = NULL;
-
   tgt_forward_search_data->remote_ranks = NULL;
-
-  // TODO: free tgt_reply_search_data somewhere
 
   // check whether we reach into the source grid halo
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
@@ -1205,28 +1177,6 @@ check_results_spmap ( struct search_data_spmap * data ) {
                   check_touching_halo ( tgt_forward_search_data,
                                         data, n, subdomain_id );
           }
-  }
-
-  // at this stage there is nothing to reply.
-  // tgt_reply_search_data->remote_ranks soupld still be NULL
-
-  unsigned nn = forward_list.num_source_cells;
-  forward_list.num_source_cells += tgt_forward_search_data->num_total_cells;
-
-  ENSURE_ARRAY_SIZE ( forward_list.source_cells,
-                      forward_list.source_cells_size,
-                      forward_list.num_source_cells );
-
-  // TODO: free forward_list somewhere
-
-  // Fill forward_list for bookkeeping
-  for (unsigned l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l) {
-      for (unsigned n; n < tgt_forward_search_data->remote_ranks[l].num_source_cells; ++n) {
-              forward_list.source_cells[nn].global_source_id = tgt_forward_search_data->remote_ranks[l].global_source_ids[n];
-              forward_list.source_cells[nn].rank = tgt_forward_search_data->remote_ranks[l].rank;
-              forward_list.source_cells[nn].status = CANDIDATE;
-              nn++;
-      }
   }
 
   pack_and_send_forward_request ( tgt_forward_search_data, data );
@@ -1247,7 +1197,6 @@ check_results_spmap ( struct search_data_spmap * data ) {
       free (tgt_forward_search_data->remote_ranks);
   }
   free (tgt_forward_search_data);
-
 }
 
 // The main routines
@@ -1461,12 +1410,6 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
    if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
       yac_internal_abort_message ("ERROR(new_interpolation_method_spmap): no point set "
                                   "data available", __FILE__, __LINE__);
-
-   // initialise some memory to keep forward information
-
-   forward_list.source_cells_size = 0;
-   forward_list.source_cells = NULL;
-   forward_list.num_source_cells = 0;
 
    return (struct interpolation_method *)method;
 }
@@ -1799,16 +1742,25 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                // we need to check the distance again as in a multi-forward answer
                // some ranks may have already provided some valid information
 
-               if ( target_list.source[m].global_source_id == global_source_ids[l] &&
-                    target_list.source[m].status == FOUND ) {
+               if ( target_list.source[m].global_source_id == global_source_ids[l] ) {
 
-                   // we can erase this entry from the list
-                   for ( unsigned m1 = m; m1 < target_list.num_sources - 1; ++m1 ) target_list.source[m1] = target_list.source[m1+1];
-                   target_list.num_sources--;
+            	   if ( status_array[l] == FOUND ) {
 
-                   if ( target_list.num_sources == 0 ) {
-                       free (target_list.source);
-                       target_list.source = NULL;
+                       // we can erase this entry from the list
+                       for ( unsigned m1 = m; m1 < target_list.num_sources - 1; ++m1 )
+                           target_list.source[m1] = target_list.source[m1+1];
+                       target_list.num_sources--;
+
+                       if ( target_list.num_sources == 0 ) {
+                           free (target_list.source);
+                           target_list.source = NULL;
+                       }
+                	   // decrease counter of entries to be handled
+            		   num_list_entries_to_handle--;
+                   }
+                   else if ( status_array[l] == EMPTY ) {
+            		   num_list_entries_to_handle--;
+                	   // decrease counter of entries to be handled
                    }
                    continue;
                }
@@ -1968,25 +1920,6 @@ receive_search_request_cont_callback(struct communicator * comm,
       }
   }
 
-  unsigned nn = forward_list.num_source_cells;
-  forward_list.num_source_cells += tgt_forward_search_data->num_total_cells;
-
-  ENSURE_ARRAY_SIZE ( forward_list.source_cells,
-                      forward_list.source_cells_size,
-                      forward_list.num_source_cells );
-
-  // TODO: free forward_list somewhere
-
-  // Fill forward_list for bookkeeping
-  for (unsigned l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l) {
-      for (unsigned n; n < tgt_forward_search_data->remote_ranks[l].num_source_cells; ++n) {
-              forward_list.source_cells[nn].global_source_id = tgt_forward_search_data->remote_ranks[l].global_source_ids[n];
-              forward_list.source_cells[nn].rank = tgt_forward_search_data->remote_ranks[l].rank;
-              forward_list.source_cells[nn].status = CANDIDATE;
-              nn++;
-      }
-  }
-
   // forward search request to other processes if necessary
 
   pack_and_send_forward_request ( tgt_forward_search_data, data );
@@ -2082,7 +2015,10 @@ receive_search_request_cont_callback(struct communicator * comm,
   free (tgt_forward_search_data);
 
   for (unsigned l = 0; l < tgt_reply_search_data->num_remote_ranks; ++l) {
+      free (tgt_reply_search_data->remote_ranks[l].distance);
       free (tgt_reply_search_data->remote_ranks[l].global_source_ids);
+      free (tgt_reply_search_data->remote_ranks[l].native_rank );
+      free (tgt_reply_search_data->remote_ranks[l].status);
       free (tgt_reply_search_data->remote_ranks);
   }
   free (tgt_reply_search_data);
@@ -3165,8 +3101,9 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    if ( num_receives == 0 && num_sends == 0 ) {
 
        // Now we start to check with other processes whether closer targets are available
+	   num_list_entries_to_handle = 0;
 
-       check_results_spmap ( user_data );
+	   check_results_spmap ( user_data );
        do_search_final_spmap ( user_data );
    }
 
