@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.15 (MiKTeX 2.9 64-bit) (preloaded format=pdflatex 2015.6.12)  17 FEB 2016 16:22
+This is pdfTeX, Version 3.14159265-2.6-1.40.15 (MiKTeX 2.9 64-bit) (preloaded format=pdflatex 2015.6.12)  1 MAR 2016 09:45
 entering extended mode
 **E:/MyWorkspace/YAC/gui/manual/gui_manual_v1_2_0.tex
 (E:/MyWorkspace/YAC/gui/manual/gui_manual_v1_2_0.tex
@@ -788,139 +788,133 @@ LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10.95> not available
 (Font)              Font shape `T1/lmss/m/sl' tried instead on input line 98.
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <10> not available
 (Font)              Font shape `T1/lmss/m/sl' tried instead on input line 98.
-LaTeX Font Info:    Try loading font information for T1+lmtt on input line 118.
+LaTeX Font Info:    Try loading font information for T1+lmtt on input line 123.
 
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\t1lmtt.fd
 File: t1lmtt.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
-LaTeX Font Info:    Try loading font information for OT1+lmr on input line 118.
+LaTeX Font Info:    Try loading font information for OT1+lmr on input line 127.
 
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\ot1lmr.fd
 File: ot1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
-LaTeX Font Info:    Try loading font information for OML+lmm on input line 118.
+LaTeX Font Info:    Try loading font information for OML+lmm on input line 127.
 
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\omllmm.fd
 File: omllmm.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
-LaTeX Font Info:    Try loading font information for OMS+lmsy on input line 118
+LaTeX Font Info:    Try loading font information for OMS+lmsy on input line 127
 .
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\omslmsy.fd
 File: omslmsy.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
-LaTeX Font Info:    Try loading font information for OMX+lmex on input line 118
+LaTeX Font Info:    Try loading font information for OMX+lmex on input line 127
 .
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\omxlmex.fd
 File: omxlmex.fd 2009/10/30 v1.6 Font defs for Latin Modern
 )
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10.95> on input line 118.
+(Font)              <10.95> on input line 127.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <8> on input line 118.
+(Font)              <8> on input line 127.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <6> on input line 118.
-LaTeX Font Info:    Try loading font information for TS1+lmr on input line 118.
+(Font)              <6> on input line 127.
+LaTeX Font Info:    Try loading font information for TS1+lmr on input line 127.
 
 
 (E:\tuhh所用文件\Latex\proTeXt\tex\latex\lm\ts1lmr.fd
 File: ts1lmr.fd 2009/10/30 v1.6 Font defs for Latin Modern
-)
-Overfull \hbox (35.53868pt too wide) in paragraph at lines 118--120
-$\T1/lmtt/m/n/10.95 www . oracle . com / technetwork / java / javase / download
-s / jre8-[]downloads-[]2133155 .$
- []
-
-[1
+) [1
 
 
 {C:/ProgramData/MiKTeX/2.9/pdftex/config/pdftex.map}]
-<img/Fig_1_GuiMain.png, id=106, 803.0pt x 602.25pt>
+<img/Fig_1_GuiMain.png, id=105, 803.0pt x 602.25pt>
 File: img/Fig_1_GuiMain.png Graphic file (type png)
 
 <use img/Fig_1_GuiMain.png>
-Package pdftex.def Info: img/Fig_1_GuiMain.png used on input line 171.
+Package pdftex.def Info: img/Fig_1_GuiMain.png used on input line 174.
 (pdftex.def)             Requested size: 303.49725pt x 227.62596pt.
  [2]
-<img/Fig_2_ExamplesOfCouples.png, id=116, 803.0pt x 775.89874pt>
+<img/Fig_2_ExamplesOfCouples.png, id=114, 803.0pt x 775.89874pt>
 File: img/Fig_2_ExamplesOfCouples.png Graphic file (type png)
 
 <use img/Fig_2_ExamplesOfCouples.png>
-Package pdftex.def Info: img/Fig_2_ExamplesOfCouples.png used on input line 196
+Package pdftex.def Info: img/Fig_2_ExamplesOfCouples.png used on input line 199
 .
 (pdftex.def)             Requested size: 303.49725pt x 293.25812pt.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 215.
+(Font)              <9> on input line 218.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <5> on input line 215.
+(Font)              <5> on input line 218.
  [3 <./img/Fig_1_GuiMain.png>] [4 <./img/Fig_2_ExamplesOfCouples.png>]
-<img/Fig_3_CouplingInterpolationParameters.png, id=135, 512.91624pt x 775.89874
+<img/Fig_3_CouplingInterpolationParameters.png, id=133, 512.91624pt x 775.89874
 pt>
 File: img/Fig_3_CouplingInterpolationParameters.png Graphic file (type png)
  <use img/Fig_3_CouplingInterpolationParameters.png>
 Package pdftex.def Info: img/Fig_3_CouplingInterpolationParameters.png used on 
-input line 255.
+input line 258.
 (pdftex.def)             Requested size: 151.74573pt x 229.55115pt.
  [5 <./img/Fig_3_CouplingInterpolationParameters.png>]
-<img/Fig_4_CouplingTimestepParameter.png, id=145, 512.91624pt x 775.89874pt>
+<img/Fig_4_CouplingTimestepParameter.png, id=143, 512.91624pt x 775.89874pt>
 File: img/Fig_4_CouplingTimestepParameter.png Graphic file (type png)
 
 <use img/Fig_4_CouplingTimestepParameter.png>
 Package pdftex.def Info: img/Fig_4_CouplingTimestepParameter.png used on input 
-line 299.
+line 302.
 (pdftex.def)             Requested size: 151.74573pt x 229.55115pt.
  [6]
-<img/Fig_5_MoreCouplingParameters.png, id=152, 512.91624pt x 775.89874pt>
+<img/Fig_5_MoreCouplingParameters.png, id=150, 512.91624pt x 775.89874pt>
 File: img/Fig_5_MoreCouplingParameters.png Graphic file (type png)
 
 <use img/Fig_5_MoreCouplingParameters.png>
 Package pdftex.def Info: img/Fig_5_MoreCouplingParameters.png used on input lin
-e 324.
+e 327.
 (pdftex.def)             Requested size: 151.74573pt x 229.55115pt.
  [7 <./img/Fig_4_CouplingTimestepParameter.png>] [8 <./img/Fig_5_MoreCouplingPa
 rameters.png>]
-Overfull \hbox (36.95326pt too wide) in paragraph at lines 391--392
+Overfull \hbox (36.95326pt too wide) in paragraph at lines 394--395
 []\T1/lmr/m/it/10.95 Normalization \T1/lmr/m/n/10.95 (Enu-mer-a-tion: FRACAREA 
 or DESTAREA, de-fault DESTAREA) 
  []
 
-[9] [10] [11] <img/Fig_6_MultiComponent.png, id=183, 421.575pt x 301.125pt>
+[9] [10] [11] <img/Fig_6_MultiComponent.png, id=181, 421.575pt x 301.125pt>
 File: img/Fig_6_MultiComponent.png Graphic file (type png)
 
 <use img/Fig_6_MultiComponent.png>
-Package pdftex.def Info: img/Fig_6_MultiComponent.png used on input line 534.
+Package pdftex.def Info: img/Fig_6_MultiComponent.png used on input line 537.
 (pdftex.def)             Requested size: 151.74573pt x 108.39113pt.
  [12 <./img/Fig_6_MultiComponent.png>]
-<img/Fig_A1_component_xml.png, id=192, 501.59673pt x 339.88367pt>
+<img/Fig_A1_component_xml.png, id=190, 501.59673pt x 339.88367pt>
 File: img/Fig_A1_component_xml.png Graphic file (type png)
 
 <use img/Fig_A1_component_xml.png>
-Package pdftex.def Info: img/Fig_A1_component_xml.png used on input line 562.
+Package pdftex.def Info: img/Fig_A1_component_xml.png used on input line 565.
 (pdftex.def)             Requested size: 323.33223pt x 219.09003pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.563 \caption{Example of a component XML file}
+l.566 \caption{Example of a component XML file}
                                                pdfTeX warning (ext4): destinati
 on with the same identifier (name{figure.1}) has been already used, duplicate i
 gnored
 <to be read again> 
                    \relax 
-l.563 \caption{Example of a component XML file}
+l.566 \caption{Example of a component XML file}
                                                
-<img/Fig_B1_coupling_xml.png, id=194, 609.64397pt x 698.37149pt>
+<img/Fig_B1_coupling_xml.png, id=192, 609.64397pt x 698.37149pt>
 File: img/Fig_B1_coupling_xml.png Graphic file (type png)
 
 <use img/Fig_B1_coupling_xml.png>
-Package pdftex.def Info: img/Fig_B1_coupling_xml.png used on input line 596.
+Package pdftex.def Info: img/Fig_B1_coupling_xml.png used on input line 599.
 (pdftex.def)             Requested size: 382.51492pt x 438.17052pt.
 
-Overfull \hbox (3.14479pt too wide) in paragraph at lines 596--597
+Overfull \hbox (3.14479pt too wide) in paragraph at lines 599--600
  [] 
  []
 
@@ -928,22 +922,22 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.597 \caption{Example of a coupling XML file}
+l.600 \caption{Example of a coupling XML file}
                                               pdfTeX warning (ext4): destinatio
 n with the same identifier (name{figure.1}) has been already used, duplicate ig
 nored
 <to be read again> 
                    \relax 
-l.597 \caption{Example of a coupling XML file}
+l.600 \caption{Example of a coupling XML file}
                                                [13 <./img/Fig_A1_component_xml.
-png (PNG copy)>] <img/Fig_B2_transient.png, id=201, 417.87802pt x 75.13217pt>
+png (PNG copy)>] <img/Fig_B2_transient.png, id=199, 417.87802pt x 75.13217pt>
 File: img/Fig_B2_transient.png Graphic file (type png)
 
 <use img/Fig_B2_transient.png>
-Package pdftex.def Info: img/Fig_B2_transient.png used on input line 609.
+Package pdftex.def Info: img/Fig_B2_transient.png used on input line 612.
 (pdftex.def)             Requested size: 417.87698pt x 75.13197pt.
 
-Overfull \hbox (38.50685pt too wide) in paragraph at lines 609--610
+Overfull \hbox (38.50685pt too wide) in paragraph at lines 612--613
  [] 
  []
 
@@ -951,63 +945,63 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.610 ...ion{List of transient grid reference IDs}
+l.613 ...ion{List of transient grid reference IDs}
                                                   pdfTeX warning (ext4): destin
 ation with the same identifier (name{figure.2}) has been already used, duplicat
 e ignored
 <to be read again> 
                    \relax 
-l.610 ...ion{List of transient grid reference IDs}
+l.613 ...ion{List of transient grid reference IDs}
                                                   
 
 LaTeX Warning: `h' float specifier changed to `ht'.
 
 [14 <./img/Fig_B1_coupling_xml.png (PNG copy)>]
-<img/Fig_B2_grids.png, id=208, 227.54317pt x 40.0705pt>
+<img/Fig_B2_grids.png, id=206, 227.54317pt x 40.0705pt>
 File: img/Fig_B2_grids.png Graphic file (type png)
 
 <use img/Fig_B2_grids.png>
-Package pdftex.def Info: img/Fig_B2_grids.png used on input line 624.
+Package pdftex.def Info: img/Fig_B2_grids.png used on input line 627.
 (pdftex.def)             Requested size: 227.54259pt x 40.07037pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.625 \caption{List of grids}
+l.628 \caption{List of grids}
                              pdfTeX warning (ext4): destination with the same i
 dentifier (name{figure.3}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.625 \caption{List of grids}
+l.628 \caption{List of grids}
                              
-<img/Fig_B3_couple_transient.png, id=210, 301.95981pt x 66.54564pt>
+<img/Fig_B3_couple_transient.png, id=208, 301.95981pt x 66.54564pt>
 File: img/Fig_B3_couple_transient.png Graphic file (type png)
 
 <use img/Fig_B3_couple_transient.png>
-Package pdftex.def Info: img/Fig_B3_couple_transient.png used on input line 638
+Package pdftex.def Info: img/Fig_B3_couple_transient.png used on input line 641
 .
 (pdftex.def)             Requested size: 301.95906pt x 66.54547pt.
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) ha
 s been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.639 \caption{Coupling dependencies}
+l.642 \caption{Coupling dependencies}
                                      pdfTeX warning (ext4): destination with th
 e same identifier (name{figure.4}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.639 \caption{Coupling dependencies}
+l.642 \caption{Coupling dependencies}
                                      
-Package atveryend Info: Empty hook `BeforeClearDocument' on input line 644.
+Package atveryend Info: Empty hook `BeforeClearDocument' on input line 647.
  [15 <./img/Fig_B2_transient.png (PNG copy)> <./img/Fig_B2_grids.png (PNG copy)
 > <./img/Fig_B3_couple_transient.png (PNG copy)>]
-Package atveryend Info: Empty hook `AfterLastShipout' on input line 644.
+Package atveryend Info: Empty hook `AfterLastShipout' on input line 647.
  (gui_manual_v1_2_0.aux)
-Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 644.
-Package atveryend Info: Executing hook `AtEndAfterFileList' on input line 644.
+Package atveryend Info: Executing hook `AtVeryEndDocument' on input line 647.
+Package atveryend Info: Executing hook `AtEndAfterFileList' on input line 647.
 Package rerunfilecheck Info: File `gui_manual_v1_2_0.out' has not changed.
 (rerunfilecheck)             Checksum: 25FBCA804C92F8CA44BBF3B830B0ABC8;1556.
-Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 644.
+Package atveryend Info: Empty hook `AtVeryVeryEnd' on input line 647.
  ) 
 Here is how much of TeX's memory you used:
  9126 strings out of 493698
@@ -1016,7 +1010,7 @@ Here is how much of TeX's memory you used:
  12262 multiletter control sequences out of 15000+200000
  66862 words of font info for 53 fonts, out of 3000000 for 9000
  1025 hyphenation exceptions out of 8191
- 41i,11n,52p,367b,390s stack positions out of 5000i,500n,10000p,200000b,50000s
+ 41i,10n,52p,266b,390s stack positions out of 5000i,500n,10000p,200000b,50000s
 {E:/tuhh所用文件/Latex/proTeXt/fonts/enc/dvips/lm/lm-mathsy.enc}{E:/tuhh�
 ��用文件/Latex/proTeXt/fonts/enc/dvips/lm/lm-rm.enc}{E:/tuhh所用文件/Lat
 ex/proTeXt/fonts/enc/dvips/lm/lm-mathit.enc}{E:/tuhh所用文件/Latex/proTeXt/
@@ -1031,9 +1025,9 @@ ype1/public/lm/lmss12.pfb><E:/tuhh所用文件/Latex/proTeXt/fonts/type1/public
 10.pfb><E:/tuhh所用文件/Latex/proTeXt/fonts/type1/public/lm/lmsy10.pfb><E:/
 tuhh所用文件/Latex/proTeXt/fonts/type1/public/lm/lmtt10.pfb><E:/tuhh所用�
 ��件/Latex/proTeXt/fonts/type1/public/lm/lmtt9.pfb>
-Output written on gui_manual_v1_2_0.pdf (15 pages, 840468 bytes).
+Output written on gui_manual_v1_2_0.pdf (15 pages, 839446 bytes).
 PDF statistics:
- 272 PDF objects out of 1000 (max. 8388607)
+ 270 PDF objects out of 1000 (max. 8388607)
  44 named destinations out of 1000 (max. 500000)
  224 words of extra memory for PDF output out of 10000 (max. 10000000)
 
