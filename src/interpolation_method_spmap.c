@@ -157,7 +157,6 @@ enum forward_status {
 } forward_status;
 
 struct target_cell_results {
-
    double distance;           //!< distance between the source and target point in rad
    double coordinate_x;       //!< x coordinates of the source points
    double coordinate_y;       //!< y coordinates of the source points
@@ -227,9 +226,14 @@ struct forward_history {
   unsigned num_source_ids;
   struct {
     int global_source_id;
-    unsigned sending_rank_size;
-    unsigned num_send_ranks;
-    int * sending_rank;
+    unsigned history_size;
+    unsigned num_histories;
+    struct {
+      int requesting_rank;
+      int list_rank;
+      int status;
+      double distance;
+    } * history;
   } * list;
 } forward_history;
 
@@ -239,6 +243,7 @@ struct tgt_reply_search_data {
   struct {
     int native_rank;
     int sending_rank;
+    int target_list_rank;
     unsigned num_source_cells;
     double * distance;
     int * global_source_ids;
@@ -895,7 +900,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
           if ( data->target_list[target_index].source[source_index].distance < distance ) continue;
 #ifdef VERBOSE
-          printf ( "check_results_spmap, we need to check neighbouring source processes!\n" );
+          printf ( "check_neighboring_source_processes, we need to check neighbouring source processes!\n" );
 #endif
           unsigned l;
 
@@ -1080,6 +1085,8 @@ pack_and_send_reply_request ( struct tgt_reply_search_data tgt_reply_search_data
   struct communicator * domain_comm =
       yac_get_domain_comm(yac_get_local_domain(method->search));
 
+  int comm_rank = yac_get_comm_rank(domain_comm);
+
   unsigned num_sends = tgt_reply_search_data.num_remote_ranks;
 
   if ( num_sends > 0 )  {
@@ -1096,7 +1103,7 @@ pack_and_send_reply_request ( struct tgt_reply_search_data tgt_reply_search_data
 
           // allocate sufficient memory
 
-          send_msg[l].buffer_size += yac_comm_pack_size(2 * tgt_reply_search_data.remote_ranks[l].num_source_cells, COMM_INT, domain_comm);
+          send_msg[l].buffer_size += yac_comm_pack_size(3 * tgt_reply_search_data.remote_ranks[l].num_source_cells, COMM_INT, domain_comm);
           send_msg[l].buffer_size += yac_comm_pack_size(1 * tgt_reply_search_data.remote_ranks[l].num_source_cells, COMM_DBLE, domain_comm);
 
           ENSURE_ARRAY_SIZE(send_msg[l].cbuffer,
@@ -1114,6 +1121,11 @@ pack_and_send_reply_request ( struct tgt_reply_search_data tgt_reply_search_data
 
               // status of source cell - safety dance, probably not needed
               yac_comm_pack(&(tgt_reply_search_data.remote_ranks[l].status[n]), 1, COMM_INT,
+                            send_msg[l].cbuffer, send_msg[l].buffer_size,
+                            &send_msg[l].position, domain_comm);
+
+              // rank which keeps the list
+              yac_comm_pack(&(comm_rank), 1, COMM_INT,
                             send_msg[l].cbuffer, send_msg[l].buffer_size,
                             &send_msg[l].position, domain_comm);
 
@@ -1178,7 +1190,7 @@ set_up_recv_results_or_search_request_callback (
  */
 
 static void
-check_results_spmap ( struct search_data_spmap * data ) {
+check_neighboring_source_processes ( struct search_data_spmap * data ) {
 
   struct interpolation_method_spmap * method;
   method = (struct interpolation_method_spmap*)(data->method_stack[0]);
@@ -1210,7 +1222,7 @@ check_results_spmap ( struct search_data_spmap * data ) {
 
   // TODO: implement corresponding finalising call
 #ifdef DEBUG
-   printf ("DEBUG: check_results_spmap set_up_recv_results_or_search_request_callback\n");
+   printf ("DEBUG: check_neighboring_source_processes set_up_recv_results_or_search_request_callback\n");
 #endif
   set_up_recv_results_or_search_request_callback(method, data);
 
@@ -1735,7 +1747,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 
    int * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
    int * status_array = malloc ( num_src_points * sizeof(status_array) );
-   int * remote_ranks = malloc ( num_src_points * sizeof(remote_ranks) );
+   int * list_rank = malloc ( num_src_points * sizeof(list_rank) );
    double * distances = malloc ( num_src_points * sizeof(distances) );
 
    for ( unsigned n = 0; n < num_src_points; ++n ) {
@@ -1748,9 +1760,30 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
        yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(status_array[n]), 1,
                        COMM_INT, comm);
 
+       // global source cell ID
+       yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(list_rank[n]), 1,
+                       COMM_INT, comm);
+
        // distances
        yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(distances[n]), 1,
                        COMM_DBLE, comm);
+   }
+
+   // update history
+
+   for ( unsigned n = 0; n < num_src_points; ++n ) {
+
+       unsigned l;
+       for ( l = 0; l < forward_history.num_source_ids; ++l )
+           if ( forward_history.list[l].global_source_id == global_source_ids[n] ) break;
+
+       for (unsigned k = 0; k < forward_history.list[l].num_histories; ++k ) {
+           if ( forward_history.list[l].history[k].requesting_rank == msg.src_rank ) {
+                forward_history.list[l].history[k].distance = distances[n];
+                forward_history.list[l].history[k].list_rank = list_rank[n];
+                forward_history.list[l].history[k].status = status_array[n];
+           }
+       }
    }
 
    // update local target-to-source list
@@ -1800,11 +1833,11 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
    free(global_source_ids);
    free(distances);
    free(status_array);
-   free(remote_ranks);
+   free(list_rank);
 
    // set up new request
 #ifdef DEBUG
-   printf ("DEBUG: recv_results_cont_callback check_results_spmap set_up_recv_results_or_search_request_callback\n");
+   printf ("DEBUG: recv_results_cont_callback check_neighboring_source_processes set_up_recv_results_or_search_request_callback\n");
 #endif
    set_up_recv_results_or_search_request_callback(method, data);
 }
@@ -1891,81 +1924,6 @@ recv_search_request_cont_callback(struct communicator * comm,
   for ( unsigned m = 0; m < num_src_points; ++m )
     status_array[m] = EMPTY;
 
-  if ( forward_history.list != NULL ) {
-
-      for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-	  if ( comm_rank == sending_rank[m] ) continue;
-
-	  unsigned l;
-          for ( l = 0; l < forward_history.num_source_ids; ++l )
-            if ( global_source_ids[m] == forward_history.list[l].global_source_id ) break;
-
-          if ( l == forward_history.num_source_ids ) {
-
-              // insert new source ID
-
-              ENSURE_ARRAY_SIZE ( forward_history.list,
-                                  forward_history.forward_history_size,
-                                  forward_history.num_source_ids+1 );
-              forward_history.list[l].global_source_id = global_source_ids[m];
-              forward_history.list[l].sending_rank = NULL;
-              ENSURE_ARRAY_SIZE ( forward_history.list[l].sending_rank,
-                                  forward_history.list[l].sending_rank_size, 1 );
-              forward_history.list[l].sending_rank[0] = sending_rank[m];
-              forward_history.num_source_ids++;
-              forward_history.list[l].num_send_ranks = 1;
-
-          } else {
-
-              // source ID has already arrived
-
-              unsigned n;
-              for ( n = 0; l < forward_history.list[l].num_send_ranks; ++n )
-                if ( sending_rank[m] == forward_history.list[l].sending_rank[n] ) break;
-
-              if ( n == forward_history.list[m].num_send_ranks ) {
-
-                  // ... but coming from another rank
-
-                  ENSURE_ARRAY_SIZE ( forward_history.list[l].sending_rank,
-                                      forward_history.list[l].sending_rank_size,
-                                      forward_history.list[l].num_send_ranks+1 );
-                  forward_history.list[l].sending_rank[n] = sending_rank[m];
-                  forward_history.list[l].num_send_ranks++;
-
-                  // ... therefore we can ignore this one
-
-                  status_array[m] = IGNORED;
-
-              } else {
-
-                  // this should never happen
-		  yac_internal_abort_message("ERROR(spmap recv_search_request_cont_callback): "
-		                             "source ID arrived twice from same rank\n", __FILE__, __LINE__);
-              }
-          }
-
-      }
-
-  } else {
-
-      ENSURE_ARRAY_SIZE ( forward_history.list,
-                          forward_history.forward_history_size,
-                          num_src_points );
-
-      for ( unsigned m = 0; m < num_src_points; ++m ) {
-          forward_history.list[m].global_source_id = global_source_ids[m];
-          forward_history.list[m].sending_rank = NULL;
-          ENSURE_ARRAY_SIZE ( forward_history.list[m].sending_rank,
-                              forward_history.list[m].sending_rank_size, 1 );
-          forward_history.list[m].sending_rank[0] = sending_rank[m];
-          forward_history.list[m].num_send_ranks = 1;
-      }
-
-  }
-
-  // TODO: free history list
   // check received sources with locally available target cells
 
   struct tgt_forward_search_data * tgt_forward_search_data;
@@ -2019,9 +1977,90 @@ recv_search_request_cont_callback(struct communicator * comm,
                   check_touching_halo ( tgt_forward_search_data,
                                         data, n, subdomain_id );
                   status_array[m] = target_list.source[target_list.num_sources-1].status;
+                  max_distance[m] = distance;
               }
           }
       }
+  }
+
+  if ( forward_history.list != NULL ) {
+
+      for ( unsigned m = 0; m < num_src_points; ++m ) {
+
+	  if ( comm_rank == sending_rank[m] ) continue;
+
+	  unsigned l;
+          for ( l = 0; l < forward_history.num_source_ids; ++l )
+            if ( global_source_ids[m] == forward_history.list[l].global_source_id ) break;
+
+          if ( l == forward_history.num_source_ids ) {
+
+              // insert new source ID
+
+              ENSURE_ARRAY_SIZE ( forward_history.list,
+                                  forward_history.forward_history_size,
+                                  forward_history.num_source_ids+1 );
+              forward_history.list[l].global_source_id = global_source_ids[m];
+              forward_history.list[l].history= NULL;
+              ENSURE_ARRAY_SIZE ( forward_history.list[l].history,
+                                  forward_history.list[l].history_size, 1 );
+              forward_history.list[l].history[0].requesting_rank = sending_rank[m];
+              forward_history.list[l].history[0].status = status_array[m];
+              forward_history.list[l].history[0].distance = max_distance[m];
+              forward_history.num_source_ids++;
+              forward_history.list[l].num_histories = 1;
+
+          } else {
+
+              // source ID has already arrived
+
+              unsigned n;
+              for ( n = 0; l < forward_history.list[l].num_histories; ++n )
+                if ( sending_rank[m] == forward_history.list[l].history[n].requesting_rank ) break;
+
+              if ( n == forward_history.list[m].num_histories ) {
+
+                  // ... but coming again from another rank
+
+                  ENSURE_ARRAY_SIZE ( forward_history.list[l].history,
+                                      forward_history.list[l].history_size,
+                                      forward_history.list[l].num_histories+1 );
+                  forward_history.list[l].history[n].requesting_rank = sending_rank[m];
+                  forward_history.list[l].history[n].status = status_array[m];
+                  forward_history.list[l].history[n].distance = max_distance[m];
+                  forward_history.list[l].num_histories++;
+
+                  // ... therefore we can ignore this one
+
+              } else {
+
+                  // this should never happen
+		  yac_internal_abort_message("ERROR(spmapping recv_search_request_cont_callback): "
+		                             "source ID arrived twice from same rank\n", __FILE__, __LINE__);
+              }
+          }
+
+      }
+
+  } else {
+
+      ENSURE_ARRAY_SIZE ( forward_history.list,
+                          forward_history.forward_history_size,
+                          num_src_points );
+
+      forward_history.num_source_ids = num_src_points;
+
+      for ( unsigned m = 0; m < num_src_points; ++m ) {
+          forward_history.list[m].global_source_id = global_source_ids[m];
+          forward_history.list[m].history = NULL;
+          ENSURE_ARRAY_SIZE ( forward_history.list[m].history,
+                              forward_history.list[m].history_size, 1 );
+          forward_history.list[m].history[0].requesting_rank = sending_rank[m];
+          forward_history.list[m].history[0].status = status_array[m];
+          forward_history.list[m].history[0].distance = max_distance[m];
+          forward_history.list[m].num_histories = 1;
+      }
+
   }
 
   // forward search request to other processes if necessary
@@ -2043,15 +2082,16 @@ recv_search_request_cont_callback(struct communicator * comm,
 
       unsigned l;
 
-      for (l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l) {
-
+      for (l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l)
           if (sending_rank[m] == tgt_reply_search_data.remote_ranks[l].sending_rank) break;
 
-          if (l == tgt_reply_search_data.num_remote_ranks) {
-              ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks,
-                                tgt_reply_search_data.remote_ranks_array_size,
-                                tgt_reply_search_data.num_remote_ranks+1);
-          }
+      if (l == tgt_reply_search_data.num_remote_ranks) {
+          ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks,
+                            tgt_reply_search_data.remote_ranks_array_size,
+                            tgt_reply_search_data.num_remote_ranks+1);
+
+          tgt_reply_search_data.remote_ranks[l].sending_rank = sending_rank[m];
+          tgt_reply_search_data.num_remote_ranks++;
       }
   }
 
@@ -3211,7 +3251,16 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
        // start to check with other processes whether closer targets are available
        num_list_entries_to_handle = 0;
 
-       check_results_spmap ( user_data );
+       check_neighboring_source_processes ( user_data );
+
+       // TODO: once we are back here we need to clean up the forward history list
+       // and set the user_data->target_list to its final state.
+
+       // delete history
+       for ( unsigned l = 0; l < forward_history.num_source_ids; ++l )
+	 free(forward_history.list[l].history);
+       free(forward_history.list);
+
        do_search_final_spmap ( user_data );
    }
 
