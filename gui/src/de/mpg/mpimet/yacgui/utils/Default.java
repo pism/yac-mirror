@@ -35,8 +35,8 @@ public class Default {
 	public static final String TIMESTEP_TARGET = "10";
 	public static final String COUPLING_PERIOD = "60";
 	public static final CouplingOperation COUPLING_OPERATION = CouplingOperation.ACCUMULATE;
-	public static final int SOURCE_TIMELAG = 0;
-	public static final int TARGET_TIMELAG = 0;
+	public static final String SOURCE_TIMELAG = "0";
+	public static final String TARGET_TIMELAG = "0";
 
 	public static final Double MASK_VALUE = null;
 
@@ -110,6 +110,9 @@ public class Default {
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] { Dom.Attribute.FILENAME, null });
 			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION });
+			break;
+		case SOURCE2TARGET_MAP:
+			attributes = new ArrayList<String[]>();
 			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");

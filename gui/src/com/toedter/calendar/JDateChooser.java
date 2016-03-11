@@ -29,6 +29,7 @@ import java.awt.event.KeyEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.net.URL;
+import java.text.DateFormatSymbols;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -281,6 +282,7 @@ public class JDateChooser extends JPanel implements ActionListener,
 	 *            the action event
 	 */
 	public void actionPerformed(ActionEvent e) {
+		
 		int x = calendarButton.getWidth()
 				- (int) popup.getPreferredSize().getWidth();
 		int y = calendarButton.getY() + calendarButton.getHeight();
@@ -320,6 +322,7 @@ public class JDateChooser extends JPanel implements ActionListener,
 				setDate((Date) evt.getNewValue());
 			}
 		}
+
 	}
 
 	/**
@@ -589,8 +592,7 @@ public class JDateChooser extends JPanel implements ActionListener,
 
 		dateChooser.requestFocusInWindow();
 	}
-
-	// YAC specific code begins
+	
 	public void setFormattedDateString(String formattedDate) {
 		if (dateEditor instanceof JTextFieldDateEditor) {
 			((JTextFieldDateEditor) dateEditor).setText(formattedDate);
@@ -613,5 +615,6 @@ public class JDateChooser extends JPanel implements ActionListener,
 			((JTextFieldDateEditor) dateEditor).setYACCalendar(cal);
 		}
 	}
+
 	// YAC specific code ends
 }

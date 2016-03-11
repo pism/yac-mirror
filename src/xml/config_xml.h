@@ -76,7 +76,7 @@ typedef struct Yac_xml_element_info {
 
 /// enum for time unit
 typedef enum Yac_xml_time_unit {
-  T_MILLISECOND, T_SECOND, T_MINUTE, T_HOUR, T_DAY, T_MONTH, T_YEAR, T_ISO_FORMAT
+  T_MILLISECOND, T_SECOND, T_MINUTE, T_HOUR, T_DAY, T_MONTH, T_YEAR, T_ISO_FORMAT, T_NO_FORMAT
 } yac_xml_timestep_unit;
 
 /// enum for time yac_xml_operation in coupling period
