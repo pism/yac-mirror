@@ -1,6 +1,8 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 
+import java.text.ParseException;
+
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
@@ -11,6 +13,7 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultFormatter;
 import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.DocumentFilter;
 import javax.swing.text.InternationalFormatter;
 import javax.swing.text.MaskFormatter;
 import javax.swing.text.NumberFormatter;
@@ -137,7 +140,26 @@ public class TimestepTab extends AbstractTab {
 		// source lag
 		JPanel sourceTimeLagPanel = new JPanel();
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
-		sourceTimeLagInputField = new JFormattedTextField();
+		//sourceTimeLagInputField = new JFormattedTextField(fact);
+		sourceTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				return new AbstractFormatter() {
+					
+					public Object stringToValue(String text) throws ParseException {			           
+			            return text;
+			        }
+
+			        public String valueToString(Object value) throws ParseException {
+			            return (String) value;
+			        }
+					
+					public DocumentFilter getDocumentFilter(){
+						return new  TimelagInputfilter("^[^\\-[0-9][][0-9]*]$");
+					}
+				};
+			}
+		});
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
@@ -146,7 +168,7 @@ public class TimestepTab extends AbstractTab {
 		// target lag
 		JPanel targetTimeLagPanel = new JPanel();
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
-		targetTimeLagInputField = new JFormattedTextField();
+		targetTimeLagInputField = new JFormattedTextField(fact);
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
