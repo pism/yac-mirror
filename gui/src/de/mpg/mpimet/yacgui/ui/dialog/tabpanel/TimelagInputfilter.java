@@ -21,9 +21,12 @@ public class TimelagInputfilter extends DocumentFilter {
 
 	        String newStr = fb.getDocument().getText(0, fb.getDocument().getLength()) + string;
 	        Matcher m = pattern.matcher(newStr);
-	        if (m.matches()) {
-	            super.insertString(fb, offset, string, attr);
-	        } else {
+	        if(m.matches())
+	        {
+		        replace(fb,offset,fb.getDocument().getLength(),null,attr);
+	        }
+	        else {
+	        	super.insertString(fb, offset, string, attr); 
 	        }
 	    }
 
@@ -31,7 +34,7 @@ public class TimelagInputfilter extends DocumentFilter {
 	                        int length, String string, AttributeSet attr) throws
 	            BadLocationException {
 
-	        if (length > 0) fb.remove(offset, length);
+	        if(length > 0) fb.remove(offset, length);
 	        insertString(fb, offset, string, attr);
 	    }
 }

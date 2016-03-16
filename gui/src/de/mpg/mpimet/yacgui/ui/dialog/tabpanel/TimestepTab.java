@@ -140,7 +140,9 @@ public class TimestepTab extends AbstractTab {
 		// source lag
 		JPanel sourceTimeLagPanel = new JPanel();
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
-		//sourceTimeLagInputField = new JFormattedTextField(fact);
+		sourceTimeLagInputField = new JFormattedTextField();
+		
+		// Junpei Xu
 		sourceTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 			@Override
 			public AbstractFormatter getFormatter(JFormattedTextField tf) {
@@ -155,7 +157,7 @@ public class TimestepTab extends AbstractTab {
 			        }
 					
 					public DocumentFilter getDocumentFilter(){
-						return new  TimelagInputfilter("^[^\\-[0-9][][0-9]*]$");
+						return new  TimelagInputfilter("[-]+|[-]{1}([0-9]{1}[0-9]*)");
 					}
 				};
 			}
@@ -168,7 +170,28 @@ public class TimestepTab extends AbstractTab {
 		// target lag
 		JPanel targetTimeLagPanel = new JPanel();
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
-		targetTimeLagInputField = new JFormattedTextField(fact);
+		targetTimeLagInputField = new JFormattedTextField();
+		
+		//Junpei Xu
+		targetTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				return new AbstractFormatter() {
+					
+					public Object stringToValue(String text) throws ParseException {			           
+			            return text;
+			        }
+
+			        public String valueToString(Object value) throws ParseException {
+			            return (String) value;
+			        }
+					
+					public DocumentFilter getDocumentFilter(){
+						return new  TimelagInputfilter("[-]+|[-]{1}([0-9]{1}[0-9]*)");
+					}
+				};
+			}
+		});
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
