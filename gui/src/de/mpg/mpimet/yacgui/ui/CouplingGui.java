@@ -214,7 +214,7 @@ public class CouplingGui extends JFrame implements WindowListener  {
 		Object[] optionsLabels = {"Yes", "Cancel"};
 		int n = JOptionPane.showOptionDialog(this, "Selected Timestep unit has type, which is not compatible with previous selection."
 				+ "\nIn case of proceeding the timestep parameters for all existing transient couples will be reseted to default values."
-				+ "\nAre you sure you want to proceed?",  "Changing timestep unit formant", 
+				+ "\nAre you sure you want to proceed?",  "Changing timestep unit format", 
 				JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, optionsLabels, optionsLabels[1]);
 		return n;
 	}

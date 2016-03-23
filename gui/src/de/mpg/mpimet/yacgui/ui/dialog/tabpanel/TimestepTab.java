@@ -44,7 +44,8 @@ public class TimestepTab extends AbstractTab {
 	//private JFormattedTextField sourceTimeLagInputField;
 	private JFormattedTextField targetTimeLagInputField;
 	private JFormattedTextField sourceTimeLagInputField;
-
+	private TimestepFormatter timestepFormatter;
+	private TimestepFormatter timelagFormatter;
 
 	public TimestepTab(String dialogDescription, TransientCouple transientCouple, TimestepUnit timestepUnit) {
 		super(dialogDescription, transientCouple);
@@ -82,9 +83,11 @@ public class TimestepTab extends AbstractTab {
 		case ISO_FORMAT:
 			
 		case STRING:
-			DefaultFormatter defFormatter = new DefaultFormatter();
-			defFormatter.setOverwriteMode(false);
-			formatter = defFormatter;
+//			DefaultFormatter defFormatter = new DefaultFormatter();
+//			defFormatter.setOverwriteMode(false);
+//			formatter = defFormatter;
+			timestepFormatter = new TimestepFormatter();
+			formatter = timestepFormatter;
 			break;
 		default:
 			formatter = new NumberFormatter();
@@ -94,10 +97,6 @@ public class TimestepTab extends AbstractTab {
 		}
 		
 		DefaultFormatterFactory fact = new DefaultFormatterFactory(formatter);
-		//maskformatter = new MaskFormatter("*");
-		//maskformatter.setInvalidCharacters("-#");
-		//InternationalFormatter interFormatter = new InternationalFormatter();
-		//interFormatter.setMinimum(0);
 		
 		// the panel and its layout
 		JPanel optionsPanel = new JPanel();
@@ -141,25 +140,12 @@ public class TimestepTab extends AbstractTab {
 		JPanel sourceTimeLagPanel = new JPanel();
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
 		sourceTimeLagInputField = new JFormattedTextField();
-		
+		timelagFormatter = new TimestepFormatter();
 		// Junpei Xu
 		sourceTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 			@Override
 			public AbstractFormatter getFormatter(JFormattedTextField tf) {
-				return new AbstractFormatter() {
-					
-					public Object stringToValue(String text) throws ParseException {			           
-			            return text;
-			        }
-
-			        public String valueToString(Object value) throws ParseException {
-			            return (String) value;
-			        }
-					
-					public DocumentFilter getDocumentFilter(){
-						return new  TimelagInputfilter("[-]+|[-]{1}([0-9]{1}[0-9]*)");
-					}
-				};
+				return timelagFormatter;
 			}
 		});
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
@@ -176,20 +162,7 @@ public class TimestepTab extends AbstractTab {
 		targetTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 			@Override
 			public AbstractFormatter getFormatter(JFormattedTextField tf) {
-				return new AbstractFormatter() {
-					
-					public Object stringToValue(String text) throws ParseException {			           
-			            return text;
-			        }
-
-			        public String valueToString(Object value) throws ParseException {
-			            return (String) value;
-			        }
-					
-					public DocumentFilter getDocumentFilter(){
-						return new  TimelagInputfilter("[-]+|[-]{1}([0-9]{1}[0-9]*)");
-					}
-				};
+				return timelagFormatter;
 			}
 		});
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);

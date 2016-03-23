@@ -8,9 +8,12 @@ import java.util.regex.Pattern;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.DocumentFilter;
 
+
+
 public class TimelagInputfilter extends DocumentFilter {
 
 	  private Pattern pattern;
+	  private String  newStr;
 
 	    public TimelagInputfilter(String pat) {
 	        pattern = Pattern.compile(pat);
@@ -18,8 +21,11 @@ public class TimelagInputfilter extends DocumentFilter {
 
 	    public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
 	            throws BadLocationException {
-
-	        String newStr = fb.getDocument().getText(0, fb.getDocument().getLength()) + string;
+	    	if(offset == 0)
+	    		newStr = string + fb.getDocument().getText(0, fb.getDocument().getLength());
+	    	else
+	    		newStr = fb.getDocument().getText(0, fb.getDocument().getLength()) + string;
+	    	
 	        Matcher m = pattern.matcher(newStr);
 	        if(m.matches())
 	        {
