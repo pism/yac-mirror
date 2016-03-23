@@ -112,21 +112,16 @@
 The java source code for the GUI is shipped together with the source
 code of the coupler library. A precompiled archive (jar) file is
 available.
-
-To get up and running with the precompiled archive file, follow these steps:
-
+To get up and running with the precompiled archive file, follow these steps:\\
 1. Make sure you have a Java SE Runtime Environment 8 installed, 
-\href{http://www.oracle.com/technetwork/java/javase/downloads/jre8-downloads-2133155.html}{See for details}.
-
+\href{http://www.oracle.com/technetwork/java/javase/downloads/jre8-downloads-2133155.html}{See for details}.\\
 2. launch the YAC GUI via command line
 \begin{tightcenter}
 \texttt{java -jar CouplingGui.jar}
 \end{tightcenter}
 
-User who would like to compile a jar file on their own require ant, follow these steps:
-
-1. Make sure you have Apache Ant installed,\href{http://ant.apache.org/manual/index.html}{See for details}.
-
+User who would like to compile a jar file on their own require ant, follow these steps:\\
+1. Make sure you have Apache Ant installed,\href{http://ant.apache.org/manual/index.html}{See for details}.\\
 2. Once, ant is available the whole java project is built within the gui
 directory using
 \begin{tightcenter}
@@ -231,7 +226,9 @@ starting of any user interactions in the date edit field.
 
 The \texttt{Timestep} unit parameter indicates which time units are to
 be used in the timestep parameter tab described in Sec.
-\ref{TimestepParameterTab}.
+\ref{TimestepParameterTab}. The options are \texttt{second}, \texttt{minute}, \texttt{hour}, \texttt{day}, \texttt{month},
+ \texttt{year}, \texttt{millisecond}, \texttt{ISO\_format}, \texttt{string}. If the timestep parameter is the name of a timestep value, for example  \texttt{\textdollar\{dt\_atm\}}, user should select
+string as unit.  
 
 Further the user can request the redirection of stdout and stderr by
 checking \texttt{Stdout redirect}. When this is activated, output will
@@ -289,7 +286,7 @@ the currently stored default.
 \subsubsection{Timestep parameter tab}
 \label{TimestepParameterTab}
 
-On the timestep tab (Fig. \ref{fig4}) the user can indicate time
+On the timestep tab (Fig.\ref{fig4}) the user can indicate time
 parameters of the coupling. In particular we require the user to
 specify the model time step or in other words, the period with which
 the respective exchange routines are called by the application. Next
@@ -310,7 +307,8 @@ specified. The lag is a positive integer number or zero to adjust the
 internal event trigger clock for the source (put) and target (get)
 operations according to the timestepping algorithm used in the
 application. A source time lag of 2 will put forward the internal
-clock for the put event by 2 times the source time step. 
+clock for the put event by 2 times the source time step. It can be the name of
+a parameter which stored a non-negative integer, for example \texttt{\$\{atm\_lag\}}.
 
 Like with the interpolation parameters tab default settings can be
 stored and applied.
