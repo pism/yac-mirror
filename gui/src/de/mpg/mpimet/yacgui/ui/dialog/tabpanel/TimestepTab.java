@@ -1,6 +1,8 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 
+import java.text.ParseException;
+
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
@@ -11,6 +13,9 @@ import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultFormatter;
 import javax.swing.text.DefaultFormatterFactory;
+import javax.swing.text.DocumentFilter;
+import javax.swing.text.InternationalFormatter;
+import javax.swing.text.MaskFormatter;
 import javax.swing.text.NumberFormatter;
 
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
@@ -37,9 +42,10 @@ public class TimestepTab extends AbstractTab {
 	private JComboBox<String> operationList;
 
 	//private JFormattedTextField sourceTimeLagInputField;
-	private JTextField targetTimeLagInputField;
-	private JTextField sourceTimeLagInputField;
-
+	private JFormattedTextField targetTimeLagInputField;
+	private JFormattedTextField sourceTimeLagInputField;
+	private TimestepFormatter timestepFormatter;
+	private TimestepFormatter timelagFormatter;
 
 	public TimestepTab(String dialogDescription, TransientCouple transientCouple, TimestepUnit timestepUnit) {
 		super(dialogDescription, transientCouple);
@@ -54,8 +60,8 @@ public class TimestepTab extends AbstractTab {
 		Object targetValue = targetTimestepInputField.getValue();
 		Object couplingPeriodValue = couplingPeriodInputField.getValue();
 		
-		Object sourceTimeLagValue =  sourceTimeLagInputField.getText();
-		Object targetTimeLagValue =  targetTimeLagInputField.getText();
+		Object sourceTimeLagValue =  sourceTimeLagInputField.getValue();
+		Object targetTimeLagValue =  targetTimeLagInputField.getValue();
 		
 		timestep.setSource(sourceValue.toString());
 		timestep.setTarget(targetValue.toString());
@@ -63,31 +69,34 @@ public class TimestepTab extends AbstractTab {
 
 		timestep.setCouplingOperation((String) operationList.getSelectedItem());
 		
-		timestep.setSourceTimeLag((String)sourceTimeLagValue);
-		timestep.setTargetTimeLag((String)targetTimeLagValue);
+		timestep.setSourceTimeLag(sourceTimeLagValue.toString());
+		timestep.setTargetTimeLag(targetTimeLagValue.toString());
 	}
 	
 	@Override
 	protected JPanel createCenterPanel() {
 		String timestepUnitString = null;
 		AbstractFormatter formatter = null;
+		//MaskFormatter maskformatter = null;
 		
 		switch (timestepUnit) {
 		case ISO_FORMAT:
 			
 		case STRING:
-			DefaultFormatter defFormatter = new DefaultFormatter();
-			defFormatter.setOverwriteMode(false);
-			formatter = defFormatter;
+//			DefaultFormatter defFormatter = new DefaultFormatter();
+//			defFormatter.setOverwriteMode(false);
+//			formatter = defFormatter;
+			timestepFormatter = new TimestepFormatter();
+			formatter = timestepFormatter;
 			break;
 		default:
 			formatter = new NumberFormatter();
+			((NumberFormatter) formatter).setMinimum(0);
 			timestepUnitString = timestepUnit.toString() + "(s)";
 			break;
 		}
 		
 		DefaultFormatterFactory fact = new DefaultFormatterFactory(formatter);
-		
 		
 		// the panel and its layout
 		JPanel optionsPanel = new JPanel();
@@ -131,6 +140,14 @@ public class TimestepTab extends AbstractTab {
 		JPanel sourceTimeLagPanel = new JPanel();
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
 		sourceTimeLagInputField = new JFormattedTextField();
+		timelagFormatter = new TimestepFormatter();
+		// Junpei Xu
+		sourceTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				return timelagFormatter;
+			}
+		});
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
@@ -140,6 +157,14 @@ public class TimestepTab extends AbstractTab {
 		JPanel targetTimeLagPanel = new JPanel();
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
 		targetTimeLagInputField = new JFormattedTextField();
+		
+		//Junpei Xu
+		targetTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
+			@Override
+			public AbstractFormatter getFormatter(JFormattedTextField tf) {
+				return timelagFormatter;
+			}
+		});
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
 		targetTimeLagPanel.add(targetTimeLagInputField);
@@ -184,18 +209,18 @@ public class TimestepTab extends AbstractTab {
 	}
 
 	///////by Junpei Xu
-	private void setSourceTimeLagInputField(JTextField timeLagField){
+	private void setSourceTimeLagInputField(JFormattedTextField timeLagField){
 		
 //		if(timestep.getSourceTimeLag().isTimelagTypeString())
-			timeLagField.setText(timestep.getSourceTimeLag());
+			timeLagField.setValue(timestep.getSourceTimeLag());
 //		else
 //			timeLagField.setText(new Integer(timestep.getSourceTimeLag().getTimeLagValue()).toString());
 	}
 	
-	private void setTargetTimeLagInputField(JTextField timeLagField){
+	private void setTargetTimeLagInputField(JFormattedTextField timeLagField){
 		
 //		if(timestep.getTargetTimeLag().isTimelagTypeString())
-			timeLagField.setText(timestep.getTargetTimeLag());
+			timeLagField.setValue(timestep.getTargetTimeLag());
 //		else
 //			timeLagField.setText(new Integer(timestep.getTargetTimeLag().getTimeLagValue()).toString());
 	}

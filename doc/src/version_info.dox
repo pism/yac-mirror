@@ -1,6 +1,16 @@
 /**
  * \page version_info Condensed release information
 
+
+\section version_121 Version 1.2.1 (planned for Apr 2015)
+
+- support for ISO format for time steps and coupling period
+- removing of unused fuctions and variables
+- bug fix in Fortran interface removes useless use statement
+- autotools update
+- cleaner handling of timestep and timelag in the GUI 
+
+
 \section version_120 Version 1.2.0 (30 Nov 2015)
 
 - bug fixes and performance improvements for reading in weights from files
