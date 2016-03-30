@@ -207,8 +207,7 @@ members in the collection.
 \label{BasicSettings}
 
 Time settings of coupling can be specified in the Basic settings panel
-of the main window. The parameter \texttt{Calender} has 3 options: \texttt{
-  Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
+of the main window. The parameter \texttt{Calender} has 3 options: \texttt{Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which activates
 either the Proleptic-Gregorian
 calendar\footnote{\url{http://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar}},
 a calendar with an equal length of all months (30 days), or a
@@ -293,6 +292,7 @@ the respective exchange routines are called by the application. Next
 we require the user to specify the coupling period for the transient.
 The units of these parameters are controlled in the main window of the
 application in the Basic settings panel described earlier in Sec \ref{BasicSettings}.
+When the unit is time unit, user should enter non-negative integers. If the unit is \texttt{ISO\_format}, the time step is represented by the format defined by \texttt{ISO 8601} for time durations, \href{https://en.wikipedia.org/wiki/ISO_8601#Durations}{See for details}. When the unit is \texttt{string}, users are supposed to enter the name of the parameter stored the value of the time step, for example \texttt{\$\{dt\_oce\}}.
 
 \begin{figure}[ht]
 \begin{center}
@@ -309,6 +309,8 @@ operations according to the timestepping algorithm used in the
 application. A source time lag of 2 will put forward the internal
 clock for the put event by 2 times the source time step. It can be the name of
 a parameter which stored a non-negative integer, for example \texttt{\$\{atm\_lag\}}.
+
+The symbol \texttt{-} is not accepted in the above mentioned two input fields, making sure no negative integers.
 
 Like with the interpolation parameters tab default settings can be
 stored and applied.
