@@ -928,7 +928,7 @@ void yac_cell_clipping (unsigned N,
     prev_tgt_point = prev_tgt_point->next;
   } while (prev_tgt_point != target_list.first);
 
-  norm_vec = malloc(3 * nct * sizeof(*norm_vec));
+  norm_vec = (double *)malloc(3 * nct * sizeof(*norm_vec));
 
   // compute norm vectors for all edges
   // or for lat circle edges a special z value
@@ -1271,13 +1271,13 @@ get_free_point_list_element(struct point_list * list) {
 
     for (int i = 0; i < 7; ++i) {
 
-      element = malloc(1 * sizeof(*element));
+      element = (struct point_list_element *)malloc(1 * sizeof(*element));
 
       element->next = list->free_elements;
       list->free_elements = element;
     }
 
-    element = malloc(1 * sizeof(*element));
+    element = (struct point_list_element *)malloc(1 * sizeof(*element));
 
   } else {
 
@@ -1381,10 +1381,10 @@ static void generate_overlap_cell(struct point_list * list,
     free(cell->coordinates_y);
     free(cell->coordinates_xyz);
     free(cell->edge_type);
-    cell->coordinates_x = malloc(num_edges * sizeof(*cell->coordinates_x));
-    cell->coordinates_y = malloc(num_edges * sizeof(*cell->coordinates_y));
-    cell->coordinates_xyz = malloc(3 * num_edges * sizeof(*cell->coordinates_xyz));
-    cell->edge_type = malloc(num_edges * sizeof(*cell->edge_type));
+    cell->coordinates_x = (double *)malloc(num_edges * sizeof(*cell->coordinates_x));
+    cell->coordinates_y = (double *)malloc(num_edges * sizeof(*cell->coordinates_y));
+    cell->coordinates_xyz = (double *)malloc(3 * num_edges * sizeof(*cell->coordinates_xyz));
+    cell->edge_type = (enum yac_edge_type *)malloc(num_edges * sizeof(*cell->edge_type));
     cell->array_size = num_edges;
   }
   cell->num_corners = num_edges;
