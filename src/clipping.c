@@ -864,22 +864,22 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
 
   if (curr == NULL) return;
 
-  struct point_list_element * new = get_free_point_list_element(out);
-  out->first = new;
-  *new = *curr;
+  struct point_list_element * new_point_list = get_free_point_list_element(out);
+  out->first = new_point_list;
+  *new_point_list = *curr;
   curr = curr->next;
 
   do {
 
-    new->next = get_free_point_list_element(out);
-    new = new->next;
-    *new = *curr;
+    new_point_list->next = get_free_point_list_element(out);
+    new_point_list = new_point_list->next;
+    *new_point_list = *curr;
     curr = curr->next;
 
   } while (curr != in.first);
 
-  new->next = out->first;
-  out->last = new;
+  new_point_list->next = out->first;
+  out->last = new_point_list;
 }
 
 void yac_cell_clipping (unsigned N,
