@@ -152,8 +152,7 @@ struct interpolation_method_spmap {
 enum forward_status {
         FOUND     = 1,
         CANDIDATE = 2,
-        EMPTY     = 3,
-        IGNORED   = 4
+        EMPTY     = 3
 } forward_status;
 
 struct target_cell_results {
@@ -421,9 +420,9 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
                       strlen(source_domain_name) +
                       strlen(target_domain_name) +
                       strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
-                                                                 // (+ 2)  for mask handling
-                                                                 // (+ 10) for unique_method_id
-                                                                 // (+ 1)  for '\0'
+                                                            // (+ 2)  for mask handling
+                                                            // (+ 10) for unique_method_id
+                                                            // (+ 1)  for '\0'
    char * str_buf;
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
@@ -859,6 +858,8 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
   unsigned num_source_cells = yac_get_num_grid_cells ( grid );
   enum yac_location location = points[subdomain_id][points_idx]->location;
 
+  int const * global_source_ids = yac_get_global_ids(domain, subdomain_id, location);
+
   struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
   int comm_rank = yac_get_comm_rank(domain_comm);
 
@@ -875,7 +876,6 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
           unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
           unsigned index = local_point_idx[0];
-
           unsigned rank;
 
           // ... and consider only halo cells on remote ranks
@@ -887,6 +887,9 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           double lonlat[2], source_xyz[3];
           yac_get_point_coordinates(points[subdomain_id][points_idx],
                                     index, lonlat);
+
+          int const global_source_id = global_source_ids[index];
+
           LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
 
           double distance = get_vector_angle(source_xyz, target_xyz );
@@ -898,8 +901,11 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           // will be checked as well, therefore we do not need to consider this
           // point here
 
-          if ( data->target_list[target_index].source[source_index].distance < distance ) continue;
-#ifdef VERBOSE
+          if ( ( data->target_list[target_index].source[source_index].distance < distance ) ||
+               ( data->target_list[target_index].source[source_index].distance == distance  &&
+	         data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
+
+          #ifdef VERBOSE
           printf ( "check_neighboring_source_processes, we need to check neighbouring source processes!\n" );
 #endif
           unsigned l;
@@ -1817,8 +1823,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                            // decrease counter of entries to be handled
                                num_list_entries_to_handle--;
                    }
-                   else if ( status_array[l] == EMPTY ||
-                             status_array[l] == IGNORED ) {
+                   else if ( status_array[l] == EMPTY ) {
                        // decrease counter of entries to be handled
                        num_list_entries_to_handle--;
                    }
@@ -1947,7 +1952,6 @@ recv_search_request_cont_callback(struct communicator * comm,
           LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
           for ( unsigned m = 0; m < num_src_points; ++m ) {
-              if ( status_array[m] == IGNORED ) continue;
 
               double source_xyz[3];
               LLtoXYZ( source_x_coord[m], source_x_coord[m], source_xyz );
@@ -2067,7 +2071,7 @@ recv_search_request_cont_callback(struct communicator * comm,
 
   pack_and_send_forward_request ( tgt_forward_search_data, data );
 
-  // inform sender of request about results (FOUND, EMPTY, or IGNORED)
+  // inform sender of request about results (FOUND or EMPTY)
 
   // TODO: the reply is a reaction to a single message from one particular rank.
   //       Therefore reply is also to only one rank rather than a diversity of ranks.
