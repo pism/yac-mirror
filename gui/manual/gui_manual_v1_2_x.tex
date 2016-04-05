@@ -259,6 +259,9 @@ Interpolation, Timestep and More.
 
 \subsubsection{Interpolation parameters tab}
 
+If the current interpolation parameters will be applied to other couplings,  
+the user has the option to enable \texttt{Enforce write weight file} and specify the filename with the extension .nc (Network Common Data Form\footnote{\url{https://en.wikipedia.org/wiki/NetCDF}}) which forces YAC to write out the interpolation weights into the file.
+
 Interpolation parameters that can be specified for the coupling are
 the mask handling, i.e. whether the source and/or target masks shall
 be considerd, and the sequence of interpolation methods which will be
@@ -292,7 +295,7 @@ the respective exchange routines are called by the application. Next
 we require the user to specify the coupling period for the transient.
 The units of these parameters are controlled in the main window of the
 application in the Basic settings panel described earlier in Sec \ref{BasicSettings}.
-When the unit is time unit, user should enter non-negative integers. If the unit is \texttt{ISO\_format}, the time step is represented by the format defined by \texttt{ISO 8601} for time durations, \href{https://en.wikipedia.org/wiki/ISO_8601#Durations}{See for details}. When the unit is \texttt{string}, users are supposed to enter the name of the parameter stored the value of the time step, for example \texttt{\$\{dt\_oce\}}.
+When the unit is time unit, user should enter non-negative integers. If the unit is \texttt{ISO\_format}, the time step is represented by the format defined by \texttt{ISO 8601} for time durations, \href{https://en.wikipedia.org/wiki/ISO_8601#Durations}{See for details}. When the unit is \texttt{string}, the user is supposed to enter the name of the parameter stored the value of the time step, for example \texttt{\$\{dt\_oce\}}.
 
 \begin{figure}[ht]
 \begin{center}
@@ -404,6 +407,24 @@ the YAC library.
 
 \begin{itemize}
 
+\item[]\textit{Allow extrapolation} (Boolean, default \texttt{false})
+
+  By default we apply the interpolation only if the target location
+  is located inside any of the cells of the source patch. By setting
+  \textit{Allow extrapolation} to \texttt{true} we use the polynomial to extrapolate
+  to the target location.
+
+\item[]\textit{Extend source patch} (Integer value, default 1)
+
+  For a particular target cell the original source patch is made up of
+  all source cells which have an overlap with this target cell
+  (exactly those cells that are used for the 1st order conservative
+  remapping). The \textit{Extend source patch} value specifies the number
+  of source cell rings by which the patch shall be extended. Currently we
+  only support 0 or 1, where 0 represents the original patch. By
+  selecting 1 we extend the patch by one more ring of cells around the
+  original patch.
+
 \item[]\textit{Polynomial order} (Integer value, default 1)
 
   The order of the polynomial is selected here. Currently we support
@@ -442,25 +463,6 @@ Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \par
     \end{center}
   \end{table*}
 
-
-\item[]\textit{Extend source patch} (Integer value, default 1)
-
-  For a particular target cell the original source patch is made up of
-  all source cells which have an overlap with this target cell
-  (exactly those cells that are used for the 1st order conservative
-  remapping). The \textit{Extend source patch} value specifies the number
-  of source cell rings by which the patch shall be extended. Currently we
-  only support 0 or 1, where 0 represents the original patch. By
-  selecting 1 we extend the patch by one more ring of cells around the
-  original patch.
-
-\item[]\textit{Allow extrapolation} (Boolean, default \texttt{false})
-
-    By default we apply the interpolation only if the target location
-    is located inside any of the cells of the source patch. By setting
-    \textit{Allow extrapolation} to \texttt{true} we use the polynomial to extrapolate
-    to the target location.
-
 \end{itemize}
 
 \subsubsection{Fixed value}
@@ -483,11 +485,16 @@ Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \par
 
 \subsubsection{User file interpolation}
 
-Files containing the interpolation weights can be generated off-line
-e.g. using the cdo. By selecting the user file interpolation YAC can
-be forced to read in a file.  The user can force YAC to write out the
-interpolation weights into a file.
+  Files containing the interpolation weights can be generated off-line 
+  e.g. using the cdo. By selecting the user file interpolation YAC can
+  be forced to read in a file.  The user can force YAC to write out the
+  interpolation weights into a file.
 
+\begin{itemize}
+
+\item[]\textit{YAC location} (Enumeration: CELL, EDGE or CORNER)
+
+\end{itemize}
 
 \subsubsection{Source to target map}
 
