@@ -242,7 +242,7 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
 
          for (i = I_size - 1 ; i < I_size; --i) {
 
-            double GCp[3], bVp[3], base_angle;
+            double GCp[3], bVp[3], base_angle, scale;
             struct interval iv;
             unsigned cell_idx = I[i];
 
@@ -252,9 +252,10 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
             crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
             normalise_vector(bVp);
             base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
+            scale = 1.0 / cos(get_vector_angle(bVp, bnd_circle.base_vector));
 
-            iv.left = base_angle - bnd_circle.inc_angle;
-            iv.right = base_angle + bnd_circle.inc_angle;
+            iv.left = base_angle - bnd_circle.inc_angle * scale;
+            iv.right = base_angle + bnd_circle.inc_angle * scale;
 
             parent_node->I.ivt.head_node[i].range = iv;
             parent_node->I.ivt.head_node[i].value = cell_idx;
@@ -381,16 +382,17 @@ static void search_bnd_circle(struct sphere_part_node * node,
 
       if (node->flags & I_IS_INTERVAL_TREE) {
 
-         double GCp[3], bVp[3], base_angle;
+         double GCp[3], bVp[3], base_angle, scale;
          crossproduct_ld(node->gc_norm_vector,
                       bnd_circle.base_vector, GCp);
          crossproduct_ld(GCp, node->gc_norm_vector, bVp);
          normalise_vector(bVp);
          base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
+         scale = 1.0 / cos(get_vector_angle(bVp, bnd_circle.base_vector));
 
          struct interval search_interval =
-            {.left = base_angle - bnd_circle.inc_angle,
-             .right = base_angle + bnd_circle.inc_angle};
+            {.left = base_angle - bnd_circle.inc_angle * scale,
+             .right = base_angle + bnd_circle.inc_angle * scale};
 
          search_interval_tree_buffer->num_overlaps = 0;
 
