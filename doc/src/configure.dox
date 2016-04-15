@@ -16,30 +16,27 @@ module load autoconf/2.69
 module load automake/1.14.1
 
 autoreconf -i
-
 \endcode
 
-With Intel MPI use
+With Intel MPI use e.g.
 
 \code
-module load intel/14.0.3
-module load intelmpi/5.0.3.048
+module load intel/16.0.2
+module load intelmpi/5.1.2.150
 
 configure CC=mpiicc FC=mpiifort \
 FCFLAGS="-fpp -mkl" \
 CFLAGS="-mkl -g" \
 LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
---with-mpi-root=/sw/rhel6-x64/intel/impi/5.0.3.048/intel64 \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14
-
 \endcode
 
-With bullx MPI  use
+With bullx MPI use e.g.
 
 \code
-module load intel/14.0.3
+module load intel/16.0.2
 module load bullxmpi/bullxmpi-1.2.8.4
 
 configure CC=mpicc FC=mpif90 \
@@ -49,7 +46,6 @@ LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
-
 \endcode
 
 
@@ -58,7 +54,6 @@ LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 Initially, modules have to be loaded and the configure has to be prepared:
 
 \code
-
 module load GNU/autoconf-2.68
 module load GNU/automake-1.11.1
 
@@ -66,7 +61,6 @@ module load IBM/xlc11.1.0.8
 module load IBM/xlf13.1.0.8
 
 autoreconf -i
-
 \endcode
 
 One possibility to invoke the configure, kindly provided by T. Jahns (DKRZ)
