@@ -129,7 +129,6 @@ struct interpolation_method_spmap_tags {
 };
 
 struct interpolation_method_spmap {
-
    struct interpolation_method_vtable * vtable;
    void (*finish_callback)(void * user_data); //!< callback routine that is called once the interpolation is finished
    void * finish_user_data;                   //!< user data that is passed to finish_callback
@@ -149,11 +148,11 @@ struct interpolation_method_spmap {
  * contains the information for one source point that was found for a target point
  */
 
-enum forward_status {
-        FOUND     = 1,
-        CANDIDATE = 2,
-        EMPTY     = 3
-} forward_status;
+enum source_cell_status {
+        CANDIDATE = 0,                        //!< a target was found but another request is forwarded
+        FOUND     = 1,                        //!< a target was found for the source cell
+        EMPTY     = 2                         //!< no target available for the source cell
+} source_cell_status;
 
 struct target_cell_results {
    double distance;           //!< distance between the source and target point in rad
@@ -166,7 +165,7 @@ struct target_cell_results {
    int rank;                  //!< rank when locally available
    int native_rank;           //!< rank if local source cell is in halo
    unsigned subdomain_id;     //!< handle to the grid struct (returned from \ref yac_cdef_subdomain)
-   enum forward_status status;
+   enum source_cell_status status;
 } data;          //!< specific information on the source point (depends on
                  //!< whether the point is locally available or not)
 
@@ -266,8 +265,8 @@ struct search_data_spmap {
 
   int * global_ids;                                 //!< global ids of target cells that are to be
                                                     //!< interpolated by the local process
-  double * x_coordinates;                           //!< x (centre) coordinates of the target cells
-  double * y_coordinates;                           //!< y (centre) coordinates of the target cells
+  double * target_x_coord;                          //!< x (centre) coordinates of the target cells
+  double * target_y_coord;                          //!< y (centre) coordinates of the target cells
   unsigned num_served_source_cells;                 //!< number of assigned source cells
   unsigned size_of_target_list;                     //!< number of target cells
   struct target_mapping * target_list;              //!<
@@ -299,7 +298,6 @@ struct temp_recv_spmap_targets {
 };
 
 double * target_xyz;
-int num_list_entries_to_handle;                     //!< counter for forwarded source cells
 
 static void
 recv_callback_accepts ( struct communicator * comm, struct comm_message message,
@@ -848,7 +846,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
   int comm_rank = yac_get_comm_rank(domain_comm);
 
   double target_xyz[3];
-  LLtoXYZ( data->x_coordinates[target_index], data->y_coordinates[target_index], target_xyz );
+  LLtoXYZ( data->target_x_coord[target_index], data->target_y_coord[target_index], target_xyz );
 
   tgt_forward_search_data->num_total_cells = 0;
 
@@ -1001,8 +999,6 @@ pack_and_send_forward_request ( struct tgt_forward_search_data * tgt_forward_sea
                             send_msg[l].buffer_size);
 
           // incrementally fill send buffer
-
-          num_list_entries_to_handle += tgt_forward_search_data->remote_ranks[l].num_source_cells;
 
           for ( unsigned n = 0; n < tgt_forward_search_data->remote_ranks[l].num_source_cells; ++n ) {
 
@@ -1510,8 +1506,8 @@ remove_target_points ( unsigned num_targets_to_be_removed,
                data->target_list[new_num_targets] = data->target_list[i];
 
                data->global_ids[new_num_targets] = data->global_ids[i];
-               data->x_coordinates[new_num_targets] = data->x_coordinates[i];
-               data->y_coordinates[new_num_targets] = data->y_coordinates[i];
+               data->target_x_coord[new_num_targets] = data->target_x_coord[i];
+               data->target_y_coord[new_num_targets] = data->target_y_coord[i];
 
             }
 
@@ -1612,7 +1608,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
 
      // move cells to the end for further treatment that cannot be interpolated
 
-     reorder_target_points ( data->global_ids, data->x_coordinates, data->y_coordinates,
+     reorder_target_points ( data->global_ids, data->target_x_coord, data->target_y_coord,
                              data->target_list, num_mapped_target_cells );
   }
 
@@ -1677,8 +1673,8 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
 
   data->size_of_target_list -= num_mapped_target_cells;
 
-  data->x_coordinates += num_mapped_target_cells;
-  data->y_coordinates += num_mapped_target_cells;
+  data->target_x_coord += num_mapped_target_cells;
+  data->target_y_coord += num_mapped_target_cells;
 
   struct communicator * comm = yac_get_domain_comm(method->domain);
 
@@ -1694,7 +1690,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
   if (data->method_stack[1] != NULL)
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_mapped_target_cells,
-                                               data->x_coordinates, data->y_coordinates,
+                                               data->target_x_coord, data->target_y_coord,
                                                data->size_of_target_list,
                                                data->num_mapped_target_cells+1,
                                                method->data_request+1);
@@ -1787,12 +1783,6 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                            free (target_list.source);
                            target_list.source = NULL;
                        }
-                           // decrease counter of entries to be handled
-                               num_list_entries_to_handle--;
-                   }
-                   else if ( status_array[l] == EMPTY ) {
-                       // decrease counter of entries to be handled
-                       num_list_entries_to_handle--;
                    }
                    continue;
                }
@@ -1817,8 +1807,9 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 // -----------------------------------------------------------------------------
 
 /**
- * callback routine to process a search request. It checks whether a target
- * cell is located closer to the source than the one identified so far.
+ * callback routine to process a search request. It checks on the requested
+ * source process whether this owns a target cell which is located closer
+ * to the source than the one identified so far.
  *
  */
 
@@ -1916,7 +1907,7 @@ recv_search_request_cont_callback(struct communicator * comm,
           if ( target_list.source == NULL ) continue;
 
           double target_xyz[3];
-          LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
+          LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
 
           for ( unsigned m = 0; m < num_src_points; ++m ) {
 
@@ -1943,21 +1934,12 @@ recv_search_request_cont_callback(struct communicator * comm,
                   target_list.source[target_list.num_sources-1].distance = distance;
                   target_list.source[target_list.num_sources-1].status = FOUND;
 
-                  // check whether new distance touches again the local source grid halo
-
-                  check_touching_halo ( tgt_forward_search_data,
-                                        data, n, subdomain_id );
                   status_array[m] = target_list.source[target_list.num_sources-1].status;
                   max_distance[m] = distance;
               }
           }
       }
   }
-
-
-  // forward search request to other processes if necessary
-
-  pack_and_send_forward_request ( tgt_forward_search_data, data );
 
   // inform sender of request about results (FOUND or EMPTY)
 
@@ -1969,8 +1951,6 @@ recv_search_request_cont_callback(struct communicator * comm,
   tgt_reply_search_data.remote_ranks = NULL;
 
   for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-      if ( status_array[m] != CANDIDATE ) continue;
 
       unsigned l;
 
@@ -1988,8 +1968,6 @@ recv_search_request_cont_callback(struct communicator * comm,
   }
 
   for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-      if ( status_array[m] != CANDIDATE ) continue;
 
       // consider only remote ranks
       if ( comm_rank == sending_rank[m] ) continue;
@@ -2792,12 +2770,12 @@ printf ("DEBUG: do_search_interpolation_method_spmap store equal [%d] %d: \n", n
 static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
-                                     int * global_target_ids, double * x_coordinates,
-                                     double * y_coordinates, unsigned size_of_target_list,
+                                     int * global_target_ids, double * target_x_coord,
+                                     double * target_y_coord, unsigned size_of_target_list,
                                      unsigned * num_mapped_target_cells,
                                      struct interpolation_method_data_request ** data_request) {
 
-  if ( ( x_coordinates == NULL || y_coordinates == NULL ) && size_of_target_list > 0 )
+  if ( ( target_x_coord == NULL || target_y_coord == NULL ) && size_of_target_list > 0 )
     yac_internal_abort_message("ERROR: missing target point coordinates "
                   "(x_coordinates == NULL || y_coordinates == NULL)",
                   __FILE__, __LINE__);
@@ -2818,7 +2796,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
   spmap_search_local ( method_spmap, size_of_target_list,
                        target_list, global_target_ids,
-                       x_coordinates, y_coordinates, &num_served_source_cells );
+		       target_x_coord, target_y_coord, &num_served_source_cells );
 
   // set up prerequisites for communication among source processes
   //
@@ -2970,8 +2948,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   user_data->method_stack                         = method;
   user_data->plan_stack                           = plan_stack;
   user_data->global_ids                           = global_target_ids;
-  user_data->x_coordinates                        = x_coordinates;
-  user_data->y_coordinates                        = y_coordinates;
+  user_data->target_x_coord                       = target_x_coord;
+  user_data->target_y_coord                       = target_y_coord;
   user_data->size_of_target_list                  = size_of_target_list;
   user_data->num_served_source_cells              = num_served_source_cells;
   user_data->target_list                          = target_list;
@@ -3133,10 +3111,11 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
            num_receives, num_sends);
 #endif
 
+   // TODO: This if needs to go away!
+
    if ( num_receives == 0 && num_sends == 0 ) {
 
        // start to check with other processes whether closer targets are available
-       num_list_entries_to_handle = 0;
 
        check_neighboring_source_processes ( user_data );
 
