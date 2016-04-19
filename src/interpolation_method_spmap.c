@@ -1439,6 +1439,11 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_spmap): no point set "
                                   "data available", __FILE__, __LINE__);
 
+   if (points[0][points_idx]->location != CELL)
+      yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): data points "
+                                  "have wrong location type (needs to be CELL).",
+                                  __FILE__, __LINE__);
+
    return (struct interpolation_method *)method;
 }
 
