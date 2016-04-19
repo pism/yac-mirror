@@ -885,7 +885,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
           if ( ( data->target_list[target_index].source[source_index].distance < distance ) ||
                ( data->target_list[target_index].source[source_index].distance == distance  &&
-	         data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
+                 data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
 
           #ifdef VERBOSE
           printf ( "check_neighboring_source_processes, we need to check neighbouring source processes!\n" );
@@ -2801,7 +2801,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
   spmap_search_local ( method_spmap, size_of_target_list,
                        target_list, global_target_ids,
-		       target_x_coord, target_y_coord, &num_served_source_cells );
+                       target_x_coord, target_y_coord, &num_served_source_cells );
 
   // set up prerequisites for communication among source processes
   //
