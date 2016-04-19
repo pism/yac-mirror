@@ -258,6 +258,7 @@ Interpolation, Timestep and More.
 \end{figure}
 
 \subsubsection{Interpolation parameters tab}
+\label{subsub:InterpolationParametersTab}
 
 If the current interpolation parameters will be applied to other couplings,  
 the user has the option to enable \texttt{Enforce write weight file} and specify the filename with the extension .nc (Network Common Data Form\footnote{\url{https://en.wikipedia.org/wiki/NetCDF}}) which forces YAC to write out the interpolation weights into the file.
@@ -486,19 +487,37 @@ Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \par
 \subsubsection{User file interpolation}
 
   Files containing the interpolation weights can be generated off-line 
-  e.g. using the cdo. By selecting the user file interpolation YAC can
-  be forced to read in a file.  The user can force YAC to write out the
-  interpolation weights into a file.
+  e.g. using the cdo. By selecting the user file interpolation YAC and
+  providing a name for the file containing the specific weights YAC
+  will use these weights for the remapping. As any other interpolation
+  the user file interpolation part of the interpolation stack and other
+  interpolations can be selected that shall be applied to target cells
+  which are not included in the weight file.
+
+  Furthermore, the user can force YAC to write out the interpolation
+  weights into a file by checking \texttt{Enforce write weight files}
+  (see Sec \ref{subsub:InterpolationParametersTab}) which can then also
+  be used in subsequent settings for the user file interpolation.
 
 \begin{itemize}
 
 \item[]\textit{YAC location} (Enumeration: CELL, EDGE or CORNER)
 
+  For the user file interpolation it is still required to specifiy wether
+  the data are located on cell edges, cell corners (vertices) or somewhere
+  in the cell center. 
+
 \end{itemize}
 
 \subsubsection{Source to target map}
 
-to be added
+The source to target mapping has been introduced mainly with the remapping
+of drainage from the hydrology model onto th eocean grid. The drainage is
+provided on grid cells at the land-sea border representing the river mouths.
+All source cells containing some drainage need to be assigned to a target
+cell, while a target cell may accept input from more than just one source cell.
+The source to target mapping ensures that a source cell is assigned to all (non-masked)
+sou
 
 \section{Saving a new XML file}
 
