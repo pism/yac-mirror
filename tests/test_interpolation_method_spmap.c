@@ -32,7 +32,6 @@
  *
  */
 
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -62,8 +61,8 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 1
-   { // spmap recovery with one source and one target process
+#if 0
+   {  // 1st spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
       //       06--10--07--11--08
@@ -301,7 +300,7 @@ int main (void) {
    }
 #endif
 #if 1
-   { // spmap recovery with two source and one target processes
+   {  // 2nd spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
       //
@@ -541,7 +540,7 @@ int main (void) {
 
          if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol ) {
             PUT_ERR("wrong result buffer\n");
-            printf ( "b) results at (%d,%d) are %f %f \n", i, j, send_buffer[j][0], ref_out_data[j] );
+            printf ( "b) results at (%d,0) are %f %f \n", j, send_buffer[j][0], ref_out_data[j] );
          }
       }
 
@@ -587,8 +586,8 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
-   { // spmap recovery with three source and two target processsses
+#if 0
+   {  // 3rd spmap recovery with three source and two target processsses
 
       // the global source domain is a 3x3 grid:
       //
@@ -951,8 +950,8 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 1
-   { // spmap recovery with two source and one target processes
+#if 0
+   {  // 4th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
       //
@@ -1326,8 +1325,8 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 1
-   { // spmap recovery with two source and one target processes
+#if 0
+   {  // 5th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
       //
@@ -1374,6 +1373,9 @@ int main (void) {
       //       +---+---+---+
       //       | X | X | O |
       //       +---+---+---+
+      //
+      // Both source processes have one non-mask source point, but only
+      // one source process has the two non-masked target points.
       //
       //---------------
       // setup
