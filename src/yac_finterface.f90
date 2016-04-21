@@ -365,6 +365,11 @@ subroutine yac_fdef_elements_nonuniform_r4 ( subdomain_id,          &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_elements_nonuniform_r4): " // &
+      &                    "all entries of cell_to_vertex have to be > 0", &
+      &                    __FILE__, __LINE__ )
+
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
   call yac_cdef_elements_unstruct  ( subdomain_id,          &
@@ -400,6 +405,11 @@ subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
   integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells
 
   integer                      :: cell_to_vertex(nbr_connections)
+
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_elements_nonuniform_r8): " // &
+      &                    "all entries of cell_to_vertex have to be > 0", &
+      &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:) = cell_to_vertex_in(:) - 1
 
@@ -444,6 +454,11 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
   x_vertices(:) = dble(x_vertices_real(:))
   y_vertices(:) = dble(y_vertices_real(:))
 
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_elements_unstruct_r4): " // &
+      &                    "all entries of cell_to_vertex have to be > 0", &
+      &                    __FILE__, __LINE__ )
+
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
   call yac_cdef_elements_unstruct  ( subdomain_id,          &
@@ -480,6 +495,11 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
   integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
 
   nbr_vertices_per_cell(:) = nbr_vertices_per_cell_in
+
+  IF (ANY(cell_to_vertex_in < 1)) &
+    CALL yac_abort_message("ERROR(yac_fdef_elements_unstruct_r8): " // &
+      &                    "all entries of cell_to_vertex have to be > 0", &
+      &                    __FILE__, __LINE__ )
 
   cell_to_vertex(:,:) = cell_to_vertex_in(:,:) - 1
 
