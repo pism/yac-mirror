@@ -811,6 +811,17 @@ void yac_cdef_index_location ( int const subdomain_id,
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cdef_field_nomask ( char const * name,
+                             int const component_id,
+                             int const domain_id,
+                             int const * point_ids,
+                             int const num_pointsets,
+                             int * field_id ) {
+
+  yac_cdef_field(name, component_id, domain_id, point_ids, NULL, num_pointsets,
+                 field_id);
+}
+
 void yac_cdef_field ( char const * name,
                       int const component_id,
                       int const domain_id,

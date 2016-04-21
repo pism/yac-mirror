@@ -776,7 +776,7 @@ module mo_yac_finterface
                                  num_points_per_subdomain, &
                                  field_id )
 
-       character(len=*), intent (in) :: field_name !< [IN] short name of the field
+       character(len=*), intent (in) :: field_name               !< [IN] short name of the field
        integer, intent (in)          :: component_id             !< [IN] component identifier
        integer, intent (in)          :: domain_id                !< [IN] domain identifier
        integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
@@ -785,6 +785,22 @@ module mo_yac_finterface
        integer, intent (out)         :: field_id                 !< [OUT] returned field handle
 
      end subroutine yac_fdef_field
+
+     subroutine yac_fdef_field_nomask ( field_name,               &
+                                        component_id,             &
+                                        domain_id,                &
+                                        point_ids,                &
+                                        num_points_per_subdomain, &
+                                        field_id )
+
+       character(len=*), intent (in) :: field_name               !< [IN] short name of the field
+       integer, intent (in)          :: component_id             !< [IN] component identifier
+       integer, intent (in)          :: domain_id                !< [IN] domain identifier
+       integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
+       integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
+       integer, intent (out)         :: field_id                 !< [OUT] returned field handle
+
+     end subroutine yac_fdef_field_nomask
 
   end interface
 
@@ -812,6 +828,29 @@ module mo_yac_finterface
        integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
 
      end subroutine yac_cdef_field
+
+  end interface
+
+  interface
+
+     subroutine yac_cdef_field_nomask ( field_name,               &
+                                        component_id,             &
+                                        domain_id,                &
+                                        point_ids,                &
+                                        num_points_per_subdomain, &
+                                        field_id )                &
+    &      bind ( c, name='yac_cdef_field_nomask' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char
+
+       character ( kind=c_char ), dimension(*) :: field_name       !< [IN] short name of the field
+       integer ( kind=c_int ), value :: component_id               !< [IN] component identifier
+       integer ( kind=c_int ), value :: domain_id                  !< [IN] domain identifier
+       integer ( kind=c_int )        :: point_ids(*)               !< [IN] point identifier
+       integer ( kind=c_int ), value :: num_points_per_subdomain   !< [IN] number of pointsets per subdomain
+       integer ( kind=c_int )        :: field_id                   !< [OUT] returned field handle
+
+     end subroutine yac_cdef_field_nomask
 
   end interface
 

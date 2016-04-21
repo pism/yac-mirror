@@ -659,12 +659,12 @@ subroutine yac_fdef_field ( field_name,               &
   ! Definition of coupling fields
   !
   character(len=*), intent (in) :: field_name       !< [IN] short name of the field
-  integer, intent (in)  :: component_id             !< [IN] component identifier
-  integer, intent (in)  :: domain_id                !< [IN] domain identifier
-  integer, intent (in)  :: point_ids(*)             !< [IN] point identifier
-  integer, intent (in)  :: mask_ids(*)              !< [IN] mask identifier
-  integer, intent (in)  :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
-  integer, intent (out) :: field_id                 !< [OUT] returned field handle
+  integer, intent (in)          :: component_id             !< [IN] component identifier
+  integer, intent (in)          :: domain_id                !< [IN] domain identifier
+  integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
+  integer, intent (in)          :: mask_ids(*)              !< [IN] mask identifier
+  integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
+  integer, intent (out)         :: field_id                 !< [OUT] returned field handle
 
   call yac_check_strlength ( field_name )
 
@@ -677,6 +677,37 @@ subroutine yac_fdef_field ( field_name,               &
                         field_id )
 
 end subroutine yac_fdef_field
+
+subroutine yac_fdef_field_nomask ( field_name,               &
+                                   component_id,             &
+                                   domain_id,                &
+                                   point_ids,                &
+                                   num_points_per_subdomain, &
+                                   field_id )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char
+  use mo_yac_finterface, dummy => yac_fdef_field_nomask
+
+  !
+  ! Definition of coupling fields
+  !
+  character(len=*), intent (in) :: field_name       !< [IN] short name of the field
+  integer, intent (in)          :: component_id             !< [IN] component identifier
+  integer, intent (in)          :: domain_id                !< [IN] domain identifier
+  integer, intent (in)          :: point_ids(*)             !< [IN] point identifier
+  integer, intent (in)          :: num_points_per_subdomain !< [IN] number of pointsets per subdomain
+  integer, intent (out)         :: field_id                 !< [OUT] returned field handle
+
+  call yac_check_strlength ( field_name )
+
+  call yac_cdef_field_nomask ( TRIM(field_name) // c_null_char, &
+                               component_id,                    &
+                               domain_id,                       &
+                               point_ids,                       &
+                               num_points_per_subdomain,        &
+                               field_id )
+
+end subroutine yac_fdef_field_nomask
 
 ! ---------------------------------- put --------------------------------
 
@@ -691,18 +722,18 @@ subroutine yac_fput_r4 ( field_id,         &
 
   use mo_yac_finterface, dummy => yac_fput_r4
 
-  integer, intent (in)          :: field_id        !< [IN] field identifier
-  integer, intent (in)          :: nbr_hor_points  !< [IN] number of horizontal points
-  integer, intent (in)          :: collection_size !< [IN] number of vertical level or bundles
-  integer, intent (in)          :: nbr_pointsets   !< [IN] number of point sets
-  integer, intent (in)          :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
-                                                   !<      from corresponding
-                                                   !<      yac_fconnect_subdomains call
-  real, intent (in)             :: send_field(nbr_hor_points, collection_size, &
-   &                                          nbr_pointsets, nbr_subdomains)
-                                                   !< [IN] returned field
-  integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT] returned error
+  integer, intent (in)  :: field_id        !< [IN] field identifier
+  integer, intent (in)  :: nbr_hor_points  !< [IN] number of horizontal points
+  integer, intent (in)  :: collection_size !< [IN] number of vertical level or bundles
+  integer, intent (in)  :: nbr_pointsets   !< [IN] number of point sets
+  integer, intent (in)  :: nbr_subdomains  !< [IN] number of nbr_subdomain_ids
+                                           !<      from corresponding
+                                           !<      yac_fconnect_subdomains call
+  real, intent (in)     :: send_field(nbr_hor_points, collection_size, &
+   &                                  nbr_pointsets, nbr_subdomains)
+                                           !< [IN] returned field
+  integer, intent (out) :: info            !< [OUT] returned info
+  integer, intent (out) :: ierror          !< [OUT] returned error
 
   double precision :: send_buffer(nbr_hor_points, collection_size, &
    &                              nbr_pointsets, nbr_subdomains)
