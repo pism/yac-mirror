@@ -217,8 +217,8 @@ int main (void) {
       unsigned num_interpolated_points[1];
 
       yac_do_search_interpolation_method ( method_stack,
-                                               interpolation_plan_element_stack, global_ids,
-                                               coordinates_x_tgt_point, coordinates_y_tgt_point,
+                                           interpolation_plan_element_stack, global_ids,
+                                           coordinates_x_tgt_point, coordinates_y_tgt_point,
                                            CELL, num_points, num_interpolated_points, 1 );
 
       yac_enddef_interpolation_method(method_stack);
