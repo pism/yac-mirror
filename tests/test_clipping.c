@@ -5648,6 +5648,70 @@ int main (void) {
       2);
   }
 
+#ifdef VERBOSE
+  printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
+#endif
+  {
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 1, 2},
+                             .coordinates_y = (double[]){0, 0, 0},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){0, 1, 2},
+                             .coordinates_y = (double[]){0, 0, 0},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0},
+                           {.coordinates_x = (double[]){0, 1, 2},
+                            .coordinates_y = (double[]){0, 0, 0},
+                            .coordinates_xyz = (double[3*3]){-1},
+                            .edge_type = gc_edges,
+                            .num_corners = 3}},
+      // number of reference cells
+      2);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 17.1) handling of 'triangle' in which all corners on on a gc \n\n");
+#endif
+  {
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){0, 1, 1},
+                             .coordinates_y = (double[]){0, 0, 1},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3},
+                            {.coordinates_x = (double[]){0, 1, 2},
+                             .coordinates_y = (double[]){0, 0, 0},
+                             .coordinates_xyz = (double[3*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 3}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0},
+                           {.coordinates_x = (double[]){0, 1, 2},
+                            .coordinates_y = (double[]){0, 0, 0},
+                            .coordinates_xyz = (double[3*3]){-1},
+                            .edge_type = gc_edges,
+                            .num_corners = 3}},
+      // number of reference cells
+      2);
+  }
+
   yac_free_grid_cell(overlap_cell);
   yac_free_grid_cell(overlap_cell+1);
 
