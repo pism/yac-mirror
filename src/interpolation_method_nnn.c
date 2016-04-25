@@ -649,8 +649,11 @@ add_src_point_to_results(struct tgt_point_results src_point,
    for (i = 0; i < search_data->num_found_points; ++i) {
       // check whether point is already in the list
       if (search_data->results[i].global_id == src_point.global_id) return;
-      // check whether there is a source point with a higher distance
-      if (search_data->results[i].distance > src_point.distance) break;
+      // check whether there is a source point with a higher distance or a
+      // source point with equal distance but higher global_id
+      if ((search_data->results[i].distance > src_point.distance) ||
+          ((search_data->results[i].distance == src_point.distance) &&
+           (search_data->results[i].global_id > src_point.global_id))) break;
    }
 
    // if there are not yet enough source points or if there is a source point
