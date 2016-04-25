@@ -1015,6 +1015,18 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
           (method_conserv->partial_coverage &&
            weight_provenance[n].nbr_overlaps > 0)) {
 
+        // reorder overlaps in accordance with increasing source cell id
+
+        unsigned reorder = 0;
+
+        for ( i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
+          if ( weight_provenance[n].overlaps[i].global_cell_id <
+               weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
+
+        if ( reorder == 1 )
+          qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
+                sizeof(*weight_provenance[n].overlaps), compare_overlaps);
+
         double norm_factor;
 
         switch (method_conserv->normalisation) {
@@ -1063,18 +1075,6 @@ do_search_interpolation_method_conserv_continue ( struct search_data_conserv * u
         // flag target cell IDs as being interpolated
 
         weight_provenance[n].cell_can_be_interpolated = 1;
-
-        // reorder overlaps in accordance with increasing source cell id
-
-        unsigned reorder = 0;
-
-        for ( i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
-          if ( weight_provenance[n].overlaps[i].global_cell_id <
-               weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
-
-        if ( reorder == 1 )
-          qsort(weight_provenance[n].overlaps, weight_provenance[n].nbr_overlaps,
-                sizeof(*weight_provenance[n].overlaps), compare_overlaps);
 
       } else {
 
