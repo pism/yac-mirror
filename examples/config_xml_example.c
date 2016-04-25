@@ -811,28 +811,6 @@ int main(void) {
    //         get_interpolation_parameter_value_double(FIRST, SECOND, FIRST,
    //               "mask_handling");
 
-   // expected: exists == 1
-   exists = yac_xml_has_mask_value(FIRST, FIRST);
-   if (exists) {
-      printf("Transient couple %d in couple %d has mask value. \n", FIRST,
-            FIRST);
-   }
-
-   // expected: exists == 0
-   exists = yac_xml_has_mask_value(FIRST, SECOND);
-   if (!exists) {
-      printf("Transient couple %d in couple %d has no mask value. \n", SECOND,
-            FIRST);
-   }
-
-   // expected error: index out of bounds
-   //   exists = has_mask_value(FIRST, FOURTH);
-   //   exists = has_mask_value(FOURTH, FIRST);
-
-   double mask_value = yac_xml_get_mask_value(FIRST, FIRST);
-   printf("Get mask value of transient couple %d in couple %d: %f \n", FIRST,
-         FIRST, mask_value);
-
    // expected error: index out of bounds
    //   double error_mask_value = get_mask_value(FIRST, FOURTH);
    //   double error_mask_value = get_mask_value(FOURTH, FIRST);

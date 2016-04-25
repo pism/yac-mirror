@@ -72,7 +72,6 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -123,7 +122,6 @@
                                                 partial_coverage="false"
                                                 normalisation="FRACAREA" />
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />

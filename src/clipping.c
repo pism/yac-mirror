@@ -902,7 +902,7 @@ void yac_cell_clipping (unsigned N,
   if (tgt_cell_type == MIXED_CELL)
     yac_internal_abort_message("invalid target cell type (cell contains edges consisting "
                                "of great circles and circles of latitude)\n",
-			       __FILE__, __LINE__);
+                               __FILE__, __LINE__);
 
   init_point_list(&temp_list);
 
@@ -916,6 +916,17 @@ void yac_cell_clipping (unsigned N,
     free_point_list(&target_list);
     for (unsigned i = 0; i < N; ++i)
       overlap_buffer[i].num_corners = 0;
+    return;
+  }
+
+  // compute target direction
+  target_ordering = get_cell_points_ordering(&target_list);
+
+  // if all corners of the target cell are on the same great circle
+  if (target_ordering == -1) {
+    free_point_list(&target_list);
+    for (unsigned n = 0; n < N; n++ )
+      overlap_buffer[n].num_corners = 0;
     return;
   }
 
@@ -952,9 +963,6 @@ void yac_cell_clipping (unsigned N,
     curr_tgt_point = curr_tgt_point->next;
   }
 
-  // compute target direction
-  target_ordering = get_cell_points_ordering(&target_list);
-
   init_point_list(&source_list);
 
   // for all source cells
@@ -987,6 +995,9 @@ void yac_cell_clipping (unsigned N,
 
     // compute source direction
     source_ordering = get_cell_points_ordering(&source_list);
+
+    // if all corners of the source cell are on the same great circle
+    if (source_ordering == -1) continue;
 
     struct point_list * overlap;
 
@@ -1113,9 +1124,6 @@ static unsigned get_cell_points_ordering(struct point_list * cell) {
       return dot > 0;
 
   } while (curr != cell->first);
-
-  yac_internal_abort_message("ERROR: could not determine order of points in cell\n",
-                             __FILE__, __LINE__);
 
   return -1;
 }

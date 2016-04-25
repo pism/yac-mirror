@@ -184,15 +184,10 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="mask_value" minOccurs="0" maxOccurs="1">
-      <xs:simpleType>
-        <xs:union memberTypes="xs:double xs:integer" />
-      </xs:simpleType>
-    </xs:element>
     <xs:element name="debug_mode" type="debug_mode_type"
-    	minOccurs="1" maxOccurs="1" />
+    	minOccurs="0" maxOccurs="1" />
     <xs:element name="enforce_write_restart" type="xs:boolean"
-    	minOccurs="1" maxOccurs="1" />
+    	minOccurs="0" maxOccurs="1" />
     <xs:element name="enforce_write_weight_file" type="write_weight_file_type"
     	minOccurs="1" maxOccurs="1" />
   </xs:sequence>
@@ -306,9 +301,9 @@
 </xs:simpleType>
 
 <xs:complexType name="debug_mode_type">
-  <xs:attribute name="at_source_before_interpolation" type="xs:boolean" use="required" />
-  <xs:attribute name="at_source_after_interpolation" type="xs:boolean" use="required" />
-  <xs:attribute name="at_target" type="xs:boolean" use="required" />
+  <xs:attribute name="at_source_before_interpolation" type="xs:boolean" use="optional" />
+  <xs:attribute name="at_source_after_interpolation" type="xs:boolean" use="optional" />
+  <xs:attribute name="at_target" type="xs:boolean" use="optional" />
 </xs:complexType>
 
 <!-- global -->
