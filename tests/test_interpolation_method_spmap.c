@@ -252,15 +252,17 @@ int main (void) {
       int ref_global_ids[1] = {0};
       double ref_out_data[1] = {10};
 
-      if (ref_num_interpolated_points != num_interpolated_points[0])
-        PUT_ERR("wrong number of interpolated points\n");
-
-      if (ref_global_ids[0] != global_ids[0])
-        PUT_ERR("wrong global id order\n");
-
+      if (ref_num_interpolated_points != num_interpolated_points[0]) {
+          printf ("a) wrong number of interpolated points %d %d \n", ref_num_interpolated_points, num_interpolated_points[0] );
+          PUT_ERR("wrong number of interpolated points\n");
+      }
+      if (ref_global_ids[0] != global_ids[0]) {
+          printf ("a) wrong global id order %d %d \n", ref_global_ids[0], global_ids[0] );
+          PUT_ERR("wrong global id order\n");
+      }
       if ( fabs(send_buffer[0]-ref_out_data[0]) > tol ) {
-        PUT_ERR("wrong result buffer\n");
-        printf ("a) send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+          printf ("a) send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+          PUT_ERR("wrong result buffer\n");
       }
 
       //---------------
@@ -532,15 +534,17 @@ int main (void) {
 
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
-         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
+         if (ref_num_interpolated_points[j] != num_interpolated_points[j][0]) {
+            printf ("b) wrong number of interpolated points %d: %d %d \n", j, ref_num_interpolated_points[j], num_interpolated_points[j][0] );
             PUT_ERR("wrong number of interpolated points\n");
-
-         if (ref_global_ids[0] != global_ids[j][0])
+         }
+         if (ref_global_ids[0] != global_ids[j][0]) {
+            printf ("b) wrong global id order %d: %d %d \n", j, ref_global_ids[0], global_ids[j][0] );
             PUT_ERR("wrong global id order\n");
-
+         }
          if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol ) {
-            PUT_ERR("wrong result buffer\n");
-            printf ( "b) results at (%d,0) are %f %f \n", j, send_buffer[j][0], ref_out_data[j] );
+            printf ("b) results at (%d,0) are %f %f \n", j, send_buffer[j][0], ref_out_data[j] );
+            PUT_ERR("b) wrong result buffer\n");
          }
       }
 

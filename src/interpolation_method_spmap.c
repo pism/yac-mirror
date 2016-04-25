@@ -281,6 +281,7 @@ struct search_data_spmap {
                                                     //!< the spmapping interpolation method (this is
                                                     //!< determined in \ref do_search_spmap_continue
                                                     //!< ( \ref remove_cells ))
+  unsigned num_remote_ranks;
 };
 
 struct local_point {
@@ -1231,6 +1232,8 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
 #endif
   set_up_recv_results_or_search_request_callback(method, data);
 
+  data->num_remote_ranks = tgt_forward_search_data->num_remote_ranks;
+
   // free local data
 
   for (unsigned l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l) {
@@ -1861,9 +1864,6 @@ recv_search_request_cont_callback(struct communicator * comm,
   struct interpolation_method_spmap * method =
      (struct interpolation_method_spmap *)(data->method_stack[0]);
 
-  struct domain * domain = method->domain;
-  unsigned num_subdomains = yac_get_num_subdomains(domain);
-
   void * recv_buffer = msg.buffer;
   unsigned recv_buffer_size = msg.count;
   int position = 0;
@@ -1932,17 +1932,23 @@ recv_search_request_cont_callback(struct communicator * comm,
 
   struct tgt_reply_search_data tgt_reply_search_data;
 
-  for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
 #ifdef DEBUG
-      printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n", data->size_of_target_list);
+  printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n", data->size_of_target_list);
 #endif
-      for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
+  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
 
-          if ( data->target_list[n].source == NULL ) {
-               data->target_list[n].source_size = 0;
-               data->target_list[n].num_sources = 0;
-          }
+      if ( data->target_list[n].source == NULL ) {
+           data->target_list[n].source_size = 0;
+           data->target_list[n].num_sources = 0;
+      }
 
+      unsigned in_list;
+
+      for ( unsigned m = 0; m < num_src_points; ++m )
+          for ( unsigned num_source = 0; num_source < data->target_list[n].num_sources; ++num_source )
+              in_list = ( data->target_list[n].source[num_source].global_source_id == global_source_ids[m] );
+
+      if ( !in_list ) {
           double target_xyz[3];
           LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
 
@@ -1953,14 +1959,14 @@ recv_search_request_cont_callback(struct communicator * comm,
               double distance = get_vector_angle(source_xyz, target_xyz );
 
               if ( max_distance[m] > distance ||
-                 ( max_distance[m] == distance &&
-                   data->target_list[n].global_target_id < global_target_ids[m] ) ) {
+                  ( max_distance[m] == distance &&
+                      data->target_list[n].global_target_id < global_target_ids[m] ) ) {
 
                   struct target_cell_results src_cell;
 
                   src_cell.is_local = 0;
                   src_cell.local_source_id = -1;
-                  src_cell.subdomain_id = subdomain_id;
+                  src_cell.subdomain_id = -1;
                   src_cell.global_source_id = global_source_ids[m];
                   src_cell.native_rank = native_rank[m];
                   src_cell.rank = -1;
@@ -1980,7 +1986,7 @@ recv_search_request_cont_callback(struct communicator * comm,
                                       num_sources+1 );
 #ifdef DEBUG
                   printf ("DEBUG: recv_search_request_cont_callback source_size %d %d\n",
-                          data->target_list[n].source_size, data->target_list[n].num_sources);
+                           source_size, num_sources);
                   printf ("DEBUG: data->target_list[n].source is NULL? %d\n", data->target_list[n].source == NULL);
 #endif
                   data->target_list[n].source[num_sources] = src_cell;
@@ -3035,6 +3041,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   user_data->num_accepts_messages_to_receive      = num_sends;
   user_data->num_target_cell_ids_to_remove        = 0;
   user_data->target_cell_ids_to_remove            = NULL;
+  user_data->num_remote_ranks                     = -1;
 
   // if we do not require any weights from other source processes, we have to call
   // do_search_spmap_continue here in order to not
@@ -3051,7 +3058,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   struct send_buffer * send_msg = NULL;
 
 #ifdef DEBUG
-      printf ("DEBUG: do_search_interpolation_method_spmap num_sends %d \n", num_sends);
+  printf ("DEBUG: do_search_interpolation_method_spmap num_sends %d \n", num_sends);
 #endif
   if ( num_sends > 0 ) {
       send_msg = calloc ( num_sends, sizeof(*send_msg) );
@@ -3198,23 +3205,15 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
    printf (" **************************************** \n");
 
-   // TODO: This if needs to go away!
-   /* if ( num_receives == 0 && num_sends == 0 ) {
-
-       // start to check with other processes whether closer targets are available
-
-       check_neighboring_source_processes ( user_data );
-
-       // TODO: once we are here we need to set the user_data->target_list to its final state.
+   if ( user_data-> num_remote_ranks == 0 ) {
 
        do_search_final_spmap ( user_data );
 
-   } */
+   }
 
    if ( sends_rank_list != NULL ) free(sends_rank_list);
 
    free(target_xyz);
-   free(send_msg);
    free(global_to_domain_ranks);
 }
 
