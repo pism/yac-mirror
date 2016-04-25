@@ -99,8 +99,8 @@ FC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpif90 \
 CFLAGS="-g -Wall -O0 -DUSE_MPI" \
 FCFLAGS="-cpp -g" \
 LDFLAGS="-g" \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
+--with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/include \
+--with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib
 \endcode
