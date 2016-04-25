@@ -140,7 +140,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -190,7 +189,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -301,7 +299,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -351,7 +348,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -462,7 +458,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -512,7 +507,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -623,7 +617,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -673,7 +666,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -784,7 +776,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -834,7 +825,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -945,7 +935,6 @@
                                                 partial_coverage="false" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -995,7 +984,6 @@
                                                 mask_handling="partial_average" />
                                         <interpolation method="fixed_value" user_value="-4.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />

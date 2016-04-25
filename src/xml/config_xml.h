@@ -1308,48 +1308,6 @@ double yac_xml_get_interpolation_parameter_value_double(
       const int interpolation_index, const char * parameter);
 
 /**
- * Checks if given transient couple in given couple has a mask value.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
- * exceeds this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
- * range, an error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns 1 if \<mask_value\> element exists, 0 otherwise
- */
-int yac_xml_has_mask_value(const int couple_index,
-      const int transient_couple_index);
-
-/**
- * Gets mask value of given transient couple in given couple.
- *
- * Make sure that element \<mask_value\> exists. This can be done with
- * \ref yac_xml_has_mask_value.
- *
- * Make sure that couple_index is in range of [0,n) where n is the number of
- * couples, e.g. retrieved by \ref yac_xml_get_number_of_couples. If the value
- * exceeds this range, an error will be thrown.
- *
- * Make sure that transient_couple_index is in range of [0,m) where m is the
- * number of transient_couples, e.g. retrieved by
- * \ref yac_xml_get_number_of_transient_couples. If the value exceeds this
- * range, an error will be thrown.
- *
- * @param couple_index           index specifying a \<couple\> element, [0,n)
- * @param transient_couple_index index specifying a \<transient_couple\> element, [0,m)
- * @returns content of \<mask_value\> element
- */
-double yac_xml_get_mask_value(const int couple_index,
-      const int transient_couple_index);
-
-
-/**
  * Checks if for the given transient couple in given couple use_source_mask is
  * set
  *

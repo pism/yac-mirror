@@ -162,7 +162,6 @@
 						do_search_key="check_do_search_1_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -187,7 +186,6 @@
 						do_search_key="check_do_search_1_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -212,7 +210,6 @@
 						do_search_key="check_do_search_1_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -237,7 +234,6 @@
 						do_search_key="check_do_search_1_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -262,7 +258,6 @@
 						do_search_key="check_do_search_2_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -287,7 +282,6 @@
 						do_search_key="check_do_search_2_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -312,7 +306,6 @@
 						do_search_key="check_do_search_2_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -337,7 +330,6 @@
 						do_search_key="check_do_search_2_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -366,7 +358,6 @@
 						do_search_key="check_do_search_1_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -391,7 +382,6 @@
 						do_search_key="check_do_search_1_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -416,7 +406,6 @@
 						do_search_key="check_do_search_1_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -441,7 +430,6 @@
 						do_search_key="check_do_search_1_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -466,7 +454,6 @@
 						do_search_key="check_do_search_3_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -491,7 +478,6 @@
 						do_search_key="check_do_search_3_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -516,7 +502,6 @@
 						do_search_key="check_do_search_3_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -541,7 +526,6 @@
 						do_search_key="check_do_search_3_to_1"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -570,7 +554,6 @@
 						do_search_key="check_do_search_2_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -595,7 +578,6 @@
 						do_search_key="check_do_search_2_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -620,7 +602,6 @@
 						do_search_key="check_do_search_2_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -645,7 +626,6 @@
 						do_search_key="check_do_search_2_to_3"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -670,7 +650,6 @@
 						do_search_key="check_do_search_3_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -695,7 +674,6 @@
 						do_search_key="check_do_search_3_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -720,7 +698,6 @@
 						do_search_key="check_do_search_3_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"
@@ -745,7 +722,6 @@
 						do_search_key="check_do_search_3_to_2"/>
 					<interpolation method="fixed_value" user_value="-1.0"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode
 					at_source_before_interpolation="true"
 					at_source_after_interpolation="false"

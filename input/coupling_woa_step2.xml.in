@@ -73,7 +73,6 @@
                                                 normalisation="FRACAREA" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
@@ -130,7 +129,6 @@
                                                 extend_source_patch="1"
                                                 allow_extrapolation="0" />
                                 </interpolation_requirements>
-                                <mask_value>999.0</mask_value>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />

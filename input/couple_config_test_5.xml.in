@@ -72,7 +72,6 @@
 					<interpolation method="conservative"
                                                        enforced_conservation="true" />
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode 
 				    at_source_before_interpolation="true"
 				    at_source_after_interpolation="false"
@@ -103,7 +102,6 @@
                                                        polynomial_order="3"
                                                        gauss_order="2"/>
 				</interpolation_requirements>
-				<mask_value>999.0</mask_value>
 				<debug_mode 
 				    at_source_before_interpolation="true"
 				    at_source_after_interpolation="false"

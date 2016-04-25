@@ -749,25 +749,6 @@ int main(void) {
 #endif
    if (parameter_value_double != 2.0) PUT_ERR ("ERROR: wrong double value for parameter.\n");
 
-   exists = yac_xml_has_mask_value(FIRST, FIRST);
-
-#ifdef VERBOSE
-   if (exists) {
-      printf("Transient couple %d in couple %d has mask value. \n", FIRST,
-            FIRST);
-   }
-#endif
-   if ( !exists ) PUT_ERR ("ERROR: nonexisting entry.\n");
-
-   exists = yac_xml_has_mask_value(FIRST, SECOND);
-#ifdef VERBOSE
-   if (!exists) {
-      printf("Transient couple %d in couple %d has no mask value. \n", SECOND,
-            FIRST);
-   }
-#endif
-   if ( exists ) PUT_ERR ("ERROR: unexpected entry.\n");
-
    if (yac_xml_use_source_mask_is_set(FIRST, FIRST)) {
      int use_source_mask = yac_xml_get_use_source_mask(FIRST, FIRST);
      if (!use_source_mask) PUT_ERR ("ERROR: unexpected source mask.\n");
@@ -787,13 +768,6 @@ int main(void) {
      int use_target_mask = yac_xml_get_use_target_mask(FIRST, SECOND);
      if (!use_target_mask) PUT_ERR ("ERROR: unexpected target mask.\n");
    }
-
-   double mask_value = yac_xml_get_mask_value(FIRST, FIRST);
-#ifdef VERBOSE
-   printf("Get mask value of transient couple %d in couple %d: %f \n", FIRST,
-         FIRST, mask_value);
-#endif
-   if (mask_value != 999.0 ) PUT_ERR ("ERROR: yac_xml_get_mask_value: wrong mask value\n");
 
    int at_source_before = yac_xml_debug_mode_at_source_before_interpolation(FIRST,
          SECOND);

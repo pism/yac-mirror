@@ -90,7 +90,6 @@ static const char TARGET_TIMELAG[] = "target_timelag";
 static const char INTERPOLATION_REQUIREMENTS[] = "interpolation_requirements";
 static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
-static const char MASK_VALUE[] = "mask_value";
 static const char USE_SOURCE_MASK[] = "use_source_mask";
 static const char USE_TARGET_MASK[] = "use_target_mask";
 static const char DEBUG_MODE[] = "debug_mode";
@@ -1504,34 +1503,6 @@ double yac_xml_get_interpolation_parameter_value_double(
    double result = atof(value);
    xmlFree((void*)value);
    return result;
-}
-
-int yac_xml_has_mask_value(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr mask_value_node = get_node_by_name(transient_couple_node,
-         MASK_VALUE);
-   if (mask_value_node != NULL) {
-      return 1; // exists
-   }
-   return 0; // does not exist
-}
-
-double yac_xml_get_mask_value(const int couple_index,
-      const int transient_couple_index) {
-   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
-
-   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
-         transient_couple_index);
-   xmlNodePtr mask_value_node = get_node_by_name(transient_couple_node,
-         MASK_VALUE);
-   char * value = (char *) mask_value_node->children->content;
-
-   check_numeric_value(value, __LINE__);
-   return atof(value);
 }
 
 int yac_xml_use_source_mask_is_set(const int couple_index,

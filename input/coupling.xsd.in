@@ -184,11 +184,6 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="interpolation_requirements" type="interpolation_type" 
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="mask_value" minOccurs="0" maxOccurs="1">
-      <xs:simpleType>
-        <xs:union memberTypes="xs:double xs:integer" />
-      </xs:simpleType>
-    </xs:element>
     <xs:element name="debug_mode" type="debug_mode_type"
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="enforce_write_restart" type="xs:boolean"
