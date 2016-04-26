@@ -91,16 +91,33 @@ configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
 \section Thunder Thunder Linux-Cluster Debian 6.0 (squeeze)
 
 \code
-module load openmpi/1.6.5-static-gcc47
+module load openmpi/1.6.5-static-gcc48
 
 configure \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpicc  \
-FC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc47/bin/mpif90 \
+CC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc48/bin/mpicc  \
+FC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc48/bin/mpif90 \
 CFLAGS="-g -Wall -O0 -DUSE_MPI" \
 FCFLAGS="-cpp -g" \
 LDFLAGS="-g" \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-gccsys/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-gccsys/lib \
+--with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/include \
+--with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/lib \
+--with-xml2-include=/usr/include/libxml2 \
+--with-xml2-lib=/usr/lib
+\endcode
+
+or
+
+\code
+module load openmpi/1.8.4-static-gcc51
+
+configure \
+CC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-gcc51/bin/mpicc  \
+FC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-gcc51/bin/mpif90 \
+CFLAGS="-DUSE_MPI" \
+FCFLAGS="-cpp -I/sw/squeeze-x64/netcdf_fortran-4.4.2-static-gcc51/include" \
+LDFLAGS="" \
+--with-netcdf-include=/sw/squeeze-x64/netcdf-4.3.3.1-static/include \
+--with-netcdf-lib=/sw/squeeze-x64/netcdf-4.3.3.1-static/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib
 \endcode
