@@ -1582,8 +1582,33 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    return (struct grid *)subgrid;
 }
 
+static int check_cell_to_vertex(struct dep_list cell_to_vertex) {
+
+  // check for zero-length edges
+  for (unsigned i = 0; i < cell_to_vertex.num_elements; ++i) {
+
+    unsigned const * curr_cell_vertices =
+      yac_get_dependencies_of_element(cell_to_vertex, i);
+    unsigned curr_num_cell_vertices = cell_to_vertex.num_deps_per_element[i];
+
+    for (unsigned j = 1; j < curr_num_cell_vertices; ++j)
+      if (curr_cell_vertices[j-1] == curr_cell_vertices[j])
+        return 1;
+    if (curr_cell_vertices[0] == curr_cell_vertices[curr_num_cell_vertices-1])
+      return 1;
+  }
+
+  return 0;
+}
+
 struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates_y,
                                     unsigned num_vertices, struct dep_list cell_to_vertex) {
+
+   if (check_cell_to_vertex(cell_to_vertex))
+      yac_internal_abort_message(
+        "ERROR(yac_unstruct_grid_new): zero-length edge detected (a cell in "
+        "cell_to_vertex contain at least two identical consecutive "
+        "vertex indices)\n", __FILE__, __LINE__);
 
    struct unstruct_grid * unstruct_grid;
 
