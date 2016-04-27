@@ -1582,6 +1582,9 @@ static struct grid * generate_subgrid_unstruct(struct grid * grid,
    return (struct grid *)subgrid;
 }
 
+// this check seems cause some problems for ICON
+#define DEACTIVATE_CHECK_CELL_TO_VERTEX
+#ifndef DEACTIVATE_CHECK_CELL_TO_VERTEX
 static int check_cell_to_vertex(struct dep_list cell_to_vertex) {
 
   // check for zero-length edges
@@ -1600,15 +1603,17 @@ static int check_cell_to_vertex(struct dep_list cell_to_vertex) {
 
   return 0;
 }
+#endif
 
 struct grid * yac_unstruct_grid_new(double * coordinates_x, double * coordinates_y,
                                     unsigned num_vertices, struct dep_list cell_to_vertex) {
-
+#ifndef DEACTIVATE_CHECK_CELL_TO_VERTEX
    if (check_cell_to_vertex(cell_to_vertex))
       yac_internal_abort_message(
         "ERROR(yac_unstruct_grid_new): zero-length edge detected (a cell in "
         "cell_to_vertex contain at least two identical consecutive "
         "vertex indices)\n", __FILE__, __LINE__);
+#endif
 
    struct unstruct_grid * unstruct_grid;
 
