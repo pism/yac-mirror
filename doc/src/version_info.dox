@@ -2,8 +2,11 @@
  * \page version_info Condensed release information
 
 
-\section version_121 Version 1.2.1 (planned for Apr 2015)
+\section version_121 Version 1.2.1 (planned for Jun 2016)
 
+- fix to ensure bit-reproducability for conservative remapping and nearest-neighbour interpolation
+- makes write_restart and debug_mode optional in xml
+- new interface yac_fdef_field_nomaask
 - support for ISO format for time steps and coupling period
 - removing of unused fuctions and variables
 - bug fix in Fortran interface removes useless use statement
