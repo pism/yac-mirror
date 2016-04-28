@@ -972,8 +972,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
  * process to perform a forwarded search
  */
 static void
-pack_tgt_search_request(double x_coordinate, double y_coordinate,
-                        struct tgt_point_search_data * point_data,
+pack_tgt_search_request(struct tgt_point_search_data * point_data,
                         int * no_search_forward_ranks,
                         unsigned num_no_search_forward_ranks,
                         void ** buffer, int * curr_buffer_size,
@@ -997,8 +996,8 @@ pack_tgt_search_request(double x_coordinate, double y_coordinate,
 
    ENSURE_ARRAY_SIZE(buffer_, *curr_buffer_size, *position + buffer_size);
 
-   yac_comm_pack(&x_coordinate, 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&y_coordinate, 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
+   yac_comm_pack(&(point_data->circle.base_point[0]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
+   yac_comm_pack(&(point_data->circle.base_point[1]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&(point_data->circle.inc_angle), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&(point_data->global_id), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&num_no_search_forward_ranks, 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
@@ -1828,8 +1827,7 @@ nnn_search_remote(struct intermediate_method_data * data,
                search_data->tgt_point_data[j].remote_ranks[k].rank;
          }
 
-         pack_tgt_search_request(data->x_coordinates[j], data->y_coordinates[j],
-                                 search_data->tgt_point_data+j,
+         pack_tgt_search_request(search_data->tgt_point_data+j,
                                  new_no_search_forward_ranks, num_new_no_search_forward_ranks,
                                  &send_buffer, &send_buffer_size, &position, comm);
       }
