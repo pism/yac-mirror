@@ -752,12 +752,10 @@ get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
 
    for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
 
-      yac_get_grid_cell(yac_get_subdomain_grid(*domain,
+      yac_get_grid_cell2(yac_get_subdomain_grid(*domain,
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
-         cell);
-
-      yac_get_cell_bounding_circle(*cell, &cell_bnd_circle);
+         cell, &cell_bnd_circle);
 
       double curr_angle;
 
