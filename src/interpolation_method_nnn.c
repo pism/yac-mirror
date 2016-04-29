@@ -590,10 +590,8 @@ tgt_point_search_data_new(unsigned num_points,
    unsigned i;
 
    for (i = 0; i < num_points; ++i)
-      init_tgt_search_data(data+i, num_src_per_tgt,
-                           (x_coordinates != NULL) ? x_coordinates[i] : 0, 
-                           (y_coordinates != NULL) ? y_coordinates[i] : 0,
-                           global_ids[i]);
+      init_tgt_search_data(data+i, num_src_per_tgt, x_coordinates[i], 
+                           y_coordinates[i],global_ids[i]);
 
    return data;
 }
@@ -754,12 +752,10 @@ get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
 
    for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
 
-      yac_get_grid_cell(yac_get_subdomain_grid(*domain,
+      yac_get_grid_cell2(yac_get_subdomain_grid(*domain,
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
          tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
-         cell);
-
-      yac_get_cell_bounding_circle(*cell, &cell_bnd_circle);
+         cell, &cell_bnd_circle);
 
       double curr_angle;
 
@@ -976,8 +972,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
  * process to perform a forwarded search
  */
 static void
-pack_tgt_search_request(double x_coordinate, double y_coordinate,
-                        struct tgt_point_search_data * point_data,
+pack_tgt_search_request(struct tgt_point_search_data * point_data,
                         int * no_search_forward_ranks,
                         unsigned num_no_search_forward_ranks,
                         void ** buffer, int * curr_buffer_size,
@@ -1001,8 +996,8 @@ pack_tgt_search_request(double x_coordinate, double y_coordinate,
 
    ENSURE_ARRAY_SIZE(buffer_, *curr_buffer_size, *position + buffer_size);
 
-   yac_comm_pack(&x_coordinate, 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&y_coordinate, 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
+   yac_comm_pack(&(point_data->circle.base_point[0]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
+   yac_comm_pack(&(point_data->circle.base_point[1]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&(point_data->circle.inc_angle), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&(point_data->global_id), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&num_no_search_forward_ranks, 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
@@ -1153,10 +1148,8 @@ reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
          int temp_id, temp_put_to_front;
          struct tgt_point_search_data temp_search_data;
 
-         if (x_coordinates != NULL)
-            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         if (y_coordinates != NULL)
-            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
+         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
          temp_search_data = search_data[i], search_data[i] = search_data[j], search_data[j] = temp_search_data;
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
@@ -1615,10 +1608,8 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
    unsigned num_tgt_points                         = data->search_data.num_tgt_points - *(data->num_interpolated_points);
 
-   if (x_coordinates != NULL)
-      x_coordinates += *(data->num_interpolated_points);
-   if (y_coordinates != NULL)
-      y_coordinates += *(data->num_interpolated_points);
+   x_coordinates += *(data->num_interpolated_points);
+   y_coordinates += *(data->num_interpolated_points);
 
    yac_comm_barrier_callback(method->tags.finished, comm, data,
                              finish_barrier_callback, MSG_PRIO_LOW);
@@ -1836,8 +1827,7 @@ nnn_search_remote(struct intermediate_method_data * data,
                search_data->tgt_point_data[j].remote_ranks[k].rank;
          }
 
-         pack_tgt_search_request(data->x_coordinates[j], data->y_coordinates[j],
-                                 search_data->tgt_point_data+j,
+         pack_tgt_search_request(search_data->tgt_point_data+j,
                                  new_no_search_forward_ranks, num_new_no_search_forward_ranks,
                                  &send_buffer, &send_buffer_size, &position, comm);
       }
@@ -2222,20 +2212,17 @@ do_search_continue_nnn_2(void * user_data,
 
    int request_flag = 0;
 
-   if (data->x_coordinates != NULL && data->y_coordinates != NULL) {
-
-      //---------------------------------------------------------
-      // ensure that every target point has a initial source cell
-      //---------------------------------------------------------
-      check_initial_cells(&(data->search_data), method_nnn->domain);
-
-      nnn_search_local(&(data->search_data), method_nnn->points_idx,
-                       method_nnn->domain, method_nnn->points,
-                       method_nnn->masks, method_nnn->n,
-                       method_nnn->use_source_mask);
-
-      request_flag = nnn_search_remote(data, &(data->search_data));
-   }
+   //---------------------------------------------------------
+   // ensure that every target point has a initial source cell
+   //---------------------------------------------------------
+   check_initial_cells(&(data->search_data), method_nnn->domain);
+   
+   nnn_search_local(&(data->search_data), method_nnn->points_idx,
+                    method_nnn->domain, method_nnn->points,
+                    method_nnn->masks, method_nnn->n,
+                    method_nnn->use_source_mask);
+   
+   request_flag = nnn_search_remote(data, &(data->search_data));
 
    // set up recv_callback for remote search requests
    set_up_recv_results_or_search_request_callback(method_nnn, data);
@@ -2268,10 +2255,7 @@ do_search_continue_nnn(void * user_data,
    // distribute the target points that did not match any source cell
    //----------------------------------------------------------------
    unsigned old_num_interpolated_points = data->num_interpolated_points[0];
-   if (data->x_coordinates != NULL && data->y_coordinates != NULL)
-      data->num_interpolated_points[0] = data->search_data.num_tgt_points;
-   else
-      data->num_interpolated_points[0] = 0;
+   data->num_interpolated_points[0] = data->search_data.num_tgt_points;
 
    yac_exchange_results((struct interpolation_method*)method_nnn,
                         data->global_ids+old_num_interpolated_points,
@@ -2329,6 +2313,11 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
+   if ( ( x_coordinates == NULL || y_coordinates == NULL ) && num_points > 0 )
+     yac_internal_abort_message("ERROR: missing target point coordinates "
+                   "(x_coordinates == NULL || y_coordinates == NULL)",
+                   __FILE__, __LINE__);
+
    unsigned i, j;
 
    struct interpolation_method_nnn * method_nnn;
@@ -2363,44 +2352,41 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
 
    unsigned num_matching_tgt_points = 0;
 
-   if (x_coordinates != NULL && y_coordinates != NULL) {
+    struct dep_list tgt_to_src_cell;
+    unsigned num_subdomains;
 
-      struct dep_list tgt_to_src_cell;
-      unsigned num_subdomains;
+    num_subdomains = yac_get_num_subdomains(domain);
 
-      num_subdomains = yac_get_num_subdomains(domain);
+    int * put_to_front;
 
-      int * put_to_front;
+    put_to_front = calloc(num_points, sizeof(*put_to_front));
 
-      put_to_front = calloc(num_points, sizeof(*put_to_front));
+    // do an initial search that tries to find for each target point a matching
+    // local cell
+    for (i = 0; i < num_subdomains; ++i) {
 
-      // do an initial search that tries to find for each target point a matching
-      // local cell
-      for (i = 0; i < num_subdomains; ++i) {
+       yac_do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
+                              y_coordinates, num_points, &tgt_to_src_cell);
 
-         yac_do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
-                                y_coordinates, num_points, &tgt_to_src_cell);
+       add_initial_cells(search_data, domain, tgt_to_src_cell, i);
 
-         add_initial_cells(search_data, domain, tgt_to_src_cell, i);
+       for (j = 0; j < num_points; ++j)
+          put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
 
-         for (j = 0; j < num_points; ++j)
-            put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
+       yac_free_dep_list(&tgt_to_src_cell);
+    }
 
-         yac_free_dep_list(&tgt_to_src_cell);
-      }
+    // count the number of target points for which at least on matching source cell
+    // was found
+    for (i = 0; i < num_points; ++i) if (put_to_front[i]) ++num_matching_tgt_points;
 
-      // count the number of target points for which at least on matching source cell
-      // was found
-      for (i = 0; i < num_points; ++i) if (put_to_front[i]) ++num_matching_tgt_points;
+    *(data->num_interpolated_points) = num_matching_tgt_points;
+    reorder_points(global_ids, x_coordinates, y_coordinates, search_data->tgt_point_data,
+                   put_to_front, num_points, num_matching_tgt_points);
 
-      *(data->num_interpolated_points) = num_matching_tgt_points;
-      reorder_points(global_ids, x_coordinates, y_coordinates, search_data->tgt_point_data,
-                     put_to_front, num_points, num_matching_tgt_points);
-
-      for (i = 0; i < num_points - num_matching_tgt_points; ++i)
-         free(search_data->tgt_point_data[num_matching_tgt_points+i].local_cells);
-      free(put_to_front);
-   }
+    for (i = 0; i < num_points - num_matching_tgt_points; ++i)
+       free(search_data->tgt_point_data[num_matching_tgt_points+i].local_cells);
+    free(put_to_front);
 
    // exchange the cells results of the initial search with the other source processes
    // and determine points for which multiple source processes have found matching
