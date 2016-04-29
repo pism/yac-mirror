@@ -709,7 +709,6 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   unsigned * num_src_per_tgt =
     calloc(*(data->num_interpolated_cells), sizeof(*num_src_per_tgt));
   double * weights = malloc(max_num_total_weights * sizeof(*weights));
-  unsigned num_src_indices;
 
   int comm_rank =
     yac_get_comm_rank(

@@ -2093,8 +2093,7 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
 
    // find the root of the local domain
    unsigned local_domain_root_idx = 0;
-   unsigned local_domain_root =
-      yac_get_lowest_local_domain_rank(search, &local_domain_root_idx);
+   yac_get_lowest_local_domain_rank(search, &local_domain_root_idx);
 
    struct intermediate_global_search_data * search_data;
 
