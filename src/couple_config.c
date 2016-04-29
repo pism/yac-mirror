@@ -1900,6 +1900,11 @@ generate_interpolations() {
           curr_transient->interpolation_gen =
             interpolation_gen_buffer[field_interpolation_config_idx];
 
+          if (curr_transient->type == SRC)
+            yac_field_interpolation_gen_add_weight_file_name(
+              interpolation_gen_buffer[field_interpolation_config_idx],
+              curr_transient->data.src.weight_file_name);
+
         } else if (curr_transient->type == curr_type[type]) {
 
           if (curr_transient->type == SRC) {

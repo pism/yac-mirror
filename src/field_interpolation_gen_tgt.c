@@ -50,12 +50,16 @@ field_interpolation_gen_tgt_get_field_interpolation
   (struct field_interpolation_gen * interpolation_gen,
    char const * local_field_name,
    char const * remote_field_name);
+static void 
+field_interpolation_gen_tgt_add_weight_file_name
+  (field_interpolation_gen interpolation_gen, char const * weight_file_name);
 static void
 field_interpolation_gen_tgt_delete(struct field_interpolation_gen * interpolation_gen);
 
 static struct field_interpolation_gen_vtable field_interpolation_gen_tgt_vtable = {
                                        field_interpolation_gen_tgt_enddef,
                                        field_interpolation_gen_tgt_get_field_interpolation,
+                                       field_interpolation_gen_tgt_add_weight_file_name,
                                        field_interpolation_gen_tgt_delete};
 
 static void
@@ -1101,6 +1105,14 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
    }
 
    free(recv_buffer);
+}
+
+static void 
+field_interpolation_gen_tgt_add_weight_file_name
+  (field_interpolation_gen interpolation_gen, char const * weight_file_name) {
+
+  yac_internal_abort_message("ERROR: add_weight_file_name is not defined for a "
+                             "target field interpolation\n", __FILE__, __LINE__);
 }
 
 static void

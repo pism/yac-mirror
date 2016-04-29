@@ -56,12 +56,16 @@ field_interpolation_gen_src_get_field_interpolation
   (struct field_interpolation_gen * interpolation_gen,
    char const * local_field_name,
    char const * remote_field_name);
+static void 
+field_interpolation_gen_src_add_weight_file_name
+  (field_interpolation_gen interpolation_gen, char const * weight_file_name);
 static void
 field_interpolation_gen_src_delete(struct field_interpolation_gen * interpolation_gen);
 
 static struct field_interpolation_gen_vtable field_interpolation_gen_src_vtable = {
                                        field_interpolation_gen_src_enddef,
                                        field_interpolation_gen_src_get_field_interpolation,
+                                       field_interpolation_gen_src_add_weight_file_name,
                                        field_interpolation_gen_src_delete};
 
 struct field_interpolation_gen_src_tags {
@@ -165,7 +169,9 @@ struct field_interpolation_gen_src {
    struct global_search * search;
    struct interpolation_method ** methods;
 
-   char * weight_file_name;
+   char ** weight_file_names;
+   unsigned weight_file_names_array_size;
+   unsigned num_weight_file_names;
    unsigned * num_interpolated_points_per_method;
    int * collected_global_ids;
    enum yac_location * locations;
@@ -1429,7 +1435,7 @@ static void allgather_min_max_callback(struct communicator * comm,
   int buffer_start = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
     unsigned packed_size = positions[i] - buffer_start;
-    char * from_buffer = send_buffer + buffer_start;
+    char * from_buffer = (char*)send_buffer + buffer_start;
     buffer_start += send_buffer_size_per_proc[i * io_proc_step];
     send_buffer_size_per_proc[i * io_proc_step] = packed_size;
     // should never happen
@@ -1635,7 +1641,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
   temp_data->src_indices = src_indices;
   temp_data->tgt_indices = tgt_indices;
   temp_data->weights = weights;
-  temp_data->weight_file_name = interp_src->weight_file_name;
+  temp_data->weight_file_name = interp_src->weight_file_names[0];
 
   int min_max_msg[4] = {min_tgt_index, max_tgt_index, num_links,
                         max_num_weights_per_link};
@@ -1773,12 +1779,11 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    interp_src->num_interpolation_methods = num_interpolation_methods;
    for (unsigned i = 0; i < num_pointsets; ++i)
       interp_src->locations[i] = points[0][i]->location;
-   if (weight_file_name != NULL) {
-     size_t str_size = strlen(weight_file_name)+1;
-     interp_src->weight_file_name = malloc(str_size);
-     memcpy(interp_src->weight_file_name, weight_file_name, str_size);
-   } else
-     interp_src->weight_file_name = NULL;
+   interp_src->weight_file_names = NULL;
+   interp_src->weight_file_names_array_size = 0;
+   interp_src->num_weight_file_names = 0;
+   field_interpolation_gen_src_add_weight_file_name(
+     (field_interpolation_gen)interp_src, weight_file_name);
    interp_src->interp_data->plans = malloc((num_interpolation_methods + 1)*
                                            sizeof(*(interp_src->interp_data->plans)));
    for (unsigned i = 0; i < num_interpolation_methods+1; ++i)
@@ -1914,7 +1919,7 @@ field_interpolation_gen_src_enddef(
 
    interp_src->methods = NULL;
 
-   if (interp_src->weight_file_name != NULL) {
+   if (interp_src->num_weight_file_names > 0) {
 
       write_interpolation_to_file(interp_src);
 
@@ -1924,6 +1929,26 @@ field_interpolation_gen_src_enddef(
                            interp_src->link_data_tags.allreduce_num_links) ||
              yac_comm_wait(interp_src->interp_data->halo_comm,
                            interp_src->link_data_tags.min_max_allgather));
+
+      // if the weight file is to be stored under multiple file names
+      if ((interp_src->num_weight_file_names > 1) &&
+          (yac_get_comm_rank(interp_src->interp_data->halo_comm) == 0)) {
+
+        char * command = NULL;
+        unsigned command_size = 0;
+        unsigned from_size = strlen(interp_src->weight_file_names[0]);
+
+        for (unsigned i = 1; i < interp_src->num_weight_file_names; ++i) {
+
+          unsigned to_size = strlen(interp_src->weight_file_names[1]);
+          ENSURE_ARRAY_SIZE(command, command_size, 5 + from_size + to_size);
+          sprintf(command, "cp %s %s", interp_src->weight_file_names[0],
+                  interp_src->weight_file_names[1]);
+          system(command);
+        }
+
+        free(command);
+      }
    }
 }
 
@@ -2067,6 +2092,28 @@ field_interpolation_src_get(struct field_interpolation * interpolation,
                               "interpolation\n", __FILE__, __LINE__);
 }
 
+
+static void 
+field_interpolation_gen_src_add_weight_file_name
+  (field_interpolation_gen interpolation_gen, char const * weight_file_name) {
+
+  struct field_interpolation_gen_src * interp_src =
+    (struct field_interpolation_gen_src *)interpolation_gen;
+  
+  if (weight_file_name == NULL) return;
+
+  unsigned idx = interp_src->num_weight_file_names;
+
+  interp_src->num_weight_file_names++;
+
+  ENSURE_ARRAY_SIZE(interp_src->weight_file_names,
+                    interp_src->weight_file_names_array_size,
+                    interp_src->num_weight_file_names);
+  size_t str_size = strlen(weight_file_name)+1;
+  interp_src->weight_file_names[idx] = malloc(str_size);
+  memcpy(interp_src->weight_file_names[idx], weight_file_name, str_size);
+}
+
 static void
 field_interpolation_data_src_delete(struct field_interpolation_data_src * data) {
 
@@ -2106,7 +2153,9 @@ field_interpolation_gen_src_delete
    interp_src = (struct field_interpolation_gen_src *)interpolation_gen;
 
    field_interpolation_data_src_delete(interp_src->interp_data);
-   free(interp_src->weight_file_name);
+   for (unsigned i = 0; i < interp_src->num_weight_file_names; ++i)
+     free(interp_src->weight_file_names[i]);
+   free(interp_src->weight_file_names);
    free(interp_src->num_interpolated_points_per_method);
    free(interp_src->locations);
    free(interp_src->collected_global_ids);

@@ -538,6 +538,108 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 #endif
+
+#ifdef HAVE_C_NETCDF
+  { // tests with couple_config_test_7.xml
+    yac_xml_init_config_xml("couple_config_test_7.xml", "coupling.xsd");
+    yac_cdef_datetime ( NULL, NULL) ;
+
+    { // first two process define component comp_1 and last defines comp_2
+
+      int rank = yac_get_comm_rank(yac_world_comm);
+
+      struct component * components[1];
+      char * component_names[2] = {"comp_1", "comp_2"};
+      unsigned component_id;
+      struct communicator * component_comm;
+
+      components[0] = yac_component_new(component_names[rank >> 1]);
+      component_id = yac_pointer_to_unique_id(components[0]);
+      component_comm = yac_component_get_communicator(components[0]);
+
+      struct grid * grid;
+      unsigned num_cells[2] = {1,1};
+      unsigned cyclic[2] = {0,0};
+      double coordinates_x[3][2] = {{0,1},{1,2},{0.5,1.5}};
+      double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
+
+      grid = yac_reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
+                                num_cells, cyclic);
+
+      struct subdomain subdomain;
+      int global_cell_ids [3][1] = {{0},{1},{0}};
+      unsigned cell_is_on_rank = -1;
+      int global_corner_ids[3][4] = {{0,1,3,4},{1,2,4,5},{0,1,2,3}};
+      unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,-1},{-1,-1,-1,-1}};
+
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids[rank], corner_is_on_rank[rank],
+                                  global_cell_ids[rank], &cell_is_on_rank,
+                                  NULL, NULL);
+
+      struct domain domain;
+      struct subdomain * subdomains[1] = {&subdomain};
+      char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
+
+      yac_init_domain(&domain, component_comm, subdomains, 1,
+                      domain_name[rank>>1]);
+      yac_enddef_domain(&domain);
+
+      struct points points;
+      struct points * points_per_subdomain[1] = {&points};
+      struct points ** point_sets[1] = {points_per_subdomain};
+
+      yac_init_points(&points, grid, CORNER, coordinates_x[rank],
+                  coordinates_y[rank]);
+
+      struct coupling_field * coupling_fields[1];
+      char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+
+      char * weight_file_name[3] =
+        {NULL, "weight_file_1.nc", "weight_file_2.nc"};
+
+      // delete weight file if it extists
+      for (unsigned i = 0; i < 3; ++i) {
+
+        if (rank == 0) unlink(weight_file_name[i]);
+
+        coupling_fields[i] =
+          yac_coupling_field_new(field_name[i], component_id, &domain,
+                                 point_sets, NULL, 1);
+      }
+
+      yac_setup_couple_config(1, components, 3, coupling_fields);
+      yac_enddef_couple_config();
+
+#ifdef USE_MPI
+      // ensure that the weight file has been written
+      MPI_Barrier(MPI_COMM_WORLD);
+#endif
+
+      // check whether weight file exists
+      if (rank == 0) {
+        for (unsigned i = 0; i < 3; ++i) {
+          if (weight_file_name[i] == NULL) continue;
+          if (access(weight_file_name[i], F_OK ) == -1)
+            PUT_ERR("weight file is missing\n");
+          // delete weight file if it extists
+          unlink(weight_file_name[i]);
+        }
+      }
+
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(components[0]);
+
+      yac_free_couple_config();
+    }
+
+    yac_xml_destroy_config_xml();
+  }
+#endif
   yac_free_communicator(yac_world_comm);
 
   yac_comm_finalize();

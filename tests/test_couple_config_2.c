@@ -1,6 +1,6 @@
 #define VERBOSE
 /**
- * @file test_global_search.c
+ * @file test_couple_config_2.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
