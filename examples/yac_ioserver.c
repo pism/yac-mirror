@@ -60,7 +60,7 @@ int set_connectivity ( int comp_id, int * subdomain_id, int block_size[2],
                        int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y );
 
 int set_points_and_elements ( int comp_id, int block_size[2], int block_pos[2], int cyclic[2],
-                              int nbr_cells[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * subdomain_id );
+                              int nbr_vertices[2], int NUM_CELLS_X, int NUM_CELLS_Y, int * subdomain_id );
 
 int set_fields ( int comp_id, int domain_id, int point_id );
 
@@ -146,7 +146,7 @@ int main () {
   get_dimensions ( block_size, block_pos, cyclic, nbr_points, nbr_cells, nbr_procs, rank, NUM_CELLS_X, NUM_CELLS_Y );
 
   point_id = set_points_and_elements ( comp_id, block_size, block_pos, cyclic,
-                                       nbr_cells, NUM_CELLS_X, NUM_CELLS_Y, &subdomain_id );
+                                       nbr_points, NUM_CELLS_X, NUM_CELLS_Y, &subdomain_id );
 
   domain_id = set_connectivity ( comp_id, &subdomain_id, block_size, block_pos, nbr_procs,
                                  rank, cyclic, nbr_points, nbr_cells, NUM_CELLS_X, NUM_CELLS_Y );
@@ -425,7 +425,7 @@ int set_points_and_elements ( int comp_id,
                               int block_size[2],
                               int block_pos[2],
                               int cyclic[2],
-                              int nbr_cells[2],
+                              int nbr_vertices[2],
                               int NUM_CELLS_X,
                               int NUM_CELLS_Y,
                               int * subdomain_id ) {
@@ -459,7 +459,7 @@ int set_points_and_elements ( int comp_id,
 
   yac_cdef_subdomain ( comp_id, "grid1", subdomain_id );
 
-  yac_cdef_elements_reg2d ( *subdomain_id, nbr_cells, cyclic, x_vertices, y_vertices);
+  yac_cdef_elements_reg2d ( *subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
 
   yac_cdef_points_reg2d ( *subdomain_id, nbr_cells, CELL, x_points, y_points, &point_id );
 

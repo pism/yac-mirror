@@ -671,8 +671,8 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   unsigned user_nbr_cells[2];
   unsigned user_cyclic[2];
 
-  user_nbr_cells[0] = (unsigned)nbr_vertices[0];
-  user_nbr_cells[1] = (unsigned)nbr_vertices[1];
+  user_nbr_cells[0] = (unsigned)nbr_vertices[0] - (cyclic[0]?0:1);
+  user_nbr_cells[1] = (unsigned)nbr_vertices[1] - (cyclic[1]?0:1);
   user_cyclic[0] = (unsigned)cyclic[0];
   user_cyclic[1] = (unsigned)cyclic[1];
 
@@ -680,8 +680,8 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
 
   unsigned x_vertices_size, y_vertices_size;
 
-  x_vertices_size = (nbr_vertices[0] + (cyclic[0]?0:1)) * sizeof(*user_x_vertices);
-  y_vertices_size = (nbr_vertices[1] + (cyclic[1]?0:1)) * sizeof(*user_y_vertices);
+  x_vertices_size = nbr_vertices[0] * sizeof(*user_x_vertices);
+  y_vertices_size = nbr_vertices[1] * sizeof(*user_y_vertices);
 
   user_x_vertices = malloc(x_vertices_size);
   user_y_vertices = malloc(y_vertices_size);
@@ -689,8 +689,8 @@ void yac_cdef_elements_reg2d ( int const subdomain_id,
   memcpy(user_x_vertices, x_vertices, x_vertices_size);
   memcpy(user_y_vertices, y_vertices, y_vertices_size);
 
-  for ( unsigned i = 0; i < nbr_vertices[0] + (cyclic[0]?0:1); ++i ) user_x_vertices[i] *= rad;
-  for ( unsigned i = 0; i < nbr_vertices[1] + (cyclic[1]?0:1); ++i ) user_y_vertices[i] *= rad;
+  for ( unsigned i = 0; i < nbr_vertices[0]; ++i ) user_x_vertices[i] *= rad;
+  for ( unsigned i = 0; i < nbr_vertices[1]; ++i ) user_y_vertices[i] *= rad;
 
   list_of_subdomains[subdomain_idx].grid_data.grid =
     yac_reg2d_grid_new(user_x_vertices, user_y_vertices, user_nbr_cells,
@@ -1396,9 +1396,11 @@ void yac_csearch ( int nbr_comps,
   struct coupling_field ** fields = malloc(nbr_fields * sizeof(*fields));
   for (int i = 0; i < nbr_fields; ++i)
     fields[i] = yac_unique_id_to_pointer(field_ids[i]);
-
+// fputs("MoHa before yac_setup_couple_config\n", stderr);
   yac_setup_couple_config(nbr_comps, components, nbr_fields, fields);
+// fputs("MoHa before yac_enddef_couple_config\n", stderr);
   yac_enddef_couple_config();
+// fputs("MoHa after yac_enddef_couple_config\n", stderr);
 
   free(components);
   free(fields);
