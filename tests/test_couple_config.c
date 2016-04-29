@@ -592,7 +592,7 @@ int main (void) {
       yac_init_points(&points, grid, CORNER, coordinates_x[rank],
                   coordinates_y[rank]);
 
-      struct coupling_field * coupling_fields[1];
+      struct coupling_field * coupling_fields[3];
       char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
 
       char * weight_file_name[3] =
