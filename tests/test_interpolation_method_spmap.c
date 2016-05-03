@@ -301,7 +301,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
+#if 0
    {  // 2nd spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -590,8 +590,8 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
-   {  // 3rd spmap recovery with three source and two target processsses
+#if 1
+   {  // 3rd spmap recovery with three source and two target processes
 
       // the global source domain is a 3x3 grid:
       //

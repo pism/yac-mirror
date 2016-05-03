@@ -382,6 +382,7 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
    char const * str_finished                         = "finished";
    char const * str_header1_exchange                 = "header 1 exchange";
    char const * str_header2_exchange                 = "header 2 exchange";
+   char const * str_header_reply_results             = "header reply results";
    char const * str_header_forward_search            = "header forward search";
 
    struct global_search * search;
@@ -461,6 +462,13 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_header2_exchange);
    method->tags.header_spmap_2_exchange = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
+                       target_domain_name, stack_name, method->points_idx,
+                       method->use_source_mask,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_header_reply_results);
+   method->tags.header_spmap_reply_results = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
@@ -1990,9 +1998,8 @@ recv_search_request_cont_callback(struct communicator * comm,
                   printf ("DEBUG: data->target_list[n].source is NULL? %d\n", data->target_list[n].source == NULL);
 #endif
                   data->target_list[n].source[num_sources] = src_cell;
-                  num_sources++;
 
-                  data->target_list[n].num_sources = num_sources;
+                  data->target_list[n].num_sources++;
                   data->target_list[n].source_size = source_size;
               }
           }
