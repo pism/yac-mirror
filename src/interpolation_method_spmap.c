@@ -2449,10 +2449,9 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
 
      // increase size of data->target_list[m].sources
 
-     data->target_list[m].source =
-        realloc ( data->target_list[m].source,
-                ( data->target_list[m].num_sources + num_sources ) *
-                sizeof(*(data->target_list[m].source)) );
+     ENSURE_ARRAY_SIZE ( data->target_list[n].source,
+    		             data->target_list[m].source_size,
+						 data->target_list[m].num_sources+num_sources );
 
      offset = data->target_list[m].num_sources;
      data->target_list[m].num_sources += num_sources;
@@ -2475,6 +2474,7 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
                         &(data->target_list[m].source[offset+i].distance),
                         1, COMM_DBLE, comm);
 
+        data->target_list[m].cell_can_be_interpolated = 1;
         data->target_list[m].source[offset+i].local_source_id = -2;
         data->target_list[m].source[offset+i].rank = -1;
         data->target_list[m].source[offset+i].status = FOUND;
