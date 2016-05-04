@@ -865,7 +865,8 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
   // Loop over all source cells in the local subdomain ...
 
 #ifdef DEBUG
-  printf ("DEBUG: check_touching_halo target_index %d, num_sources %d\n", target_index, data->target_list[target_index].num_sources);
+  printf ("DEBUG: check_touching_halo target_index %d, num_sources %d, num_source_cells %d\n",
+		  target_index, data->target_list[target_index].num_sources, num_source_cells);
 #endif
   for (unsigned source_index = 0; source_index < data->target_list[target_index].num_sources; source_index++ ) {
 
@@ -900,17 +901,17 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
 #ifdef DEBUG
           printf ("DEBUG: check_touching_halo target and source index %d, %d\n", target_index, source_index);
-          printf ("DEBUG: check_touching_halo if statement %f %d\n",
-              data->target_list[target_index].source[source_index].distance,
-              data->target_list[target_index].source[source_index].global_source_id );
+          printf ("DEBUG: check_touching_halo if statement %f %f and %d %d\n",
+              data->target_list[target_index].source[source_index].distance, distance,
+              data->target_list[target_index].source[source_index].global_source_id, global_source_id );
 #endif
 
           if ( ( data->target_list[target_index].source[source_index].distance < distance ) ||
                ( data->target_list[target_index].source[source_index].distance == distance  &&
                  data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
 
-#ifdef VERBOSE
-          printf ( "check_neighboring_source_processes, we need to check neighbouring source processes!\n" );
+#ifdef DEBUG
+          printf ( "DEBUG: check_touching_halo we need to check neighbouring source processes!\n" );
 #endif
           unsigned l;
 
@@ -1223,6 +1224,8 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
 
   tgt_forward_search_data->remote_ranks = NULL;
 
+  printf ("DEBUG: check_neighboring_source_processes call halo check? %d %d\n", num_subdomains, data->size_of_target_list );
+
   // check whether we reach into the source grid halo
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
       for ( unsigned n = 0; n < data->size_of_target_list; ++n ) {
@@ -1243,7 +1246,6 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
   data->num_remote_ranks = tgt_forward_search_data->num_remote_ranks;
 
   // free local data
-
   for (unsigned l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l) {
       free (tgt_forward_search_data->remote_ranks[l].global_source_ids);
       free (tgt_forward_search_data->remote_ranks[l].global_target_ids);
@@ -1252,8 +1254,8 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
       free (tgt_forward_search_data->remote_ranks[l].sending_rank);
       free (tgt_forward_search_data->remote_ranks[l].source_x_coord);
       free (tgt_forward_search_data->remote_ranks[l].source_y_coord);
-      free (tgt_forward_search_data->remote_ranks);
   }
+  free (tgt_forward_search_data->remote_ranks);
   free (tgt_forward_search_data);
 }
 
@@ -2449,9 +2451,9 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
 
      // increase size of data->target_list[m].sources
 
-     ENSURE_ARRAY_SIZE ( data->target_list[n].source,
-    		             data->target_list[m].source_size,
-						 data->target_list[m].num_sources+num_sources );
+     ENSURE_ARRAY_SIZE ( data->target_list[m].source,
+    	                 data->target_list[m].source_size,
+                         data->target_list[m].num_sources+num_sources );
 
      offset = data->target_list[m].num_sources;
      data->target_list[m].num_sources += num_sources;
@@ -3236,17 +3238,18 @@ enddef_interpolation_method_spmap(struct interpolation_method ** method) {
 #ifdef DEBUG
    printf ("DEBUG: enddef_interpolation_method_spmap \n");
 #endif
+
    struct interpolation_method_spmap * method_spmap;
 
    method_spmap = (struct interpolation_method_spmap*)(method[0]);
 
    struct communicator * domain_comm = yac_get_domain_comm(method_spmap->domain);
 
-//   while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange)      ||
-//         yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_2_exchange)      ||
-//         yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_forward_search) );
+   while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange)      ||
+         yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_2_exchange)      ||
+         yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_forward_search) );
 
-   while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange) );
+//   while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange) );
 
    if (method[1] != NULL)
        method[1]->vtable->enddef(method + 1);

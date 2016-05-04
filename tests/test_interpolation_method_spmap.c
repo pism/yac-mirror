@@ -1378,8 +1378,8 @@ int main (void) {
       //       | X | X | O |
       //       +---+---+---+
       //
-      // Both source processes have one non-mask source point, but only
-      // one source process has the two non-masked target points.
+      // Both source processes have one non-masked source point, but
+      // only one source process has the two non-masked target points.
       //
       //---------------
       // setup
@@ -1685,8 +1685,8 @@ int main (void) {
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
                PUT_ERR("wrong result buffer\n");
-               printf ( "d) results at (%d,%d) are %f %f \n",
-                         i, j, send_buffer[j][i], ref_out_data[j][i] );
+               printf ( "d) results for ID %d at (%d,%d) are %f %f \n",
+            		   ref_global_ids[j][i], i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
