@@ -358,7 +358,10 @@ void source_main(struct communicator * global_comm,
      // in this test results should be identical, however on some systems it differs
      // in the last bits
      if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > tol ) {
-       //TODO PUT_ERR("wrong result buffer\n");
+       PUT_ERR("wrong result buffer\n");
+       printf ("wrong results global ID    %d %d:\n",
+                      ref_global_ids[my_source_rank][i],
+                      global_ids[my_source_rank][i]);
        printf ("wrong results           [%d] %d : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
@@ -372,8 +375,8 @@ void source_main(struct communicator * global_comm,
    for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i)
        calculated_sum += send_buffer[i];
 
-   //TODO if ( fabs ( calculated_sum-reference_sum[my_source_rank] ) > tol )
-      //TODO PUT_ERR("wrong sum\n");
+   if ( fabs ( calculated_sum-reference_sum[my_source_rank] ) > tol )
+      PUT_ERR("wrong sum\n");
 
    //---------------
    // cleanup
@@ -540,8 +543,8 @@ check_data_request(struct interpolation_method_data_request * request,
    for (i = 0; i < num_points_per_subdomain; ++i) {
 
       if (request[i].num_values != ref_request[i].num_values)  {
-         //TODO PUT_ERR("wrong number of requested points\n");
-         printf ("check_data_request subdomain %d : num_values %d %d\n", i, request[i].num_values, ref_request[i].num_values);
+         PUT_ERR("wrong number of requested points\n");
+         printf ("check_data_request subdomain %d : num_values %d != %d\n", i, request[i].num_values, ref_request[i].num_values);
       }
 
       for (j = 0; j < ref_request[i].num_values; ++j) {

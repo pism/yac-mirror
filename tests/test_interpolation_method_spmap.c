@@ -61,7 +61,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 0
+#if 1
    {  // 1st spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -253,16 +253,17 @@ int main (void) {
       double ref_out_data[1] = {10};
 
       if (ref_num_interpolated_points != num_interpolated_points[0]) {
-          printf ("a) wrong number of interpolated points %d %d \n", ref_num_interpolated_points, num_interpolated_points[0] );
-          PUT_ERR("wrong number of interpolated points\n");
+          printf ( "1st) wrong number of interpolated points %d %d \n",
+                    ref_num_interpolated_points, num_interpolated_points[0] );
+          PUT_ERR( "1st) wrong number of interpolated points\n");
       }
       if (ref_global_ids[0] != global_ids[0]) {
-          printf ("a) wrong global id order %d %d \n", ref_global_ids[0], global_ids[0] );
-          PUT_ERR("wrong global id order\n");
+          printf ( "1st) wrong global id order %d %d \n", ref_global_ids[0], global_ids[0] );
+          PUT_ERR( "1st) wrong global id order\n");
       }
       if ( fabs(send_buffer[0]-ref_out_data[0]) > tol ) {
-          printf ("a) send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
-          PUT_ERR("wrong result buffer\n");
+          printf ( "1st) send_data %f; reference %f \n", send_buffer[0], ref_out_data[0] );
+          PUT_ERR( "1st) wrong result buffer\n");
       }
 
       //---------------
@@ -301,7 +302,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    {  // 2nd spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -535,16 +536,19 @@ int main (void) {
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
          if (ref_num_interpolated_points[j] != num_interpolated_points[j][0]) {
-            printf ("b) wrong number of interpolated points %d: %d %d \n", j, ref_num_interpolated_points[j], num_interpolated_points[j][0] );
-            PUT_ERR("wrong number of interpolated points\n");
+            printf ( "2nd) wrong number of interpolated points %d: %d %d \n",
+                           j, ref_num_interpolated_points[j], num_interpolated_points[j][0] );
+            PUT_ERR( "2nd) wrong number of interpolated points\n");
          }
          if (ref_global_ids[0] != global_ids[j][0]) {
-            printf ("b) wrong global id order %d: %d %d \n", j, ref_global_ids[0], global_ids[j][0] );
-            PUT_ERR("wrong global id order\n");
+            printf ( "2nd) wrong global id order %d: %d %d \n",
+                           j, ref_global_ids[0], global_ids[j][0] );
+            PUT_ERR( "2nd) wrong global id order\n");
          }
          if ( fabs(send_buffer[j][0] - ref_out_data[j] ) > tol ) {
-            printf ("b) results at (%d,0) are %f %f \n", j, send_buffer[j][0], ref_out_data[j] );
-            PUT_ERR("b) wrong result buffer\n");
+            printf ( "2nd) results at (%d,0) are %f %f \n",
+                          j, send_buffer[j][0], ref_out_data[j] );
+            PUT_ERR( "2nd) wrong result buffer\n");
          }
       }
 
@@ -590,7 +594,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 0
+#if 1
    {  // 3rd spmap recovery with three source and two target processes
 
       // the global source domain is a 3x3 grid:
@@ -893,16 +897,17 @@ int main (void) {
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
          if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
-            PUT_ERR("wrong number of interpolated points\n");
+            PUT_ERR( "3rd) wrong number of interpolated points\n");
 
          for (i = 0; i < ref_num_interpolated_points[j]; ++i) {
             if (ref_global_ids[j][i] != global_ids[j][i])
-               PUT_ERR("wrong global id order\n");
+               PUT_ERR( "3rd) wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
-               PUT_ERR("wrong result buffer\n");
-               printf ( "c) results at (%d,%d) are %f %f \n", i, j, send_buffer[j][i], ref_out_data[j][i] );
+               PUT_ERR( "3rd) wrong result buffer\n");
+               printf ( "3rd) results at (%d,%d) are %f %f \n", i, j,
+                              send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
@@ -954,7 +959,7 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 0
+#if 1
    {  // 4th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
@@ -1267,16 +1272,16 @@ int main (void) {
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
          if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
-            PUT_ERR("wrong number of interpolated points\n");
+            PUT_ERR( "4th) wrong number of interpolated points\n");
 
          for (i = 0; i < ref_num_interpolated_points[j]; ++i) {
             if (ref_global_ids[j][i] != global_ids[j][i])
-               PUT_ERR("wrong global id order\n");
+               PUT_ERR( "4th) wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
-               PUT_ERR("wrong result buffer\n");
-               printf ( "d) results at (%d,%d) are %f %f \n",
+               PUT_ERR( "4th) wrong result buffer\n");
+               printf ( "4th) results at (%d,%d) are %f %f \n",
                          i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
@@ -1329,7 +1334,7 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 1
+#if 0
    {  // 5th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
@@ -1676,17 +1681,17 @@ int main (void) {
          check_data_request(data_request[j], &ref_data_request[j], 1);
 
          if (ref_num_interpolated_points[j] != num_interpolated_points[j][0])
-            PUT_ERR("wrong number of interpolated points\n");
+            PUT_ERR( "5th) wrong number of interpolated points\n");
 
          for (i = 0; i < ref_num_interpolated_points[j]; ++i) {
             if (ref_global_ids[j][i] != global_ids[j][i])
-               PUT_ERR("wrong global id order\n");
+               PUT_ERR( "5th) wrong global id order\n");
             // since the cells are on the sphere, we do not have perfect
             // rectangular cells and hence the reference data is very inaccurate...
             if ( fabs(send_buffer[j][i] - ref_out_data[j][i] ) > tol ) {
-               PUT_ERR("wrong result buffer\n");
-               printf ( "d) results for ID %d at (%d,%d) are %f %f \n",
-            		   ref_global_ids[j][i], i, j, send_buffer[j][i], ref_out_data[j][i] );
+               PUT_ERR( "5th) wrong result buffer\n");
+               printf ( "5th) results for ID %d at (%d,%d) are %f %f \n",
+                        ref_global_ids[j][i], i, j, send_buffer[j][i], ref_out_data[j][i] );
             }
          }
       }
