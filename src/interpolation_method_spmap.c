@@ -2954,6 +2954,7 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
       } // num_source_cells
   } // subdomain_id
 
+  free (target_xyz);
 }
 
 // -----------------------------------------------------------------------------
@@ -3210,6 +3211,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
               }
           }
       }
+
+      free(ranks);
 
       user_data->num_spmap_target_messages_to_receive = tgt_forward_search_data.num_remote_ranks;
       user_data->num_accepts_messages_to_receive      = tgt_forward_search_data.num_remote_ranks;
