@@ -1,3 +1,11 @@
+#if 1
+#define TEST1
+#define TEST2
+#define TEST3
+#define TEST4
+#else
+#define TEST5
+#endif
 /**
  * @file test_interpolation_method_spmap.c
  *
@@ -61,7 +69,7 @@ int main (void) {
    static double tol = 1.0e-14;
 
    unsigned i, j;
-#if 1
+#ifdef TEST1
    {  // 1st spmap recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -302,7 +310,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
+#ifdef TEST2
    {  // 2nd spmap recovery with two source and one target processes
 
       // the global source domain is a 2x2 grid:
@@ -594,7 +602,7 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 #endif
-#if 1
+#ifdef TEST3
    {  // 3rd spmap recovery with three source and two target processes
 
       // the global source domain is a 3x3 grid:
@@ -959,7 +967,7 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 1
+#ifdef TEST4
    {  // 4th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:
@@ -1334,7 +1342,7 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
-#if 0
+#ifdef TEST5
    {  // 5th spmap recovery with two source and one target processes
 
       // the global source domain is a 4x3 grid:

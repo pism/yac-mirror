@@ -2000,40 +2000,48 @@ recv_search_request_cont_callback(struct communicator * comm,
   printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n",
                   data->size_of_target_list);
 #endif
-  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
 
+  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
       if ( data->target_list[n].source == NULL ) {
            data->target_list[n].source_size = 0;
            data->target_list[n].num_sources = 0;
       }
+  }
 
-      unsigned in_list;
+  unsigned in_list = 0;
+  unsigned n_target = 0;
 
-      for ( unsigned m = 0; m < num_src_points; ++m )
+  for ( unsigned m = 0; m < num_src_points; ++m ) {
+
+      double source_xyz[3];
+      LLtoXYZ( source_x_coord[m], source_y_coord[m], source_xyz );
+
+      unsigned store_new_cell = 0;
+      struct target_cell_results src_cell;
+
+      src_cell.distance = max_distance[m];
+
+      for (unsigned n = 0; n < data->size_of_target_list; ++n )
           for ( unsigned num_source = 0; num_source < data->target_list[n].num_sources; ++num_source )
-              in_list = ( data->target_list[n].source[num_source].global_source_id == global_source_ids[m] );
+              if ( !in_list ) in_list = data->target_list[n].source[num_source].global_source_id == global_source_ids[m];
 
       if ( !in_list ) {
-          double target_xyz[3];
-          LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
 
-          unsigned store_new_cell = 0;
-          struct target_cell_results src_cell;
+          for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
 
-          for ( unsigned m = 0; m < num_src_points; ++m ) {
+              double target_xyz[3];
+              LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
 
-              double source_xyz[3];
-              LLtoXYZ( source_x_coord[m], source_y_coord[m], source_xyz );
-              double distance = get_vector_angle(source_xyz, target_xyz );
+              double distance = get_vector_angle ( source_xyz, target_xyz );
 #ifdef DEBUG
               printf ("DEBUG: recv_search_request_cont_callback distance %f %f, ID %d %d\n",
-                              max_distance[m], distance,
-                              data->target_list[n].global_target_id,
-                              global_source_ids[m]);
+                      max_distance[m], distance,
+                      data->target_list[n].global_target_id,
+                      global_source_ids[m]);
 #endif
-              if ( max_distance[m] > distance ||
-                  ( max_distance[m] == distance &&
-                      data->target_list[n].global_target_id < global_target_ids[m] ) ) {
+              if ( src_cell.distance > distance ||
+                 ( src_cell.distance == distance &&
+                   data->target_list[n].global_target_id < global_target_ids[m] ) ) {
 
                   src_cell.is_local = 0;
                   src_cell.local_source_id = -1;
@@ -2050,29 +2058,29 @@ recv_search_request_cont_callback(struct communicator * comm,
                   max_distance[m] = distance;
 
                   store_new_cell = 1;
+                  n_target = n;
               }
           }
+      }
 
-          if ( store_new_cell ) {
+      if ( store_new_cell ) {
 
-              unsigned num_sources = data->target_list[n].num_sources;
-              unsigned source_size = data->target_list[n].source_size;
+          unsigned num_sources = data->target_list[n_target].num_sources;
+          unsigned source_size = data->target_list[n_target].source_size;
 
-              ENSURE_ARRAY_SIZE ( data->target_list[n].source,
-                                  source_size,
-                                  num_sources+1 );
+          ENSURE_ARRAY_SIZE ( data->target_list[n_target].source,
+                              source_size,
+                              num_sources+1 );
 #ifdef DEBUG
-              printf ("DEBUG: recv_search_request_cont_callback "
-                             "store new target %d for source cell %d\n",
-                              data->target_list[n].global_target_id,
-                              src_cell.global_source_id);
+          printf ("DEBUG: recv_search_request_cont_callback "
+              "store new target %d for source cell %d in list %d\n",
+              data->target_list[n_target].global_target_id,
+              src_cell.global_source_id, n_target);
 #endif
-              data->target_list[n].source[num_sources] = src_cell;
+          data->target_list[n_target].source[num_sources] = src_cell;
 
-              data->target_list[n].num_sources++;
-              data->target_list[n].source_size = source_size;
-
-          }
+          data->target_list[n_target].num_sources++;
+          data->target_list[n_target].source_size = source_size;
       }
   }
 
@@ -2791,8 +2799,8 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
                           unsigned size_of_target_list,
                           struct target_mapping * target_list,
                           int * global_target_ids,
-                          double * x_coordinates,
-                          double * y_coordinates,
+                          double * target_x_coord,
+                          double * target_y_coord,
                           unsigned * num_served_source_cells ) {
 
   struct domain * domain = method->domain;
@@ -2811,7 +2819,7 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
 
   // get all target xyz coordinates for later use
   for ( unsigned n=0; n< size_of_target_list; n++ )
-    LLtoXYZ( x_coordinates[n], y_coordinates[n], target_xyz+(3*n) );
+    LLtoXYZ( target_x_coord[n], target_y_coord[n], target_xyz+(3*n) );
 
   *num_served_source_cells = 0;
 
@@ -2887,12 +2895,12 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
 
           if ( src_cell.is_local ) {
 
-              double lonlat[2], source_xyz[3];
+              double source_coords[2], source_xyz[3];
 
               yac_get_point_coordinates(points[subdomain_id][points_idx],
-                                        index, lonlat);
+                                        index, source_coords);
 
-              LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
+              LLtoXYZ(source_coords[0], source_coords[1], source_xyz);
 
               // Loop over all target cells
 
@@ -2933,8 +2941,8 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
                                   src_cell.global_source_id,
                                   target_list[n_target].global_target_id);
 #endif
-                  src_cell.coordinate_x = x_coordinates[n_target];
-                  src_cell.coordinate_y = y_coordinates[n_target];
+                  src_cell.coordinate_x = source_coords[0];
+                  src_cell.coordinate_y = source_coords[1];
                   src_cell.status = FOUND;
 
                   *num_served_source_cells = *num_served_source_cells+1;
@@ -3202,7 +3210,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                   yac_get_point_coordinates(points[subdomain_id][points_idx],
                                             index, source_coordinates);
 
-                  tgt_forward_search_data.remote_ranks[l].max_distance[nn]      = -9.0;
+                  tgt_forward_search_data.remote_ranks[l].max_distance[nn]      = 9.0;
                   tgt_forward_search_data.remote_ranks[l].global_source_ids[nn] = global_source_ids[index];
                   tgt_forward_search_data.remote_ranks[l].global_target_ids[nn] = -1;
                   tgt_forward_search_data.remote_ranks[l].native_rank[nn]       = domain_comm_rank;
