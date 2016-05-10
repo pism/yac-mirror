@@ -272,7 +272,6 @@ struct search_data_spmap {
                                                     //!< interpolated by the local process
   double * target_x_coord;                          //!< x (centre) coordinates of the target cells
   double * target_y_coord;                          //!< y (centre) coordinates of the target cells
-  unsigned num_served_source_cells;                 //!< number of assigned source cells
   unsigned size_of_target_list;                     //!< number of target cells
   struct target_mapping * target_list;              //!<
   unsigned num_spmap_target_messages_to_receive;    //!< number of open message for source cell exchange
@@ -1338,8 +1337,6 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    }
 
 #ifdef DEBUG
-   printf ("DEBUG: generate_interpolation_plan_spmap: number of served sources: %d\n",
-                   data->num_served_source_cells);
    printf ("DEBUG: generate_interpolation_plan_spmap: size of target list: %d\n",
                    data->size_of_target_list);
    printf ("DEBUG: generate_interpolation_plan_spmap: total num src per tgt: %d\n",
@@ -1471,6 +1468,8 @@ finish_barrier_callback(struct communicator * comm,
    method->finished = 1;
 
    yac_comm_cancel_recv(comm, method->tags.header_spmap_forward_search);
+   yac_comm_cancel_recv(comm, method->tags.header_spmap_1_exchange);
+   yac_comm_cancel_recv(comm, method->tags.header_spmap_2_exchange);
 
    if (method->finish_callback != NULL)
       method->finish_callback(method->finish_user_data);
@@ -1766,9 +1765,6 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
      free(data->target_list);
      // if not all cells can be interpolated
      data->size_of_target_list -= num_mapped_target_cells;
-
-     //rr data->target_x_coord += num_mapped_target_cells;
-     //rr data->target_y_coord += num_mapped_target_cells;
   }
 
   struct communicator * comm = yac_get_domain_comm(method->domain);
@@ -1824,7 +1820,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
    unsigned recv_buffer_size = msg.count;
    int position = 0;
 
-    // unpack data
+   // unpack data
 
    int * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
    int * status_array = malloc ( num_src_points * sizeof(status_array) );
@@ -2183,7 +2179,7 @@ recv_search_request_cont_callback(struct communicator * comm,
   // set up new request
 #ifdef DEBUG
    printf ("DEBUG: recv_search_request_cont_callback "
-                   "set_up_recv_results_or_search_request_callback\n");
+                   "calling set_up_recv_results_or_search_request_callback\n");
 #endif
   set_up_recv_results_or_search_request_callback ( method, data );
 
@@ -2800,8 +2796,7 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
                           struct target_mapping * target_list,
                           int * global_target_ids,
                           double * target_x_coord,
-                          double * target_y_coord,
-                          unsigned * num_served_source_cells ) {
+                          double * target_y_coord ) {
 
   struct domain * domain = method->domain;
   unsigned num_subdomains = yac_get_num_subdomains(domain);
@@ -2820,8 +2815,6 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
   // get all target xyz coordinates for later use
   for ( unsigned n=0; n< size_of_target_list; n++ )
     LLtoXYZ( target_x_coord[n], target_y_coord[n], target_xyz+(3*n) );
-
-  *num_served_source_cells = 0;
 
   // find targets for all source points
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
@@ -2945,7 +2938,6 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
                   src_cell.coordinate_y = source_coords[1];
                   src_cell.status = FOUND;
 
-                  *num_served_source_cells = *num_served_source_cells+1;
                   target_list[n_target].num_sources++;
                   ENSURE_ARRAY_SIZE ( target_list[n_target].source,
                                       target_list[n_target].source_size,
@@ -3057,7 +3049,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   user_data->size_of_target_list                  = size_of_target_list;
   user_data->target_list                          = target_list;
   user_data->num_mapped_target_cells              = 0;
-  user_data->num_served_source_cells              = 0;
   user_data->num_spmap_target_messages_to_receive = 0;
   user_data->num_accepts_messages_to_receive      = 0;
   user_data->num_target_cell_ids_to_remove        = 0;
@@ -3066,8 +3057,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
   struct interpolation_method_spmap * method_spmap = (struct interpolation_method_spmap*)(method[0]);
   method_spmap->data_request = data_request;
-
-  unsigned num_served_source_cells;
 
   // set up prerequisites for communication among source processes
   //
@@ -3227,6 +3216,10 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
       pack_and_send_forward_request ( &tgt_forward_search_data, user_data );
 
+#ifdef DEBUG
+      printf ("DEBUG: do_search_interpolation_spmap "
+                      "calling set_up_recv_results_or_search_request_callback\n");
+#endif
       set_up_recv_results_or_search_request_callback ( method_spmap, user_data );
 
       // free local data
@@ -3246,7 +3239,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
       spmap_search_local ( method_spmap, size_of_target_list,
                            target_list, global_target_ids,
-                           target_x_coord, target_y_coord, &num_served_source_cells );
+                           target_x_coord, target_y_coord );
   }
 
   struct communicator * global_comm = yac_get_communicator(method_spmap->search);
@@ -3382,7 +3375,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   // store data that is to be passed to do_search_final_spmap
   // (via recv_callback_spmap_cells)
 
-  user_data->num_served_source_cells              = num_served_source_cells;
   user_data->num_mapped_target_cells              = num_mapped_target_cells;
   user_data->num_spmap_target_messages_to_receive = num_receives;
   user_data->num_accepts_messages_to_receive      = num_sends;
@@ -3556,7 +3548,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    printf (" ********** finalising ********** \n");
 #endif
 
-   if ( user_data-> num_remote_ranks == 0 ) {
+   if ( user_data->num_remote_ranks == 0 ) {
 
        do_search_final_spmap ( user_data );
 
@@ -3590,8 +3582,6 @@ enddef_interpolation_method_spmap(struct interpolation_method ** method) {
    while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange)      ||
          yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_2_exchange)      ||
          yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_forward_search) );
-
-//   while(yac_comm_wait(domain_comm, method_spmap->tags.header_spmap_1_exchange) );
 
    if (method[1] != NULL)
        method[1]->vtable->enddef(method + 1);
