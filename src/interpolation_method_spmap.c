@@ -3556,7 +3556,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
    if ( sends_rank_list != NULL ) free(sends_rank_list);
 
-   free(target_xyz);
    free(global_to_domain_ranks);
 }
 
