@@ -1337,19 +1337,20 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    }
 
 #ifdef DEBUG
-   printf ("DEBUG: generate_interpolation_plan_spmap: size of target list: %d\n",
+   printf ("DEBUG: generate_interpolation_plan_spmap: size_of_target_list: %d\n",
                    data->size_of_target_list);
-   printf ("DEBUG: generate_interpolation_plan_spmap: total num src per tgt: %d\n",
+   printf ("DEBUG: generate_interpolation_plan_spmap: total_num_src_per_tgt: %d\n",
                    total_num_src_per_tgt);
-   printf ("DEBUG: generate_interpolation_plan_spmap: number point sets: %d\n",
+   printf ("DEBUG: generate_interpolation_plan_spmap: num_remote_points: %d\n",
+                   num_remote_points );
+   printf ("DEBUG: generate_interpolation_plan_spmap: num_pointsets: %d\n",
                    num_pointsets);
-   printf ("DEBUG: generate_interpolation_plan_spmap: number point index: %d\n",
+   printf ("DEBUG: generate_interpolation_plan_spmap: points_idx: %d\n",
                    points_idx);
 
    for (i = 0; i < data->size_of_target_list; ++i) {
       for (j = 0; j < target_list[i].num_sources; ++j) {
-          printf ("DEBUG: generate_interpolation_plan_spmap %d %d %d \n",
-                          data->size_of_target_list,
+          printf ("DEBUG: generate_interpolation_plan_spmap target list %d %d \n",
                           target_list[i].num_sources,
                           target_list[i].source[j].rank);
       }
@@ -1375,7 +1376,6 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
 
               int index = index_location_spmap ( num_remote_points, remote_points,
                                                  target_list[i].source[j].global_source_id );
-
               if (index == -1)
                 yac_internal_abort_message("ERROR: could not find source point in remote data\n",
                                            __FILE__, __LINE__);
@@ -1406,7 +1406,6 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
                               target_list[i].source[j].global_source_id);
 #endif
           }
-
           num_src_per_tgt_array[i] += 1;
           total_num_src_per_tgt++;
           curr_src_indices += 3;
@@ -2317,10 +2316,6 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
 
   check_neighboring_source_processes ( user_data );
 
-  // TODO: once we are here we need to set the user_data->target_list to its final state.
-
-  //rr do_search_final_spmap ( user_data );
-
   user_data->num_mapped_target_cells[0] = 0;
 
 #ifdef DEBUG
@@ -2397,7 +2392,6 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
 
               send_msg[index].ibuffer[send_msg[index].num_target_cells++] =
                   target_list[n].global_target_id;
-
           }
           // reorder sources in accordance with increasing source cell id
 
@@ -2430,7 +2424,7 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
       }
 
       else {
-          // as target point is outside of the spmap
+          // as the target point is outside of the spmap
           // flag target cell ID as not being interpolated
 
           target_list[n].cell_can_be_interpolated = 0;
@@ -2456,7 +2450,6 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
                        method->tags.accepts_exchange, comm );
 
       free(send_msg[i].ibuffer);
-
     }
 
     // send header
@@ -2644,7 +2637,6 @@ recv_callback_spmap_targets ( struct communicator * comm,
                            method->tags.spmap_target_exchange, comm,
                            temp_data, recv_callback_spmap_targets_cont, NULL,
                            MSG_PRIO_HIGH);
-
   } else {
 
     struct comm_message temp_msg = msg;
@@ -2925,7 +2917,6 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
                                   target_list[n_target].num_sources-1  );
 #endif
               }
-
           } // is_local
       } // num_source_cells
   } // subdomain_id
@@ -3289,7 +3280,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
         }
       }
 
-      if ( target_list[n].num_sources > 0 ) num_mapped_target_cells[0] += 1;
+      if ( target_list[n].num_sources > 0 ) num_mapped_target_cells[0]++;
   }
 
   // from here on we work with the target_list data, which does not
@@ -3365,7 +3356,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                             sizeof(*sends_rank_list));
 
   // store data that is to be passed to do_search_final_spmap
-  // (via recv_callback_spmap_cells)
 
   user_data->num_mapped_target_cells              = num_mapped_target_cells;
   user_data->num_spmap_target_messages_to_receive = num_receives;
@@ -3463,9 +3453,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                               send_msg[index].cbuffer, send_msg[index].buffer_size,
                               &send_msg[index].position, domain_comm);
             }
-
             send_msg[index].num_target_cells++;
-
          }
       }
 #ifdef DEBUG
@@ -3528,8 +3516,12 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
    if ( user_data->num_remote_ranks == 0 ) {
 
-       do_search_final_spmap ( user_data );
+       user_data->num_mapped_target_cells[0] = 0;
+       for (unsigned n = 0; n < size_of_target_list; ++n)
+         if ( target_list[n].num_sources > 0 )
+           user_data->num_mapped_target_cells[0]++;
 
+       do_search_final_spmap ( user_data );
    }
 
    if ( sends_rank_list != NULL ) free(sends_rank_list);

@@ -3,7 +3,6 @@
 #define TEST2
 #define TEST3
 #define TEST4
-#else
 #define TEST5
 #endif
 /**
@@ -1634,7 +1633,7 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
                                             global_ids[i], (num_points[i]>0)?x_coordinates[i]:NULL,
-                                            (num_points[i]>0)?y_coordinates[i]:NULL, CORNER,
+                                            (num_points[i]>0)?y_coordinates[i]:NULL, CELL,
                                             num_points[i], num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
@@ -1678,7 +1677,7 @@ int main (void) {
          yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
-         {{0,NULL,NULL}, {0,(int[]){8},(int[]){0}}};
+         {{0,NULL,NULL}, {1,(int[]){8},(int[]){0}}};
 
       unsigned ref_num_interpolated_points[NUM_SRC] = {0,2};
       int ref_global_ids[NUM_SRC][2] = {{-1},{2,5}};
