@@ -131,6 +131,8 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag) {
 #ifdef DEBUG
    fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
            yac_get_comm_rank(comm), tag);
+   fflush(stdout);
+   fflush(stderr);
 #endif
 
    return comm->vtable->wait(comm, tag);

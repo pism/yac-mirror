@@ -2082,67 +2082,41 @@ recv_search_request_cont_callback(struct communicator * comm,
 
   // inform sender of request about results (FOUND or EMPTY)
 
-  // TODO: the reply is a reaction to a single message from one particular rank.
-  //       Therefore reply is also to only one rank rather than a diversity of ranks.
+  tgt_reply_search_data.num_remote_ranks = 1;
+  tgt_reply_search_data.remote_ranks_array_size = 1;
+  tgt_reply_search_data.remote_ranks = malloc ( 1 * sizeof(*(tgt_reply_search_data.remote_ranks)) );
 
-  tgt_reply_search_data.num_remote_ranks = 0;
-  tgt_reply_search_data.remote_ranks_array_size = 0;
-  tgt_reply_search_data.remote_ranks = NULL;
+  tgt_reply_search_data.remote_ranks[0].sending_rank = sending_rank[0];
 
-  for ( unsigned m = 0; m < num_src_points; ++m ) {
+  for ( unsigned m = 1; m < num_src_points; ++m ) {
 
-      unsigned l;
-
-      for (l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l)
-          if (sending_rank[m] == tgt_reply_search_data.remote_ranks[l].sending_rank) break;
-
-      if (l == tgt_reply_search_data.num_remote_ranks) {
-          ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks,
-                            tgt_reply_search_data.remote_ranks_array_size,
-                            tgt_reply_search_data.num_remote_ranks+1);
-
-          tgt_reply_search_data.remote_ranks[l].sending_rank = sending_rank[m];
-          tgt_reply_search_data.num_remote_ranks++;
-      }
+      if ( sending_rank[m-1] != sending_rank[m] )
+        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
+                                   "inconsistent ranks\n", __FILE__, __LINE__);
+      // consider only remote ranks
+      if ( comm_rank == sending_rank[m] )
+        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
+                                   "not prepared to communicate with oneself\n", __FILE__, __LINE__);
   }
 
+  tgt_reply_search_data.remote_ranks[0].native_rank = native_rank[0];
+
+  tgt_reply_search_data.remote_ranks[0].num_source_cells       = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].global_source_ids_size = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].distance_size          = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].status_size            = num_src_points;
+
+  tgt_reply_search_data.remote_ranks[0].global_source_ids =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].global_source_ids)) );
+  tgt_reply_search_data.remote_ranks[0].distance =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].distance)) );
+  tgt_reply_search_data.remote_ranks[0].status =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].status)) );
+
   for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-      // consider only remote ranks
-      if ( comm_rank == sending_rank[m] ) continue;
-
-      unsigned l;
-
-      for (l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l)
-          if (sending_rank[m] == tgt_reply_search_data.remote_ranks[l].sending_rank) break;
-
-      tgt_reply_search_data.remote_ranks[l].native_rank = native_rank[m];
-      tgt_reply_search_data.remote_ranks[l].num_source_cells = 0;
-      tgt_reply_search_data.remote_ranks[l].global_source_ids_size = 0;
-      tgt_reply_search_data.remote_ranks[l].distance_size = 0;
-      tgt_reply_search_data.remote_ranks[l].status_size = 0;
-      tgt_reply_search_data.remote_ranks[l].global_source_ids = NULL;
-      tgt_reply_search_data.remote_ranks[l].distance = NULL;
-      tgt_reply_search_data.remote_ranks[l].status = NULL;
-
-      unsigned index = tgt_reply_search_data.remote_ranks[l].num_source_cells;
-
-      ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks[l].global_source_ids,
-                        tgt_reply_search_data.remote_ranks[l].global_source_ids_size,
-                        index+1);
-
-      ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks[l].distance,
-                        tgt_reply_search_data.remote_ranks[l].distance_size,
-                        index+1);
-
-      ENSURE_ARRAY_SIZE(tgt_reply_search_data.remote_ranks[l].status,
-                        tgt_reply_search_data.remote_ranks[l].status_size,
-                        index+1);
-
-      tgt_reply_search_data.remote_ranks[l].distance[index]          = max_distance[m];
-      tgt_reply_search_data.remote_ranks[l].global_source_ids[index] = global_source_ids[m];
-      tgt_reply_search_data.remote_ranks[l].status[index]            = status_array[m];
-      tgt_reply_search_data.remote_ranks[l].num_source_cells++;
+      tgt_reply_search_data.remote_ranks[0].distance[m]          = max_distance[m];
+      tgt_reply_search_data.remote_ranks[0].global_source_ids[m] = global_source_ids[m];
+      tgt_reply_search_data.remote_ranks[0].status[m]            = status_array[m];
   }
 
   pack_and_send_reply_request ( tgt_reply_search_data, data );
@@ -2166,8 +2140,8 @@ recv_search_request_cont_callback(struct communicator * comm,
       free (tgt_forward_search_data->remote_ranks[l].max_distance);
       free (tgt_forward_search_data->remote_ranks[l].source_x_coord);
       free (tgt_forward_search_data->remote_ranks[l].source_y_coord);
-      free (tgt_forward_search_data->remote_ranks);
   }
+  free (tgt_forward_search_data->remote_ranks);
   free (tgt_forward_search_data);
 
   for (unsigned l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l) {
@@ -2175,6 +2149,7 @@ recv_search_request_cont_callback(struct communicator * comm,
       free (tgt_reply_search_data.remote_ranks[l].global_source_ids);
       free (tgt_reply_search_data.remote_ranks[l].status);
   }
+  free (tgt_reply_search_data.remote_ranks);
 
   // set up new request
 #ifdef DEBUG
@@ -2610,6 +2585,7 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
 #ifdef DEBUG
     printf ("DEBUG: recv_callback_spmap_targets_cont "
                     "comm_recv_callback tags.header_spmap_1_exchange 2\n");
+    fflush(stdout);
 #endif
     yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
                              method->tags.header_spmap_1_exchange,
@@ -3245,6 +3221,19 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                            target_x_coord, target_y_coord );
   }
 
+  // receive the first header, all following header messages
+  // are received inside recv_callback_spmap_targets.
+
+#ifdef DEBUG
+  printf ("DEBUG: do_search_interpolation_method_spmap "
+                  "comm_recv_callback tags.header_spmap_1_exchange 2\n");
+  fflush(stdout);
+#endif
+  yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
+                           method_spmap->tags.header_spmap_1_exchange,
+                           domain_comm, user_data, recv_callback_spmap_targets, NULL,
+                           MSG_PRIO_HIGH );
+
   struct communicator * global_comm = yac_get_communicator(method_spmap->search);
   unsigned global_comm_size = yac_get_comm_size(global_comm);
 
@@ -3482,6 +3471,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 #ifdef DEBUG
       printf ("DEBUG: do_search_interpolation_method_spmap "
                       "comm_recv_callback b) tags.header_spmap_2_exchange 1\n");
+      fflush(stdout);
 #endif
       yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
                                method_spmap->tags.header_spmap_2_exchange,
@@ -3516,6 +3506,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 #ifdef DEBUG
         printf ("DEBUG: do_search_interpolation_method_spmap "
                        "yac_comm_bsend tags.header_spmap_1_exchange %d, size 2\n",i);
+        fflush(stdout);
 #endif
         yac_comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
                        method_spmap->tags.header_spmap_1_exchange, domain_comm );
@@ -3523,22 +3514,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    }
 
    if ( num_sends > 0) free (send_msg);
-
-   // receive first header to get the length of data, all
-   // following header messages are received inside recv_callback_spmap_targets
-   // for a well defined source use receives_rank_list[0], note
-   // that these are currently freed and not available.
-
-   if ( num_receives > 0 ) {
-#ifdef DEBUG
-     printf ("DEBUG: do_search_interpolation_method_spmap "
-                     "comm_recv_callback tags.header_spmap_1_exchange 2\n");
-#endif
-     yac_comm_recv_callback ( 2, COMM_UINT, COMM_ANYSOURCE,
-                              method_spmap->tags.header_spmap_1_exchange,
-                              domain_comm, user_data, recv_callback_spmap_targets, NULL,
-                              MSG_PRIO_HIGH );
-   }
 
    // do_search_final_spmap and do_search_spmap_continue
    // are called by the callback function in case
