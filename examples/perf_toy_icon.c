@@ -204,7 +204,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON: Time for initialisation %f\n", time ); 
+  //printf ("ICON: Time for initialisation %f\n", time ); 
 
   /* Search. */
 
@@ -218,9 +218,10 @@ int main () {
 
   yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
 
+  MPI_Barrier(MPI_COMM_WORLD);
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON: Time for search %f\n", time ); 
+  if (rank == 0) printf ("%d ICON: Time for search %f\n", size, time ); 
 
   double * conserv_in = malloc(nbr_cells * sizeof(*conserv_in));
 
@@ -269,7 +270,13 @@ int main () {
 
   MPI_Barrier(MPI_COMM_WORLD);
 
-  tic=MPI_Wtime();
+  {
+    double *domain_data[1];
+    double **collection_data[1] = {domain_data};
+
+    domain_data[0] = conserv_in;
+    yac_cget(field_ids[1], 1, collection_data, &info, &err);
+  }
 
   {
     double *point_set_data[1];
@@ -280,17 +287,35 @@ int main () {
     yac_cput(field_ids[0], 1, collection_data, &info, &err);
   }
 
-  {
-    double *domain_data[1];
-    double **collection_data[1] = {domain_data};
+  MPI_Barrier(MPI_COMM_WORLD);
 
-    domain_data[0] = conserv_in;
-    yac_cget(field_ids[1], 1, collection_data, &info, &err);
+  tic=MPI_Wtime();
+
+  for (unsigned i = 0; i < 1000*100; ++i) {
+    MPI_Barrier(MPI_COMM_WORLD);
+    {
+      double *point_set_data[1];
+      double **domain_data[1] = {point_set_data};
+      double ***collection_data[1] = {domain_data};
+
+      point_set_data[0] = cell_out;
+      yac_cput(field_ids[0], 1, collection_data, &info, &err);
+    }
+
+    {
+      double *domain_data[1];
+      double **collection_data[1] = {domain_data};
+
+      domain_data[0] = conserv_in;
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
+    }
   }
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON: Time for ping-pong %f\n", time );
+  if (rank == 0) printf ("%d ICON: Time for ping-pong %f\n", size, time / (double)(100) );
 
 #ifdef VTK_OUTPUT
   //----------------------------------------------------------

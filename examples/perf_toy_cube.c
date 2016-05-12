@@ -197,7 +197,7 @@ int main () {
   
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("CUBE: Time for initialisation %f\n", time ); 
+  // printf ("CUBE: Time for initialisation %f\n", time ); 
 
   /* Search. */
 
@@ -211,9 +211,10 @@ int main () {
 
   yac_csearch(1, &comp_id, nbr_fields, field_ids, &ierror);
 
+  MPI_Barrier(MPI_COMM_WORLD);
   toc=MPI_Wtime();
   time = toc-tic;
-  printf("CUBE: Time for search %f\n", time ); 
+  //printf("CUBE: Time for search %f\n", time ); 
 
   double * conserv_in = malloc(nbr_cells * sizeof(*conserv_in));
 
@@ -229,8 +230,6 @@ int main () {
     cell_out[i] = sin(x_center[i] * 2 * rad) * cos(y_center[i] * 3 * rad);
 
   MPI_Barrier(MPI_COMM_WORLD);
-
-  tic=MPI_Wtime();
 
   {
     double *point_set_data[1];
@@ -249,9 +248,29 @@ int main () {
     yac_cget(field_ids[0], 1, collection_data, &info, &err);
   }
 
-  toc=MPI_Wtime();
-  time = toc-tic;
-  printf ("CUBE: Time for ping-pong %f\n", time );
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  for (unsigned i = 0; i < 1000*100; ++i) {
+    MPI_Barrier(MPI_COMM_WORLD);
+    {
+      double *domain_data[1];
+      double **collection_data[1] = {domain_data};
+
+      domain_data[0] = conserv_in;
+      yac_cget(field_ids[0], 1, collection_data, &info, &err);
+    }
+
+    {
+      double *point_set_data[1];
+      double **domain_data[1] = {point_set_data};
+      double ***collection_data[1] = {domain_data};
+
+      point_set_data[0] = cell_out;
+      yac_cput(field_ids[1], 1, collection_data, &info, &err);
+    }
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
 
 #ifdef VTK_OUTPUT
   //----------------------------------------------------------
