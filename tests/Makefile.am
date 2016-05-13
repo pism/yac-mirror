@@ -33,7 +33,6 @@ test_PROGRAMS_ =                                    \
         test_interpolation_method_conserv.x         \
         test_interpolation_method_file.x            \
         test_interpolation_method_patch.x           \
-        test_interpolation_method_patch.x           \
         test_interpolation_method_patch_smooth.x    \
         test_interpolation_method_spmap.x           \
         test_interpolation_method_nnn.x             \
