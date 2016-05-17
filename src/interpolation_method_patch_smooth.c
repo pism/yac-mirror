@@ -1066,8 +1066,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   unsigned PT_size = 0;
   unsigned PT_maxsize = 0;
 
-  // double *PT_target;
-  // unsigned PT_target_maxsize = 0;
 
   abscissa              = malloc ( abscissa_maxsize * sizeof(*abscissa) );
   abscissa_3d           = malloc ( abscissa_maxsize * sizeof(*abscissa_3d) );
@@ -1076,7 +1074,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   polygon               = malloc ( polygon_maxsize * sizeof(*polygon) );
   num_total_gausspoints = malloc ( gausspoints_maxsize * sizeof(*num_total_gausspoints) );
   PT                    = malloc ( PT_maxsize * sizeof(*PT) );
-  // PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
 
 
   if ( data->weight_provenance == NULL ) {
@@ -1245,7 +1242,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         // other source processes handle this cell -> we cannot deal with it
 
         // use target location as reference point (x0, y0, z0) in set_polynomial_terms
-        // for getting PT (and PT_target).
+        // for getting PT
 
         double target_xyz[3];
         LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
@@ -1256,16 +1253,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
         yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
-
-        /* 2nd) Get the polynomial for the target point
-
-           ENSURE_ARRAY_SIZE ( PT_target, PT_target_maxsize, num_coeff);
-
-           set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
-
-           This way PT_target is 1.0 for PT_target[0], else 0.0 and we do not need it anymore.
-
-        */
 
         /* 3rd) Get the weights for the target point */
 
@@ -1283,7 +1270,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   }
 
   free(PT);
-  // free(PT_target);
   free(abscissa);
   free(abscissa_3d);
   free(polygon);
