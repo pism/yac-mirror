@@ -1254,7 +1254,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
-        /* 3rd) Get the weights for the target point */
+        /* 2rd) Get the weights for the target point */
 
         data->weight_provenance[n].weight =
               malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
