@@ -1,5 +1,5 @@
 /**
- * @file test_interpolation_method_patch.c
+ * @file test_interpolation_method_patch_smooth.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -45,7 +45,7 @@
 #include "communicator_local.h"
 #include "domain.h"
 #include "global_search.h"
-#include "interpolation_method_patch.h"
+#include "interpolation_method_patch_smooth.h"
 #include "utils.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
@@ -130,12 +130,14 @@ int main (void) {
 
       struct grid * grid_tgt;
 
-      unsigned num_cells_tgt[2] = {1,1};
-      unsigned cyclic_tgt[2] = {0,0};
+      unsigned num_cells_tgt[2]         = {1,1};
+      unsigned cyclic_tgt[2]            = {0,0};
 
-      double coordinates_x_tgt[2] = {-0.5*rad,0.5*rad};
-      double coordinates_y_tgt[2] = {-0.5*rad,0.5*rad};
+      /* vertices */
+      double coordinates_x_tgt[2]       = {-0.5*rad,0.5*rad};
+      double coordinates_y_tgt[2]       = {-0.5*rad,0.5*rad};
 
+      /* cell centers */
       double coordinates_x_tgt_point[1] = {0.0*rad};
       double coordinates_y_tgt_point[1] = {0.0*rad};
 
@@ -143,10 +145,10 @@ int main (void) {
 
       struct subdomain subdomain_tgt;
 
-      int global_corner_ids_tgt[4] = {0,1,2,3};
+      int global_corner_ids_tgt[4]      = {0,1,2,3};
       unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
-      int global_cell_ids_tgt[1] = {0};
-      unsigned cell_is_on_rank_tgt[1] = {-1};
+      int global_cell_ids_tgt[1]        = {0};
+      unsigned cell_is_on_rank_tgt[1]   = {-1};
 
       yac_init_subdomain_unstruct( &subdomain_tgt, grid_tgt, comm_named_tgt,
                                    global_corner_ids_tgt, corner_is_on_rank_tgt,
@@ -197,26 +199,26 @@ int main (void) {
       // test generation of interpolation method
       //----------------------------------------
 
-      struct interpolation_method * method_patch;
+      struct interpolation_method * method_patch_smooth;
 
-      unsigned extend_source_patch = 1;
+      unsigned extend_source_patch_smooth = 1;
       unsigned allow_extrapolation = 1;
 
       for ( unsigned polynom_order = 0; polynom_order < 4; ++polynom_order ) {
         for ( unsigned gauss_order = 1; gauss_order < 8; ++gauss_order ) {
 
-          method_patch =
-            yac_new_interpolation_method_patch(search[0], &l_domain_src,
+          method_patch_smooth =
+            yac_new_interpolation_method_patch_smooth(search[0], &l_domain_src,
                                            "patch stack", &point_sets, NULL, 1,
                                            polynom_order, gauss_order,
-                                           extend_source_patch,
+                                           extend_source_patch_smooth,
                                            allow_extrapolation, 0);
 
           //----------
           // do search
           //----------
 
-          struct interpolation_method * method_stack[2] = {method_patch, NULL};
+          struct interpolation_method * method_stack[2] = {method_patch_smooth, NULL};
           struct interpolation_plan_element * interpolation_plan_element_stack[2] = {NULL, NULL};
           int global_ids[1] = {0};
           unsigned num_points = 1;
@@ -464,26 +466,26 @@ int main (void) {
       // test generation of interpolation method
       //----------------------------------------
 
-      struct interpolation_method * method_patch[2];
+      struct interpolation_method * method_patch_smooth[2];
 
       unsigned polynom_order = 3;
       unsigned gauss_order = 3;
-      unsigned extend_source_patch = 1;
+      unsigned extend_source_patch_smooth = 1;
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < 2; ++i)
-        method_patch[i] =
-          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
+        method_patch_smooth[i] =
+          yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
-                                         extend_source_patch,
+                                         extend_source_patch_smooth,
                                          allow_extrapolation, 0 );
 
       //----------
       // do search
       //----------
 
-      struct interpolation_method * method_stack[2][2] = {{method_patch[0], NULL},{method_patch[1], NULL}};
+      struct interpolation_method * method_stack[2][2] = {{method_patch_smooth[0], NULL},{method_patch_smooth[1], NULL}};
       struct interpolation_plan_element * interpolation_plan_element_stack[2][2] = {{NULL, NULL},{NULL, NULL}};
       int global_ids[2][1] = {{0},{0}};
       unsigned num_points = 1;
@@ -803,28 +805,28 @@ int main (void) {
       // test generation of interpolation method
       //----------------------------------------
 
-      struct interpolation_method * method_patch[NUM_SRC];
+      struct interpolation_method * method_patch_smooth[NUM_SRC];
 
       unsigned polynom_order = 3;
       unsigned gauss_order   = 3;
-      unsigned extend_source_patch = 1;
+      unsigned extend_source_patch_smooth = 1;
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < NUM_SRC; ++i)
-        method_patch[i] =
-          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
+        method_patch_smooth[i] =
+          yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
-                                         extend_source_patch,
+                                         extend_source_patch_smooth,
                                          allow_extrapolation, 0 );
 
       //----------
       // do search
       //----------
 
-      struct interpolation_method * method_stack[NUM_SRC][2] = {{method_patch[0], NULL},
-                                                                {method_patch[1], NULL},
-                                                                {method_patch[2], NULL}};
+      struct interpolation_method * method_stack[NUM_SRC][2] = {{method_patch_smooth[0], NULL},
+                                                                {method_patch_smooth[1], NULL},
+                                                                {method_patch_smooth[2], NULL}};
 
       struct interpolation_plan_element * interpolation_plan_element_stack[NUM_SRC][2] =
          {{NULL, NULL},{NULL, NULL},{NULL, NULL}};
@@ -1173,19 +1175,19 @@ int main (void) {
       // test generation of interpolation method
       //----------------------------------------
 
-      struct interpolation_method * method_patch[NUM_SRC];
+      struct interpolation_method * method_patch_smooth[NUM_SRC];
 
       unsigned polynom_order = 3;
       unsigned gauss_order   = 3;
-      unsigned extend_source_patch = 1;
+      unsigned extend_source_patch_smooth = 1;
       unsigned allow_extrapolation = 1;
 
       for (int i = 0; i < NUM_SRC; ++i)
-        method_patch[i] =
-          yac_new_interpolation_method_patch(search[i], &l_domain_src[i],
+        method_patch_smooth[i] =
+          yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
                                          polynom_order, gauss_order,
-                                         extend_source_patch,
+                                         extend_source_patch_smooth,
                                          allow_extrapolation, 0);
 
       //----------
@@ -1196,7 +1198,7 @@ int main (void) {
       struct interpolation_plan_element * interpolation_plan_element_stack[NUM_SRC][2];
 
       for (int i = 0; i < NUM_SRC; ++i) {
-        method_stack[i][0] = method_patch[i];
+        method_stack[i][0] = method_patch_smooth[i];
         method_stack[i][1] = NULL;
         interpolation_plan_element_stack[i][0] = NULL;
         interpolation_plan_element_stack[i][1] = NULL;
