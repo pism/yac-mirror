@@ -153,9 +153,9 @@ struct interpolation_method_spmap {
  */
 
 enum source_cell_status {
-        CANDIDATE = 0,                        //!< a target was found but another request is forwarded
-        FOUND     = 1,                        //!< a target was found for the source cell
-        EMPTY     = 2                         //!< no target available for the source cell
+        EMPTY     = 0,                        //!< no target available for the source cell
+        CANDIDATE = 1,                        //!< initial value, a target was found but another request is forwarded
+        FOUND     = 2,                        //!< a target was found for the source cell
 } source_cell_status;
 
 struct target_cell_results {
@@ -1113,7 +1113,7 @@ pack_and_send_forward_request ( struct tgt_forward_search_data * tgt_forward_sea
 // -----------------------------------------------------------------------------
 
 static void
-pack_and_send_reply_request ( struct tgt_reply_search_data tgt_reply_search_data,
+pack_and_send_reply_results ( struct tgt_reply_search_data tgt_reply_search_data,
                               struct search_data_spmap * data ) {
 
   struct interpolation_method_spmap * method;
@@ -1799,6 +1799,294 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
  * have been received. Data are unpacked and assigned to the target.
  */
 
+// -----------------------------------------------------------------------------
+
+/**
+ * callback routine to process a search request. It checks on the requested
+ * source process whether this owns a target cell which is located closer
+ * to the source than the one identified so far.
+ *
+ */
+
+static void
+recv_search_request_cont_callback(struct communicator * comm,
+                                  struct comm_message msg,
+                                  void * user_data) {
+
+  struct temp_forward_search_data * temp_data =
+     (struct temp_forward_search_data *)user_data;
+
+  struct search_data_spmap * data = temp_data->data;
+
+  unsigned num_src_points = temp_data->num_src_points;
+
+  free(temp_data);
+
+  struct interpolation_method_spmap * method =
+     (struct interpolation_method_spmap *)(data->method_stack[0]);
+
+  void * recv_buffer = msg.buffer;
+  unsigned recv_buffer_size = msg.count;
+  int position = 0;
+
+  // TODO: make more functions to avoid redundant code (e.g. unpack)
+
+  // unpack data
+
+  unsigned * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
+  unsigned * global_target_ids = malloc ( num_src_points * sizeof(global_target_ids) );
+  int * native_rank       = malloc ( num_src_points * sizeof(native_rank) );
+  int * sending_rank      = malloc ( num_src_points * sizeof(sending_rank) );
+  int * status_array      = malloc ( num_src_points * sizeof(status_array) );
+  double * max_distance   = malloc ( num_src_points * sizeof(max_distance) );
+  double * source_x_coord = malloc ( num_src_points * sizeof(source_x_coord) );
+  double * source_y_coord = malloc ( num_src_points * sizeof(source_y_coord) );
+
+#ifdef DEBUG
+  printf ("DEBUG: recv_search_request_cont_callback recv_buffer_size %d %d\n",
+                  recv_buffer_size, num_src_points);
+#endif
+  for ( unsigned m = 0; m < num_src_points; ++m ) {
+
+      // global source cell ID
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_source_ids[m]), 1,
+                      COMM_UINT, comm);
+
+      // global target cell ID
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_target_ids[m]), 1,
+                      COMM_UINT, comm);
+
+      // native rank of source cell
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(native_rank[m]), 1,
+                      COMM_INT, comm);
+
+      // rank from which the request was coming
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(sending_rank[m]), 1,
+                      COMM_INT, comm);
+
+      // current distance to target to beat
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(max_distance[m]), 1,
+                      COMM_DBLE, comm);
+
+      // source x coordinate
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(source_x_coord[m]), 1,
+                      COMM_DBLE, comm);
+
+      // source y coordinate
+      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(source_y_coord[m]), 1,
+                      COMM_DBLE, comm);
+  }
+
+  struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
+  int comm_rank = yac_get_comm_rank(domain_comm);
+
+  for ( unsigned m = 0; m < num_src_points; ++m )
+    status_array[m] = EMPTY;
+
+  // check received sources with locally available target cells
+
+#ifdef DEBUG
+  printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n",
+                  data->size_of_target_list);
+#endif
+
+  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
+      if ( data->target_list[n].source == NULL ) {
+           data->target_list[n].source_size = 0;
+           data->target_list[n].num_sources = 0;
+      }
+  }
+
+  unsigned in_list = 0;
+  unsigned n_target = 0;
+
+  for ( unsigned m = 0; m < num_src_points; ++m ) {
+
+      double source_xyz[3];
+      LLtoXYZ( source_x_coord[m], source_y_coord[m], source_xyz );
+
+      unsigned store_new_cell = 0;
+      struct target_cell_results src_cell;
+
+      src_cell.distance = max_distance[m];
+
+      for (unsigned n = 0; n < data->size_of_target_list; ++n )
+          for ( unsigned num_source = 0; num_source < data->target_list[n].num_sources; ++num_source )
+              if ( !in_list ) in_list = data->target_list[n].source[num_source].global_source_id == global_source_ids[m];
+
+      if ( !in_list ) {
+
+          for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
+
+              double target_xyz[3];
+              LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
+
+              double distance = get_vector_angle ( source_xyz, target_xyz );
+#ifdef DEBUG
+              printf ("DEBUG: recv_search_request_cont_callback distance %f %f, ID %d %d\n",
+                      max_distance[m], distance,
+                      data->target_list[n].global_target_id,
+                      global_source_ids[m]);
+#endif
+              if ( src_cell.distance > distance ||
+                 ( src_cell.distance == distance &&
+                   data->target_list[n].global_target_id < global_target_ids[m] ) ) {
+
+                  src_cell.is_local = 0;
+                  src_cell.local_source_id = -1;
+                  src_cell.subdomain_id = -1;
+                  src_cell.global_source_id = global_source_ids[m];
+                  src_cell.native_rank = native_rank[m];
+                  src_cell.rank = -1;
+                  src_cell.distance = distance;
+                  src_cell.status = FOUND;
+                  src_cell.coordinate_x = source_x_coord[m];
+                  src_cell.coordinate_y = source_y_coord[m];
+
+                  status_array[m] = src_cell.status;
+                  max_distance[m] = distance;
+
+                  store_new_cell = 1;
+                  n_target = n;
+              }
+          }
+      }
+
+      if ( store_new_cell ) {
+
+          unsigned num_sources = data->target_list[n_target].num_sources;
+          unsigned source_size = data->target_list[n_target].source_size;
+
+          ENSURE_ARRAY_SIZE ( data->target_list[n_target].source,
+                              source_size,
+                              num_sources+1 );
+#ifdef DEBUG
+          printf ("DEBUG: recv_search_request_cont_callback "
+              "store new target %d for source cell %d in list %d\n",
+              data->target_list[n_target].global_target_id,
+              src_cell.global_source_id, n_target);
+#endif
+          data->target_list[n_target].source[num_sources] = src_cell;
+
+          data->target_list[n_target].num_sources++;
+          data->target_list[n_target].source_size = source_size;
+      }
+  }
+
+  // inform sender of request about results (FOUND or EMPTY)
+
+  struct tgt_reply_search_data tgt_reply_search_data;
+
+  tgt_reply_search_data.num_remote_ranks = 1;
+  tgt_reply_search_data.remote_ranks_array_size = 1;
+  tgt_reply_search_data.remote_ranks = malloc ( 1 * sizeof(*(tgt_reply_search_data.remote_ranks)) );
+
+  tgt_reply_search_data.remote_ranks[0].sending_rank = sending_rank[0];
+
+  for ( unsigned m = 1; m < num_src_points; ++m ) {
+
+      if ( sending_rank[m-1] != sending_rank[m] )
+        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
+                                   "inconsistent ranks\n", __FILE__, __LINE__);
+      // consider only remote ranks
+      if ( comm_rank == sending_rank[m] )
+        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
+                                   "not prepared to communicate with oneself\n", __FILE__, __LINE__);
+  }
+
+  tgt_reply_search_data.remote_ranks[0].native_rank = native_rank[0];
+
+  tgt_reply_search_data.remote_ranks[0].num_source_cells       = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].global_source_ids_size = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].distance_size          = num_src_points;
+  tgt_reply_search_data.remote_ranks[0].status_size            = num_src_points;
+
+  tgt_reply_search_data.remote_ranks[0].global_source_ids =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].global_source_ids)) );
+  tgt_reply_search_data.remote_ranks[0].distance =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].distance)) );
+  tgt_reply_search_data.remote_ranks[0].status =
+      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].status)) );
+
+  for ( unsigned m = 0; m < num_src_points; ++m ) {
+      tgt_reply_search_data.remote_ranks[0].distance[m]          = max_distance[m];
+      tgt_reply_search_data.remote_ranks[0].global_source_ids[m] = global_source_ids[m];
+      tgt_reply_search_data.remote_ranks[0].status[m]            = status_array[m];
+  }
+
+  pack_and_send_reply_results ( tgt_reply_search_data, data );
+
+  // free local memory
+
+  free(global_source_ids);
+  free(global_target_ids);
+  free(native_rank);
+  free(sending_rank);
+  free(status_array);
+  free(max_distance);
+  free(source_x_coord);
+  free(source_y_coord);
+
+  for (unsigned l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l) {
+      free (tgt_reply_search_data.remote_ranks[l].distance);
+      free (tgt_reply_search_data.remote_ranks[l].global_source_ids);
+      free (tgt_reply_search_data.remote_ranks[l].status);
+  }
+  free (tgt_reply_search_data.remote_ranks);
+
+  // set up new request
+#ifdef DEBUG
+   printf ("DEBUG: recv_search_request_cont_callback "
+                   "calling set_up_recv_results_or_search_request_callback\n");
+#endif
+  set_up_recv_results_or_search_request_callback ( method, data );
+
+}
+
+/**
+ * callback routine that receives and processes a forwarded search requests
+ */
+
+static void
+recv_search_request_callback(struct communicator * comm,
+                             struct comm_message msg,
+                             void * user_data) {
+
+   struct search_data_spmap * data =
+      (struct search_data_spmap *)user_data;
+   struct interpolation_method_spmap * method =
+      (struct interpolation_method_spmap *)(data->method_stack[0]);
+
+   struct temp_forward_search_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+   unsigned buffer_size = ((unsigned *)(msg.buffer))[0];
+   unsigned num_src_points = ((unsigned *)(msg.buffer))[1];
+
+#ifdef DEBUG
+   printf ("DEBUG: recv_search_request_callback msg.buffer %d %d \n",
+                   ((unsigned *)(msg.buffer))[0], num_src_points);
+#endif
+
+   temp_data->data = data;
+   temp_data->num_src_points = num_src_points;
+
+#ifdef DEBUG
+   printf ("DEBUG: recv_search_request_callback tags.spmap_forward_search %d\n",
+                   buffer_size);
+#endif
+   yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
+                          method->tags.spmap_forward_search, comm, temp_data,
+                          recv_search_request_cont_callback, NULL,
+                          MSG_PRIO_HIGH);
+}
+
+// -----------------------------------------------------------------------------
+
+/**
+ * this is a callback routine, which is called once the results from a forwarded
+ * have been received
+ */
+
 static void
 recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                            void * user_data) {
@@ -1895,313 +2183,6 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 #endif
    set_up_recv_results_or_search_request_callback(method, data);
 }
-
-// -----------------------------------------------------------------------------
-
-/**
- * callback routine to process a search request. It checks on the requested
- * source process whether this owns a target cell which is located closer
- * to the source than the one identified so far.
- *
- */
-
-static void
-recv_search_request_cont_callback(struct communicator * comm,
-                                  struct comm_message msg,
-                                  void * user_data) {
-
-  struct temp_forward_search_data * temp_data =
-     (struct temp_forward_search_data *)user_data;
-
-  struct search_data_spmap * data = temp_data->data;
-
-  unsigned num_src_points = temp_data->num_src_points;
-
-  free(temp_data);
-
-  struct interpolation_method_spmap * method =
-     (struct interpolation_method_spmap *)(data->method_stack[0]);
-
-  void * recv_buffer = msg.buffer;
-  unsigned recv_buffer_size = msg.count;
-  int position = 0;
-
-  // TODO: make more functions to avoid redundant code (e.g. unpack)
-
-  // unpack data
-
-  unsigned * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
-  unsigned * global_target_ids = malloc ( num_src_points * sizeof(global_target_ids) );
-  int * native_rank       = malloc ( num_src_points * sizeof(native_rank) );
-  int * sending_rank      = malloc ( num_src_points * sizeof(sending_rank) );
-  int * status_array      = malloc ( num_src_points * sizeof(status_array) );
-  double * max_distance   = malloc ( num_src_points * sizeof(max_distance) );
-  double * source_x_coord = malloc ( num_src_points * sizeof(source_x_coord) );
-  double * source_y_coord = malloc ( num_src_points * sizeof(source_y_coord) );
-
-#ifdef DEBUG
-  printf ("DEBUG: recv_search_request_cont_callback recv_buffer_size %d %d\n",
-                  recv_buffer_size, num_src_points);
-#endif
-  for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-      // global source cell ID
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_source_ids[m]), 1,
-                      COMM_UINT, comm);
-
-      // global target cell ID
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_target_ids[m]), 1,
-                      COMM_UINT, comm);
-
-      // native rank of source cell
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(native_rank[m]), 1,
-                      COMM_INT, comm);
-
-      // rank from which the request was coming
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(sending_rank[m]), 1,
-                      COMM_INT, comm);
-
-      // current distance to target to beat
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(max_distance[m]), 1,
-                      COMM_DBLE, comm);
-
-      // source x coordinate
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(source_x_coord[m]), 1,
-                      COMM_DBLE, comm);
-
-      // source y coordinate
-      yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(source_y_coord[m]), 1,
-                      COMM_DBLE, comm);
-  }
-
-  struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
-  int comm_rank = yac_get_comm_rank(domain_comm);
-
-  for ( unsigned m = 0; m < num_src_points; ++m )
-    status_array[m] = EMPTY;
-
-  // check received sources with locally available target cells
-
-  struct tgt_forward_search_data * tgt_forward_search_data;
-  tgt_forward_search_data = malloc( 1 * sizeof(*tgt_forward_search_data));
-
-  tgt_forward_search_data->num_remote_ranks = 0;
-  tgt_forward_search_data->remote_ranks_array_size = 0;
-  tgt_forward_search_data->remote_ranks = NULL;
-
-  struct tgt_reply_search_data tgt_reply_search_data;
-
-#ifdef DEBUG
-  printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n",
-                  data->size_of_target_list);
-#endif
-
-  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
-      if ( data->target_list[n].source == NULL ) {
-           data->target_list[n].source_size = 0;
-           data->target_list[n].num_sources = 0;
-      }
-  }
-
-  unsigned in_list = 0;
-  unsigned n_target = 0;
-
-  for ( unsigned m = 0; m < num_src_points; ++m ) {
-
-      double source_xyz[3];
-      LLtoXYZ( source_x_coord[m], source_y_coord[m], source_xyz );
-
-      unsigned store_new_cell = 0;
-      struct target_cell_results src_cell;
-
-      src_cell.distance = max_distance[m];
-
-      for (unsigned n = 0; n < data->size_of_target_list; ++n )
-          for ( unsigned num_source = 0; num_source < data->target_list[n].num_sources; ++num_source )
-              if ( !in_list ) in_list = data->target_list[n].source[num_source].global_source_id == global_source_ids[m];
-
-      if ( !in_list ) {
-
-          for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
-
-              double target_xyz[3];
-              LLtoXYZ( data->target_x_coord[n], data->target_y_coord[n], target_xyz );
-
-              double distance = get_vector_angle ( source_xyz, target_xyz );
-#ifdef DEBUG
-              printf ("DEBUG: recv_search_request_cont_callback distance %f %f, ID %d %d\n",
-                      max_distance[m], distance,
-                      data->target_list[n].global_target_id,
-                      global_source_ids[m]);
-#endif
-              if ( src_cell.distance > distance ||
-                 ( src_cell.distance == distance &&
-                   data->target_list[n].global_target_id < global_target_ids[m] ) ) {
-
-                  src_cell.is_local = 0;
-                  src_cell.local_source_id = -1;
-                  src_cell.subdomain_id = -1;
-                  src_cell.global_source_id = global_source_ids[m];
-                  src_cell.native_rank = native_rank[m];
-                  src_cell.rank = -1;
-                  src_cell.distance = distance;
-                  src_cell.status = FOUND;
-                  src_cell.coordinate_x = source_x_coord[m];
-                  src_cell.coordinate_y = source_y_coord[m];
-
-                  status_array[m] = src_cell.status;
-                  max_distance[m] = distance;
-
-                  store_new_cell = 1;
-                  n_target = n;
-              }
-          }
-      }
-
-      if ( store_new_cell ) {
-
-          unsigned num_sources = data->target_list[n_target].num_sources;
-          unsigned source_size = data->target_list[n_target].source_size;
-
-          ENSURE_ARRAY_SIZE ( data->target_list[n_target].source,
-                              source_size,
-                              num_sources+1 );
-#ifdef DEBUG
-          printf ("DEBUG: recv_search_request_cont_callback "
-              "store new target %d for source cell %d in list %d\n",
-              data->target_list[n_target].global_target_id,
-              src_cell.global_source_id, n_target);
-#endif
-          data->target_list[n_target].source[num_sources] = src_cell;
-
-          data->target_list[n_target].num_sources++;
-          data->target_list[n_target].source_size = source_size;
-      }
-  }
-
-  // inform sender of request about results (FOUND or EMPTY)
-
-  tgt_reply_search_data.num_remote_ranks = 1;
-  tgt_reply_search_data.remote_ranks_array_size = 1;
-  tgt_reply_search_data.remote_ranks = malloc ( 1 * sizeof(*(tgt_reply_search_data.remote_ranks)) );
-
-  tgt_reply_search_data.remote_ranks[0].sending_rank = sending_rank[0];
-
-  for ( unsigned m = 1; m < num_src_points; ++m ) {
-
-      if ( sending_rank[m-1] != sending_rank[m] )
-        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
-                                   "inconsistent ranks\n", __FILE__, __LINE__);
-      // consider only remote ranks
-      if ( comm_rank == sending_rank[m] )
-        yac_internal_abort_message("ERROR(recv_search_request_cont_callback): "
-                                   "not prepared to communicate with oneself\n", __FILE__, __LINE__);
-  }
-
-  tgt_reply_search_data.remote_ranks[0].native_rank = native_rank[0];
-
-  tgt_reply_search_data.remote_ranks[0].num_source_cells       = num_src_points;
-  tgt_reply_search_data.remote_ranks[0].global_source_ids_size = num_src_points;
-  tgt_reply_search_data.remote_ranks[0].distance_size          = num_src_points;
-  tgt_reply_search_data.remote_ranks[0].status_size            = num_src_points;
-
-  tgt_reply_search_data.remote_ranks[0].global_source_ids =
-      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].global_source_ids)) );
-  tgt_reply_search_data.remote_ranks[0].distance =
-      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].distance)) );
-  tgt_reply_search_data.remote_ranks[0].status =
-      malloc ( num_src_points * sizeof(*(tgt_reply_search_data.remote_ranks[0].status)) );
-
-  for ( unsigned m = 0; m < num_src_points; ++m ) {
-      tgt_reply_search_data.remote_ranks[0].distance[m]          = max_distance[m];
-      tgt_reply_search_data.remote_ranks[0].global_source_ids[m] = global_source_ids[m];
-      tgt_reply_search_data.remote_ranks[0].status[m]            = status_array[m];
-  }
-
-  pack_and_send_reply_request ( tgt_reply_search_data, data );
-
-  // free local memory
-
-  free(global_source_ids);
-  free(global_target_ids);
-  free(native_rank);
-  free(sending_rank);
-  free(status_array);
-  free(max_distance);
-  free(source_x_coord);
-  free(source_y_coord);
-
-  for (unsigned l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l) {
-      free (tgt_forward_search_data->remote_ranks[l].global_source_ids);
-      free (tgt_forward_search_data->remote_ranks[l].global_target_ids);
-      free (tgt_forward_search_data->remote_ranks[l].native_rank);
-      free (tgt_forward_search_data->remote_ranks[l].sending_rank);
-      free (tgt_forward_search_data->remote_ranks[l].max_distance);
-      free (tgt_forward_search_data->remote_ranks[l].source_x_coord);
-      free (tgt_forward_search_data->remote_ranks[l].source_y_coord);
-  }
-  free (tgt_forward_search_data->remote_ranks);
-  free (tgt_forward_search_data);
-
-  for (unsigned l = 0; l < tgt_reply_search_data.num_remote_ranks; ++l) {
-      free (tgt_reply_search_data.remote_ranks[l].distance);
-      free (tgt_reply_search_data.remote_ranks[l].global_source_ids);
-      free (tgt_reply_search_data.remote_ranks[l].status);
-  }
-  free (tgt_reply_search_data.remote_ranks);
-
-  // set up new request
-#ifdef DEBUG
-   printf ("DEBUG: recv_search_request_cont_callback "
-                   "calling set_up_recv_results_or_search_request_callback\n");
-#endif
-  set_up_recv_results_or_search_request_callback ( method, data );
-
-}
-
-/**
- * callback routine that receives and processes a forwarded search requests
- */
-
-static void
-recv_search_request_callback(struct communicator * comm,
-                             struct comm_message msg,
-                             void * user_data) {
-
-   struct search_data_spmap * data =
-      (struct search_data_spmap *)user_data;
-   struct interpolation_method_spmap * method =
-      (struct interpolation_method_spmap *)(data->method_stack[0]);
-
-   struct temp_forward_search_data * temp_data = malloc(1 * sizeof(*temp_data));
-
-   unsigned buffer_size = ((unsigned *)(msg.buffer))[0];
-   unsigned num_src_points = ((unsigned *)(msg.buffer))[1];
-
-#ifdef DEBUG
-   printf ("DEBUG: recv_search_request_callback msg.buffer %d %d \n",
-                   ((unsigned *)(msg.buffer))[0], num_src_points);
-#endif
-
-   temp_data->data = data;
-   temp_data->num_src_points = num_src_points;
-
-#ifdef DEBUG
-   printf ("DEBUG: recv_search_request_callback tags.spmap_forward_search %d\n",
-                   buffer_size);
-#endif
-   yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
-                          method->tags.spmap_forward_search, comm, temp_data,
-                          recv_search_request_cont_callback, NULL,
-                          MSG_PRIO_HIGH);
-}
-
-// -----------------------------------------------------------------------------
-
-/**
- * this is a callback routine, which is called once the results from a forwarded
- * have been received
- */
 
 static void
 recv_results_callback(struct communicator * comm, struct comm_message msg,
@@ -2552,7 +2533,7 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
      }
   }
 
-  // send the next header message
+  // receive next header message
 
   // Even though the following part looks rather simple, you have to be really
   // careful when changing it!
