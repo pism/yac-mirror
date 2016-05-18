@@ -572,12 +572,12 @@ static void generate_cell_neigh_dep_curve2d(struct grid * grid) {
       }
 
       // if we only have one column of cells
-      if ((curve2d_grid->num_cells[0] == 1))
+      if (curve2d_grid->num_cells[0] == 1)
          temp_vaid_neigh &= ~(LORI + RIGHT + UPRI + LOLE + LEFT + UPLE);
             // deactivates left and right neighbours
 
       // if we only have one row of cells
-      if ((curve2d_grid->num_cells[1] == 1))
+      if (curve2d_grid->num_cells[1] == 1)
          temp_vaid_neigh &= ~(UPLE + UP + UPRI + LOLE + LOW + LORI);
             // deactivates lower and upper neighbours
 
