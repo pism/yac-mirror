@@ -63,6 +63,7 @@
 #include "search.h"
 #include "global_search.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 #include "patch_recovery.h"
 
 // -----------------------------------------------------------------------------
