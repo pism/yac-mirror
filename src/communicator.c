@@ -98,7 +98,7 @@ void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
            "tag %d\n", count, source, yac_get_comm_rank(comm), tag);
 #endif
 
-   if (priority < 0)
+   if ((int)priority < 0)
       yac_internal_abort_message("ERROR(comm_recv_callback): invalid priority",
                                  __FILE__, __LINE__);
 

@@ -217,7 +217,7 @@ yac_new_interpolation_method_avg_mask(struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): missing "
                                   "data points.", __FILE__, __LINE__);
 
-   if ((points_idx >= num_pointsets) || (points_idx < 0))
+   if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
       yac_internal_abort_message ("ERROR(new_interpolation_method_avg_mask): invalid "
                                   "points_idx.", __FILE__, __LINE__);
 

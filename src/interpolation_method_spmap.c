@@ -1612,7 +1612,7 @@ yac_new_interpolation_method_spmap_mask(struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_spmap): missing "
                                   "data points.", __FILE__, __LINE__);
 
-   if ((points_idx >= num_pointsets) || (points_idx < 0))
+   if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
       yac_internal_abort_message ("ERROR(new_interpolation_method_spmap): invalid "
                                   "points_idx.", __FILE__, __LINE__);
 
