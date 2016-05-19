@@ -55,7 +55,7 @@ struct grid * yac_get_point_grid(struct points * points) {
    if (points->point_grid == NULL) {
 
       switch (points->location) {
-      
+
          case (CELL):
          {
             points->point_grid = yac_generate_cell_grid(points->base_grid,
