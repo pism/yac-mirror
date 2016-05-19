@@ -140,7 +140,7 @@ struct overlap {
   struct grid_cell SourceCell;  //!< complete source cell info
 };
 
-//! contains all information the is relevant for the interpolation of a single
+//! contains all information that is relevant for the interpolation of a single
 //! target cell
 struct weight_provenance {
   int target_cell_id;           //!< id of the target cell
@@ -567,6 +567,8 @@ struct search_data_patch_smooth {
                                                   //!< interpolated by the local process
   double * x_coordinates;                         //!< x (centre) coordinates of the target cells
   double * y_coordinates;                         //!< y (centre) coordinates of the target cells
+  double ** x_corner_coordinates;                 //!< x (corner) coordinates of the target cells
+  double ** y_corner_coordinates;                 //!< y (corner) coordinates of the target cells
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the patch_recovery remapping interpolation method (this is
@@ -1262,6 +1264,8 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
                                   PT, data->weight_provenance[n].weight );
 
+        /* 3rd) Get the weights for all corner points of the target cell */
+
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
@@ -1624,6 +1628,11 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   unsigned temp_overlaps_size = 0;
   unsigned num_temp_overlaps = 0;
 
+  // local target cell structures
+  struct grid * grid;
+  struct grid_cell  TargetCell;
+  yac_init_grid_cell ( &TargetCell );
+
   // Loop over all target cells
 
   for (unsigned n = 0; n < num_cells; ++n ) {
@@ -1652,7 +1661,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
              __FILE__, __LINE__);
 
     // initialise the list of source cells
-    
+
     num_temp_overlaps = 0;
 
     for ( unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
@@ -1775,6 +1784,22 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
        yac_get_grid_cell(yac_get_subdomain_grid(*domain, temp_overlaps[i].subdomain_id ),
                          weight_provenance[n].overlaps[i].local_cell_id,
                          &(weight_provenance[n].overlaps[i].SourceCell));
+    }
+
+    // Build target cell to get its corner coordinates
+
+    grid = yac_get_subdomain_grid ( *source_target_relation->tgt_domain,
+                                    source_target_relation->tgt_subdomain_idx );
+
+    yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
+
+    for (unsigned i = 0; i < TargetCell.num_corners; ++i) {
+            double x_corner_buffer = yac_get_corner_x_coord(grid, i);
+            double y_corner_buffer = yac_get_corner_y_coord(grid, i);
+#ifdef VERBOSE
+            printf ( "x_corner_buffer:%g\n",x_corner_buffer );
+            printf ( "y_corner_buffer:%g\n",y_corner_buffer );
+#endif
     }
 
     // set up prerequisites for communication among source processes
