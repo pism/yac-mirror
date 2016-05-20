@@ -570,6 +570,7 @@ struct search_data_patch_smooth {
   double * y_coordinates;                         //!< y (centre) coordinates of the target cells
   double ** x_corner_coordinates;                 //!< x (corner) coordinates of the target cells
   double ** y_corner_coordinates;                 //!< y (corner) coordinates of the target cells
+  unsigned * num_corners;                         //!< number of corners per cell
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the patch_recovery remapping interpolation method (this is
@@ -1267,9 +1268,27 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         /* 3rd) Get the weights for all corner points of the target cell */
 
+        double ** corner_weights = (double **) malloc((data->num_corners[n])*sizeof(double *));
+#ifdef VERBOSE
+        printf ( "cell %i has %i corners\n",n,data->num_corners[n] );
+#endif
+        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+          corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
+          LLtoXYZ(data->x_corner_coordinates[n][corner], data->y_corner_coordinates[n][corner], target_xyz);
+          yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
+          yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
+                                    num_total_gausspoints, PT, corner_weights[corner] );
+#ifdef VERBOSE
+          for (unsigned k = 0; k < num_source_cells; ++k) {
+            printf ("cell[%i], corner[%i], source cell [%i], corner weights%f \n",n,corner,k,corner_weights[corner][k]);
+          }
+          printf ( "------ next corner -------\n" );
+#endif
+        }
+
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
-           printf ("weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
+           printf ("final source cell weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
      }
   }
@@ -1637,7 +1656,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
   // setup of search data object {{{
   struct search_data_patch_smooth * user_data;
-  user_data = malloc(1 * sizeof(*user_data));
+  user_data                       = malloc(1 * sizeof(*user_data));
+  user_data->num_corners          = (unsigned int *) malloc(num_cells*sizeof(unsigned int));
   user_data->x_corner_coordinates = (double **) malloc(num_cells*sizeof(double *));
   user_data->y_corner_coordinates = (double **) malloc(num_cells*sizeof(double *));
 #ifdef VERBOSE
@@ -1808,6 +1828,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
     user_data->x_corner_coordinates[n] = (double*) malloc(TargetCell.num_corners*sizeof(double));
     user_data->y_corner_coordinates[n] = (double*) malloc(TargetCell.num_corners*sizeof(double));
+    user_data->num_corners[n] = TargetCell.num_corners;
     for (int i = 0; i < TargetCell.num_corners; ++i) {
       user_data->x_corner_coordinates[n][i] = yac_get_corner_x_coord(grid, i);
       user_data->y_corner_coordinates[n][i] = yac_get_corner_y_coord(grid, i);
@@ -1817,6 +1838,9 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
       hasCorners = true;
 #endif
     } // for ( i < TargetCell.num_corners)
+#ifdef VERBOSE
+    printf ( "CORNER number[%d] : %d\n",n,user_data->num_corners[n] );
+#endif
 
     // set up prerequisites for communication among source processes
     //
@@ -1932,6 +1956,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   //already set up
   //user_data->x_corner_coordinates
   //user_data->y_corner_coordinates
+  //user_data->num_corners
   user_data->num_cells                           = num_cells;
   user_data->num_interpolated_cells              = num_interpolated_cells;
   user_data->num_patch_smooth_cells_messages_to_receive = num_receives;
