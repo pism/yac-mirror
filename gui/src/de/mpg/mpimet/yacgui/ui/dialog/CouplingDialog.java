@@ -16,7 +16,7 @@ import javax.swing.JTabbedPane;
 import de.mpg.mpimet.yacgui.controller.GuiController;
 import de.mpg.mpimet.yacgui.ui.CouplingGui;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationsTab;
-import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
+//import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.MoreTab;
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.TimestepTab;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
@@ -28,7 +28,7 @@ public class CouplingDialog extends JDialog {
 	
 	private static final String INTERPOLATION = "Interpolation";
 	private static final String TIMESTEP = "Timestep";
-	private static final String MORE = "More";
+	//private static final String MORE = "More";
 	
 	private static final String USE_AS_DEFAULT_LABEL = "Use these parameters as default";
 	private static final String FORGET_DEFAULT_LABEL = "Forget default parameters";
@@ -41,7 +41,7 @@ public class CouplingDialog extends JDialog {
 	
 	private InterpolationsTab interpolationsTab;
 	private TimestepTab timestepTab;
-	private MoreTab moreTab;
+	//private MoreTab moreTab;
 	private TransientCouple transientCouple;
 	private GuiController m_guiController;
 
@@ -56,12 +56,12 @@ public class CouplingDialog extends JDialog {
 		
 		interpolationsTab = new InterpolationsTab(dialogDescription, transientCouple);
 		timestepTab = new TimestepTab(dialogDescription, transientCouple, timestepUnit);
-		moreTab = new MoreTab(dialogDescription, transientCouple);
+		//moreTab = new MoreTab(dialogDescription, transientCouple);
 		
 		JTabbedPane tabbedPane = new JTabbedPane();
 		tabbedPane.addTab(INTERPOLATION, interpolationsTab);
 		tabbedPane.addTab(TIMESTEP, timestepTab);
-		tabbedPane.addTab(MORE, moreTab);
+		//tabbedPane.addTab(MORE, moreTab);
 		
 		// init model and controller
 		m_guiController = GuiController.getInstance();
@@ -115,7 +115,7 @@ public class CouplingDialog extends JDialog {
 					
 					interpolationsTab.loadParameters();
 					timestepTab.loadParameters();
-					moreTab.loadParameters();
+					//moreTab.loadParameters();
 				}
 			}
 		});
@@ -157,6 +157,6 @@ public class CouplingDialog extends JDialog {
 	public void collectAllParams() {
 		interpolationsTab.collectData();
 		timestepTab.collectData();
-		moreTab.collectData();
+		//moreTab.collectData();
 	}
 }
