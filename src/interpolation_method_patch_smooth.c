@@ -1280,7 +1280,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
                                     num_total_gausspoints, PT, corner_weights[corner] );
 #ifdef VERBOSE
           for (unsigned k = 0; k < num_source_cells; ++k) {
-            printf ("cell[%i], corner[%i], source cell [%i], corner weights%f \n",n,corner,k,corner_weights[corner][k]);
+            printf ("cell[%i], corner[%i], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
           }
           printf ( "------ next corner -------\n" );
 #endif
@@ -1288,7 +1288,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
-           printf ("final source cell weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
+           printf ("final source cell weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
      }
   }
