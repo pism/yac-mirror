@@ -1286,24 +1286,45 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 #endif
         }
 
-        /* 4th) Compute the final weights from distance weighted corner weights */
+        /* 4th) Compute the final weights from distance weighted corner weights {{{ */
         double corner_distances[data->num_corners[n]];
         double corner_distance_weights[data->num_corners[n]];
         double target_corner_xyz[3];
+        // placeholder for inverse distance sum
         double distance_sum = 0.0;
+        // compute the location of the target cell centre
         LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
+
         for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+          // compute corner locations in rad and compute the distance
           LLtoXYZ(data->x_corner_coordinates[n][corner], data->y_corner_coordinates[n][corner], target_corner_xyz);
           corner_distances[corner] = get_vector_angle(target_xyz, target_corner_xyz);
           distance_sum += 1.0 / corner_distances[corner];
         }
         distance_sum = 1.0 / distance_sum;
+        // finally compute the distance weights for each corner
         for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
           corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
 #ifdef VERBOSE
           printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
 #endif
         }
+
+#ifdef VERBOSE
+        printf ( "------ ORIGINAL CENTER WEIGHT  -------\n" );
+        for ( i = 0; i < num_source_cells; ++i )
+           printf ("final source cell weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
+        printf ( "------ CORNER DIST WEIGHTES WEIGHTS -------\n" );
+#endif
+        // attach the distance weights to the patch recovery weights of the corners
+        for ( i = 0; i < num_source_cells; ++i ) {
+          data->weight_provenance[n].weight[i] = 0.0;
+          for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+            data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
+          }
+        }
+
+        /* }}} */
 
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
