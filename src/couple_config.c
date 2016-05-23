@@ -279,7 +279,7 @@ generate_interpolation_method_stack(
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
-              .n_nearest_neighbor.distance_weighted, 
+              .n_nearest_neighbor.distance_weighted,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn, transient->points_idx,
             transient->data.src.use_source_mask);
