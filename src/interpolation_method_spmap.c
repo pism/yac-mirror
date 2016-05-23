@@ -1840,10 +1840,10 @@ recv_search_request_cont_callback(struct communicator * comm,
 
   unsigned num_src_points = temp_data->num_src_points;
 
-  free(temp_data);
-
   struct interpolation_method_spmap * method =
      (struct interpolation_method_spmap *)(data->method_stack[0]);
+
+  free(temp_data);
 
   void * recv_buffer = msg.buffer;
   unsigned recv_buffer_size = msg.count;
@@ -1870,11 +1870,11 @@ recv_search_request_cont_callback(struct communicator * comm,
 
       // global source cell ID
       yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_source_ids[m]), 1,
-                      COMM_UINT, comm);
+                      COMM_INT, comm);
 
       // global target cell ID
       yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(global_target_ids[m]), 1,
-                      COMM_UINT, comm);
+                      COMM_INT, comm);
 
       // native rank of source cell
       yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &(native_rank[m]), 1,
@@ -1965,6 +1965,7 @@ recv_search_request_cont_callback(struct communicator * comm,
 
                   status_array[m] = src_cell.status;
                   max_distance[m] = distance;
+                  global_target_ids[m] = data->target_list[n].global_target_id;
 
                   store_new_cell = 1;
                   n_target = n;
@@ -2079,6 +2080,7 @@ recv_search_request_callback(struct communicator * comm,
 
    struct search_data_spmap * data =
       (struct search_data_spmap *)user_data;
+
    struct interpolation_method_spmap * method =
       (struct interpolation_method_spmap *)(data->method_stack[0]);
 
@@ -2122,6 +2124,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
    struct search_data_spmap * data = temp_data->data;
 
    struct interpolation_method_spmap * method;
+
    method = (struct interpolation_method_spmap *)(data->method_stack[0]);
 
    unsigned num_src_points = temp_data->num_src_points;
@@ -2133,6 +2136,10 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
    int position = 0;
 
    // unpack data
+#ifdef DEBUG
+       printf ("DEBUG: recv_results_cont_callback buffer size %d and num sources %d\n",
+	               recv_buffer_size, num_src_points);
+#endif
 
    int * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
    int * global_target_ids = malloc ( num_src_points * sizeof(global_target_ids) );
@@ -2166,7 +2173,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 
    if ( data->size_of_target_list == 0 ) {
 #ifdef DEBUG
-       printf ("DEBUG: recv_results_cont_callback zero target list results");
+       printf ("DEBUG: recv_results_cont_callback zero target list results\n");
 #endif
        for ( unsigned i = 0; i < data->size_of_answer_list; ++i ) {
            for ( unsigned n = 0; n < num_src_points; ++n ) {
@@ -2179,7 +2186,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
 	                 data->tgt_collect_answer[i].distance = distances[n];
 	            }
 #ifdef DEBUG
-                    printf ("DEBUG: recv_results_cont_callback zero list %d %d %d %f",
+                    printf ("DEBUG: recv_results_cont_callback zero list %d %d %d %f\n",
 			    data->tgt_collect_answer[i].global_source_id,
 			    data->tgt_collect_answer[i].global_target_id,
 			    data->tgt_collect_answer[i].rank,
@@ -2247,20 +2254,24 @@ static void
 recv_results_callback(struct communicator * comm, struct comm_message msg,
                       void * user_data) {
 
-   struct search_data_spmap * data;
-   struct interpolation_method_spmap * method;
+   struct search_data_spmap * data =
+      (struct search_data_spmap *)user_data;
 
-   data = (struct search_data_spmap *)user_data;
-   method = (struct interpolation_method_spmap *)(data->method_stack[0]);
+   struct interpolation_method_spmap * method =
+      (struct interpolation_method_spmap *)(data->method_stack[0]);
 
-   unsigned recv_buffer_size = ((unsigned *)(msg.buffer))[0];
+   struct temp_forward_search_data * temp_data = malloc(1 * sizeof(*temp_data));
+
+   unsigned buffer_size = ((unsigned *)(msg.buffer))[1];
+   temp_data->data = data;
+   temp_data->num_src_points = ((unsigned *)(msg.buffer))[2];
 
 #ifdef DEBUG
    printf ("DEBUG: recv_results_callback tags.spmap_reply_results %d\n",
-                   recv_buffer_size);
+                   buffer_size);
 #endif
-   yac_comm_recv_callback(recv_buffer_size, COMM_PACKED, msg.src_rank,
-                          method->tags.spmap_reply_results, comm, user_data,
+   yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
+                          method->tags.spmap_reply_results, comm, temp_data,
                           recv_results_cont_callback, NULL, MSG_PRIO_HIGH);
 }
 
@@ -2514,9 +2525,12 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
 
   struct temp_recv_spmap_targets * temp_data =
     (struct temp_recv_spmap_targets *)user_data;
+
   struct search_data_spmap * data = temp_data->data;
+
   struct interpolation_method_spmap * method =
     (struct interpolation_method_spmap*)(data->method_stack[0]);
+
   unsigned num_target_cells   = temp_data->num_target_cells;
 
   free(temp_data);
@@ -3214,7 +3228,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
                   tgt_forward_search_data.remote_ranks[l].max_distance[nn]      = 9.0;
                   tgt_forward_search_data.remote_ranks[l].global_source_ids[nn] = global_source_ids[index];
-                  tgt_forward_search_data.remote_ranks[l].global_target_ids[nn] = -1;
+                  tgt_forward_search_data.remote_ranks[l].global_target_ids[nn] = -2;
                   tgt_forward_search_data.remote_ranks[l].native_rank[nn]       = domain_comm_rank;
                   tgt_forward_search_data.remote_ranks[l].sending_rank[nn]      = domain_comm_rank;
                   tgt_forward_search_data.remote_ranks[l].source_x_coord[nn]    = source_coordinates[0];
@@ -3256,12 +3270,21 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       }
 
       free (tgt_forward_search_data.remote_ranks);
-
+#ifdef DEBUG
+      printf ("DEBUG: do_search_interpolation_method_spmap zero target list"
+                      "comm_recv_callback tags.  2\n");
+      fflush(stdout);
+#endif
+      yac_comm_recv_callback ( 3, COMM_UINT, COMM_ANYSOURCE,
+                               method_spmap->tags.header_spmap_reply_results,
+                               domain_comm, user_data, recv_results_callback, NULL,
+                               MSG_PRIO_HIGH );
   } else {
 
       spmap_search_local ( method_spmap, size_of_target_list,
                            target_list, global_target_ids,
                            target_x_coord, target_y_coord );
+
   }
 
   // receive the first header, all following header messages
