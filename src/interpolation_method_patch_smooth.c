@@ -1330,6 +1330,10 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         for ( i = 0; i < num_source_cells; ++i )
            printf ("final source cell weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
+        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+          free(corner_weights[corner]);
+        }
+        free(corner_weights);
      }
   }
 
@@ -1870,8 +1874,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     user_data->y_corner_coordinates[n] = (double*) malloc(TargetCell.num_corners*sizeof(double));
     user_data->num_corners[n] = TargetCell.num_corners;
     for (int i = 0; i < TargetCell.num_corners; ++i) {
-      user_data->x_corner_coordinates[n][i] = yac_get_corner_x_coord(grid, i);
-      user_data->y_corner_coordinates[n][i] = yac_get_corner_y_coord(grid, i);
+      user_data->x_corner_coordinates[n][i] = TargetCell.coordinates_x[i];
+      user_data->y_corner_coordinates[n][i] = TargetCell.coordinates_y[i];
 #ifdef VERBOSE
       printf( "CORNERLOOP corner_x_coordinates[%d][%d]:%g\n",n,i,user_data->x_corner_coordinates[n][i] );
       printf( "CORNERLOOP corner_y_coordinates[%d][%d]:%g\n",n,i,user_data->y_corner_coordinates[n][i] );
