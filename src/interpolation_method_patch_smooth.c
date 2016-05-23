@@ -1345,6 +1345,15 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   free(sampling_points);
   free(num_total_gausspoints);
 
+  // free variables allocated by last do_search call
+  for (unsigned i = 0; i < data->num_cells; ++i) {
+    free(data->x_corner_coordinates[i]);
+    free(data->y_corner_coordinates[i]);
+  }
+  free(data->x_corner_coordinates);
+  free(data->y_corner_coordinates);
+  free(data->num_corners);
+
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
   //----------------------------------------------------------
@@ -1373,19 +1382,19 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   method_patch_smooth->data_request[0][points_idx].ranks = remote_cell_ranks;
 
   for (i = 0; i < num_pointsets; ++i) {
-     if (i != points_idx) {
-        method_patch_smooth->data_request[0][i].num_values = 0;
-        method_patch_smooth->data_request[0][i].global_ids = NULL;
-        method_patch_smooth->data_request[0][i].ranks = NULL;
-     }
+    if (i != points_idx) {
+      method_patch_smooth->data_request[0][i].num_values = 0;
+      method_patch_smooth->data_request[0][i].global_ids = NULL;
+      method_patch_smooth->data_request[0][i].ranks = NULL;
+    }
   }
 
   for ( n = 0; n < data->num_cells; ++n ) {
-     for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i )
-        yac_free_grid_cell(&(data->weight_provenance[n].overlaps[i].SourceCell));
-     if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
-     if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
-     if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
+    for ( i = 0; i < data->weight_provenance[n].num_overlaps; ++i )
+      yac_free_grid_cell(&(data->weight_provenance[n].overlaps[i].SourceCell));
+    if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
+    if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
+    if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
   }
 
   free(data->weight_provenance);
@@ -1695,7 +1704,6 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   // local target cell structures {{{
   struct grid * grid;
   struct grid_cell TargetCell;
-  yac_init_grid_cell ( &TargetCell );
   // }}}
 
   // setup of search data object {{{
@@ -1716,6 +1724,8 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
     struct source_search_results const * source_target_relation =
       yac_get_search_results_for_tgt_cell(method_patch_smooth->search, global_ids[n]);
+
+    yac_init_grid_cell ( &TargetCell );
 
     if (source_target_relation == NULL)
       yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
@@ -1870,10 +1880,10 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
     yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
 
-    user_data->x_corner_coordinates[n] = (double*) malloc(TargetCell.num_corners*sizeof(double));
-    user_data->y_corner_coordinates[n] = (double*) malloc(TargetCell.num_corners*sizeof(double));
+    user_data->x_corner_coordinates[n] = (double *) malloc(TargetCell.num_corners*sizeof(double));
+    user_data->y_corner_coordinates[n] = (double *) malloc(TargetCell.num_corners*sizeof(double));
     user_data->num_corners[n] = TargetCell.num_corners;
-    for (int i = 0; i < TargetCell.num_corners; ++i) {
+    for (unsigned i = 0; i < TargetCell.num_corners; ++i) {
       user_data->x_corner_coordinates[n][i] = TargetCell.coordinates_x[i];
       user_data->y_corner_coordinates[n][i] = TargetCell.coordinates_y[i];
 #ifdef VERBOSE
@@ -1914,6 +1924,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
                            global_to_domain_ranks);
       }
     }
+    yac_free_grid_cell(&TargetCell);
   } // for ( n = 0; n < num_cells; ++n )
 
   free(temp_overlaps);
