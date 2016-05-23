@@ -1,4 +1,4 @@
-#if 1
+#if 0
 #define TEST1
 #define TEST2
 #define TEST3
