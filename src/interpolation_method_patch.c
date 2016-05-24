@@ -1041,39 +1041,6 @@ do_search_final_patch ( struct search_data_patch * data ) {
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
-  double * abscissa;
-  unsigned abscissa_size = 0;
-  unsigned abscissa_maxsize = 0;
-
-  double * abscissa_3d;
-  unsigned abscissa_3d_size = 0;
-  unsigned abscissa_3d_maxsize = 0;
-
-  struct xyz_triangle *triangle;
-  struct xyz_polygon *polygon;
-
-  unsigned triangle_maxsize = 0;
-  unsigned polygon_maxsize = 0;
-
-  double * sampling_points;
-  unsigned sampling_points_size = 0;
-  unsigned sampling_points_maxsize = 0;
-
-  unsigned *num_total_gausspoints;
-  unsigned gausspoints_maxsize = 0;
-
-  double *PT;
-  unsigned PT_size = 0;
-  unsigned PT_maxsize = 0;
-
-  abscissa              = malloc ( abscissa_maxsize * sizeof(*abscissa) );
-  abscissa_3d           = malloc ( abscissa_maxsize * sizeof(*abscissa_3d) );
-  sampling_points       = malloc ( sampling_points_maxsize * sizeof(*sampling_points) );
-  triangle              = malloc ( triangle_maxsize * sizeof(*triangle) );
-  polygon               = malloc ( polygon_maxsize * sizeof(*polygon) );
-  num_total_gausspoints = malloc ( gausspoints_maxsize * sizeof(*num_total_gausspoints) );
-  PT                    = malloc ( PT_maxsize * sizeof(*PT) );
-
   if ( data->weight_provenance == NULL ) {
 
     // call the do search interpolation_method for the next method
@@ -1091,6 +1058,31 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
     return;
   }
+
+  double * abscissa = NULL;
+  unsigned abscissa_size = 0;
+  unsigned abscissa_maxsize = 0;
+
+  double * abscissa_3d = NULL;
+  unsigned abscissa_3d_size = 0;
+  unsigned abscissa_3d_maxsize = 0;
+
+  struct xyz_triangle *triangle = NULL;
+  struct xyz_polygon *polygon = NULL;
+
+  unsigned triangle_maxsize = 0;
+  unsigned polygon_maxsize = 0;
+
+  double * sampling_points = NULL;
+  unsigned sampling_points_size = 0;
+  unsigned sampling_points_maxsize = 0;
+
+  unsigned *num_total_gausspoints = NULL;
+  unsigned gausspoints_maxsize = 0;
+
+  double *PT = NULL;
+  unsigned PT_size = 0;
+  unsigned PT_maxsize = 0;
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
