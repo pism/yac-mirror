@@ -287,8 +287,6 @@ int main () {
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-#ifdef TOY_SETTING
-
   double * cell_out_runoff_data = malloc(num_cells * sizeof(*cell_out_runoff_data));
   double * cell_in_runoff_data = malloc(num_cells * sizeof(*cell_in_runoff_data));
 
@@ -358,7 +356,7 @@ int main () {
       double ***collection_data[1] = {domain_data};
 
       point_set_data[0] = cell_out_runoff_data;
-      yac_cput(field_ids[2], 1, collection_data, &info, &err);
+      yac_cput(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
 
@@ -425,8 +423,6 @@ int main () {
 
   free(cell_in_runoff_data);
   free(cell_out_runoff_data);
-
-#endif
 
   yac_cfinalize();
 

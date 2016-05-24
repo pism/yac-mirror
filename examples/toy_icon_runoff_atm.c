@@ -369,7 +369,7 @@ int main () {
       double **collection_data[1] = {domain_data};
 
       domain_data[0] = cell_in_runoff_data;
-      yac_cget(field_ids[2], 1, collection_data, &info, &err);
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
     }
 
