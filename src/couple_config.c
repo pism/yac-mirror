@@ -318,7 +318,7 @@ generate_interpolation_method_stack(
             transient->data.src.use_source_mask);
         break;
       }
-      case (SOURCE_POINT_MAPPING):
+      case (SOURCE_TO_TARGET_MAP):
       {
         interp_method =
           yac_new_interpolation_method_spmap_mask(
@@ -633,7 +633,7 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extrapolation = extrapolation;
         break;
       }
-      case (SOURCE_POINT_MAPPING):
+      case (SOURCE_TO_TARGET_MAP):
       {
         break;
       }

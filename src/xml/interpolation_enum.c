@@ -37,7 +37,7 @@ static char average[]              = "average";
 static char n_nearest_neighbor[]   = "n-nearest_neighbor";
 static char conservative[]         = "conservative";
 static char patch_recovery[]       = "patch_recovery";
-static char source_point_mapping[] = "source_point_mapping";
+static char source_to_target_map[] = "source_to_target_map";
 static char fixed_value[]          = "fixed_value";
 static char user_file[]            = "user_file";
 static char check[]                = "check";
@@ -52,8 +52,8 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
          return conservative;
    case (PATCH_RECOVERY):
          return patch_recovery;
-   case (SOURCE_POINT_MAPPING):
-         return source_point_mapping;
+   case (SOURCE_TO_TARGET_MAP):
+         return source_to_target_map;
    case (FIXED_VALUE):
          return fixed_value;
    case (USER_FILE):
@@ -82,7 +82,7 @@ char * yac_interpolation_int_to_string(const int interpolation) {
    case (4):
          return patch_recovery;
    case (5):
-         return source_point_mapping;
+         return source_to_target_map;
    case (6):
          return fixed_value;
    case (7):
@@ -106,7 +106,7 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
    } else if (strcmp(interpolation, patch_recovery) == 0) {
       return PATCH_RECOVERY;
    } else if (strcmp(interpolation, source_point_mapping) == 0) {
-      return SOURCE_POINT_MAPPING;
+      return SOURCE_TO_TARGET_MAP;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return FIXED_VALUE;
    } else if (strcmp(interpolation, user_file) == 0) {
@@ -128,7 +128,7 @@ char * yac_verified_interpolation(const char * interpolation) {
    } else if (strcmp(interpolation, patch_recovery) == 0) {
       return patch_recovery;
    } else if (strcmp(interpolation, source_point_mapping) == 0) {
-      return source_point_mapping;
+      return source_to_target_map;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return fixed_value;
    } else if (strcmp(interpolation, user_file) == 0) {

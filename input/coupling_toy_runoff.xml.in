@@ -63,7 +63,7 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
-                                        <interpolation method="source_point_mapping"/>
+                                        <interpolation method="source_to_target_map"/>
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>
@@ -82,7 +82,7 @@
                                 <interpolation_requirements
                                         use_source_mask="true"
                                         use_target_mask="true">
-                                        <interpolation method="source_point_mapping"/>
+                                        <interpolation method="source_to_target_map"/>
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>

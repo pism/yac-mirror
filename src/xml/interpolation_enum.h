@@ -39,7 +39,7 @@ enum yac_interpolation_list {
    N_NEAREST_NEIGHBOR   = 2,
    CONSERVATIVE         = 3,
    PATCH_RECOVERY       = 4,
-   SOURCE_POINT_MAPPING = 5,
+   SOURCE_TO_TARGET_MAP = 5,
    FIXED_VALUE          = 6,
    USER_FILE            = 7,
    CHECK                = 8,
