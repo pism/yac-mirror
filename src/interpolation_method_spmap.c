@@ -130,7 +130,6 @@ struct interpolation_method_spmap_tags {
    unsigned header_spmap_1_exchange;       //!< tag for exchange in \ref do_search_interpolation_method_spmap
    unsigned header_spmap_2_exchange;       //!< tag for exchange in \ref do_search_continue_spmap
    unsigned header_spmap_reply_results;    //!< tag for exchange of forwarded requests
-   unsigned header_spmap_set_master;       //!< tag for setting the source master
    unsigned header_spmap_forward_search;   //!< tag for exchange of forwarded requests
 };
 
@@ -405,7 +404,6 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
    char const * str_header2_exchange                 = "header spmap 2 exchange";
    char const * str_header_reply_results             = "header spmap reply results";
    char const * str_header_forward_search            = "header spmap forward search";
-   char const * str_header_set_master                = "header spmap set master";
 
    struct global_search * search;
 
@@ -498,13 +496,6 @@ generate_interpolation_method_spmap_tag(struct interpolation_method_spmap * meth
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_header_reply_results);
    method->tags.header_spmap_reply_results = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->use_source_mask,
-                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                       str_header_set_master);
-   method->tags.header_spmap_set_master = yac_get_unique_comm_tag(comm, str_buf);
 
    generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
                        target_domain_name, stack_name, method->points_idx,
@@ -2317,6 +2308,8 @@ recv_master_cont_callback(struct communicator * comm, struct comm_message msg,
 
       for ( unsigned l = 0; l < num_src_points; ++l ) {
 
+          unsigned num_removed_sources = 0;
+
           for ( unsigned m = 0; m < target_list.num_sources; ++m ) {
 
               if ( target_list.source[m].global_source_id == global_source_ids[l] ) {
@@ -2324,15 +2317,16 @@ recv_master_cont_callback(struct communicator * comm, struct comm_message msg,
                   // we can erase this entry from the list
                   for ( unsigned m1 = m; m1 < target_list.num_sources - 1; ++m1 )
                     target_list.source[m1] = target_list.source[m1+1];
-                  target_list.num_sources--;
-
-                  if ( target_list.num_sources == 0 ) {
-                      free (target_list.source);
-                      target_list.source = NULL;
-                      target_list.source_size = 0;
-                  }
+                  num_removed_sources++;
+                  continue; // we assume that a global source ID is contained only once
               }
-              continue;
+          }
+          target_list.num_sources -= num_removed_sources;
+
+          if ( target_list.num_sources == 0 ) {
+              // free (target_list.source);
+              target_list.source = NULL;
+              target_list.source_size = 0;
           }
       }
   }
@@ -2380,13 +2374,13 @@ recv_master_callback(struct communicator * comm, struct comm_message msg,
 
    struct temp_forward_search_data * temp_data = malloc(1 * sizeof(*temp_data));
 
-   unsigned buffer_size = ((unsigned *)(msg.buffer))[1];
+   unsigned buffer_size = ((unsigned *)(msg.buffer))[0];
    temp_data->data = data;
-   temp_data->num_src_points = ((unsigned *)(msg.buffer))[2];
+   temp_data->num_src_points = ((unsigned *)(msg.buffer))[1];
 
 #ifdef DEBUG
-   printf ("DEBUG: recv_results_callback tags.spmap_reply_results %d\n",
-                   buffer_size);
+   printf ("DEBUG: recv_results_callback tags.spmap_set_master %d from rank %d\n",
+                   buffer_size, msg.src_rank);
 #endif
    yac_comm_recv_callback(buffer_size, COMM_PACKED, msg.src_rank,
                           method->tags.spmap_set_master, comm, temp_data,
@@ -2407,6 +2401,10 @@ recv_results_or_search_request_callback(struct communicator * comm,
    unsigned * temp = (unsigned*)(temp_msg.buffer);
    temp_msg.buffer = ++temp;
    temp_msg.count--;
+#ifdef DEBUG
+   printf ("DEBUG: recv_results_or_search_request_callback msg_type %d\n",
+                   msg_type);
+#endif
 
    switch (msg_type) {
 
@@ -3395,11 +3393,11 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       // one process shall be responsible for a particular source cell
 
       struct send_buffer send_msg;
+      send_msg.cbuffer           = NULL;
+      send_msg.buffer_array_size = 0;
 
       for (unsigned l = 0; l < tgt_forward_search_data.num_remote_ranks; ++l) {
 
-          send_msg.cbuffer           = NULL;
-          send_msg.buffer_array_size = 0;
           send_msg.buffer_size = 0;
           send_msg.position = 0;
 
@@ -3419,30 +3417,29 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
                     yac_comm_pack(&(tgt_forward_search_data.remote_ranks[l].global_source_ids[n]), 1, COMM_INT,
                                   send_msg.cbuffer, send_msg.buffer_size,
                                   &send_msg.position, domain_comm);
-
-                  // and send data & header
-#ifdef DEBUG
-                  printf ("DEBUG: do_search_interpolation_method_spmap "
-                      "yac_comm_bsend tags.spmap_set_master %d, size %d\n",
-                      l, send_msg.buffer_size);
-                  printf ("DEBUG: do_search_interpolation_method_spmap "
-                      "yac_comm_bsend tags.header_spmap_set_master size 3, %d\n", l);
-#endif
               }
           }
+          // send data & header
+#ifdef DEBUG
+          printf ("DEBUG: do_search_interpolation_method_spmap "
+              "yac_comm_bsend tags.spmap_set_master %d, size %d\n",
+              l, send_msg.buffer_size);
+          printf ("DEBUG: do_search_interpolation_method_spmap "
+              "yac_comm_bsend tags.header_spmap_forward_search size 3, %d\n", l);
+#endif
 
           yac_comm_bsend(send_msg.cbuffer, send_msg.buffer_size, COMM_PACKED,
                          tgt_forward_search_data.remote_ranks[l].rank,
                          method_spmap->tags.spmap_set_master, domain_comm);
 
           unsigned buffer[3];
-          buffer[0] = 2; // 1 indicates search request, see recv_results_or_search_request_callback
+          buffer[0] = 2; // 2 indicates message identifying the master
           buffer[1] = send_msg.buffer_size;
           buffer[2] = tgt_forward_search_data.remote_ranks[l].num_source_cells;
 
           yac_comm_bsend ( buffer, 3,
                            COMM_UINT, tgt_forward_search_data.remote_ranks[l].rank,
-                           method_spmap->tags.header_spmap_set_master, domain_comm );
+                           method_spmap->tags.header_spmap_forward_search, domain_comm );
       }
 
       // free local data
@@ -3457,7 +3454,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       }
 
       free (tgt_forward_search_data.remote_ranks);
-      free (send_msg.cbuffer);
+      // free (send_msg.cbuffer);
 
   } else {
 
