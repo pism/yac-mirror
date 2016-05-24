@@ -1287,6 +1287,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         }
 
         /* 4th) Compute the final weights from distance weighted corner weights {{{ */
+
         double corner_distances[data->num_corners[n]];
         double corner_distance_weights[data->num_corners[n]];
         double target_corner_xyz[3];
@@ -1313,7 +1314,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 #ifdef VERBOSE
         printf ( "------ ORIGINAL CENTER WEIGHT  -------\n" );
         for ( i = 0; i < num_source_cells; ++i )
-           printf ("final source cell weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
+           printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
         printf ( "------ CORNER DIST WEIGHTES WEIGHTS -------\n" );
 #endif
         // attach the distance weights to the patch recovery weights of the corners
@@ -1323,12 +1324,11 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
             data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
           }
         }
-
         /* }}} */
 
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
-           printf ("final source cell weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
+           printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
         for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
           free(corner_weights[corner]);
