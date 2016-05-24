@@ -105,7 +105,7 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
       return CONSERVATIVE;
    } else if (strcmp(interpolation, patch_recovery) == 0) {
       return PATCH_RECOVERY;
-   } else if (strcmp(interpolation, source_point_mapping) == 0) {
+   } else if (strcmp(interpolation, source_to_target_map) == 0) {
       return SOURCE_TO_TARGET_MAP;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return FIXED_VALUE;
@@ -127,7 +127,7 @@ char * yac_verified_interpolation(const char * interpolation) {
       return conservative;
    } else if (strcmp(interpolation, patch_recovery) == 0) {
       return patch_recovery;
-   } else if (strcmp(interpolation, source_point_mapping) == 0) {
+   } else if (strcmp(interpolation, source_to_target_map) == 0) {
       return source_to_target_map;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return fixed_value;
