@@ -235,12 +235,12 @@ static void
 generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_patch_smooth * method,
                                           char const * stack_name ) {
 
-  char const * str_base_str               = "interpolation method patch smooth";
-  char const * str_header1_exchange       = "header1 exchange";
-  char const * str_header2_exchange       = "header2 exchange";
-  char const * str_global_id_exchange     = "global id exchange";
-  char const * str_patch_smooth_cells_exchange   = "patch_cells exchange";
-  char const * str_accepts_exchange       = "accepts exchange";
+  char const * str_base_str                    = "interpolation method patch smooth";
+  char const * str_header1_exchange            = "header1 exchange";
+  char const * str_header2_exchange            = "header2 exchange";
+  char const * str_global_id_exchange          = "global id exchange";
+  char const * str_patch_smooth_cells_exchange = "patch_cells exchange";
+  char const * str_accepts_exchange            = "accepts exchange";
 
   struct global_search * search;
 
