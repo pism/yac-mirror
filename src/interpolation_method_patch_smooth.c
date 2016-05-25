@@ -162,6 +162,9 @@ struct weight_provenance {
   double * weight;              //!< source cell partial weights
   int cell_can_be_interpolated; //!< flag that indicates whether the target
                                 //!< cell can be interpolated
+
+  struct grid_cell * TargetCell;  //!< additional info about the target cell:
+                                //!< corner coordinates, number of corners
 };
 
 struct send_buffer {
@@ -673,6 +676,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
             if ( data->weight_provenance[i].overlaps != NULL )      free (data->weight_provenance[i].overlaps);
             if ( data->weight_provenance[i].weight != NULL )        free (data->weight_provenance[i].weight);
             if ( data->weight_provenance[i].servant_ranks != NULL ) free (data->weight_provenance[i].servant_ranks);
+            yac_free_grid_cell(data->weight_provenance[i].TargetCell);
 
          }
       }
@@ -1049,6 +1053,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   if ( data->weight_provenance == NULL ) {
 
     // call the do search interpolation_method for the next method
+    // TODO: more docu about why jumping out of the routine at this point
 
     if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
@@ -1458,7 +1463,7 @@ do_search_interpolation_method_patch_smooth_continue ( struct search_data_patch_
 
   user_data->num_interpolated_cells[0] = 0;
 
-  if ( user_data->weight_provenance == NULL ) return; 
+  if ( user_data->weight_provenance == NULL ) return;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   struct interpolation_method_patch_smooth * method_patch_smooth =
@@ -1948,7 +1953,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
         // used. It is mainly to get the correct value for num_receives
 
         ENSURE_ARRAY_SIZE( receives_rank_list, receives_rank_list_size,
-                           temp_num_receives + 
+                           temp_num_receives +
                            weight_provenance[n].num_other_src_ranks );
 
         memcpy(receives_rank_list + temp_num_receives,
