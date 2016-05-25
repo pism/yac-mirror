@@ -133,8 +133,7 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  // char * filename = "iconR2B03-grid.nc";
-  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "r2b4_amip.nc";
 
   int num_vertices;
   int num_cells;
@@ -208,7 +207,7 @@ int main () {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
+        if ( cell_mask[i] == -1 ) cell_mask_own[i] = 0;
         else cell_mask_own[i] = 1;
      }
   }
@@ -217,7 +216,15 @@ int main () {
         cell_mask_own[i] = 0;
   }
 
+  unsigned num_valid_cells = 0;
+  for ( int i = 0; i < num_cells; ++i )
+	  num_valid_cells += ( cell_mask_own[i] == 0) ;
+#ifdef VERBOSE
+  printf (". main: number of valid cells is %i\n", num_valid_cells );
+#endif
+
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
+  free (cell_mask_own);
 
   /* Field definition for the first component (toy-icon-atmosphere) */
 
@@ -231,23 +238,7 @@ int main () {
 #endif
 
   yac_cdef_field ( fieldName[0], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[0] );
-
-  if ( checksum_mask > 0 ) {
-     for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
-        else cell_mask_own[i] = 1;
-     }
-  }
-  else {
-     for ( int i = 0; i < num_cells; ++i )
-        cell_mask_own[i] = 0;
-  }
-
-  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
-
   yac_cdef_field ( fieldName[1], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[1] );
-
-  free (cell_mask_own);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -285,9 +276,8 @@ int main () {
   if ( rank == 0 )
     printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
-  double * cell_out_runoff_data = malloc(num_cells * sizeof(*cell_out_runoff_data));
-  double * cell_in_runoff_data = malloc(num_cells * sizeof(*cell_in_runoff_data));
+  double * cell_out_runoff_data = (double *) malloc(num_cells * sizeof(*cell_out_runoff_data));
+  double * cell_in_runoff_data  = (double *) malloc(num_cells * sizeof(*cell_in_runoff_data));
 
   int err;
   int info;
@@ -327,16 +317,15 @@ int main () {
 
     cell_in_runoff_data[i] = -10;
 
-    cell_data_field[i] =  sin(point.lon * 2) * cos(point.lat * 3);
+    cell_out_runoff_data[i] = sin(point.lon * 2) *
+                              cos(point.lat * 3);
   }
-  
+
   for ( int i = 0; i < num_cells; ++i ) {
     if ( cell_mask[i] > 0 ) {
       cell_out_runoff_data[i] = -99999;
       cell_in_runoff_data[i]  = -999;
-    } else {
-      cell_out_runoff_data[i] = cell_data_field[i];
-     }
+    }
   }
 
   double point_data[num_vertices][3];
@@ -361,7 +350,7 @@ int main () {
 
       point_set_data[0] = cell_out_runoff_data;
       yac_cput(field_ids[0], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) printf("WARNING: field is not coupled\n");
     }
 
     {
@@ -370,7 +359,7 @@ int main () {
 
       domain_data[0] = cell_in_runoff_data;
       yac_cget(field_ids[1], 1, collection_data, &info, &err);
-      if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+      if ( info == 0 ) printf("WARNING: field is not coupled\n");
     }
 
     toc=MPI_Wtime();
@@ -441,7 +430,6 @@ int main () {
 
   free(cell_in_runoff_data);
   free(cell_out_runoff_data);
-  free(cell_data_field);
 
   return EXIT_SUCCESS;
 

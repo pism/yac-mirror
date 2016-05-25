@@ -6,7 +6,7 @@
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
         
-        <redirect redirect_of_root="false" redirect_stdout="false"/>
+        <redirect redirect_of_root="false" redirect_stdout="true"/>
 
 	<components>
                 <component id="1"> 
@@ -64,9 +64,8 @@
                                         use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="source_to_target_map"/>
-                                        <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>
+                                <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>
                         </transient_couple>
                         
                         <transient_couple transient_id="2">
@@ -83,9 +82,8 @@
                                         use_source_mask="true"
                                         use_target_mask="true">
                                         <interpolation method="source_to_target_map"/>
-                                        <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
-                                <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>
+                                <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>
                         </transient_couple>
                         
                  </couple>
