@@ -33,6 +33,7 @@
 #include "grid.h"
 #include "dep_list.h"
 #include "points.h"
+#include "geometry.h"
 
 struct grid_search;
 
@@ -61,6 +62,9 @@ struct grid_search_vtable {
    void (*do_point_search_p4) (struct grid_search * search, double x_coordinate,
                                double y_coordinate, unsigned * n_points,
                                unsigned * points_size, unsigned ** points);
+   void (*do_bnd_circle_search) (struct grid_search * search,
+                                 struct bounding_circle * bnd_circles,
+                                 unsigned n, struct dep_list * bnd_to_cells);
    void (*delete_grid_search) (struct grid_search * search);
 };
 
@@ -194,6 +198,21 @@ void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates
 void yac_do_point_search_p4 (struct grid_search * search, double x_coordinate,
                              double y_coordinate, unsigned * n_points,
                              unsigned * points_size, unsigned ** points);
+
+/**
+ * does a bounding circle search\n
+ * searches for all cells that overlap with the provided bounding circles\n
+ * returns a list that contains for each bounding circle a list of cells that
+ * overlap with it
+ * of the respective source cell
+ * @param[in]        search       grid search object
+ * @param[in]        bnd_circles  bounding circles
+ * @param[in]        n            number of entries in bnd_circles
+ * @param[in]        bnd_to_cells results
+ */
+void yac_do_bnd_circle_search (struct grid_search * search,
+                               struct bounding_circle * bnd_circles,
+                               unsigned n, struct dep_list * bnd_to_cells);
 
 /**
  * frees all memory associated with a grid search object

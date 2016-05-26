@@ -123,6 +123,17 @@ void yac_do_point_search_p4 (struct grid_search * search, double x_coordinate,
                                       n_points, points_size, points);
 }
 
+void yac_do_bnd_circle_search (struct grid_search * search,
+                               struct bounding_circle * bnd_circles,
+                               unsigned n, struct dep_list * bnd_to_cells) {
+
+   if (search->vtable->do_bnd_circle_search == NULL)
+      yac_internal_abort_message("ERROR: routine not implemented: do_bnd_circle_search",
+                                 __FILE__, __LINE__);
+
+   search->vtable->do_bnd_circle_search(search, bnd_circles, n, bnd_to_cells);
+}
+
 void yac_delete_grid_search (struct grid_search * search) {
 
    if (search->vtable->delete_grid_search == NULL)

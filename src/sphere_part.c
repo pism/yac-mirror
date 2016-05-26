@@ -93,6 +93,10 @@ static void sphere_part_do_point_search_p4 (struct grid_search * search,
                                             unsigned * n_points,
                                             unsigned * points_size,
                                             unsigned ** points);
+static void sphere_part_do_bnd_circle_search (struct grid_search * search,
+                                              struct bounding_circle * bnd_circles,
+                                              unsigned n,
+                                              struct dep_list * bnd_to_cells);
 static void delete_sphere_part_search(struct grid_search * search);
 
 static struct grid_search_vtable sphere_part_search_vtable =
@@ -105,6 +109,7 @@ static struct grid_search_vtable sphere_part_search_vtable =
    .do_point_search_p2    = sphere_part_do_point_search_p2,
    .do_point_search_p3    = sphere_part_do_point_search_p3,
    .do_point_search_p4    = sphere_part_do_point_search_p4,
+   .do_bnd_circle_search  = sphere_part_do_bnd_circle_search,
    .delete_grid_search    = delete_sphere_part_search
 };
 
@@ -811,6 +816,75 @@ static void sphere_part_do_point_search_p4 (struct grid_search * search,
    yac_grid_search_utils_do_point_search_p4(search, sp_search->grid_data,
                                             x_coordinate, y_coordinate, n_points,
                                             points_size, points);
+}
+
+static void sphere_part_do_bnd_circle_search (struct grid_search * search,
+                                              struct bounding_circle * bnd_circles,
+                                              unsigned num_bnd_circles,
+                                              struct dep_list * bnd_to_cells) {
+
+   struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
+   struct sphere_part_node * base_node = &(sp_search->base_node);
+
+   unsigned * temp_search_results = NULL;
+   unsigned temp_search_results_array_size = 0;
+   unsigned num_temp_search_results = 0;
+
+   struct grid_cell cell;
+
+   yac_init_grid_cell(&cell);
+
+   struct overlaps search_interval_tree_buffer = {0, 0, NULL};
+
+   unsigned * num_cells_per_bnd = calloc(num_bnd_circles,
+                                            sizeof(*num_cells_per_bnd));
+   unsigned * bnd_to_cells_dependencies = NULL;
+   unsigned bnd_to_cells_dependencies_size = 0;
+   unsigned total_num_dependencies = 0;
+
+   for (unsigned i = 0; i < num_bnd_circles; ++i) {
+
+      num_temp_search_results = 0;
+
+      double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+      search_bnd_circle(base_node, bnd_circles[i], &temp_search_results,
+                        &temp_search_results_array_size,
+                        &num_temp_search_results, &search_interval_tree_buffer,
+                        gc_norm_vector);
+
+      ENSURE_ARRAY_SIZE(bnd_to_cells_dependencies,
+                        bnd_to_cells_dependencies_size,
+                        total_num_dependencies + num_temp_search_results);
+
+      for (unsigned j = 0; j < num_temp_search_results; ++j) {
+
+         yac_get_grid_cell(sp_search->grid_data, temp_search_results[j], &cell);
+
+         unsigned k;
+         // for all corners of the cell
+         for (k = 0; k < cell.num_corners; ++k)
+           // if the current corner is inside the bounding circle
+           if (yac_point_in_bounding_circle_vec(cell.coordinates_xyz+k*3,
+                                                bnd_circles + i)) break;
+         if (k != cell.num_corners) {
+            bnd_to_cells_dependencies[total_num_dependencies++] =
+               temp_search_results[j];
+            num_cells_per_bnd[i]++;
+         }
+      }
+   }
+
+   yac_free_grid_cell(&cell);
+   free(temp_search_results);
+   free(search_interval_tree_buffer.overlap_iv);
+
+   bnd_to_cells_dependencies =
+    realloc(bnd_to_cells_dependencies, total_num_dependencies *
+            sizeof(bnd_to_cells_dependencies));
+   yac_init_dep_list(bnd_to_cells);
+   yac_set_dependencies(bnd_to_cells, num_bnd_circles, num_cells_per_bnd,
+                        bnd_to_cells_dependencies);
 }
 
 static void free_sphere_part_tree (struct sphere_part_node * tree) {

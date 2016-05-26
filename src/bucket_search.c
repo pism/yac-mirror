@@ -103,6 +103,7 @@ static struct grid_search_vtable bucket_search_vtable =
    .do_point_search_p2    = bucket_search_do_point_search_p2,
    .do_point_search_p3    = bucket_search_do_point_search_p3,
    .do_point_search_p4    = bucket_search_do_point_search_p4,
+   .do_bnd_circle_search  = NULL,
    .delete_grid_search    = delete_bucket_search
 };
 
