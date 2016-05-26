@@ -163,7 +163,7 @@ struct weight_provenance {
   int cell_can_be_interpolated; //!< flag that indicates whether the target
                                 //!< cell can be interpolated
 
-  struct grid_cell * TargetCell;  //!< additional info about the target cell:
+  struct grid_cell TargetCell;  //!< additional info about the target cell:
                                 //!< corner coordinates, number of corners
 };
 
@@ -571,9 +571,6 @@ struct search_data_patch_smooth {
                                                   //!< interpolated by the local process
   double * x_coordinates;                         //!< x (centre) coordinates of the target cells
   double * y_coordinates;                         //!< y (centre) coordinates of the target cells
-  double ** x_corner_coordinates;                 //!< x (corner) coordinates of the target cells
-  double ** y_corner_coordinates;                 //!< y (corner) coordinates of the target cells
-  unsigned * num_corners;                         //!< number of corners per cell
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the patch_recovery remapping interpolation method (this is
@@ -676,7 +673,7 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
             if ( data->weight_provenance[i].overlaps != NULL )      free (data->weight_provenance[i].overlaps);
             if ( data->weight_provenance[i].weight != NULL )        free (data->weight_provenance[i].weight);
             if ( data->weight_provenance[i].servant_ranks != NULL ) free (data->weight_provenance[i].servant_ranks);
-            yac_free_grid_cell(data->weight_provenance[i].TargetCell);
+            yac_free_grid_cell(&(data->weight_provenance[i].TargetCell));
 
          }
       }
@@ -1264,14 +1261,17 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         /* 3rd) Get the weights for all corner points of the target cell */
 
-        double ** corner_weights = (double **) malloc((data->num_corners[n])*sizeof(double *));
+        unsigned num_corners;
+        num_corners = data->weight_provenance[n].TargetCell.num_corners;
+        double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
 #ifdef VERBOSE
-        printf ( "cell %i has %i corners\n",n,data->num_corners[n] );
+        printf ( "cell %i has %i corners\n",n,num_corners );
 #endif
-        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+        double target_corner_xyz[3];
+        for (unsigned corner = 0; corner < num_corners; ++corner) {
           corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
-          LLtoXYZ(data->x_corner_coordinates[n][corner], data->y_corner_coordinates[n][corner], target_xyz);
-          yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
+          yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
+                                    &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]), PT );
           yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
                                     num_total_gausspoints, PT, corner_weights[corner] );
 #ifdef VERBOSE
@@ -1284,23 +1284,21 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         /* 4th) Compute the final weights from distance weighted corner weights {{{ */
 
-        double corner_distances[data->num_corners[n]];
-        double corner_distance_weights[data->num_corners[n]];
-        double target_corner_xyz[3];
+        double corner_distances[num_corners];
+        double corner_distance_weights[num_corners];
+
         // placeholder for inverse distance sum
         double distance_sum = 0.0;
-        // compute the location of the target cell centre
-        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
-        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+        for (unsigned corner = 0; corner < num_corners; ++corner) {
           // compute corner locations in rad and compute the distance
-          LLtoXYZ(data->x_corner_coordinates[n][corner], data->y_corner_coordinates[n][corner], target_corner_xyz);
-          corner_distances[corner] = get_vector_angle(target_xyz, target_corner_xyz);
+          corner_distances[corner] = get_vector_angle(target_xyz,
+                                                      &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]));
           distance_sum += 1.0 / corner_distances[corner];
         }
         distance_sum = 1.0 / distance_sum;
         // finally compute the distance weights for each corner
-        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+        for (unsigned corner = 0; corner < num_corners; ++corner) {
           corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
 #ifdef VERBOSE
           printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
@@ -1316,7 +1314,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         // attach the distance weights to the patch recovery weights of the corners
         for ( i = 0; i < num_source_cells; ++i ) {
           data->weight_provenance[n].weight[i] = 0.0;
-          for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+          for (unsigned corner = 0; corner < num_corners; ++corner) {
             data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
           }
         }
@@ -1326,7 +1324,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
-        for (unsigned corner = 0; corner < data->num_corners[n]; ++corner) {
+        for (unsigned corner = 0; corner < num_corners; ++corner) {
           free(corner_weights[corner]);
         }
         free(corner_weights);
@@ -1341,14 +1339,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
   free(sampling_points);
   free(num_total_gausspoints);
 
-  // free variables allocated by last do_search call
-  for (unsigned i = 0; i < data->num_cells; ++i) {
-    free(data->x_corner_coordinates[i]);
-    free(data->y_corner_coordinates[i]);
-  }
-  free(data->x_corner_coordinates);
-  free(data->y_corner_coordinates);
-  free(data->num_corners);
+  //TODO free variables allocated by last do_search call
 
   //----------------------------------------------------------
   // generate a interpolation plan based on the collected data
@@ -1391,6 +1382,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
     if ( data->weight_provenance[n].servant_ranks != NULL ) free(data->weight_provenance[n].servant_ranks);
     if ( data->weight_provenance[n].overlaps      != NULL ) free(data->weight_provenance[n].overlaps);
     if ( data->weight_provenance[n].weight        != NULL ) free(data->weight_provenance[n].weight);
+    yac_free_grid_cell(&data->weight_provenance[n].TargetCell);
   }
 
   free(data->weight_provenance);
@@ -1697,22 +1689,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   unsigned temp_overlaps_size = 0;
   unsigned num_temp_overlaps = 0;
 
-  // local target cell structures {{{
   struct grid * grid;
-  struct grid_cell TargetCell;
-  // }}}
-
-  // setup of search data object {{{
-  struct search_data_patch_smooth * user_data;
-  user_data                       = malloc(1 * sizeof(*user_data));
-  user_data->num_corners          = (unsigned int *) malloc(num_cells*sizeof(unsigned int));
-  user_data->x_corner_coordinates = (double **) malloc(num_cells*sizeof(double *));
-  user_data->y_corner_coordinates = (double **) malloc(num_cells*sizeof(double *));
-#ifdef VERBOSE
-  bool hasCorners = false;
-#endif
-  // }}}
-
 
   // Loop over all target cells
 
@@ -1721,7 +1698,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     struct source_search_results const * source_target_relation =
       yac_get_search_results_for_tgt_cell(method_patch_smooth->search, global_ids[n]);
 
-    yac_init_grid_cell ( &TargetCell );
+    yac_init_grid_cell ( &(weight_provenance[n].TargetCell) );
 
     if (source_target_relation == NULL)
       yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
@@ -1874,22 +1851,14 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
     grid = yac_get_subdomain_grid ( *source_target_relation->tgt_domain,
                                     source_target_relation->tgt_subdomain_idx );
 
-    yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
+    yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &(weight_provenance[n].TargetCell) );
 
-    user_data->x_corner_coordinates[n] = (double *) malloc(TargetCell.num_corners*sizeof(double));
-    user_data->y_corner_coordinates[n] = (double *) malloc(TargetCell.num_corners*sizeof(double));
-    user_data->num_corners[n] = TargetCell.num_corners;
-    for (unsigned i = 0; i < TargetCell.num_corners; ++i) {
-      user_data->x_corner_coordinates[n][i] = TargetCell.coordinates_x[i];
-      user_data->y_corner_coordinates[n][i] = TargetCell.coordinates_y[i];
 #ifdef VERBOSE
-      printf( "CORNERLOOP corner_x_coordinates[%d][%d]:%g\n",n,i,user_data->x_corner_coordinates[n][i] );
-      printf( "CORNERLOOP corner_y_coordinates[%d][%d]:%g\n",n,i,user_data->y_corner_coordinates[n][i] );
-      hasCorners = true;
-#endif
+    for (unsigned i = 0; i < weight_provenance[n].TargetCell.num_corners; ++i) {
+      printf( "CORNERLOOP corner_x_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_x[i] );
+      printf( "CORNERLOOP corner_y_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_y[i] );
     } // for ( i < TargetCell.num_corners)
-#ifdef VERBOSE
-    printf ( "CORNER number[%d] : %d\n",n,user_data->num_corners[n] );
+    printf ( "CORNER number[%d] : %d\n",n,weight_provenance[n].TargetCell.num_corners );
 #endif
 
     // set up prerequisites for communication among source processes
@@ -1920,7 +1889,6 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
                            global_to_domain_ranks);
       }
     }
-    yac_free_grid_cell(&TargetCell);
   } // for ( n = 0; n < num_cells; ++n )
 
   free(temp_overlaps);
@@ -1999,15 +1967,14 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
   // store data that is to be passed to do_search_final_patch_smooth (via
   // recv_callback_patch_smooth_cells)
+  // setup of search data object {{{
+  struct search_data_patch_smooth * user_data;
+  user_data                       = malloc(1 * sizeof(*user_data));
   user_data->method_stack                        = method;
   user_data->plan_stack                          = plan_stack;
   user_data->global_ids                          = global_ids;
   user_data->x_coordinates                       = x_coordinates;
   user_data->y_coordinates                       = y_coordinates;
-  //already set up
-  //user_data->x_corner_coordinates
-  //user_data->y_corner_coordinates
-  //user_data->num_corners
   user_data->num_cells                           = num_cells;
   user_data->num_interpolated_cells              = num_interpolated_cells;
   user_data->num_patch_smooth_cells_messages_to_receive = num_receives;
@@ -2015,14 +1982,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
   user_data->target_cell_ids_to_remove           = NULL;
   user_data->num_target_cell_ids_to_remove       = 0;
   user_data->weight_provenance                   = weight_provenance;
-#ifdef VERBOSE
-  if (hasCorners) {
-    printf ( "after local CELL LOOP corner_x_coordinates[0][0]:%g\n",user_data->x_corner_coordinates[0][0] );
-    printf ( "after local CELL LOOP corner_y_coordinates[0][0]:%g\n",user_data->y_corner_coordinates[0][0] );
-    printf ( "after local CELL LOOP corner_x_coordinates[0][1]:%g\n",user_data->x_corner_coordinates[0][1] );
-    printf ( "after local CELL LOOP corner_y_coordinates[0][1]:%g\n",user_data->y_corner_coordinates[0][1] );
-  }
-#endif
+
   // if we do not require any weights from other source processes, we have to call
   // do_search_interpolation_method_patch_smooth_continue here in order for it to not
   // interfere with a call to do_search_final_patch_smooth from recv_callback_accepts
