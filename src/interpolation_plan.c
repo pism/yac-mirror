@@ -91,8 +91,9 @@ static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
                                 double ** weights_per_plan) {
 
   yac_internal_abort_message("ERROR(get_link_data_fixed): interpolation plan"
-                             " fixed does not support get_link_data", __FILE__,
-                             __LINE__);
+                             " get_link_data does not yet support interpolation fixed_value"
+                             " for writing the interpolation stack into a file!",
+                             __FILE__, __LINE__);
 }
 
 void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
