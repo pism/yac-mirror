@@ -124,6 +124,7 @@ struct interpolation_method_patch_smooth {
   unsigned num_pointsets;
   int polynom_order;
   int gauss_order;
+  double corner_weight;
   unsigned extend_source_patch_smooth;
   unsigned allow_extrapolation;
   unsigned use_source_mask;
@@ -216,16 +217,17 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       int unique_interpolation_method_id,
                       int polynom_order,
                       int gauss_order,
+                      double corner_weight,
                       unsigned extend_source_patch_smooth,
                       unsigned allow_extrapolation,
                       unsigned use_source_mask,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%f%d%d%d%s", tag_base_str,
                        source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id,
-                       polynom_order, gauss_order, extend_source_patch_smooth,
+                       polynom_order, gauss_order, corner_weight, extend_source_patch_smooth,
                        allow_extrapolation, use_source_mask, tag_str );
 
   if ( ret_val < 0 || ret_val >= buffer_size )
@@ -282,7 +284,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->polynom_order, method->gauss_order,
+                         method->polynom_order, method->gauss_order, method->corner_weight,
                          method->allow_extrapolation, method->extend_source_patch_smooth,
                          method->use_source_mask,
                          str_header1_exchange );
@@ -292,7 +294,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->polynom_order, method->gauss_order,
+                         method->polynom_order, method->gauss_order, method->corner_weight,
                          method->allow_extrapolation, method->extend_source_patch_smooth,
                          method->use_source_mask,
                          str_header2_exchange );
@@ -302,7 +304,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->polynom_order, method->gauss_order,
+                         method->polynom_order, method->gauss_order, method->corner_weight,
                          method->allow_extrapolation, method->extend_source_patch_smooth,
                          method->use_source_mask,
                          str_global_id_exchange );
@@ -312,7 +314,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->polynom_order, method->gauss_order,
+                         method->polynom_order, method->gauss_order, method->corner_weight,
                          method->allow_extrapolation, method->extend_source_patch_smooth,
                          method->use_source_mask,
                          str_patch_smooth_cells_exchange );
@@ -322,7 +324,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
    generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
-                         method->polynom_order, method->gauss_order,
+                         method->polynom_order, method->gauss_order, method->corner_weight,
                          method->allow_extrapolation, method->extend_source_patch_smooth,
                          method->use_source_mask,
                          str_accepts_exchange );
@@ -343,6 +345,7 @@ yac_new_interpolation_method_patch_smooth_mask ( struct global_search * search,
                                           unsigned num_pointsets,
                                           unsigned polynom_order,
                                           unsigned gauss_order,
+                                          double corner_weight,
                                           unsigned extend_source_patch_smooth,
                                           unsigned allow_extrapolation,
                                           unsigned points_idx,
@@ -378,6 +381,7 @@ yac_new_interpolation_method_patch_smooth_mask ( struct global_search * search,
   method->points_idx = points_idx;
   method->polynom_order = polynom_order;
   method->gauss_order = gauss_order;
+  method->corner_weight = corner_weight;
   method->extend_source_patch_smooth = extend_source_patch_smooth;
   method->allow_extrapolation = allow_extrapolation;
   method->domain = domain;
@@ -403,6 +407,7 @@ yac_new_interpolation_method_patch_smooth ( struct global_search * search,
                                      unsigned num_pointsets,
                                      unsigned polynom_order,
                                      unsigned gauss_order,
+                                     double corner_weight,
                                      unsigned extend_source_patch_smooth,
                                      unsigned allow_extrapolation,
                                      unsigned points_idx ) {
@@ -411,7 +416,7 @@ yac_new_interpolation_method_patch_smooth ( struct global_search * search,
 
    return yac_new_interpolation_method_patch_smooth_mask ( search, domain, stack_name, points,
                                                     masks, num_pointsets,
-                                                    polynom_order, gauss_order,
+                                                    polynom_order, gauss_order, corner_weight,
                                                     extend_source_patch_smooth, allow_extrapolation,
                                                     points_idx, use_source_mask );
 }
@@ -1097,6 +1102,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 
         int polynom_order = method_patch_smooth->polynom_order;
         int gauss_order   = method_patch_smooth->gauss_order;
+        double corner_weight = method_patch_smooth->corner_weight;
 
         unsigned num_triangles       = 0;
         unsigned num_polygons        = 0;

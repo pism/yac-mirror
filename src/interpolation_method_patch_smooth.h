@@ -63,6 +63,7 @@
  * @param[in] num_pointsets       number of point sets
  * @param[in] polynom_order       order of the polynomial to be fitted
  * @param[in] gauss_order         gauss_order, is transferred into the number of gauss points per cell
+ * @param[in] corner_weight       weight of corner values compared to the target point value
  * @param[in] extent_source_patch_smooth allow extension of the overlapping patch by one row of neighbouring cells
  * @param[in] allow_extrapolation allow interpolation for target points that are outside the patch
  * @param[in] points_idx          which points set of the domain is to be used for the interpolation
@@ -77,6 +78,7 @@ yac_new_interpolation_method_patch_smooth ( struct global_search * search,
                                      unsigned num_pointsets,
                                      unsigned polynom_order,
                                      unsigned gauss_order,
+                                     double corner_weight,
                                      unsigned extent_source_patch_smooth,
                                      unsigned allow_extrapolation,
                                      unsigned points_idx );
@@ -106,6 +108,7 @@ yac_new_interpolation_method_patch_smooth_mask ( struct global_search * search,
                                           unsigned num_pointsets,
                                           unsigned polynom_order,
                                           unsigned gauss_order,
+                                          double corner_weight,
                                           unsigned extent_source_patch_smooth,
                                           unsigned allow_extrapolation,
                                           unsigned points_idx,

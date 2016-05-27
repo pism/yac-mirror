@@ -63,6 +63,8 @@ int main (void) {
 
    unsigned i, j;
 
+   double corner_weight = 1.0;
+
    { // patch recovery with one source and one target process
 
       // the global source domain is a 2x2 grid:
@@ -210,7 +212,7 @@ int main (void) {
           method_patch_smooth =
             yac_new_interpolation_method_patch_smooth(search[0], &l_domain_src,
                                            "patch stack", &point_sets, NULL, 1,
-                                           polynom_order, gauss_order,
+                                           polynom_order, gauss_order, corner_weight,
                                            extend_source_patch_smooth,
                                            allow_extrapolation, 0);
 
@@ -477,7 +479,7 @@ int main (void) {
         method_patch_smooth[i] =
           yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
-                                         polynom_order, gauss_order,
+                                         polynom_order, gauss_order, corner_weight,
                                          extend_source_patch_smooth,
                                          allow_extrapolation, 0 );
 
@@ -816,7 +818,7 @@ int main (void) {
         method_patch_smooth[i] =
           yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
-                                         polynom_order, gauss_order,
+                                         polynom_order, gauss_order, corner_weight,
                                          extend_source_patch_smooth,
                                          allow_extrapolation, 0 );
 
@@ -1186,7 +1188,7 @@ int main (void) {
         method_patch_smooth[i] =
           yac_new_interpolation_method_patch_smooth(search[i], &l_domain_src[i],
                                          "patch stack", &point_sets[i], NULL, 1,
-                                         polynom_order, gauss_order,
+                                         polynom_order, gauss_order, corner_weight,
                                          extend_source_patch_smooth,
                                          allow_extrapolation, 0);
 
