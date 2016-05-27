@@ -2815,10 +2815,16 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
     // was finished, which is mandatory
 
     do_search_spmap_continue ( data );
+    if ( data->num_spmap_target_messages_to_receive > 1 )
+      data->num_spmap_target_messages_to_receive--;
 
-    data->num_spmap_target_messages_to_receive--;
+    printf ("RENE recv_callback_spmap_targets_cont calling do_search_final_spmap num answers %d %d %d \n",
+	    data->num_accepts_messages_to_receive,
+	    data->num_spmap_target_messages_to_receive,
+	    data->num_answers_to_collect);
+    fflush(stdout);
 
-    if ( data->num_accepts_messages_to_receive == 0 &&
+    if ( data->num_accepts_messages_to_receive < 1 &&
          data->num_spmap_target_messages_to_receive == 0 )
       do_search_final_spmap ( data );
   }
@@ -2935,7 +2941,12 @@ recv_callback_accepts_cont ( struct communicator * comm,
                              MSG_PRIO_HIGH );
 
   } else if ( data->num_spmap_target_messages_to_receive == 0) {
-
+      printf ("RENE recv_callback_accepts_cont calling do_search_final_spmap num answers %d %d %d \n",
+  	    data->num_accepts_messages_to_receive,
+  	    data->num_spmap_target_messages_to_receive,
+  	    data->num_answers_to_collect);
+      fflush(stdout);
+    if ( data->num_answers_to_collect < 1 )
     do_search_final_spmap ( data );
   }
 }
@@ -3812,8 +3823,17 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    printf (" ********** finalising ********** \n");
 #endif
 
-   if ( user_data->num_remote_ranks == 0 )
+   if ( user_data->num_remote_ranks == 0 ) {
+
+     printf ("RENE do_search_interpolation_method_spmap calling do_search_final_spmap num answers %d %d %d \n",
+	     user_data->num_accepts_messages_to_receive,
+	     user_data->num_spmap_target_messages_to_receive,
+	     user_data->num_answers_to_collect);
+     fflush(stdout);
+
+     if ( user_data->num_spmap_target_messages_to_receive  == 0 )
        do_search_final_spmap ( user_data );
+   }
 
    if ( sends_rank_list != NULL ) free(sends_rank_list);
 
