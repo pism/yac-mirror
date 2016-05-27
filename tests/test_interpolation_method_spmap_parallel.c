@@ -325,9 +325,9 @@ void source_main(struct communicator * global_comm,
        {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
-   unsigned ref_num_interpolated_points[4] = {12,3,8,2};
-   unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8,10,11,12,13},
-                                     {4,9,14},
+   unsigned ref_num_interpolated_points[4] = {8,2,8,2};
+   unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8},
+                                     {4,9},
                                      {15,16,17,18,20,21,22,23},
                                      {19,24}};
 

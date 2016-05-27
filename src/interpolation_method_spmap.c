@@ -1,4 +1,4 @@
-#if 1
+#if 0
 #define DEBUG
 #endif
 #if 0
@@ -527,7 +527,10 @@ compare_local_points(const void * a, const void * b) {
 
 static void
 detect_local_points(struct search_data_spmap * data) {
-
+#ifdef DEBUG
+   printf ("DEBUG: detect_local_points start\n");
+   fflush(stdout);
+#endif
    struct interpolation_method_spmap * method_spmap;
    method_spmap = (struct interpolation_method_spmap*)(data->method_stack[0]);
    struct domain * domain = method_spmap->domain;
@@ -543,17 +546,20 @@ detect_local_points(struct search_data_spmap * data) {
 #ifdef DEBUG
    printf ("DEBUG: detect_local_points size_of_target_list %d \n",
                    data->size_of_target_list);
+   fflush(stdout);
 #endif
    for (unsigned i = 0; i < data->size_of_target_list; ++i ) {
-#ifdef DEBUG1
+#ifdef DEBUG
       printf ("DEBUG: detect_local_points num_sources %d \n",
                       data->target_list[i].num_sources);
+      fflush(stdout);
 #endif
       for (unsigned k = 0; k < data->target_list[i].num_sources; ++k ) {
-#ifdef DEBUG1
+#ifdef DEBUG
          printf ("DEBUG: detect_local_points %d %d %d\n",
                          data->target_list[i].source[k].native_rank, comm_rank,
                          data->target_list[i].source[k].local_source_id);
+         fflush(stdout);
 #endif
          if (data->target_list[i].source[k].native_rank == comm_rank &&
              data->target_list[i].source[k].local_source_id == -2 ) {
@@ -593,7 +599,7 @@ detect_local_points(struct search_data_spmap * data) {
       // search for the global ids within the local data
       for (unsigned i = 0; i < num_subdomains; ++i) {
 
-#ifdef DEBUG1
+#ifdef DEBUG
          for (unsigned m = 0; m < num_local_points; ++m)
            printf ("DEBUG: detect_local_points check for global ID %d \n", global_ids[m]);
 #endif
@@ -646,6 +652,10 @@ detect_local_points(struct search_data_spmap * data) {
    }
 
    free(local_points);
+#ifdef DEBUG
+   printf ("DEBUG: detect_local_points end\n");
+   fflush(stdout);
+#endif
 }
 
 // -----------------------------------------------------------------------------
@@ -938,11 +948,11 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           // will be checked as well, therefore we do not need to consider this
           // point here
 
-#ifdef DEBUG
-          printf ("DEBUG: check_touching_halo target and source index %d, %d, target ID %d\n",
+#ifdef DEBUG1
+          printf ("DEBUG: check_touching_halo target and source index %d, %d, target ID %d %d\n",
                           target_index,
                           source_index,
-                          data->target_list[target_index].global_target_id);
+                          data->target_list[target_index].global_target_id, data->global_ids[target_index]);
 
           printf ("DEBUG: check_touching_halo if statement %f %f and %d %d\n",
                           data->target_list[target_index].source[source_index].distance,
@@ -955,7 +965,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
                ( data->target_list[target_index].source[source_index].distance == distance  &&
                  data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
 
-#ifdef DEBUG
+#ifdef DEBUG1
           printf ( "DEBUG: check_touching_halo we need to check neighbouring source processes!\n" );
 #endif
           unsigned l;
@@ -1359,28 +1369,30 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
 
    struct target_mapping * target_list = data->target_list;
 
-   unsigned total_num_src_per_tgt = 0;
+   unsigned total_num_mapped_source_cells = 0;
+   unsigned total_num_mapped_target_cells = data->num_mapped_target_cells[0];
 
    unsigned * num_src_per_tgt_array = malloc(data->size_of_target_list *
                                   sizeof(*num_src_per_tgt_array));
 
    for (i = 0; i < data->size_of_target_list; ++i) {
-     total_num_src_per_tgt = total_num_src_per_tgt + target_list[i].num_sources;
+       total_num_mapped_source_cells = total_num_mapped_source_cells + target_list[i].num_sources;
      num_src_per_tgt_array[i] = 0;
    }
 
 #ifdef DEBUG
    printf ("DEBUG: generate_interpolation_plan_spmap: size_of_target_list: %d\n",
                    data->size_of_target_list);
-   printf ("DEBUG: generate_interpolation_plan_spmap: total_num_src_per_tgt: %d\n",
-                   total_num_src_per_tgt);
+   printf ("DEBUG: generate_interpolation_plan_spmap: total_num_mapped_source_cells: %d\n",
+           total_num_mapped_source_cells);
    printf ("DEBUG: generate_interpolation_plan_spmap: num_remote_points: %d\n",
                    num_remote_points );
    printf ("DEBUG: generate_interpolation_plan_spmap: num_pointsets: %d\n",
                    num_pointsets);
    printf ("DEBUG: generate_interpolation_plan_spmap: points_idx: %d\n",
                    points_idx);
-
+#endif
+#ifdef DEBUG1
    for (i = 0; i < data->size_of_target_list; ++i) {
       for (j = 0; j < target_list[i].num_sources; ++j) {
           printf ("DEBUG: generate_interpolation_plan_spmap target list %d %d \n",
@@ -1390,18 +1402,16 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    }
 #endif
 
-   unsigned * src_indices = malloc(3 * total_num_src_per_tgt * sizeof(*src_indices));
+   unsigned * src_indices = malloc(3 * total_num_mapped_source_cells * sizeof(*src_indices));
    unsigned * curr_src_indices = src_indices;
 
-   // curr_src_indices = src_indices;
-
-   total_num_src_per_tgt = 0;
+   total_num_mapped_source_cells = 0;
 
    struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_spmap->search));
    int comm_rank = yac_get_comm_rank(comm);
 
    for (i = 0; i < data->size_of_target_list; ++i) {
-     for (j = 0; j < target_list[i].num_sources; ++j) {
+      for (j = 0; j < target_list[i].num_sources; ++j) {
          if ( target_list[i].source[j].rank != comm_rank ) {
 
               // source cell weights come from a remote rank
@@ -1415,7 +1425,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[0] = 0;
               curr_src_indices[1] = points_idx;
               curr_src_indices[2] = index;
-#ifdef DEBUG1
+#ifdef DEBUG
               printf ("DEBUG: generate_interpolation_plan_spmap remote results %d: %d %d %d %d \n",
                               target_list[i].global_target_id,
                               curr_src_indices[0],
@@ -1430,8 +1440,8 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[1] = points_idx;
               curr_src_indices[2] = target_list[i].source[j].local_source_id;
 #ifdef DEBUG
-              printf ("DEBUG: generate_interpolation_plan_spmap local results %d: %d %d %d %d \n",
-                              target_list[i].global_target_id,
+              printf ("DEBUG: generate_interpolation_plan_spmap local results %d %d: %d %d %d %d \n",
+                              i, target_list[i].global_target_id,
                               curr_src_indices[0],
                               curr_src_indices[1],
                               curr_src_indices[2],
@@ -1440,7 +1450,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
 #endif
           }
           num_src_per_tgt_array[i] += 1;
-          total_num_src_per_tgt++;
+          total_num_mapped_source_cells++;
           curr_src_indices += 3;
       }
    }
@@ -1448,13 +1458,13 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    // all data contribute with weight = 1.0
    // equivalent to a sum over all contributing source point values
 #ifdef DEBUG
-   printf ("DEBUG: generate_interpolation_plan_spmap: final total num src per tgt: %d\n",
-            total_num_src_per_tgt );
+   printf ("DEBUG: generate_interpolation_plan_spmap: final total mapped source cells: %d\n",
+           total_num_mapped_source_cells );
    fflush(stdout);
 #endif
-   double * weights = (double *) malloc(total_num_src_per_tgt * sizeof(*weights));
+   double * weights = (double *) malloc(total_num_mapped_source_cells * sizeof(*weights));
 
-   for (i = 0; i < total_num_src_per_tgt; ++i)
+   for (i = 0; i < total_num_mapped_source_cells; ++i)
      weights[i] = 1.0;
 
    // generate a plan to execute the interpolation
@@ -1467,10 +1477,16 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
    struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
 
 #ifdef DEBUG
-   printf ("DEBUG: generate_interpolation_plan_spmap calling yac_init_interpolation_plan_element_wpointsum\n" );
+   printf ("DEBUG: generate_interpolation_plan_spmap calling yac_init_interpolation_plan_element_wpointsum \n");
+   printf ("DEBUG: generate_interpolation_plan_spmap data->size_of_target_list %d\n", data->size_of_target_list);
+   printf ("DEBUG: generate_interpolation_plan_spmap total_num_mapped_target_cells %d\n", total_num_mapped_target_cells);
+   printf ("DEBUG: generate_interpolation_plan_spmap data->num_mapped_target_cells[0] %d\n", data->num_mapped_target_cells[0]);
+
    fflush(stdout);
 #endif
-   yac_init_interpolation_plan_element_wpointsum(plan, data->size_of_target_list,
+
+   // TODO use total_num_mapped_target_cells
+   yac_init_interpolation_plan_element_wpointsum(plan, total_num_mapped_target_cells,
                                                  src_indices, num_src_per_tgt_array, weights,
                                                  num_remote_points_, num_pointsets);
    free(num_remote_points_);
@@ -1655,6 +1671,7 @@ remove_target_points ( unsigned num_targets_to_be_removed,
                 data->target_list[i].source = NULL;
                 data->target_list[i].num_sources = 0;
                 data->target_list[i].source_size = 0;
+                data->target_list[i].cell_can_be_interpolated = 0;
             }
             if ( data->target_list[i].servant_ranks != NULL ) free (data->target_list[i].servant_ranks);
          }
@@ -1707,6 +1724,9 @@ reorder_target_points ( int * global_ids, double * x_coordinates, double * y_coo
          temp_target_list = target_list[i];
          target_list[i]   = target_list[j];
          target_list[j]   = temp_target_list;
+#ifdef DEBUG
+         printf ("DEBUG: reorder_target_points %d %d %d %d\n", i, j, global_ids[i], target_list[i].num_sources);
+#endif
       }
    }
 }
@@ -1735,7 +1755,10 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
 #ifdef DEBUG
   printf ("DEBUG: do_search_final_spmap num_mapped_target_cells %d\n", data->num_mapped_target_cells[0]);
 #endif
-  unsigned num_mapped_target_cells = data->num_mapped_target_cells[0];
+
+  unsigned num_mapped_target_cells = 0;
+  for ( unsigned n = 0; n < data->size_of_target_list; ++n )
+    if ( data->target_list[n].num_sources > 0 ) num_mapped_target_cells++;
 
   if (num_mapped_target_cells != data->size_of_target_list) {
 
@@ -1748,6 +1771,8 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
      reorder_target_points ( data->global_ids, data->target_x_coord, data->target_y_coord,
                              data->target_list, num_mapped_target_cells );
   }
+
+  data->num_mapped_target_cells[0] = num_mapped_target_cells;
 
   // detect local points for which the local_id and the subdomain_id is not known
 
@@ -1810,12 +1835,6 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
      }
   }
 
-  if ( data->size_of_target_list > 0 ) {
-     free(data->target_list);
-     // if not all cells can be interpolated
-     data->size_of_target_list -= num_mapped_target_cells;
-  }
-
   struct communicator * comm = yac_get_domain_comm(method->domain);
 
 #ifdef DEBUG
@@ -1828,31 +1847,29 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
   // call next interpolation method on stack
 
   if (data->method_stack[1] != NULL) {
-	  data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
-			                                     data->global_ids+num_mapped_target_cells,
-			                                     data->target_x_coord, data->target_y_coord,
-			                                     data->size_of_target_list,
-			                                     data->num_mapped_target_cells+1,
-			                                     method->data_request+1);
 
+      if ( data->size_of_target_list > 0 ) {
+         free(data->target_list);
+         data->size_of_target_list -= num_mapped_target_cells;
+      }
+
+      data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
+                                                 data->global_ids+num_mapped_target_cells,
+                                                 data->target_x_coord, data->target_y_coord,
+                                                 data->size_of_target_list,
+                                                 data->num_mapped_target_cells+1,
+                                                 method->data_request+1);
 #ifdef DEBUG
-	  printf ("DEBUG: do_search_final_spmap calling method->finish_callback\n");
-	  fflush(stdout);
+      printf ("DEBUG: do_search_final_spmap calling method->finish_callback\n");
+      fflush(stdout);
 #endif
-	  if (method->finish_callback != NULL)
-		  method->finish_callback(method->finish_user_data);
+      if (method->finish_callback != NULL)
+          method->finish_callback(method->finish_user_data);
   }
 
   // TODO: we still need to free(data) somewhere;
 
 }
-
-// -----------------------------------------------------------------------------
-
-/**
- * this is a callback routine which is called once the results from a forwarded
- * have been received. Data are unpacked and assigned to the target.
- */
 
 // -----------------------------------------------------------------------------
 
@@ -2572,12 +2589,6 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
 
           // handling of target points that can be interpolated
 
-          user_data->num_mapped_target_cells[0]++;
-
-          // flag target cell IDs as being interpolated
-
-          // target_list[n].cell_can_be_interpolated = 1;
-
           for ( m = 0; m < target_list[n].num_other_src_ranks; ++m ) {
 
               int index = index_location_spmap ( num_sends,
@@ -2629,9 +2640,7 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
               target_list[n].cell_can_be_interpolated = 0;
           }
 
-      }
-
-      else {
+      } else {
           // as the target point is outside of the spmap
           // flag target cell ID as not being interpolated
 
@@ -2668,7 +2677,7 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
    }
 
   for ( i = 0; i < num_sends; ++i )
-	 free(send_msg[i].ibuffer);
+      free(send_msg[i].ibuffer);
   free(send_msg);
 
   free(sends_rank_list);
@@ -3803,15 +3812,8 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
    printf (" ********** finalising ********** \n");
 #endif
 
-   if ( user_data->num_remote_ranks == 0 ) {
-
-       user_data->num_mapped_target_cells[0] = 0;
-       for (unsigned n = 0; n < size_of_target_list; ++n)
-         if ( target_list[n].num_sources > 0 )
-           user_data->num_mapped_target_cells[0]++;
-
+   if ( user_data->num_remote_ranks == 0 )
        do_search_final_spmap ( user_data );
-   }
 
    if ( sends_rank_list != NULL ) free(sends_rank_list);
 
