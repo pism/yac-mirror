@@ -71,7 +71,7 @@ void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
-int main () {
+int main (int argc, char *argv[]) {
 
 #ifdef USE_XML2
 
@@ -131,8 +131,11 @@ int main () {
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
 
-  // char * filename = "iconR2B03-grid.nc";
-  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "iconR2B03-grid.nc";
+  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+
+  if ( argc > 1 ) filename = argv[1];
+  printf ( "atmo input grid file: %s\n",filename );
 
   int num_vertices;
   int num_cells;

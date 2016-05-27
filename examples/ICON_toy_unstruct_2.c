@@ -140,9 +140,9 @@ int main () {
 
   /* Grid definition for the third component (MPIOM) */
 
-  //char * filename = "TP04_lsm.nc";
+  char * filename = "TP04_lsm.nc";
   //char * filename = "TP10_lsm.nc";
-  char * filename = "GR30_lsm.nc";
+  //char * filename = "GR30_lsm.nc";
 
   int nbr_vertices;
   int nbr_cells;
