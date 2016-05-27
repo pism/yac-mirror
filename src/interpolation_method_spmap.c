@@ -1,7 +1,7 @@
-#if 0
+#if 1
 #define DEBUG
 #endif
-#if 0
+#if 1
 #define DEBUG1
 #endif
 /**
@@ -183,7 +183,6 @@ struct target_cell_results {
 
 struct target_mapping {
   int cell_can_be_interpolated;        //!< .true. when target cell get assigned to at least one source cell
-  int global_target_id;                //!< global id of the target point
   unsigned num_sources;                //!< number of source cells for a particular target
   unsigned source_size;                //!< number of source cells for a particular target
   struct target_cell_results * source; //!< source cells for a particular target
@@ -281,7 +280,7 @@ struct search_data_spmap {
   struct interpolation_method ** method_stack;      //!< current method (spmapping) of plan stack handled here
   struct interpolation_plan_element ** plan_stack;  //!< stack containing all interpolation plans to be executed
 
-  int * global_ids;                                 //!< global ids of target cells that are to be
+  int * global_target_ids;                          //!< global ids of target cells that are to be
                                                     //!< interpolated by the local process
   double * target_x_coord;                          //!< x (centre) coordinates of the target cells
   double * target_y_coord;                          //!< y (centre) coordinates of the target cells
@@ -949,10 +948,10 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           // point here
 
 #ifdef DEBUG1
-          printf ("DEBUG: check_touching_halo target and source index %d, %d, target ID %d %d\n",
+          printf ("DEBUG: check_touching_halo target and source index %d, %d, target ID %d\n",
                           target_index,
                           source_index,
-                          data->target_list[target_index].global_target_id, data->global_ids[target_index]);
+                          data->global_target_ids[target_index]);
 
           printf ("DEBUG: check_touching_halo if statement %f %f and %d %d\n",
                           data->target_list[target_index].source[source_index].distance,
@@ -1031,7 +1030,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
 
           tgt_forward_search_data->remote_ranks[l].max_distance[index]      = data->target_list[target_index].source[source_index].distance;
           tgt_forward_search_data->remote_ranks[l].global_source_ids[index] = data->target_list[target_index].source[source_index].global_source_id;
-          tgt_forward_search_data->remote_ranks[l].global_target_ids[index] = data->target_list[target_index].global_target_id;
+          tgt_forward_search_data->remote_ranks[l].global_target_ids[index] = data->global_target_ids[target_index];
           tgt_forward_search_data->remote_ranks[l].native_rank[index]       = data->target_list[target_index].source[source_index].rank;
           tgt_forward_search_data->remote_ranks[l].sending_rank[index]      = comm_rank;
           tgt_forward_search_data->remote_ranks[l].source_x_coord[index]    = data->target_list[target_index].source[source_index].coordinate_x;
@@ -1427,7 +1426,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[2] = index;
 #ifdef DEBUG
               printf ("DEBUG: generate_interpolation_plan_spmap remote results %d: %d %d %d %d \n",
-                              target_list[i].global_target_id,
+                              data->global_target_ids[i],
                               curr_src_indices[0],
                               curr_src_indices[1],
                               curr_src_indices[2],
@@ -1441,7 +1440,7 @@ generate_interpolation_plan_spmap(struct search_data_spmap * data,
               curr_src_indices[2] = target_list[i].source[j].local_source_id;
 #ifdef DEBUG
               printf ("DEBUG: generate_interpolation_plan_spmap local results %d %d: %d %d %d %d \n",
-                              i, target_list[i].global_target_id,
+                              i, data->global_target_ids[i],
                               curr_src_indices[0],
                               curr_src_indices[1],
                               curr_src_indices[2],
@@ -1639,7 +1638,7 @@ remove_target_points ( unsigned num_targets_to_be_removed,
          printf ("DEBUG: remove_target_points %d\n", num_targets_to_be_removed);
 #endif
          for (j = 0; j < num_targets_to_be_removed; ++j)
-            if (global_ids_to_be_removed[j] == data->global_ids[i])
+            if (global_ids_to_be_removed[j] == data->global_target_ids[i])
                break;
 
          // if the current target is not to be removed
@@ -1651,7 +1650,7 @@ remove_target_points ( unsigned num_targets_to_be_removed,
 
                data->target_list[new_num_targets] = data->target_list[i];
 
-               data->global_ids[new_num_targets] = data->global_ids[i];
+               data->global_target_ids[new_num_targets] = data->global_target_ids[i];
                data->target_x_coord[new_num_targets] = data->target_x_coord[i];
                data->target_y_coord[new_num_targets] = data->target_y_coord[i];
 
@@ -1664,7 +1663,7 @@ remove_target_points ( unsigned num_targets_to_be_removed,
             // if a target is to be removed
 #ifdef DEBUG
             printf ("DEBUG: remove_target_points removes global target ID %d from list\n",
-                            data->global_ids[i]);
+                            data->global_target_ids[i]);
 #endif
             if ( data->target_list[i].source != NULL ) {
                 //free (data->target_list[i].source);
@@ -1768,7 +1767,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
 
      // move cells to the end for further treatment that cannot be interpolated
 
-     reorder_target_points ( data->global_ids, data->target_x_coord, data->target_y_coord,
+     reorder_target_points ( data->global_target_ids, data->target_x_coord, data->target_y_coord,
                              data->target_list, num_mapped_target_cells );
   }
 
@@ -1854,7 +1853,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
       }
 
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
-                                                 data->global_ids+num_mapped_target_cells,
+                                                 data->global_target_ids+num_mapped_target_cells,
                                                  data->target_x_coord, data->target_y_coord,
                                                  data->size_of_target_list,
                                                  data->num_mapped_target_cells+1,
@@ -1998,12 +1997,12 @@ recv_search_request_cont_callback(struct communicator * comm,
 #ifdef DEBUG
               printf ("DEBUG: recv_search_request_cont_callback distance %f %f, ID %d %d\n",
                       max_distance[m], distance,
-                      data->target_list[n].global_target_id,
+		      data->global_target_ids[n],
                       global_source_ids[m]);
 #endif
               if ( src_cell.distance > distance ||
                  ( src_cell.distance == distance &&
-                   data->target_list[n].global_target_id < global_target_ids[m] ) ) {
+                     data->global_target_ids[n] < global_target_ids[m] ) ) {
 
                   src_cell.is_local = 0;
                   src_cell.local_source_id = -1;
@@ -2018,7 +2017,7 @@ recv_search_request_cont_callback(struct communicator * comm,
 
                   status_array[m] = src_cell.status;
                   max_distance[m] = distance;
-                  global_target_ids[m] = data->target_list[n].global_target_id;
+                  global_target_ids[m] = data->global_target_ids[n];
 
                   store_new_cell = 1;
                   n_target = n;
@@ -2037,7 +2036,7 @@ recv_search_request_cont_callback(struct communicator * comm,
 #ifdef DEBUG
           printf ("DEBUG: recv_search_request_cont_callback "
               "store new target %d for source cell %d in list %d\n",
-              data->target_list[n_target].global_target_id,
+	      data->global_target_ids[n_target],
               src_cell.global_source_id, n_target);
 #endif
           data->target_list[n_target].source[num_sources] = src_cell;
@@ -2602,7 +2601,7 @@ do_search_spmap_continue ( struct search_data_spmap * user_data ) {
               // store target cell IDs which can be erased on the servant side in send buffer
 
               send_msg[index].ibuffer[send_msg[index].num_target_cells++] =
-                  target_list[n].global_target_id;
+        	  user_data->global_target_ids[n];
           }
           // reorder sources in accordance with increasing source cell id
 
@@ -2725,7 +2724,7 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
                      num_sources, target_cell_id);
 #endif
      for ( m = 0; m < data->size_of_target_list; ++m )
-       if ( target_cell_id == data->target_list[m].global_target_id ) break;
+       if ( target_cell_id == data->global_target_ids[m] ) break;
 
      if ( m == data->size_of_target_list ) continue;
 
@@ -2762,13 +2761,13 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
         data->target_list[m].source[offset+i].status = FOUND;
 #ifdef DEBUG
         printf ("DEBUG: recv_callback_spmap_targets_cont target ID %d has %d sources\n",
-                        data->target_list[m].global_target_id, offset);
+                        data->global_target_ids[m], offset);
         printf ("DEBUG: recv_callback_spmap_targets_cont target ID %d : "
                         "unpack source ID %d with ranks %d %d\n",
-                 data->target_list[m].global_target_id,
-                 data->target_list[m].source[offset+i].global_source_id,
-                 data->target_list[m].source[offset+i].native_rank,
-                 data->target_list[m].source[offset+i].rank);
+                        data->global_target_ids[m],
+                        data->target_list[m].source[offset+i].global_source_id,
+                        data->target_list[m].source[offset+i].native_rank,
+                        data->target_list[m].source[offset+i].rank);
 #endif
      }
   }
@@ -3120,8 +3119,7 @@ void spmap_search_local ( struct interpolation_method_spmap * method,
               if ( n_target < size_of_target_list ) {
 #ifdef DEBUG
                   printf ("DEBUG: spmap_search_local initially store source cell %d on target %d\n",
-                                  src_cell.global_source_id,
-                                  target_list[n_target].global_target_id);
+                                  src_cell.global_source_id, stored_target_id);
 #endif
                   src_cell.coordinate_x = source_coords[0];
                   src_cell.coordinate_y = source_coords[1];
@@ -3223,7 +3221,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       target_list[n].source        = NULL;
       target_list[n].source_size   = 0;
       target_list[n].servant_ranks = NULL;
-      target_list[n].global_target_id = global_target_ids[n];
       target_list[n].cell_can_be_interpolated = 0;
   }
 
@@ -3234,7 +3231,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
   user_data->method_stack                         = method;
   user_data->plan_stack                           = plan_stack;
-  user_data->global_ids                           = global_target_ids;
+  user_data->global_target_ids                           = global_target_ids;
   user_data->target_x_coord                       = target_x_coord;
   user_data->target_y_coord                       = target_y_coord;
   user_data->size_of_target_list                  = size_of_target_list;
@@ -3721,7 +3718,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
             int index = index_location_spmap ( num_sends, sends_rank_list,
                                                target_list[n].master_rank );
 
-            yac_comm_pack(&(target_list[n].global_target_id), 1, COMM_INT,
+            yac_comm_pack(&(user_data->global_target_ids[n]), 1, COMM_INT,
                           send_msg[index].cbuffer, send_msg[index].buffer_size,
                           &send_msg[index].position, domain_comm);
 
