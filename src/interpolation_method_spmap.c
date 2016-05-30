@@ -1321,7 +1321,6 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
    printf ("DEBUG: check_neighboring_source_processes "
                    "calling set_up_recv_results_or_search_request_callback\n");
 #endif
-  set_up_recv_results_or_search_request_callback(method, data);
 
   data->num_remote_ranks = tgt_forward_search_data->num_remote_ranks;
 
@@ -1337,6 +1336,8 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
   }
   free (tgt_forward_search_data->remote_ranks);
   free (tgt_forward_search_data);
+
+  set_up_recv_results_or_search_request_callback(method, data);
 }
 
 // The main routines
