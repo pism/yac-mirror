@@ -1244,96 +1244,109 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         // if there are no search results for a requested cell, we do not know how the
         // other source processes handle this cell -> we cannot deal with it
 
+        /* memory + reset for target weights */
+        data->weight_provenance[n].weight =
+          malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
+        for (unsigned i = 0; i < num_source_cells; ++i)
+          data->weight_provenance[n].weight[i] = 0.0;
+
         // use target location as reference point (x0, y0, z0) in set_polynomial_terms
         // for getting PT
 
+        // setup target location as reference point (x0,y0,z0)
         double target_xyz[3];
         LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
 
-        /* 1st) Determine Polynomial terms PT for each integration point */
-
+        // setup polygon coefficients memory
         PT_size = num_sampling_points*num_coeff;
         ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
-        yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
+        /* 1st) compute weights for target cell center only if necessary */
+        if (corner_weight < 1.0) {
 
-        /* 2nd) Get the weights for the target point */
+          /* Determine Polynomial terms PT for each target point */
+          yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
-        data->weight_provenance[n].weight =
-              malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
+          yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
+              PT, data->weight_provenance[n].weight );
 
-        yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
-                                  PT, data->weight_provenance[n].weight );
-
-        /* 3rd) Get the weights for all corner points of the target cell */
-
-        unsigned num_corners;
-        num_corners = data->weight_provenance[n].TargetCell.num_corners;
-        double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
-#ifdef VERBOSE
-        printf ( "cell %i has %i corners\n",n,num_corners );
-#endif
-        double target_corner_xyz[3];
-        for (unsigned corner = 0; corner < num_corners; ++corner) {
-          corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
-          yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
-                                    &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]), PT );
-          yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
-                                    num_total_gausspoints, PT, corner_weights[corner] );
-#ifdef VERBOSE
-          for (unsigned k = 0; k < num_source_cells; ++k) {
-            printf ("cell[%i], corner[%i], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
-          }
-          printf ( "------ next corner -------\n" );
-#endif
         }
 
-        /* 4th) Compute the final weights from distance weighted corner weights {{{ */
-
-        double corner_distances[num_corners];
-        double corner_distance_weights[num_corners];
-
-        // placeholder for inverse distance sum
-        double distance_sum = 0.0;
-
-        for (unsigned corner = 0; corner < num_corners; ++corner) {
-          // compute corner locations in rad and compute the distance
-          corner_distances[corner] = get_vector_angle(target_xyz,
-                                                      &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]));
-          distance_sum += 1.0 / corner_distances[corner];
-        }
-        distance_sum = 1.0 / distance_sum;
-        // finally compute the distance weights for each corner
-        for (unsigned corner = 0; corner < num_corners; ++corner) {
-          corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
+        /* 2nd) Get the weights for all corner points of the target cell if necessary */
+        if ( 0.0 < corner_weight) {
+          unsigned num_corners;
+          num_corners = data->weight_provenance[n].TargetCell.num_corners;
+          double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
 #ifdef VERBOSE
-          printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
+          printf ( "cell %i has %i corners\n",n,num_corners );
 #endif
-        }
-
-#ifdef VERBOSE
-        printf ( "------ ORIGINAL CENTER WEIGHT  -------\n" );
-        for ( i = 0; i < num_source_cells; ++i )
-           printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
-        printf ( "------ CORNER DIST WEIGHTES WEIGHTS -------\n" );
-#endif
-        // attach the distance weights to the patch recovery weights of the corners
-        for ( i = 0; i < num_source_cells; ++i ) {
-          data->weight_provenance[n].weight[i] = 0.0;
+          double target_corner_xyz[3];
           for (unsigned corner = 0; corner < num_corners; ++corner) {
-            data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
+            corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
+            yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
+                &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]), PT );
+            yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
+                num_total_gausspoints, PT, corner_weights[corner] );
+#ifdef VERBOSE
+            for (unsigned k = 0; k < num_source_cells; ++k) {
+              printf ("cell[%i], corner[%i], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
+            }
+            printf ( "------ next corner -------\n" );
+#endif
           }
+
+          /* 3rd) Compute the distance weights for the corners wrt. target cel center {{{ */
+          double corner_distances[num_corners];
+          double corner_distance_weights[num_corners];
+
+          // placeholder for inverse distance sum
+          double distance_sum = 0.0;
+
+          for (unsigned corner = 0; corner < num_corners; ++corner) {
+            // compute corner locations in rad and compute the distance
+            corner_distances[corner] = get_vector_angle(target_xyz,
+                &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]));
+            distance_sum += 1.0 / corner_distances[corner];
+          }
+          distance_sum = 1.0 / distance_sum;
+          // finally compute the distance weights for each corner
+          for (unsigned corner = 0; corner < num_corners; ++corner) {
+            corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
+#ifdef VERBOSE
+            printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
+#endif
+          }
+
+#ifdef VERBOSE
+          printf ( "------ ORIGINAL CENTER WEIGHT  -------\n" );
+          for ( i = 0; i < num_source_cells; ++i )
+            printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
+          printf ( "------ CORNER DIST WEIGHTES WEIGHTS -------\n" );
+#endif
+          /* 4th) attach the distance weights to the patch recovery weights of the corners */
+          for ( i = 0; i < num_source_cells; ++i ) {
+            double targetPointWeightAtSourceCell = data->weight_provenance[n].weight[i];
+
+            // reset for summation
+            data->weight_provenance[n].weight[i] = 0.0;
+
+            for (unsigned corner = 0; corner < num_corners; ++corner) {
+              data->weight_provenance[n].weight[i] += corner_distance_weights[corner]*corner_weights[corner][i];
+            }
+            /* 5th) attach the user given parameter to shift the interpolation between target center and corners */
+            data->weight_provenance[n].weight[i] = corner_weight * data->weight_provenance[n].weight[i] + (1.0 - corner_weight)*targetPointWeightAtSourceCell;
+          }
+          /* }}} */
+          for (unsigned corner = 0; corner < num_corners; ++corner) {
+            free(corner_weights[corner]);
+          }
+          free(corner_weights);
         }
-        /* }}} */
 
 #ifdef VERBOSE
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
-        for (unsigned corner = 0; corner < num_corners; ++corner) {
-          free(corner_weights[corner]);
-        }
-        free(corner_weights);
      }
   }
 

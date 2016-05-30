@@ -63,7 +63,7 @@ int main (void) {
 
    unsigned i, j;
 
-   double corner_weight = 1.0;
+   double corner_weight = 0.5;
 
    { // patch recovery with one source and one target process
 
