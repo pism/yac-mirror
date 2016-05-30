@@ -1,4 +1,4 @@
-#if 0
+#if 1
 #define DEBUG
 #endif
 #if 0
@@ -2737,6 +2737,7 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
 
      offset = data->target_list[m].num_sources;
      data->target_list[m].num_sources += num_sources;
+     data->target_list[m].cell_can_be_interpolated = 1;
 
      for ( i = 0; i < num_sources; ++i ) {
 
@@ -2756,7 +2757,6 @@ recv_callback_spmap_targets_cont ( struct communicator * comm,
                         &(data->target_list[m].source[offset+i].distance),
                         1, COMM_DBLE, comm);
 
-        data->target_list[m].cell_can_be_interpolated = 1;
         data->target_list[m].source[offset+i].local_source_id = -2;
         data->target_list[m].source[offset+i].rank = -1;
         data->target_list[m].source[offset+i].status = FOUND;
@@ -3405,9 +3405,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
       free(ranks);
 
-      user_data->num_spmap_target_messages_to_receive = tgt_forward_search_data.num_remote_ranks;
-      user_data->num_accepts_messages_to_receive      = tgt_forward_search_data.num_remote_ranks;
-
       user_data->size_of_answer_list = nn;
       user_data->num_answers_to_collect = tgt_forward_search_data.num_remote_ranks;
 
@@ -3502,10 +3499,21 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
 
   } else {
 
+      unsigned * ranks;
+      unsigned num_remote_ranks;
+      yac_get_domain_neighbours ( *domain, CELL,
+                                  &ranks,
+                                  &num_remote_ranks );
+      free (ranks);
+
+      user_data->num_spmap_target_messages_to_receive = num_remote_ranks;
+      user_data->num_accepts_messages_to_receive      = num_remote_ranks;
+
       spmap_search_local ( method_spmap, size_of_target_list,
                            target_list, global_target_ids,
                            target_x_coord, target_y_coord );
-  }
+
+  } // size_of_target_list == 0
 
   // receive the first header, all following header messages
   // are received inside recv_callback_spmap_targets.
@@ -3751,15 +3759,6 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
             send_msg[index].num_target_cells++;
          }
       }
-#ifdef DEBUG
-      printf ("DEBUG: do_search_interpolation_method_spmap "
-                      "comm_recv_callback b) tags.header_spmap_2_exchange 1\n");
-      fflush(stdout);
-#endif
-      yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
-                               method_spmap->tags.header_spmap_2_exchange,
-                               domain_comm, user_data, recv_callback_accepts, NULL,
-                               MSG_PRIO_HIGH );
    }
 
    for ( unsigned i = 0; i < num_sends; ++i ) {
@@ -3796,7 +3795,18 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
       }
    }
 
-   if ( num_sends > 0) free (send_msg);
+   if ( num_sends > 0 ) {
+#ifdef DEBUG
+      printf ("DEBUG: do_search_interpolation_method_spmap "
+                      "comm_recv_callback b) tags.header_spmap_2_exchange 1\n");
+      fflush(stdout);
+#endif
+      yac_comm_recv_callback ( 1, COMM_UINT, COMM_ANYSOURCE,
+                               method_spmap->tags.header_spmap_2_exchange,
+                               domain_comm, user_data, recv_callback_accepts, NULL,
+                               MSG_PRIO_HIGH );
+      free (send_msg);
+   }
 
    // do_search_final_spmap and do_search_spmap_continue
    // are called by the callback function in case
