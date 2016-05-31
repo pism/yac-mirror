@@ -81,7 +81,7 @@ void read_part_mpiom_grid_information(const char * filename, int * nbr_vertices,
                                       int ** global_cell_id_rank, int ** global_corner_id,
                                       int ** global_corner_id_rank, int rank, int size);
 
-int main () {
+int main (int argc, char *argv[]) {
 
 #ifdef USE_XML2
 
@@ -100,7 +100,12 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_icon.xml", "coupling.xsd");
+  char * configFilename = "coupling_icon.xml";
+  if ( argc > 2 ) configFilename = argv[2];
+#ifdef VERBOSE
+  printf ( "coupling configuration file: %s\n",configFilename);
+#endif
+  yac_cinit (configFilename, "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -123,6 +128,7 @@ int main () {
   int rank, size;
 
   MPI_Comm_rank(local_comm,&rank);
+
   MPI_Comm_size(local_comm,&size);
 
   int ierror = 0;
@@ -143,6 +149,8 @@ int main () {
   char * filename = "TP04_lsm.nc";
   //char * filename = "TP10_lsm.nc";
   //char * filename = "GR30_lsm.nc";
+  if ( argc > 1 ) filename = argv[1];
+  printf ( "MPIOM input grid file: %s\n",filename );
 
   int nbr_vertices;
   int nbr_cells;

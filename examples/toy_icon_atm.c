@@ -92,6 +92,11 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
+  const char * configFilename = xml_filename;
+  if ( argc > 2 ) configFilename = argv[2];
+#ifdef VERBOSE
+  printf ( "coupling configuration file: %s\n",configFilename);
+#endif
   yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
