@@ -261,6 +261,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/couple_config_2_test_1.xml                     \
         input/coupling_toy.xml                               \
         input/coupling_toy_runoff.xml                        \
+        input/check_smooth_patch_recovery.xml                \
         input/coupling_aquaplanet.xml                        \
         input/coupling_dummy.xml                             \
         input/coupling_woa_step1.xml                         \

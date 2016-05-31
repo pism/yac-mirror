@@ -33,14 +33,15 @@
 #include <string.h>
 #include "interpolation_enum.h"
 
-static char average[]              = "average";
-static char n_nearest_neighbor[]   = "n-nearest_neighbor";
-static char conservative[]         = "conservative";
-static char patch_recovery[]       = "patch_recovery";
-static char source_to_target_map[] = "source_to_target_map";
-static char fixed_value[]          = "fixed_value";
-static char user_file[]            = "user_file";
-static char check[]                = "check";
+static char average[]               = "average";
+static char n_nearest_neighbor[]    = "n-nearest_neighbor";
+static char conservative[]          = "conservative";
+static char patch_recovery[]        = "patch_recovery";
+static char source_to_target_map[]  = "source_to_target_map";
+static char smooth_patch_recovery[] = "smooth_patch_recovery";
+static char fixed_value[]           = "fixed_value";
+static char user_file[]             = "user_file";
+static char check[]                 = "check";
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation) {
    switch (interpolation) {
@@ -54,6 +55,8 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
          return patch_recovery;
    case (SOURCE_TO_TARGET_MAP):
          return source_to_target_map;
+   case (SMOOTH_PATCH_RECOVERY):
+         return smooth_patch_recovery;
    case (FIXED_VALUE):
          return fixed_value;
    case (USER_FILE):
@@ -82,12 +85,14 @@ char * yac_interpolation_int_to_string(const int interpolation) {
    case (4):
          return patch_recovery;
    case (5):
-         return source_to_target_map;
+         return smooth_patch_recovery;
    case (6):
-         return fixed_value;
+         return source_point_mapping;
    case (7):
-         return user_file;
+         return fixed_value;
    case (8):
+         return user_file;
+   case (9):
          return check;
    default:
       return NULL;
@@ -107,6 +112,8 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
       return PATCH_RECOVERY;
    } else if (strcmp(interpolation, source_to_target_map) == 0) {
       return SOURCE_TO_TARGET_MAP;
+   } else if (strcmp(interpolation, smooth_patch_recovery) == 0) {
+      return SMOOTH_PATCH_RECOVERY;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return FIXED_VALUE;
    } else if (strcmp(interpolation, user_file) == 0) {
@@ -129,6 +136,8 @@ char * yac_verified_interpolation(const char * interpolation) {
       return patch_recovery;
    } else if (strcmp(interpolation, source_to_target_map) == 0) {
       return source_to_target_map;
+   } else if (strcmp(interpolation, smooth_patch_recovery) == 0) {
+      return smooth_patch_recovery;
    } else if (strcmp(interpolation, fixed_value) == 0) {
       return fixed_value;
    } else if (strcmp(interpolation, user_file) == 0) {
