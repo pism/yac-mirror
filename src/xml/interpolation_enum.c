@@ -87,7 +87,7 @@ char * yac_interpolation_int_to_string(const int interpolation) {
    case (5):
          return smooth_patch_recovery;
    case (6):
-         return source_point_mapping;
+         return source_to_target_map;
    case (7):
          return fixed_value;
    case (8):

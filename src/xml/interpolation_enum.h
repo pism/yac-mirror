@@ -40,7 +40,7 @@ enum yac_interpolation_list {
    CONSERVATIVE          = 3,
    PATCH_RECOVERY        = 4,
    SMOOTH_PATCH_RECOVERY = 5,
-   SOURCE_POINT_MAPPING  = 6,
+   SOURCE_TO_TARGET_MAP  = 6,
    FIXED_VALUE           = 7,
    USER_FILE             = 8,
    CHECK                 = 9,
