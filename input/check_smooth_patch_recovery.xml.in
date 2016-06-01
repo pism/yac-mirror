@@ -73,6 +73,7 @@
                                                 polynomial_order="3"
                                                 gauss_order="7"
                                                 extend_source_patch="1"
+                                                corner_weight="1.0"
                                                 allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
                                 </interpolation_requirements>
@@ -126,6 +127,7 @@
                                         <interpolation method="smooth_patch_recovery"
                                                 polynomial_order="3"
                                                 gauss_order="7"
+                                                corner_weight="1.0"
                                                 extend_source_patch="1"
                                                 allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-2.0"/>
