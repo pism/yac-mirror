@@ -76,6 +76,7 @@ test_SCRIPTS_ =						                      \
         test_mpi_communicator.sh			          \
         test_interpolation_method_conserv_parallel.sh	\
         test_interpolation_method_patch_parallel.sh	  \
+        test_interpolation_method_patch_smooth_parallel.sh	  \
         test_interpolation_method_spmap_parallel.sh	  \
         test_interpolation_method_nnn_parallel.sh	    \
         test_couple_config_parallel.sh \
@@ -147,6 +148,7 @@ noinst_PROGRAMS =                                      \
         test_field_interpolation_parallel6.x           \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
+        test_interpolation_method_patch_smooth_parallel.x     \
         test_interpolation_method_spmap_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
         test_couple_config.x			                     \
@@ -296,6 +298,8 @@ test_interpolation_method_spmap_x_SOURCES = test_interpolation_method_spmap.c te
 test_interpolation_method_conserv_parallel_x_SOURCES = test_interpolation_method_conserv_parallel.c tests.c tests.h
 
 test_interpolation_method_patch_parallel_x_SOURCES = test_interpolation_method_patch_parallel.c tests.c tests.h
+
+test_interpolation_method_patch_smooth_parallel_x_SOURCES = test_interpolation_method_patch_smooth_parallel.c tests.c tests.h
 
 test_interpolation_method_spmap_parallel_x_SOURCES = test_interpolation_method_spmap_parallel.c tests.c tests.h
 
