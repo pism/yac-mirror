@@ -306,6 +306,12 @@ struct local_point {
   unsigned source_idx;                              //!< array index
 };
 
+struct halo_source_cell {
+	  unsigned rank;
+	  unsigned global_id;
+	  double source_xyz[3];
+} * list_of_halo_source_cells;
+
 struct temp_forward_search_data {
   struct search_data_spmap * data;
   unsigned num_src_points;
@@ -863,6 +869,62 @@ check_for_remote_points ( unsigned * num_remote_points,
 
 // -----------------------------------------------------------------------------
 
+static unsigned
+get_halo_cells ( struct search_data_spmap * data,
+                 unsigned subdomain_id,
+                 struct halo_source_cell ** list_of_halo_source_cells ) {
+
+  struct interpolation_method_spmap * method;
+  method = (struct interpolation_method_spmap*)(data->method_stack[0]);
+
+  struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
+  int comm_rank = yac_get_comm_rank(domain_comm);
+
+  unsigned list_size = 0;
+  *list_of_halo_source_cells = NULL;
+
+  struct points *** points = method->points;
+  unsigned points_idx = method->points_idx;
+
+  struct domain * domain = method->domain;
+
+  struct grid * grid = yac_get_subdomain_grid ( *domain, subdomain_id );
+  unsigned num_source_cells = yac_get_num_grid_cells ( grid );
+  enum yac_location location = points[subdomain_id][points_idx]->location;
+
+  int const * global_source_ids = yac_get_global_ids(domain, subdomain_id, location);
+
+  unsigned n = 0;
+
+  for ( unsigned cell_id = 0; cell_id < num_source_cells; ++cell_id ) {
+
+      unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
+      unsigned index = local_point_idx[0];
+      unsigned rank;
+
+      // ... and consider only halo cells on remote ranks
+
+      if ( !yac_is_halo_value(domain, subdomain_id, location, index, &rank)) continue;
+
+      if ( rank == comm_rank ) continue;
+
+      double lonlat[2], source_xyz[3];
+      yac_get_point_coordinates(points[subdomain_id][points_idx], index, lonlat);
+
+      LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
+
+      ENSURE_ARRAY_SIZE(*list_of_halo_source_cells, list_size, n+1);
+
+      (*list_of_halo_source_cells)[n].rank       = rank;
+      (*list_of_halo_source_cells)[n].global_id  = global_source_ids[index];
+      memcpy((*list_of_halo_source_cells)[n].source_xyz,source_xyz,3*sizeof(*source_xyz));
+      n++;
+  }
+  return n;
+}
+
+// -----------------------------------------------------------------------------
+
 /**
  * Check for a given target cell (accessed by target_index) whether its distance to
  * a source cell in the halo region is smaller than the currently set distance.
@@ -878,64 +940,34 @@ static void
 check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
                       struct search_data_spmap * data,
                       unsigned target_index,
-                      int subdomain_id ) {
+					  unsigned num_halo_source_cells,
+					  struct halo_source_cell * list_of_halo_source_cells ) {
 
   struct interpolation_method_spmap * method;
   method = (struct interpolation_method_spmap*)(data->method_stack[0]);
 
-  struct points *** points = method->points;
-
-  unsigned points_idx = method->points_idx;
-
-  struct domain * domain = method->domain;
-
-  struct grid * grid = yac_get_subdomain_grid ( *domain, subdomain_id );
-  unsigned num_source_cells = yac_get_num_grid_cells ( grid );
-  enum yac_location location = points[subdomain_id][points_idx]->location;
-
-  int const * global_source_ids = yac_get_global_ids(domain, subdomain_id, location);
-
   struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
   int comm_rank = yac_get_comm_rank(domain_comm);
 
-  double target_xyz[3];
+  double target_xyz[3], source_xyz[3];
   LLtoXYZ( data->target_x_coord[target_index], data->target_y_coord[target_index], target_xyz );
 
   tgt_forward_search_data->num_total_cells = 0;
 
-  // Loop over all source cells in the local subdomain ...
+  // Loop over all halo source cells in the local subdomain ...
 
 #ifdef DEBUG
   printf ("DEBUG: check_touching_halo target_index %d, num_sources %d, num_source_cells %d\n",
                   target_index,
                   data->target_list[target_index].num_sources,
-                  num_source_cells);
+                  num_halo_source_cells);
 #endif
 
-  for (unsigned source_index = 0; source_index < data->target_list[target_index].num_sources; source_index++ ) {
+  for ( unsigned cell_id = 0; cell_id < num_halo_source_cells; ++cell_id ) {
 
-      for ( unsigned cell_id = 0; cell_id < num_source_cells; ++cell_id ) {
+      double distance = get_vector_angle(list_of_halo_source_cells[cell_id].source_xyz, target_xyz );
 
-          unsigned const * local_point_idx = get_local_point_ids ( grid, &cell_id, location );
-          unsigned index = local_point_idx[0];
-          unsigned rank;
-
-          // ... and consider only halo cells on remote ranks
-
-          if ( !yac_is_halo_value(domain, subdomain_id, location, index, &rank)) continue;
-
-          if ( rank == comm_rank ) continue;
-
-          double lonlat[2], source_xyz[3];
-          yac_get_point_coordinates(points[subdomain_id][points_idx],
-                                    index, lonlat);
-
-          int const global_source_id = global_source_ids[index];
-
-          LLtoXYZ(lonlat[0], lonlat[1], source_xyz);
-
-          double distance = get_vector_angle(source_xyz, target_xyz );
-
+      for (unsigned source_index = 0; source_index < data->target_list[target_index].num_sources; source_index++ ) {
           // TODO: We need to check whether the cell is in the sphere rather than comparing distances between centres
 
           // if the point is halo point in one local subdomain and belongs to a
@@ -953,12 +985,12 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
                           data->target_list[target_index].source[source_index].distance,
                           distance,
                           data->target_list[target_index].source[source_index].global_source_id,
-                          global_source_id );
+						  list_of_halo_source_cells[cell_id].global_id );
 #endif
 
           if ( ( data->target_list[target_index].source[source_index].distance < distance ) ||
                ( data->target_list[target_index].source[source_index].distance == distance  &&
-                 data->target_list[target_index].source[source_index].global_source_id < global_source_id ) ) continue;
+                 data->target_list[target_index].source[source_index].global_source_id < list_of_halo_source_cells[cell_id].global_id ) ) continue;
 
 #ifdef DEBUG1
           printf ( "DEBUG: check_touching_halo we need to check neighbouring source processes!\n" );
@@ -966,7 +998,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
           unsigned l;
 
           for (l = 0; l < tgt_forward_search_data->num_remote_ranks; ++l)
-            if (rank == tgt_forward_search_data->remote_ranks[l].rank)
+            if (list_of_halo_source_cells[cell_id].rank == tgt_forward_search_data->remote_ranks[l].rank)
               break;
 
           if (l == tgt_forward_search_data->num_remote_ranks) {
@@ -975,7 +1007,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
                                 tgt_forward_search_data->remote_ranks_array_size,
                                 tgt_forward_search_data->num_remote_ranks+1);
 
-              tgt_forward_search_data->remote_ranks[l].rank = rank;
+              tgt_forward_search_data->remote_ranks[l].rank = list_of_halo_source_cells[cell_id].rank;
               tgt_forward_search_data->num_remote_ranks++;
               tgt_forward_search_data->remote_ranks[l].num_source_cells = 0;
               tgt_forward_search_data->remote_ranks[l].global_source_ids_size = 0;
@@ -994,7 +1026,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
               tgt_forward_search_data->remote_ranks[l].max_distance = NULL;
           }
 
-          index = tgt_forward_search_data->remote_ranks[l].num_source_cells;
+          unsigned  index = tgt_forward_search_data->remote_ranks[l].num_source_cells;
 
           ENSURE_ARRAY_SIZE(tgt_forward_search_data->remote_ranks[l].global_source_ids,
                             tgt_forward_search_data->remote_ranks[l].global_source_ids_size,
@@ -1303,11 +1335,23 @@ check_neighboring_source_processes ( struct search_data_spmap * data ) {
 
   // check whether we reach into the source grid halo
   for ( unsigned subdomain_id = 0; subdomain_id < num_subdomains; ++subdomain_id ) {
+
+      struct halo_source_cell * list_of_halo_source_cells = NULL;
+      unsigned num_halo_source_cells =
+      get_halo_cells ( data, subdomain_id, &list_of_halo_source_cells );
+
       for ( unsigned n = 0; n < data->size_of_target_list; ++n ) {
           if ( data->target_list[n].source == NULL ) continue;
                check_touching_halo ( tgt_forward_search_data,
-                                     data, n, subdomain_id );
+                                     data, n, num_halo_source_cells, list_of_halo_source_cells );
       }
+
+      if ( list_of_halo_source_cells != NULL ) {
+          free (list_of_halo_source_cells);
+          list_of_halo_source_cells = NULL;
+          num_halo_source_cells = 0;
+      }
+
   }
 
   pack_and_send_forward_request ( tgt_forward_search_data, data );
