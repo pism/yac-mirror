@@ -1253,6 +1253,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
                                   PT, data->weight_provenance[n].weight );
 
 #ifdef VERBOSE
+        printf ( "interpolation method: patch recovery\n" );
+        printf ( "cell: %d\n",n );
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
