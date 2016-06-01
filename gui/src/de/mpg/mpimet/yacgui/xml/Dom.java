@@ -82,6 +82,9 @@ public class Dom {
 		public static final String EXTEND_SOURCE_PATCH = "extend_source_patch";
 		public static final String POLYNOMIAL_ORDER = "polynomial_order";
 		public static final String GAUSS_ORDER = "gauss_order";
+		public static final String ALLOW_CORNER_WEIGHT = "allow_corner_weight";
+		public static final String CORNER_WEIGHT = "corner_weight";
+
 		
 		public static final String USER_VALUE = "user_value";		
 		public static final String AT_SOURCE_BEFORE_INTERPOLATION = "at_source_before_interpolation";
