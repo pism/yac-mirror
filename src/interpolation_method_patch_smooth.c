@@ -1344,8 +1344,19 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
         }
 
 #ifdef VERBOSE
+        printf ( "interpolation method: smooth smooth patch recovery\n" );
+        printf ( "cell: %d\n",n );
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
+
+        double weight_sum = 1.0;
+        for ( i = 0; i < num_source_cells; ++i )
+          weight_sum -= data->weight_provenance[n].weight[i];
+
+        if ( weight_sum > 1.0e-8 ) {
+          yac_internal_abort_message ( "ERROR: Sum of weights is larger than 1.0 \n",
+                                 __FILE__, __LINE__);
+        }
 #endif
      }
   }
