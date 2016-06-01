@@ -119,12 +119,12 @@ public class Default {
 			break;
 		case SMOOTHED_PATCH_RECOVERY:
 			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.ALLOW_CORNER_WEIGHT, INTERPOLATION_ATTR_ALLOW_CORNER_WEIGHT});
 			attributes.add(new String[] {Dom.Attribute.ALLOW_EXTRAPOLATION, INTERPOLATION_ATTR_ALLOW_EXTRAPOLATION});
+			attributes.add(new String[] {Dom.Attribute.CORNER_WEIGHT, INTERPOLATION_ATTR_CORNER_WEIGHT});
 			attributes.add(new String[] {Dom.Attribute.EXTEND_SOURCE_PATCH, INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH});
 			attributes.add(new String[] {Dom.Attribute.GAUSS_ORDER, INTERPOLATION_ATTR_GAUSS_ORDER});
 			attributes.add(new String[] {Dom.Attribute.POLYNOMIAL_ORDER, INTERPOLATION_ATTR_POLYNOMIAL_ORDER});
-			attributes.add(new String[] {Dom.Attribute.ALLOW_CORNER_WEIGHT, INTERPOLATION_ATTR_ALLOW_CORNER_WEIGHT});
-			attributes.add(new String[] {Dom.Attribute.CORNER_WEIGHT, INTERPOLATION_ATTR_CORNER_WEIGHT});
 			break;
 		default:
 			throw new IllegalArgumentException("'" + method + "' is not a valid method");
