@@ -240,6 +240,7 @@
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
               <xs:enumeration value="patch_recovery"/>
+              <xs:enumeration value="smoothed_patch_recovery"/>
               <xs:enumeration value="source_point_mapping"/>
               <xs:enumeration value="fixed_value"/>
               <xs:enumeration value="user_file"/>
@@ -276,8 +277,10 @@
         </xs:attribute>
         <xs:attribute name="polynomial_order" type="xs:nonNegativeInteger" use="optional" />
         <xs:attribute name="gauss_order" type="xs:positiveInteger" use="optional" />
+        <xs:attribute name="corner_weight" type="xs:float" use="optional" />
         <xs:attribute name="extend_source_patch" type="xs:boolean" use="optional" />
         <xs:attribute name="allow_extrapolation" type="xs:boolean" use="optional" />
+        <xs:attribute name="allow_corner_weight" type="xs:boolean" use="optional" />
         <xs:attribute name="user_value" type="xs:double" use="optional" />
         <xs:attribute name="constructor_key" type="xs:string" use="optional" />
         <xs:attribute name="do_search_key" type="xs:string" use="optional" />
