@@ -6,6 +6,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.swing.BoxLayout;
@@ -437,12 +438,13 @@ public class InterpolationPanel extends JPanel {
 
 		        @Override
 		        public AbstractFormatter getFormatter(JFormattedTextField tf) {
-		            NumberFormat format = DecimalFormat.getInstance();
+		        	//set number symbols using US symbols
+		        	NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
+		            DecimalFormat format = (DecimalFormat)nf;
 		            format.setMaximumFractionDigits(5);
 		            format.setRoundingMode(RoundingMode.HALF_UP);
 		            InternationalFormatter formatter = new InternationalFormatter(format);
 		            formatter.setAllowsInvalid(true);
-		            //MACs may do not support the following function
 		            formatter.setMinimum(0.0);
 		            formatter.setMaximum(1.0);
 		            return formatter;         
