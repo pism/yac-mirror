@@ -442,9 +442,10 @@ public class InterpolationPanel extends JPanel {
 		            format.setRoundingMode(RoundingMode.HALF_UP);
 		            InternationalFormatter formatter = new InternationalFormatter(format);
 		            formatter.setAllowsInvalid(true);
+		            //MACs may do not support the following function
 		            formatter.setMinimum(0.0);
 		            formatter.setMaximum(1.0);
-		            return formatter;
+		            return formatter;         
 		        }
 		    });
 			cornerWeightPanel.add(cornerWeightField);
