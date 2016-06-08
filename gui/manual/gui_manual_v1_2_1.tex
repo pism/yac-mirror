@@ -126,7 +126,7 @@ precompiled archive file, follow these steps:
 The jar file can be compiled by using ant:
 \begin{itemize}
 \item [1.] Make sure you have Apache Ant \footnote{\url{http://ant.apache.org/manual/index.html}} installed.
-\item[2.] Once, ant is available the whole java project is built within the gui
+\item[2.] Once, ant is available the whole java project is built within the GUI
 directory using
 \end{itemize}
 \begin{tightcenter}
@@ -155,7 +155,7 @@ The start window appears as shown in Fig. \ref{fig1}. To create a new
 coupling from scratch the user needs to load two components
 represented by XML files by clicking on \texttt{Component 1} and
 \texttt{Component 2} buttons below the file status line. After
-clicking on any of these buttons the standard Open File Dialog will
+clicking on any of these buttons the standard Open File Dialogue will
 appear. When the user has selected the component XML file and clicked
 on the \texttt{Open} button, the content of the component file will be
 loaded and displayed in the component panel.  Typically, this will
@@ -185,7 +185,7 @@ which cannot be coupled with this source transient will remain
 inactive. The transient is considered as valid for coupling only if it
 has the same name and collection size. After finding the second
 possible transient for coupling and the checking of its corresponding
-checkbox, a red arrow connecting these two transients will be
+check box, a red arrow connecting these two transients will be
 drawn. The direction of this arrow is pointing into the direction of
 the coupling, from the source to the target. Both directions of
 coupling are possible: from the left component to the right one and
@@ -257,10 +257,10 @@ output rather than letting each process write into its own file.
 \subsection{Setting parameters of specific transients coupling}
 
 In case the user has coupled two transients, additional parameters
-have to be provided for the coupling. To open the dialog for setting
+have to be provided for the coupling. To open the dialogue for setting
 up coupling parameters (Fig. \ref{fig3}) the user has to click on any
 of the coupled transients in the component panel area. The coupling
-parameters dialog will appear after that. This dialog has 2 tabs:
+parameters dialogue will appear after that. This dialogue has 2 tabs:
 Interpolation and Timestep.
 
 \begin{figure}[ht]
@@ -276,7 +276,7 @@ Interpolation and Timestep.
 
 The user has the option to store the weights of the interpolation
 stack for coupling a transient into a file. Writing out is enabled
-by checking \texttt{Enforce write weight file} and specifing
+by checking \texttt{Enforce write weight file} and specifying
 the filename with the extension .nc
 (Network Common Data Form\footnote{\url{https://en.wikipedia.org/wiki/NetCDF}}).
 
@@ -284,7 +284,7 @@ Interpolation parameters that can be specified for the coupling are
 the mask handling, i.e. whether the source and/or target masks shall
 be considered, and the sequence of interpolation methods which will be
 used for the interpolation. The specification of interpolation methods
-is organized in a list. The default number of interpolation methods
+is organised in a list. The default number of interpolation methods
 which can be specified is three, but additional method options will
 appear after clicking on the \texttt{Add more interpolations}
 button. The user has to define at least one interpolation method in
@@ -388,12 +388,12 @@ the YAC library.
   by their distances to the source points. In the latter case
   distances between sources and target location are calculated on the
   sphere. These distances are then normalised to 1. Using the vertices
-  of a quadrilateral element the distance-weighted avererage is
+  of a quadrilateral element the distance-weighted average is
   equivalent to a bi-linear interpolation.
 
 \end{itemize}
 
-\subsubsection{N-nearest Neighbor interpolation}
+\subsubsection{N-nearest Neighbour interpolation}
 
 \begin{itemize}
 
@@ -465,7 +465,7 @@ the YAC library.
 
   The order of the polynomial is selected here. Currently we support
   full 3d 1st, 2nd and 3rd order polynomials. The polynomial fit is
-  applied to the fix points on the sphere in the carthesian x-y-z
+  applied to the fix points on the sphere in the Cartesian x-y-z
   coordinate system. For example, the 1st order polynomial thus has the form
   \begin{tightcenter}
     $P_1 = a_0 + a_1 x + a_2 y + a_3 z$.
@@ -534,7 +534,7 @@ interpolation is equivalent to the Patch recovery.
 \subsubsection{User file interpolation}
 
 Files containing the interpolation weights can be generated off-line
-e.g. using the cdo. By selecting the user file interpolation and
+e.g. using the CDO. By selecting the user file interpolation and
 providing a name for the file containing the specific weights YAC will
 use these weights for the remapping. As any other interpolation the
 user file interpolation is part of the interpolation stack, and other
@@ -550,9 +550,9 @@ be used in subsequent settings for the user file interpolation.
 
 \item[]\textit{YAC location} (Enumeration: CELL, EDGE or CORNER)
 
-  For the user file interpolation it is still required to specifiy wether
+  For the user file interpolation it is still required to specify whether
   the data are located on cell edges, cell corners (vertices) or somewhere
-  in the cell center. 
+  in the cell centre. 
 
 \end{itemize}
 
@@ -575,13 +575,13 @@ To save the coupling that has been created through the previously
 described actions in the application the \texttt{Save} and
 \texttt{Save as \dots} options are available in the File menu. In
 case the user did not save the coupling before, for both of these menu
-options firstly the \texttt{Saving File} dialog will appear. After a
+options firstly the \texttt{Saving File} dialogue will appear. After a
 successful saving of the file, the file status string will show the
 file name of the newly created coupling XML file. Subsequent plain
 save operations will overwrite the existing file. The GUI does not
 provide any automated versioning of XML files. This is left to the
 user with the \texttt{Save as \dots} option. If user exits the
-programm without saving the newly created file, a warning window will
+programme without saving the newly created file, a warning window will
 pop up to ask if the user want to save it before exiting.
 
 \section{Modification of an existing coupling configuration}
@@ -597,7 +597,7 @@ deactivated.
 
 Once a pair of components has been loaded following the description
 above (and the coupling has been defined) additional component
-XML descriptions can be loaded via the menue entry \texttt{Couple}
+XML descriptions can be loaded via the menu entry \texttt{Couple}
 \texttt{add component}.
 
 Alternatively we allow to use the ``add component'' mechanism to first
@@ -693,7 +693,7 @@ ID may have a different \texttt{collection\_size}, \texttt{grid\_ref} and
 \end{center}
 \end{figure}
 
-These lists are copied from the componet XML descriptions. The \texttt{grid\_ref} 
+These lists are copied from the component XML descriptions. The \texttt{grid\_ref} 
 and \texttt{transient\_ref} ids get updated (see Appendix \ref{Appendix:A}). 
 Typically we will have at least two entries in the
 \texttt{grid} element (Fig. \ref{figB2a}), thus \texttt{grid\_ref}
