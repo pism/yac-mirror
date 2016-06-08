@@ -129,8 +129,8 @@ int main () {
 
   /* Grid definition for the first component (ICON) */
 
-  char * filename = "iconR2B06-grid.nc";
-  //char * filename = "iconR2B07-grid.nc";
+  // char * filename = "iconR2B06-grid.nc";
+  char * filename = "iconR2B07-grid.nc";
   int nbr_vertices;
   int nbr_cells;
   int * num_vertices_per_cell;
@@ -221,7 +221,7 @@ int main () {
   MPI_Barrier(MPI_COMM_WORLD);
   toc=MPI_Wtime();
   time = toc-tic;
-  if (rank == 0) printf ("%d ICON: Time for search %f\n", size, time ); 
+  if (rank == 0) printf ("%d ICON: Time for search %f s\n", size, time ); 
 
   double * conserv_in = malloc(nbr_cells * sizeof(*conserv_in));
 
@@ -270,13 +270,7 @@ int main () {
 
   MPI_Barrier(MPI_COMM_WORLD);
 
-  {
-    double *domain_data[1];
-    double **collection_data[1] = {domain_data};
-
-    domain_data[0] = conserv_in;
-    yac_cget(field_ids[1], 1, collection_data, &info, &err);
-  }
+  tic=MPI_Wtime();
 
   {
     double *point_set_data[1];
@@ -287,11 +281,87 @@ int main () {
     yac_cput(field_ids[0], 1, collection_data, &info, &err);
   }
 
+  {
+    double *domain_data[1];
+    double **collection_data[1] = {domain_data};
+
+    domain_data[0] = conserv_in;
+    yac_cget(field_ids[1], 1, collection_data, &info, &err);
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  if (rank == 0) printf ("%d ICON: Time for first ping-pong %f ms\n",
+                         size, time * 1000.0);
+
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
-  for (unsigned i = 0; i < 1000*100; ++i) {
+  {
+    double *point_set_data[1];
+    double **domain_data[1] = {point_set_data};
+    double ***collection_data[1] = {domain_data};
+
+    point_set_data[0] = cell_out;
+    yac_cput(field_ids[0], 1, collection_data, &info, &err);
+  }
+
+  {
+    double *domain_data[1];
+    double **collection_data[1] = {domain_data};
+
+    domain_data[0] = conserv_in;
+    yac_cget(field_ids[1], 1, collection_data, &info, &err);
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  toc=MPI_Wtime();
+  time = toc-tic;
+  if (rank == 0) printf ("%d ICON: Time for second ping-pong %f ms\n",
+                         size, time * 1000.0);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  tic=MPI_Wtime();
+
+  for (unsigned i = 0; i < 100; ++i) {
+    MPI_Barrier(MPI_COMM_WORLD);
+    {
+      double *point_set_data[1];
+      double **domain_data[1] = {point_set_data};
+      double ***collection_data[1] = {domain_data};
+
+      point_set_data[0] = cell_out;
+      yac_cput(field_ids[0], 1, collection_data, &info, &err);
+    }
+
+    {
+      double *domain_data[1];
+      double **collection_data[1] = {domain_data};
+
+      domain_data[0] = conserv_in;
+      yac_cget(field_ids[1], 1, collection_data, &info, &err);
+    }
+  }
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  toc=MPI_Wtime();
+  time = toc-tic; // time for 100 iterations
+
+  int n_iter = 3000.0 / time; // number of iterations for 30 seconds
+
+  MPI_Bcast(&n_iter, 1, MPI_INT, 0, MPI_COMM_WORLD);
+
+  MPI_Barrier(MPI_COMM_WORLD);
+
+  tic=MPI_Wtime();
+
+  for (unsigned i = 0; i < n_iter; ++i) {
     MPI_Barrier(MPI_COMM_WORLD);
     {
       double *point_set_data[1];
@@ -315,7 +385,8 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  if (rank == 0) printf ("%d ICON: Time for ping-pong %f\n", size, time / (double)(100) );
+  if (rank == 0) printf ("%d ICON: Time for n-th ping-pong %f ms\n",
+                         size, (time * 1000.0) / (double)(n_iter) );
 
 #ifdef VTK_OUTPUT
   //----------------------------------------------------------
