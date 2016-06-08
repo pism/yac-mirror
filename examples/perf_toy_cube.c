@@ -181,8 +181,8 @@ int main () {
   /* Field definition for the component */
 
 #ifdef VERBOSE
-  int global_comp_id = yac_component_get_global_id(component);
   struct component * component = yac_unique_id_to_pointer(comp_id);
+  int global_comp_id = yac_component_get_global_id(component);
   printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
 #endif
 

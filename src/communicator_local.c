@@ -463,9 +463,11 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
       remove_local_comm_message_from_list(&(recv_comm->open_receives),
                                           recv_msg);
 
-      if (send_msg->message.count > recv_msg->message.count)
+      if (send_msg->message.count > recv_msg->message.count) {
+	printf ( "ERROR send_msg->message.count %d > recv_msg->message.count %d\n",
+		 send_msg->message.count, recv_msg->message.count);
         yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
-
+      }
       // deliver message
       if (recv_msg->recv_callback != NULL)
          recv_msg->recv_callback((struct communicator *)recv_comm,
@@ -831,9 +833,11 @@ static void comm_unpack_local(void * in_buffer, int in_size, int * position,
       yac_internal_abort_message("ERROR: invalid position value in comm_unpack_local "
                                  "(*position < 0).\n", __FILE__, __LINE__);
 
-   if (in_size < buffer_size)
+   if (in_size < buffer_size) {
+      printf ( "ERROR in_size %d < buffer_size %d\n", in_size, buffer_size);
       yac_internal_abort_message("ERROR: in_buffer too small in comm_unpack_local.\n",
                                  __FILE__, __LINE__);
+   }
 
    memcpy((char*)out_buffer, (char*)in_buffer + *position, buffer_size);
 

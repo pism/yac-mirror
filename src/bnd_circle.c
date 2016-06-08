@@ -32,10 +32,12 @@
 
 #include <math.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "geometry.h"
 #include "utils.h"
 #include "grid.h"
+#include "grid_search.h"
 #include "ensure_array_size.h"
 
 /** \file bnd_circle.c
@@ -491,47 +493,32 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
                                  unsigned ** local_ids, unsigned * curr_local_ids_array_size,
                                  unsigned * num_matching_cells, unsigned offset) {
 
-   unsigned num_grid_cells;
+   struct grid_search * search = yac_get_grid_search(grid);
+   struct dep_list bnd_to_cell;
 
-   num_grid_cells = yac_get_num_grid_cells(grid);
+   yac_do_bnd_circle_search(search, &extent, 1, &bnd_to_cell);
 
-   unsigned i, j;
-   struct grid_cell cell;
-   double dist;
+   *num_matching_cells = yac_get_total_num_dependencies (bnd_to_cell);
 
-   *num_matching_cells = 0;
+   unsigned const * cells = yac_get_dependencies_of_element (bnd_to_cell, 0);
 
-   yac_init_grid_cell(&cell);
+   if (matching_cells != NULL) {
 
-   for (i = 0; i < num_grid_cells; ++i) {
+      ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
+                        *num_matching_cells + offset);
 
-      yac_get_grid_cell(grid, i, &cell);
-
-      for (j = 0; j < cell.num_corners; ++j) {
-
-         dist = yac_get_dist(cell.coordinates_x[j], cell.coordinates_y[j],
-                             extent.base_point[0], extent.base_point[1]);
-
-         if (dist - tol <= extent.inc_angle) {
-
-            if (matching_cells != NULL) {
-               ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
-                                 *num_matching_cells + offset + 1);
-               yac_copy_grid_cell(cell, (*matching_cells) + offset +
-                                  *num_matching_cells);
-            }
-
-            if (local_ids != NULL) {
-               ENSURE_ARRAY_SIZE(*local_ids, *curr_local_ids_array_size,
-                                 *num_matching_cells + offset + 1);
-               (*local_ids)[offset + *num_matching_cells] = i;
-            }
-
-            ++*num_matching_cells;
-
-            break;
-         }
+      for (unsigned i = offset; i < *num_matching_cells; ++i) {
+        yac_init_grid_cell(*matching_cells + offset + i);
+        yac_get_grid_cell(grid, cells[i], *matching_cells + offset + i);
       }
    }
-   yac_free_grid_cell(&cell);
+
+   if (local_ids != NULL) {
+      ENSURE_ARRAY_SIZE(*local_ids, *curr_local_ids_array_size,
+                        *num_matching_cells + offset);
+      memcpy(*local_ids + offset, cells,
+             *num_matching_cells * sizeof(**local_ids));
+   }
+
+   yac_free_dep_list(&bnd_to_cell);
 }

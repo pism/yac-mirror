@@ -91,8 +91,9 @@ static void get_link_data_fixed(struct interpolation_plan_element ** plan_stack,
                                 double ** weights_per_plan) {
 
   yac_internal_abort_message("ERROR(get_link_data_fixed): interpolation plan"
-                             " fixed does not support get_link_data", __FILE__,
-                             __LINE__);
+                             " get_link_data does not yet support interpolation fixed_value"
+                             " for writing the interpolation stack into a file!",
+                             __FILE__, __LINE__);
 }
 
 void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element * plan, unsigned num_points,
@@ -245,23 +246,27 @@ void yac_init_interpolation_plan_element_wpointsum(struct interpolation_plan_ele
    for (i = 0, total_num_dependencies = 0; i < num_interpolated_points; ++i)
       total_num_dependencies += num_src_per_tgt[i];
 
-   plan_wp->num_interpolated_points = num_interpolated_points;
-   plan_wp->src_indices = malloc(3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
-   memcpy(plan_wp->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
-   plan_wp->num_src_per_tgt = malloc(num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
-   memcpy(plan_wp->num_src_per_tgt, num_src_per_tgt, num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
-   plan_wp->weights = malloc(total_num_dependencies * sizeof(*(plan_wp->weights)));
-   memcpy(plan_wp->weights, weights, total_num_dependencies * sizeof(*(plan_wp->weights)));
-   plan_wp->num_remote_points_per_points_set = malloc(num_pointsets *
-                                                      sizeof(*(plan_wp->num_remote_points_per_points_set)));
-   memcpy(plan_wp->num_remote_points_per_points_set, num_remote_points_per_points_set,
+   plan_wp->num_interpolated_points          = num_interpolated_points;
+   plan_wp->src_indices                      = malloc(3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
+   plan_wp->num_src_per_tgt                  = malloc(num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
+   plan_wp->weights                          = malloc(total_num_dependencies * sizeof(*(plan_wp->weights)));
+   plan_wp->num_remote_points_per_points_set = malloc(num_pointsets * sizeof(*(plan_wp->num_remote_points_per_points_set)));
+   plan_wp->num_pointsets                    = num_pointsets;
+   memcpy(plan_wp->num_remote_points_per_points_set,
+          num_remote_points_per_points_set,
           num_pointsets * sizeof(*(plan_wp->num_remote_points_per_points_set)));
-   plan_wp->num_pointsets = num_pointsets;
+   memcpy(plan_wp->weights,
+          weights,
+          total_num_dependencies * sizeof(*(plan_wp->weights)));
+   memcpy(plan_wp->num_src_per_tgt,
+          num_src_per_tgt,
+          num_interpolated_points * sizeof(*(plan_wp->num_src_per_tgt)));
+   memcpy(plan_wp->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_wp->src_indices)));
 
-   plan->child_data = plan_wp;
-   plan->do_interpolation = do_interpolation_wpointsum;
-   plan->get_link_data = get_link_data_wpointsum;
-   plan->free_interpolation_plan_element = free_interpolation_plan_element_wpointsum;
+   plan->child_data                          = plan_wp;
+   plan->do_interpolation                    = do_interpolation_wpointsum;
+   plan->get_link_data                       = get_link_data_wpointsum;
+   plan->free_interpolation_plan_element     = free_interpolation_plan_element_wpointsum;
 }
 
 void yac_get_link_data(struct interpolation_plan_element ** plan_stack,

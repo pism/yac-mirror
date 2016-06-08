@@ -13,7 +13,8 @@ public enum InterpolationMethod {
 	PATCH_RECOVERY("patch_recovery"),
 	FIXED_VALUE("fixed_value"),
 	USER_FILE("user_file"),
-	SOURCE2TARGET_MAP("source_to_target_map");
+	SOURCE2TARGET_MAP("source_to_target_map"),
+	SMOOTHED_PATCH_RECOVERY("smoothed_patch_recovery");
 	
 	private final String name;
 	
@@ -37,7 +38,8 @@ public enum InterpolationMethod {
 				|| PATCH_RECOVERY.equalsName(name)
 				|| FIXED_VALUE.equalsName(name)
 				|| USER_FILE.equalsName(name)
-				|| SOURCE2TARGET_MAP.equalsName(name))
+				|| SOURCE2TARGET_MAP.equalsName(name)
+			    || SMOOTHED_PATCH_RECOVERY.equalsName(name))
 			return true;
 		return false;
 	}
@@ -52,6 +54,7 @@ public enum InterpolationMethod {
 		else if (FIXED_VALUE.equalsName(name)) return FIXED_VALUE;
 		else if (USER_FILE.equalsName(name)) return USER_FILE;
 		else if (SOURCE2TARGET_MAP.equalsName(name)) return SOURCE2TARGET_MAP;
+		else if (SMOOTHED_PATCH_RECOVERY.equalsName(name)) return SMOOTHED_PATCH_RECOVERY;
 		return null;
 	}
 	

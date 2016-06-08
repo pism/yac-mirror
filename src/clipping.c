@@ -1071,6 +1071,9 @@ void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
   unsigned iter;
 
   double weight_diff;
+#ifdef VERBOSE
+  double weight_sum;
+#endif
 
   for ( iter = 1; iter < maxIter; iter++ ) {
 
@@ -1080,6 +1083,9 @@ void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
       weight_diff -= weight[n];
 
 #ifdef VERBOSE
+    for ( n = 0; n < nSourceCells; n++ )
+      weight_sum += weight[n];
+
     printf ("weight sum is %.15f \n", weight_sum);
     printf ("weights are  ");
     for (unsigned i = 0; i < nSourceCells; ++i)

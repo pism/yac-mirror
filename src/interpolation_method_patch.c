@@ -62,8 +62,8 @@
 #include "clipping.h"
 #include "search.h"
 #include "global_search.h"
-#include "ensure_array_size.h"
 #include "utils.h"
+#include "ensure_array_size.h"
 #include "patch_recovery.h"
 
 // -----------------------------------------------------------------------------
@@ -350,7 +350,7 @@ yac_new_interpolation_method_patch_mask ( struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): missing "
                                   "data points.", __FILE__, __LINE__);
 
-   if ((points_idx >= num_pointsets) || (points_idx < 0))
+   if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
       yac_internal_abort_message ("ERROR(new_interpolation_method_patch_mask): invalid "
                                   "points_idx.", __FILE__, __LINE__);
 
@@ -1041,44 +1041,6 @@ do_search_final_patch ( struct search_data_patch * data ) {
   struct interpolation_method_patch * method_patch;
   method_patch = (struct interpolation_method_patch*)(data->method_stack[0]);
 
-  double * abscissa;
-  unsigned abscissa_size = 0;
-  unsigned abscissa_maxsize = 0;
-
-  double * abscissa_3d;
-  unsigned abscissa_3d_size = 0;
-  unsigned abscissa_3d_maxsize = 0;
-
-  struct xyz_triangle *triangle;
-  struct xyz_polygon *polygon;
-
-  unsigned triangle_maxsize = 0;
-  unsigned polygon_maxsize = 0;
-
-  double * sampling_points;
-  unsigned sampling_points_size = 0;
-  unsigned sampling_points_maxsize = 0;
-
-  unsigned *num_total_gausspoints;
-  unsigned gausspoints_maxsize = 0;
-
-  double *PT;
-  unsigned PT_size = 0;
-  unsigned PT_maxsize = 0;
-
-  // double *PT_target;
-  // unsigned PT_target_maxsize = 0;
-
-  abscissa              = malloc ( abscissa_maxsize * sizeof(*abscissa) );
-  abscissa_3d           = malloc ( abscissa_maxsize * sizeof(*abscissa_3d) );
-  sampling_points       = malloc ( sampling_points_maxsize * sizeof(*sampling_points) );
-  triangle              = malloc ( triangle_maxsize * sizeof(*triangle) );
-  polygon               = malloc ( polygon_maxsize * sizeof(*polygon) );
-  num_total_gausspoints = malloc ( gausspoints_maxsize * sizeof(*num_total_gausspoints) );
-  PT                    = malloc ( PT_maxsize * sizeof(*PT) );
-  // PT_target             = malloc ( PT_target_maxsize * sizeof(*PT_target) );
-
-
   if ( data->weight_provenance == NULL ) {
 
     // call the do search interpolation_method for the next method
@@ -1096,6 +1058,31 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
     return;
   }
+
+  double * abscissa = NULL;
+  unsigned abscissa_size = 0;
+  unsigned abscissa_maxsize = 0;
+
+  double * abscissa_3d = NULL;
+  unsigned abscissa_3d_size = 0;
+  unsigned abscissa_3d_maxsize = 0;
+
+  struct xyz_triangle *triangle = NULL;
+  struct xyz_polygon *polygon = NULL;
+
+  unsigned triangle_maxsize = 0;
+  unsigned polygon_maxsize = 0;
+
+  double * sampling_points = NULL;
+  unsigned sampling_points_size = 0;
+  unsigned sampling_points_maxsize = 0;
+
+  unsigned *num_total_gausspoints = NULL;
+  unsigned gausspoints_maxsize = 0;
+
+  double *PT = NULL;
+  unsigned PT_size = 0;
+  unsigned PT_maxsize = 0;
 
   for ( n = 0; n < data->num_cells; ++n ) {
 
@@ -1245,7 +1232,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
         // other source processes handle this cell -> we cannot deal with it
 
         // use target location as reference point (x0, y0, z0) in set_polynomial_terms
-        // for getting PT (and PT_target).
+        // for getting PT.
 
         double target_xyz[3];
         LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
@@ -1257,17 +1244,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
         yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
 
-        /* 2nd) Get the polynomial for the target point
-
-           ENSURE_ARRAY_SIZE ( PT_target, PT_target_maxsize, num_coeff);
-
-           set_polynomial_terms ( polynom_order, 1, target_xyz, target_xyz, PT_target );
-
-           This way PT_target is 1.0 for PT_target[0], else 0.0 and we do not need it anymore.
-
-        */
-
-        /* 3rd) Get the weights for the target point */
+        /* 2nd) Get the weights for the target point */
 
         data->weight_provenance[n].weight =
               malloc ( num_source_cells * sizeof(*(data->weight_provenance[n].weight)) );
@@ -1276,6 +1253,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
                                   PT, data->weight_provenance[n].weight );
 
 #ifdef VERBOSE
+        printf ( "interpolation method: patch recovery\n" );
+        printf ( "cell: %d\n",n );
         for ( i = 0; i < num_source_cells; ++i )
            printf ("weight[%i] %f \n", i, data->weight_provenance[n].weight[i]);
 #endif
@@ -1283,7 +1262,6 @@ do_search_final_patch ( struct search_data_patch * data ) {
   }
 
   free(PT);
-  // free(PT_target);
   free(abscissa);
   free(abscissa_3d);
   free(polygon);

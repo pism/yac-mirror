@@ -9,6 +9,8 @@ noinst_PROGRAMS =       \
 	toy_woa_ocn.x         \
 	toy_icon_ocn.x        \
 	toy_icon_atm.x        \
+	toy_icon_runoff_ocn.x \
+	toy_icon_runoff_atm.x \
 	toy_mpiom_ocn.x       \
 	config_xml_example.x  \
 	explore_patch_recovery.x \
@@ -69,6 +71,10 @@ toy_icon_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 toy_icon_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
+toy_icon_runoff_atm_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
+toy_icon_runoff_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
 toy_woa_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 toy_mpiom_ocn_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
@@ -112,6 +118,10 @@ toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c toy_common.c
 toy_icon_atm_x_SOURCES = toy_icon_atm.c
 
 toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
+
+toy_icon_runoff_atm_x_SOURCES = toy_icon_runoff_atm.c
+
+toy_icon_runoff_ocn_x_SOURCES = toy_icon_runoff_ocn.c
 
 toy_woa_ocn_x_SOURCES = toy_woa_ocn.c toy_common.c
 

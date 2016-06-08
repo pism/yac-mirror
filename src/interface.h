@@ -236,14 +236,14 @@
 /** Definition of a set of elements for a 2d regular grid.
 
      @param[in] subdomain_id          - handle to the grid struct (returned from yac_cdef_subdomain)
-     @param[in] nbr_cells             - 2d array containing the number of cells in each dimension
+     @param[in] nbr_vertices          - 2d array containing the number of vertices in each dimension
      @param[in] cyclic                - 2d array containing information about cyclic behaviour in each dimension
      @param[in] x_vertices            - array of vertex longitudes
      @param[in] y_vertices            - array of vertex latitudes
 
 */
      void yac_cdef_elements_reg2d ( int const subdomain_id,
-                                    int const nbr_cells[2],
+                                    int const nbr_vertices[2],
                                     int const cyclic[2],
                                     double *x_vertices,
                                     double *y_vertices );

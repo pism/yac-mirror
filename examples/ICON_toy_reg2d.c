@@ -194,8 +194,7 @@ int main () {
   }
 
   yac_cdef_subdomain ( comp_id, "echam_grid", &subdomain_id );
-
-  yac_cdef_elements_reg2d ( subdomain_id, nbr_cells, cyclic, x_vertices, y_vertices);
+  yac_cdef_elements_reg2d ( subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
 
   //MoHa: I use the corner points as cell points...that is not nice, but should work ^_^
   yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_corner_points, y_corner_points, &cell_point_id );

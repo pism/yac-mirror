@@ -70,7 +70,7 @@ void read_part_icon_grid_information(const char * filename, int * num_vertices,
                                      int ** global_cell_id_rank, int ** global_corner_id,
                                      int ** global_corner_id_rank, int rank, int size);
 
-int main () {
+int main (int argc, char *argv[]) {
 
 #ifdef USE_XML2
 
@@ -89,7 +89,12 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit (xml_filename, xsd_filename);
+  const char * configFilename = xml_filename;
+  if ( argc > 2 ) configFilename = argv[2];
+#ifdef VERBOSE
+  printf ( "coupling configuration file: %s\n",configFilename);
+#endif
+  yac_cinit (configFilename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -131,6 +136,8 @@ int main () {
   // char * filename = "iconR2B03-grid.nc";
   char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
+  if ( argc > 1 ) filename = argv[1];
+  printf ( "ocean input grid file: %s\n",filename );
 
   int num_vertices;
   int num_cells;

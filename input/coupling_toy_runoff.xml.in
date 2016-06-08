@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- Example XML document -->
+<coupling
+        xmlns="http://www.w3schools.com"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
+        
+        <redirect redirect_of_root="false" redirect_stdout="true"/>
+
+	<components>
+                <component id="1"> 
+                        <name>ATMOS</name>
+                        <model>some_model...</model>
+                        <simulated>ocean</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
+                        </transient_grid_refs>
+                </component>
+                <component id="2">
+                        <name>OCEAN</name>
+                        <model>...</model>
+                        <simulated>atmosphere</simulated>
+                        <transient_grid_refs>
+                                <transient_grid_ref id="1" transient_ref="1" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="2" transient_ref="2" grid_ref="1" collection_size="1"/>
+                        </transient_grid_refs>
+                </component>
+        </components>
+        
+        <transients>
+                <transient id="1"  transient_standard_name="runoff_field_atm2oce" />
+                <transient id="2"  transient_standard_name="runoff_field_oce2atm" />
+        </transients>
+        
+        <grids>
+                <grid id="1" alias_name="grid1" />
+        </grids>
+        
+        <dates>
+                <start_date>2008-03-09T16:05:07</start_date>
+                <end_date>2008-03-10T16:05:07</end_date>
+                <calendar>proleptic-gregorian</calendar>
+        </dates>
+        <timestep_unit>second</timestep_unit>
+        
+        <couples>
+                <couple>
+                        <component1 component_id="1" />
+                        <component2 component_id="2" />
+                        
+                        <transient_couple transient_id="1">
+                                <source component_ref="1" transient_grid_ref="1" />
+                                <target                   transient_grid_ref="1" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="source_to_target_map"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>
+                        </transient_couple>
+                        
+                        <transient_couple transient_id="2">
+                                <source component_ref="2" transient_grid_ref="2" />
+                                <target                   transient_grid_ref="2" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="source_to_target_map"/>
+                                </interpolation_requirements>
+                                <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>
+                        </transient_couple>
+                        
+                 </couple>
+
+        </couples>
+</coupling>

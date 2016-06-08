@@ -391,7 +391,7 @@ void target_main(struct communicator * global_comm,
    double coordinates_x[2][4] = {{0.5,1.5,2.5,3.5},{3.5,4.5,5.5}};
    double coordinates_y[4] = {0.5,1.5,2.5,3.5};
 
-   for ( unsigned j = 0; j < j; ++j ) {
+   for ( unsigned j = 0; j < 4; ++j ) {
       coordinates_y[j] *= rad;
       for ( unsigned i = 0; i < 2; ++i ) {
          coordinates_x[i][j] *= rad;

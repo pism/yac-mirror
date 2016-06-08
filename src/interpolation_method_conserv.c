@@ -349,7 +349,7 @@ yac_new_interpolation_method_conserv_mask (struct global_search * search,
 
   if (num_pointsets == 0)
     yac_internal_abort_message ("ERROR: missing data points.", __FILE__, __LINE__);
-  if ((points_idx >= num_pointsets) || (points_idx < 0))
+  if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
     yac_internal_abort_message ("ERROR(new_interpolation_method_conserv_mask): invalid "
                                 "points_idx.", __FILE__, __LINE__);
   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
@@ -709,7 +709,6 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   unsigned * num_src_per_tgt =
     calloc(*(data->num_interpolated_cells), sizeof(*num_src_per_tgt));
   double * weights = malloc(max_num_total_weights * sizeof(*weights));
-  unsigned num_src_indices;
 
   int comm_rank =
     yac_get_comm_rank(

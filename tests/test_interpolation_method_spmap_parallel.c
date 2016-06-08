@@ -325,9 +325,9 @@ void source_main(struct communicator * global_comm,
        {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
        {0, NULL, NULL}};
 
-   unsigned ref_num_interpolated_points[4] = {12,3,8,2};
-   unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8,10,11,12,13},
-                                     {4,9,14},
+   unsigned ref_num_interpolated_points[4] = {8,2,8,2};
+   unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8},
+                                     {4,9},
                                      {15,16,17,18,20,21,22,23},
                                      {19,24}};
 
@@ -359,6 +359,9 @@ void source_main(struct communicator * global_comm,
      // in the last bits
      if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > tol ) {
        PUT_ERR("wrong result buffer\n");
+       printf ("wrong results global ID    %d %d:\n",
+                      ref_global_ids[my_source_rank][i],
+                      global_ids[my_source_rank][i]);
        printf ("wrong results           [%d] %d : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
@@ -373,7 +376,7 @@ void source_main(struct communicator * global_comm,
        calculated_sum += send_buffer[i];
 
    if ( fabs ( calculated_sum-reference_sum[my_source_rank] ) > tol )
-       PUT_ERR("wrong sum\n");
+      PUT_ERR("wrong sum\n");
 
    //---------------
    // cleanup
@@ -541,7 +544,7 @@ check_data_request(struct interpolation_method_data_request * request,
 
       if (request[i].num_values != ref_request[i].num_values)  {
          PUT_ERR("wrong number of requested points\n");
-         printf ("check_data_request subdomain %d : num_values %d %d\n", i, request[i].num_values, ref_request[i].num_values);
+         printf ("check_data_request subdomain %d : num_values %d != %d\n", i, request[i].num_values, ref_request[i].num_values);
       }
 
       for (j = 0; j < ref_request[i].num_values; ++j) {

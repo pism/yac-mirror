@@ -231,6 +231,7 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_interpolation_method_parallel.sh          \
         tests/test_interpolation_method_conserv_parallel.sh  \
         tests/test_interpolation_method_patch_parallel.sh    \
+        tests/test_interpolation_method_patch_smooth_parallel.sh    \
         tests/test_interpolation_method_spmap_parallel.sh    \
         tests/test_interpolation_method_nnn_parallel.sh      \
         tests/test_field_interpolation_parallel.sh           \
@@ -257,8 +258,11 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/couple_config_test_4.xml                       \
         input/couple_config_test_5.xml                       \
         input/couple_config_test_6.xml                       \
+        input/couple_config_test_7.xml                       \
         input/couple_config_2_test_1.xml                     \
         input/coupling_toy.xml                               \
+        input/coupling_toy_runoff.xml                        \
+        input/check_smooth_patch_recovery.xml                \
         input/coupling_aquaplanet.xml                        \
         input/coupling_dummy.xml                             \
         input/coupling_woa_step1.xml                         \

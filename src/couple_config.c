@@ -52,6 +52,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_conserv.h"
 #include "interpolation_method_patch.h"
+#include "interpolation_method_patch_smooth.h"
 #include "interpolation_method_spmap.h"
 #include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
@@ -123,6 +124,14 @@ struct transient {
           unsigned extension;
           unsigned extrapolation;
         } patch_recovery;
+        struct {
+          enum yac_interpolation_list type;
+          unsigned p_order;
+          unsigned g_order;
+          double corner_weight;
+          unsigned extension;
+          unsigned extrapolation;
+        } smooth_patch_recovery;
         struct {
           enum yac_interpolation_list type;
           int nn;
@@ -279,7 +288,7 @@ generate_interpolation_method_stack(
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
-              .n_nearest_neighbor.distance_weighted, 
+              .n_nearest_neighbor.distance_weighted,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.nn, transient->points_idx,
             transient->data.src.use_source_mask);
@@ -293,9 +302,9 @@ generate_interpolation_method_stack(
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets, transient->points_idx,
             transient->data.src.interpolation_methods[i]
-              .conservative.enforced_conserv, 
+              .conservative.enforced_conserv,
             transient->data.src.interpolation_methods[i]
-              .conservative.partial_cov, 
+              .conservative.partial_cov,
             transient->data.src.interpolation_methods[i]
               .conservative.normalisation);
         break;
@@ -308,9 +317,9 @@ generate_interpolation_method_stack(
             method_stack_name, transient->points, transient->masks,
             transient->num_pointsets,
             transient->data.src.interpolation_methods[i]
-              .patch_recovery.p_order, 
+              .patch_recovery.p_order,
             transient->data.src.interpolation_methods[i]
-              .patch_recovery.g_order, 
+              .patch_recovery.g_order,
             transient->data.src.interpolation_methods[i]
               .patch_recovery.extension,
             transient->data.src.interpolation_methods[i]
@@ -318,7 +327,27 @@ generate_interpolation_method_stack(
             transient->data.src.use_source_mask);
         break;
       }
-      case (SOURCE_POINT_MAPPING):
+      case (SMOOTH_PATCH_RECOVERY):
+      {
+        interp_method =
+          yac_new_interpolation_method_patch_smooth_mask(
+            search, yac_get_coupling_field_domain(transient->field),
+            method_stack_name, transient->points, transient->masks,
+            transient->num_pointsets,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.p_order,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.g_order,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.corner_weight,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.extension,
+            transient->data.src.interpolation_methods[i]
+              .smooth_patch_recovery.extrapolation, transient->points_idx,
+            transient->data.src.use_source_mask);
+        break;
+      }
+      case (SOURCE_TO_TARGET_MAP):
       {
         interp_method =
           yac_new_interpolation_method_spmap_mask(
@@ -598,7 +627,7 @@ void generate_transient_src(struct transient * transient) {
           g_order = 1;
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
-                                                transient->transient_idx, i, 
+                                                transient->transient_idx, i,
                                                 "extend_source_patch" ) == 1)
           extension =
             yac_xml_get_interpolation_parameter_value_int(
@@ -633,7 +662,86 @@ void generate_transient_src(struct transient * transient) {
           .patch_recovery.extrapolation = extrapolation;
         break;
       }
-      case (SOURCE_POINT_MAPPING):
+      case (SMOOTH_PATCH_RECOVERY):
+      {
+        unsigned p_order;
+        unsigned g_order;
+        unsigned extension;
+        unsigned extrapolation;
+        double corner_weight;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "polynomial_order" ) == 1)
+          p_order =
+            yac_xml_get_interpolation_parameter_value_int(
+              transient->couple_idx, transient->transient_idx, i,
+              "polynomial_order" );
+        else
+          p_order = 1;
+
+        // if gauss_order is zero we work on nodes else we have to get the gauss points
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "gauss_order" ) == 1)
+          g_order =
+            yac_xml_get_interpolation_parameter_value_int(
+              transient->couple_idx, transient->transient_idx, i,
+              "gauss_order");
+        else
+          g_order = 1;
+
+        // get paramter to shift computation from target corner to target center
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "corner_weight" ) == 1)
+          corner_weight =
+            yac_xml_get_interpolation_parameter_value_double(
+              transient->couple_idx, transient->transient_idx, i,
+              "corner_weight");
+        else
+          corner_weight = 1.0;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "extend_source_patch" ) == 1)
+          extension =
+            yac_xml_get_interpolation_parameter_value_int(
+              transient->couple_idx, transient->transient_idx, i,
+              "extend_source_patch" );
+        else
+          extension = 1;
+
+        extrapolation = 0;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "allow_extrapolation" ) == 1) {
+          const char * extrapolation_str =
+            yac_xml_get_interpolation_parameter_value_string(
+              transient->couple_idx, transient->transient_idx, i,
+              "allow_extrapolation" );
+
+          if (!strcmp(extrapolation_str, "true") ||
+              !strcmp(extrapolation_str, "True") ||
+              !strcmp(extrapolation_str, "TRUE"))
+            extrapolation = 1;
+        }
+
+        transient->data.src.interpolation_methods[i]
+          .smooth_patch_recovery.p_order = p_order;
+        transient->data.src.interpolation_methods[i]
+          .smooth_patch_recovery.g_order = g_order;
+        transient->data.src.interpolation_methods[i]
+          .smooth_patch_recovery.corner_weight = corner_weight;
+        transient->data.src.interpolation_methods[i]
+          .smooth_patch_recovery.extension = extension;
+        transient->data.src.interpolation_methods[i]
+          .smooth_patch_recovery.extrapolation = extrapolation;
+        break;
+      }
+      case (SOURCE_TO_TARGET_MAP):
       {
         break;
       }
@@ -1189,17 +1297,17 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       exit(EXIT_FAILURE);
     }
 
-    int source_transient_grid_ref_id = 
+    int source_transient_grid_ref_id =
       yac_xml_get_source_transient_grid_ref_id(couple_idx, transient_idx);
-    int source_grid_id = 
-      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id, 
+    int source_grid_id =
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(source_comp_id,
       source_transient_grid_ref_id);
     const char * source_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(source_grid_id);
-    int target_transient_grid_ref_id = 
+    int target_transient_grid_ref_id =
       yac_xml_get_target_transient_grid_ref_id(couple_idx, transient_idx);
-    int target_grid_id = 
-      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id, 
+    int target_grid_id =
+      yac_xml_get_grid_id_by_transient_grid_ref_id_by_component_id(target_comp_id,
       target_transient_grid_ref_id);
     const char * target_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
@@ -1273,7 +1381,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
                 (comp_pair->num_domain_pairs + 1) *
                 sizeof(*(comp_pair->domain_pairs)));
 
-      struct domain_pair_couple * curr_domain_pair = 
+      struct domain_pair_couple * curr_domain_pair =
         comp_pair->domain_pairs + comp_pair->num_domain_pairs;
 
       comp_pair->num_domain_pairs++;
@@ -1696,7 +1804,7 @@ static void determine_unique_field_interpolation_configs() {
       send_buffer[4*i+0] = curr_comp_pair->transients[i].couple_idx;
       send_buffer[4*i+1] = curr_comp_pair->transients[i].transient_idx;
       send_buffer[4*i+2] = curr_comp_pair->transients[i].type;
-      send_buffer[4*i+3] = 
+      send_buffer[4*i+3] =
         curr_comp_pair->transients[i].field_interpolation_config_idx;
     }
 
@@ -1739,7 +1847,7 @@ static void determine_unique_field_interpolation_configs() {
         field_interpolation_config_idxs =
           malloc((comp_size + 1) * curr_comp_pair->num_transients *
                  sizeof(*field_interpolation_config_idxs));
-      int * field_interpolation_config_idx_buffer = 
+      int * field_interpolation_config_idx_buffer =
           malloc(comp_size * curr_comp_pair->num_transients *
                  sizeof(*field_interpolation_config_idx_buffer));
 
@@ -1899,6 +2007,11 @@ generate_interpolations() {
 
           curr_transient->interpolation_gen =
             interpolation_gen_buffer[field_interpolation_config_idx];
+
+          if (curr_transient->type == SRC)
+            yac_field_interpolation_gen_add_weight_file_name(
+              interpolation_gen_buffer[field_interpolation_config_idx],
+              curr_transient->data.src.weight_file_name);
 
         } else if (curr_transient->type == curr_type[type]) {
 

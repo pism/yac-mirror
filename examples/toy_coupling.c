@@ -593,7 +593,7 @@ void dummy_compB () {
     buffer_latv[i] = buffer_latv[i-1] + dx;
 
   yac_cdef_elements_reg2d ( subdomain_id,
-                            nbr_cells,
+                            nbr_vertices,
                             cyclic,
                             buffer_lonv,
                             buffer_latv );

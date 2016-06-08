@@ -130,6 +130,13 @@ yac_get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
                                                        remote_field_name);
 }
 
+void yac_field_interpolation_gen_add_weight_file_name(
+  field_interpolation_gen interpolation_gen, char const * weight_file_name) {
+
+  interpolation_gen->vtable->add_weight_file_name(interpolation_gen,
+                                                  weight_file_name);
+}
+
 void yac_delete_field_interpolation_gen
   (struct field_interpolation_gen * interpolation_gen) {
 

@@ -5,14 +5,14 @@ tag=v1.2.0
 echo $tag
 
 # we could also checkout from remote
-git archive --format=zip -o yac-$tag.tgz --prefix=yac-$tag/ $tag
+git archive --format=zip -o yac-$tag.zip --prefix=yac-$tag/ $tag
 
-mv yac-$tag.tgz ..
+mv yac-$tag.zip ..
 cd ..
 
 # unpack archive and clean it up
 
-tar -xzf yac-$tag.tgz
+unzip yac-$tag.zip
 
 cd yac-$tag
 
