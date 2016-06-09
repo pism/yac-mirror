@@ -1,6 +1,6 @@
 #!/bin/bash
 
-tag=v1.2.0
+tag=$1
 
 echo $tag
 
@@ -41,7 +41,7 @@ cd ../..
 
 # create an archive file for distributing
 
-rm yac-$tag.tgz
+rm yac-$tag.zip
 
 tar -czf yac-$tag.tgz yac-$tag
 
