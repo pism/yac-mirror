@@ -92,9 +92,9 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
+#ifdef VERBOSE
   const char * configFilename = xml_filename;
   if ( argc > 2 ) configFilename = argv[2];
-#ifdef VERBOSE
   printf ( "coupling configuration file: %s\n",configFilename);
 #endif
   yac_cinit (xml_filename, xsd_filename);

@@ -1280,7 +1280,6 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
 #ifdef VERBOSE
           printf ( "cell %i has %i corners\n",n,num_corners );
 #endif
-          double target_corner_xyz[3];
           for (unsigned corner = 0; corner < num_corners; ++corner) {
             corner_weights[corner] = (double*) malloc(num_source_cells*sizeof(double));
             yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points,
