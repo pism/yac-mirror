@@ -949,7 +949,7 @@ check_touching_halo ( struct tgt_forward_search_data * tgt_forward_search_data,
   struct communicator * domain_comm = yac_get_domain_comm(yac_get_local_domain(method->search));
   int comm_rank = yac_get_comm_rank(domain_comm);
 
-  double target_xyz[3], source_xyz[3];
+  double target_xyz[3];
   LLtoXYZ( data->target_x_coord[target_index], data->target_y_coord[target_index], target_xyz );
 
   tgt_forward_search_data->num_total_cells = 0;

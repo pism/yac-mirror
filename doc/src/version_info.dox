@@ -2,16 +2,19 @@
  * \page version_info Condensed release information
 
 
-\section version_121 Version 1.2.1 (planned for Jun 2016)
+\section version_121 Version 1.2.1 (planned for Jul 2016)
 
+- experimental new interpolation methods smoothed patch recovery and source to target mapping
 - fix to ensure bit-reproducability for conservative remapping and nearest-neighbour interpolation
 - makes write_restart and debug_mode optional in xml
+- bug fix for writing out weight files, older versions irgnore writing out of some files
 - new interface yac_fdef_field_nomaask
-- support for ISO format for time steps and coupling period
+- support of ISO format for time steps and coupling period
 - removing of unused fuctions and variables
 - bug fix in Fortran interface removes useless use statement
 - autotools update
-- cleaner handling of timestep and timelag in the GUI 
+- update of GUI manual
+- cleaner handling of timestep and timelag in the GUI
 
 
 \section version_120 Version 1.2.0 (30 Nov 2015)
