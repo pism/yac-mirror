@@ -1142,7 +1142,7 @@ int main(void) {
       unsigned ref_num_links = REF_NUM_LINKS;
       unsigned ref_num_pointsets = 2;
       enum yac_location ref_src_locations[2] = {CORNER, CELL};
-      enum yac_locatioin ref_tgt_location = CORNER;
+      enum yac_location ref_tgt_location = CORNER;
       unsigned ref_num_links_per_pointset[2] = {4 * (16 - 4), 9 * 4};
       double ref_target_field[NUM_TGT][1][16];
       int const * ref_tgt_address_fixed = NULL;
@@ -1599,7 +1599,7 @@ int main(void) {
       unsigned ref_num_links = REF_NUM_LINKS;
       unsigned ref_num_pointsets = 1;
       enum yac_location ref_src_locations[1] = {CORNER};
-      enum yac_locatioin ref_tgt_location = CORNER;
+      enum yac_location ref_tgt_location = CORNER;
       unsigned ref_num_links_per_pointset[1] = {REF_NUM_LINKS};
       double ref_target_field[NUM_TGT][1][16];
 
