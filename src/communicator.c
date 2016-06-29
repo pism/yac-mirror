@@ -423,7 +423,7 @@ void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
 
 void yac_comm_allreduce_callback(void * buffer, unsigned count,
                                  enum yac_comm_data_type data_type,
-                                 enum yac_comm_op op, unsigned tag,
+                                 func_comm_op op, unsigned tag,
                                  struct communicator * comm, void * user_data,
                                  func_recv_callback allreduce_callback,
                                  enum yac_message_priority priority) {
@@ -474,3 +474,46 @@ void yac_comm_finalize() {
    finalize_callback = NULL;
    num_finalize_callback = 0;
 }
+
+static void comm_op_sum_uint(void * a, void * b) {
+  *(unsigned*)b = *(unsigned*)a + *(unsigned*)b;
+}
+static void comm_op_sum_int(void * a, void * b) {
+  *(int*)b = *(int*)a + *(int*)b;
+}
+static void comm_op_sum_dble(void * a, void * b) {
+  *(double*)b = *(double*)a + *(double*)b;
+}
+static void comm_op_sum_byte(void * a, void * b) {
+  *(char*)b = *(char*)a + *(char*)b;
+}
+
+static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
+                        enum yac_comm_data_type type) {
+
+  struct {
+    size_t size;
+    void (*func)(void * a, void * b);
+  } comm_op_sum[4] = {{.size = sizeof(unsigned), .func = comm_op_sum_uint},
+                      {.size = sizeof(int),      .func = comm_op_sum_int},
+                      {.size = sizeof(double),   .func = comm_op_sum_dble},
+                      {.size = sizeof(char),     .func = comm_op_sum_byte}},
+    this_comm_op_sum;
+
+  switch (type) {
+    default : yac_internal_abort_message("ERROR(comm_op_sum): unsupported or "
+                                         "invalid data type", __FILE__, __LINE__);
+    case (COMM_UINT): this_comm_op_sum = comm_op_sum[0]; break;
+    case (COMM_INT): this_comm_op_sum = comm_op_sum[1]; break;
+    case (COMM_DBLE): this_comm_op_sum = comm_op_sum[2]; break;
+    case (COMM_BYTE): this_comm_op_sum = comm_op_sum[3]; break;
+  };
+
+  for (unsigned i = 0; i < count; ++i) {
+    this_comm_op_sum.func(invec, inoutvec);
+    invec = (char*)invec + this_comm_op_sum.size;
+    inoutvec = (char*)inoutvec + this_comm_op_sum.size;
+  }
+}
+
+extern func_comm_op COMM_OP_SUM = comm_op_sum;

@@ -507,7 +507,7 @@ int main (void) {
         for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
         unsigned tag = 1;
 
-        yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_SUM, tag,
+        yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
                                     comm, user_data, allreduce_callback,
                                     MSG_PRIO_HIGH);
 
@@ -949,7 +949,7 @@ int main (void) {
           for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
           unsigned tag = 1;
 
-          yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_SUM, tag,
+          yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
                                       comm, user_data, allreduce_callback,
                                       MSG_PRIO_HIGH);
 
@@ -1299,7 +1299,7 @@ int main (void) {
           for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
           unsigned tag = 1;
 
-          yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_SUM, tag,
+          yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
                                       comm, user_data, allreduce_callback,
                                       MSG_PRIO_HIGH);
 
@@ -1638,8 +1638,8 @@ int main (void) {
             for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
             unsigned tag = 1;
 
-            yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_SUM, tag,
-                                        split_comm, user_data,
+            yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM,
+                                        tag, split_comm, user_data,
                                         (func)?allreduce_callback:NULL,
                                         MSG_PRIO_HIGH);
 

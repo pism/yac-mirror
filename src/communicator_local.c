@@ -42,8 +42,6 @@
 static struct local_communicator ** local_comms = NULL;
 static unsigned num_local_comms = 0;
 
-typedef void (*func_comm_op) (void *, void *);
-
 struct local_comm_message {
 
    struct local_comm_message * next;
@@ -200,7 +198,7 @@ static void comm_alltoallv_callback_local(void * send_buffer, unsigned * counts,
                                           enum yac_message_priority priority);
 static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                           enum yac_comm_data_type data_type,
-                                          enum yac_comm_op op, unsigned tag,
+                                          func_comm_op op, unsigned tag,
                                           struct communicator * comm,
                                           void * user_data,
                                           func_recv_callback allreduce_callback,
@@ -1345,13 +1343,8 @@ static void allgather_allreduce_data_callback(struct communicator * comm,
 
   memcpy(buffer, msg.buffer, count * data_size);
 
-  for (unsigned i = 1; i < comm_size; ++i) {
-    msg.buffer = ((char*)(msg.buffer)) + count * data_size;
-    for (unsigned j = 0; j < count; ++j) {
-      op(((char*)(msg.buffer) + j * data_size),
-         buffer + j * data_size);
-    }
-  }
+  for (unsigned i = 1; i < comm_size; ++i)
+    op(((char*)(msg.buffer) + i * count * data_size), buffer, count, msg.type);
 
   msg.count = count;
   msg.buffer = buffer;
@@ -1363,71 +1356,19 @@ static void allgather_allreduce_data_callback(struct communicator * comm,
   free(buffer);
 }
 
-static void comm_op_sum_uint(void * a, void * b) {
-  *(unsigned*)b = *(unsigned*)a + *(unsigned*)b;
-}
-static void comm_op_sum_int(void * a, void * b) {
-  *(int*)b = *(int*)a + *(int*)b;
-}
-static void comm_op_sum_dble(void * a, void * b) {
-  *(double*)b = *(double*)a + *(double*)b;
-}
-static void comm_op_sum_byte(void * a, void * b) {
-  *(char*)b = *(char*)a + *(char*)b;
-}
-
 static void comm_allreduce_callback_local(void * buffer, unsigned count,
                                           enum yac_comm_data_type data_type,
-                                          enum yac_comm_op op, unsigned tag,
+                                          func_comm_op op, unsigned tag,
                                           struct communicator * comm,
                                           void * user_data,
                                           func_recv_callback allreduce_callback,
                                           enum yac_message_priority priority) {
 
-  if (data_type == COMM_PACKED)
-    yac_internal_abort_message(
-       "ERROR: invalid datatype in comm_allreduce_callback_local.",
-       __FILE__, __LINE__);
-
-  func_comm_op all_op[1][4] = {{comm_op_sum_uint,
-                                comm_op_sum_int,
-                                comm_op_sum_dble,
-                                comm_op_sum_byte}};
-  unsigned op_idx = -1;
-  unsigned data_type_idx = -1;
-  switch (op) {
-    case(COMM_SUM):
-      op_idx = 0;
-      break;
-    default:
-      yac_internal_abort_message(
-         "ERROR: invalid operation type in comm_allreduce_callback_local.",
-         __FILE__, __LINE__);
-  };
-  switch (data_type) {
-    case(COMM_UINT):
-      data_type_idx = 0;
-      break;
-    case(COMM_INT):
-      data_type_idx = 1;
-      break;
-    case(COMM_DBLE):
-      data_type_idx = 2;
-      break;
-    case(COMM_BYTE):
-      data_type_idx = 3;
-      break;
-    default:
-      yac_internal_abort_message(
-         "ERROR: invalid data type type in comm_allreduce_callback_local.",
-         __FILE__, __LINE__);
-  };
-
   struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));
 
   temp_data->user_data = user_data;
   temp_data->allreduce_callback = allreduce_callback;
-  temp_data->op = all_op[op_idx][data_type_idx];
+  temp_data->op = op;
 
   // allgather data
   comm_allgather_callback_local(buffer, count, data_type, tag, comm, temp_data,
