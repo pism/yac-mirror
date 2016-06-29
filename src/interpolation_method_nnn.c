@@ -85,7 +85,9 @@ static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request);
 static void
@@ -245,11 +247,14 @@ struct intermediate_method_data {
    double * x_coordinates;
    double * y_coordinates;
    int * global_ids;
+   enum yac_location tgt_location;
 };
 
 static void
 generate_tag_string(char * buf,  size_t buffer_size,
                     char const * tag_base_str,
+                    char const * source_comp_name,
+                    char const * target_comp_name,
                     char const * source_domain_name,
                     char const * target_domain_name,
                     char const * stack_name,
@@ -261,9 +266,10 @@ generate_tag_string(char * buf,  size_t buffer_size,
                     char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%d%d%d%d%d%s", tag_base_str,
-                      source_domain_name, target_domain_name, stack_name,
-                      points_idx, distance_weighted, n, use_source_mask,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%s", tag_base_str,
+                      source_comp_name, target_comp_name, source_domain_name,
+                      target_domain_name, stack_name, points_idx,
+                      distance_weighted, n, use_source_mask,
                       unique_interpolation_method_id, tag_str);
 
    if (ret_val < 0 || ret_val >= buffer_size)
@@ -290,11 +296,11 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
 
    struct communicator * comm = yac_get_domain_comm(method->domain);
 
-   char const * source_domain_name;
-   char const * target_domain_name;
+   char const * source_comp_name = yac_get_local_component_name(search);
+   char const * target_comp_name = yac_get_remote_component_name(search);
 
-   source_domain_name = yac_get_local_domain_name(search);
-   target_domain_name = yac_get_remote_domain_name(search);
+   char const * source_domain_name = yac_get_local_domain_name(search);
+   char const * target_domain_name = yac_get_remote_domain_name(search);
 
    unsigned max_tag_strlen;
 
@@ -303,8 +309,8 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    unsigned max_str_buf_size;
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(source_domain_name) +
-                      strlen(target_domain_name) +
+                      strlen(source_comp_name) + strlen(target_comp_name) +
+                      strlen(source_domain_name) + strlen(target_domain_name) +
                       strlen(stack_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
                                                                  // (+ 10) for distance_weighted
                                                                  // (+ 10) for n
@@ -316,58 +322,66 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results_or_search_request_header);
    method->tags.results_or_search_request_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_search_request);
    method->tags.search_request = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_results);
    method->tags.results = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_a);
    method->tags.global_id_exchange_1[0] = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_1_b);
    method->tags.global_id_exchange_1[1] = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_a);
    method->tags.global_id_exchange_2[0] = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_2_b);
    method->tags.global_id_exchange_2[1] = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                       target_domain_name, stack_name, method->points_idx,
-                       method->distance_weighted, method->n, method->use_source_mask,
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_finished);
    method->tags.finished = yac_get_unique_comm_tag(comm, str_buf);
@@ -1606,6 +1620,7 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    double * x_coordinates                          = data->x_coordinates;
    double * y_coordinates                          = data->y_coordinates;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
+   enum yac_location tgt_location                  = data->tgt_location;
    unsigned num_tgt_points                         = data->search_data.num_tgt_points - *(data->num_interpolated_points);
 
    x_coordinates += *(data->num_interpolated_points);
@@ -1618,7 +1633,8 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    if (*method_stack != NULL)
       (*method_stack)->vtable->do_search(
          method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
-         num_tgt_points, num_interpolated_points, method->data_request+1);
+         tgt_location, num_tgt_points, num_interpolated_points,
+         method->data_request+1);
 }
 
 static void
@@ -2309,7 +2325,9 @@ static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
                                    int * global_ids, double * x_coordinates,
-                                   double * y_coordinates, unsigned num_points,
+                                   double * y_coordinates,
+                                   enum yac_location tgt_location,
+                                   unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
@@ -2342,6 +2360,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    data->x_coordinates = x_coordinates;
    data->y_coordinates = y_coordinates;
    data->global_ids = global_ids;
+   data->tgt_location = tgt_location;
    search_data = &(data->search_data);
    search_data->tgt_point_data = tgt_point_search_data_new(num_points, method_nnn->n,
                                                            x_coordinates, y_coordinates,

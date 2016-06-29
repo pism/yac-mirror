@@ -139,9 +139,11 @@ int main (void) {
       check_do_search_key[i]);
   }
 
-  for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config) {
+  //for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config) {
+  for (unsigned tgt_config = 0; tgt_config < 1; ++tgt_config) {
 
-    for (unsigned src_config = 0; src_config < 6; ++src_config) {
+    //for (unsigned src_config = 0; src_config < 6; ++src_config) {
+    for (unsigned src_config = 0; src_config < 1; ++src_config) {
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 2; ++j)
@@ -207,13 +209,11 @@ int main (void) {
 
       for (unsigned i = 0; i < 4; ++i) {
 
-        sprintf(domain_names[0][i], "comp_%dgrid_%d_in",
-                (rank % num_components)+1, i+1);
+        sprintf(domain_names[0][i], "grid_%d_in", i+1);
         yac_init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
                         domain_names[0][i]);
 
-        sprintf(domain_names[1][i], "comp_%dgrid_%d_out",
-                (rank % num_components)+1, i+1);
+        sprintf(domain_names[1][i], "grid_%d_out", i+1);
         yac_init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
                         domain_names[1][i]);
       }

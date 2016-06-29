@@ -106,7 +106,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
+      char * domain_name[2] = {"grid1", "grid2"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank>>1]);
@@ -179,7 +179,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
+      char * domain_name[3] = {"grid1", "grid2", "grid3"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank]);
@@ -254,7 +254,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
+      char * domain_name[3] = {"grid1", "grid2", "grid3"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank]);
@@ -340,7 +340,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
+      char * domain_name[3] = {"grid1", "grid2", "grid3"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank]);
@@ -413,7 +413,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[3] = {"comp_1grid1", "comp_2grid2", "comp_3grid3"};
+      char * domain_name[3] = {"grid1", "grid2", "grid3"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank]);
@@ -486,7 +486,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
+      char * domain_name[2] = {"grid1", "grid2"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank>>1]);
@@ -579,7 +579,7 @@ int main (void) {
 
       struct domain domain;
       struct subdomain * subdomains[1] = {&subdomain};
-      char * domain_name[2] = {"comp_1grid1", "comp_2grid2"};
+      char * domain_name[2] = {"grid1", "grid2"};
 
       yac_init_domain(&domain, component_comm, subdomains, 1,
                       domain_name[rank>>1]);

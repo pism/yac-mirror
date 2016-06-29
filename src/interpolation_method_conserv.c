@@ -77,7 +77,9 @@ static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          struct interpolation_plan_element ** plan_stack,
                                          int * global_ids, double * x_coordinates,
-                                         double * y_coordinates, unsigned num_cells,
+                                         double * y_coordinates,
+                                         enum yac_location tgt_location,
+                                         unsigned num_cells,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request );
 
@@ -203,6 +205,8 @@ recv_callback_accepts ( struct communicator * comm, struct comm_message message,
 static void
 generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_base_str,
+                      char const * source_comp_name,
+                      char const * target_comp_name,
                       char const * source_domain_name,
                       char const * target_domain_name,
                       char const * stack_name,
@@ -215,9 +219,10 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
-                       source_domain_name, target_domain_name, stack_name,
-                       points_idx, unique_interpolation_method_id, enforced_conserv,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
+                       source_comp_name, target_comp_name, source_domain_name,
+                       target_domain_name, stack_name, points_idx,
+                       unique_interpolation_method_id, enforced_conserv,
                        partial_coverage, normalisation, use_source_mask, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
@@ -245,11 +250,11 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   comm = yac_get_domain_comm(yac_get_local_domain(search));
 
-  char const * source_domain_name;
-  char const * target_domain_name;
+  char const * source_comp_name = yac_get_local_component_name(search);
+  char const * target_comp_name = yac_get_remote_component_name(search);
 
-  source_domain_name = yac_get_local_domain_name(search);
-  target_domain_name = yac_get_remote_domain_name(search);
+  char const * source_domain_name = yac_get_local_domain_name(search);
+  char const * target_domain_name = yac_get_remote_domain_name(search);
 
   unsigned max_tag_strlen;
 
@@ -259,6 +264,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
   max_str_buf_size = max_tag_strlen +
                      strlen(str_base_str) +
+                     strlen(source_comp_name) +
+                     strlen(target_comp_name) +
                      strlen(source_domain_name) +
                      strlen(target_domain_name) +
                      strlen(stack_name) + 10 // for points_idx
@@ -272,8 +279,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -283,8 +292,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -294,8 +305,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -305,8 +318,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -316,8 +331,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
 
    method->tags.partial_areas_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
-                         target_domain_name, stack_name, method->points_idx,
+   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->enforced_conserv,
                          method->partial_coverage,
@@ -913,7 +930,8 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
                                                data->x_coordinates, data->y_coordinates,
-                                               data->num_cells,data->num_interpolated_cells+1,
+                                               CELL, data->num_cells,
+                                               data->num_interpolated_cells+1,
                                                method_conserv->data_request+1);
   free(data);
 
@@ -1185,9 +1203,16 @@ static void
 do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                                          struct interpolation_plan_element ** plan_stack,
                                          int * global_ids, double * x_coordinates,
-                                         double * y_coordinates, unsigned num_cells,
+                                         double * y_coordinates,
+                                         enum yac_location tgt_location,
+                                         unsigned num_cells,
                                          unsigned * num_interpolated_cells,
                                          struct interpolation_method_data_request ** data_request ) {
+
+  if (tgt_location != CELL)
+    yac_internal_abort_message("ERROR(do_search_interpolation_method_conserv): "
+                               "invalid target location (must be CELL)\n",
+                               __FILE__, __LINE__);
 
   unsigned i, j, n;
   unsigned src_subdomain_idx;

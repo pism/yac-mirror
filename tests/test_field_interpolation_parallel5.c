@@ -34,10 +34,6 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
-#define VERBOSE
-#ifdef HAVE_C_NETCDF
-#include <netcdf.h>
-#endif
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -62,21 +58,10 @@
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
-
-#if defined USE_MPI && defined HAVE_C_NETCDF
-static void
-write_weight_file(char const * file_name, int * src_address, int * tgt_address,
-                  double * weights, unsigned num_links);
-
-static void
-check_weight_file(char const * file_name, int * ref_src_address,
-                  int * ref_tgt_address, double * ref_weights,
-                  unsigned ref_num_links);
+#include "weight_file_common.h"
 
 static void
 generate_ref_weights();
-
-
 
 void submain_src(struct communicator * global_comm,
                  struct communicator * domain_comm);
@@ -103,6 +88,12 @@ unsigned ref_num_links = 4 * 36;
 int ref_src_address[4 * 36];
 int ref_tgt_address[4 * 36];
 double ref_weights[4 * 36];
+
+int const * ref_tgt_address_fixed = NULL;
+unsigned ref_num_fixed_tgt = 0;
+double const * ref_fixed_values = NULL;
+unsigned const * ref_num_tgt_per_fixed_value = NULL;
+unsigned ref_num_fixed_values = 0;
 
 /*
  * The domain is distributed among 4 processes, with two subdomains each.
@@ -208,6 +199,10 @@ unsigned cell_is_on_rank[4][2][6] =
 
 int main (void) {
 
+#if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
+   return EXIT_SKIP_TEST;
+#else
+
   generate_ref_weights();
 
   for (unsigned i = 0; i < 4; ++i) {
@@ -247,6 +242,7 @@ int main (void) {
   MPI_Finalize();
 
   return TEST_EXIT_CODE;
+#endif
 }
 
 void submain_tgt(struct communicator * global_comm,
@@ -280,7 +276,8 @@ void submain_tgt(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1,
+                                  "component 2", "component 1");
    yac_enddef_global_search(search);
 
 
@@ -423,8 +420,20 @@ void submain_src(struct communicator * global_comm,
    my_rank = yac_get_comm_rank(domain_comm);
 
     // create a weight file
-   if (my_rank == 0)
-     write_weight_file(filename_in, src_address_file, tgt_address_file, weights_file, num_links_file);
+   if (my_rank == 0) {
+     enum yac_location src_locations[1] = {CORNER};
+     enum yac_location tgt_location = CELL;
+     int * tgt_id_fixed = NULL;
+     unsigned num_fixed_tgt = 0;
+     double * fixed_values = NULL;
+     unsigned * num_tgt_per_fixed_value = NULL;
+     unsigned num_fixed_values = 0;
+     write_weight_file(filename_in, src_address_file, tgt_address_file,
+                       weights_file, num_links_file, src_locations,
+                       1, &num_links_file, tgt_id_fixed, num_fixed_tgt,
+                       fixed_values, num_tgt_per_fixed_value, num_fixed_values,
+                       tgt_location, "domain 1", "domain 2");
+   }
 
    struct grid * grid[2];
 
@@ -450,7 +459,8 @@ void submain_src(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1,
+                                  "component 1", "component 2");
    yac_enddef_global_search(search);
 
    struct points points_corner[2];
@@ -471,9 +481,10 @@ void submain_src(struct communicator * global_comm,
 
       struct interpolation_method * method_file, * method_avg;
 
+      enum yac_location locations[1] = {CORNER};
       method_file =
-        yac_new_interpolation_method_file(search, &domain, "file/avg stack", 1, 0,
-                                          CORNER, "weight_file_in.nc");
+        yac_new_interpolation_method_file(search, &domain, "file/avg stack",
+                                          locations, 1, "weight_file_in.nc");
       method_avg =
         yac_new_interpolation_method_avg_mask(search, &domain, "file/avg stack",
                                               points_set, NULL, 1, 0, 0, 0, 0);
@@ -528,9 +539,16 @@ void submain_src(struct communicator * global_comm,
       // ensure that the weight file has been written
       MPI_Barrier(MPI_COMM_WORLD);
 
-      if (my_rank == 0)
+      if (my_rank == 0) {
+        enum yac_location ref_src_locations[1] = {CORNER};
+        enum yac_location ref_tgt_location = CELL;
         check_weight_file(filename_out, ref_src_address, ref_tgt_address,
-                          ref_weights, ref_num_links);
+                          ref_weights, ref_num_links, ref_src_locations,
+                          1, &ref_num_links, ref_tgt_address_fixed,
+                          ref_num_fixed_tgt, ref_fixed_values,
+                          ref_num_tgt_per_fixed_value, ref_num_fixed_values,
+                          ref_tgt_location, "domain 1", "domain 2");
+      }
 
       //---------
       // clean up
@@ -563,148 +581,6 @@ void submain_src(struct communicator * global_comm,
    }
 }
 
-static void handle_error(int status) {
-  const char *err_string;
-  err_string = nc_strerror(status);
-  printf ("%s \n", err_string);
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
-}
-
-static void
-write_weight_file(char const * file_name, int * src_id, int * tgt_id,
-                  double * weights, unsigned num_links) {
-
-  int ncid, status;
-
-  // create file
-  status = nc_create(file_name, NC_CLOBBER, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  int dim_weight_id[2];
-
-  // define map size dimensions
-  status = nc_def_dim(ncid, "num_links", num_links, &dim_weight_id[0]);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_dim(ncid, "num_wgts", 1, &dim_weight_id[1]);
-  if (status != NC_NOERR) handle_error(status);
-
-  int var_src_add_id, var_dst_add_id, var_weight_id;
-
-  // define mapping array
-  status = nc_def_var(ncid, "src_address", NC_INT, 1, dim_weight_id, &var_src_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "dst_address", NC_INT, 1, dim_weight_id, &var_dst_add_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_def_var(ncid, "remap_matrix", NC_DOUBLE, 2, dim_weight_id, &var_weight_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  // end definition
-  status = nc_enddef(ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  // write mapping data
-
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-
-  for (unsigned i = 0; i < num_links; i++) {
-    src_address[i] = src_id[i] + 1;
-    tgt_address[i] = tgt_id[i] + 1;
-  }
-
-  status = nc_put_var_int(ncid, var_src_add_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_put_var_int(ncid, var_dst_add_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  free(src_address);
-  free(tgt_address);
-
-  status = nc_put_var_double(ncid, var_weight_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
-static void
-check_weight_file(char const * file_name, int * ref_src_address,
-                  int * ref_tgt_address, double * ref_weights,
-                  unsigned ref_num_links) {
-
-  int ncid, status;
-
-  // open file
-  status = nc_open(file_name, NC_NOWRITE, &ncid);
-  if (status != NC_NOERR) handle_error(status);
-
-  int dimid;
-  size_t dimlen;
-  status = nc_inq_dimid(ncid, "num_wgts", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &dimlen);
-  if (status != NC_NOERR) handle_error(status);
-  if (dimlen != 1)
-      yac_internal_abort_message("ERROR(check_weight_file): test only supports "
-                                 "num_wgts == 1", __FILE__, __LINE__);
-
-  // get number of links from file
-  status = nc_inq_dimid(ncid, "num_links", &dimid);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_inq_dimlen(ncid, dimid, &dimlen);
-  if (status != NC_NOERR) handle_error(status);
-  if (dimlen == 0)
-      yac_internal_abort_message("ERROR(check_weight_file): no links defined",
-                                 __FILE__, __LINE__);
-
-  if (ref_num_links != dimlen) PUT_ERR("wrong number of links in weight file\n");
-
-  unsigned num_links = dimlen;
-
-  int * src_address = malloc(num_links * sizeof(*src_address));
-  int * tgt_address = malloc(num_links * sizeof(*tgt_address));
-  double * weights = malloc(num_links * sizeof(*weights));
-
-  // read data
-  int var_id;
-  status = nc_inq_varid(ncid, "src_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, src_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid(ncid, "dst_address", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, tgt_address);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid(ncid, "remap_matrix", &var_id);
-  if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_double(ncid, var_id, weights);
-  if (status != NC_NOERR) handle_error(status);
-
-  // check data
-  for (unsigned i = 0; i < num_links; ++i)
-    if (ref_src_address[i] != src_address[i] - 1)
-      PUT_ERR("wrong src_address\n");
-  for (unsigned i = 0; i < num_links; ++i)
-    if (ref_tgt_address[i] != tgt_address[i] - 1)
-      PUT_ERR("wrong tgt_address\n");
-  for (unsigned i = 0; i < num_links; ++i)
-    if (fabs(ref_weights[i] - weights[i]) > 1e-10)
-      PUT_ERR("wrong weight\n");
-
-  // clean up
-  free(src_address);
-  free(tgt_address);
-  free(weights);
-
-  // close file
-  status = nc_close(ncid);
-  if (status != NC_NOERR) handle_error(status);
-}
-
 static void
 generate_ref_weights() {
 
@@ -722,10 +598,3 @@ generate_ref_weights() {
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
 
-#else // defined USE_MPI && defined HAVE_C_NETCDF
-
-int main(void) {
-   return EXIT_SKIP_TEST;
-}
-
-#endif

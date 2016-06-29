@@ -328,7 +328,7 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         int * global_ids,
                                         double * x_coordinates,
                                         double * y_coordinates,
-                                        enum yac_location location,
+                                        enum yac_location tgt_location,
                                         unsigned num_values,
                                         unsigned * num_interpolated_values,
                                         unsigned num_pointsets) {
@@ -343,8 +343,8 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
 
    // execute method stack
    method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
-                                 y_coordinates, num_values, num_interpolated_values,
-                                 data_request);
+                                 y_coordinates, tgt_location, num_values,
+                                 num_interpolated_values, data_request);
 }
 
 void yac_enddef_interpolation_method(struct interpolation_method ** method) {
@@ -405,9 +405,13 @@ void yac_set_finish_callback_interpolation_method(struct interpolation_method **
                                                   void (*callback)(void * user_data),
                                                   void * user_data) {
 
-   while (method[1] != NULL) ++method;
+  if ((method == NULL) || (method[0] == NULL))
+    yac_internal_abort_message(
+      "ERROR(yac_set_finish_callback_interpolation_method): no interpolation "
+      "method defined", __FILE__, __LINE__);
+  while (method[1] != NULL) ++method;
 
-   method[0]->vtable->set_finish_callback(method[0], callback, user_data);
+  method[0]->vtable->set_finish_callback(method[0], callback, user_data);
 }
 
 void yac_init_interpolation_method(struct interpolation_method * method,

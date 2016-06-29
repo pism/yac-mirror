@@ -223,7 +223,8 @@ void submain_tgt(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 1", global_comm, 1, 1,
+                                  "component 2", "component 1");
    yac_enddef_global_search(search);
 
    struct points points_corner[2], points_cells[2], points_edge[2];
@@ -651,7 +652,8 @@ void submain_src(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1);
+   search = yac_global_search_new(&domain, "domain 2", global_comm, 1, 1,
+                                  "component 1", "component 2");
    yac_enddef_global_search(search);
 
    struct points points_corner[2], points_edge[2];

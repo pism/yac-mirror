@@ -145,6 +145,8 @@ struct temp_search_data {
 };
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
+                                char const * local_comp_name,
+                                char const * remote_comp_name,
                                 char const * local_domain_name,
                                 char const * remote_domain_name,
                                 char const * local_field_name,
@@ -152,6 +154,8 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * tag_str) {
 
    strcpy(buf, tag_base_str);
+   strcat(buf, local_comp_name);
+   strcat(buf, remote_comp_name);
    strcat(buf, local_domain_name);
    strcat(buf, remote_domain_name);
    strcat(buf, local_field_name);
@@ -175,11 +179,11 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp
 
    search_comm = yac_get_communicator(search);
 
-   char const * local_domain_name;
-   char const * remote_domain_name;
+   char const * local_comp_name = yac_get_local_component_name(search);
+   char const * remote_comp_name = yac_get_remote_component_name(search);
 
-   local_domain_name  = yac_get_local_domain_name(search);
-   remote_domain_name = yac_get_remote_domain_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * local_field_name;
    char const * remote_field_name;
@@ -194,6 +198,8 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp
    unsigned max_str_buf_size;
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(local_comp_name) +
+                      strlen(remote_comp_name) +
                       strlen(local_domain_name) +
                       strlen(remote_domain_name) +
                       strlen(local_field_name) +
@@ -203,21 +209,24 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name, str_results);
+   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
+                       remote_domain_name, local_domain_name, remote_field_name,
+                       local_field_name, str_results);
    interp_tgt->tags.results_recv = yac_get_unique_comm_tag(search_comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_point_data);
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_point_data);
    interp_tgt->tags.point_data_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_point_data_header);
+   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
+                       local_domain_name, remote_domain_name, local_field_name,
+                       remote_field_name, str_point_data_header);
    interp_tgt->tags.point_data_header_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
-   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name,
-                       str_tgt_point_location_send);
+   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
+                       remote_domain_name, local_domain_name, remote_field_name,
+                       local_field_name, str_tgt_point_location_send);
    interp_tgt->tags.tgt_point_location_send = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);
@@ -236,11 +245,11 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    search_comm = yac_get_communicator(search);
 
-   char const * local_domain_name;
-   char const * remote_domain_name;
+   char const * local_comp_name = yac_get_local_component_name(search);
+   char const * remote_comp_name = yac_get_remote_component_name(search);
 
-   local_domain_name  = yac_get_local_domain_name(search);
-   remote_domain_name = yac_get_remote_domain_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
 
    char const * local_field_name;
    char const * remote_field_name;
@@ -255,6 +264,8 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
    unsigned max_str_buf_size;
 
    max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                      strlen(local_comp_name) +
+                      strlen(remote_comp_name) +
                       strlen(local_domain_name) +
                       strlen(remote_domain_name) +
                       strlen(local_field_name) +
@@ -264,8 +275,9 @@ generate_field_interpolation_tag(struct field_interpolation_tgt * interp_tgt,
 
    str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
 
-   generate_tag_string(str_buf, str_base_str, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name, str_point_put_get);
+   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
+                       remote_domain_name, local_domain_name, remote_field_name,
+                       local_field_name, str_point_put_get);
    interp_tgt->tags.get = yac_get_unique_comm_tag(search_comm, str_buf);
 
    free(str_buf);

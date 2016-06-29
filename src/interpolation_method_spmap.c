@@ -90,7 +90,9 @@ static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_ids, double * x_coordinates,
-                                     double * y_coordinates, unsigned num_points,
+                                     double * y_coordinates,
+                                     enum yac_location tgt_location,
+                                     unsigned num_points,
                                      unsigned * num_interpolated_points,
                                      struct interpolation_method_data_request ** data_request);
 
@@ -284,6 +286,7 @@ struct search_data_spmap {
                                                     //!< interpolated by the local process
   double * target_x_coord;                          //!< x (centre) coordinates of the target cells
   double * target_y_coord;                          //!< y (centre) coordinates of the target cells
+  enum yac_location tgt_location;                   //!< location of the target points
   unsigned size_of_target_list;                     //!< number of target cells
   struct target_mapping * target_list;              //!<
   unsigned num_answers_to_collect;                  //!<
@@ -1709,7 +1712,7 @@ remove_target_points ( unsigned num_targets_to_be_removed,
                             data->global_target_ids[i]);
 #endif
             if ( data->target_list[i].source != NULL ) {
-                //free (data->target_list[i].source);
+                free (data->target_list[i].source);
                 data->target_list[i].source = NULL;
                 data->target_list[i].num_sources = 0;
                 data->target_list[i].source_size = 0;
@@ -1869,7 +1872,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
   for ( n = 0; n < data->size_of_target_list; ++n ) {
      if ( data->target_list[n].servant_ranks != NULL ) free(data->target_list[n].servant_ranks);
      if ( data->target_list[n].source        != NULL ) {
-         //free(data->target_list[n].source);
+         free(data->target_list[n].source);
          data->target_list[n].source = NULL;
          data->target_list[n].source_size = 0;
          data->target_list[n].num_sources = 0;
@@ -1898,6 +1901,7 @@ do_search_final_spmap ( struct search_data_spmap * data ) {
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                  data->global_target_ids+num_mapped_target_cells,
                                                  data->target_x_coord, data->target_y_coord,
+                                                 data->tgt_location,
                                                  data->size_of_target_list,
                                                  data->num_mapped_target_cells+1,
                                                  method->data_request+1);
@@ -2003,14 +2007,6 @@ recv_search_request_cont_callback(struct communicator * comm,
   printf ("DEBUG: recv_search_request_cont_callback size or target list %d\n",
                   data->size_of_target_list);
 #endif
-
-  for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
-      if ( data->target_list[n].source == NULL ) {
-           data->target_list[n].source_size = 0;
-           data->target_list[n].num_sources = 0;
-           data->target_list[n].cell_can_be_interpolated = 0;
-      }
-  }
 
   unsigned in_list = 0;
   unsigned n_target = 0;
@@ -2319,7 +2315,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                        target_list.num_sources--;
 
                        if ( target_list.num_sources == 0 ) {
-                           //free (target_list.source);
+                           free (target_list.source);
                            target_list.source = NULL;
                            target_list.source_size = 0;
                            target_list.cell_can_be_interpolated = 0;
@@ -2378,6 +2374,12 @@ recv_master_cont_callback(struct communicator * comm, struct comm_message msg,
                   recv_buffer_size, num_src_points);
 #endif
 
+  // TODO: check why this does not work in serial test 5.
+  //       Probably it is related to the fact that the data->target_list
+  //       is not really attached to only the local virtual rank.
+
+  return;
+
   int * global_source_ids = malloc ( num_src_points * sizeof(global_source_ids) );
 
   for ( unsigned n = 0; n < num_src_points; ++n )
@@ -2388,32 +2390,29 @@ recv_master_cont_callback(struct communicator * comm, struct comm_message msg,
 
   for (unsigned n = 0; n < data->size_of_target_list; ++n ) {
 
-      struct target_mapping target_list = ((struct target_mapping *)(data->target_list))[n];
-
-      if ( target_list.source == NULL ) continue;
+      if ( data->target_list[n].source == NULL ) continue;
 
       for ( unsigned l = 0; l < num_src_points; ++l ) {
 
           unsigned num_removed_sources = 0;
 
-          for ( unsigned m = 0; m < target_list.num_sources; ++m ) {
+          for ( unsigned m = 0; m < data->target_list[n].num_sources; ++m ) {
 
-              if ( target_list.source[m].global_source_id == global_source_ids[l] ) {
-
+              if ( data->target_list[n].source[m].global_source_id == global_source_ids[l] ) {
                   // we can erase this entry from the list
-                  for ( unsigned m1 = m; m1 < target_list.num_sources - 1; ++m1 )
-                    target_list.source[m1] = target_list.source[m1+1];
+                  for ( unsigned m1 = m; m1 < data->target_list[n].num_sources - 1; ++m1 )
+                    data->target_list[n].source[m1] = data->target_list[n].source[m1+1];
                   num_removed_sources++;
                   continue; // we assume that a global source ID is contained only once
               }
           }
-          target_list.num_sources -= num_removed_sources;
+          data->target_list[n].num_sources -= num_removed_sources;
 
-          if ( target_list.num_sources == 0 ) {
-              //free(target_list.source);
-              target_list.source = NULL;
-              target_list.source_size = 0;
-              target_list.cell_can_be_interpolated = 0;
+          if ( data->target_list[n].num_sources == 0 ) {
+              free(data->target_list[n].source);
+              data->target_list[n].source = NULL;
+              data->target_list[n].source_size = 0;
+              data->target_list[n].cell_can_be_interpolated = 0;
           }
       }
   }
@@ -3248,7 +3247,9 @@ static void
 do_search_interpolation_method_spmap(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
                                      int * global_target_ids, double * target_x_coord,
-                                     double * target_y_coord, unsigned size_of_target_list,
+                                     double * target_y_coord,
+                                     enum yac_location tgt_location,
+                                     unsigned size_of_target_list,
                                      unsigned * num_mapped_target_cells,
                                      struct interpolation_method_data_request ** data_request) {
 #ifdef DEBUG
@@ -3279,6 +3280,7 @@ do_search_interpolation_method_spmap(struct interpolation_method ** method,
   user_data->global_target_ids                    = global_target_ids;
   user_data->target_x_coord                       = target_x_coord;
   user_data->target_y_coord                       = target_y_coord;
+  user_data->tgt_location                         = tgt_location;
   user_data->size_of_target_list                  = size_of_target_list;
   user_data->target_list                          = target_list;
   user_data->num_answers_to_collect               = 0;

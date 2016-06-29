@@ -225,7 +225,8 @@ void source_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "target_domain", global_comm, 1, 0);
+   search = yac_global_search_new(&domain, "target_domain", global_comm, 1, 0,
+                                  "source_component", "target_component");
    yac_enddef_global_search(search);
 
    struct points points[2];
@@ -424,7 +425,8 @@ void target_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&domain, "source_domain", global_comm, 0, 1);
+   search = yac_global_search_new(&domain, "source_domain", global_comm, 0, 1,
+                                  "target_component", "source_component");
    yac_enddef_global_search(search);
 
    yac_global_search_delete(search);

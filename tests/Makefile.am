@@ -261,7 +261,7 @@ test_interpolation_method_x_SOURCES = test_interpolation_method.c tests.c tests.
 
 test_interpolation_method_parallel_x_SOURCES = test_interpolation_method_parallel.c tests.c tests.h
 
-test_field_interpolation_x_SOURCES = test_field_interpolation.c tests.c tests.h
+test_field_interpolation_x_SOURCES = test_field_interpolation.c weight_file_common.c weight_file_common.h tests.c tests.h
 
 test_field_interpolation_parallel_x_SOURCES = test_field_interpolation_parallel.c tests.c tests.h
 
@@ -274,9 +274,9 @@ test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c tests.h
 
-test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c tests.c tests.h
+test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c tests.h
 
-test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c tests.c tests.h
+test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c weight_file_common.c weight_file_common.h tests.c tests.h
 
 test_global_search_parallel_x_SOURCES = test_global_search_parallel.c tests.c tests.h
 
@@ -286,7 +286,7 @@ test_interpolation_method_avg_x_SOURCES = test_interpolation_method_avg.c tests.
 
 test_interpolation_method_conserv_x_SOURCES = test_interpolation_method_conserv.c tests.c tests.h
 
-test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c tests.c tests.h
+test_interpolation_method_file_x_SOURCES = test_interpolation_method_file.c weight_file_common.c weight_file_common.h tests.c tests.h
 test_interpolation_method_file_x_LDADD = $(LDADD)
 
 test_interpolation_method_patch_x_SOURCES = test_interpolation_method_patch.c tests.c tests.h

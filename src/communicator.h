@@ -174,6 +174,12 @@ struct communicator_vtable {
                               void * user_data,
                               func_recv_callback alltoallv_callback,
                               enum yac_message_priority priority);
+   void (*reduce_callback)(void * buffer, unsigned count,
+                           enum yac_comm_data_type data_type,
+                           func_comm_op op, unsigned root, unsigned tag,
+                           struct communicator * comm, void * user_data,
+                           func_recv_callback allreduce_callback,
+                           enum yac_message_priority priority);
    void (*allreduce_callback)(void * buffer, unsigned count,
                               enum yac_comm_data_type data_type,
                               func_comm_op op, unsigned tag,
@@ -184,7 +190,6 @@ struct communicator_vtable {
                             void * user_data,
                             func_recv_callback barrier_callback,
                             enum yac_message_priority priority);
-   // void (*op_create)(func_op user_func, )
 };
 
 /** \brief %communicator structure
@@ -578,6 +583,33 @@ void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
                                  void * user_data,
                                  func_recv_callback alltoallv_callback,
                                  enum yac_message_priority priority);
+
+/**
+ * applies operation to the combination of all values and collects the result
+ * the specified root process
+ * @param[in] buffer pointer to data to be combined
+ * @param[in] count number of elements in buffer
+ * @param[in] data_type data type of the elements in buffer
+ * @param[in] root rank on which the final result is available
+ * @param[in] tag tag for identifying the reduce messages
+ * @param[in] comm
+ * @param[in] user_data a pointer that is passed to reduce_callback if the
+ *                      respective routine is called
+ * @param[in] reduce_callback pointer to a routine that is called once the
+ *                            reduce operation is finished
+ * @param[in] priority priority of the reduce operation
+ * @remarks while the reduce operation is active no other message with the
+ *          same tag are allowed to be sent/received in comm
+ * @remarks yac_comm_wait can be used to ensure that the operation finished
+ * @remarks the number of elements in buffer has to be the same for all
+ *          processes
+ */
+void yac_comm_reduce_callback(void * buffer, unsigned count,
+                              enum yac_comm_data_type data_type,
+                              func_comm_op op, unsigned root, unsigned tag,
+                              struct communicator * comm, void * user_data,
+                              func_recv_callback allreduce_callback,
+                              enum yac_message_priority priority);
 
 /**
  * applies operation to the combination of all values and distributes the result

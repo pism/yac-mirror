@@ -68,6 +68,9 @@ void scatterv_callback(struct communicator * comm, struct comm_message message,
 // callback function passed to yac_comm_alltoall_callback
 void alltoallv_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
+// callback function passed to yac_comm_reduce_callback
+void reduce_callback(struct communicator * comm, struct comm_message message,
+                     void * orig_data);
 // callback function passed to yac_comm_allreduce_callback
 void allreduce_callback(struct communicator * comm, struct comm_message message,
                         void * orig_data);
@@ -411,6 +414,24 @@ int main (void) {
 
         if (user_data[0] != yac_get_comm_size(comm))
           PUT_ERR("error in yac_comm_alltoallv_callback\n");
+      }
+
+      { // test reduce with callback
+
+        unsigned data[3] = {0, 1, 2};
+        unsigned tag = 1;
+        unsigned count = 3;
+        unsigned root = 0;
+        unsigned user_data[7] = {0, 3, COMM_UINT, root, 0, 1, 2};
+
+        yac_comm_reduce_callback(data, count, COMM_UINT, COMM_OP_SUM, root, tag,
+                                 comm, user_data, reduce_callback,
+                                 MSG_PRIO_HIGH);
+
+        yac_comm_wait(comm, tag);
+
+        if (user_data[0] != yac_get_comm_size(comm))
+          PUT_ERR("error in yac_comm_reduce_callback\n");
       }
 
       { // test allreduce with callback
@@ -828,6 +849,31 @@ int main (void) {
           PUT_ERR("error in yac_comm_alltoallv_callback\n");
       }
 
+      { // test reduce with callback
+
+        struct communicator * comms[2] = {comm_a, comm_b};
+
+        unsigned data[2][3] = {{0, 1, 2}, {2, 1, 0}};
+        unsigned tag = 1;
+        unsigned count = 3;
+
+        for (unsigned root = 0; root < 2; ++ root) {
+
+          unsigned user_data[7] = {0, 3, COMM_UINT, root, 2, 2, 2};
+
+          for (unsigned i = 0; i < 2; ++i)
+            yac_comm_reduce_callback(data[i], count, COMM_UINT, COMM_OP_SUM,
+                                     root, tag, comms[i], user_data,
+                                     reduce_callback, MSG_PRIO_HIGH);
+
+          for (unsigned i = 0; i < 2; ++i)
+            yac_comm_wait(comms[i], tag);
+
+          if (user_data[0] != 2)
+            PUT_ERR("error in yac_comm_reduce_callback\n");
+        }
+      }
+
       { // test allreduce with callback
 
         struct communicator * comms[2] = {comm_a, comm_b};
@@ -1123,6 +1169,41 @@ int main (void) {
           free(data);
         }
 
+        { // test reduce with callback (unsigned)
+
+          unsigned count = 3;
+          unsigned  * data = malloc(comm_size * count * sizeof(*data));
+          unsigned user_data[7] = {0, count, COMM_UINT, -1, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[4 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned root = 0; root < comm_size; ++root) {
+
+            user_data[0] = 0;
+            user_data[3] = root;
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_reduce_callback(data + i * count, count, COMM_UINT,
+                                       COMM_OP_SUM, root, tag, comms[i],
+                                       user_data, (func)?reduce_callback:NULL,
+                                       MSG_PRIO_HIGH);
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_wait(comms[i], tag);
+
+            if (func)
+              if (user_data[0] != comm_size)
+                PUT_ERR("error in yac_comm_reduce_callback\n");
+          }
+
+          free(data);
+        }
+
         { // test allreduce with callback (unsigned)
 
           unsigned count = 3;
@@ -1148,6 +1229,41 @@ int main (void) {
           if (func)
             if (user_data[0] != comm_size)
               PUT_ERR("error in yac_comm_allreduce_callback\n");
+
+          free(data);
+        }
+
+        { // test reduce with callback (int)
+
+          unsigned count = 3;
+          int  * data = malloc(comm_size * count * sizeof(*data));
+          int user_data[7] = {0, count, COMM_INT, -1, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[4 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned root = 0; root < comm_size; ++root) {
+
+            user_data[0] = 0;
+            user_data[3] = root;
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_reduce_callback(data + i * count, count, COMM_INT,
+                                       COMM_OP_SUM, root, tag, comms[i],
+                                       user_data, (func)?reduce_callback:NULL,
+                                       MSG_PRIO_HIGH);
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_wait(comms[i], tag);
+
+            if (func)
+              if (user_data[0] != comm_size)
+                PUT_ERR("error in yac_comm_reduce_callback\n");
+          }
 
           free(data);
         }
@@ -1181,6 +1297,41 @@ int main (void) {
           free(data);
         }
 
+        { // test reduce with callback (double)
+
+          unsigned count = 3;
+          double  * data = malloc(comm_size * count * sizeof(*data));
+          double user_data[7] = {0, count, COMM_DBLE, -1, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[4 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned root = 0; root < comm_size; ++root) {
+
+            user_data[0] = 0;
+            user_data[3] = root;
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_reduce_callback(data + i * count, count, COMM_DBLE,
+                                       COMM_OP_SUM, root, tag, comms[i],
+                                       user_data, (func)?reduce_callback:NULL,
+                                       MSG_PRIO_HIGH);
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_wait(comms[i], tag);
+
+            if (func)
+              if (user_data[0] != comm_size)
+                PUT_ERR("error in yac_comm_reduce_callback\n");
+          }
+
+          free(data);
+        }
+
         { // test allreduce with callback (double)
 
           unsigned count = 3;
@@ -1206,6 +1357,41 @@ int main (void) {
           if (func)
             if (user_data[0] != comm_size)
               PUT_ERR("error in yac_comm_allreduce_callback\n");
+
+          free(data);
+        }
+
+        { // test reduce with callback (char)
+
+          unsigned count = 3;
+          char  * data = malloc(comm_size * count * sizeof(*data));
+          char user_data[7] = {0, count, COMM_BYTE, -1, 0, 0, 0};
+          for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned j = 0; j < count; ++j) {
+              data[i * 3 + j] = i * count + j;
+              user_data[4 + j] += i * count + j;
+            }
+          }
+          unsigned tag = 1;
+
+          for (unsigned root = 0; root < comm_size; ++root) {
+
+            user_data[0] = 0;
+            user_data[3] = root;
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_reduce_callback(data + i * count, count, COMM_BYTE,
+                                       COMM_OP_SUM, root, tag, comms[i],
+                                       user_data, (func)?reduce_callback:NULL,
+                                       MSG_PRIO_HIGH);
+
+            for (unsigned i = 0; i < comm_size; ++i)
+              yac_comm_wait(comms[i], tag);
+
+            if (func)
+              if (user_data[0] != comm_size)
+                PUT_ERR("error in yac_comm_reduce_callback\n");
+          }
 
           free(data);
         }
@@ -1436,6 +1622,82 @@ void alltoallv_callback(struct communicator * comm,
     PUT_ERR("error in message.src_rank\n");
 
   ((unsigned*)orig_data)[0]++;
+}
+
+void reduce_callback(struct communicator * comm,
+                     struct comm_message message, void * orig_data) {
+
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  unsigned count, root;
+  enum yac_comm_data_type type;
+
+  switch (message.type) {
+    case (COMM_UINT):
+      ((unsigned*)orig_data)[0]++;
+      count = ((unsigned*)(orig_data))[1];
+      type = ((unsigned*)(orig_data))[2];
+      root = ((unsigned*)(orig_data))[3];
+      break;
+    case (COMM_INT):
+      ((int*)orig_data)[0]++;
+      count = ((int*)(orig_data))[1];
+      type = ((int*)(orig_data))[2];
+      root = ((int*)(orig_data))[3];
+      break;
+    case (COMM_DBLE):
+      ((double*)orig_data)[0] += 1;
+      count = ((double*)(orig_data))[1];
+      type = ((double*)(orig_data))[2];
+      root = ((double*)(orig_data))[3];
+      break;
+    case (COMM_BYTE):
+      ((char*)orig_data)[0]++;
+      count = ((char*)(orig_data))[1];
+      type = ((char*)(orig_data))[2];
+      root = ((char*)(orig_data))[3];
+      break;
+  };
+
+  if (message.src_rank != comm_rank)
+    PUT_ERR("error in message.src_rank\n");
+
+  if (comm_rank == root) {
+    if (count != message.count)
+      PUT_ERR("error in message.count\n");
+
+    if (message.type != type)
+      PUT_ERR("error in message.type\n");
+
+    unsigned * ref_buffer_uint = (unsigned*)(orig_data) + 4;
+    int * ref_buffer_int = (int*)(orig_data) + 4;
+    double * ref_buffer_dble = (double*)(orig_data) + 4;
+    char * ref_buffer_byte = (char*)(orig_data) + 4;
+    unsigned * buffer_uint = (unsigned*)(message.buffer);
+    int * buffer_int = (int*)(message.buffer);
+    double * buffer_dble = (double*)(message.buffer);
+    char * buffer_byte = (char*)(message.buffer);
+
+    for (unsigned i = 0; i < count; ++i)
+      switch (type) {
+        case (COMM_UINT):
+          if (buffer_uint[i] != ref_buffer_uint[i])
+            PUT_ERR("error in message.buffer\n");
+          break;
+        case (COMM_INT):
+          if (buffer_int[i] != ref_buffer_int[i])
+            PUT_ERR("error in message.buffer\n");
+          break;
+        case (COMM_DBLE):
+          if (buffer_dble[i] != ref_buffer_dble[i])
+            PUT_ERR("error in message.buffer\n");
+          break;
+        case (COMM_BYTE):
+          if (buffer_byte[i] != ref_buffer_byte[i])
+            PUT_ERR("error in message.buffer\n");
+          break;
+      };
+  }
 }
 
 void allreduce_callback(struct communicator * comm,

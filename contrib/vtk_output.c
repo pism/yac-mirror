@@ -114,11 +114,23 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
    fprintf(file, "CELL_TYPES %d\n", num_cells);
    for (i = 0; i < num_cells; ++i) {
 
+    unsigned type;
+
+    switch(num_points_per_cell[i]) {
+      case(1):
+        type = 1;
+        break;
+      case(2):
+        type = 3;
+        break;
+      default:
+        type = 7;
+    };
+
 #ifdef WRITE_ASCII
-      fprintf(file, "7\n");
+      fprintf(file, "%d\n", type);
 #else
-      unsigned dummy = 7;
-      fwrite(&dummy, sizeof(dummy), 1, file);
+      fwrite(&type, sizeof(type), 1, file);
 #endif
    }
 #ifndef WRITE_ASCII
@@ -281,16 +293,16 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
          switch (data[i].dt) {
 
             case (INT) :
-               fwrite(data[i].data, sizeof(int), num_data_points, file);
+               fwrite(data[i].data, sizeof(int), 1, file);
                break;
             case (UINT) :
-               fwrite(data[i].data, sizeof(unsigned), num_data_points, file);
+               fwrite(data[i].data, sizeof(unsigned), 1, file);
                break;
             case (FLOAT) :
-               fwrite(data[i].data, sizeof(float), num_data_points, file);
+               fwrite(data[i].data, sizeof(float), 1, file);
                break;
             case (DOUBLE):
-               fwrite(data[i].data, sizeof(double), num_data_points, file);
+               fwrite(data[i].data, sizeof(double), 1, file);
                break;
          }
          fprintf(file, "\n");

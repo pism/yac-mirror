@@ -161,6 +161,13 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
                                         void * user_data,
                                         func_recv_callback alltoallv_callback,
                                         enum yac_message_priority priority);
+static void comm_reduce_callback_mpi(void * buffer, unsigned count,
+                                     enum yac_comm_data_type data_type,
+                                     func_comm_op op, unsigned root,
+                                     unsigned tag, struct communicator * comm,
+                                     void * user_data,
+                                     func_recv_callback allreduce_callback,
+                                     enum yac_message_priority priority);
 static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         enum yac_comm_data_type data_type,
                                         func_comm_op op, unsigned tag,
@@ -202,6 +209,7 @@ static struct communicator_vtable
       .allgatherv_callback = comm_allgatherv_callback_mpi,
       .scatterv_callback   = comm_scatterv_callback_mpi,
       .alltoallv_callback  = comm_alltoallv_callback_mpi,
+      .reduce_callback     = comm_reduce_callback_mpi,
       .allreduce_callback  = comm_allreduce_callback_mpi,
       .barrier_callback    = comm_barrier_callback_mpi
    };
@@ -284,6 +292,15 @@ struct temp_alltoallv_data {
 
   func_recv_callback alltoallv_callback;
   void * user_data;
+};
+
+struct temp_reduce_data {
+  func_comm_op op;
+  unsigned root;
+  enum yac_message_priority priority;
+  void * buffer;
+  void * user_data;
+  func_recv_callback reduce_callback;
 };
 
 struct temp_allreduce_data {
@@ -1472,7 +1489,7 @@ static void recv_gatherv_callback(struct communicator * comm,
     for (unsigned i = 0; i < tmp; ++i)
       recv_count += temp_data->counts[(recv_rank + i)%mpi_comm->size];
 
-    // if case occurs if the mpi_comm->size is not a multiple of two
+    // in case the mpi_comm->size is not a multiple of two this can be true
     if (rel_recv_rank >= mpi_comm->size) {
 
       // we have to skip one step, which is done by faking the message
@@ -2231,6 +2248,101 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
   recv_data_alltoallv_callback(comm, msg, temp_data);
 }
 
+static void recv_data_reduce_callback(struct communicator * comm,
+                                      struct comm_message msg,
+                                      void * user_data) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  struct temp_reduce_data * temp_data = (struct temp_reduce_data*)user_data;
+
+  if (msg.src_rank >= mpi_comm->size)
+    msg.src_rank = -(msg.src_rank + 1);
+  else if ((msg.src_rank != msg.dst_rank) && (msg.src_rank < mpi_comm->size))
+    temp_data->op(msg.buffer, temp_data->buffer, msg.count, msg.type);
+
+  unsigned step = (msg.src_rank - msg.dst_rank + mpi_comm->size)%mpi_comm->size;
+
+  step <<= 1;
+  if (step == 0) step = 1;
+
+  unsigned rel_rank =
+    (mpi_comm->size + mpi_comm->rank - temp_data->root) % mpi_comm->size;
+
+  // if the data needs to be sent to another process
+  if (rel_rank & step) {
+
+    unsigned send_rank = ((rel_rank ^ step) + temp_data->root) % mpi_comm->size;
+
+    comm_bsend_mpi(temp_data->buffer, msg.count, msg.type, send_rank,
+                   msg.tag, comm);
+
+  // if data from another process needs to be received
+  } else if (step < mpi_comm->size) {
+
+    unsigned recv_rank =
+      (rel_rank + step + temp_data->root) % mpi_comm->size;
+    unsigned rel_recv_rank = rel_rank + step;
+
+    // in case the mpi_comm->size is not a multiple of two this can be true
+    if (rel_recv_rank >= mpi_comm->size) {
+
+      // we have to skip one step, which is done by faking the message
+      msg.src_rank = -(recv_rank + 1);
+
+      recv_data_reduce_callback(comm, msg, user_data);
+
+    } else {
+      comm_recv_callback_mpi(msg.count, msg.type, recv_rank, msg.tag, comm,
+                             user_data, recv_data_reduce_callback, NULL,
+                             temp_data->priority);
+    }
+
+    return;
+  }
+
+  msg.src_rank = mpi_comm->rank;
+  msg.buffer = (mpi_comm->rank == temp_data->root)?temp_data->buffer:NULL;
+  if (mpi_comm->rank != temp_data->root) msg.count = 0;
+
+  if (temp_data->reduce_callback)
+    temp_data->reduce_callback(comm, msg, temp_data->user_data);
+
+  free(temp_data->buffer);
+  free(temp_data);
+}
+
+static void comm_reduce_callback_mpi(void * buffer, unsigned count,
+                                     enum yac_comm_data_type data_type,
+                                     func_comm_op op, unsigned root,
+                                     unsigned tag, struct communicator * comm,
+                                     void * user_data,
+                                     func_recv_callback reduce_callback,
+                                     enum yac_message_priority priority) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  unsigned rank = yac_get_comm_rank(comm);
+  struct temp_reduce_data * temp_data = malloc(1 * sizeof(*temp_data));
+  temp_data->op = op;
+  temp_data->root = root;
+  temp_data->priority = priority;
+  unsigned buffer_size = count * get_data_type_size(data_type);
+  temp_data->buffer = malloc(buffer_size);
+  memcpy(temp_data->buffer, buffer, buffer_size);
+  temp_data->user_data = user_data;
+  temp_data->reduce_callback = reduce_callback;
+
+  struct comm_message msg = {.buffer = temp_data->buffer,
+                             .type = data_type,
+                             .count = count,
+                             .tag = tag,
+                             .dst_rank = mpi_comm->rank,
+                             .src_rank = mpi_comm->rank};
+
+  recv_data_reduce_callback(comm, msg, temp_data);
+}
+
 static void recv_data_allreduce_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
@@ -2243,9 +2355,7 @@ static void recv_data_allreduce_callback(struct communicator * comm,
 
   if (msg.src_rank != msg.dst_rank)
     // apply reduce operation
-    for (unsigned i = 0; i < msg.count; ++i)
-      temp_data->op((char*)(msg.buffer) + i * data_size,
-                    (char*)(temp_data->buffer) + i * data_size, 1, msg.type);
+    temp_data->op(msg.buffer, temp_data->buffer, msg.count, msg.type);
 
   // if reduction is finished
   if (temp_data->rank_mask >= comm_size) {
@@ -2322,11 +2432,6 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         void * user_data,
                                         func_recv_callback allreduce_callback,
                                         enum yac_message_priority priority) {
-
-  if (data_type == COMM_PACKED)
-    yac_internal_abort_message(
-       "ERROR: invalid datatype in comm_allreduce_callback_mpi.",
-       __FILE__, __LINE__);
 
   struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
 

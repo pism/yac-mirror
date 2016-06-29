@@ -225,7 +225,8 @@ void source_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&l_domain, "domain_tgt", global_comm, 1,0);
+   search = yac_global_search_new(&l_domain, "domain_tgt", global_comm,
+                                  1,0, "component_p1", "component_p2");
    yac_enddef_global_search(search);
 
    //---------------------------------
@@ -519,7 +520,8 @@ void target_main(struct communicator * global_comm,
 
    struct global_search * search;
 
-   search = yac_global_search_new(&l_domain, "domain_src", global_comm, 0,1);
+   search = yac_global_search_new(&l_domain, "domain_src", global_comm,
+                                  0,1, "component_p2", "component_p1");
    yac_enddef_global_search(search);
 
    //---------------

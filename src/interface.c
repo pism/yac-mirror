@@ -373,13 +373,9 @@ void yac_cdef_subdomain ( int const comp_id,
   list_of_subdomains[subdomain_idx].subdomain =
     malloc(sizeof(*(list_of_subdomains[subdomain_idx].subdomain)));
   list_of_subdomains[subdomain_idx].initialised = 1 == 0;
-  list_of_subdomains[subdomain_idx].name =
-    malloc(strlen(subdomain_name)+strlen(yac_component_get_name(component))+1);
+  list_of_subdomains[subdomain_idx].name = malloc(strlen(subdomain_name)+1);
 
-  strcpy(list_of_subdomains[subdomain_idx].name,
-         yac_component_get_name(component));
-  strcpy(list_of_subdomains[subdomain_idx].name +
-         strlen(yac_component_get_name(component)), subdomain_name);
+  strcpy(list_of_subdomains[subdomain_idx].name, subdomain_name);
 
   list_of_subdomains[subdomain_idx].grid_data.grid = NULL;
 
