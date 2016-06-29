@@ -45,11 +45,13 @@ import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
  * selected interpolation has any.
  * 
  * @author Maxim Yastremsky maxim.yastremsky@mpimet.mpg.de
+ * @author modified by Junpei Xu  
  */
 public class InterpolationPanel extends JPanel {
 
 	private static final long serialVersionUID = 4936278751187365696L;
 
+	//default comboBoxValue
 	private static final String NONE_SELECTED = "none selected";
 	private static final String OPTION = "Option ";
 	
@@ -445,6 +447,7 @@ public class InterpolationPanel extends JPanel {
 		            format.setRoundingMode(RoundingMode.HALF_UP);
 		            InternationalFormatter formatter = new InternationalFormatter(format);
 		            formatter.setAllowsInvalid(true);
+		            //MACs may do not support the following function
 		            formatter.setMinimum(0.0);
 		            formatter.setMaximum(1.0);
 		            return formatter;         
