@@ -10,6 +10,9 @@ import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
  * Definite the class of InterpolationFactory for loading current interpolations  
+ * 
+ * @author Maxim Yastremsky
+ * @update Junpei Xu 30/06/2016
  */
 
 public class InterpolationFactory {
@@ -51,7 +54,7 @@ public class InterpolationFactory {
 
 	/**
 	 * Creates an implementation createInterpolation of {@link AverageInterpolation} 
-	 * @param attributes  List of parameters with AverageInterpolation: partial coverage, weighted
+	 * @param attributes  List of parameters of AverageInterpolation: partial coverage, weighted
 	 * the order of element attributes follows Alphabetical order
 	 * @return a object of {@link AverageInterpolation}.
 	 */
@@ -82,7 +85,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link NNearestNeighborInterpolation} 
-	 * @param attributes  List of parameters with NNearestNeighborInterpolation: n, weighted
+	 * @param attributes  List of parameters of NNearestNeighborInterpolation: n, weighted
 	 * n is the number of source point values requested for the nearest neighbor interpolation
 	 * the order of element attributes follows Alphabetical order
 	 * @return a object of {@link NNearestNeighborInterpolation}.
@@ -117,7 +120,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link ConservativeInterpolation} 
-	 * @param attributes  List of parameters with ConservativeInterpolation: enforced conservation, partial coverage, normalisation
+	 * @param attributes  List of parameters of ConservativeInterpolation: enforced conservation, partial coverage, normalisation
  	 * the order of element attributes follows Alphabetical order when they are read from xml 
  	 * meaning attributes[0] -> enforced conservation, attributes[1] -> normalisation, attributes[2] -> partial coverage 
 	 * @return a object of {@link ConservativeInterpolation}.
@@ -154,7 +157,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link PatchRecoveryInterpolation} 
-	 * @param attributes  List of parameters with PatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of PatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
  	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
 	 * @return a object of {@link PatchRecoveryInterpolation}.
@@ -196,7 +199,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link FixedValueInterpolation} 
-	 * @param attributes  List of parameters with FixedValueInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of FixedValueInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
 	 * @return a object of {@link FixedValueInterpolation}.
 	 */
 	private static FixedValueInterpolation createFixedValue(List<String[]> attributes) {
@@ -215,7 +218,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link UserFileInterpolation} 
-	 * @param attributes  List of parameters with UserFileInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of UserFileInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
  	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
 	 * @return a object of {@link UserFileInterpolation}.
@@ -247,7 +250,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link Source2TargetMapInterpolation} 
-	 * @param attributes  List of parameters with Source2TargetMapInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of Source2TargetMapInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
  	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
 	 * @return a object of {@link Source2TargetMapInterpolation}.
@@ -264,7 +267,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link SmoothedPatchRecoveryInterpolation} 
-	 * @param attributes  List of parameters with SmoothedPatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order, allow corner weight, corner weight
+	 * @param attributes  List of parameters of SmoothedPatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order, allow corner weight, corner weight
  	 * the order of element attributes follows Alphabetical order when they are read from xml
  	 * meaning attributes[0] -> allow corner weight, attributes[1] -> allow extrapolation, attributes[2] -> corner weight,
  	 * attributes[3] -> extend source patch, attributes[4] -> gauss order, attributes[5]-> polynomial order 
@@ -317,6 +320,13 @@ public class InterpolationFactory {
 			return null;
 		}
 	}
+	
+	/**
+	 * dealt with the exception of attributes size overflow
+	 * @param attributes  List of parameters of a InterpolationMethod
+	 * @param expetation  the number of parameters that the InterpolationMethod requires
+	 * @return Exception Message.
+	 */
 	private static void checkAttributesSize(List<String[]> attributes, int expectation) 
 			throws IllegalArgumentException {
 		if (attributes.size() != expectation) {
@@ -324,18 +334,35 @@ public class InterpolationFactory {
 		}
 	}
 	
+	/**
+	 * dealt with exception of the element of attributes size overflow, supposed to be 2
+	 * @param attribute   one parameter from attributes list including attribute[0] for the name and attribute[1] for the value  
+	 * @param expetation  the number of parameters that the InterpolationMethod requires
+	 * @return Exception Message "attribute must be of size 2".
+	 */
 	private static void checkAttributeLength(String[] attribute) throws IllegalArgumentException {
 		if (attribute.length != 2) {
 			throw new IllegalArgumentException("attribute must be of size 2");
 		}
 	}
 	
+	/**
+	 * dealt with exception of attributes disorder
+	 * @param attribute   one parameter from attributes list, here only check the name attribute[0] equals to expectation 
+	 * @param expectation  the name of parameters that the attribute should be
+	 * @return Exception Message "'attribute[0] must be' + expectation".
+	 */
 	private static void checkAttributeName(String[] attribute, String expectation) {
 		if (!attribute[0].equals(expectation)) {
 			throw new IllegalArgumentException("attribute[0] must be " + expectation);
 		}
 	}
 	
+	/**
+	 * dealt with exception of negative integer 
+	 * @param attribute   the value of one parameter from attributes list, attribute[1]
+	 * @return Exception Message "attribute must be positive integer".
+	 */
 	private static void checkPositiveInteger(String attribute) {
 		int posInt = Integer.parseInt(attribute);
 		if (posInt < 1) {
@@ -343,6 +370,14 @@ public class InterpolationFactory {
 		}
 	}
 	
+	/**
+	 * check if a float value locals within a given bound
+	 * @param name        the parameter of a float value to be check 
+	 * @param attribute   the value of one parameter from attributes list, attribute[1]
+	 * @param upperBound  the maximum value 
+	 * @param lowerBound  the minimum value
+	 * @return Exception Message "name + ' must be float between 0 and 1'".
+	 */
 	private static void checkFloatBound(String name, String attribute, float upperBound, float lowerBound) {
 		float posFloat = Float.parseFloat(attribute);
 		if (posFloat < lowerBound || posFloat > upperBound) {

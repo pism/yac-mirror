@@ -4,6 +4,7 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
  * Enumerates all types of available interpolations
  * 
  * @author Maxim Yastremsky
+ * @update Junpei Xu 30/06/2016
  */
 public enum InterpolationMethod {
 	
@@ -30,6 +31,11 @@ public enum InterpolationMethod {
 		return (otherName == null) ? false : name.equals(otherName);
 	}
 	
+	/**
+	 * check the name is in the list of Interpolation method 
+	 * @param name String representation of {@link InterpolationMethod} 
+	 * @return true if the name is in the list, false if not
+	 */
 	public static boolean isValidName(String name) {
 		if (name == null) return false;
 		if (AVERAGE.equalsName(name)
@@ -44,6 +50,11 @@ public enum InterpolationMethod {
 		return false;
 	}
 	
+	/**
+	 * select Interpolation method from name when create Interpolation
+	 * @param name String representation of {@link InterpolationMethod} 
+	 * @return the String representation of selected InterpolationMethod
+	 */
 	public static InterpolationMethod fromName(String name) {
 		if (name == null) return null;
 		

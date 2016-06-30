@@ -2,6 +2,13 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+
+/**
+ * Definite the class of SmoothedPatchRecoveryInterpolation  
+ * 
+ * @author Junpei Xu
+ * @update Junpei Xu 30/06/2016
+ */
 public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 
 	private boolean allowSmoothedExtrapolation;

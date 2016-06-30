@@ -97,6 +97,7 @@ public class InterpolationPanel extends JPanel {
 
 	private int index;
 	
+	//interpolation of the current interpolation panel
 	private Interpolation interpolation;
 	
 	private Map<String, JComponent> parameterComponents = new HashMap<String, JComponent>();
@@ -131,7 +132,10 @@ public class InterpolationPanel extends JPanel {
 		collectInterpolationParameters();
 		return interpolation;
 	}
-
+	
+	/**
+	 * create layout of panel on the interpolation tab to show dynamic parameters panel
+	 */
 	private void createLayout() {
 		// set up a vertical layout
 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
@@ -204,13 +208,21 @@ public class InterpolationPanel extends JPanel {
 		});
 	}
 	
+	/**
+	 * function for updating indexes of all next panels when one before them is removed 
+	 * @param index index of panel in the interpolation list
+	 */
 	public void setNewIndex(int index) {
 		this.index = index;
 		if (optionNumberLabel != null) {
 			optionNumberLabel.setText(OPTION + String.valueOf(index));
 		}
 	}
-
+	
+	/**
+	 * show panel when showPanel is true, otherwise clear the panel
+	 * @param showPanel when true, panel is selected when false, panel is removed 
+	 */
 	protected void showParametersPanel(boolean showPanel) {
 		if (parametersPanel != null) {
 			remove(parametersPanel);
@@ -228,6 +240,10 @@ public class InterpolationPanel extends JPanel {
 		}
 	}
 
+	/**
+	 * create panel depending on the current interpolation
+	 * @return the panel constructed by components for all parameters of the current interpolation 
+	 */
 	private JPanel createParametersPanel() {
 		if (interpolation == null) {
 			return null;
@@ -443,11 +459,13 @@ public class InterpolationPanel extends JPanel {
 		        	//set number symbols using US symbols
 		        	NumberFormat nf = NumberFormat.getNumberInstance(Locale.US);
 		            DecimalFormat format = (DecimalFormat)nf;
+		            //set maximun fraction digits 5, like 0.00001, for the reason that more digits can not completely show in the field
 		            format.setMaximumFractionDigits(5);
+		            //Behaves as for RoundingMode.UP if the discarded fraction is ¡Ý 0.5
 		            format.setRoundingMode(RoundingMode.HALF_UP);
 		            InternationalFormatter formatter = new InternationalFormatter(format);
+		            //allow user to enter any inputs at first time no matter valid or not, check the validation when finish the edit of this field
 		            formatter.setAllowsInvalid(true);
-		            //MACs may do not support the following function
 		            formatter.setMinimum(0.0);
 		            formatter.setMaximum(1.0);
 		            return formatter;         
@@ -470,6 +488,9 @@ public class InterpolationPanel extends JPanel {
 		return parametersPanel;
 	}
 
+	/**
+ 	 * set the parameter values according to the method
+	 */
 	private void showInterpolationParameters() {
 		InterpolationMethod method = interpolation.getMethod();
 		
@@ -583,6 +604,9 @@ public class InterpolationPanel extends JPanel {
 		}
 	}
 	
+	/**
+	* get the parameter values according to the method, at the end of each case stores informations in to the member object interpolation
+    */
 	private void collectInterpolationParameters() {
 		if (interpolation == null) { //no interpolation is selected, just return
 			return; 
