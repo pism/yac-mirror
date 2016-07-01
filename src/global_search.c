@@ -308,26 +308,30 @@ void generate_global_search_tags(struct global_search_tags * tags,
                                  struct communicator * comm,
                                  struct communicator * domain_comm) {
 
-   char const * str_global_search_allgather_num_subdomains = "allgather num subdomains";
-   char const * str_global_search_gather_extents           = "gather extents";
-   char const * str_global_search_bcast_extents_header     = "bcast extents header";
-   char const * str_global_search_bcast_extents            = "bcast extents";
-   char const * str_global_search_extents_header           = "extents header";
-   char const * str_global_search_extents                  = "extents";
-   char const * str_global_search_grid_data_header         = "grid data header";
-   char const * str_global_search_grid_data                = "grid data";
-   char const * str_global_search_ranks_domain_header      = "domain ranks header";
-   char const * str_global_search_ranks_domain             = "domain ranks";
-   char const * str_global_search_results_header           = "results header";
-   char const * str_global_search_results                  = "results";
-   char const * str_global_search_multi_match_cells_header = "multi match cells header";
-   char const * str_global_search_multi_match_cells        = "multi match cells";
-   char const * str_global_search_overlapping_ranks        = "overlapping ranks";
-   char const * str_global_search_num_overlapping_ranks    = "num overlapping ranks";
+   char const * str_global_search_allgather_num_subdomains        = "allgather num subdomains";
+   char const * str_global_search_gather_extents                  = "gather extents";
+   char const * str_global_search_bcast_extents_header            = "bcast extents header";
+   char const * str_global_search_bcast_extents                   = "bcast extents";
+   char const * str_global_search_extents_header                  = "extents header";
+   char const * str_global_search_extents                         = "extents";
+   char const * str_global_search_grid_data_header                = "grid data header";
+   char const * str_global_search_grid_data                       = "grid data";
+   char const * str_global_search_ranks_domain_header             = "domain ranks header";
+   char const * str_global_search_ranks_domain                    = "domain ranks";
+   char const * str_global_search_results_header                  = "results header";
+   char const * str_global_search_results                         = "results";
+   char const * str_global_search_multi_match_cells_header        = "multi match cells header";
+   char const * str_global_search_multi_match_cells               = "multi match cells";
+   char const * str_global_search_overlapping_ranks               = "overlapping ranks";
+   char const * str_global_search_gatherv_overlapping_ranks       = "gatherv overlapping ranks";
+   char const * str_global_search_scatterv_overlapping_ranks      = "scatterv overlapping ranks";
+   char const * str_global_search_num_overlapping_ranks           = "num overlapping ranks";
+   char const * str_global_search_allgather_num_overlapping_ranks = "allgatherv num overlapping ranks";
+   char const * str_global_search_bcast_num_overlapping_ranks     = "bcast num overlapping ranks";
 
    unsigned max_tag_strlen;
 
-   max_tag_strlen = strlen(str_global_search_multi_match_cells_header);
+   max_tag_strlen = strlen(str_global_search_allgather_num_overlapping_ranks);
 
    char const * str_global_search = "global search";
 
@@ -455,12 +459,12 @@ void generate_global_search_tags(struct global_search_tags * tags,
                        str_global_search, str_global_search_overlapping_ranks);
    tags->global_search_recv_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_a_name, domain_a_name,
-                       str_global_search, str_global_search_overlapping_ranks);
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
+                       str_global_search, str_global_search_gatherv_overlapping_ranks);
    tags->global_search_gatherv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_b_name, domain_b_name,
-                       str_global_search, str_global_search_overlapping_ranks);
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
+                       str_global_search, str_global_search_scatterv_overlapping_ranks);
    tags->global_search_scatterv_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
@@ -471,12 +475,12 @@ void generate_global_search_tags(struct global_search_tags * tags,
                        str_global_search, str_global_search_num_overlapping_ranks);
    tags->global_search_recv_num_overlapping_ranks = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_a_name, domain_a_name,
-                       str_global_search, str_global_search_num_overlapping_ranks);
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
+                       str_global_search, str_global_search_allgather_num_overlapping_ranks);
    tags->global_search_allgather_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
-   generate_tag_string(str_buf, comp_b_name, domain_b_name, comp_b_name, domain_b_name,
-                       str_global_search, str_global_search_num_overlapping_ranks);
+   generate_tag_string(str_buf, comp_a_name, domain_a_name, comp_b_name, domain_b_name,
+                       str_global_search, str_global_search_bcast_num_overlapping_ranks);
    tags->global_search_bcast_num_overlapping_ranks = yac_get_unique_comm_tag(domain_comm, str_buf);
 
    free(str_buf);
