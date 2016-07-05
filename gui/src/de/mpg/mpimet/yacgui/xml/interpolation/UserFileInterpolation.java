@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method user file
+ * 
+ * @author Maxim Yastremsky
+ */
 public class UserFileInterpolation extends Interpolation {
 	
 	public enum YacLocation {

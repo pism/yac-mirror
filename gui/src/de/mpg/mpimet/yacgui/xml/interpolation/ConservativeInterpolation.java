@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method conservative
+ * 
+ * @author Maxim Yastremsky
+ */
 public class ConservativeInterpolation extends Interpolation {
 	
 	public enum Normalisation {

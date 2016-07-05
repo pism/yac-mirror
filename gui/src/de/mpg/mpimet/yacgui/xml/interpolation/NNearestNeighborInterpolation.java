@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method n nearest neighbor
+ * 
+ * @author Maxim Yastremsky
+ */
 public class NNearestNeighborInterpolation extends Interpolation {
 	
 	public enum Weighted {

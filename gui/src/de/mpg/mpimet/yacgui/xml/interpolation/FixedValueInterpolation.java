@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method fixed value
+ * 
+ * @author Maxim Yastremsky
+ */
 public class FixedValueInterpolation extends Interpolation {
 	
 	private double userValue;

@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method patch recovery
+ * 
+ * @author Maxim Yastremsky
+ */
 public class PatchRecoveryInterpolation extends Interpolation {
 
 	private boolean allowExtrapolation;

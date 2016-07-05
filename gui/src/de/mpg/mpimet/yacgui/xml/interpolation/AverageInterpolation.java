@@ -3,6 +3,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
 
+/**
+ * Definite interpolation method average
+ * 
+ * @author Maxim Yastremsky
+ */
 public class AverageInterpolation extends Interpolation {
 
 	private boolean partialCoverage;
