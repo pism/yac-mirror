@@ -20,14 +20,28 @@ public class AverageInterpolation extends Interpolation {
 		this.weighted = weighted;
 	}
 	
+	/**
+	 * 
+	 * @return true if partial coverage is active
+	 */
 	public boolean getPartialCoverage() {
 		return partialCoverage;
 	}
 	
+	/**
+	 * 
+	 * @return object of {@link Weighted} indicating method of weighted
+	 */
 	public Weighted getWeighted() {
 		return weighted;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 PARTIAL_COVERAGE, 1 WEIGHTED
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.PARTIAL_COVERAGE;
@@ -36,6 +50,13 @@ public class AverageInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 partialCoverage, 1 weighted
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(partialCoverage);

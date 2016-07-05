@@ -35,22 +35,46 @@ public class PatchRecoveryInterpolation extends Interpolation {
 		this.gaussOrder = gaussOrder;
 	}
 	
+	/**
+	 * 
+	 * @return true if extrapolation is allowed in patch recovery  
+	 */
 	public boolean isAllowExtrapolation() {
 		return allowExtrapolation;
 	}
 
+	/**
+	 * 
+	 * @return integer value of extend source patch
+	 */
 	public int getExtendSourcePatch() {
 		return extendSourcePatch;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of polynomial order
+	 */
 	public int getPolynomialOrder() {
 		return polynomialOrder;
 	}
 	
+
+	/**
+	 * 
+	 * @return integer value of gauss order
+	 */
 	public int getGaussOrder() {
 		return gaussOrder;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 ALLOW_EXTRAPOLATION, 1 EXTEND_SOURCE_PATCH, 2 POLYNOMIAL_ORDER, 
+	 * 3 GAUSS_ORDER
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ALLOW_EXTRAPOLATION;
@@ -63,6 +87,14 @@ public class PatchRecoveryInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 allowSmoothedExtrapolation, 1 extendSmoothedSourcePatch, 2 polynomialSmoothedOrder, 
+	 * 3 gaussSmoothedOrder
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(allowExtrapolation);

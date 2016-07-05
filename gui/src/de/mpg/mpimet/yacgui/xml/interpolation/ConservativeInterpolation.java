@@ -9,6 +9,10 @@ import de.mpg.mpimet.yacgui.xml.Dom;
  */
 public class ConservativeInterpolation extends Interpolation {
 	
+	/**
+	 * the method of normalisation
+	 * FRACAREA, DESTAREA
+	 */
 	public enum Normalisation {
 		FRACAREA,
 		DESTAREA;
@@ -51,18 +55,36 @@ public class ConservativeInterpolation extends Interpolation {
 		this.normalisation = normalisation;
 	}
 	
+	/**
+	 * 
+	 * @return true if enforced conservation is active
+	 */
 	public boolean getEnforcedConservation() {
 		return enforcedConservation;
 	}
 	
+	/**
+	 * 
+	 * @return true if partial coverage is active
+	 */
 	public boolean getPartialCoverage() {
 		return partialCoverage;
 	}
 	
+	/**
+	 * 
+	 * @return object of {@link Normalisation} indicating the method of normalisation
+	 */
 	public Normalisation getNormalisation() {
 		return normalisation;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 ENFORCED_CONSERVATION, 1 PARTIAL_COVERAGE, 2 NORMALISATION
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ENFORCED_CONSERVATION;
@@ -73,6 +95,13 @@ public class ConservativeInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 enforcedConservation, 1 partialCoverage, 2 normalisation
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(enforcedConservation);

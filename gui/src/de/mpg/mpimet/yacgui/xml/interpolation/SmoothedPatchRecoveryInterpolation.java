@@ -44,31 +44,61 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 		this.cornerWeight = cornerWeight;
 	}
 	
-	
+	/**
+	 * 
+	 * @return true if extrapolation is allowed in smoothed patch recovery  
+	 */
 	public boolean isAllowExtrapolation() {
 		return allowSmoothedExtrapolation;
 	}
 
+	/**
+	 * 
+	 * @return integer value of extend source patch
+	 */
 	public int getExtendSourcePatch() {
 		return extendSmoothedSourcePatch;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of polynomial order
+	 */
 	public int getPolynomialOrder() {
 		return polynomialSmoothedOrder;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of gauss order
+	 */
 	public int getGaussOrder() {
 		return gaussSmoothedOrder;
 	}
 	
+	/**
+	 * 
+	 * @return true if corner weight is allowed in smoothed patch recovery  
+	 */
 	public boolean isAllowCornerWeight() {
 		return allowCornerWeight;
 	}
 
+	/**
+	 * 
+	 * @return float value of corner weight
+	 */
 	public float getCornerWeight() {
 		return cornerWeight;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 ALLOW_EXTRAPOLATION, 1 EXTEND_SOURCE_PATCH, 2 POLYNOMIAL_ORDER, 
+	 * 3 GAUSS_ORDER, 4 ALLOW_CORNER_WEIGHT, 5 CORNER_WEIGHT
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ALLOW_EXTRAPOLATION;
@@ -85,6 +115,14 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 allowSmoothedExtrapolation, 1 extendSmoothedSourcePatch, 2 polynomialSmoothedOrder, 
+	 * 3 gaussSmoothedOrder, 4 allowCornerWeight, 5 cornerWeight
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(allowSmoothedExtrapolation);

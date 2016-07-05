@@ -9,6 +9,10 @@ import de.mpg.mpimet.yacgui.xml.Dom;
  */
 public class UserFileInterpolation extends Interpolation {
 	
+	/**
+	 * set the location of the data
+	 * cell, edge, corner
+	 */
 	public enum YacLocation {
 		CELL,
 		EDGE,
@@ -54,14 +58,28 @@ public class UserFileInterpolation extends Interpolation {
 		this.yacLocation = yacLocation;
 	}
 
+	/**
+	 * 
+	 * @return file name
+	 */
 	public String getFilename() {
 		return filename;
 	}
-
+	
+	/**
+	 * 
+	 * @return object from {@link YacLocation} indicating the location of the data
+	 */
 	public YacLocation getYacLocation() {
 		return yacLocation;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 FILENAME, 1 YAC_LOCATION
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.FILENAME;
@@ -71,6 +89,12 @@ public class UserFileInterpolation extends Interpolation {
 		return null;
 	}
 	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 filename, 1 yacLocation
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return filename;

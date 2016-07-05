@@ -9,6 +9,10 @@ import de.mpg.mpimet.yacgui.xml.Dom;
  */
 public class NNearestNeighborInterpolation extends Interpolation {
 	
+	/**
+	 * the method of weighted
+	 * distance weighted, arithmetic average
+	 */
 	public enum Weighted {
 		DISTANCE_WEIGHTED,
 		ARITHMETIC_AVERAGE;
@@ -51,14 +55,28 @@ public class NNearestNeighborInterpolation extends Interpolation {
 		this.weighted = weighted;
 	}
 	
+	/**
+	 * 
+	 * @return number of source point values
+	 */
 	public int getN() {
 		return n;
 	}
 	
+	/**
+	 * 
+	 * @return object of {@link Weighted} indicating method of weighted
+	 */
 	public Weighted getWeighted() {
 		return weighted;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 N, 1 WEIGHTED
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.N;
@@ -67,6 +85,13 @@ public class NNearestNeighborInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 n, 1 weighted
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(n);

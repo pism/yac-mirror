@@ -16,15 +16,34 @@ public class FixedValueInterpolation extends Interpolation {
 		method = InterpolationMethod.FIXED_VALUE;
 		this.userValue = userValue;
 	}
+	
+	/**
+	 * 
+	 * @return a fixed value given by user which is assigned to target cells or points
+	 */
 	public double getUserValue() {
 		return userValue;
 	}
+	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * index = 0 USER_VALUE
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.USER_VALUE;
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 0 user value
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(userValue);
