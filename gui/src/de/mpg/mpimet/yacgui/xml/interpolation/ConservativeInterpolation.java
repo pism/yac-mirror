@@ -11,7 +11,7 @@ public class ConservativeInterpolation extends Interpolation {
 	
 	/**
 	 * the method of normalisation
-	 * FRACAREA, DESTAREA
+	 * {@code FRACAREA, DESTAREA}
 	 */
 	public enum Normalisation {
 		FRACAREA,
@@ -83,7 +83,7 @@ public class ConservativeInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 ENFORCED_CONSERVATION, 1 PARTIAL_COVERAGE, 2 NORMALISATION
+	 * 				if 0 return ENFORCED_CONSERVATION, if 1 return PARTIAL_COVERAGE, if 2 return NORMALISATION
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -100,7 +100,7 @@ public class ConservativeInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 enforcedConservation, 1 partialCoverage, 2 normalisation
+	 * 				if 0 return enforcedConservation, if 1 return partialCoverage, if 2 return normalisation
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

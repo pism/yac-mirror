@@ -29,7 +29,7 @@ public class FixedValueInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 USER_VALUE
+	 * 				index = 0 return USER_VALUE
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -42,7 +42,7 @@ public class FixedValueInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 user value
+	 * 				only case that index is 0, return user value
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

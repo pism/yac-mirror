@@ -72,8 +72,8 @@ public class PatchRecoveryInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 ALLOW_EXTRAPOLATION, 1 EXTEND_SOURCE_PATCH, 2 POLYNOMIAL_ORDER, 
-	 * 3 GAUSS_ORDER
+	 * 				if index = 0 return ALLOW_EXTRAPOLATION, if 1 return EXTEND_SOURCE_PATCH, if 2 return POLYNOMIAL_ORDER, 
+	 * if 3 return GAUSS_ORDER
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -92,8 +92,8 @@ public class PatchRecoveryInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 allowSmoothedExtrapolation, 1 extendSmoothedSourcePatch, 2 polynomialSmoothedOrder, 
-	 * 3 gaussSmoothedOrder
+	 *				if 0 return allowExtrapolation, if 1 return extendSourcePatch, if 2 return polynomialOrder, 
+	 * if 3 return gaussOrder
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

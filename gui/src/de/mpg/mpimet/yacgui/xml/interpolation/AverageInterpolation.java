@@ -40,7 +40,7 @@ public class AverageInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 PARTIAL_COVERAGE, 1 WEIGHTED
+	 * 				if 0 return PARTIAL_COVERAGE, if 1 return WEIGHTED
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -55,7 +55,7 @@ public class AverageInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 partialCoverage, 1 weighted
+	 * 				if 0 return partialCoverage, if 1 return weighted
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

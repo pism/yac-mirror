@@ -78,7 +78,7 @@ public class UserFileInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 FILENAME, 1 YAC_LOCATION
+	 * 				if index = 0 return FILENAME, if 1 return YAC_LOCATION
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -93,7 +93,7 @@ public class UserFileInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 filename, 1 yacLocation
+	 * 				if 0 return filename, if 1 return yacLocation
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

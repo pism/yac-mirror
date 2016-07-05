@@ -11,7 +11,7 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	
 	/**
 	 * the method of weighted
-	 * distance weighted, arithmetic average
+	 * {@code DISTANCE_WEIGHTED, ARITHMETIC_AVERAGE}
 	 */
 	public enum Weighted {
 		DISTANCE_WEIGHTED,
@@ -75,7 +75,7 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 N, 1 WEIGHTED
+	 * 				if 0 return N, if 1 return WEIGHTED
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -90,7 +90,7 @@ public class NNearestNeighborInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 n, 1 weighted
+	 *				if 0 return n, if 1 return weighted
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {

@@ -96,8 +96,8 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * index = 0 ALLOW_EXTRAPOLATION, 1 EXTEND_SOURCE_PATCH, 2 POLYNOMIAL_ORDER, 
-	 * 3 GAUSS_ORDER, 4 ALLOW_CORNER_WEIGHT, 5 CORNER_WEIGHT
+	 * 				if index = 0 return ALLOW_EXTRAPOLATION, if 1 return EXTEND_SOURCE_PATCH, if 2 return POLYNOMIAL_ORDER, 
+	 * if 3 return GAUSS_ORDER, if 4 return ALLOW_CORNER_WEIGHT, if 5 return CORNER_WEIGHT
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
@@ -120,8 +120,8 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 0 allowSmoothedExtrapolation, 1 extendSmoothedSourcePatch, 2 polynomialSmoothedOrder, 
-	 * 3 gaussSmoothedOrder, 4 allowCornerWeight, 5 cornerWeight
+	 *				if 0 return allowSmoothedExtrapolation, if 1 return extendSmoothedSourcePatch, if 2 return polynomialSmoothedOrder, 
+	 * if 3 return gaussSmoothedOrder, if 4 return allowCornerWeight, if 5 return cornerWeight
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
