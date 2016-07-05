@@ -52,7 +52,7 @@ public class Default {
 	
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
 	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
-	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.FRACAREA;
+	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.DESTAREA;
 	
 	public static final String INTERPOLATION_ATTR_ALLOW_EXTRAPOLATION = "false";
 	public static final String INTERPOLATION_ATTR_EXTEND_SOURCE_PATCH = "1";

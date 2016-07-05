@@ -31,3 +31,8 @@ a.out
 /gui/.settings
 /gui/bin/
 .DS_Store
+/gui/manual/*.aux
+/gui/manual/*.log
+/gui/manual/*.out
+/gui/manual/*.pdf
+/gui/manual/*.synctex.gz
