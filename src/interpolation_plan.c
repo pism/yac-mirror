@@ -311,9 +311,6 @@ get_link_data_wpointsum(struct interpolation_plan_element ** plan_stack,
 static unsigned get_num_fixed_values_wpointsum(
   struct interpolation_plan_element ** plan_stack) {
 
-  struct interpolation_plan_element_wpointsum * plan =
-    plan_stack[0]->child_data;
-
   if (plan_stack[1] != NULL)
     return plan_stack[1]->get_num_fixed_values(plan_stack+1);
   else return 0;

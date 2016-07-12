@@ -999,7 +999,6 @@ int main(void) {
                                        9,9,9,9,9,9,9,9,9,
                                        10,10,10,10,10,10,10,10,10};
          double weights[NUM_LINKS];
-         unsigned num_src_fields = 2;
          unsigned num_links_per_src_field[2] = {0,NUM_LINKS};
 
          for (int i = 0; i < NUM_LINKS; ++i)
@@ -1467,7 +1466,6 @@ int main(void) {
          int tgt_address[NUM_LINKS] = {5,5,5,5, 6,6,6,6,
                                        9,9,9,9, 10,10,10,10};
          double weights[NUM_LINKS];
-         unsigned num_src_fields = 1;
          unsigned num_links_per_src_field[1] = {NUM_LINKS};
 
          for (int i = 0; i < NUM_LINKS; ++i)

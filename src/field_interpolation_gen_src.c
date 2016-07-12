@@ -2058,9 +2058,6 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
   struct temp_weight_file_data * weight_file_data =
     (struct temp_weight_file_data *)user_data;
 
-  unsigned comm_size = yac_get_comm_size(comm);
-  unsigned comm_rank = yac_get_comm_rank(comm);
-
   weight_file_data->link.total_num_links = ((unsigned*)msg.buffer)[0];
   weight_file_data->link.num_weights_per_link = ((unsigned*)msg.buffer)[1];
   weight_file_data->link.min_tgt_index = ((int*)msg.buffer)[3];

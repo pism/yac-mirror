@@ -362,10 +362,6 @@ void yac_cdef_subdomain ( int const comp_id,
                           char const * subdomain_name,
                           int * subdomain_id ) {
 
-  struct component *component;
-
-  component = yac_unique_id_to_pointer(comp_id);
-
   unsigned subdomain_idx = nbr_defined_subdomains;
   nbr_defined_subdomains++;
   ENSURE_ARRAY_SIZE(list_of_subdomains, current_subdomains_size,

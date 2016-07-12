@@ -2322,7 +2322,6 @@ static void comm_reduce_callback_mpi(void * buffer, unsigned count,
 
   struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
 
-  unsigned rank = yac_get_comm_rank(comm);
   struct temp_reduce_data * temp_data = malloc(1 * sizeof(*temp_data));
   temp_data->op = op;
   temp_data->root = root;
@@ -2432,8 +2431,6 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
                                         void * user_data,
                                         func_recv_callback allreduce_callback,
                                         enum yac_message_priority priority) {
-
-  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
 
   unsigned rank = yac_get_comm_rank(comm);
   struct temp_allreduce_data * temp_data = malloc(1 * sizeof(*temp_data));

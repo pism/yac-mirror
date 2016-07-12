@@ -1039,16 +1039,6 @@ generate_interpolation_plan_wpointsum(
   return plan;
 }
 
-static struct interpolation_plan_element *
-generate_interpolation_plan_fixed(unsigned num_tgt, double fixed_value) {
-
-  struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
-
-  yac_init_interpolation_plan_element_fixed(plan, num_tgt, fixed_value);
-
-  return plan;
-}
-
 /**
  * generates the interpolation plan based on the results \n
  */
@@ -1474,8 +1464,6 @@ fixed_results_alltoall_callback(struct communicator * comm,
   struct intermediate_results * results =
     (struct intermediate_results *)user_data;
 
-  struct interpolation_method_file * method_file = results->method_file;
-
   unsigned fixed_data_pack_size = yac_comm_pack_size(1, COMM_INT, comm) +
                                   yac_comm_pack_size(1, COMM_UINT, comm);
 
@@ -1790,7 +1778,6 @@ static void
 finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
 
   unsigned link_idx = 0;
-  unsigned num_locations = temp_data->num_locations;
   unsigned num_links = temp_data->dist_link_data.count;
   struct link_data * links = temp_data->dist_link_data.links;
 
@@ -2169,8 +2156,6 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 #ifdef HAVE_C_NETCDF
 
   //\todo use parallel netcdf if available
-
-  unsigned io_idx = comm_rank / io_proc_step;
 
   int status, var_id, dimid;
 
