@@ -18,7 +18,13 @@ public class TimelagInputfilter extends DocumentFilter {
 	    public TimelagInputfilter(String pat) {
 	        pattern = Pattern.compile(pat);
 	    }
-
+	    
+	    /**
+		 * @param fb FilterBypass
+		 * @param offset the offset into the document to insert the content >= 0
+		 * @param string the string to insert
+		 * @param attr the attributes to associate with the inserted content 
+		 */
 	    public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr)
 	            throws BadLocationException {
 	    	if(offset == 0)
