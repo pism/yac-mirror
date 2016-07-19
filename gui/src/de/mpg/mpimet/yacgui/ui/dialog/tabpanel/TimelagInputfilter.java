@@ -19,7 +19,10 @@ public class TimelagInputfilter extends DocumentFilter {
 	        pattern = Pattern.compile(pat);
 	    }
 	    
+	    
 	    /**
+	     * can not enter "-" as the first digit or before an existing number value 
+	     * but in the middle or as a part of non-digit sting is allowed
 		 * @param fb FilterBypass
 		 * @param offset the offset into the document to insert the content >= 0
 		 * @param string the string to insert
