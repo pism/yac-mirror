@@ -1,0 +1,254 @@
+%article: \documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrartcl}
+%report:  \documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrreprt}
+%__________________________________________________________________________________________
+%
+\documentclass[BCOR1cm,DIV12,a4paper,mpinclude,headsepline,footsepline]{scrartcl}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage{textcomp}
+\usepackage{gensymb}
+
+\usepackage{lmodern}
+
+\usepackage{xcolor}
+\usepackage{scrpage2}
+
+\usepackage{url}
+\usepackage{authblk}
+
+\usepackage{graphicx}
+
+\usepackage{natbib}
+\bibliographystyle{copernicus}
+
+\definecolor{mpggreen}{RGB}{0,119,112}
+\definecolor{mpggrey}{RGB}{209,206,198}
+\definecolor{darkred}{RGB}{184,50,50}
+
+\usepackage{ifpdf}     % to allow switching between pdf and dvi/ps output
+
+\ifpdf
+\usepackage[pagebackref, % or backref
+            bookmarksopen=false,
+            colorlinks=true,
+            pdfstartview=FitV,
+            linkcolor=mpggreen,
+            citecolor=mpggreen,
+            urlcolor=mpggreen]{hyperref}
+\fi
+
+\setlength{\parskip}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\textheight}{22cm}
+
+\addtolength{\marginparsep}{10pt}
+\addtolength{\marginparwidth}{0.5\marginparwidth}
+
+\usepackage[toc,page]{appendix}
+
+\newenvironment{tightcenter}{%
+  \setlength\topsep{3pt}
+  \setlength\parskip{0pt}
+  \begin{center}
+}{%
+  \end{center}
+}
+
+\addtokomafont{sectioning}{\color{mpggreen}}
+\setkomafont{pageheadfoot}{\sffamily\normalsize}
+\addtokomafont{pageheadfoot}{\color{mpggreen}}
+\addtokomafont{pagenumber}{\color{mpggreen}}
+\addtokomafont{headsepline}{\color{mpggreen}}
+\addtokomafont{footsepline}{\color{mpggreen}}
+
+\renewcommand\Authfont{\sffamily\normalsize}
+\renewcommand\Affilfont{\sffamily\itshape\small}
+
+%article: \automark[subsection]{section}
+\automark[subsection]{section}
+%report:  \automark[section]{chapter}
+\pagestyle{scrheadings}
+\clearscrheadings
+\ohead{\headmark}
+\ofoot{\pagemark}
+
+\titlehead{
+  \rule{\textwidth}{1pt}
+  \textsf{Max-Planck-Institut f\"ur Meteorologie \hfill Compte rendu CIMD No. 6 v2}
+}
+\title{Summary Design Specification of the Graphical User Interface for configuring YAC}
+
+\author{Ren\'e Redler}
+\author{Junpei Xu}
+
+\affil{Max-Planck-Institut für Meteorologie, Hamburg}
+
+\date{
+  \textsf{Jun 2016}
+  \rule{\textwidth}{1pt}
+}
+
+\begin{document}
+
+\color{mpggreen}
+\maketitle
+\color{black}
+
+\begin{abstract}
+  This document impart information and understanding about the 
+  implementation of graphical user interface for configuring YAC. 
+  We firstly describe the resource files which need to be deal with and 
+  introduce the development methods before attempting to devise a complete 
+  design solution.Then we describe a high-level overview of the system 
+  architecture and the relationship between subsystems to illustrate how 
+  loadind components and coupling configuration were partitioned.   
+  
+\end{abstract}
+
+\section{Introduction}
+The summary design specification are concerned with the general design of 
+the software. The main goal is to provide training material for new project
+members,so that they are able to gain a general understanding of how and why 
+the system was decomposed, and how the individual parts work together to 
+provide the desired functionality. This document do not go into details
+about each submodules. There is a particular design specifacation for the 
+detailed component descriptions. 
+
+Extensible Markup Language (XML) is a markup language that defines a set of rules for encoding documents in a format that is both human-readable and machine-readable. In this application, component described in XML contains meteorological entries and coupling is intergration of the source and target entries and their interpolation information.  
+
+XML Schema Definition (XSD), a recommendation of the World Wide Web Consortium (W3C), specifies how to formally describe the elements in an Extensible Markup Language (XML) document. It can be used by programmers to verify each piece of item content in a document. The appilication has component.xsd and coupling.xsd as resource, which identify the type of the elements and attributes in the XML files, as well as the sequenc in which they are written and read.
+
+\section{Design Considerations}
+
+\subsection{General Constraints}
+
+This part is about software environment for developer:
+
+ 1. Java SE Runtime Environment 8
+
+ 2. Java editor that you are familiar with, such as Eclipse, Netbeans
+
+ 3. If the editor tool does not intergate compile, you also need Java compile tool like Apache Ant
+
+We use a Git repository to maintain YAC project. As YAC GUI is a part of the project, make sure Git tool is installed.And you should know how to use Git deal with version control.
+
+\section{System Overview}
+
+See \texttt{gui\_manual\_v1\_2\_1.pdf} Section 2 to Section 4.
+
+\subsection{Structure and relationship}
+
+See \texttt{gui\_manual\_v1\_2\_1.pdf} Section 2 to Section 4.
+
+\subsection{Data design}
+
+ Refer to API in the fold \texttt{\textbackslash doc} for data discription in specific classes. 
+
+\subsection{Exception handling}
+
+On the  \texttt{Timestep Tab},  \texttt{Source timestep},  \texttt{Target timestep},  \texttt{Coupling period} and  \texttt{Operation} are controlled by the unit of time step which is selected by the user on the  \texttt{Basic settings}. When  \texttt{Timestep unit} is a time unit, these input fields are able to sanitize malformed input like negative integer and word. When it is String, an example of legitimate inputs is  \texttt{\textdollar\{dt\_atm\}}. When it is \texttt{ISO\_format}, examples are \texttt{+2014-03-31T00:00:00.000}. In this two cases, a filter is used to prevent user entering a single negative number like \texttt{-34}. But this filter does not deal with such input exception that the user enter  \texttt{-} in the middle of a string like  \texttt{20sgdj11-222}, then delete everything before \texttt{-}. An unexpected negative number is left  \texttt{-222}. 
+
+The \texttt{Source Time Lag} and the \texttt{Target Time Lag} are not even controlled by  \texttt{Timestep unit}. As a consequence, they suffer more from this exception. The current countermeasure is giving user a hit that non-negative number are allowed here when they edit the fields.
+ 
+But developer shall never believe inputs! Our recommendation is that an Optimization filter is needed for this case and Documentfilter is a promising countermeasure. 
+
+\newpage
+
+\appendix
+
+\section{Component XML description}
+\label{Appendix:A}
+\setcounter{figure}{0} \renewcommand{\thefigure}{A\arabic{figure}}
+
+In order to generate a coupling XML file the GUI requires a XML
+description of two model components which are going to be coupled as
+input. As can be seen in Fig. \ref{figA1} the structure of such a
+component XML file is rather simple and can easily be generated with a
+simple text editor.
+
+\begin{figure}[ht]
+\includegraphics[height=0.35\textheight]{img/Fig_A1_component_xml.png}
+\caption{Example of a component XML file}
+\label{figA1}
+\end{figure}
+
+The \texttt{id} has to be selected such that it is unique among the
+component XML descriptions, likewise the \texttt{name} of the
+component shall be unique.
+
+A list of \texttt{transients} links standard names with a unique
+local identifier. For each component these IDs can run from 1 to N.
+
+The list of \texttt{transient\_grid\_refs} provides additional
+information for the transients. The IDs of the \texttt{transient\_grid\_refs}
+shall again run from 1 to N. These references are later used in the
+coupling XML description to access the transient information. The
+number of the \texttt{transient\_ref} refers to the \texttt{transient}
+ID explained above. A  \texttt{transient\_ref} of 3 refers to
+\texttt{transient} ID 3, and thus to \texttt{heat\_flux}. Likewise,
+the \texttt{grid\_ref} of 1 refers to the grid ID 1
+defined below. In this case we have only defined one grid, thus the
+\texttt{grid\_ref} is set to 1 for all transients in the list of
+\texttt{transient\_grid\_refs}. Last but not least
+the collection size (size of bundle or number of vertical levels) has
+to be provided for each transient. 
+
+\section{Coupling XML dependencies}
+\label{Appendix:B}
+\setcounter{figure}{0} \renewcommand{\thefigure}{B\arabic{figure}} 
+
+A coupling XML file as it was produced by the GUI is shown in Fig. \ref{figB1}.
+
+\begin{figure}[ht]
+\begin{center}
+\includegraphics[height=0.7\textheight]{img/Fig_B1_coupling_xml.png}
+\caption{Example of a coupling XML file}
+\label{figB1}
+\end{center}
+\end{figure}
+
+For each component we have a list of N \texttt{transient\_grid\_refs}
+with consecutive IDs from 1 to N, where each \texttt{transient\_grid\_ref}
+ID may have a different \texttt{collection\_size}, \texttt{grid\_ref} and
+\texttt{transient\_ref} (Fig. \ref{figB2}).
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics{img/Fig_B2_transient.png}
+\caption{List of transient grid reference IDs}
+\label{figB2}
+\end{center}
+\end{figure}
+
+These lists are copied from the componet XML descriptions. The \texttt{grid\_ref} 
+and \texttt{transient\_ref} ids get updated (see Appendix \ref{Appendix:A}). 
+Typically we will have at least two entries in the
+\texttt{grid} element (Fig. \ref{figB2a}), thus \texttt{grid\_ref}
+becomes either 1 or 2 in this case. In the same way the \texttt{transient\_ref} ids
+point to the appropriate entries in the transient list.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics{img/Fig_B2_grids.png}
+\caption{List of grids}
+\label{figB2a}
+\end{center}
+\end{figure}
+
+In the couple (Fig. \ref{figB3}) the two components are listed
+with its component ID. Next a list of transient couples is provided
+which defines the source component identified by its component ID and
+its respective transient grid reference ID and the transient grid
+reference ID of the target.
+
+\begin{figure}[h]
+\begin{center}
+\includegraphics{img/Fig_B3_couple_transient.png}
+\caption{Coupling dependencies}
+\label{figB3}
+\end{center}
+\end{figure}
+
+\end{document}
