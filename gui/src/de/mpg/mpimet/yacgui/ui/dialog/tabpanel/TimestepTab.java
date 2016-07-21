@@ -105,6 +105,7 @@ public class TimestepTab extends AbstractTab {
 	protected JPanel createCenterPanel() {
 		String timestepUnitString = null;
 		AbstractFormatter formatter = null;
+
 		//MaskFormatter maskformatter = null;
 		
 		switch (timestepUnit) {
@@ -186,7 +187,10 @@ public class TimestepTab extends AbstractTab {
 		sourceTimeLagInputField.addFocusListener(new FocusListener() {
 			
 			  JWindow jw =new JWindow();
-
+			  
+			  //count the times user click source and target time lag 
+			  int isJwLabeladded = 0;
+			  
 		      public void focusGained(FocusEvent e) {
 		        displayMessage("non-negative number", e);
 		      }
@@ -199,18 +203,23 @@ public class TimestepTab extends AbstractTab {
 		    	  
 		    	   if(jw==null){
 					  jw =new JWindow();
-					  JWindow jw =new JWindow();
-					  // TODO Auto-generated method stub
-					  JLabel jwLabel= new JLabel("non-negative number"); 
-					  jwLabel.setBackground(sourceTimeLagPanel.getBackground());
-					  jw.setLayout(new GridLayout(1,1));
-					  jw.add(jwLabel);
 		    	   }
-                    
-				   jw.setLocation(MouseInfo.getPointerInfo().getLocation().x + 5, MouseInfo.getPointerInfo().getLocation().y + 5);
-				   jw.setAlwaysOnTop(true);
-				   jw.setSize(150, 30);
-				   jw.setVisible(true);
+		    	   else{
+	    			  jw.setLayout(new GridLayout(1,1));
+					  jw.setLocation(sourceTimeLagInputField.getLocation().x + 500, sourceTimeLagInputField.getLocation().y + 455);
+					  jw.setAlwaysOnTop(true);
+					  jw.setSize(150, 30);
+					  if (isJwLabeladded >= 1){
+						  jw.setVisible(true);
+					  }
+					  else if(isJwLabeladded < 1 ){
+		    			  JLabel jwLabel= new JLabel(prefix); 
+						  jwLabel.setBackground(sourceTimeLagPanel.getBackground());
+		    			  jw.add(jwLabel);
+		    			  isJwLabeladded++;
+		    			  jw.setVisible(true);
+		    		  }
+		    	   }
 		      }
 
 		    });
@@ -279,6 +288,48 @@ public class TimestepTab extends AbstractTab {
 		});
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
+		/**
+		 * pop up a window "non-negative number" when user set focus in the field
+		 */
+		targetTimeLagInputField.addFocusListener(new FocusListener() {
+			
+			  JWindow jw =new JWindow();
+			  
+			  //count the times user click source and target time lag 
+			  int isJwLabeladded = 0;
+			  
+		      public void focusGained(FocusEvent e) {
+		        displayMessage("non-negative number", e);
+		      }
+
+		      public void focusLost(FocusEvent e) {
+	               if(jw!=null)jw.setVisible(false);
+		      }
+
+		      void displayMessage(String prefix, FocusEvent e) {
+		    	  
+		    	   if(jw==null){
+					  jw =new JWindow();
+		    	   }
+		    	   else{
+	    			  jw.setLayout(new GridLayout(1,1));
+					  jw.setLocation(targetTimeLagInputField.getLocation().x + 500, targetTimeLagInputField.getLocation().y + 520);
+					  jw.setAlwaysOnTop(true);
+					  jw.setSize(150, 30);
+					  if (isJwLabeladded >= 1){
+						  jw.setVisible(true);
+					  }
+					  else if(isJwLabeladded < 1 ){
+		    			  JLabel jwLabel= new JLabel(prefix); 
+						  jwLabel.setBackground(sourceTimeLagPanel.getBackground());
+		    			  jw.add(jwLabel);
+		    			  isJwLabeladded++;
+		    			  jw.setVisible(true);
+		    		  }
+		    	   }
+		      }
+
+		    });
 		targetTimeLagPanel.add(targetTimeLagInputField);
 		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
 		
