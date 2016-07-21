@@ -6,9 +6,9 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
  * @author Maxim Yastremsky
  */
 public abstract class Interpolation {
-	
+	//the name of interpolation method
 	protected InterpolationMethod method;
-
+    //the number of all the parameters of this method
 	protected int attributesNumber;
 	
 	public InterpolationMethod getMethod() {

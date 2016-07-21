@@ -3,13 +3,17 @@ package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 import java.text.ParseException;
 
+
 import javax.swing.BoxLayout;
 import javax.swing.JComboBox;
 import javax.swing.JFormattedTextField;
 import javax.swing.JFormattedTextField.AbstractFormatter;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JWindow;
 import javax.swing.border.EmptyBorder;
 import javax.swing.text.DefaultFormatter;
 import javax.swing.text.DefaultFormatterFactory;
@@ -18,11 +22,27 @@ import javax.swing.text.InternationalFormatter;
 import javax.swing.text.MaskFormatter;
 import javax.swing.text.NumberFormatter;
 
+
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+
+import java.awt.GridLayout;
+import java.awt.MouseInfo;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+
 import de.mpg.mpimet.yacgui.xml.CouplingOperation;
 //import de.mpg.mpimet.yacgui.xml.Timelag;
 import de.mpg.mpimet.yacgui.xml.Timestep;
 import de.mpg.mpimet.yacgui.xml.TimestepUnit;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
+import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
+
+/**
+ * Creates components on Timestep tab and provides functions responsible for collecting and loading data
+ *
+ * @author Maxim Yastremsky
+ */
 
 public class TimestepTab extends AbstractTab {
 
@@ -54,7 +74,9 @@ public class TimestepTab extends AbstractTab {
 		createLayout();
 	}
 	
-	
+	/**
+	 * get values from input field to compose timestep
+	 */
 	public void collectData() {
 		Object sourceValue = sourceTimestepInputField.getValue();
 		Object targetValue = targetTimestepInputField.getValue();
@@ -74,9 +96,16 @@ public class TimestepTab extends AbstractTab {
 	}
 	
 	@Override
+	/**
+	 * create panel mainly to set format for input fields 
+	 * depending on  {@link TimestepUnit}, if time step unit was set to be string or ISO format, 
+	 * formatter is an instance of {@link TimestepFormatter}, otherwise formatter is an instance  
+	 * of {@link NumberFormatter}
+	 */
 	protected JPanel createCenterPanel() {
 		String timestepUnitString = null;
 		AbstractFormatter formatter = null;
+
 		//MaskFormatter maskformatter = null;
 		
 		switch (timestepUnit) {
@@ -141,6 +170,7 @@ public class TimestepTab extends AbstractTab {
 		sourceTimeLagPanel.add(new JLabel("Source Time Lag: "));
 		sourceTimeLagInputField = new JFormattedTextField();
 		timelagFormatter = new TimestepFormatter();
+		//
 		// Junpei Xu
 		sourceTimeLagInputField.setFormatterFactory(new JFormattedTextField.AbstractFormatterFactory() {
 			@Override
@@ -150,9 +180,100 @@ public class TimestepTab extends AbstractTab {
 		});
 		sourceTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		sourceTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
+		
+		/**
+		 * pop up a window "non-negative number" when user set focus in the field
+		 */
+		sourceTimeLagInputField.addFocusListener(new FocusListener() {
+			
+			  JWindow jw =new JWindow();
+			  
+			  //count the times user click source and target time lag 
+			  int isJwLabeladded = 0;
+			  
+		      public void focusGained(FocusEvent e) {
+		        displayMessage("non-negative number", e);
+		      }
+
+		      public void focusLost(FocusEvent e) {
+	               if(jw!=null)jw.setVisible(false);
+		      }
+
+		      void displayMessage(String prefix, FocusEvent e) {
+		    	  
+		    	   if(jw==null){
+					  jw =new JWindow();
+		    	   }
+		    	   else{
+	    			  jw.setLayout(new GridLayout(1,1));
+					  jw.setLocation(sourceTimeLagInputField.getLocation().x + 500, sourceTimeLagInputField.getLocation().y + 455);
+					  jw.setAlwaysOnTop(true);
+					  jw.setSize(150, 30);
+					  if (isJwLabeladded >= 1){
+						  jw.setVisible(true);
+					  }
+					  else if(isJwLabeladded < 1 ){
+		    			  JLabel jwLabel= new JLabel(prefix); 
+						  jwLabel.setBackground(sourceTimeLagPanel.getBackground());
+		    			  jw.add(jwLabel);
+		    			  isJwLabeladded++;
+		    			  jw.setVisible(true);
+		    		  }
+		    	   }
+		      }
+
+		    });
 		sourceTimeLagPanel.add(sourceTimeLagInputField);
 		sourceTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
-
+		
+//		sourceTimeLagPanel.addMouseListener(new MouseListener(){
+//      	  		   
+//            JWindow jw=null;
+//
+//            @Override
+//            public void mouseExited(MouseEvent e) {
+//                    // TODO Auto-generated method stub
+//                if(jw!=null)jw.setVisible(false);
+//            }
+//
+//			@Override
+//			public void mouseClicked(MouseEvent arg0) {
+//				// TODO Auto-generated method stub
+//				
+//			}
+//
+//			@Override
+//			public void mousePressed(MouseEvent e) {
+//				// TODO Auto-generated method stub
+//				
+//			}
+//
+//			@Override
+//			public void mouseReleased(MouseEvent e) {
+//				// TODO Auto-generated method stub
+//				
+//			}
+//			
+//			@Override
+//	        public void mouseEntered(MouseEvent e) {
+//	                // TODO Auto-generated method stub
+//				   if(jw==null){
+//                       jw =new JWindow();
+//                       // TODO Auto-generated method stub
+//                       JLabel jwLabel= new JLabel("non-negative number"); 
+//                       jwLabel.setBackground(sourceTimeLagPanel.getBackground());
+//                       jw.setLayout(new GridLayout(1,1));
+//                       jw.add(jwLabel);
+//                   }
+//				     
+//				   jw.setLocation(MouseInfo.getPointerInfo().getLocation().x, MouseInfo.getPointerInfo().getLocation().y);
+//				   jw.setAlwaysOnTop(true);
+//				   jw.setSize(150, 30);
+//				   jw.setVisible(true);
+//	           }
+//	           
+//		});
+		
 		// target lag
 		JPanel targetTimeLagPanel = new JPanel();
 		targetTimeLagPanel.add(new JLabel("Target Time Lag: "));
@@ -167,6 +288,48 @@ public class TimestepTab extends AbstractTab {
 		});
 		targetTimeLagInputField.setColumns(DEFAULT_COLUMN_NUM);
 		targetTimeLagInputField.setHorizontalAlignment(JTextField.RIGHT);
+		/**
+		 * pop up a window "non-negative number" when user set focus in the field
+		 */
+		targetTimeLagInputField.addFocusListener(new FocusListener() {
+			
+			  JWindow jw =new JWindow();
+			  
+			  //count the times user click source and target time lag 
+			  int isJwLabeladded = 0;
+			  
+		      public void focusGained(FocusEvent e) {
+		        displayMessage("non-negative number", e);
+		      }
+
+		      public void focusLost(FocusEvent e) {
+	               if(jw!=null)jw.setVisible(false);
+		      }
+
+		      void displayMessage(String prefix, FocusEvent e) {
+		    	  
+		    	   if(jw==null){
+					  jw =new JWindow();
+		    	   }
+		    	   else{
+	    			  jw.setLayout(new GridLayout(1,1));
+					  jw.setLocation(targetTimeLagInputField.getLocation().x + 500, targetTimeLagInputField.getLocation().y + 520);
+					  jw.setAlwaysOnTop(true);
+					  jw.setSize(150, 30);
+					  if (isJwLabeladded >= 1){
+						  jw.setVisible(true);
+					  }
+					  else if(isJwLabeladded < 1 ){
+		    			  JLabel jwLabel= new JLabel(prefix); 
+						  jwLabel.setBackground(sourceTimeLagPanel.getBackground());
+		    			  jw.add(jwLabel);
+		    			  isJwLabeladded++;
+		    			  jw.setVisible(true);
+		    		  }
+		    	   }
+		      }
+
+		    });
 		targetTimeLagPanel.add(targetTimeLagInputField);
 		targetTimeLagPanel.add(new JLabel(TIMESTEP_UNIT_LABEL));
 		
@@ -192,11 +355,15 @@ public class TimestepTab extends AbstractTab {
 			sourceTimestepInputField.setValue(timestep.getSource());
 			targetTimestepInputField.setValue(timestep.getTarget());
 			couplingPeriodInputField.setValue(timestep.getCouplingPeriod());
+			//sourceTimeLagInputField.setValue(timestep.getSourceTimeLag());
+			//targetTimeLagInputField.setValue(timestep.getTargetTimeLag());
 			break;
 		default:
 			sourceTimestepInputField.setValue(new Integer(timestep.getSource()));
 			targetTimestepInputField.setValue(new Integer(timestep.getTarget()));
 			couplingPeriodInputField.setValue(new Integer(timestep.getCouplingPeriod()));
+			//sourceTimeLagInputField.setValue(new Integer(timestep.getSourceTimeLag()));
+			//targetTimeLagInputField.setValue(new Integer(timestep.getTargetTimeLag()));
 			break;
 		}
 

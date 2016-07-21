@@ -2,6 +2,13 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+
+/**
+ * Definite interpolation method smoothed patch recovery
+ * 
+ * @author Junpei Xu
+ * @update Junpei Xu 30/06/2016
+ */
 public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 
 	private boolean allowSmoothedExtrapolation;
@@ -37,31 +44,61 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 		this.cornerWeight = cornerWeight;
 	}
 	
-	
+	/**
+	 * 
+	 * @return true if extrapolation is allowed in smoothed patch recovery  
+	 */
 	public boolean isAllowExtrapolation() {
 		return allowSmoothedExtrapolation;
 	}
 
+	/**
+	 * 
+	 * @return integer value of extend source patch
+	 */
 	public int getExtendSourcePatch() {
 		return extendSmoothedSourcePatch;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of polynomial order
+	 */
 	public int getPolynomialOrder() {
 		return polynomialSmoothedOrder;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of gauss order
+	 */
 	public int getGaussOrder() {
 		return gaussSmoothedOrder;
 	}
 	
+	/**
+	 * 
+	 * @return true if corner weight is allowed in smoothed patch recovery  
+	 */
 	public boolean isAllowCornerWeight() {
 		return allowCornerWeight;
 	}
 
+	/**
+	 * 
+	 * @return float value of corner weight
+	 */
 	public float getCornerWeight() {
 		return cornerWeight;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * 				if index = 0 return ALLOW_EXTRAPOLATION, if 1 return EXTEND_SOURCE_PATCH, if 2 return POLYNOMIAL_ORDER, 
+	 * if 3 return GAUSS_ORDER, if 4 return ALLOW_CORNER_WEIGHT, if 5 return CORNER_WEIGHT
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ALLOW_EXTRAPOLATION;
@@ -78,6 +115,14 @@ public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 *				if 0 return allowSmoothedExtrapolation, if 1 return extendSmoothedSourcePatch, if 2 return polynomialSmoothedOrder, 
+	 * if 3 return gaussSmoothedOrder, if 4 return allowCornerWeight, if 5 return cornerWeight
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(allowSmoothedExtrapolation);
