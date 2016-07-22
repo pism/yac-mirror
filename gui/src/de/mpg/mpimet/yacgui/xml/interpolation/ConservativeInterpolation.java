@@ -2,8 +2,17 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method conservative
+ * 
+ * @author Maxim Yastremsky
+ */
 public class ConservativeInterpolation extends Interpolation {
 	
+	/**
+	 * the method of normalisation
+	 * {@code FRACAREA, DESTAREA}
+	 */
 	public enum Normalisation {
 		FRACAREA,
 		DESTAREA;
@@ -46,18 +55,36 @@ public class ConservativeInterpolation extends Interpolation {
 		this.normalisation = normalisation;
 	}
 	
+	/**
+	 * 
+	 * @return true if enforced conservation is active
+	 */
 	public boolean getEnforcedConservation() {
 		return enforcedConservation;
 	}
 	
+	/**
+	 * 
+	 * @return true if partial coverage is active
+	 */
 	public boolean getPartialCoverage() {
 		return partialCoverage;
 	}
 	
+	/**
+	 * 
+	 * @return object of {@link Normalisation} indicating the method of normalisation
+	 */
 	public Normalisation getNormalisation() {
 		return normalisation;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * 				if 0 return ENFORCED_CONSERVATION, if 1 return PARTIAL_COVERAGE, if 2 return NORMALISATION
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ENFORCED_CONSERVATION;
@@ -68,6 +95,13 @@ public class ConservativeInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 * 				if 0 return enforcedConservation, if 1 return partialCoverage, if 2 return normalisation
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(enforcedConservation);

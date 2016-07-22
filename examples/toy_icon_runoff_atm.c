@@ -207,7 +207,7 @@ int main () {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] == -1 ) cell_mask_own[i] = 0;
+        if ( cell_mask[i] == 1 ) cell_mask_own[i] = 0;
         else cell_mask_own[i] = 1;
      }
   }
@@ -224,7 +224,6 @@ int main () {
 #endif
 
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
-  free (cell_mask_own);
 
   /* Field definition for the first component (toy-icon-atmosphere) */
 
@@ -322,9 +321,9 @@ int main () {
   }
 
   for ( int i = 0; i < num_cells; ++i ) {
-    if ( cell_mask[i] > 0 ) {
+    if ( cell_mask_own[i] > 0 ) {
       cell_out_runoff_data[i] = -99999;
-      cell_in_runoff_data[i]  = -999;
+      cell_in_runoff_data[i]  = -99999;
     }
   }
 
@@ -407,9 +406,9 @@ int main () {
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask[i] > 0 ) {
+      if ( cell_mask_own[i] > 0 ) {
         cell_out_runoff_data[i] = -99999;
-        cell_in_runoff_data[i]  = -999;
+        cell_in_runoff_data[i]  = -99999;
       } else {
         cell_out_runoff_data[i] = cell_in_runoff_data[i];
         cell_in_runoff_data[i] = -10;
@@ -423,6 +422,8 @@ int main () {
     time_ave_acc /= (double) num_steps;
     printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
   }
+
+  free (cell_mask_own);
 
   yac_cfinalize();
 

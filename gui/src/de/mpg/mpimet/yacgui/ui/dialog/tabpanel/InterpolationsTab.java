@@ -1,6 +1,7 @@
 package de.mpg.mpimet.yacgui.ui.dialog.tabpanel;
 
 import java.awt.Dimension;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
@@ -19,8 +20,15 @@ import javax.swing.JScrollPane;
 
 import de.mpg.mpimet.yacgui.ui.dialog.tabpanel.InterpolationPanel.InterpolationUpdateListener;
 import de.mpg.mpimet.yacgui.xml.TransientCouple;
+import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
+import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 
+/**
+ * Definite the class of InterpolationsTab create components and update their status
+ * @author Maxim Yastremsky
+ * @update Junpei Xu 30/06/2016
+ */
 public class InterpolationsTab extends AbstractTab implements InterpolationUpdateListener {
 	
 	private static final long serialVersionUID = -7108123285574614990L;
@@ -54,6 +62,9 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		createLayout();
 	}
 
+	/**
+	 * collect transient information on interpolationTab including enforce write weight file, use source mask, use target mask, interpolation 
+	 */
 	public void collectData() {
 		transientCouple.setEnforceWriteWeightFile(enforceWriteWeightFileCheckBox.isSelected());
 		transientCouple.setWeightFilename(enforceWriteWeightFileCheckBox.isSelected() ? filenamePanel.getFilename() : null);
@@ -128,6 +139,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		
 		loadParameters();
 		
+		// scrollable panel for interpolation parameters
 		JScrollPane listScroller = new JScrollPane(panel);
 		Dimension preferredSize = listScroller.getPreferredSize();
 		int height = Math.min(preferredSize.height, MAX_VIEWPORT_HEIGHT);
@@ -138,6 +150,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	}
 	
 	@Override
+	/**
+	 * load parameters enforce write weight file, use source mask, use target mask and interpolations for a transientCouple
+	 * traverse all interpolations this transientCouple has
+	 */
 	public void loadParameters() {
 		enforceWriteWeightFileCheckBox.setSelected(transientCouple.isEnforceWriteWeightFile());
 		
@@ -164,7 +180,11 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 			addInterpolationPanel(new InterpolationPanel(this, interpNumber++));
 		}
 	}
-
+	
+	/**
+	*function of loading interpolation to panel and expand interpolationPanels list when it is more than 3
+	*@param InterpolationPanel panel
+	*/
 	private void addInterpolationPanel(InterpolationPanel panel) {
 		interpltnsContainerPanel.add(panel);
 		interpolationPanelsList.add(panel);
@@ -176,6 +196,11 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	}
 	
 	@Override
+	/**
+	 * function will be called when press clear button {@link InterpolationPanel}
+	 * remove the index of this panel and update indexes of all next panels 
+	 * @param panel the interpolation panel to be removed
+	 */
 	public void onInterpolationRemoved(InterpolationPanel panel) {
 		if (interpolationPanelsList.size() > DEFAULT_INTERPOLATIONS_NUMBER) {
 			//get the index of panel in the list
@@ -199,6 +224,10 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 		}
 	}
 
+	/**
+	 * get interpolations from panels for collecting data
+	 * @return interpolations the list of interpolations collected one by one from panels
+	 */
 	private List<Interpolation> getInterpolations() {
 		List<Interpolation> interpolations = new ArrayList<Interpolation>();
 		for (InterpolationPanel panel : interpolationPanelsList) {

@@ -4,7 +4,7 @@ import de.mpg.mpimet.yacgui.xml.Dom;
 
 
 /**
- * source to target mapping in interpolation
+ * Define interpolation method source to target mapping
  * 
  * @author Junpei Xu junpei.xu@mpimet.mpg.de
  */

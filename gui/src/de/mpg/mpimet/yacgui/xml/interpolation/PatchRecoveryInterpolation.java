@@ -2,6 +2,11 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
 
 import de.mpg.mpimet.yacgui.xml.Dom;
 
+/**
+ * Definite interpolation method patch recovery
+ * 
+ * @author Maxim Yastremsky
+ */
 public class PatchRecoveryInterpolation extends Interpolation {
 
 	private boolean allowExtrapolation;
@@ -30,22 +35,46 @@ public class PatchRecoveryInterpolation extends Interpolation {
 		this.gaussOrder = gaussOrder;
 	}
 	
+	/**
+	 * 
+	 * @return true if extrapolation is allowed in patch recovery  
+	 */
 	public boolean isAllowExtrapolation() {
 		return allowExtrapolation;
 	}
 
+	/**
+	 * 
+	 * @return integer value of extend source patch
+	 */
 	public int getExtendSourcePatch() {
 		return extendSourcePatch;
 	}
 	
+	/**
+	 * 
+	 * @return integer value of polynomial order
+	 */
 	public int getPolynomialOrder() {
 		return polynomialOrder;
 	}
 	
+
+	/**
+	 * 
+	 * @return integer value of gauss order
+	 */
 	public int getGaussOrder() {
 		return gaussOrder;
 	}
 	
+	/**
+	 * get attribute name by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return  the name of attribute
+	 * 				if index = 0 return ALLOW_EXTRAPOLATION, if 1 return EXTEND_SOURCE_PATCH, if 2 return POLYNOMIAL_ORDER, 
+	 * if 3 return GAUSS_ORDER
+	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
 			return Dom.Attribute.ALLOW_EXTRAPOLATION;
@@ -58,6 +87,14 @@ public class PatchRecoveryInterpolation extends Interpolation {
 		}
 		return null;
 	}
+	
+	/**
+	 * get attribute value by the order of index
+	 * @param index the order of attributes on the panel
+	 * @return the value of attribute as String
+	 *				if 0 return allowExtrapolation, if 1 return extendSourcePatch, if 2 return polynomialOrder, 
+	 * if 3 return gaussOrder
+	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
 			return String.valueOf(allowExtrapolation);
