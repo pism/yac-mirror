@@ -207,7 +207,7 @@ int main () {
 
   if ( checksum_mask > 0 ) {
      for ( int i = 0; i < num_cells; ++i ) {
-        if ( cell_mask[i] == 1 ) cell_mask_own[i] = 0;
+        if ( cell_mask[i] == -1 ) cell_mask_own[i] = 0;
         else cell_mask_own[i] = 1;
      }
   }
