@@ -608,7 +608,7 @@ void yac_comm_reduce_callback(void * buffer, unsigned count,
                               enum yac_comm_data_type data_type,
                               func_comm_op op, unsigned root, unsigned tag,
                               struct communicator * comm, void * user_data,
-                              func_recv_callback allreduce_callback,
+                              func_recv_callback reduce_callback,
                               enum yac_message_priority priority);
 
 /**
