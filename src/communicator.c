@@ -531,4 +531,41 @@ static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
   }
 }
 
+static void comm_op_or_uint(void * a, void * b) {
+  *(unsigned*)b = *(unsigned*)a | *(unsigned*)b;
+}
+static void comm_op_or_int(void * a, void * b) {
+  *(int*)b = *(int*)a | *(int*)b;
+}
+static void comm_op_or_byte(void * a, void * b) {
+  *(char*)b = *(char*)a | *(char*)b;
+}
+
+static void comm_op_or(void * invec, void * inoutvec, unsigned count,
+                       enum yac_comm_data_type type) {
+
+  struct {
+    size_t size;
+    void (*func)(void * a, void * b);
+  } comm_op_or[3] = {{.size = sizeof(unsigned), .func = comm_op_or_uint},
+                     {.size = sizeof(int),      .func = comm_op_or_int},
+                     {.size = sizeof(char),     .func = comm_op_or_byte}},
+    this_comm_op_or;
+
+  switch (type) {
+    default : yac_internal_abort_message("ERROR(comm_op_or): unsupported or "
+                                         "invalid data type", __FILE__, __LINE__);
+    case (COMM_UINT): this_comm_op_or = comm_op_or[0]; break;
+    case (COMM_INT): this_comm_op_or = comm_op_or[1]; break;
+    case (COMM_BYTE): this_comm_op_or = comm_op_or[2]; break;
+  };
+
+  for (unsigned i = 0; i < count; ++i) {
+    this_comm_op_or.func(invec, inoutvec);
+    invec = (char*)invec + this_comm_op_or.size;
+    inoutvec = (char*)inoutvec + this_comm_op_or.size;
+  }
+}
+
 extern func_comm_op COMM_OP_SUM = comm_op_sum;
+extern func_comm_op COMM_OP_OR  = comm_op_or;

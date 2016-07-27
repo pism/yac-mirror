@@ -82,6 +82,7 @@ typedef void (*func_comm_op)(void * invec, void * inoutvec, unsigned count,
                              enum yac_comm_data_type type);
 
 extern func_comm_op COMM_OP_SUM;
+extern func_comm_op COMM_OP_OR;
 
 /**! priorities used by \ref yac_comm_recv_callback\n
  * (highest priority needs to have lowest numerical value)
