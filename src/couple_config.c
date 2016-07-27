@@ -1419,6 +1419,25 @@ get_local_component(int global_comp_id, unsigned num_components,
 }
 
 static
+int check_comp_pair(struct communicator * comm,
+                    struct component * local_component[2]) {
+
+  unsigned flags = (local_component[0] != NULL) |
+                   ((local_component[1] != NULL) << 1);
+  unsigned comm_size = yac_get_comm_size(comm);
+  unsigned * all_flags = malloc(comm_size * sizeof(*all_flags));
+
+  yac_comm_allgather(&flags, 1, all_flags, 1, COMM_UINT, comm);
+
+  for (unsigned i = 0; i < comm_size; ++i)
+    flags |= all_flags[i];
+
+  free(all_flags);
+
+  return flags != 3;
+}
+
+static
 void generate_component_pairs(unsigned num_components,
                               struct component * components[num_components],
                               unsigned num_fields,
@@ -1474,11 +1493,13 @@ void generate_component_pairs(unsigned num_components,
     struct communicator * comm;
 
     comm = yac_comm_split(yac_world_comm, (local_component[0] != NULL ||
-                      local_component[1] != NULL)?1:-1, 0);
+                          local_component[1] != NULL)?1:-1, 0);
 
-    if (local_component[0] == NULL && local_component[1] == NULL) {
+    if ((local_component[0] == NULL && local_component[1] == NULL) ||
+        check_comp_pair(comm, local_component)) {
 
-      // none of the components is available locally
+      // none of the components is available locally or one of the components
+      // is missing
       // -> we do not need a component pair for this
       yac_free_communicator(comm);
       continue;
