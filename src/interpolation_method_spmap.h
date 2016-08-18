@@ -1,12 +1,14 @@
 /**
  * @file interpolation_method_spmap.h
- * @brief n nearest neighbour interpolation method
+ * @brief source point mapping interpolation method
  *
- * point interpolation method that assigns each target point the average of
- * the n nearest non-masked source points. If the algorithm does not find n
- * source point, no value is assigned.
+ * Rather a mapping than an interpolation this algorithm finds one nearest target
+ * point for a given source point. The number of source points that get assigned
+ * to a particular target point is not limited. It is ensured that each non-masked
+ * source is assigned to at least one non-masked target point.
  *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2016 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *
  * @version 1.0
  * @author Moritz Hanke <hanke@dkrz.de>
@@ -14,6 +16,7 @@
 /*
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
+ *             Rene Redler <rene.redler@mpimet.mpg.de>
  * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
  *
  * This file is part of YAC.
@@ -35,6 +38,12 @@
 #ifndef INTERPOLATION_METHOD_SPMAP_H
 #define INTERPOLATION_METHOD_SPMAP_H
 
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#include "interpolation_method.h"
+
  /** \example test_interpolation_method_spmap.c
  * This shows how the source point mapping works
  */
@@ -42,19 +51,6 @@
 /** \example test_interpolation_method_spmap_parallel.c
  * This contains a parallel example for the source point mapping
  * method. The example uses four source processes and one target process.
- */
- 
-#include "interpolation_method.h"
-
-/**
- * @file interpolation_method_somap.h
- * @brief source point mapping
- *
- * Rather a mapping than an interpolation this algorithm finds one nearest target
- * point for a given source point. The number of source points that get assigned
- * to a particular target point is not limited. It is ensured that each non-masked
- * source is assigned to at least one non-masked target point.
- *
  */
 
 /**
@@ -64,7 +60,6 @@
  * @param[in] domain             %domain of the local process
  * @param[in] stack_name         name of the interpolation stack
  * @param[in] points             points to be used for the weight generation
- * @param[in] masks              mask to be used for the weight generation
  * @param[in] num_pointsets      number of point sets
  * @param[in] points_idx         which points set of the domain is to be used for the
  *                               interpolation
@@ -77,7 +72,6 @@ yac_new_interpolation_method_spmap(struct global_search * search,
                                    struct domain * domain,
                                    char const * stack_name,
                                    struct points *** points,
-                                   struct mask *** masks,
                                    unsigned num_pointsets,
                                    unsigned points_idx);
 

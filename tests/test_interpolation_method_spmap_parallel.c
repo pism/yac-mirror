@@ -254,7 +254,7 @@ void source_main(struct communicator * global_comm,
 
    method_spmap =
     yac_new_interpolation_method_spmap(search, &l_domain, "spmap stack",
-                                   &point_sets, NULL, 1, 0);
+                                       &point_sets, 1, 0);
 
    //----------
    // do search
@@ -276,13 +276,16 @@ void source_main(struct communicator * global_comm,
    unsigned num_interpolated_points[1];
 
    for (unsigned i = 0; i < num_points[my_source_rank]; ++i) {
-      x_coordinates[i] = ( coordinates_x_tgt_cell_point[global_ids[my_source_rank][i]%5] * rad ) + 1.0e-12;
-      y_coordinates[i] = ( coordinates_y_tgt_cell_point[global_ids[my_source_rank][i]/5] * rad ) + 1.0e-12;
+      x_coordinates[i] = (coordinates_x_tgt_cell_point[
+        global_ids[my_source_rank][i]%5] + 0.1) * rad;
+      y_coordinates[i] = (coordinates_y_tgt_cell_point[
+        global_ids[my_source_rank][i]/5] + 0.1) * rad;
    }
 
-   yac_do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
-                                  global_ids[my_source_rank], x_coordinates, y_coordinates,
-                                  CELL, num_points[my_source_rank], num_interpolated_points, 1);
+   yac_do_search_interpolation_method(
+    method_stack, interpolation_plan_element_stack, global_ids[my_source_rank],
+    x_coordinates, y_coordinates, CELL, num_points[my_source_rank],
+    num_interpolated_points, 1);
 
    yac_enddef_interpolation_method(method_stack);
 
@@ -290,10 +293,11 @@ void source_main(struct communicator * global_comm,
    // do the interpolation
    //---------------------
 
-   double in_data_raw[4][2][16] = {{{4,5,10,11,13,14,15,16,17},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
-                                  {{18},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
-                                  {{22,23,28,29,30},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
-                                  {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
+   double in_data_raw[4][2][16] =
+    {{{-1},{1,2,3,-1, 7,8,9,-1, -1,-1,-1,-1}},
+     {{-1},{-1,4,5,6, -1,10,11,12, -1,-1,-1,-1}},
+     {{-1},{-1,-1,-1,-1, 13,14,15,-1, 19,20,21,-1, 25,26,27,-1}},
+     {{-1},{-1,-1,-1,-1, -1,16,17,18, -1,22,23,24, -1,28,29,30}}};
    double * remote_data = in_data_raw[my_source_rank][0];
    double * subdomain_in_data = in_data_raw[my_source_rank][1];
    double ** in_data[2] = {&remote_data, &subdomain_in_data};
@@ -311,31 +315,16 @@ void source_main(struct communicator * global_comm,
 
    yac_get_source_exchange_data_interpolation_method(method_stack, &data_request, 1);
 
-   int ref_requested_global_ids[4][9] = {{3,4,9,10,12,13,14,15,16},
-                                         {17},
-                                         {21,22,27,28,29},
-                                         {-1}};
-   int ref_requested_ranks[4][9] =      {{1,1,1,1,2,2,2,3,3},
-                                         {3},
-                                         {3,3,3,3},
-                                         {-1}};
-
    struct interpolation_method_data_request ref_data_request[4] =
-      {{9, ref_requested_global_ids[0], ref_requested_ranks[0]},
-       {1, ref_requested_global_ids[1], ref_requested_ranks[1]},
-       {4, ref_requested_global_ids[2], ref_requested_ranks[2]},
-       {0, NULL, NULL}};
+      {{0, NULL, NULL} ,{0, NULL, NULL} ,{0, NULL, NULL} ,{0, NULL, NULL}};
 
-   unsigned ref_num_interpolated_points[4] = {8,2,8,2};
-   unsigned ref_global_ids[4][12] = {{0,1,2,3,5,6,7,8},
-                                     {4,9},
-                                     {15,16,17,18,20,21,22,23},
-                                     {19,24}};
+   unsigned ref_num_interpolated_points[4] = {2,3,6,9};
+   unsigned ref_global_ids[4][9] = {{0,1}, {2,3,4}, {5,6,10,11,15,16},
+                                    {7,8,9,12,13,14,17,18,19}};
 
-   double ref_out_data[4][12] = {{18,12,14,16,27,15,16,17},
-                                 {18,18},
-                                 {39,21,22,23,51,27,28,29},
-                                 {24,30}};
+   double ref_out_data[4][9] = {{1+2+7+8,3+9}, {4+10,5+11,6+12},
+                                {13+14,15,19+20,21,25+26,27},
+                                {16,17,18,22,23,24,28,29,30}};
 
    check_data_request(data_request, &ref_data_request[my_source_rank], 1);
 
@@ -344,8 +333,6 @@ void source_main(struct communicator * global_comm,
      printf ( "wrong number of points [%d] : %d %d \n", my_source_rank,
               ref_num_interpolated_points[my_source_rank], num_interpolated_points[0]);
    }
-
-   double tol = 1.0e-14;
 
    for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
      if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i]) {
@@ -358,7 +345,7 @@ void source_main(struct communicator * global_comm,
 
      // in this test results should be identical, however on some systems it differs
      // in the last bits
-     if ( fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) > tol ) {
+     if (send_buffer[i] != ref_out_data[my_source_rank][i]) {
        PUT_ERR("wrong result buffer\n");
        printf ("wrong results global ID    %d %d:\n",
                       ref_global_ids[my_source_rank][i],
@@ -367,17 +354,6 @@ void source_main(struct communicator * global_comm,
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
    }
-
-   // reference sum
-
-   double reference_sum[4] = {135, 36, 240, 54};
-
-   double calculated_sum = 0;
-   for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i)
-       calculated_sum += send_buffer[i];
-
-   if ( fabs ( calculated_sum-reference_sum[my_source_rank] ) > tol )
-      PUT_ERR("wrong sum\n");
 
    //---------------
    // cleanup

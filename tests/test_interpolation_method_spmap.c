@@ -213,7 +213,7 @@ int main (void) {
 
       method_spmap =
           yac_new_interpolation_method_spmap (search[0], &l_domain_src,
-                                             "spmap stack", &point_sets, NULL, 1, 0);
+                                             "spmap stack", &point_sets, 1, 0);
 
       //----------
       // do search
@@ -482,7 +482,7 @@ int main (void) {
       for (int i = 0; i < 2; ++i)
         method_spmap[i] =
            yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
-                                              "spmap stack", &point_sets[i], NULL, 1, 0);
+                                              "spmap stack", &point_sets[i], 1, 0);
 
       //----------
       // do search
@@ -830,7 +830,7 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
         method_spmap[i] =
                 yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
-                                                   "spmap stack", &point_sets[i], NULL, 1, 0);
+                                                   "spmap stack", &point_sets[i], 1, 0);
 
       //----------
       // do search
@@ -867,8 +867,8 @@ int main (void) {
       // do the interpolation
       //---------------------
 
-      double in_data_raw[NUM_SRC][2][9] = {{{2,3,5,6,8,9},{1,-1,4,-1,7,-1}},
-                                           {{-1},{-1,2,-1,-1,5,-1,-1,8,-1}},
+      double in_data_raw[NUM_SRC][2][9] = {{{-1},{1,-1,4,-1,7,-1}},
+                                           {{3,6,9},{-1,2,-1,-1,5,-1,-1,8,-1}},
                                            {{-1},{-1,3,-1,6,-1,9}}};
       double * remote_data[NUM_SRC][1] = {{in_data_raw[0][0]},
                                           {in_data_raw[1][0]},
@@ -896,16 +896,16 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
-      int ref_requested_global_ids[6] = {1,2,4,5,7,8};
-      int ref_requested_ranks[6] =      {1,2,1,2,1,2};
+      int ref_requested_global_ids[6] = {2,5,8};
+      int ref_requested_ranks[6] =      {2,2,2};
 
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
-         {{6, ref_requested_global_ids,  ref_requested_ranks},
-          {0,NULL,NULL}, {0,NULL,NULL}};
+         {{0,NULL,NULL}, {3, ref_requested_global_ids,  ref_requested_ranks},
+          {0,NULL,NULL}};
 
-      unsigned ref_num_interpolated_points[NUM_SRC] = {4,0,0};
-      int ref_global_ids[NUM_SRC][4] = {{0,1,2,3},{-1},{-1}};
-      double ref_out_data[NUM_SRC][4] = {{12,9,15,9},{-1,-1,-1,-1},{-1,-1,-1,-1}};
+      unsigned ref_num_interpolated_points[NUM_SRC] = {2,2,0};
+      int ref_global_ids[NUM_SRC][4] = {{0,2},{1,3},{-1}};
+      double ref_out_data[NUM_SRC][4] = {{1,4+7},{2+3,5+6+8+9},{-1}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
 
@@ -1204,7 +1204,7 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
         method_spmap[i] =
           yac_new_interpolation_method_spmap (search[i], &l_domain_src[i],
-                                             "spmap stack", &point_sets[i], NULL, 1, 0 );
+                                             "spmap stack", &point_sets[i], 1, 0 );
 
       //----------
       // do search
@@ -1246,7 +1246,7 @@ int main (void) {
       // do the interpolation
       //---------------------
 
-      double in_data_raw[NUM_SRC][2][12] = {{{-1},{1,2,3,-1, 4,5,6,-1, 7,8,9,-1}},
+      double in_data_raw[NUM_SRC][2][12] = {{{4,8,12},{1,2,3,-1, 5,6,7,-1, 9,10,11,-1}},
                                             {{-1},{-1,4, -1,8, -1,12}}};
       double * remote_data[NUM_SRC][1];
       double * subdomain_in_data[NUM_SRC][1];
@@ -1277,14 +1277,17 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i) data_request[i] = &data_request_[i];
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
+        yac_get_source_exchange_data_interpolation_method(
+          method_stack[i], &data_request[i], 1);
 
+      int ref_requested_global_ids[3] = {3,7,11};
+      int ref_requested_ranks[3] = {1,1,1};
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
-         {{0,NULL,NULL}, {0,NULL,NULL}};
+         {{3,ref_requested_global_ids,ref_requested_ranks}, {0,NULL,NULL}};
 
       unsigned ref_num_interpolated_points[NUM_SRC] = {2,0};
       int ref_global_ids[NUM_SRC][2] = {{0,2},{-1}};
-      double ref_out_data[NUM_SRC][2] = {{21,24},{-1}};
+      double ref_out_data[NUM_SRC][2] = {{10,68},{-1}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
 
@@ -1622,9 +1625,9 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
         method_spmap[i] =
-          yac_new_interpolation_method_spmap(search[i], &l_domain_src[i],
+          yac_new_interpolation_method_spmap_mask(search[i], &l_domain_src[i],
                                              "spmap stack", &point_sets[i],
-                                             &mask_sets[i], 1, 0 );
+                                             &mask_sets[i], 1, 0, 1 );
 
       //----------
       // do search
@@ -1712,7 +1715,7 @@ int main (void) {
          for (i = 0; i < ref_num_interpolated_points[j]; ++i) {
             if (ref_global_ids[j][i] != global_ids[j][i]) {
                printf ( "5th) wrong global ID order at (%d,%d) are %d %d \n",
-			      j, i, ref_global_ids[j][i], global_ids[j][i] );
+                        j, i, ref_global_ids[j][i], global_ids[j][i] );
                PUT_ERR( "5th) wrong global ID order\n");
             }
             // since the cells are on the sphere, we do not have perfect
@@ -1740,6 +1743,9 @@ int main (void) {
          }
          delete_interpolation_method_data_request_stack(data_request[j], 1);
       }
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_free_mask(&cell_mask_src[i]);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_free_points(&cell_points_src[i]);
@@ -1772,6 +1778,9 @@ int main (void) {
 #undef NUM_TGT
    }
 #endif
+
+   yac_comm_finalize();
+
    return TEST_EXIT_CODE;
 }
 
