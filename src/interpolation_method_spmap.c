@@ -863,21 +863,16 @@ generate_interpolation_plan_spmap(struct search_results * results,
     }
   }
 
-  double * weights = malloc(total_num_mapped_source_cells * sizeof(*weights));
-
-  for (unsigned i = 0; i < total_num_mapped_source_cells; ++i) weights[i] = 1.0;
-
   unsigned * num_remote_points_per_point_set =
     calloc(num_pointsets, sizeof(*num_remote_points_per_point_set));
   num_remote_points_per_point_set[points_idx] = num_remote_points;
 
   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
-   yac_init_interpolation_plan_element_wpointsum(
-    plan, num_interpolated_points, src_indices, num_src_per_tgt, weights,
+   yac_init_interpolation_plan_element_pointsum(
+    plan, num_interpolated_points, src_indices, num_src_per_tgt,
     num_remote_points_per_point_set, num_pointsets);
 
   free(num_remote_points_per_point_set);
-  free(weights);
   free(src_indices);
   free(num_src_per_tgt);
 
