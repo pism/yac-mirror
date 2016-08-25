@@ -146,3 +146,4 @@ config_xml_example_x_SOURCES = config_xml_example.c
 explore_patch_recovery_x_SOURCES = explore_patch_recovery.c
 
 yac_ioserver_x_SOURCES = yac_ioserver.c
+

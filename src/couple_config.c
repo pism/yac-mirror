@@ -370,8 +370,7 @@ generate_interpolation_method_stack(
               method_stack_name, transient->points, transient->masks,
               transient->num_pointsets,
               transient->data.src.interpolation_methods[i]
-                .spmap.points_idx,
-              transient->data.src.use_source_mask);
+                .spmap.points_idx, transient->data.src.use_source_mask);
         break;
       }
       case (USER_FILE):

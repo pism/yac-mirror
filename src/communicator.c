@@ -425,7 +425,7 @@ void yac_comm_reduce_callback(void * buffer, unsigned count,
                               enum yac_comm_data_type data_type,
                               func_comm_op op, unsigned root, unsigned tag,
                               struct communicator * comm, void * user_data,
-                              func_recv_callback allreduce_callback,
+                              func_recv_callback reduce_callback,
                               enum yac_message_priority priority) {
 
    if (comm->vtable->reduce_callback == NULL)
@@ -433,7 +433,7 @@ void yac_comm_reduce_callback(void * buffer, unsigned count,
         "ERROR: comm_reduce_callback not implemented", __FILE__, __LINE__);
 
    comm->vtable->reduce_callback(buffer, count, data_type, op, root, tag, comm,
-                                 user_data, allreduce_callback, priority);
+                                 user_data, reduce_callback, priority);
 }
 
 void yac_comm_allreduce_callback(void * buffer, unsigned count,
@@ -531,4 +531,41 @@ static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
   }
 }
 
+static void comm_op_or_uint(void * a, void * b) {
+  *(unsigned*)b = *(unsigned*)a | *(unsigned*)b;
+}
+static void comm_op_or_int(void * a, void * b) {
+  *(int*)b = *(int*)a | *(int*)b;
+}
+static void comm_op_or_byte(void * a, void * b) {
+  *(char*)b = *(char*)a | *(char*)b;
+}
+
+static void comm_op_or(void * invec, void * inoutvec, unsigned count,
+                       enum yac_comm_data_type type) {
+
+  struct {
+    size_t size;
+    void (*func)(void * a, void * b);
+  } comm_op_or[3] = {{.size = sizeof(unsigned), .func = comm_op_or_uint},
+                     {.size = sizeof(int),      .func = comm_op_or_int},
+                     {.size = sizeof(char),     .func = comm_op_or_byte}},
+    this_comm_op_or;
+
+  switch (type) {
+    default : yac_internal_abort_message("ERROR(comm_op_or): unsupported or "
+                                         "invalid data type", __FILE__, __LINE__);
+    case (COMM_UINT): this_comm_op_or = comm_op_or[0]; break;
+    case (COMM_INT): this_comm_op_or = comm_op_or[1]; break;
+    case (COMM_BYTE): this_comm_op_or = comm_op_or[2]; break;
+  };
+
+  for (unsigned i = 0; i < count; ++i) {
+    this_comm_op_or.func(invec, inoutvec);
+    invec = (char*)invec + this_comm_op_or.size;
+    inoutvec = (char*)inoutvec + this_comm_op_or.size;
+  }
+}
+
 extern func_comm_op COMM_OP_SUM = comm_op_sum;
+extern func_comm_op COMM_OP_OR  = comm_op_or;
