@@ -640,6 +640,82 @@ int main (void) {
     yac_xml_destroy_config_xml();
   }
 #endif
+
+
+  { // tests with couple_config_test_8.xml
+    yac_xml_init_config_xml("couple_config_test_8.xml", "coupling.xsd");
+    yac_cdef_datetime ( NULL, NULL) ;
+
+    { // all processes define comp_1, but the xml lists comp_1 and comp_2
+
+      int rank = yac_get_comm_rank(yac_world_comm);
+
+      struct component * component = yac_component_new("comp_1");
+      unsigned component_id = yac_pointer_to_unique_id(component);
+      struct communicator * component_comm =
+        yac_component_get_communicator(component);
+
+      struct grid * grid;
+      unsigned num_cells[2] = {1,1};
+      unsigned cyclic[2] = {0,0};
+      double coordinates_x[3][2] = {{0,1},{1,2},{2,3}};
+      double coordinates_y[3][2] = {{0,1},{0,1},{0,1}};
+
+      grid = yac_reg2d_grid_new(coordinates_x[rank], coordinates_y[rank],
+                                num_cells, cyclic);
+
+      struct subdomain subdomain;
+      int global_cell_ids [3][1] = {{0},{1},{2}};
+      unsigned cell_is_on_rank = -1;
+      int global_corner_ids[3][4] = {{0,1,4,5},{1,2,5,6},{2,3,6,7}};
+      unsigned corner_is_on_rank[3][4] = {{-1,-1,-1,1},{0,-1,-1,2},{1,-1,-1,-1}};
+
+      yac_init_subdomain_unstruct(&subdomain, grid, component_comm,
+                                  global_corner_ids[rank], corner_is_on_rank[rank],
+                                  global_cell_ids[rank], &cell_is_on_rank,
+                                  NULL, NULL);
+
+      struct domain domain;
+      struct subdomain * subdomains[1] = {&subdomain};
+
+      yac_init_domain(&domain, component_comm, subdomains, 1, "grid1");
+      yac_enddef_domain(&domain);
+
+      struct points points;
+      struct points * points_per_subdomain[1] = {&points};
+      struct points ** point_sets[1] = {points_per_subdomain};
+
+      yac_init_points(&points, grid, CORNER, coordinates_x[rank],
+                  coordinates_y[rank]);
+
+      struct coupling_field * coupling_fields[3];
+      char * field_name[3] = {"transient_1", "transient_2", "transient_3"};
+
+      // delete weight file if it extists
+      for (unsigned i = 0; i < 3; ++i) {
+
+        coupling_fields[i] =
+          yac_coupling_field_new(field_name[i], component_id, &domain,
+                                 point_sets, NULL, 1);
+      }
+
+      yac_setup_couple_config(1, &component, 3, coupling_fields);
+      yac_enddef_couple_config();
+
+      yac_coupling_field_delete(coupling_fields[0]);
+      yac_coupling_field_delete(coupling_fields[1]);
+      yac_coupling_field_delete(coupling_fields[2]);
+      yac_free_points(&points);
+      yac_free_domain(&domain);
+      yac_delete_grid(grid);
+      yac_component_delete(component);
+
+      yac_free_couple_config();
+    }
+
+    yac_xml_destroy_config_xml();
+  }
+
   yac_free_communicator(yac_world_comm);
 
   yac_comm_finalize();
