@@ -15,7 +15,7 @@
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Rene Redler <rene.redler@mpimet.mpg.de>
  *             Thomas Jahns <jahns@dkrz.de>
- * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
  *
  * This file is part of YAC.
  *
@@ -824,7 +824,7 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
    mpi_comm->num_open_messages++;
 
    if (source == (unsigned)COMM_ANYSOURCE)
-      source = MPI_ANY_SOURCE;
+      source = (unsigned)MPI_ANY_SOURCE;
 
    // set up irecv
    mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,

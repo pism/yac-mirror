@@ -366,7 +366,7 @@ yac_new_interpolation_method_conserv_mask (struct global_search * search,
 
   if (num_pointsets == 0)
     yac_internal_abort_message ("ERROR: missing data points.", __FILE__, __LINE__);
-  if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
+  if (points_idx >= num_pointsets)
     yac_internal_abort_message ("ERROR(new_interpolation_method_conserv_mask): invalid "
                                 "points_idx.", __FILE__, __LINE__);
   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)

@@ -48,7 +48,7 @@
  * Keywords:
  * Maintainer: Moritz Hanke <hanke@dkrz.de>
  *             Rene Redler <rene.redler@mpimet.mpg.de>
- * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
  *
  * This file is part of YAC.
  *
@@ -2022,7 +2022,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
       yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): missing "
                                   "data points.", __FILE__, __LINE__);
 
-   if ((points_idx >= num_pointsets) || ((int)points_idx < 0))
+   if (points_idx >= num_pointsets)
       yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): invalid "
                                   "points_idx.", __FILE__, __LINE__);
 

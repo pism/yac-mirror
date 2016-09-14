@@ -15,7 +15,7 @@
  *             Rene Redler <rene.redler@mpimet.mpg.de>
  *             Hendryk Bockelmann <bockelmann@dkrz.de>
  *
- * URL: https://redmine.dkrz.de/doc/YAC/html/index.html
+ * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
  *
  * This file is part of YAC.
  *
