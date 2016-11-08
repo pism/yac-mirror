@@ -2189,7 +2189,7 @@ unpack_fixed_meta_data(void * buffer, unsigned count,
   for (unsigned i = 1; i < tmp_num_fixed_values; ++i) {
     tmp_min_tgt_index = MIN(tmp_min_tgt_index,
                             min_max_tgt_index_per_fixed_value[2 * i + 0]);
-    tmp_max_tgt_index = MIN(tmp_max_tgt_index,
+    tmp_max_tgt_index = MAX(tmp_max_tgt_index,
                             min_max_tgt_index_per_fixed_value[2 * i + 1]);
   }
 
