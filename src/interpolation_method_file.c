@@ -1661,6 +1661,7 @@ process_tgt_requests(struct interpolation_method_file * method_file) {
   results->links = NULL;
   results->num_links = (unsigned)-1;
   results->link_flags = NULL;
+  results->num_fixed_tgt = (unsigned)-1;
   results->num_fixed_values = method_file->dist_fixed_data.num_fixed_values;
   results->fixed_values = method_file->dist_fixed_data.fixed_values;
 
