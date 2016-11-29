@@ -1795,20 +1795,25 @@ nnn_search_remote(struct intermediate_method_data * data,
          if (search_data->tgt_point_data[j].num_remote_ranks == 0)
             continue;
 
+         // check whether we need information for the current point from the
+         // // current rank
+         for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
+            if (i == search_data->tgt_point_data[j].remote_ranks[k].rank)
+              break;
+
+         if (k == search_data->tgt_point_data[j].num_remote_ranks)
+           continue;
+
+         // check if we already have the results from the current in a range
+         // bigger or equal to the current bounding_circle extent
+         if (search_data->tgt_point_data[j].circle.inc_angle <=
+             search_data->tgt_point_data[j].remote_ranks[k].max_distance)
+            continue;
+
          // check whether the current rank is excluded from search forwarding
          for (k = 0; k < search_data->tgt_point_data[j].num_no_search_forward_ranks; ++k)
             if (i == search_data->tgt_point_data[j].no_search_forward_ranks[k]) break;
          if (k != search_data->tgt_point_data[j].num_no_search_forward_ranks)
-            continue;
-
-         // check whether we already have the results from the current in a range
-         // bigger or equal to the current bounding_circle extent
-         for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
-            if (i == search_data->tgt_point_data[j].remote_ranks[k].rank &&
-                search_data->tgt_point_data[j].circle.inc_angle <=
-                search_data->tgt_point_data[j].remote_ranks[k].max_distance)
-               break;
-         if (k != search_data->tgt_point_data[j].num_remote_ranks)
             continue;
 
          num_tgt_points_to_send++;
