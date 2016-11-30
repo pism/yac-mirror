@@ -987,10 +987,12 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
  */
 static void
 pack_tgt_search_request(struct tgt_point_search_data * point_data,
-                        int * no_search_forward_ranks,
-                        unsigned num_no_search_forward_ranks,
                         void ** buffer, int * curr_buffer_size,
                         int * position, struct communicator * comm) {
+
+   unsigned num_no_search_forward_ranks =
+     MAX(point_data->num_no_search_forward_ranks, 1) +
+     point_data->num_remote_ranks;
 
    unsigned i;
 
@@ -1015,7 +1017,14 @@ pack_tgt_search_request(struct tgt_point_search_data * point_data,
    yac_comm_pack(&(point_data->circle.inc_angle), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&(point_data->global_id), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
    yac_comm_pack(&num_no_search_forward_ranks, 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(no_search_forward_ranks, num_no_search_forward_ranks, COMM_INT, buffer_, *curr_buffer_size, position, comm);
+   if (point_data->num_no_search_forward_ranks == 0) {
+     int comm_rank = yac_get_comm_rank(comm);
+     yac_comm_pack(&comm_rank, 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
+   } else {
+     yac_comm_pack(point_data->no_search_forward_ranks, point_data->num_no_search_forward_ranks, COMM_INT, buffer_, *curr_buffer_size, position, comm);
+   }
+   for (i = 0; i < point_data->num_remote_ranks; ++i)
+     yac_comm_pack(&(point_data->remote_ranks[i].rank), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
 
    int comm_rank = yac_get_comm_rank(comm);
 
@@ -1777,10 +1786,6 @@ nnn_search_remote(struct intermediate_method_data * data,
    void * send_buffer = NULL;
    int send_buffer_size = 0;
 
-   int * new_no_search_forward_ranks = NULL;
-   unsigned new_no_search_forward_ranks_array_size = 0;
-   unsigned num_new_no_search_forward_ranks = 0;
-
    // for all other processes
    for (i = 0; i < comm_size; ++i) {
 
@@ -1796,7 +1801,7 @@ nnn_search_remote(struct intermediate_method_data * data,
             continue;
 
          // check whether we need information for the current point from the
-         // // current rank
+         // current rank
          for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
             if (i == search_data->tgt_point_data[j].remote_ranks[k].rank)
               break;
@@ -1818,38 +1823,7 @@ nnn_search_remote(struct intermediate_method_data * data,
 
          num_tgt_points_to_send++;
 
-         num_new_no_search_forward_ranks =
-            search_data->tgt_point_data[j].num_no_search_forward_ranks;
-         ENSURE_ARRAY_SIZE(new_no_search_forward_ranks,
-                           new_no_search_forward_ranks_array_size,
-                           num_new_no_search_forward_ranks + 1 +
-                           search_data->tgt_point_data[j].num_remote_ranks);
-
-         new_no_search_forward_ranks[0] = comm_rank;
-         memcpy(new_no_search_forward_ranks + 1,
-                search_data->tgt_point_data[j].no_search_forward_ranks,
-                num_new_no_search_forward_ranks * sizeof(*new_no_search_forward_ranks));
-
-         num_new_no_search_forward_ranks++;
-
-         for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k) {
-
-            // this process gets this target point anyway, therefore no forward is necessary
-            if (search_data->tgt_point_data[j].remote_ranks[k].max_distance >=
-                search_data->tgt_point_data[j].circle.inc_angle) continue;
-
-            for (l = 0; l < search_data->tgt_point_data[j].num_no_search_forward_ranks; ++l)
-               if (search_data->tgt_point_data[j].no_search_forward_ranks[l] ==
-                   search_data->tgt_point_data[j].remote_ranks[k].rank) break;
-
-            if (l != search_data->tgt_point_data[j].num_no_search_forward_ranks) continue;
-
-            new_no_search_forward_ranks[num_new_no_search_forward_ranks++] =
-               search_data->tgt_point_data[j].remote_ranks[k].rank;
-         }
-
          pack_tgt_search_request(search_data->tgt_point_data+j,
-                                 new_no_search_forward_ranks, num_new_no_search_forward_ranks,
                                  &send_buffer, &send_buffer_size, &position, comm);
       }
 
@@ -1877,7 +1851,6 @@ nnn_search_remote(struct intermediate_method_data * data,
       }
    }
 
-   free(new_no_search_forward_ranks);
    free(send_buffer);
 
    return request_flag;
