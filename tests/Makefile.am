@@ -49,6 +49,7 @@ test_PROGRAMS_ =                                    \
         test_polecover.x                            \
         test_quicksort.x                            \
         test_sphere_part.x                          \
+        test_point_sphere_part.x                    \
         test_mergesort.x                            \
         test_load_balancer.x                        \
         test_read_cube_csv.x                        \
@@ -138,6 +139,7 @@ noinst_PROGRAMS =                                      \
         test_polecover.x                               \
         test_quicksort.x                               \
         test_sphere_part.x                             \
+        test_point_sphere_part.x                       \
         test_mergesort.x                               \
         test_interpolation_method_parallel.x           \
         test_field_interpolation_parallel.x            \
@@ -271,6 +273,8 @@ test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel
 
 test_sphere_part_x_SOURCES = test_sphere_part.c tests.c tests.h
 test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c tests.h
 
 test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel4.c tests.c tests.h
 

@@ -113,6 +113,12 @@ static struct grid_search_vtable sphere_part_search_vtable =
    .delete_grid_search    = delete_sphere_part_search
 };
 
+struct point_sphere_part_search {
+
+   struct point_sphere_part_node base_node;
+   double * coordinates_xyz;
+};
+
 static void normalise_vector(double v[]) {
 
    double norm;
@@ -130,6 +136,16 @@ static void init_sphere_part_node(struct sphere_part_node * node) {
 
    node->flags = 0;
    node->I_size = 0;
+   node->U_size = 0;
+   node->T_size = 0;
+   node->gc_norm_vector[0] = 0;
+   node->gc_norm_vector[1] = 0;
+   node->gc_norm_vector[2] = 1;
+}
+
+static void init_point_sphere_part_node(struct point_sphere_part_node * node) {
+
+   node->flags = 0;
    node->U_size = 0;
    node->T_size = 0;
    node->gc_norm_vector[0] = 0;
@@ -308,6 +324,91 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    }
 }
 
+static void partition_point_data (
+  double * coordinates_xyz, unsigned * local_point_ids, unsigned num_points,
+  unsigned threshold, struct point_sphere_part_node * parent_node,
+  double prev_gc_norm_vector[]) {
+
+  double balance_point[3] = {0.0,0.0,0.0};
+
+  // compute balance point
+
+  for (unsigned i = 0; i < num_points; ++i) {
+
+    balance_point[0] += coordinates_xyz[0+local_point_ids[i]*3];
+    balance_point[1] += coordinates_xyz[1+local_point_ids[i]*3];
+    balance_point[2] += coordinates_xyz[2+local_point_ids[i]*3];
+  }
+
+  normalise_vector(balance_point);
+
+  // compute the great circle that partitions the data in half (more or less)
+
+  crossproduct_ld(balance_point, prev_gc_norm_vector,
+                  parent_node->gc_norm_vector);
+  normalise_vector(parent_node->gc_norm_vector);
+
+  // partition data into points that are on the great circle and points that
+  // are on side of the circle
+
+  unsigned * U = NULL; // list of points on one side of the great circle
+  unsigned * T = NULL; // list of points on that other side of the great circle
+
+  unsigned U_size = 0, U_array_size = 0;
+  unsigned T_size = 0, T_array_size = 0;
+
+  for (unsigned i = 0; i < num_points; ++i) {
+
+    // get angle between the norm vector of the great circle and the point of
+    // the point coordinates
+    double angle = get_vector_angle(coordinates_xyz + local_point_ids[i]*3,
+                                    parent_node->gc_norm_vector);
+
+    if (angle >= M_PI_2) {
+
+      // add to list U
+      ENSURE_ARRAY_SIZE(U, U_array_size, U_size + 1);
+      U[U_size++] = local_point_ids[i];
+
+    } else {
+
+      // add to list T
+      ENSURE_ARRAY_SIZE(T, T_array_size, T_size + 1);
+      T[T_size++] = local_point_ids[i];
+    }
+  }
+
+  parent_node->U_size = U_size;
+  parent_node->T_size = T_size;
+
+  // check whether the lists are small enough (if not -> partition again)
+  if (U_size <= threshold) {
+
+    parent_node->U = realloc(U, U_size * sizeof(unsigned));
+    parent_node->flags |= U_IS_LEAF;
+
+  } else {
+
+    parent_node->U = get_sphere_part_node();
+    partition_point_data(coordinates_xyz, U, U_size, threshold,
+                         parent_node->U, parent_node->gc_norm_vector);
+    free(U);
+  }
+
+  if (T_size <= threshold) {
+
+    parent_node->T = realloc(T, T_size * sizeof(unsigned));
+    parent_node->flags |= T_IS_LEAF;
+
+  } else {
+
+    parent_node->T = get_sphere_part_node();
+    partition_point_data(coordinates_xyz, T, T_size, threshold,
+                         parent_node->T, parent_node->gc_norm_vector);
+    free(T);
+  }
+}
+
 struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
 
    struct sphere_part_search * search = malloc(1 * sizeof(*search));
@@ -336,6 +437,36 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
    free(local_cell_ids);
 
    return (struct grid_search *)search;
+}
+
+struct point_sphere_part_search * yac_point_sphere_part_search_new (
+  unsigned num_points, double * x_coordinates, double * y_coordinates) {
+
+  if (num_points == 0) return NULL;
+
+  struct point_sphere_part_search * search = malloc(1 * sizeof(*search));
+
+  double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+  unsigned * local_point_ids = malloc(num_points * sizeof(*local_point_ids));
+  double * coordinates_xyz = malloc(3 * num_points * sizeof(*coordinates_xyz));
+
+  for (unsigned i = 0; i < num_points; ++i) {
+    local_point_ids[i] = i;
+    LLtoXYZ(x_coordinates[i], y_coordinates[i], coordinates_xyz + i * 3);
+  }
+
+  init_point_sphere_part_node(&(search->base_node));
+
+  partition_point_data(coordinates_xyz, local_point_ids, num_points,
+                       I_list_tree_min_size, &(search->base_node),
+                       gc_norm_vector);
+
+  search->coordinates_xyz = coordinates_xyz;
+
+  free(local_point_ids);
+
+  return search;
 }
 
 static void search_bnd_circle(struct sphere_part_node * node,
@@ -425,6 +556,181 @@ static void search_bnd_circle(struct sphere_part_node * node,
          *num_overlap_cells += node->I_size;
       }
    }
+}
+
+static void point_search_bnd_circle(struct point_sphere_part_node * node,
+                                    struct bounding_circle bnd_circle,
+                                    unsigned ** overlap_cells,
+                                    unsigned * overlap_cells_array_size,
+                                    unsigned * num_overlap_cells,
+                                    struct overlaps * search_interval_tree_buffer,
+                                    double prev_gc_norm_vector[]) {
+
+   double angle = get_vector_angle(node->gc_norm_vector,
+                                   bnd_circle.base_vector);
+
+   if (angle - bnd_circle.inc_angle <= M_PI_2) {
+
+      if (node->flags & T_IS_LEAF) {
+
+         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                           *num_overlap_cells + node->T_size);
+         memcpy((*overlap_cells) + (*num_overlap_cells),
+                node->T, node->T_size * sizeof(**overlap_cells));
+         *num_overlap_cells += node->T_size;
+
+      } else {
+         point_search_bnd_circle(node->T, bnd_circle, overlap_cells,
+                                 overlap_cells_array_size, num_overlap_cells,
+                                 search_interval_tree_buffer,
+                                 node->gc_norm_vector);
+      }
+   }
+
+   if (angle + bnd_circle.inc_angle >= M_PI_2) {
+
+      if (node->flags & U_IS_LEAF) {
+
+         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                           *num_overlap_cells + node->U_size);
+         memcpy((*overlap_cells) + (*num_overlap_cells),
+                node->U, node->U_size * sizeof(**overlap_cells));
+         *num_overlap_cells += node->U_size;
+
+      } else {
+         point_search_bnd_circle(node->U, bnd_circle, overlap_cells,
+                                 overlap_cells_array_size, num_overlap_cells,
+                                 search_interval_tree_buffer,
+                                 node->gc_norm_vector);
+      }
+   }
+}
+
+void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
+                                     unsigned num_points, double * x_coordinates,
+                                     double * y_coordinates,
+                                     unsigned ** local_point_ids,
+                                     unsigned * local_point_ids_array_size,
+                                     unsigned * num_local_point_ids) {
+
+  for (unsigned i = 0; i < num_points; ++i)
+    num_local_point_ids[i] = 0;
+
+  if (search == NULL) return;
+
+  struct point_sphere_part_node * base_node = &(search->base_node);
+
+  unsigned * overlap_leaf_points = NULL;
+  unsigned overlap_leaf_points_array_size = 0;
+  unsigned num_overlap_leaf_points;
+
+  struct overlaps search_interval_tree_buffer = {0, 0, NULL};
+
+  unsigned total_num_local_point_ids = 0;
+
+  double * distances = NULL;
+  unsigned distances_array_size = 0;
+
+  // coarse search
+  for (unsigned i = 0; i < num_points; ++i) {
+
+    struct point_sphere_part_node * curr_node = base_node;
+
+    double coordinates_xyz[3];
+    LLtoXYZ(x_coordinates[i], y_coordinates[i], coordinates_xyz);
+
+    unsigned  * leaf_points = NULL;
+    unsigned num_leaf_points = -1;
+
+    // get the matching leaf for the current point
+    do {
+
+      double angle = get_vector_angle(curr_node->gc_norm_vector,
+                                      coordinates_xyz);
+
+      if (angle >= M_PI_2) {
+
+        if (curr_node->flags & U_IS_LEAF) {
+          if (curr_node->U_size > 0) {
+            leaf_points = (unsigned*)(curr_node->U);
+            num_leaf_points = curr_node->U_size;
+          } else if (curr_node->flags & T_IS_LEAF) {
+            leaf_points = (unsigned*)(curr_node->T);
+            num_leaf_points = curr_node->T_size;
+          } else curr_node = curr_node->T;
+        } else curr_node = curr_node->U;
+
+      } else {
+
+        if (curr_node->flags & T_IS_LEAF) {
+          if (curr_node->T_size > 0) {
+            leaf_points = (unsigned*)(curr_node->T);
+            num_leaf_points = curr_node->T_size;
+          } else if (curr_node->flags & U_IS_LEAF) {
+            leaf_points = (unsigned*)(curr_node->U);
+            num_leaf_points = curr_node->U_size;
+          } else curr_node = curr_node->U;
+        } else curr_node = curr_node->T;
+      }
+    } while (num_leaf_points == -1);
+
+    assert(num_leaf_points > 0);
+
+    // compute the best point of the found leaf
+    double distance =
+      get_vector_angle(coordinates_xyz,
+                       search->coordinates_xyz + leaf_points[0] * 3);
+    for (unsigned j = 1; j < num_leaf_points; ++j) {
+      double tmp_distance =
+        get_vector_angle(coordinates_xyz,
+                         search->coordinates_xyz + leaf_points[j] * 3);
+      if (tmp_distance < distance) distance = tmp_distance;
+    }
+
+    struct bounding_circle bnd_circle;
+
+    bnd_circle.base_vector[0] = coordinates_xyz[0];
+    bnd_circle.base_vector[1] = coordinates_xyz[1];
+    bnd_circle.base_vector[2] = coordinates_xyz[2];
+    bnd_circle.inc_angle = distance;
+
+    // get all leaf points that match the bounding circle of the current point
+    double gc_norm_vector[3] = {0.0,0.0,1.0};
+
+    num_overlap_leaf_points = 0;
+
+    point_search_bnd_circle(base_node, bnd_circle, &overlap_leaf_points,
+                            &overlap_leaf_points_array_size,
+                            &num_overlap_leaf_points,
+                            &search_interval_tree_buffer, gc_norm_vector);
+
+    assert(num_overlap_leaf_points > 0);
+
+    ENSURE_ARRAY_SIZE(distances, distances_array_size, num_overlap_leaf_points);
+
+    for (unsigned j = 0; j < num_overlap_leaf_points; ++j)
+      distances[j] =
+        get_vector_angle(coordinates_xyz,
+                         search->coordinates_xyz + overlap_leaf_points[j] * 3);
+    double min_distance = distances[0];
+    for (unsigned j = 1; j < num_overlap_leaf_points; ++j)
+      if (distances[j] < min_distance) min_distance = distances[j];
+
+    ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
+                      total_num_local_point_ids + num_overlap_leaf_points);
+
+    for (unsigned j = 0; j < num_overlap_leaf_points; ++j) {
+      if (distances[j] == min_distance) {
+        (*local_point_ids)[total_num_local_point_ids++] =
+          overlap_leaf_points[j];
+        num_local_point_ids[i]++;
+      }
+    }
+  }
+
+  free(distances);
+  free(overlap_leaf_points);
+  free(search_interval_tree_buffer.overlap_iv);
 }
 
 static void search_point(struct sphere_part_node * node,
@@ -905,6 +1211,17 @@ static void free_sphere_part_tree (struct sphere_part_node * tree) {
    free(tree->T);
 }
 
+static void free_point_sphere_part_tree (struct point_sphere_part_node * tree) {
+
+   if ((tree->flags & U_IS_LEAF) == 0)
+      free_point_sphere_part_tree(tree->U);
+   free(tree->U);
+
+   if ((tree->flags & T_IS_LEAF) == 0)
+      free_point_sphere_part_tree(tree->T);
+   free(tree->T);
+}
+
 static void delete_sphere_part_search(struct grid_search * search) {
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
@@ -912,6 +1229,16 @@ static void delete_sphere_part_search(struct grid_search * search) {
    free_sphere_part_tree(&(sp_search->base_node));
 
    free(sp_search);
+}
+
+void yac_delete_point_sphere_part_search(
+  struct point_sphere_part_search * search) {
+
+  if (search != NULL) {
+    free_point_sphere_part_tree(&(search->base_node));
+    free(search->coordinates_xyz);
+    free(search);
+  }
 }
 
 #ifdef SPHERE_PART_DEBUG

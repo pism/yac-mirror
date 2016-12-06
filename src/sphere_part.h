@@ -56,7 +56,6 @@ union I_list
   unsigned *list;
 };
 
-
 struct sphere_part_node {
 
    unsigned flags;
@@ -67,6 +66,17 @@ struct sphere_part_node {
    unsigned I_size, U_size, T_size;
 
    double I_angle;
+
+   double gc_norm_vector[3];
+};
+
+struct point_sphere_part_node {
+
+   unsigned flags;
+
+   void * U, * T;
+
+   unsigned U_size, T_size;
 
    double gc_norm_vector[3];
 };
@@ -134,6 +144,24 @@ struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
  */
 
 struct grid_search * yac_sphere_part_search_new (struct grid * grid_data);
- 
- #endif // SPHERE_PART_H
- 
+
+struct point_sphere_part_search;
+
+struct point_sphere_part_search * yac_point_sphere_part_search_new (
+  unsigned num_points, double * x_coordinates, double * y_coordinates);
+
+void yac_delete_point_sphere_part_search(
+  struct point_sphere_part_search * search);
+
+/**
+ * This routine does a nearest neighbour search between the points provided to
+ * this routine and the matching yac_point_sphere_part_search_new call.
+ */
+void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
+                                     unsigned num_points, double * x_coordinates,
+                                     double * y_coordinates,
+                                     unsigned ** local_point_ids,
+                                     unsigned * local_point_ids_array_size,
+                                     unsigned * num_local_point_ids);
+
+#endif // SPHERE_PART_H
