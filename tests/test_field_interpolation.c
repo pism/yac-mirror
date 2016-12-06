@@ -424,7 +424,7 @@ int main(void) {
 
       char const filename_out[] = "weight_file_out.nc";
 
-      struct field_interpolation_gen * interpolation_gen[1];
+      struct field_interpolation_gen * interpolation_gen[2];
       struct interpolation_method * interpolation_method_stack[] = {method_nnn, NULL};
 
       interpolation_gen[0] =
