@@ -54,8 +54,6 @@ struct global_mapping {
    int * global_ids;
    //! contains for each point in the subdomain the rank
    unsigned * global_ranks;
-   //! contains a sorted list of local indices of all halo points
-   unsigned * all_halo_points;
    //! contains the halo points that are required from each rank
    struct dep_list halo_points;
 };

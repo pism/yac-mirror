@@ -51,7 +51,7 @@ static int compare_uint (const void * a, const void * b) {
 static
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
                     int const * global_ids, unsigned data_size,
-                    struct dep_list * halo_data, unsigned ** all_halo_points) {
+                    struct dep_list * halo_data) {
 
    unsigned * num_halo_points_per_rank;
 
@@ -104,14 +104,6 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
    // generate the dependency list
    yac_set_dependencies(halo_data, num_total_ranks,
                         num_halo_points_per_rank, rank_to_point_dependency);
-
-   *all_halo_points = malloc(num_total_halo_poins *
-                            sizeof(**all_halo_points));
-   memcpy(*all_halo_points, rank_to_point_dependency,
-          num_total_halo_poins * sizeof(**all_halo_points));
-
-   qsort(*all_halo_points, num_total_halo_poins, sizeof(**all_halo_points),
-         compare_uint);
 }
 
 static
@@ -130,9 +122,6 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    yac_init_dep_list(&(subdomain->corner.halo_points));
    yac_init_dep_list(&(subdomain->cell.halo_points));
    yac_init_dep_list(&(subdomain->edge.halo_points));
-   subdomain->corner.all_halo_points = NULL;
-   subdomain->cell.all_halo_points = NULL;
-   subdomain->edge.all_halo_points = NULL;
    subdomain->corner.global_ranks = NULL;
    subdomain->cell.global_ranks = NULL;
    subdomain->edge.global_ranks = NULL;
@@ -156,8 +145,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
 
       init_halo_data(corner_is_on_rank, yac_get_comm_size(comm), global_corner_ids,
                      yac_get_num_grid_corners(grid),
-                     &(subdomain->corner.halo_points),
-                     &(subdomain->corner.all_halo_points));
+                     &(subdomain->corner.halo_points));
       subdomain->corner.global_ranks =
          malloc(yac_get_num_grid_corners(grid) *
                 sizeof(*subdomain->corner.global_ranks));
@@ -170,8 +158,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
       init_halo_data(cell_is_on_rank, yac_get_comm_size(comm), global_cell_ids,
-                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points),
-                     &(subdomain->cell.all_halo_points));
+                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points));
       subdomain->cell.global_ranks =
          malloc(yac_get_num_grid_cells(grid) *
                 sizeof(*subdomain->cell.global_ranks));
@@ -184,8 +171,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
       init_halo_data(edge_is_on_rank, yac_get_comm_size(comm), global_edge_ids,
-                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points),
-                     &(subdomain->edge.all_halo_points));
+                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points));
       subdomain->edge.global_ranks =
          malloc(yac_get_num_grid_edges(grid) *
                 sizeof(*subdomain->edge.global_ranks));
@@ -563,10 +549,6 @@ void free_subdomain(struct subdomain * subdomain) {
    yac_free_dep_list(&(subdomain->cell.halo_points));
    yac_free_dep_list(&(subdomain->edge.halo_points));
 
-   free(subdomain->corner.all_halo_points);
-   free(subdomain->cell.all_halo_points);
-   free(subdomain->edge.all_halo_points);
-
    free(subdomain->corner.global_ranks);
    free(subdomain->cell.global_ranks);
    free(subdomain->edge.global_ranks);
@@ -811,7 +793,8 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
 
    struct grid * grid;
 
-   grid = yac_unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf, int_buf_data_size);
+   grid = yac_unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf,
+                          int_buf_data_size);
 
    unsigned i;
 
@@ -826,7 +809,8 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
 
          global_ids[i] = malloc(num_global_ids[i] * sizeof(*(global_ids[0])));
 
-         memcpy(global_ids[i], int_buf + *int_buf_data_size, num_global_ids[i] * sizeof(*(global_ids[0])));
+         memcpy(global_ids[i], int_buf + *int_buf_data_size,
+                num_global_ids[i] * sizeof(*(global_ids[0])));
 
          *int_buf_data_size += num_global_ids[i];
       } else {
