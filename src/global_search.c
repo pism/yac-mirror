@@ -1129,8 +1129,8 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
 
          for (unsigned k = 0; k < curr_num_cells; ++k) {
 
-            if (temp_cell_search_results.num_deps_per_element[k] == 0)
-               continue;
+            if ((temp_cell_search_results.num_deps_per_element[k] == 0) ||
+                yac_is_halo_value(remote_domain, j, CELL, k, NULL)) continue;
 
             ENSURE_ARRAY_SIZE(global_tgt_ids, global_tgt_ids_array_size,
                               num_global_tgt_ids + 1);
