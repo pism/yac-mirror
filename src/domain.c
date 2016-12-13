@@ -785,6 +785,59 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
    *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
 }
 
+
+void
+yac_pack_domain_extent(struct domain * domain, struct bounding_circle * extents,
+                       unsigned num_extents, double ** dble_buf,
+                       unsigned * dble_buf_size, int ** int_buf,
+                       unsigned * int_buf_size, unsigned * num_matching_cells) {
+
+   *dble_buf = NULL;
+   *int_buf = NULL;
+   *dble_buf_size = 0;
+   *int_buf_size = 0;
+
+   int * global_ids = NULL;
+   unsigned global_ids_offset = 0;
+   unsigned global_ids_array_size = 0;
+
+   for (unsigned i = 0; i < num_extents; ++i) {
+
+      unsigned j;
+      for (j = 0; j < domain->num_subdomains; ++j)
+         if (yac_extents_overlap(&(domain->subdomains[j]->extent),
+             extents+i)) break;
+
+      if (j != domain->num_subdomains) {
+
+         unsigned curr_num_matching_cells;
+
+         yac_get_matching_domain_cells(
+            *domain, extents[i], NULL, NULL, &global_ids,
+            &global_ids_array_size, &curr_num_matching_cells,
+            global_ids_offset);
+
+         global_ids_offset += curr_num_matching_cells;
+      }
+   }
+
+   *num_matching_cells = global_ids_offset;
+
+   if (global_ids_offset > 1) {
+
+      // sort the found global ids
+      yac_quicksort_index(global_ids, *num_matching_cells, NULL);
+
+      // remove double entries
+      yac_remove_duplicates_int(global_ids, num_matching_cells);
+   }
+
+   yac_pack_domain(domain, global_ids, *num_matching_cells, dble_buf,
+                   dble_buf_size, int_buf, int_buf_size);
+
+   free(global_ids);
+}
+
 static
 void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
                       double * dble_buf, unsigned * dble_buf_data_size,
