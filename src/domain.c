@@ -434,9 +434,9 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
    return 1;
 }
 
-static
-struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
-                                          enum yac_location data_location) {
+static struct dep_list
+get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
+                          enum yac_location data_location) {
 
    struct subdomain * subdomain;
 
@@ -450,7 +450,9 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
       case EDGE:
          return subdomain->edge.halo_points;
       default:
-         yac_internal_abort_message ( "ERROR: data location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
+         yac_internal_abort_message(
+            "ERROR: data location must be one of CORNER/EDGE/CELL.",
+            __FILE__, __LINE__ );
          break;
    };
 
@@ -459,18 +461,21 @@ struct dep_list get_subdomain_halo_points(struct domain * domain, unsigned subdo
 }
 
 void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
-                          enum yac_location data_location, int const * global_ids,
-                          unsigned num_global_ids, int * matching_ids,
-                          unsigned * matching_ids_idx, unsigned * num_matching_ids,
-                          unsigned * local_ids, unsigned include_remote_points) {
+                          enum yac_location data_location,
+                          int const * global_ids, unsigned num_global_ids,
+                          int * matching_ids, unsigned * matching_ids_idx,
+                          unsigned * num_matching_ids, unsigned * local_ids,
+                          unsigned include_remote_points) {
 
    int const * local_global_ids;
-   struct dep_list halo_points;
+   unsigned const * local_global_ranks;
    unsigned local_num_global_ids;
 
    local_global_ids = yac_get_global_ids(domain, subdomain_idx, data_location);
-   halo_points = get_subdomain_halo_points(domain, subdomain_idx, data_location);
-   local_num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx, data_location);
+   local_global_ranks = yac_get_global_ranks(domain, subdomain_idx,
+                                             data_location);
+   local_num_global_ids = yac_get_subdomain_data_size(domain, subdomain_idx,
+                                                      data_location);
 
    if (local_global_ids == NULL)
      yac_internal_abort_message ( "ERROR: Invalid global/local ID", __FILE__, __LINE__ );
@@ -479,20 +484,15 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
 
    if (num_global_ids == 0) return;
 
-   unsigned i, j;
-
-   i = 0;
-
    // for all local global ids
-   for (j = 0; j < local_num_global_ids; ++j) {
+   for (unsigned j = 0, i = 0; j < local_num_global_ids; ++j) {
 
       for (; global_ids[i] < local_global_ids[j] && i < num_global_ids-1; ++i);
       for (; global_ids[i] > local_global_ids[j] && i > 0; --i);
       for (; i > 0 && global_ids[i] == global_ids[i-1]; --i);
 
       if (global_ids[i] == local_global_ids[j]) {
-         if (include_remote_points ||
-             !yac_list_contains_dependency(halo_points, j)) {
+         if (include_remote_points || (local_global_ranks[j] == (unsigned)-1)) {
             do {
                if (matching_ids != NULL)
                   matching_ids[*num_matching_ids] = global_ids[i];
@@ -501,7 +501,8 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
                if (local_ids != NULL)
                   local_ids[*num_matching_ids] = j;
                ++*num_matching_ids;
-            } while (i < num_global_ids-1 && global_ids[++i] == local_global_ids[j]);
+            } while (i < num_global_ids-1 &&
+                     global_ids[++i] == local_global_ids[j]);
          }
       }
    }

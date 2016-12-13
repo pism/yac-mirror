@@ -930,9 +930,10 @@ void global_search_receive_results_cont_callback(
    // convert global to local cell ids
    for (i = 0, offset = 0; i < num_subdomains; ++i) {
 
-      yac_match_global_ids(search->local_domain, i, CELL, matching_global_cell_ids,
-                           num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
-                           matching_local_cell_ids + offset, 0);
+      yac_match_global_ids(
+         search->local_domain, i, CELL, matching_global_cell_ids,
+         num_matching_cells, NULL, NULL, num_matching_cells_per_subdomain+i,
+         matching_local_cell_ids + offset, 0);
       offset += num_matching_cells_per_subdomain[i];
    }
 
