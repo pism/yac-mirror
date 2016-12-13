@@ -50,8 +50,7 @@ static int compare_uint (const void * a, const void * b) {
 // this is stored in global_mapping.halo_points
 static
 void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks, 
-                    int const * global_ids, unsigned data_size,
-                    struct dep_list * halo_data) {
+                    unsigned data_size, struct dep_list * halo_data) {
 
    unsigned * num_halo_points_per_rank;
 
@@ -143,7 +142,7 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
 
-      init_halo_data(corner_is_on_rank, yac_get_comm_size(comm), global_corner_ids,
+      init_halo_data(corner_is_on_rank, yac_get_comm_size(comm),
                      yac_get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
       subdomain->corner.global_ranks =
@@ -157,8 +156,9 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
 
-      init_halo_data(cell_is_on_rank, yac_get_comm_size(comm), global_cell_ids,
-                     yac_get_num_grid_cells(grid), &(subdomain->cell.halo_points));
+      init_halo_data(cell_is_on_rank, yac_get_comm_size(comm),
+                     yac_get_num_grid_cells(grid),
+                     &(subdomain->cell.halo_points));
       subdomain->cell.global_ranks =
          malloc(yac_get_num_grid_cells(grid) *
                 sizeof(*subdomain->cell.global_ranks));
@@ -170,8 +170,9 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
    // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
 
-      init_halo_data(edge_is_on_rank, yac_get_comm_size(comm), global_edge_ids,
-                     yac_get_num_grid_edges(grid), &(subdomain->edge.halo_points));
+      init_halo_data(edge_is_on_rank, yac_get_comm_size(comm),
+                     yac_get_num_grid_edges(grid),
+                     &(subdomain->edge.halo_points));
       subdomain->edge.global_ranks =
          malloc(yac_get_num_grid_edges(grid) *
                 sizeof(*subdomain->edge.global_ranks));
