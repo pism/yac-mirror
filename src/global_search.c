@@ -1066,7 +1066,7 @@ static struct domain * unpack_domain(char * domain_buffer,
    struct domain * domain = malloc(1 * sizeof(*domain));
 
    // generate a domain containing the grid data of the other process
-   yac_unpack_domain(domain, NULL, NULL, buffer_dble, &buffer_dble_size,
+   yac_unpack_domain(domain, comm, NULL, buffer_dble, &buffer_dble_size,
                      buffer_int, &buffer_int_size);
 
    free(buffer_dble);

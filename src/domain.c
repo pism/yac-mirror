@@ -109,8 +109,11 @@ static
 void init_subdomain_unstruct_data(struct subdomain * subdomain,
                                   struct grid * grid,
                                   int * global_corner_ids,
+                                  unsigned * global_corner_ranks,
                                   int * global_cell_ids,
-                                  int * global_edge_ids) {
+                                  unsigned * global_cell_ranks,
+                                  int * global_edge_ids,
+                                  unsigned * global_edge_ranks) {
 
    subdomain->grid = grid;
    subdomain->corner.global_ids = global_corner_ids;
@@ -121,9 +124,9 @@ void init_subdomain_unstruct_data(struct subdomain * subdomain,
    yac_init_dep_list(&(subdomain->corner.halo_points));
    yac_init_dep_list(&(subdomain->cell.halo_points));
    yac_init_dep_list(&(subdomain->edge.halo_points));
-   subdomain->corner.global_ranks = NULL;
-   subdomain->cell.global_ranks = NULL;
-   subdomain->edge.global_ranks = NULL;
+   subdomain->corner.global_ranks = global_corner_ranks;
+   subdomain->cell.global_ranks = global_cell_ranks;
+   subdomain->edge.global_ranks = global_edge_ranks;
 }
 
 void yac_init_subdomain_unstruct(struct subdomain * subdomain,
@@ -136,50 +139,27 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
                                  int * global_edge_ids,
                                  unsigned * edge_is_on_rank) {
 
-   init_subdomain_unstruct_data(subdomain, grid, global_corner_ids, global_cell_ids,
-                                global_edge_ids);
+   init_subdomain_unstruct_data(
+      subdomain, grid, global_corner_ids, corner_is_on_rank,
+      global_cell_ids, cell_is_on_rank, global_edge_ids, edge_is_on_rank);
 
    // if the global ids of the corners are provided
-   if (global_corner_ids != NULL && corner_is_on_rank != NULL) {
-
+   if (global_corner_ids != NULL && corner_is_on_rank != NULL)
       init_halo_data(corner_is_on_rank, yac_get_comm_size(comm),
                      yac_get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
-      subdomain->corner.global_ranks =
-         malloc(yac_get_num_grid_corners(grid) *
-                sizeof(*subdomain->corner.global_ranks));
-      memcpy(subdomain->corner.global_ranks, corner_is_on_rank,
-             yac_get_num_grid_corners(grid) *
-             sizeof(*subdomain->corner.global_ranks));
-   }
 
    // if the global ids of the cells are provided
-   if (global_cell_ids != NULL && cell_is_on_rank != NULL) {
-
+   if (global_cell_ids != NULL && cell_is_on_rank != NULL)
       init_halo_data(cell_is_on_rank, yac_get_comm_size(comm),
                      yac_get_num_grid_cells(grid),
                      &(subdomain->cell.halo_points));
-      subdomain->cell.global_ranks =
-         malloc(yac_get_num_grid_cells(grid) *
-                sizeof(*subdomain->cell.global_ranks));
-      memcpy(subdomain->cell.global_ranks, cell_is_on_rank,
-             yac_get_num_grid_cells(grid) *
-             sizeof(*subdomain->cell.global_ranks));
-   }
 
    // if the global ids of the edges are provided
-   if (global_edge_ids != NULL && edge_is_on_rank != NULL) {
-
+   if (global_edge_ids != NULL && edge_is_on_rank != NULL)
       init_halo_data(edge_is_on_rank, yac_get_comm_size(comm),
                      yac_get_num_grid_edges(grid),
                      &(subdomain->edge.halo_points));
-      subdomain->edge.global_ranks =
-         malloc(yac_get_num_grid_edges(grid) *
-                sizeof(*subdomain->edge.global_ranks));
-      memcpy(subdomain->edge.global_ranks, edge_is_on_rank,
-             yac_get_num_grid_edges(grid) *
-             sizeof(*subdomain->edge.global_ranks));
-   }
 }
 
 unsigned yac_get_num_total_halo_points(struct domain * domain,
@@ -550,11 +530,12 @@ void free_subdomain(struct subdomain * subdomain) {
    yac_free_dep_list(&(subdomain->cell.halo_points));
    yac_free_dep_list(&(subdomain->edge.halo_points));
 
-   free(subdomain->corner.global_ranks);
-   free(subdomain->cell.global_ranks);
-   free(subdomain->edge.global_ranks);
-
    if (!subdomain->global_ids_by_user) {
+
+      free(subdomain->corner.global_ranks);
+      free(subdomain->cell.global_ranks);
+      free(subdomain->edge.global_ranks);
+
       free(subdomain->corner.global_ids);
       free(subdomain->cell.global_ids);
       free(subdomain->edge.global_ids);
@@ -663,6 +644,27 @@ void yac_get_matching_domain_neighbours(struct domain domain,
   free(rank_mask);
 }
 
+static void
+pack_subdomain_data(struct global_mapping mapping,
+                    unsigned num_subgrid_points, unsigned * selected_local_ids,
+                    int ** int_buf, unsigned int_buf_offset,
+                    unsigned * int_buf_data_size, unsigned * int_buf_size) {
+
+   if (mapping.global_ids == NULL) num_subgrid_points = 0;
+
+   ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size,
+                     int_buf_offset + 2 * num_subgrid_points + 1);
+
+   // pack the global ids
+   (*int_buf)[int_buf_offset++] = num_subgrid_points;
+   for (unsigned i = 0; i < num_subgrid_points; ++i)
+      (*int_buf)[int_buf_offset++] = mapping.global_ids[selected_local_ids[i]];
+   for (unsigned i = 0; i < num_subgrid_points; ++i)
+      (*int_buf)[int_buf_offset++] = mapping.global_ranks[selected_local_ids[i]];
+
+   *int_buf_data_size = 1 + 2 * num_subgrid_points;
+}
+
 static
 void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
                     unsigned num_local_cell_ids, double ** dble_buf,
@@ -690,30 +692,27 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    dble_buf_offset += dble_buf_subgrid_data_size;
    int_buf_offset += int_buf_subgrid_data_size;
 
-   unsigned num_corners, num_cells, num_edges;
-
-   num_corners = (subdomain->corner.global_ids != NULL)?yac_get_num_grid_corners(subgrid):0;
-   num_cells = (subdomain->cell.global_ids != NULL)?yac_get_num_grid_cells(subgrid):0;
-   num_edges = (subdomain->edge.global_ids != NULL)?yac_get_num_grid_edges(subgrid):0;
-
-   ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, int_buf_offset + num_corners + num_cells +
-                     num_edges + 3);
-
-   unsigned i;
-
-   // pack the global ids
-   (*int_buf)[int_buf_offset++] = num_corners;
-   for (i = 0; i < num_corners; ++i)
-      (*int_buf)[int_buf_offset++] = subdomain->corner.global_ids[selected_local_corner_ids[i]];
-   (*int_buf)[int_buf_offset++] = num_cells;
-   for (i = 0; i < num_cells; ++i)
-      (*int_buf)[int_buf_offset++] = subdomain->cell.global_ids[selected_local_cell_ids[i]];
-   (*int_buf)[int_buf_offset++] = num_edges;
-   for (i = 0; i < num_edges; ++i)
-      (*int_buf)[int_buf_offset++] = subdomain->edge.global_ids[selected_local_edge_ids[i]];
+   unsigned int_buf_subdomain_corner_data_size;
+   pack_subdomain_data(subdomain->corner, yac_get_num_grid_corners(subgrid),
+                       selected_local_corner_ids, int_buf, int_buf_offset,
+                       &int_buf_subdomain_corner_data_size, int_buf_size);
+   int_buf_offset += int_buf_subdomain_corner_data_size;
+   unsigned int_buf_subdomain_cell_data_size;
+   pack_subdomain_data(subdomain->cell, yac_get_num_grid_cells(subgrid),
+                       selected_local_cell_ids, int_buf, int_buf_offset,
+                       &int_buf_subdomain_cell_data_size, int_buf_size);
+   int_buf_offset += int_buf_subdomain_cell_data_size;
+   unsigned int_buf_subdomain_edge_data_size;
+   pack_subdomain_data(subdomain->edge, yac_get_num_grid_edges(subgrid),
+                       selected_local_edge_ids, int_buf, int_buf_offset,
+                       &int_buf_subdomain_edge_data_size, int_buf_size);
+   int_buf_offset += int_buf_subdomain_edge_data_size;
 
    *dble_buf_data_size = dble_buf_subgrid_data_size;
-   *int_buf_data_size = int_buf_subgrid_data_size + num_corners + num_cells + num_edges + 3;
+   *int_buf_data_size = int_buf_subgrid_data_size +
+                        int_buf_subdomain_corner_data_size +
+                        int_buf_subdomain_cell_data_size +
+                        int_buf_subdomain_edge_data_size;
 
    yac_delete_grid(subgrid);
    free(selected_local_cell_ids);
@@ -788,18 +787,17 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
 }
 
 static
-void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
-                      unsigned * dble_buf_data_size, int * int_buf,
-                      unsigned * int_buf_data_size) {
+void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
+                      double * dble_buf, unsigned * dble_buf_data_size,
+                      int * int_buf, unsigned * int_buf_data_size) {
 
-   struct grid * grid;
-
-   grid = yac_unpack_grid(dble_buf, dble_buf_data_size, (unsigned*)int_buf,
-                          int_buf_data_size);
+   struct grid * grid = yac_unpack_grid(dble_buf, dble_buf_data_size,
+                                        (unsigned*)int_buf, int_buf_data_size);
 
    unsigned i;
 
    int * global_ids[3];
+   unsigned * global_ranks[3];
    int num_global_ids[3];
 
    for (i = 0; i < 3; ++i) {
@@ -809,25 +807,32 @@ void unpack_subdomain(struct subdomain * subdomain, double * dble_buf,
       if (num_global_ids[i] > 0) {
 
          global_ids[i] = malloc(num_global_ids[i] * sizeof(*(global_ids[0])));
+         global_ranks[i] = malloc(num_global_ids[i] * sizeof(*(global_ranks[0])));
 
          memcpy(global_ids[i], int_buf + *int_buf_data_size,
                 num_global_ids[i] * sizeof(*(global_ids[0])));
-
          *int_buf_data_size += num_global_ids[i];
+         memcpy(global_ranks[i], int_buf + *int_buf_data_size,
+                num_global_ids[i] * sizeof(*(global_ranks[0])));
+         *int_buf_data_size += num_global_ids[i];
+
       } else {
          global_ids[i] = NULL;
+         global_ranks[i] = NULL;
       }
    }
 
-   init_subdomain_unstruct_data(subdomain, grid, global_ids[0], global_ids[1],
-                                global_ids[2]);
+   yac_init_subdomain_unstruct(
+      subdomain, grid, comm, global_ids[0], global_ranks[0], global_ids[1],
+      global_ranks[1], global_ids[2], global_ranks[2]);
 
    subdomain->global_ids_by_user = 0;
    subdomain->grid_by_user = 0;
 }
 
-void yac_unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
-                       double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
+void yac_unpack_domain(struct domain * domain, struct communicator * comm,
+                       char * domain_name, double * dble_buf,
+                       unsigned * dble_buf_data_size, int * int_buf,
                        unsigned * int_buf_data_size) {
 
    unsigned num_subdomains;
@@ -855,8 +860,9 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm, char 
 
          unsigned dble_data_size, int_data_size;
 
-         unpack_subdomain(subdomains[i], dble_buf + dble_offset, &dble_data_size,
-                          int_buf + int_offset, &int_data_size);
+         unpack_subdomain(subdomains[i], comm, dble_buf + dble_offset,
+                          &dble_data_size, int_buf + int_offset,
+                          &int_data_size);
 
          dble_offset += dble_data_size;
          int_offset += int_data_size;
