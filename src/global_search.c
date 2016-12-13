@@ -1260,62 +1260,6 @@ void global_search_receive_grid_callback(struct communicator * comm,
 }
 
 static
-void get_matching_local_data(struct global_search * search,
-                             struct bounding_circle * extents, unsigned num_extents,
-                             double ** buffer_dble, unsigned * buffer_dble_size,
-                             int ** buffer_int, unsigned * buffer_int_size,
-                             unsigned * num_matching_cells) {
-
-   unsigned i, j;
-
-   *buffer_dble = NULL;
-   *buffer_int = NULL;
-   *buffer_dble_size = 0;
-   *buffer_int_size = 0;
-
-   int * global_ids;
-   unsigned global_ids_offset;
-   unsigned global_ids_array_size;
-
-   global_ids = NULL;
-   global_ids_offset = 0;
-   global_ids_array_size = 0;
-
-   for (i = 0; i < num_extents; ++i) {
-
-      for (j = 0; j < search->local_domain->num_subdomains; ++j)
-         if (yac_extents_overlap(search->local_extents+j, extents+i)) break;
-
-      if (j != search->local_domain->num_subdomains) {
-
-         unsigned curr_num_matching_cells;
-
-         yac_get_matching_domain_cells(*(search->local_domain), extents[i],
-                                       NULL, NULL, &global_ids, &global_ids_array_size,
-                                       &curr_num_matching_cells, global_ids_offset);
-
-         global_ids_offset += curr_num_matching_cells;
-      }
-   }
-
-   *num_matching_cells = global_ids_offset;
-
-   if (global_ids_offset > 1) {
-
-      // sort the found global ids
-      yac_quicksort_index(global_ids, *num_matching_cells, NULL);
-
-      // remove double entries
-      yac_remove_duplicates_int(global_ids, num_matching_cells);
-   }
-
-   yac_pack_domain(search->local_domain, global_ids, *num_matching_cells, buffer_dble,
-                   buffer_dble_size, buffer_int, buffer_int_size);
-
-   free(global_ids);
-}
-
-static
 void pack_extents(double * buf, struct bounding_circle * extents,
                   unsigned num_extents) {
 
@@ -1589,10 +1533,10 @@ void global_search_bcast_extents_cont_callback(
     send_buffer_dble_size = 0, send_buffer_int_size = 0;
 
     // match local data with received extents
-    get_matching_local_data(search, extents, num_remote_extents,
-                            &send_buffer_dble, &send_buffer_dble_size,
-                            &send_buffer_int, &send_buffer_int_size,
-                            &num_matching_cells);
+    yac_pack_domain_extent(search->local_domain, extents, num_remote_extents,
+                           &send_buffer_dble, &send_buffer_dble_size,
+                           &send_buffer_int, &send_buffer_int_size,
+                           &num_matching_cells);
 
     free(extents);
 
