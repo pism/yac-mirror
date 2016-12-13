@@ -77,6 +77,9 @@ struct subdomain {
    unsigned global_ids_by_user;
    //! is the grid provided by the user or automatically generated (e.g. by \ref unpack_subdomain)
    unsigned grid_by_user;
+
+   //! extent of the subdomain
+   struct bounding_circle extent;
 };
 
 /**

@@ -61,8 +61,11 @@ int main (void) {
          struct grid * grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
+         double coordinates_x[4] = {0,1,2,3};
+         double coordinates_y[4] = {0,1,2,3};
 
-         grid = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+         grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells,
+                                   cyclic);
 
          struct subdomain subdomain;
 
@@ -125,9 +128,13 @@ int main (void) {
          struct grid * grid_a, * grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
+         double coordinates_x[2][4] = {{0,1,2,3}, {1,2,3,4}};
+         double coordinates_y[4] = {0,1,2,3};
 
-         grid_a = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
-         grid_b = yac_reg2d_grid_new(NULL, NULL, num_cells, cyclic);
+         grid_a = yac_reg2d_grid_new(coordinates_x[0], coordinates_y, num_cells,
+                                     cyclic);
+         grid_b = yac_reg2d_grid_new(coordinates_x[1], coordinates_y, num_cells,
+                                     cyclic);
 
          struct subdomain subdomain_a;
 

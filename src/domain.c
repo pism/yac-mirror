@@ -160,6 +160,8 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
       init_halo_data(edge_is_on_rank, yac_get_comm_size(comm),
                      yac_get_num_grid_edges(grid),
                      &(subdomain->edge.halo_points));
+
+   yac_get_grid_bounding_circle(grid, &(subdomain->extent));
 }
 
 unsigned yac_get_num_total_halo_points(struct domain * domain,
@@ -516,12 +518,8 @@ void yac_enddef_domain(struct domain * domain) {
 void yac_get_subdomain_extents(struct domain domain,
                                struct bounding_circle * extents) {
 
-   unsigned i;
-
-   for (i = 0; i < domain.num_subdomains; ++i) {
-
-      yac_get_grid_bounding_circle(domain.subdomains[i]->grid, extents+i);
-   }
+   for (unsigned i = 0; i < domain.num_subdomains; ++i)
+      extents[i] = domain.subdomains[i]->extent;
 }
 
 static
