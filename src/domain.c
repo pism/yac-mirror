@@ -444,63 +444,40 @@ unsigned const * yac_get_global_ranks(struct domain * domain,
 }
 
 unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
-                           enum yac_location location, unsigned local_id, unsigned * rank) {
+                           enum yac_location location, unsigned local_id,
+                           unsigned * rank) {
 
-   if (subdomain_idx >= domain->num_subdomains) {
-
-      yac_internal_abort_message ( "ERROR: subdomain index too large", __FILE__, __LINE__ );
-   }
+   if (subdomain_idx >= domain->num_subdomains)
+      yac_internal_abort_message("ERROR: subdomain index too large",
+                                 __FILE__, __LINE__);
 
    struct subdomain * subdomain;
 
    subdomain = domain->subdomains[subdomain_idx];
 
-   struct dep_list * halo_points;
+   unsigned * global_ranks;
 
    switch (location) {
       case CORNER:
-         halo_points = &(subdomain->corner.halo_points);
+         global_ranks = subdomain->corner.global_ranks;
          break;
       case CELL:
-         halo_points = &(subdomain->cell.halo_points);
+         global_ranks = subdomain->cell.global_ranks;
          break;
       case EDGE:
-         halo_points = &(subdomain->edge.halo_points);
+         global_ranks = subdomain->edge.global_ranks;
          break;
       default:
-         yac_internal_abort_message ("ERROR: data location must be one of CORNER/EDGE/CELL.",
-                                     __FILE__, __LINE__);
+         yac_internal_abort_message(
+            "ERROR: data location must be one of CORNER/EDGE/CELL.",
+            __FILE__, __LINE__);
          exit(EXIT_FAILURE);
    }
 
-   if (rank == NULL) {
+   if (global_ranks[local_id] == (unsigned)-1) return 0;
 
-      return yac_list_contains_dependency(*halo_points, local_id);
-
-   } else {
-
-      unsigned i, j;
-
-      for (i = 0; i < halo_points->num_elements; ++i) {
-
-         unsigned const * curr_halo_points;
-         unsigned curr_num_halo_points;
-
-         curr_halo_points = yac_get_dependencies_of_element(*halo_points, i);
-         curr_num_halo_points = halo_points->num_deps_per_element[i];
-
-         for (j = 0; j < curr_num_halo_points; ++j) {
-
-            if (curr_halo_points[j] == local_id) {
-
-               *rank = i;
-               return 1 == 1;
-            }
-         }
-      }
-   }
-
-   return 1 == 0;
+   if (rank != NULL) *rank = global_ranks[local_id];
+   return 1;
 }
 
 static
