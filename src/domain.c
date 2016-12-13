@@ -306,25 +306,12 @@ void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
          exit(EXIT_FAILURE);
    };
 
-   unsigned * all_halo_points = mapping.all_halo_points;
-   unsigned num_halo_points =
-    yac_get_total_num_dependencies(mapping.halo_points);
-   int * all_global_ids = mapping.global_ids;
    unsigned num_points = yac_get_subdomain_data_size(domain, subdomain_idx,
                                                      data_location);
 
-   unsigned i, j, k;
-   for (i = 0, j = 0, k = 0;
-        (i < num_points) && (j < num_halo_points); ++i) {
-
-      if (i != all_halo_points[j])
-         global_ids[k++] = all_global_ids[i];
-      else
-         ++j;
-   }
-
-   memcpy(global_ids + k, all_global_ids + i,
-          (num_points - i) * sizeof(*global_ids));
+   for (unsigned i = 0, j = 0; i < num_points; ++i)
+      if (mapping.global_ranks[i] == (unsigned)-1)
+        global_ids[j++] = mapping.global_ids[i];
 }
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,
