@@ -1019,7 +1019,7 @@ int main (void) {
                             &dble_buf_size, &int_buf, &int_buf_size,
                             &num_packed_cells);
 
-            if (num_packed_cells != 12)
+            if (num_packed_cells != 18)
                PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;
@@ -1054,7 +1054,8 @@ int main (void) {
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
                             &int_buf, &int_buf_size, &num_packed_cells);
 
-            if (num_packed_cells != 4)
+            // 4 from subdomain 0 and 2 from subdomain 1
+            if (num_packed_cells != 4 + 2)
                PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;
@@ -1090,7 +1091,8 @@ int main (void) {
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
                             &int_buf, &int_buf_size, &num_packed_cells);
 
-            if (num_packed_cells != 4)
+            // 4 from subdomain 0 and 4 from subdomain 1
+            if (num_packed_cells != 4 + 4)
                PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;

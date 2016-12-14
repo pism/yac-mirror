@@ -719,122 +719,80 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    free(selected_local_edge_ids);
 }
 
-static void
-pack_domain(struct domain * domain, int * global_cell_ids,
-            unsigned num_global_cell_ids, double ** dble_buf,
-            unsigned * dble_buf_size, int ** int_buf, unsigned * int_buf_size) {
-
-   unsigned i;
-   unsigned * local_cell_ids;
-   unsigned num_matching_cells;
-
-   local_cell_ids = malloc(num_global_cell_ids * sizeof(*local_cell_ids));
-
-   unsigned dble_buf_data_size, int_buf_data_size;
-   unsigned dble_buf_offset, int_buf_offset;
-
-   *dble_buf = NULL, *int_buf = NULL;
-   dble_buf_offset = 0, int_buf_offset = 0;
-   *dble_buf_size = 0, *int_buf_size = 0;
-
-   ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, 1);
-   int_buf_offset = 1;
-
-   (*int_buf)[0] = 0;
-
-   // check whether the global_cell_ids are already in ascending order
-   for (i = 1; i < num_global_cell_ids; ++i)
-      if (global_cell_ids[i-1] > global_cell_ids[i])
-         break;
-
-   int * sorted_global_cell_ids;
-
-   if (i != num_global_cell_ids) {
-
-      sorted_global_cell_ids = malloc (num_global_cell_ids * sizeof(*sorted_global_cell_ids));
-      memcpy(sorted_global_cell_ids, global_cell_ids, num_global_cell_ids * sizeof(*sorted_global_cell_ids));
-
-      yac_quicksort_index(sorted_global_cell_ids, num_global_cell_ids, NULL);
-   } else
-      sorted_global_cell_ids = global_cell_ids;
-
-   for (i = 0; i < domain->num_subdomains; ++i) {
-
-      // extract the local ids of the current domain that match the given global ids
-      yac_match_global_ids(domain, i, CELL, sorted_global_cell_ids, num_global_cell_ids,
-                           NULL, NULL, &num_matching_cells, local_cell_ids, 0);
-
-      if (num_matching_cells > 0) {
-
-         // pack the requested data into the buffers
-         pack_subdomain(domain->subdomains[i], local_cell_ids, num_matching_cells,
-                        dble_buf, dble_buf_offset, &dble_buf_data_size, dble_buf_size,
-                        int_buf, int_buf_offset, &int_buf_data_size, int_buf_size);
-
-         (*int_buf)[0]++;
-
-         dble_buf_offset += dble_buf_data_size;
-         int_buf_offset += int_buf_data_size;
-      }
-   }
-
-   if (sorted_global_cell_ids != global_cell_ids)
-      free(sorted_global_cell_ids);
-   free(local_cell_ids);
-
-   *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
-}
-
 void
 yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
                 unsigned num_extents, double ** dble_buf,
                 unsigned * dble_buf_size, int ** int_buf,
                 unsigned * int_buf_size, unsigned * num_matching_cells) {
 
-   *dble_buf = NULL;
-   *int_buf = NULL;
-   *dble_buf_size = 0;
-   *int_buf_size = 0;
+  unsigned dble_buf_offset, int_buf_offset;
 
-   int * global_ids = NULL;
-   unsigned global_ids_offset = 0;
-   unsigned global_ids_array_size = 0;
+  *dble_buf = NULL;
+  *int_buf = NULL;
+  *dble_buf_size = 0;
+  *int_buf_size = 0;
+  dble_buf_offset = 0;
+  int_buf_offset = 1;
 
-   for (unsigned i = 0; i < num_extents; ++i) {
+  ENSURE_ARRAY_SIZE(*int_buf, *int_buf_size, 1);
 
-      unsigned j;
-      for (j = 0; j < domain->num_subdomains; ++j)
-         if (yac_extents_overlap(&(domain->subdomains[j]->extent),
-             extents+i)) break;
+  (*int_buf)[0] = 0;
 
-      if (j != domain->num_subdomains) {
+  unsigned * local_cell_ids = NULL;
+  unsigned local_cell_ids_array_size = 0;
 
-         unsigned curr_num_matching_cells;
+  *num_matching_cells = 0;
 
-         yac_get_matching_domain_cells(
-            *domain, extents[i], NULL, NULL, &global_ids,
-            &global_ids_array_size, &curr_num_matching_cells,
-            global_ids_offset);
+  // for all subdomains
+  for (unsigned subdomain_idx = 0; subdomain_idx < domain->num_subdomains;
+       ++subdomain_idx) {
 
-         global_ids_offset += curr_num_matching_cells;
-      }
-   }
+    unsigned num_local_cell_ids = 0;
 
-   *num_matching_cells = global_ids_offset;
+    // for all extents
+    for (unsigned i = 0; i < num_extents; ++i) {
 
-   if (global_ids_offset > 1) {
+      // if current extent and the extent of the current subdomain don't overlap
+      if (!yac_extents_overlap(&(domain->subdomains[subdomain_idx]->extent),
+                               extents+i)) continue;
 
-      // sort the found global ids
-      yac_quicksort_index(global_ids, *num_matching_cells, NULL);
+      unsigned curr_num_local_cell_ids;
 
-      // remove double entries
-      yac_remove_duplicates_int(global_ids, num_matching_cells);
-   }
+      // get local ids of all cells of the current subdomain that overlap with
+      // the current extent
+      yac_get_matching_grid_cells(domain->subdomains[subdomain_idx]->grid,
+                                  extents[i], NULL, 0, &local_cell_ids,
+                                  &local_cell_ids_array_size,
+                                  &curr_num_local_cell_ids, num_local_cell_ids);
 
-   pack_domain(domain, global_ids, *num_matching_cells, dble_buf, dble_buf_size,
-               int_buf, int_buf_size);
+      num_local_cell_ids += curr_num_local_cell_ids;
+    }
 
-   free(global_ids);
+    if (num_local_cell_ids == 0) continue;
+
+    // sort local ids
+    yac_quicksort_index(local_cell_ids, num_local_cell_ids, NULL);
+
+    // remove duplicated local ids
+    yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
+
+    *num_matching_cells += num_local_cell_ids;
+
+    unsigned dble_buf_data_size, int_buf_data_size;
+
+    // pack subdomain
+    pack_subdomain(domain->subdomains[subdomain_idx], local_cell_ids,
+                   num_local_cell_ids, dble_buf, dble_buf_offset,
+                   &dble_buf_data_size, dble_buf_size, int_buf, int_buf_offset,
+                   &int_buf_data_size, int_buf_size);
+
+    (*int_buf)[0]++;
+
+    dble_buf_offset += dble_buf_data_size;
+    int_buf_offset += int_buf_data_size;
+  }
+
+  free(local_cell_ids);
 }
 
 static
