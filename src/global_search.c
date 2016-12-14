@@ -200,9 +200,6 @@ struct global_search {
    unsigned local_domain_is_source;
    unsigned local_domain_is_target;
 
-   struct bounding_circle * local_extents;
-   unsigned num_local_extents;
-
    struct communicator * comm;
 
    unsigned * local_domain_ranks;  //!< ranks of all process of the local domain
@@ -1260,21 +1257,23 @@ void global_search_receive_grid_callback(struct communicator * comm,
 }
 
 static
-void pack_extents(double * buf, struct bounding_circle * extents,
-                  unsigned num_extents) {
+void pack_extents(double * buf, struct domain * domain,
+                  unsigned num_subdomains) {
 
-   unsigned i;
+  struct bounding_circle * extents = malloc(num_subdomains * sizeof(*extents));
+  yac_get_subdomain_extents(*domain, extents);
 
-   for (i = 0; i < num_extents; ++i) {
+  for (unsigned i = 0; i < num_subdomains; ++i) {
 
-      buf[0] = extents[i].base_point[0];
-      buf[1] = extents[i].base_point[1];
-      buf[2] = extents[i].base_vector[0];
-      buf[3] = extents[i].base_vector[1];
-      buf[4] = extents[i].base_vector[2];
-      buf[5] = extents[i].inc_angle;
-      buf += 6;
-   }
+    buf[0] = extents[i].base_point[0];
+    buf[1] = extents[i].base_point[1];
+    buf[2] = extents[i].base_vector[0];
+    buf[3] = extents[i].base_vector[1];
+    buf[4] = extents[i].base_vector[2];
+    buf[5] = extents[i].inc_angle;
+    buf += 6;
+  }
+  free(extents);
 }
 
 static
@@ -1750,8 +1749,7 @@ void global_search_allgather_num_subdomains
     extent_buffer_sizes[i] *= 6;
 
   double * extents = malloc(num_subdomains * 6 * sizeof(*extents));
-
-  pack_extents(extents, search->local_extents, num_subdomains);
+  pack_extents(extents, search->local_domain, num_subdomains);
 
   unsigned is_root = yac_get_comm_rank(domain_comm) ==
                      search_data->local_domain_root_idx;
@@ -2021,7 +2019,6 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search->num_remote_domains = 0;
    search->local_domain_is_source = local_domain_is_source;
    search->local_domain_is_target = local_domain_is_target;
-   search->num_local_extents = 0;
    search->comm = comm;
    search->tgt_search_results = NULL;
    search->num_overlapping_src_processes = 0;
@@ -2030,9 +2027,6 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    search->num_overlapping_tgt_processes = 0;
    search->src_search_results = NULL;
    search->num_src_search_results = 0;
-   search->local_extents = malloc(num_subdomains * sizeof(*search->local_extents));
-   yac_get_subdomain_extents(*search->local_domain, search->local_extents);
-   search->num_local_extents = num_subdomains;
 
    size_t name_length;
 
@@ -2385,7 +2379,6 @@ void yac_global_search_delete(struct global_search * search) {
 
    unsigned i, j;
 
-   free(search->local_extents);
    free(search->remote_domain_name);
    free(search->local_component_name);
    free(search->remote_component_name);
