@@ -319,22 +319,6 @@ void yac_get_matching_domain_cells(struct domain domain,
                                    unsigned offset);
 
 /**
- * packs a domain into a double and int buffer
- * @param[in] domain
- * @param[in] global_cell_ids global ids of cells that are to be packed (packed domain might contain more cells)
- * @param[in] num_global_cell_ids size of global_cell_ids array
- * @param[out] dble_buf contains double data of the %domain (is allocated by this routine)
- * @param[out] dble_buf_size number of elements packed into dble_buf (dble_buf might be bigger)
- * @param[out] int_buf contains integer data of the %domain (is allocated by this routine)
- * @param[out] int_buf_size number of elements packed into int_buf (int_buf might be bigger)
- * @see yac_unpack_domain
- */
-void yac_pack_domain(struct domain * domain, int * global_cell_ids,
-                     unsigned num_global_cell_ids, double ** dble_buf,
-                     unsigned * dble_buf_size, int ** int_buf,
-                     unsigned * int_buf_size);
-
-/**
  * packs a domain into a double and int buffer based on a provided extent
  * @param[in] domain
  * @param[in] extents all cell of the domain that overlap with the provided extents will be included (may also contain additional cells)
@@ -346,12 +330,10 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
  * @param[out] num_matching_cells number of matching cells
  * @see yac_unpack_domain
  */
-void yac_pack_domain_extent(struct domain * domain,
-                            struct bounding_circle * extents,
-                            unsigned num_extents, double ** dble_buf,
-                            unsigned * dble_buf_size, int ** int_buf,
-                            unsigned * int_buf_size,
-                            unsigned * num_matching_cells);
+void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
+                     unsigned num_extents, double ** dble_buf,
+                     unsigned * dble_buf_size, int ** int_buf,
+                     unsigned * int_buf_size, unsigned * num_matching_cells);
 
 /**
  * unpacks a domain that was previously packed by \ref yac_pack_domain or

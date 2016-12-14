@@ -61,8 +61,8 @@ int main (void) {
          struct grid * grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[4] = {0,1,2,3};
-         double coordinates_y[4] = {0,1,2,3};
+         double coordinates_x[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coordinates_y[4] = {0*rad,1*rad,2*rad,3*rad};
 
          grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells,
                                    cyclic);
@@ -128,8 +128,9 @@ int main (void) {
          struct grid * grid_a, * grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[2][4] = {{0,1,2,3}, {1,2,3,4}};
-         double coordinates_y[4] = {0,1,2,3};
+         double coordinates_x[2][4] = {{0*rad,1*rad,2*rad,3*rad},
+                                       {1*rad,2*rad,3*rad,4*rad}};
+         double coordinates_y[4] = {0*rad,1*rad,2*rad,3*rad};
 
          grid_a = yac_reg2d_grid_new(coordinates_x[0], coordinates_y, num_cells,
                                      cyclic);
@@ -892,8 +893,8 @@ int main (void) {
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         double coords_x[4] = {0,1,2,3};
-         double coords_y[4] = {0,1,2,3};
+         double coords_x[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coords_y[4] = {0*rad,1*rad,2*rad,3*rad};
 
          grid = yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 
@@ -915,13 +916,18 @@ int main (void) {
          //---------------
          // testing
          //---------------
-         int global_cell_ids[9] = {0,1,2,3,4,5,6,7,8};
          double * dble_buf;
          int * int_buf;
          unsigned dble_buf_size, int_buf_size;
+         struct bounding_circle domain_extent;
+         unsigned num_packed_cells;
 
-         yac_pack_domain(&domain, global_cell_ids, 9, &dble_buf, &dble_buf_size,
-                     &int_buf, &int_buf_size);
+         yac_get_subdomain_extents(domain, &domain_extent);
+
+         yac_pack_domain(&domain, &domain_extent, 1, &dble_buf, &dble_buf_size,
+                         &int_buf, &int_buf_size, &num_packed_cells);
+
+         if (num_packed_cells != 9) PUT_ERR("wrong number of packed cells\n");
 
          yac_free_domain(&domain);
 
@@ -952,8 +958,8 @@ int main (void) {
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         double coords_x[5] = {0,1,2,3,4};
-         double coords_y[4] = {0,1,2,3};
+         double coords_x[5] = {0*rad,1*rad,2*rad,3*rad,4*rad};
+         double coords_y[4] = {0*rad,1*rad,2*rad,3*rad};
 
          grid_a = yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
          grid_b = yac_reg2d_grid_new(coords_x+1, coords_y, num_cells, cyclic);
@@ -1001,13 +1007,20 @@ int main (void) {
          //---------------
 
          { // pack whole domain
-            int global_cell_ids[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
             double * dble_buf;
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
+            struct bounding_circle domain_extents[2];
+            unsigned num_packed_cells;
 
-            yac_pack_domain(&domain, global_cell_ids, 12, &dble_buf, &dble_buf_size,
-                            &int_buf, &int_buf_size);
+            yac_get_subdomain_extents(domain, domain_extents);
+
+            yac_pack_domain(&domain, domain_extents, 2, &dble_buf,
+                            &dble_buf_size, &int_buf, &int_buf_size,
+                            &num_packed_cells);
+
+            if (num_packed_cells != 12)
+               PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;
 
@@ -1023,13 +1036,26 @@ int main (void) {
          }
 
          { // pack only a part of the domain, which is associated to one subdomain
-            int global_cell_ids[4] = {0,1,4,5};
             double * dble_buf;
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
+            struct bounding_circle extent;
+            double tmp_vec[3];
+            unsigned num_packed_cells;
 
-            yac_pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
-                            &int_buf, &int_buf_size);
+            // the extent is supposed to contain cells with global ids {0,1,4,5}
+            extent.base_point[0] = 1.0 * rad;
+            extent.base_point[1] = 1.0 * rad;
+            LLtoXYZ(extent.base_point[0], extent.base_point[1],
+                    extent.base_vector);
+            LLtoXYZ(0.5 * rad, 0.5 * rad, tmp_vec);
+            extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
+
+            yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
+                            &int_buf, &int_buf_size, &num_packed_cells);
+
+            if (num_packed_cells != 4)
+               PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;
 
@@ -1049,9 +1075,23 @@ int main (void) {
             double * dble_buf;
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;
+            struct bounding_circle extent;
+            double tmp_vec[3];
+            unsigned num_packed_cells;
 
-            yac_pack_domain(&domain, global_cell_ids, 4, &dble_buf, &dble_buf_size,
-                            &int_buf, &int_buf_size);
+            // the extent is supposed to contain cells with global ids {0,1,4,5}
+            extent.base_point[0] = 2.0 * rad;
+            extent.base_point[1] = 1.0 * rad;
+            LLtoXYZ(extent.base_point[0], extent.base_point[1],
+                    extent.base_vector);
+            LLtoXYZ(1.5 * rad, 0.5 * rad, tmp_vec);
+            extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
+
+            yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
+                            &int_buf, &int_buf_size, &num_packed_cells);
+
+            if (num_packed_cells != 4)
+               PUT_ERR("wrong number of packed cells\n");
 
             unsigned dble_data_size, int_data_size;
 

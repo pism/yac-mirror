@@ -719,10 +719,10 @@ void pack_subdomain(struct subdomain * subdomain, unsigned * local_cell_ids,
    free(selected_local_edge_ids);
 }
 
-void yac_pack_domain(struct domain * domain, int * global_cell_ids,
-                     unsigned num_global_cell_ids, double ** dble_buf,
-                     unsigned * dble_buf_size, int ** int_buf,
-                     unsigned * int_buf_size) {
+static void
+pack_domain(struct domain * domain, int * global_cell_ids,
+            unsigned num_global_cell_ids, double ** dble_buf,
+            unsigned * dble_buf_size, int ** int_buf, unsigned * int_buf_size) {
 
    unsigned i;
    unsigned * local_cell_ids;
@@ -785,12 +785,11 @@ void yac_pack_domain(struct domain * domain, int * global_cell_ids,
    *dble_buf_size = dble_buf_offset, *int_buf_size = int_buf_offset;
 }
 
-
 void
-yac_pack_domain_extent(struct domain * domain, struct bounding_circle * extents,
-                       unsigned num_extents, double ** dble_buf,
-                       unsigned * dble_buf_size, int ** int_buf,
-                       unsigned * int_buf_size, unsigned * num_matching_cells) {
+yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
+                unsigned num_extents, double ** dble_buf,
+                unsigned * dble_buf_size, int ** int_buf,
+                unsigned * int_buf_size, unsigned * num_matching_cells) {
 
    *dble_buf = NULL;
    *int_buf = NULL;
@@ -832,8 +831,8 @@ yac_pack_domain_extent(struct domain * domain, struct bounding_circle * extents,
       yac_remove_duplicates_int(global_ids, num_matching_cells);
    }
 
-   yac_pack_domain(domain, global_ids, *num_matching_cells, dble_buf,
-                   dble_buf_size, int_buf, int_buf_size);
+   pack_domain(domain, global_ids, *num_matching_cells, dble_buf, dble_buf_size,
+               int_buf, int_buf_size);
 
    free(global_ids);
 }

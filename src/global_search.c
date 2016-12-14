@@ -1533,10 +1533,9 @@ void global_search_bcast_extents_cont_callback(
     send_buffer_dble_size = 0, send_buffer_int_size = 0;
 
     // match local data with received extents
-    yac_pack_domain_extent(search->local_domain, extents, num_remote_extents,
-                           &send_buffer_dble, &send_buffer_dble_size,
-                           &send_buffer_int, &send_buffer_int_size,
-                           &num_matching_cells);
+    yac_pack_domain(search->local_domain, extents, num_remote_extents,
+                    &send_buffer_dble, &send_buffer_dble_size, &send_buffer_int,
+                    &send_buffer_int_size, &num_matching_cells);
 
     free(extents);
 
