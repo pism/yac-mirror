@@ -86,6 +86,10 @@ test_SCRIPTS_ =						                      \
 xfail_test_SCRIPTS_ =                                   \
 	test_communicator_local_fail.sh
 
+if USE_C_NETCDF
+test_SCRIPTS_ += test_read_icon_parallel.sh
+endif
+
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
         test_bsend.x                                   \
@@ -164,6 +168,9 @@ noinst_PROGRAMS +=                          \
         test_interpolation_method_file.x    \
         test_dummy_coupling.x               \
         test_dummy_coupling_c.x
+if USE_C_NETCDF
+noinst_PROGRAMS += test_read_icon_parallel.x
+endif
 endif
 
 if USE_C_NETCDF
@@ -250,6 +257,9 @@ test_global_search_x_SOURCES = test_global_search.c tests.c tests.h
 
 test_read_icon_x_SOURCES = test_read_icon.c tests.c tests.h
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
+
+test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.c tests.c tests.h
+test_read_icon_parallel_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c tests.h
 test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)

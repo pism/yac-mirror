@@ -370,7 +370,7 @@ void read_part_icon_grid_information(const char * filename, int * nbr_vertices,
                              num_vertices_per_cell, cell_to_vertex,
                              x_vertices, y_vertices, x_cells, y_cells, cell_mask);
 
-  // determine local rang
+  // determine local range
   int local_start = ((unsigned long)(*nbr_cells) * (unsigned long)rank) /
                     (unsigned long)size;
   int num_local_cells = ((unsigned long)(*nbr_cells) * (unsigned long)(rank+1)) /

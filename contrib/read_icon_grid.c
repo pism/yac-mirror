@@ -4,12 +4,16 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include <assert.h>
 #ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 
 #include "grid.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
+#include "utils.h"
+#include "read_icon_grid.h"
 
 static void open_icon_file    ( int *ncid, const char *filename);
 
@@ -157,6 +161,454 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
    free(vertex_of_cell);
 }
+
+#ifdef USE_MPI
+
+void read_icon_grid_information_parallel(
+  const char * filename, MPI_Comm comm, int * nbr_vertices, int * nbr_cells,
+  int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
+  int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
+  double ** x_vertices, double ** y_vertices,
+  double ** x_cells, double ** y_cells, int ** cell_msk) {
+
+  int comm_rank, comm_size;
+
+  MPI_Comm_rank(comm, &comm_rank);
+  MPI_Comm_size(comm, &comm_size);
+
+  // open file
+  int ncid;
+  open_icon_file ( &ncid, filename );
+
+  // get number of cells and vertices
+  int dim_id;
+  size_t ncells, nvertices;
+  handle_error(nc_inq_dimid(ncid, "cell", &dim_id));
+  handle_error(nc_inq_dimlen(ncid, dim_id, &ncells));
+  handle_error(nc_inq_dimid(ncid, "vertex", &dim_id));
+  handle_error(nc_inq_dimlen(ncid, dim_id, &nvertices));
+
+  *nbr_cells = ncells;
+
+  // determine local range for cell and vertex data
+  size_t local_start_cell =
+    ((unsigned long)ncells * (unsigned long)comm_rank) /
+    (unsigned long)comm_size;
+  size_t num_local_cells =
+    ((unsigned long)ncells * (unsigned long)(comm_rank+1)) /
+    (unsigned long)comm_size - (unsigned long)local_start_cell;
+  size_t local_start_vertex =
+    ((unsigned long)nvertices * (unsigned long)comm_rank) /
+    (unsigned long)comm_size;
+  size_t num_local_vertices =
+    ((unsigned long)nvertices * (unsigned long)(comm_rank+1)) /
+    (unsigned long)comm_size - (unsigned long)local_start_vertex;
+
+  // read basic grid data (each process its individual part)
+  double * cell_lon = malloc(num_local_cells * sizeof(*cell_lon));
+  double * cell_lat = malloc(num_local_cells * sizeof(*cell_lat));
+  int * cell_mask = malloc(num_local_cells * sizeof(*cell_mask));
+  double * vertex_lon = malloc(num_local_vertices * sizeof(*vertex_lon));
+  double * vertex_lat = malloc(num_local_vertices * sizeof(*vertex_lat));
+  int * dist_vertex_of_cell =
+    malloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
+  int * dist_cells_of_vertex =
+    malloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
+  int varid;
+  handle_error(nc_inq_varid(ncid, "clon", &varid));
+  handle_error(nc_get_vara_double(ncid, varid, &local_start_cell,
+                                  &num_local_cells, cell_lon));
+  handle_error(nc_inq_varid(ncid, "clat", &varid));
+  handle_error(nc_get_vara_double(ncid, varid, &local_start_cell,
+                                  &num_local_cells, cell_lat));
+  handle_error(nc_inq_varid(ncid, "cell_sea_land_mask", &varid));
+  handle_error(nc_get_vara_int(ncid, varid, &local_start_cell,
+                               &num_local_cells, cell_mask));
+  handle_error(nc_inq_varid(ncid, "vlon", &varid));
+  handle_error(nc_get_vara_double(ncid, varid, &local_start_vertex,
+                                  &num_local_vertices, vertex_lon));
+  handle_error(nc_inq_varid(ncid, "vlat", &varid));
+  handle_error(nc_get_vara_double(ncid, varid, &local_start_vertex,
+                                  &num_local_vertices, vertex_lat));
+  {
+    int * buffer =
+      malloc(MAX(3*num_local_cells, 6*num_local_vertices) * sizeof(*buffer));
+    size_t tmp_start[2], tmp_count[2];
+    tmp_start[0] = 0, tmp_start[1] = local_start_cell;
+    tmp_count[0] = 3, tmp_count[1] = num_local_cells;
+    handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+    handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+    for (int i = 0; i < num_local_cells; ++i)
+      for (int j = 0; j < 3; ++j)
+        dist_vertex_of_cell[i * 3 + j] = buffer[i + j * num_local_cells];
+    tmp_start[0] = 0, tmp_start[1] = local_start_vertex;
+    tmp_count[0] = 6, tmp_count[1] = num_local_vertices;
+    handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
+    handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+    for (int i = 0; i < num_local_vertices; ++i)
+      for (int j = 0; j < 6; ++j)
+        dist_cells_of_vertex[i * 6 + j] = buffer[i + j * num_local_vertices];
+    free(buffer);
+
+    // adjust for c indices
+    for (int i = 0; i < num_local_cells * 3; ++i)
+      if (dist_vertex_of_cell[i] > 0) dist_vertex_of_cell[i]--;
+    for (int i = 0; i < num_local_vertices * 6; ++i) dist_cells_of_vertex[i]--;
+  }
+
+  close_icon_file(ncid);
+
+  // determine required vertices for core cells
+  int num_core_vertices = num_local_cells * 3;
+  int * core_vertices = malloc(num_core_vertices * sizeof(*core_vertices));
+  {
+    memcpy(core_vertices, dist_vertex_of_cell,
+           num_core_vertices * sizeof(*core_vertices));
+    yac_quicksort_index(core_vertices, num_core_vertices, NULL);
+    yac_remove_duplicates_int(core_vertices, &num_core_vertices);
+    core_vertices =
+      realloc(core_vertices, num_core_vertices * sizeof(*core_vertices));
+  }
+
+  // get cells_of_vertex for core vertices and compute dist_vertex_owner
+  int * cells_of_vertex_core =
+    malloc(num_core_vertices * 6 * sizeof(*cells_of_vertex_core));
+  int * dist_vertex_owner =
+    malloc(num_local_vertices * sizeof(*dist_vertex_owner));
+  {
+    int * send_count = calloc(comm_size, sizeof(*send_count));
+    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+
+    for (int i = 0; i < num_core_vertices; ++i)
+      send_count[((unsigned long)(core_vertices[i]) *
+                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
+                 (unsigned long)nvertices]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = malloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    send_displ[0] = 0;
+    recv_displ[0] = 0;
+    for (int i = 1; i < comm_size; ++i) {
+      send_displ[i] = send_displ[i-1] + send_count[i-1];
+      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    }
+
+    int num_core_vertices_remote = 0;
+    for (int i = 0; i < comm_size; ++i)
+      num_core_vertices_remote += recv_count[i];
+
+    int * remote_vertex_buffer =
+      malloc(num_core_vertices_remote * sizeof(*remote_vertex_buffer));
+
+    MPI_Alltoallv(core_vertices, send_count, send_displ, MPI_INT,
+                  remote_vertex_buffer, recv_count, recv_displ, MPI_INT, comm);
+
+    for (int i = 0; i < num_local_vertices; ++i) dist_vertex_owner[i] = -1;
+
+    for (int i = 0, j = 0; i < comm_size; ++i)
+      for (int k = 0; k < recv_count[i]; ++k, ++j)
+        dist_vertex_owner[remote_vertex_buffer[j] - local_start_vertex] = i;
+
+    int * send_cell_of_vertex =
+      malloc(num_core_vertices_remote * 6 * sizeof(*send_cell_of_vertex));
+
+    for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
+      for (int j = 0; j < recv_count[i]; ++j, ++l) {
+        int idx = remote_vertex_buffer[l] - local_start_vertex;
+        for (int k = 0; k < 6; ++k, ++m)
+          send_cell_of_vertex[m] = dist_cells_of_vertex[idx * 6 + k];
+      }
+    }
+    free(dist_cells_of_vertex);
+
+    for (int i = 0; i < comm_size; ++i) {
+      send_count[i] *= 6;
+      send_displ[i] *= 6;
+      recv_count[i] *= 6;
+      recv_displ[i] *= 6;
+    }
+
+    MPI_Alltoallv(send_cell_of_vertex, recv_count, recv_displ, MPI_INT,
+                  cells_of_vertex_core, send_count, send_displ, MPI_INT, comm);
+
+    free(send_cell_of_vertex);
+    free(remote_vertex_buffer);
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+  }
+
+  // determine halo cells
+  int * halo_cells;
+  int num_halo_cells = 0;
+  {
+    int * tmp_cells = cells_of_vertex_core;
+    int num_tmp_cells = num_core_vertices * 6;
+
+    yac_quicksort_index(tmp_cells, num_tmp_cells, NULL);
+    yac_remove_duplicates_int(tmp_cells, &num_tmp_cells);
+
+    if ((num_tmp_cells > 0) && (tmp_cells[0] == -1)) {
+      num_tmp_cells--;
+      tmp_cells++;
+    }
+
+    halo_cells = malloc((num_tmp_cells - num_local_cells) * sizeof(*halo_cells));
+
+    int i = 0;
+    for (; i < num_tmp_cells && tmp_cells[i] < local_start_cell; ++i)
+      halo_cells[num_halo_cells++] = tmp_cells[i];
+    i += num_local_cells;
+    for (; i < num_tmp_cells; ++i) halo_cells[num_halo_cells++] = tmp_cells[i];
+
+    assert(num_halo_cells == num_tmp_cells - num_local_cells);
+
+    free(cells_of_vertex_core);
+  }
+
+  // determine all vertices and get coordinates of halo cells
+  int num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
+  int * all_cell_to_vertex;
+  int * all_local_vertices = realloc(core_vertices, num_all_local_vertices *
+                                     sizeof(*all_local_vertices));
+  cell_lon = realloc(cell_lon, (num_local_cells + num_halo_cells) *
+                     sizeof(*cell_lon));
+  cell_lat = realloc(cell_lat, (num_local_cells + num_halo_cells) *
+                     sizeof(*cell_lat));
+  cell_mask = realloc(cell_mask, (num_local_cells + num_halo_cells) *
+                      sizeof(*cell_mask));
+  {
+    int * send_count = calloc(comm_size, sizeof(*send_count));
+    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+
+    for (int i = 0; i < num_halo_cells; ++i)
+      send_count[((unsigned long)(halo_cells[i]) *
+                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
+                 (unsigned long)ncells]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = malloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    send_displ[0] = 0;
+    recv_displ[0] = 0;
+    for (int i = 1; i < comm_size; ++i) {
+      send_displ[i] = send_displ[i-1] + send_count[i-1];
+      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    }
+
+    int num_halo_cells_remote = 0;
+    for (int i = 0; i < comm_size; ++i)
+      num_halo_cells_remote += recv_count[i];
+
+    int * remote_halo_cell_buffer =
+      malloc(num_halo_cells_remote * sizeof(*remote_halo_cell_buffer));
+
+    MPI_Alltoallv(halo_cells, send_count, send_displ, MPI_INT,
+                  remote_halo_cell_buffer, recv_count, recv_displ, MPI_INT,
+                  comm);
+
+    int * send_halo_cell_vertices =
+      malloc(num_halo_cells_remote * 3 * sizeof(*send_halo_cell_vertices));
+    double * send_cell_lon =
+      malloc(num_halo_cells_remote * sizeof(*send_cell_lon));
+    double * send_cell_lat =
+      malloc(num_halo_cells_remote * sizeof(*send_cell_lat));
+    int * send_cell_mask =
+      malloc(num_halo_cells_remote * sizeof(*send_cell_mask));
+
+    for (int i = 0, l = 0, m = 0; i < comm_size; ++i) {
+      for (int j = 0; j < recv_count[i]; ++j, ++l) {
+        int idx = remote_halo_cell_buffer[l] - local_start_cell;
+        for (int k = 0; k < 3; ++k, ++m)
+          send_halo_cell_vertices[m] = dist_vertex_of_cell[idx * 3 + k];
+        send_cell_lon[l] = cell_lon[idx];
+        send_cell_lat[l] = cell_lat[idx];
+        send_cell_mask[l] = cell_mask[idx];
+      }
+    }
+
+    MPI_Alltoallv(send_cell_lon, recv_count, recv_displ, MPI_DOUBLE,
+                  cell_lon + num_local_cells, send_count, send_displ,
+                  MPI_DOUBLE, comm);
+    MPI_Alltoallv(send_cell_lat, recv_count, recv_displ, MPI_DOUBLE,
+                  cell_lat + num_local_cells, send_count, send_displ,
+                  MPI_DOUBLE, comm);
+    MPI_Alltoallv(send_cell_mask, recv_count, recv_displ, MPI_INT,
+                  cell_mask + num_local_cells, send_count, send_displ,
+                  MPI_INT, comm);
+
+    for (int i = 0; i < comm_size; ++i) {
+      send_count[i] *= 3;
+      send_displ[i] *= 3;
+      recv_count[i] *= 3;
+      recv_displ[i] *= 3;
+    }
+
+    all_cell_to_vertex =
+      realloc(dist_vertex_of_cell, (num_local_cells + num_halo_cells) * 3 *
+              sizeof(*all_cell_to_vertex));
+
+    MPI_Alltoallv(send_halo_cell_vertices, recv_count, recv_displ, MPI_INT,
+                  all_cell_to_vertex + num_local_cells * 3, send_count,
+                  send_displ, MPI_INT, comm);
+
+    memcpy(all_local_vertices + num_core_vertices,
+           all_cell_to_vertex + num_local_cells * 3,
+           num_halo_cells * 3 * sizeof(*all_local_vertices));
+
+    free(send_cell_mask);
+    free(send_cell_lat);
+    free(send_cell_lon);
+    free(send_halo_cell_vertices);
+    free(remote_halo_cell_buffer);
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+
+    yac_quicksort_index(all_local_vertices, num_all_local_vertices, NULL);
+    yac_remove_duplicates_int(all_local_vertices, &num_all_local_vertices);
+  }
+
+  // determine owner and coordinates for all vertices
+  double * all_vertex_lon =
+    malloc(num_all_local_vertices * sizeof(*all_vertex_lon));
+  double * all_vertex_lat =
+    malloc(num_all_local_vertices * sizeof(*all_vertex_lat));
+  int * all_local_vertices_owner =
+    malloc(num_all_local_vertices * sizeof(*all_local_vertices_owner));
+  {
+    int * send_count = calloc(comm_size, sizeof(*send_count));
+    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+
+    for (int i = 0; i < num_all_local_vertices; ++i)
+      send_count[((unsigned long)(all_local_vertices[i]) *
+                  (unsigned long)comm_size + (unsigned long)comm_size - 1) /
+                 (unsigned long)nvertices]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = malloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    send_displ[0] = 0;
+    recv_displ[0] = 0;
+    for (int i = 1; i < comm_size; ++i) {
+      send_displ[i] = send_displ[i-1] + send_count[i-1];
+      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    }
+
+    int num_all_local_vertices_remote = 0;
+    for (int i = 0; i < comm_size; ++i)
+      num_all_local_vertices_remote += recv_count[i];
+
+    int * remote_vertex_buffer =
+      malloc(num_all_local_vertices_remote * sizeof(*remote_vertex_buffer));
+
+    MPI_Alltoallv(all_local_vertices, send_count, send_displ, MPI_INT,
+                  remote_vertex_buffer, recv_count, recv_displ, MPI_INT, comm);
+
+    int * send_vertex_owner = remote_vertex_buffer;
+    double * send_vertex_lon =
+      malloc(num_all_local_vertices_remote * sizeof(*send_vertex_lon));
+    double * send_vertex_lat =
+      malloc(num_all_local_vertices_remote * sizeof(*send_vertex_lat));
+
+    for (int i = 0, l = 0; i < comm_size; ++i) {
+      for (int j = 0; j < recv_count[i]; ++j, ++l) {
+        int idx = remote_vertex_buffer[l] - local_start_vertex;
+        send_vertex_owner[l] = dist_vertex_owner[idx];
+        send_vertex_lon[l] = vertex_lon[idx];
+        send_vertex_lat[l] = vertex_lat[idx];
+      }
+    }
+
+    free(dist_vertex_owner);
+    free(vertex_lon);
+    free(vertex_lat);
+
+    MPI_Alltoallv(send_vertex_owner, recv_count, recv_displ, MPI_INT,
+                  all_local_vertices_owner, send_count, send_displ, MPI_INT,
+                  comm);
+    MPI_Alltoallv(send_vertex_lon, recv_count, recv_displ, MPI_DOUBLE,
+                  all_vertex_lon, send_count, send_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(send_vertex_lat, recv_count, recv_displ, MPI_DOUBLE,
+                  all_vertex_lat, send_count, send_displ, MPI_DOUBLE, comm);
+
+    free(send_vertex_lat);
+    free(send_vertex_lon);
+    free(send_vertex_owner);
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+  }
+
+  // convert global ids within all_cell_to_vertex into local ids
+  {
+    int * permutation =
+      malloc(3 * (num_local_cells + num_halo_cells) * sizeof(*permutation));
+    for (int i = 0; i < 3 * (num_local_cells + num_halo_cells); ++i)
+      permutation[i] = i;
+
+    yac_quicksort_index(
+      all_cell_to_vertex, (num_local_cells + num_halo_cells) * 3, permutation);
+
+    for (int i = 0, j = 0; i < (num_local_cells + num_halo_cells) * 3; ++i) {
+      while (all_local_vertices[j] != all_cell_to_vertex[i]) ++j;
+      all_cell_to_vertex[i] = j;
+    }
+
+    yac_quicksort_index(permutation, (num_local_cells + num_halo_cells) * 3,
+                        all_cell_to_vertex);
+
+    free(permutation);
+  }
+
+  *nbr_vertices = num_all_local_vertices;
+  *nbr_cells = num_local_cells + num_halo_cells;
+
+  *num_vertices_per_cell =
+    malloc((num_local_cells + num_halo_cells) * sizeof(**num_vertices_per_cell));
+  for (int i = 0; i < num_local_cells + num_halo_cells; ++i)
+    (*num_vertices_per_cell)[i] = 3;
+
+  *cell_to_vertex = all_cell_to_vertex;
+
+  *global_cell_ids =
+    malloc((num_local_cells + num_halo_cells) * sizeof(**global_cell_ids));
+  for (int i = 0; i < num_local_cells; ++i)
+    (*global_cell_ids)[i] = local_start_cell + i;
+  memcpy(*global_cell_ids + num_local_cells, halo_cells,
+         num_halo_cells * sizeof(*halo_cells));
+  *global_vertex_ids = realloc(all_local_vertices, num_all_local_vertices *
+                               sizeof(*all_local_vertices));
+
+  *cell_owner =
+    malloc((num_local_cells + num_halo_cells) * sizeof(**cell_owner));
+  for (int i = 0; i < num_local_cells; ++i)
+    (*cell_owner)[i] = -1;
+  for (int i = 0; i < num_halo_cells; ++i)
+    (*cell_owner)[num_local_cells + i] =
+      ((unsigned long)(halo_cells[i]) * (unsigned long)comm_size +
+      (unsigned long)comm_size - 1) / (unsigned long)ncells;
+  free(halo_cells);
+
+  for (int i = 0; i < num_all_local_vertices; ++i)
+    if (all_local_vertices_owner[i] == comm_rank)
+      all_local_vertices_owner[i] = -1;
+  *vertex_owner = all_local_vertices_owner;
+
+  *x_vertices = all_vertex_lon;
+  *y_vertices = all_vertex_lat;
+  *x_cells = cell_lon;
+  *y_cells = cell_lat;
+  *cell_msk = cell_mask;
+}
+#endif // USE_MPI
 
 struct grid * read_icon_grid (char * filename) {
 
@@ -539,12 +991,11 @@ static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen )
 
 static void handle_error(int status)
 {
+  if (status == NC_NOERR) return;
   const char *err_string;
   err_string = nc_strerror(status);
   printf ( "%s \n", err_string );
-  if (status != NC_NOERR) {
-    exit(EXIT_FAILURE);
-  }
+  exit(EXIT_FAILURE);
 }
 
-#endif
+#endif // HAVE_C_NETCDF

@@ -247,6 +247,7 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
 	tests/test_communicator_local_fail.sh                \
+	tests/test_read_icon_parallel.sh                     \
         examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
         util/serialrun],[chmod a+x "$ac_file"])
