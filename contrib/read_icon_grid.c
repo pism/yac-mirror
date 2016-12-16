@@ -19,14 +19,12 @@ static void get_icon_vertices ( int ncid,
                                 int *vertex_type,  // data type for vertex coordinates
                                 void **vertex_lon, // longitude of vertex coordinates
                                 void **vertex_lat, // latitude of vertex coordinates
-                                int  **vertex_idx, // indices of vertex coordinates
                                 size_t *nbr_vertices );
 
 static void get_icon_cell_center ( int ncid,
                                    int *cell_type,  // data type for cell coordinates
                                    void **cell_lon, // longitude of cell coordinates
                                    void **cell_lat, // latitude of cell coordinates
-                                   int  **cell_idx, // indices of cell coordinates
                                    size_t *nbr_cells );
 
 static void get_icon_cell_mask ( int ncid,
@@ -62,7 +60,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
       size_t temp_nbr_vertices;
       int vertex_type;
 
-      get_icon_vertices ( ncid, &vertex_type, &temp_vertex_lon, &temp_vertex_lat, NULL, &temp_nbr_vertices );
+      get_icon_vertices ( ncid, &vertex_type, &temp_vertex_lon, &temp_vertex_lat, &temp_nbr_vertices );
 
       *nbr_vertices = temp_nbr_vertices;
 
@@ -92,7 +90,7 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
       size_t temp_nbr_cells;
       int cell_type;
 
-      get_icon_cell_center ( ncid, &cell_type, &temp_cell_lon, &temp_cell_lat, NULL, &temp_nbr_cells );
+      get_icon_cell_center ( ncid, &cell_type, &temp_cell_lon, &temp_cell_lat, &temp_nbr_cells );
 
       *nbr_cells = temp_nbr_cells;
 
@@ -219,14 +217,12 @@ static void get_icon_vertices ( int ncid,
                                 int  *vertex_type,
                                 void **vertex_lon,
                                 void **vertex_lat,
-                                int  **vertex_idx,
                                 size_t *nbr_vertices ) {
 
   int status;
 
   int glat_id;                        // Various NetCDF IDs
   int glon_id;
-  int idx_id;
 
   int glon_ndims;                     // number of dimensions in file
   int glat_ndims;
@@ -243,9 +239,6 @@ static void get_icon_vertices ( int ncid,
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_varid (ncid, "vlat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "vertex_index", &idx_id);
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
@@ -318,12 +311,6 @@ static void get_icon_vertices ( int ncid,
 
   }
 
-  if (vertex_idx != NULL) {
-     *vertex_idx = ( int * ) malloc ( *nbr_vertices * sizeof ( int   ) );
-     status = nc_get_vara_int (ncid, idx_id, &start, nbr_vertices, (*vertex_idx));
-     if (status != NC_NOERR) handle_error(status);
-  }
-
   *vertex_type = glon_type;
 }
 
@@ -333,14 +320,12 @@ static void get_icon_cell_center ( int ncid,
                                    int  *cell_type,
                                    void **cell_lon,
                                    void **cell_lat,
-                                   int  **cell_idx,
                                    size_t *nbr_cells ) {
 
   int status;
 
   int glat_id;                        // Various NetCDF IDs
   int glon_id;
-  int idx_id;
 
   int glon_ndims;                     // number of dimensions in file
   int glat_ndims;
@@ -357,9 +342,6 @@ static void get_icon_cell_center ( int ncid,
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_varid (ncid, "clat", &glat_id);
-  if (status != NC_NOERR) handle_error(status);
-
-  status = nc_inq_varid (ncid, "cell_index", &idx_id);
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_var (ncid, glon_id, 0, &glon_type, &glon_ndims, glon_dimids, &nbr_atts);
@@ -430,12 +412,6 @@ static void get_icon_cell_center ( int ncid,
 
     exit(EXIT_FAILURE);
 
-  }
-
-  if (cell_idx != NULL) {
-     *cell_idx = ( int * ) malloc ( *nbr_cells * sizeof ( int ) );
-     status = nc_get_vara_int (ncid, idx_id, &start, nbr_cells, (*cell_idx));
-     if (status != NC_NOERR) handle_error(status);
   }
 
   *cell_type = glon_type;
