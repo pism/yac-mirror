@@ -197,48 +197,35 @@ struct search_data_fixed {
 static void
 do_search_continue_fixed(void * user_data,
                          int * global_ids_to_remove,
-                         unsigned num_global_ids) {
+                         unsigned num_global_ids_to_remove) {
 
-   struct search_data_fixed * data;
+   struct search_data_fixed * data = user_data;
 
-   data = user_data;
+   if (num_global_ids_to_remove > 0) {
 
-   unsigned i, j, new_num_points, new_num_interpolated_points;
+      unsigned new_num_points = data->num_points;
+      int * remaining_points;
+      yac_remove_points(data->global_ids, &new_num_points, global_ids_to_remove,
+                        num_global_ids_to_remove, &remaining_points);
 
-   if (num_global_ids > 0) {
-
-      new_num_interpolated_points = *(data->num_interpolated_points);
-
-      // remove points from global ids array, that are interpolated by
-      // other source processes
-      for (i = 0, new_num_points = 0; i < data->num_points; ++i) {
-
-         for (j = 0; j < num_global_ids; ++j)
-            if (global_ids_to_remove[j] == data->global_ids[i])
-               break;
-
-         // if the current point is not to be removed
-         if (j >= num_global_ids) {
-
-            if (i == new_num_points) {
-               ++new_num_points;
-               continue;
-            }
-
-            data->global_ids[new_num_points] = data->global_ids[i];
-            if (data->x_coordinates != NULL)
-               data->x_coordinates[new_num_points] = data->x_coordinates[i];
-            if (data->y_coordinates != NULL)
-               data->y_coordinates[new_num_points] = data->y_coordinates[i];
-
-            ++new_num_points;
-
-         } else if (i < *(data->num_interpolated_points))
-            --new_num_interpolated_points;
+      if ((data->x_coordinates != NULL) && (data->y_coordinates != NULL)) {
+        for (unsigned i = 0; i < new_num_points; ++i) {
+          int idx = remaining_points[i];
+          data->x_coordinates[i] = data->x_coordinates[idx];
+          data->y_coordinates[i] = data->y_coordinates[idx];
+        }
+      } else if (data->x_coordinates != NULL) {
+        for (unsigned i = 0; i < new_num_points; ++i)
+          data->x_coordinates[i] = data->x_coordinates[remaining_points[i]];
+      } else if (data->y_coordinates != NULL) {
+        for (unsigned i = 0; i < new_num_points; ++i)
+          data->y_coordinates[i] = data->y_coordinates[remaining_points[i]];
       }
 
-      *(data->num_interpolated_points) = new_num_interpolated_points;
+      *(data->num_interpolated_points) -= data->num_points - new_num_points;
       data->num_points = new_num_points;
+
+      free(remaining_points);
    }
 
    struct interpolation_method_fixed * method_fixed;
