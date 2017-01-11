@@ -204,7 +204,13 @@ int main (void) {
 
       double send_buffer[9];
 
-      yac_execute_interpolation_plan_element(interpolation_plan_element_stack, NULL, send_buffer);
+      yac_execute_interpolation_plan_element(
+        interpolation_plan_element_stack, NULL, send_buffer);
+
+      struct interpolation_method_data_request data_request_;
+      struct interpolation_method_data_request * data_request = &data_request_;
+      yac_get_source_exchange_data_interpolation_method(
+        interpolation_method_stack, &data_request, 1);
 
       //---------------------------------
       // testing results of interpolation
@@ -218,6 +224,7 @@ int main (void) {
       // cleanup
       //---------------
 
+      delete_interpolation_method_data_request_stack(data_request, 1);
       yac_delete_interpolation_method(method_fixed);
 
       for (i = 0; i < sizeof(interpolation_plan_element_stack) /
@@ -412,6 +419,12 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
+      struct interpolation_method_data_request data_request_[2];
+      struct interpolation_method_data_request * data_request = data_request_;
+
+      yac_get_source_exchange_data_interpolation_method(
+         method_stack, &data_request, 1);
+
       double ref_out_data[12] = {0.5,5.5,1.5,6.5,2.5,7.5,3.5,8.5,
                                  fixed_value,fixed_value,
                                  fixed_value,fixed_value};
@@ -440,6 +453,7 @@ int main (void) {
             yac_free_interpolation_plan_element(plan_stack[i]);
             free(plan_stack[i]);
          }
+      delete_interpolation_method_data_request_stack(data_request, 1);
 
       yac_free_points(points_src+0);
       yac_free_points(points_src+1);
@@ -695,6 +709,13 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
+      struct interpolation_method_data_request data_request_[2];
+      struct interpolation_method_data_request * data_request[2][1] = {{data_request_+0},
+                                                                       {data_request_+1}};
+
+      yac_get_source_exchange_data_interpolation_method(method_stack[0], data_request[0], 1);
+      yac_get_source_exchange_data_interpolation_method(method_stack[1], data_request[1], 1);
+
       unsigned ref_num_interpolated_points[2] = {0,8};
       double ref_out_data[8] = {2*fixed_value,2*fixed_value,
                                 2*fixed_value,2*fixed_value,
@@ -728,6 +749,7 @@ int main (void) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
+         delete_interpolation_method_data_request_stack(data_request[j][0], 1);
       }
 
       yac_coupling_field_delete(field_src[0]);
@@ -1562,12 +1584,20 @@ int main (void) {
       double send_buffer[4][1] = {{-1},{-1},{-1},{-1}};
 
       for (i = 0; i < 4; ++i)
-         yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
-                                            NULL, send_buffer[i]);
+         yac_execute_interpolation_plan_element(
+            interpolation_plan_element_stack[i], NULL, send_buffer[i]);
 
       //---------------------------------
       // testing results of interpolation
       //---------------------------------
+
+      struct interpolation_method_data_request data_request_[4];
+      struct interpolation_method_data_request * data_request[4][1] =
+        {{data_request_+0}, {data_request_+1}, {data_request_+2}, {data_request_+3}};
+
+      for (i = 0; i < 4; ++i)
+         yac_get_source_exchange_data_interpolation_method(
+            interpolation_method_stack[i], data_request[i], 1);
 
       unsigned num_no_interp = 0, num_fixed = 0;
       for (i = 0; i < 4; ++i)
@@ -1588,12 +1618,14 @@ int main (void) {
       for (i = 0; i < 4; ++i)
          yac_delete_interpolation_method(method_fixed[i]);
 
-      for (j = 0; j < 4; ++j)
+      for (j = 0; j < 4; ++j) {
          for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
          }
+         delete_interpolation_method_data_request_stack(data_request[j][0], 1);
+      }
 
       for (i = 0; i < 4; ++i)
          yac_coupling_field_delete(field[i]);
