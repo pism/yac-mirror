@@ -262,6 +262,29 @@ void yac_exchange_results(struct interpolation_method * method,
                           void * user_data);
 
 /**
+ * utility routine for interpolation methods
+ * moves entries from global_ids that are in global_ids_to_remove to the end of
+ * global_ids while remaining the original order
+ *
+ * @param[in,out] global_ids               array containing global indices
+ * @param[in,out] num_global_ids           number of entries in global_ids, is
+ *                                         changed by this routine to the number
+ *                                         of remaining global_ids
+ * @param[in]     global_ids_to_remove     global ids that need to be removed
+ *                                         from global_ids
+ * @param[in]     num_global_ids_to_remove number of entries in
+ *                                         global_ids_to_remove
+ * @param[out]    remaining_points         positions all all points that remain
+ *                                         in global_ids
+ *
+ * @remark the user is responsible for freeing remaining_points
+ */
+void yac_remove_points(int * global_ids, unsigned * num_global_ids,
+                       int * global_ids_to_remove,
+                       unsigned num_global_ids_to_remove,
+                       int ** remaining_points);
+
+/**
  * This routine is only needed by some tests that need to reset the internal
  * state of interpolation method at the end of each test.
  * In addition it is used by \ref yac_finalize to free the memory stored

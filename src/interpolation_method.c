@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 #include "interpolation_method.h"
 #include "communicator.h"
@@ -487,4 +488,35 @@ void yac_delete_interpolation_method(struct interpolation_method * method) {
    }
 
    method->vtable->delete(method);
+}
+
+void yac_remove_points(int * global_ids, unsigned * num_global_ids,
+                       int * global_ids_to_remove,
+                       unsigned num_global_ids_to_remove,
+                       int ** remaining_points) {
+
+  // sort global ids
+  yac_quicksort_index(global_ids_to_remove, num_global_ids_to_remove, NULL);
+
+  unsigned old_num_global_ids = *num_global_ids;
+
+  int * permutation = malloc(old_num_global_ids * sizeof(*permutation));
+  for (unsigned i = 0; i < old_num_global_ids; ++i) permutation[i] = i;
+  yac_quicksort_index(global_ids, old_num_global_ids, permutation);
+
+  unsigned new_num_global_ids = old_num_global_ids;
+  for (unsigned i = 0, j = 0; i < old_num_global_ids; ++i) {
+    while ((j < (num_global_ids_to_remove - 1)) &&
+           (global_ids_to_remove[j] < global_ids[i])) ++j;
+
+    if (global_ids_to_remove[j] == global_ids[i]) {
+      permutation[i] = INT_MAX;
+      new_num_global_ids--;
+    }
+  }
+
+  yac_quicksort_index(permutation, old_num_global_ids, global_ids);
+
+  *remaining_points = permutation;
+  *num_global_ids = new_num_global_ids;
 }
