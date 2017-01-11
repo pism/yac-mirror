@@ -370,63 +370,55 @@ static void
 remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
                struct search_data_avg * data) {
 
-   unsigned i, j;
-
    if (num_points_to_be_removed > 0) {
 
-      unsigned new_num_points, new_num_interpolated_points;
+      unsigned new_num_points = data->num_points;
+      int * remaining_points;
+      yac_remove_points(data->global_ids, &new_num_points,
+                        global_ids_to_be_removed, num_points_to_be_removed,
+                        &remaining_points);
 
-      unsigned * new_compact_tgt_to_src_deps;
-      unsigned new_num_tgt_to_src_deps = 0;;
-      unsigned * new_num_src_per_tgt;
+      unsigned new_num_interpolated_points = 0;
+      unsigned * new_compact_tgt_to_src_deps =
+        malloc(
+          yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
+                                         sizeof(*new_compact_tgt_to_src_deps));
+      unsigned new_num_tgt_to_src_deps = 0;
+      unsigned * new_num_src_per_tgt =
+        malloc(*(data->num_interpolated_points) * sizeof(*new_num_src_per_tgt));
 
-      new_compact_tgt_to_src_deps = malloc(yac_get_total_num_dependencies(*(data->compact_tgt_to_src)) *
-                                           sizeof(*new_compact_tgt_to_src_deps));
-      new_num_src_per_tgt = malloc(data->num_points * sizeof(*new_num_src_per_tgt));
-   
-      new_num_interpolated_points = *(data->num_interpolated_points);
+      for (unsigned i = 0; i < new_num_points; ++i) {
 
-      // remove points, which are interpolated by other source processes
-      for (i = 0, new_num_points = 0; i < data->num_points; ++i) {
+        int idx = remaining_points[i];
 
-         for (j = 0; j < num_points_to_be_removed; ++j)
-            if (global_ids_to_be_removed[j] == data->global_ids[i])
-               break;
+        if (i != idx) {
 
-         // if the current point is not to be removed
-         if (j >= num_points_to_be_removed) {
+           data->x_coordinates[i] = data->x_coordinates[idx];
+           data->y_coordinates[i] = data->y_coordinates[idx];
 
-            // if no points have been removed yet -> the order in the arrays global_ids
-            // x_coordinates and y_coordinates is still correct to this point
-            if (i != new_num_points) {
+           // only for points that can be interpolated the target to subdomain
+           // information is available
+           if (idx < *(data->num_interpolated_points))
+              data->tgt_to_subdomain[i] = data->tgt_to_subdomain[idx];
+        }
 
-               data->global_ids[new_num_points] = data->global_ids[i];
-               data->x_coordinates[new_num_points] = data->x_coordinates[i];
-               data->y_coordinates[new_num_points] = data->y_coordinates[i];
-
-               // only for points that can be interpolated the target to subdomain
-               // information is available
-               if (i < *(data->num_interpolated_points))
-                  data->tgt_to_subdomain[new_num_points] = data->tgt_to_subdomain[i];
-            }
-
-            // copy the target to source point dependencies for the current target point
-            if (i < *(data->num_interpolated_points)) {
-               memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
-                      yac_get_dependencies_of_element(*(data->compact_tgt_to_src),i),
-                      data->compact_tgt_to_src->num_deps_per_element[i] *
-                      sizeof(*new_compact_tgt_to_src_deps));
-               new_num_tgt_to_src_deps += data->compact_tgt_to_src->num_deps_per_element[i];
-               new_num_src_per_tgt[new_num_points] =
-                  data->compact_tgt_to_src->num_deps_per_element[i];
-            }
-            ++new_num_points;
-
-         // if a point is to be removed that could be interpolated by
-         // this process
-         } else if (i < *(data->num_interpolated_points))
-            --new_num_interpolated_points;
+        // copy the target to source point dependencies for the current target
+        // point
+        if (idx < *(data->num_interpolated_points)) {
+           memcpy(new_compact_tgt_to_src_deps + new_num_tgt_to_src_deps,
+                  yac_get_dependencies_of_element(*(data->compact_tgt_to_src),
+                                                  idx),
+                  data->compact_tgt_to_src->num_deps_per_element[idx] *
+                  sizeof(*new_compact_tgt_to_src_deps));
+           new_num_tgt_to_src_deps +=
+              data->compact_tgt_to_src->num_deps_per_element[idx];
+           new_num_src_per_tgt[i] =
+              data->compact_tgt_to_src->num_deps_per_element[idx];
+           new_num_interpolated_points++;
+        }
       }
+
+      free(remaining_points);
 
       // write back the data that was reduced by the points that are interpolated by
       // another source process
