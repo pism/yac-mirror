@@ -2045,48 +2045,44 @@ static void
 remove_points(unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
               struct intermediate_method_data * data) {
 
-   unsigned i, j;
+  if (num_points_to_be_removed == 0) return;
 
-   unsigned num_points;
-   int * put_to_front;
+  unsigned new_num_points = data->search_data.num_tgt_points;
+  int * remaining_points;
+  yac_remove_points(data->global_ids, &new_num_points,
+                    global_ids_to_be_removed, num_points_to_be_removed,
+                    &remaining_points);
 
-   if (num_points_to_be_removed == 0) return;
+  unsigned new_num_interpolated_points = 0;
 
-   num_points = data->search_data.num_tgt_points;
-   put_to_front = calloc(num_points, sizeof(*put_to_front));
+  int idx = (new_num_points > 0)?(remaining_points[0]):(-1);
+  for (unsigned i = 0, j = 0; i < data->search_data.num_tgt_points; ++i) {
 
-   for (i = 0; i < num_points; ++i)
-      for (j = 0; j < num_points_to_be_removed; ++j)
-         put_to_front[i] |= data->search_data.tgt_point_data[i].global_id ==
-                            global_ids_to_be_removed[j];
+    if (i == idx) {
 
-   unsigned new_num_interpolated_points = data->num_interpolated_points[0];
+      if (i != j) {
+        data->x_coordinates[j] = data->x_coordinates[idx];
+        data->y_coordinates[j] = data->y_coordinates[idx];
+        data->search_data.tgt_point_data[j] =
+          data->search_data.tgt_point_data[idx];
+      }
 
-   for (i = 0; i < data->num_interpolated_points[0]; ++i)
-      if (put_to_front[i])
-         new_num_interpolated_points--;
+      if (i < *(data->num_interpolated_points)) ++new_num_interpolated_points;
+      if (j < new_num_points - 1) idx = remaining_points[++j];
+    } else {
 
-   data->num_interpolated_points[0] = new_num_interpolated_points;
-
-   unsigned new_num_points = 0;
-
-   for (i = 0; i < num_points; ++i)
-      if ((put_to_front[i] = !put_to_front[i])) ++new_num_points;
-
-   reorder_points(data->global_ids, data->x_coordinates, data->y_coordinates,
-                  data->search_data.tgt_point_data, put_to_front, num_points,
-                  new_num_points);
-
-   free(put_to_front);
-
-   data->search_data.num_tgt_points = new_num_points;
-   for (i = new_num_points; i < num_points; ++i) {
+      // if a cell is to be removed
       free(data->search_data.tgt_point_data[i].results);
       free(data->search_data.tgt_point_data[i].local_cells);
-   }
-   data->search_data.tgt_point_data = realloc(data->search_data.tgt_point_data,
-                                               data->search_data.num_tgt_points *
-                                               sizeof(*(data->search_data.tgt_point_data)));
+    }
+  }
+
+  free(remaining_points);
+  *(data->num_interpolated_points) = new_num_interpolated_points;
+  data->search_data.num_tgt_points = new_num_points;
+  data->search_data.tgt_point_data =
+    realloc(data->search_data.tgt_point_data,
+            new_num_points * sizeof(*(data->search_data.tgt_point_data)));
 }
 
 /**
