@@ -638,55 +638,52 @@ static void
 remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
       struct search_data_patch * data ) {
 
-   unsigned i, j;
-
    if (num_cells_to_be_removed > 0) {
 
-      unsigned new_num_cells;
+      unsigned new_num_cells = data->num_cells;
+      int * remaining_cells;
+      yac_remove_points(data->global_ids, &new_num_cells,
+                        global_ids_to_be_removed, num_cells_to_be_removed,
+                        &remaining_cells);
 
       // remove cells, which are interpolated by other source processes
-      for (i = 0, new_num_cells = 0; i < data->num_cells; ++i) {
-
-         for (j = 0; j < num_cells_to_be_removed; ++j)
-            if (global_ids_to_be_removed[j] == data->global_ids[i])
-               break;
+      int idx = (new_num_cells > 0)?(remaining_cells[0]):(-1);
+      for (unsigned i = 0, j = 0; i < data->num_cells; ++i) {
 
          // if the current cell is not to be removed
-         if (j >= num_cells_to_be_removed) {
+         if (i == idx) {
 
             // if no cells have been removed yet -> the order in the arrays global_ids
             // x_coordinates and y_coordinates is still correct to this point
-            if (i != new_num_cells) {
+            if (i != j) {
 
-               data->weight_provenance[new_num_cells] = data->weight_provenance[i];
-
-               data->global_ids[new_num_cells] = data->global_ids[i];
-               data->x_coordinates[new_num_cells] = data->x_coordinates[i];
-               data->y_coordinates[new_num_cells] = data->y_coordinates[i];
-
+               data->weight_provenance[j] = data->weight_provenance[i];
+               data->x_coordinates[j] = data->x_coordinates[i];
+               data->y_coordinates[j] = data->y_coordinates[i];
             }
 
-            ++new_num_cells;
+            if (j < new_num_cells - 1) idx = remaining_cells[++j];
 
          } else {
 
             // if a cell is to be removed
 
-            for (j = 0; j < data->weight_provenance[i].num_overlaps; ++j )
-              yac_free_grid_cell(&(data->weight_provenance[i].overlaps[j].SourceCell));
+            for (unsigned j = 0; j < data->weight_provenance[i].num_overlaps;
+                 ++j)
+              yac_free_grid_cell(
+                &(data->weight_provenance[i].overlaps[j].SourceCell));
 
             data->weight_provenance[i].num_overlaps = 0;
 
-            if ( data->weight_provenance[i].overlaps != NULL )      free (data->weight_provenance[i].overlaps);
-            if ( data->weight_provenance[i].weight != NULL )        free (data->weight_provenance[i].weight);
-            if ( data->weight_provenance[i].servant_ranks != NULL ) free (data->weight_provenance[i].servant_ranks);
-
+            if (data->weight_provenance[i].overlaps != NULL)
+              free(data->weight_provenance[i].overlaps);
+            if (data->weight_provenance[i].weight != NULL)
+              free(data->weight_provenance[i].weight);
+            if (data->weight_provenance[i].servant_ranks != NULL)
+              free(data->weight_provenance[i].servant_ranks);
          }
       }
-
-      // write back the data that was reduced by the cells that are interpolated by
-      // another source process
-
+      free(remaining_cells);
       data->num_cells = new_num_cells;
    }
 }
