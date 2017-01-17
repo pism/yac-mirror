@@ -171,10 +171,4 @@ if (!(c)) {\
    abort ();\
 }
 
-#define ASSERT2(c, a, b) \
-if (!(c)) {\
-   fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
-   abort();\
-}
-
 #endif // UTILS_H

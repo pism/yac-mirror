@@ -57,35 +57,6 @@
 //! derived from a copy of MPI_COMM_WORLD in yac_init
 extern struct communicator * yac_world_comm;
 
-#ifdef USE_MPI
-
-
-/*  =======================================================================
-    Interfaces USE_MPI
-    ======================================================================= */
-
- /* -----------------------------------------------------------------------
-    - buffered send
-    ----------------------------------------------------------------------- */
-
- /** \example test_bsend.c
-  *
-  * These are some examples on how to use \ref yac_bsend.
-  */
-
-  int yac_bsend ( void *buf, int lenbuf, MPI_Datatype dtype,
-                 int dest, int tag, MPI_Comm comm );
-
- /**
-  * Ensures that all send operations done with \ref yac_bsend are completed.
-  * Afterwards, all memory allocated by yac_bsend is free'd.
-  * \remark The user must ensure that no asynchronous receive operations are
-  *         active when calling this routine. Otherwise, there is the
-  *         possibility for a deadlock.
-  */
-  void yac_finalize_bsend(void);
-#endif
-
 /* =======================================================================
    Macros
    ======================================================================= */
@@ -97,12 +68,6 @@ if (!(c)) {\
    fprintf(stderr, "### Assertion violation: %s in %s:%d\n",\
            #c, __FILE__, __LINE__);\
    abort ();\
-}
-
-#define ASSERT2(c, a, b) \
-if (!(c)) {\
-   fprintf(stderr, "### Assertion violation: %s (%s = %d, %s = %d) in %s:%d\n", #c, #a, a, #b, b, __FILE__, __LINE__);\
-   abort();\
 }
 
 #endif // YACPAR_H

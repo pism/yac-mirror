@@ -1,6 +1,5 @@
 test_PROGRAMS_ =                                    \
         test_area.x                                 \
-        test_bsend.x                                \
         test_bisection.x                            \
         test_cell_bnd_circle.x                      \
         test_cell_search.x                          \
@@ -92,7 +91,6 @@ endif
 
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
-        test_bsend.x                                   \
         test_bisection.x                               \
         test_cell_bnd_circle.x                         \
         test_cell_search.x                             \
@@ -192,8 +190,6 @@ test_clipping_x_SOURCES = test_clipping.c tests.c tests.h
 test_config_xml_x_SOURCES = test_config_xml.c tests.c tests.h
 
 test_partial_areas_x_SOURCES = test_partial_areas.c tests.c tests.h
-
-test_bsend_x_SOURCES = test_bsend.c tests.c tests.h
 
 test_bisection_x_SOURCES = test_bisection.c tests.c tests.h
 

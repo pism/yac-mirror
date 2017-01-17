@@ -2613,9 +2613,6 @@ static void comm_finalize_mpi() {
    msg_prio_stack_size = 0;
    curr_msg_prio_stack_pos = -1;
 
-   // ensure that all asynchronous send operations are complete
-   yac_finalize_bsend();
-
   /* -------------------------------------------------------------------
      Check MPI Finalization
      ------------------------------------------------------------------- */

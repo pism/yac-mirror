@@ -143,7 +143,6 @@ libyac_a_SOURCES =                              \
         yac_finterface.f90                      \
         yac_finalize.c                          \
         yac_redirstdout.c                       \
-        yac_send.c                              \
         yacpar.h                                \
         xml/config_xml.c                        \
         xml/config_xml.h                        \
