@@ -73,6 +73,8 @@ struct comm_message {
    unsigned src_rank;        //!< rank of the sender process
 };
 
+//! arguments: %communicator, user_data
+typedef void (*func_send_callback) (struct communicator *, struct comm_message, void *);
 //! function pointer used in \ref yac_comm_recv_callback \n arguments: %communicator, message, user_data
 typedef void (*func_recv_callback) (struct communicator *, struct comm_message, void *);
 //! function pointer used in \ref yac_comm_recv_callback \n arguments: %communicator, user_data

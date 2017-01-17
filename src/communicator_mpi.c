@@ -218,13 +218,26 @@ struct mpi_communicator_message {
 
    unsigned message_is_free;
 
-   func_recv_callback recv_callback;
-   func_recv_callback_cancel recv_callback_cancel;
+   enum {
+     SEND,
+     RECV,
+   } message_type;
+
+   union {
+      struct {
+         func_recv_callback func;
+         func_recv_callback_cancel func_cancel;
+      } recv;
+      struct {
+        func_send_callback func;
+      } send;
+   } callback;
+
    void * user_data;
+   struct comm_message message;
+   unsigned free_buffer;
 
    struct communicator * comm;
-
-   struct comm_message message;
 
    enum yac_message_priority priority;
    unsigned request_idx;
@@ -443,18 +456,16 @@ static void free_mpi_message(unsigned message_idx) {
    struct mpi_communicator * mpi_comm =
       (struct mpi_communicator*)(global_messages[message_idx].comm);
 
-   free(global_messages[message_idx].message.buffer);
-   for (unsigned i = 0;
-        i < mpi_comm->message_indices_size; ++i) {
+   if (global_messages[message_idx].free_buffer)
+      free(global_messages[message_idx].message.buffer);
+
+   for (unsigned i = 0; i < mpi_comm->message_indices_size; ++i) {
       if (mpi_comm->message_indices[i] == message_idx) {
          mpi_comm->message_indices[i] = -1;
          break;
       }
    }
    mpi_comm->num_open_messages--;
-   global_messages[message_idx].recv_callback = NULL;
-   global_messages[message_idx].recv_callback_cancel = NULL;
-   global_messages[message_idx].user_data = NULL;
    global_messages[message_idx].comm = NULL;
    global_messages[message_idx].message_is_free = 1 == 1;
    global_messages[message_idx].priority = -1;
@@ -488,17 +499,31 @@ static void deliver_callback_message(unsigned message_idx,
    struct mpi_communicator * mpi_comm =
       (struct mpi_communicator *)mpi_message->comm;
 
-   mpi_err_handler(MPI_Get_count(status,
-                                 get_mpi_datatype(mpi_message->message.type),
-                                 (int*)&(mpi_message->message.count)),
-                   mpi_comm->comm);
+   switch (mpi_message->message_type) {
 
-   if (mpi_message->message.src_rank == (unsigned)COMM_ANYSOURCE)
-      mpi_message->message.src_rank = status->MPI_SOURCE;
+      case (RECV):
+         mpi_err_handler(
+            MPI_Get_count(
+               status, get_mpi_datatype(mpi_message->message.type),
+               (int*)&(mpi_message->message.count)), mpi_comm->comm);
 
-   if (mpi_message->recv_callback != NULL)
-      mpi_message->recv_callback(mpi_message->comm, mpi_message->message,
-                                 mpi_message->user_data);
+         if (mpi_message->message.src_rank == (unsigned)COMM_ANYSOURCE)
+            mpi_message->message.src_rank = status->MPI_SOURCE;
+
+         if (mpi_message->callback.recv.func != NULL)
+            mpi_message->callback.recv.func(
+               mpi_message->comm, mpi_message->message, mpi_message->user_data);
+         break;
+      case (SEND):
+         if (mpi_message->callback.send.func != NULL)
+            mpi_message->callback.send.func(
+               mpi_message->comm, mpi_message->message, mpi_message->user_data);
+         break;
+      default:
+         yac_internal_abort_message(
+            "ERROR(deliver_callback_message): Invalid message type.",
+            __FILE__, __LINE__);
+   };
 
    free_mpi_message(message_idx);
 }
@@ -563,14 +588,11 @@ static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
          global_requests[i].global_message_idx[index] = -1;
 
          push_msg_prio_stack(i);
-
          deliver_callback_message(message_idx, &status);
-
          pop_msg_prio_stack();
+         delivered_a_message = 1;
 
          i = -1;
-
-         delivered_a_message = 1;
       }
    }
 
@@ -608,7 +630,7 @@ static void waitany_open_request(struct mpi_communicator * comm) {
 
    while (curr_num_open_messages == mpi_comm->num_open_messages) {
 
-      // if there are no open receives
+      // if there are no open send or receives
       if (!waitany_open_request_(mpi_comm->comm))
         yac_internal_abort_message(
           "ERROR(waitany_open_request): no open request", __FILE__, __LINE__);
@@ -754,14 +776,73 @@ static unsigned get_free_message_handle() {
    return i;
 }
 
+static void register_message_idx(struct mpi_communicator * mpi_comm,
+                                 unsigned message_idx) {
+
+   unsigned i;
+
+   for (i = 0; i < mpi_comm->message_indices_size; ++i)
+      if (mpi_comm->message_indices[i] == -1)
+         break;
+
+   if (i == mpi_comm->message_indices_size) {
+
+      mpi_comm->message_indices_size += 128;
+
+      mpi_comm->message_indices = realloc(mpi_comm->message_indices,
+                                          mpi_comm->message_indices_size *
+                                          sizeof(*(mpi_comm->message_indices)));
+
+      for (unsigned j = i + 1; j < mpi_comm->message_indices_size; ++j)
+         mpi_comm->message_indices[j] = -1;
+   }
+
+   mpi_comm->message_indices[i] = message_idx;
+   mpi_comm->num_open_messages++;
+}
+
 static void comm_bsend_mpi(void const * send_buffer, unsigned count,
                            enum yac_comm_data_type data_type, unsigned dest,
                            unsigned tag, struct communicator * comm) {
 
-   yac_bsend((void*)send_buffer, count, get_mpi_datatype(data_type), dest, tag,
-             ((struct mpi_communicator*)comm)->comm);
+   struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
-   check_open_requests((struct mpi_communicator*)comm);
+   size_t buffer_size = (size_t)count * (size_t)get_data_type_size(data_type);
+
+   void * buffer = malloc(buffer_size);
+   memcpy(buffer, send_buffer, buffer_size);
+
+   // get free request handle
+   unsigned message_idx = get_free_message_handle();
+   unsigned request_idx = get_free_request_handle(message_idx, MSG_PRIO_HIGH);
+
+   global_messages[message_idx].message_type = SEND;
+
+   global_messages[message_idx].callback.send.func = NULL;
+
+   global_messages[message_idx].user_data = NULL;
+   global_messages[message_idx].message.buffer = buffer;
+   global_messages[message_idx].message.type = data_type;
+   global_messages[message_idx].message.count = count;
+   global_messages[message_idx].message.tag = tag;
+   global_messages[message_idx].message.dst_rank = dest;
+   global_messages[message_idx].message.src_rank = mpi_comm->rank;
+   global_messages[message_idx].free_buffer = 1;
+
+
+   global_messages[message_idx].comm = comm;
+
+   global_messages[message_idx].request_idx = request_idx;
+   global_messages[message_idx].priority = MSG_PRIO_HIGH;
+
+   register_message_idx(mpi_comm, message_idx);
+
+   mpi_err_handler(MPI_Isend(buffer, (int)count, get_mpi_datatype(data_type),
+                             dest, tag, mpi_comm->comm,
+                             global_requests[MSG_PRIO_HIGH].requests +
+                             request_idx), mpi_comm->comm);
+
+   check_open_requests(mpi_comm);
 }
 
 static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_type,
@@ -776,21 +857,19 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
    unsigned message_idx;
    unsigned request_idx;
 
-   void * buffer;
-
    // allocate memory for message
-   buffer = malloc(count * get_data_type_size(data_type));
+   void * buffer =
+      malloc((size_t)count * (size_t)get_data_type_size(data_type));
 
    // get free request handle
    message_idx = get_free_message_handle();
    request_idx = get_free_request_handle(message_idx, priority);
 
-   global_messages[message_idx].message_is_free = 1 == 0;
-   global_messages[message_idx].recv_callback = recv_callback;
-   global_messages[message_idx].recv_callback_cancel = recv_callback_cancel;
+   global_messages[message_idx].message_type = RECV;
+   global_messages[message_idx].callback.recv.func = recv_callback;
+   global_messages[message_idx].callback.recv.func_cancel =
+      recv_callback_cancel;
    global_messages[message_idx].user_data = user_data;
-
-   global_messages[message_idx].comm = comm;
 
    global_messages[message_idx].message.buffer = buffer;
    global_messages[message_idx].message.type = data_type;
@@ -798,33 +877,17 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
    global_messages[message_idx].message.tag = tag;
    global_messages[message_idx].message.dst_rank = mpi_comm->rank;
    global_messages[message_idx].message.src_rank = source;
+   global_messages[message_idx].free_buffer = 1;
+
+   global_messages[message_idx].comm = comm;
 
    global_messages[message_idx].request_idx = request_idx;
    global_messages[message_idx].priority = priority;
 
-   unsigned i;
+   register_message_idx(mpi_comm, message_idx);
 
-   for (i = 0; i < mpi_comm->message_indices_size; ++i)
-      if (mpi_comm->message_indices[i] == -1)
-         break;
+   if (source == (unsigned)COMM_ANYSOURCE) source = (unsigned)MPI_ANY_SOURCE;
 
-   if (i == mpi_comm->message_indices_size) {
-
-      mpi_comm->message_indices_size += 128;
-
-      mpi_comm->message_indices = realloc(mpi_comm->message_indices,
-                                         mpi_comm->message_indices_size *
-                                         sizeof(*(mpi_comm->message_indices)));
-
-      for (unsigned j = i + 1; j < mpi_comm->message_indices_size; ++j)
-         mpi_comm->message_indices[j] = -1;
-   }
-
-   mpi_comm->message_indices[i] = message_idx;
-   mpi_comm->num_open_messages++;
-
-   if (source == (unsigned)COMM_ANYSOURCE)
-      source = (unsigned)MPI_ANY_SOURCE;
 
    // set up irecv
    mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,
@@ -879,8 +942,6 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    comm_wait_is_active = 1;
 
-   // TODO: this does not yet include the requests of bsends; only recv_callback
-
    unsigned tag_flag, msg_flag = 0;
 
    do {
@@ -898,7 +959,6 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
                                           __FILE__, __LINE__);
 
             if (global_messages[msg_index].message.tag == tag) {
-
                waitany_open_request((struct mpi_communicator *)comm);
                tag_flag = 1;
                msg_flag = 1;
@@ -924,14 +984,19 @@ static void cancel_recv_callback_message(unsigned message_idx) {
    unsigned priority = (unsigned)(global_messages[message_idx].priority);
    unsigned request_idx = global_messages[message_idx].request_idx;
 
+   if (global_messages[message_idx].message_type != RECV)
+      yac_internal_abort_message(
+         "ERROR(cancel_recv_callback_message): Invalid message type.",
+         __FILE__, __LINE__);
+
    mpi_err_handler(MPI_Cancel(global_requests[priority].requests +
                               request_idx), mpi_comm->comm);
    mpi_err_handler(MPI_Request_free(global_requests[priority].requests +
                                     request_idx), mpi_comm->comm);
    global_requests[priority].global_message_idx[request_idx] = -1;
 
-   if (global_messages[message_idx].recv_callback_cancel != NULL)
-      global_messages[message_idx].recv_callback_cancel(
+   if (global_messages[message_idx].callback.recv.func_cancel != NULL)
+      global_messages[message_idx].callback.recv.func_cancel(
          global_messages[message_idx].comm,
          global_messages[message_idx].user_data);
 
@@ -946,13 +1011,15 @@ static void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag) {
 
       unsigned msg_index = mpi_comm->message_indices[i];
 
-      if (msg_index == -1) continue;
-
-      if (!global_messages[msg_index].message_is_free &&
-          global_messages[msg_index].message.tag == tag) {
-
+      // if this is a valid message and
+      // if this is not a free message and
+      // if this is a recv message and
+      // if this message has the required tag
+      if ((msg_index != -1) &&
+          (!global_messages[msg_index].message_is_free) &&
+          (global_messages[msg_index].message_type == RECV) &&
+          (global_messages[msg_index].message.tag == tag))
          cancel_recv_callback_message(msg_index);
-      }
    }
 
    check_open_requests((struct mpi_communicator *)comm);
@@ -1151,8 +1218,8 @@ static struct communicator * comm_split_intercomm_mpi(
 
    MPI_Comm new_mpi_comm;
 
-   mpi_err_handler(MPI_Intercomm_create(local_comm, 0, global_comm, remote_root, 0,
-                                        &new_mpi_comm), mpi_comm->comm);
+   mpi_err_handler(MPI_Intercomm_create(local_comm, 0, global_comm, remote_root,
+                                        0, &new_mpi_comm), mpi_comm->comm);
 
    struct communicator * new_comm = mpi_comm_new_(new_mpi_comm);
 
@@ -1177,14 +1244,14 @@ static struct communicator * comm_split_intercomm_mpi(
          local_ranks[i] = i;
 
       if (local_group_ranks != NULL)
-         mpi_err_handler(MPI_Group_translate_ranks(local_group, local_comm_size,
-                                                   (int*)local_ranks, global_group,
-                                                   (int*)local_group_ranks), mpi_comm->comm);
+         mpi_err_handler(MPI_Group_translate_ranks(
+            local_group, local_comm_size, (int*)local_ranks, global_group,
+            (int*)local_group_ranks), mpi_comm->comm);
 
       if (remote_group_ranks != NULL)
-         mpi_err_handler(MPI_Group_translate_ranks(remote_group, remote_comm_size,
-                                                   (int*)local_ranks, global_group,
-                                                   (int*)remote_group_ranks), mpi_comm->comm);
+         mpi_err_handler(MPI_Group_translate_ranks(
+            remote_group, remote_comm_size, (int*)local_ranks, global_group,
+            (int*)remote_group_ranks), mpi_comm->comm);
       free(local_ranks);
    }
 
@@ -1232,8 +1299,22 @@ static void free_communicator_mpi(struct communicator * comm) {
 
          if (msg_index != -1) {
 
-            cancel_recv_callback_message(msg_index);
             flag = 1;
+
+            switch (global_messages[msg_index].message_type) {
+               case(SEND):
+                  // wait until any open send or receive has been processed
+                  waitany_open_request(mpi_comm);
+                  break;
+               case(RECV):
+                  // cancel the receive
+                  cancel_recv_callback_message(msg_index);
+                  break;
+               default:
+                  yac_internal_abort_message(
+                     "ERROR(free_communicator_mpi): Invalid message type.",
+                     __FILE__, __LINE__);
+            };
          }
       }
    } while (flag);
@@ -1261,8 +1342,9 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
    int size = (int) asize;
 
    if ( size != asize)
-     yac_internal_abort_message("ERROR: Conversion in comm_pack_size_mpi does not work!",
-                                        __FILE__, __LINE__);
+     yac_internal_abort_message(
+        "ERROR: Conversion in comm_pack_size_mpi does not work!",
+        __FILE__, __LINE__);
 #else
    int size;
 
@@ -1285,19 +1367,23 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
    MPI_Aint a_position        = (MPI_Aint)(*position);
 
    if ( *position != a_position || a_out_buffer_size != out_buffer_size )
-     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
-                                        __FILE__, __LINE__);
+     yac_internal_abort_message(
+        "ERROR: Conversion in comm_pack_mpi does not work!",
+        __FILE__, __LINE__);
 
-   mpi_err_handler(MPI_Pack_external(datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
-                                     a_out_buffer_size, &a_position), mpi_comm->comm);
+   mpi_err_handler(MPI_Pack_external(
+      datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
+      a_out_buffer_size, &a_position), mpi_comm->comm);
    *position = (int) a_position;
 
    if ( *position != a_position )
-     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
-                                        __FILE__, __LINE__);
+     yac_internal_abort_message(
+        "ERROR: Conversion in comm_pack_mpi does not work!",
+        __FILE__, __LINE__);
 #else
-   mpi_err_handler(MPI_Pack(in_buffer, in_count, get_mpi_datatype(type), out_buffer,
-                            out_buffer_size, position, mpi_comm->comm), mpi_comm->comm);
+   mpi_err_handler(MPI_Pack(in_buffer, in_count, get_mpi_datatype(type),
+                            out_buffer, out_buffer_size, position,
+                            mpi_comm->comm), mpi_comm->comm);
 #endif
 }
 
@@ -1313,19 +1399,23 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
    MPI_Aint a_position = (MPI_Aint)(*position);
 
    if ( *position != a_position || a_in_size != in_size )
-     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
-                                        __FILE__, __LINE__);
+     yac_internal_abort_message(
+        "ERROR: Conversion in comm_pack_mpi does not work!",
+        __FILE__, __LINE__);
 
-   mpi_err_handler(MPI_Unpack_external(datarep, in_buffer, a_in_size, &a_position, out_buffer, out_count,
-                                       get_mpi_datatype(type)), mpi_comm->comm);
+   mpi_err_handler(MPI_Unpack_external(
+      datarep, in_buffer, a_in_size, &a_position, out_buffer, out_count,
+      get_mpi_datatype(type)), mpi_comm->comm);
    *position = (int) a_position;
 
    if ( *position != a_position )
-     yac_internal_abort_message("ERROR: Conversion in comm_pack_mpi does not work!",
-                                        __FILE__, __LINE__);
+     yac_internal_abort_message(
+        "ERROR: Conversion in comm_pack_mpi does not work!",
+        __FILE__, __LINE__);
 #else
-   mpi_err_handler(MPI_Unpack(in_buffer, in_size, position, out_buffer, out_count,
-                              get_mpi_datatype(type), mpi_comm->comm), mpi_comm->comm);
+   mpi_err_handler(MPI_Unpack(in_buffer, in_size, position, out_buffer,
+                              out_count, get_mpi_datatype(type),
+                              mpi_comm->comm), mpi_comm->comm);
 #endif
 }
 
@@ -1346,8 +1436,9 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
    for (unsigned i = 0; i < mpi_comm_b->size; ++i)
       ranks_b[i] = i;
 
-   mpi_err_handler(MPI_Group_translate_ranks(group_b, mpi_comm_b->size, ranks_b,
-                                             group_a, (int*)ranks), mpi_comm_a->comm);
+   mpi_err_handler(MPI_Group_translate_ranks(
+      group_b, mpi_comm_b->size, ranks_b, group_a, (int*)ranks),
+      mpi_comm_a->comm);
 
    free(ranks_b);
 }
@@ -1383,8 +1474,7 @@ static void recv_bcast_callback(struct communicator * comm,
   struct comm_message temp_msg = msg;
   temp_msg.src_rank = root;
 
-  if (bcast_callback)
-    bcast_callback(comm, temp_msg, bcast_user_data);
+  if (bcast_callback) bcast_callback(comm, temp_msg, bcast_user_data);
 }
 
 static void comm_bcast_callback_mpi(void * buffer, unsigned count,
