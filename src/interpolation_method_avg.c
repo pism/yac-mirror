@@ -43,8 +43,6 @@
 #include "ensure_array_size.h"
 #include "utils.h"
 
-#define SWAP(x, y) ((x)^=(y),(y)^=(x),(x)^=(y))
-
 enum masked {
    NOT_MASKED     = 0, // associated source points are not masked
    PARTIAL_MASKED = 1, // associated source points are partially masked
@@ -588,10 +586,19 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
             while (k < num_other_subdomain_points &&
                    other_subdomain_indices[k] != (unsigned)-1) ++k;
 
-            SWAP(other_subdomain_points[j], other_subdomain_points[k]);
-            SWAP(other_subdomain_indices[j], other_subdomain_indices[k]);
-            SWAP(other_subdomain_points_local_ids[j],
-                 other_subdomain_points_local_ids[k]);
+            int tmp_int;
+            unsigned tmp_uint;
+
+            tmp_int = other_subdomain_points[j];
+            other_subdomain_points[j] = other_subdomain_points[k];
+            other_subdomain_points[k] = tmp_int;
+            tmp_uint = other_subdomain_indices[j];
+            other_subdomain_indices[j] = other_subdomain_indices[k];
+            other_subdomain_indices[k] = tmp_uint;
+            tmp_uint = other_subdomain_points_local_ids[j];
+            other_subdomain_points_local_ids[j] =
+               other_subdomain_points_local_ids[k];
+            other_subdomain_points_local_ids[k] = tmp_uint;
          }
       }
       free(temp_local_ids);
