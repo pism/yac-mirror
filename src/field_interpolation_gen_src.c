@@ -2830,7 +2830,9 @@ field_interpolation_gen_src_enddef(
                          interp_src->tags.point_data_recv));
    yac_enddef_interpolation_method(interp_src->methods);
    while(yac_comm_wait(interp_src->interp_data->halo_comm,
-                       interp_src->tags.halo_data_alltoallv));
+                       interp_src->tags.halo_data_alltoallv) ||
+         yac_comm_wait(interp_src->interp_data->halo_comm,
+                       interp_src->tags.results_send));
 
    interp_src->methods = NULL;
 

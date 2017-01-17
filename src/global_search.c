@@ -2149,7 +2149,13 @@ void yac_enddef_global_search(struct global_search * search) {
       yac_comm_wait(domain_comm,
                     search->tags.global_search_allgather_num_overlapping_ranks) ||
       yac_comm_wait(domain_comm,
-                    search->tags.global_search_bcast_num_overlapping_ranks));
+                    search->tags.global_search_bcast_num_overlapping_ranks) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_results_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_multi_match_cells) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_multi_match_cells_header));
 
    if (search->local_domain_is_source) {
       // sort ranks of all processes that have an overlap with the local rank
