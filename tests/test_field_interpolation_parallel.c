@@ -297,11 +297,11 @@ void source_main(struct communicator * global_comm,
    double ** source_field_p0_subdomain0__[2];
 
    if (my_rank == 0) {
-	   source_field_p0_subdomain0__[0] = source_field_p0_subdomain0_;
-	   source_field_p0_subdomain0__[1] = source_field_p0_subdomain1_;
+      source_field_p0_subdomain0__[0] = source_field_p0_subdomain0_;
+      source_field_p0_subdomain0__[1] = source_field_p0_subdomain1_;
    } else {
-	   source_field_p0_subdomain0__[0] = source_field_p1_;
-	   source_field_p0_subdomain0__[1] = NULL;
+      source_field_p0_subdomain0__[0] = source_field_p1_;
+      source_field_p0_subdomain0__[1] = NULL;
    }
 
    source_data[0] = source_field_p0_subdomain0__;

@@ -1202,7 +1202,8 @@ void global_search_receive_grid_cont_callback(struct communicator * comm,
 
       // send global_tgt_ids to target
       yac_comm_bsend(global_tgt_ids, num_global_tgt_ids, COMM_INT,
-                      msg.src_rank, search->tags.global_search_send_results, comm);
+                     msg.src_rank, search->tags.global_search_send_results,
+                     comm);
    } else
       decrement_num_open_source_requests(search_data);
 
