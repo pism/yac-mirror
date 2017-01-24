@@ -1266,13 +1266,12 @@ void pack_extents(double * buf, struct domain * domain,
 
   for (unsigned i = 0; i < num_subdomains; ++i) {
 
-    buf[0] = extents[i].base_point[0];
-    buf[1] = extents[i].base_point[1];
-    buf[2] = extents[i].base_vector[0];
-    buf[3] = extents[i].base_vector[1];
-    buf[4] = extents[i].base_vector[2];
-    buf[5] = extents[i].inc_angle;
-    buf += 6;
+    buf[0 + i * 6] = extents[i].base_point[0];
+    buf[1 + i * 6] = extents[i].base_point[1];
+    buf[2 + i * 6] = extents[i].base_vector[0];
+    buf[3 + i * 6] = extents[i].base_vector[1];
+    buf[4 + i * 6] = extents[i].base_vector[2];
+    buf[5 + i * 6] = extents[i].inc_angle;
   }
   free(extents);
 }
@@ -2153,9 +2152,23 @@ void yac_enddef_global_search(struct global_search * search) {
       yac_comm_wait(search->comm,
                     search->tags.global_search_send_results_header) ||
       yac_comm_wait(search->comm,
+                    search->tags.global_search_send_results) ||
+      yac_comm_wait(search->comm,
                     search->tags.global_search_send_multi_match_cells) ||
       yac_comm_wait(search->comm,
-                    search->tags.global_search_send_multi_match_cells_header));
+                    search->tags.global_search_send_multi_match_cells_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_extents_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_extents) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_grid_data_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_grid_data) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_domain_ranks_header) ||
+      yac_comm_wait(search->comm,
+                    search->tags.global_search_send_domain_ranks));
 
    if (search->local_domain_is_source) {
       // sort ranks of all processes that have an overlap with the local rank
