@@ -801,6 +801,48 @@ static void register_message_idx(struct mpi_communicator * mpi_comm,
    mpi_comm->num_open_messages++;
 }
 
+static void send_internal(void * buffer, unsigned count,
+                          enum yac_comm_data_type data_type, unsigned dest,
+                          unsigned tag, struct communicator * comm,
+                          void * user_data, func_send_callback send_callback,
+                          enum yac_message_priority priority,
+                          unsigned free_buffer) {
+
+   struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
+
+   // get free request handle
+   unsigned message_idx = get_free_message_handle();
+   unsigned request_idx = get_free_request_handle(message_idx, priority);
+
+   global_messages[message_idx].message_type = SEND;
+
+   global_messages[message_idx].callback.send.func = send_callback;
+
+   global_messages[message_idx].user_data = user_data;
+   global_messages[message_idx].message.buffer = buffer;
+   global_messages[message_idx].message.type = data_type;
+   global_messages[message_idx].message.count = count;
+   global_messages[message_idx].message.tag = tag;
+   global_messages[message_idx].message.dst_rank = dest;
+   global_messages[message_idx].message.src_rank = mpi_comm->rank;
+   global_messages[message_idx].free_buffer = free_buffer;
+
+
+   global_messages[message_idx].comm = comm;
+
+   global_messages[message_idx].request_idx = request_idx;
+   global_messages[message_idx].priority = priority;
+
+   register_message_idx(mpi_comm, message_idx);
+
+   mpi_err_handler(MPI_Isend(buffer, (int)count, get_mpi_datatype(data_type),
+                             dest, tag, mpi_comm->comm,
+                             global_requests[priority].requests +
+                             request_idx), mpi_comm->comm);
+
+   check_open_requests(mpi_comm);
+}
+
 static void comm_bsend_mpi(void const * send_buffer, unsigned count,
                            enum yac_comm_data_type data_type, unsigned dest,
                            unsigned tag, struct communicator * comm) {
@@ -812,45 +854,17 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
    void * buffer = malloc(buffer_size);
    memcpy(buffer, send_buffer, buffer_size);
 
-   // get free request handle
-   unsigned message_idx = get_free_message_handle();
-   unsigned request_idx = get_free_request_handle(message_idx, MSG_PRIO_HIGH);
-
-   global_messages[message_idx].message_type = SEND;
-
-   global_messages[message_idx].callback.send.func = NULL;
-
-   global_messages[message_idx].user_data = NULL;
-   global_messages[message_idx].message.buffer = buffer;
-   global_messages[message_idx].message.type = data_type;
-   global_messages[message_idx].message.count = count;
-   global_messages[message_idx].message.tag = tag;
-   global_messages[message_idx].message.dst_rank = dest;
-   global_messages[message_idx].message.src_rank = mpi_comm->rank;
-   global_messages[message_idx].free_buffer = 1;
-
-
-   global_messages[message_idx].comm = comm;
-
-   global_messages[message_idx].request_idx = request_idx;
-   global_messages[message_idx].priority = MSG_PRIO_HIGH;
-
-   register_message_idx(mpi_comm, message_idx);
-
-   mpi_err_handler(MPI_Isend(buffer, (int)count, get_mpi_datatype(data_type),
-                             dest, tag, mpi_comm->comm,
-                             global_requests[MSG_PRIO_HIGH].requests +
-                             request_idx), mpi_comm->comm);
-
-   check_open_requests(mpi_comm);
+   send_internal(buffer, count, data_type, dest, tag, comm, NULL, NULL,
+                 MSG_PRIO_HIGH, 1);
 }
 
-static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_type,
-                                   unsigned source, unsigned tag,
-                                   struct communicator * comm, void * user_data,
-                                   func_recv_callback recv_callback,
-                                   func_recv_callback_cancel recv_callback_cancel,
-                                   enum yac_message_priority priority) {
+static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
+                          unsigned source, unsigned tag,
+                          struct communicator * comm, void * user_data,
+                          func_recv_callback recv_callback,
+                          func_recv_callback_cancel recv_callback_cancel,
+                          enum yac_message_priority priority,
+                          unsigned free_buffer) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
 
@@ -877,7 +891,7 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
    global_messages[message_idx].message.tag = tag;
    global_messages[message_idx].message.dst_rank = mpi_comm->rank;
    global_messages[message_idx].message.src_rank = source;
-   global_messages[message_idx].free_buffer = 1;
+   global_messages[message_idx].free_buffer = free_buffer;
 
    global_messages[message_idx].comm = comm;
 
@@ -896,6 +910,17 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
                              mpi_comm->comm);
 
    check_open_requests((struct mpi_communicator *)comm);
+}
+
+static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_type,
+                                   unsigned source, unsigned tag,
+                                   struct communicator * comm, void * user_data,
+                                   func_recv_callback recv_callback,
+                                   func_recv_callback_cancel recv_callback_cancel,
+                                   enum yac_message_priority priority) {
+
+   recv_internal(count, data_type, source, tag, comm, user_data, recv_callback,
+                 recv_callback_cancel, priority, 1);
 }
 
 static void comm_recv_mpi(void * recv_buffer, unsigned * count,
