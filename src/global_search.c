@@ -1710,7 +1710,18 @@ void global_search_gather_extents(struct communicator * domain_comm,
                  search_data->remote_domain_root,
                  search->tags.global_search_send_extents, comm);
 
-   
+   // if the local domain is also target we now set up the receive for the
+   // extents from the other domain
+   // (global_search_gather_extents is only on the root process of the local
+   //  domain)
+   if (search->local_domain_is_target)
+      // set up receive for the extents header message of the root of the
+      // remote domain
+      yac_comm_recv_callback(1, COMM_UINT, search_data->remote_domain_root,
+                             search->tags.global_search_recv_extents_header,
+                             comm, search_data,
+                             global_search_receive_extents_callback, NULL,
+                             MSG_PRIO_HIGH);
 
   free(send_buffer);
 }
@@ -1884,13 +1895,17 @@ void global_search_bcast_domain_ranks_cont
       if (yac_get_comm_rank(domain_comm) ==
           search_data->local_domain_root_idx) {
 
-        // set up receive for the extents header message of the root of the
-        // remote domain
-        yac_comm_recv_callback(1, COMM_UINT, search_data->remote_domain_root,
-                               search->tags.global_search_recv_extents_header,
-                               comm, search_data,
-                               global_search_receive_extents_callback, NULL,
-                               MSG_PRIO_HIGH);
+        // if the local domain is also a source domain we wait with this receive
+        // until root has gather all extents from the local domain
+        // the receive is then call from within global_search_gather_extents
+        if (!search->local_domain_is_source)
+           // set up receive for the extents header message of the root of the
+           // remote domain
+           yac_comm_recv_callback(1, COMM_UINT, search_data->remote_domain_root,
+                                  search->tags.global_search_recv_extents_header,
+                                  comm, search_data,
+                                  global_search_receive_extents_callback, NULL,
+                                  MSG_PRIO_HIGH);
 
       } else {
 
