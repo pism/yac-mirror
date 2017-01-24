@@ -245,7 +245,12 @@ struct mpi_communicator_message {
 
 struct temp_bcast_data {
 
-  unsigned root;
+  union {
+    unsigned root;
+    unsigned send_count;
+  } data;
+  struct comm_message msg;
+  enum yac_message_priority priority;
   func_recv_callback callback;
   void * user_data;
 };
@@ -1468,17 +1473,34 @@ static void comm_translate_ranks_mpi(struct communicator * comm_a,
    free(ranks_b);
 }
 
+static void send_bcast_callback(struct communicator * comm,
+                                struct comm_message msg, void * user_data) {
+
+  struct temp_bcast_data * bcast_data = (struct temp_bcast_data *)user_data;
+
+  if (--(bcast_data->data.send_count) == 0) {
+
+    func_recv_callback bcast_callback = bcast_data->callback;
+
+    if (bcast_callback)
+      bcast_callback(comm, bcast_data->msg, bcast_data->user_data);
+    free(bcast_data->msg.buffer);
+    free(bcast_data);
+  }
+}
+
 static void recv_bcast_callback(struct communicator * comm,
                                 struct comm_message msg, void * user_data) {
 
   struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
   struct temp_bcast_data * bcast_data = (struct temp_bcast_data *)user_data;
 
-  unsigned root = bcast_data->root;
-  func_recv_callback bcast_callback = bcast_data->callback;
-  void * bcast_user_data = bcast_data->user_data;
-
-  free(bcast_data);
+  unsigned root = bcast_data->data.root;
+  bcast_data->msg = msg;
+  bcast_data->msg.src_rank = root;
+  bcast_data->data.send_count = 1; // we have to ensure that send_bcast_callback
+                                   // is not called prematurely, this is done by
+                                   // initialising the send_count with 1
 
   // on root -> temp_rank == 0
   unsigned temp_rank = (mpi_comm->size + mpi_comm->rank - root)%mpi_comm->size;
@@ -1493,13 +1515,16 @@ static void recv_bcast_callback(struct communicator * comm,
 
     send_rank = (send_rank + root) % mpi_comm->size;
 
-    comm_bsend_mpi(msg.buffer, msg.count, msg.type, send_rank, msg.tag, comm);
+    bcast_data->data.send_count++; // this needs to be done before the send,
+                                   // because it may reduce it again and this
+                                   // should not become 0
+    send_internal(msg.buffer, msg.count, msg.type, send_rank, msg.tag, comm,
+                  bcast_data, send_bcast_callback, bcast_data->priority, 0);
   };
 
-  struct comm_message temp_msg = msg;
-  temp_msg.src_rank = root;
-
-  if (bcast_callback) bcast_callback(comm, temp_msg, bcast_user_data);
+  // this will reduce the send_count by one and all bcast_callback if all
+  // messages have already been delivered or no messages had to be been sent
+  send_bcast_callback(comm, msg, bcast_data);
 }
 
 static void comm_bcast_callback_mpi(void * buffer, unsigned count,
@@ -1516,16 +1541,19 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
     yac_internal_abort_message("ERROR: Invalid root rank.", __FILE__, __LINE__);
 
   struct temp_bcast_data * user_data = malloc(1 * sizeof(*user_data));
-  user_data->root = root;
+  user_data->data.root = root;
   user_data->callback = bcast_callback;
   user_data->user_data = bcast_user_data;
+  user_data->priority = priority;
 
   // uses a hypercube algorithm to distribute the data
   if (root == mpi_comm->rank) {
 
     struct comm_message temp_message;
 
-    temp_message.buffer = buffer;
+    unsigned buffer_size = count * get_data_type_size(data_type);
+    temp_message.buffer = malloc(buffer_size);
+    memcpy(temp_message.buffer, buffer, buffer_size);
     temp_message.type = data_type;
     temp_message.count = count;
     temp_message.tag = tag;
@@ -1547,8 +1575,8 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
 
     unsigned src_rank = ((temp_rank ^ bit) + root) % mpi_comm->size;
 
-    comm_recv_callback_mpi(count, data_type, src_rank, tag, comm, user_data,
-                           recv_bcast_callback, NULL, priority);
+    recv_internal(count, data_type, src_rank, tag, comm, user_data,
+                  recv_bcast_callback, NULL, priority, 0);
   }
 }
 
