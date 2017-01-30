@@ -629,6 +629,10 @@ struct grid * read_icon_grid (char * filename) {
                               &x_cells, &y_cells,
                               &cell_mask);
 
+   free(x_cells);
+   free(y_cells);
+   free(cell_mask);
+
    struct dep_list cell_to_vertex_dep_list;
 
    yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
