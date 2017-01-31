@@ -66,6 +66,8 @@ struct sphere_part_node {
    unsigned I_size, U_size, T_size;
 
    double I_angle;
+   double sin_I_angle;
+   double cos_I_angle;
 
    double gc_norm_vector[3];
 };

@@ -40,6 +40,7 @@
 #include "read_icon_grid.h"
 #include "grid.h"
 #include "sphere_part.h"
+#include "grid_reg2d.h"
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -51,16 +52,53 @@ int file_exists(const char * filename);
 
 int main(void) {
 
-   if (!file_exists("iconR2B00-grid.nc"))
-      return EXIT_SKIP_TEST;
+  {
+      if (!file_exists("iconR2B00-grid.nc"))
+         return EXIT_SKIP_TEST;
 
-   struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
+      struct grid * icon_grid = read_icon_grid("iconR2B00-grid.nc");
 
-   struct grid_search * search = yac_sphere_part_search_new(icon_grid);
+      struct grid_search * search = yac_sphere_part_search_new(icon_grid);
 
-   yac_delete_grid_search(search);
+      yac_delete_grid_search(search);
 
-   yac_delete_grid(icon_grid);
+      yac_delete_grid(icon_grid);
+   }
+
+   {
+      struct grid * reg_grid;
+      unsigned num_cells[2] = {20,20};
+      unsigned cyclic[2] = {1,0};
+      double coordinates_x[20];
+      double coordinates_y[21];
+
+      for (unsigned i = 0; i < 20; ++i)
+         coordinates_x[i] = (0.0 + (double)i * 18.0) * rad;
+
+      for (unsigned i = 0; i < 21; ++i)
+         coordinates_y[i] = (-90.0 + (double)i * 9.0) * rad;
+
+      reg_grid = yac_reg2d_grid_new(coordinates_x, coordinates_y,
+                                    num_cells, cyclic);
+
+      struct grid_search * search = yac_sphere_part_search_new(reg_grid);
+
+      struct bounding_circle extent;
+      yac_get_grid_bounding_circle(reg_grid, &extent);
+
+      struct dep_list result_list;
+      yac_do_bnd_circle_search(search, &extent, 1, &result_list);
+
+      if (result_list.num_elements != 1)
+        PUT_ERR("wrong number of elements in result list");
+
+      if (result_list.num_deps_per_element[0] != 20*20)
+        PUT_ERR("wrong number of dependencies in result list");
+
+      yac_delete_grid_search(search);
+
+      yac_delete_grid(reg_grid);
+   }
 
    return TEST_EXIT_CODE;
 }
