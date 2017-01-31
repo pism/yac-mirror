@@ -359,12 +359,26 @@ static void partition_point_data (
 
   for (unsigned i = 0; i < num_points; ++i) {
 
-    // get angle between the norm vector of the great circle and the point of
-    // the point coordinates
-    double angle = get_vector_angle(coordinates_xyz + local_point_ids[i]*3,
-                                    parent_node->gc_norm_vector);
+    // angle between the point of the point coordinates and the great circle
+    // plane
+    // acos(dot(gc_norm_vector, point_xyz)) =
+    //   angle(gc_norm_vector, point_xyz)
+    // acos(dot(gc_norm_vector, point_xyz)) - PI/2 =
+    //   angle(gc_plane, point_xyz)
+    // acos(x) = PI/2 - asin(x)
+    // - asin(dot(gc_norm_vector, point_xyz)) =
+    //   angle(gc_plane, point_xyz)
+    // since we just want to know whether (angle >= 0.0), we can test
+    // (dot <= 0.0) instead
+    double dot = coordinates_xyz[0+local_point_ids[i]*3]*
+                 parent_node->gc_norm_vector[0] +
+                 coordinates_xyz[1+local_point_ids[i]*3]*
+                 parent_node->gc_norm_vector[1] +
+                 coordinates_xyz[2+local_point_ids[i]*3]*
+                 parent_node->gc_norm_vector[2];
 
-    if (angle >= M_PI_2) {
+    // (angle >= M_PI_2)
+    if (dot <= 0.0) {
 
       // add to list U
       ENSURE_ARRAY_SIZE(U, U_array_size, U_size + 1);
@@ -559,35 +573,19 @@ static void search_bnd_circle(struct sphere_part_node * node,
 }
 
 static void point_search_bnd_circle(struct point_sphere_part_node * node,
-                                    struct bounding_circle bnd_circle,
+                                    double * bnd_circle_base_vector,
+                                    double sin_inc_angle,
                                     unsigned ** overlap_cells,
                                     unsigned * overlap_cells_array_size,
                                     unsigned * num_overlap_cells,
-                                    struct overlaps * search_interval_tree_buffer,
-                                    double prev_gc_norm_vector[]) {
+                                    struct overlaps * search_interval_tree_buffer) {
 
-   double angle = get_vector_angle(node->gc_norm_vector,
-                                   bnd_circle.base_vector);
+   double dot = node->gc_norm_vector[0]*bnd_circle_base_vector[0] +
+                node->gc_norm_vector[1]*bnd_circle_base_vector[1] +
+                node->gc_norm_vector[2]*bnd_circle_base_vector[2];
 
-   if (angle - bnd_circle.inc_angle <= M_PI_2) {
-
-      if (node->flags & T_IS_LEAF) {
-
-         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
-                           *num_overlap_cells + node->T_size);
-         memcpy((*overlap_cells) + (*num_overlap_cells),
-                node->T, node->T_size * sizeof(**overlap_cells));
-         *num_overlap_cells += node->T_size;
-
-      } else {
-         point_search_bnd_circle(node->T, bnd_circle, overlap_cells,
-                                 overlap_cells_array_size, num_overlap_cells,
-                                 search_interval_tree_buffer,
-                                 node->gc_norm_vector);
-      }
-   }
-
-   if (angle + bnd_circle.inc_angle >= M_PI_2) {
+   // angle + inc_angle >= M_PI_2
+   if (dot <= sin_inc_angle) {
 
       if (node->flags & U_IS_LEAF) {
 
@@ -598,10 +596,29 @@ static void point_search_bnd_circle(struct point_sphere_part_node * node,
          *num_overlap_cells += node->U_size;
 
       } else {
-         point_search_bnd_circle(node->U, bnd_circle, overlap_cells,
-                                 overlap_cells_array_size, num_overlap_cells,
-                                 search_interval_tree_buffer,
-                                 node->gc_norm_vector);
+         point_search_bnd_circle(node->U, bnd_circle_base_vector, sin_inc_angle,
+                                 overlap_cells, overlap_cells_array_size,
+                                 num_overlap_cells,
+                                 search_interval_tree_buffer);
+      }
+   }
+
+   // angle - inc_angle < M_PI_2
+   if (dot > - sin_inc_angle) {
+
+      if (node->flags & T_IS_LEAF) {
+
+         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                           *num_overlap_cells + node->T_size);
+         memcpy((*overlap_cells) + (*num_overlap_cells),
+                node->T, node->T_size * sizeof(**overlap_cells));
+         *num_overlap_cells += node->T_size;
+
+      } else {
+         point_search_bnd_circle(node->T, bnd_circle_base_vector, sin_inc_angle,
+                                 overlap_cells, overlap_cells_array_size,
+                                 num_overlap_cells,
+                                 search_interval_tree_buffer);
       }
    }
 }
@@ -628,8 +645,8 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
   unsigned total_num_local_point_ids = 0;
 
-  double * distances = NULL;
-  unsigned distances_array_size = 0;
+  double * cos_distances = NULL;
+  unsigned cos_distances_array_size = 0;
 
   // coarse search
   for (unsigned i = 0; i < num_points; ++i) {
@@ -645,10 +662,12 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
     // get the matching leaf for the current point
     do {
 
-      double angle = get_vector_angle(curr_node->gc_norm_vector,
-                                      coordinates_xyz);
+      double dot = curr_node->gc_norm_vector[0]*coordinates_xyz[0] +
+                   curr_node->gc_norm_vector[1]*coordinates_xyz[1] +
+                   curr_node->gc_norm_vector[2]*coordinates_xyz[2];
 
-      if (angle >= M_PI_2) {
+      // angle >= M_PI_2
+      if (dot <= 0.0) {
 
         if (curr_node->flags & U_IS_LEAF) {
           if (curr_node->U_size > 0) {
@@ -677,50 +696,53 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
     assert(num_leaf_points > 0);
 
     // compute the best point of the found leaf
-    double distance =
-      get_vector_angle(coordinates_xyz,
-                       search->coordinates_xyz + leaf_points[0] * 3);
+    // since the angle is in the interval [-Pi;Pi], we can use the dot product
+    // instead of computing the exact angle (the higher the dot product the
+    // smaller the angle)
+    double cos_distance =
+      search->coordinates_xyz[0+leaf_points[0]*3]*coordinates_xyz[0] +
+      search->coordinates_xyz[1+leaf_points[0]*3]*coordinates_xyz[1] +
+      search->coordinates_xyz[2+leaf_points[0]*3]*coordinates_xyz[2];
     for (unsigned j = 1; j < num_leaf_points; ++j) {
-      double tmp_distance =
-        get_vector_angle(coordinates_xyz,
-                         search->coordinates_xyz + leaf_points[j] * 3);
-      if (tmp_distance < distance) distance = tmp_distance;
+      double tmp_cos_distance =
+        search->coordinates_xyz[0+leaf_points[j]*3]*coordinates_xyz[0] +
+        search->coordinates_xyz[1+leaf_points[j]*3]*coordinates_xyz[1] +
+        search->coordinates_xyz[2+leaf_points[j]*3]*coordinates_xyz[2];
+      if (tmp_cos_distance > cos_distance) cos_distance = tmp_cos_distance;
     }
-
-    struct bounding_circle bnd_circle;
-
-    bnd_circle.base_vector[0] = coordinates_xyz[0];
-    bnd_circle.base_vector[1] = coordinates_xyz[1];
-    bnd_circle.base_vector[2] = coordinates_xyz[2];
-    bnd_circle.inc_angle = distance;
-
-    // get all leaf points that match the bounding circle of the current point
-    double gc_norm_vector[3] = {0.0,0.0,1.0};
 
     num_overlap_leaf_points = 0;
 
-    point_search_bnd_circle(base_node, bnd_circle, &overlap_leaf_points,
+    // get all leaf points that match the bounding circle of the current point
+    // cos(acos(cos_distance)+PI/2) = sin(acos(cos_distance))
+    //                              = sqrt(1-cos_distance*cos_distance)
+    point_search_bnd_circle(base_node, coordinates_xyz,
+                            sqrt(1.0 - MIN(cos_distance * cos_distance, 1.0)),
+                            &overlap_leaf_points,
                             &overlap_leaf_points_array_size,
                             &num_overlap_leaf_points,
-                            &search_interval_tree_buffer, gc_norm_vector);
+                            &search_interval_tree_buffer);
 
     assert(num_overlap_leaf_points > 0);
 
-    ENSURE_ARRAY_SIZE(distances, distances_array_size, num_overlap_leaf_points);
+    ENSURE_ARRAY_SIZE(cos_distances, cos_distances_array_size,
+                      num_overlap_leaf_points);
 
     for (unsigned j = 0; j < num_overlap_leaf_points; ++j)
-      distances[j] =
-        get_vector_angle(coordinates_xyz,
-                         search->coordinates_xyz + overlap_leaf_points[j] * 3);
-    double min_distance = distances[0];
+      cos_distances[j] =
+        search->coordinates_xyz[0+overlap_leaf_points[j]*3]*coordinates_xyz[0] +
+        search->coordinates_xyz[1+overlap_leaf_points[j]*3]*coordinates_xyz[1] +
+        search->coordinates_xyz[2+overlap_leaf_points[j]*3]*coordinates_xyz[2];
+    double max_cos_distance = cos_distances[0];
     for (unsigned j = 1; j < num_overlap_leaf_points; ++j)
-      if (distances[j] < min_distance) min_distance = distances[j];
+      if (cos_distances[j] > max_cos_distance)
+        max_cos_distance = cos_distances[j];
 
     ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
                       total_num_local_point_ids + num_overlap_leaf_points);
 
     for (unsigned j = 0; j < num_overlap_leaf_points; ++j) {
-      if (distances[j] == min_distance) {
+      if (cos_distances[j] == max_cos_distance) {
         (*local_point_ids)[total_num_local_point_ids++] =
           overlap_leaf_points[j];
         num_local_point_ids[i]++;
@@ -728,7 +750,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
     }
   }
 
-  free(distances);
+  free(cos_distances);
   free(overlap_leaf_points);
   free(search_interval_tree_buffer.overlap_iv);
 }
