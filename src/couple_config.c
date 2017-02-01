@@ -1065,7 +1065,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       char *period;
 
       if ( curr_transient->type == SRC ) {
-	  timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
+          timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
           timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
       } else {
           timestep = yac_xml_get_target_isotimestep(couple_idx, transient_idx);
@@ -1091,7 +1091,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
           timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
           timelag  = yac_xml_get_source_timelag(couple_idx, transient_idx);
       } else {
-	  timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
+          timestep = yac_xml_get_target_timestep(couple_idx, transient_idx);
           timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
       }
 
