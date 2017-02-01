@@ -51,6 +51,17 @@
 
 char datarep[10] = "external32";
 
+/**
+ * communicator_mpi internally uses its own priority to allow for an addition
+ * priority for standard bsends.
+ */
+enum mpi_message_priority {
+  MPI_MSG_PRIO_BASIC_SEND = 0,
+  MPI_MSG_PRIO_HIGH = MSG_PRIO_HIGH + 1,
+  MPI_MSG_PRIO_MIDDLE = MSG_PRIO_MIDDLE + 1,
+  MPI_MSG_PRIO_LOW = MSG_PRIO_LOW + 1,
+};
+
 struct mpi_communicator {
 
    struct communicator_vtable * vtable;
@@ -239,7 +250,7 @@ struct mpi_communicator_message {
 
    struct communicator * comm;
 
-   enum yac_message_priority priority;
+   enum mpi_message_priority priority;
    unsigned request_idx;
 };
 
@@ -250,7 +261,7 @@ struct temp_bcast_data {
     unsigned send_count;
   } data;
   struct comm_message msg;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   func_recv_callback callback;
   void * user_data;
 };
@@ -262,12 +273,12 @@ struct temp_gatherv_data {
   void * buffer, * buffer_p;
   void * user_data;
   func_recv_callback gatherv_callback;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
 };
 
 struct temp_allgather_data {
   unsigned count;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   enum yac_comm_data_type data_type;
   unsigned step;
   void * buffer, * buffer_p_recv, * buffer_p_send;
@@ -277,7 +288,7 @@ struct temp_allgather_data {
 
 struct temp_allgatherv_data {
   unsigned * counts;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   enum yac_comm_data_type data_type;
   unsigned step;
   void * buffer, * buffer_p_recv, * buffer_p_send;
@@ -289,7 +300,7 @@ struct temp_scatterv_data {
   unsigned * counts;
   unsigned root;
   void * user_data;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   func_recv_callback scatterv_callback;
 };
 
@@ -306,7 +317,7 @@ struct temp_alltoallv_data {
            * msg_data_size_per_rank, * tmp_data_size_per_rank;
 
   enum yac_comm_data_type data_type;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
 
   func_recv_callback alltoallv_callback;
   void * user_data;
@@ -315,7 +326,7 @@ struct temp_alltoallv_data {
 struct temp_reduce_data {
   func_comm_op op;
   unsigned root;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   void * buffer;
   void * user_data;
   func_recv_callback reduce_callback;
@@ -325,7 +336,7 @@ struct temp_allreduce_data {
   func_comm_op op;
   unsigned rank_mask;
   unsigned local_rank;
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
   void * buffer;
   void * user_data;
   func_recv_callback allreduce_callback;
@@ -335,7 +346,7 @@ struct temp_barrier_data {
 
   unsigned step;
 
-  enum yac_message_priority priority;
+  enum mpi_message_priority priority;
 
   func_recv_callback barrier_callback;
   void * user_data;
@@ -388,6 +399,12 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
       fprintf(stderr, "%3d: %s\n", rank, error_string);
       MPI_Abort(comm, error_code);
    }
+}
+
+static inline enum mpi_message_priority
+convert_msg_prio(enum yac_message_priority prio) {
+
+  return prio + 1;
 }
 
 static void init_mpi_env() {
@@ -533,7 +550,7 @@ static void deliver_callback_message(unsigned message_idx,
    free_mpi_message(message_idx);
 }
 
-static void push_msg_prio_stack(int prio) {
+static inline void push_msg_prio_stack(int prio) {
 
    if ((curr_msg_prio_stack_pos == -1) ||
        (curr_msg_prio_stack_pos + 1 >= msg_prio_stack_size)) {
@@ -548,7 +565,7 @@ static void push_msg_prio_stack(int prio) {
    msg_prio_stack[curr_msg_prio_stack_pos] = prio;
 }
 
-static int top_msg_prio_stack() {
+static inline int top_msg_prio_stack() {
 
    if (curr_msg_prio_stack_pos == -1)
       return -1;
@@ -556,26 +573,34 @@ static int top_msg_prio_stack() {
       return msg_prio_stack[curr_msg_prio_stack_pos];
 }
 
-static void pop_msg_prio_stack() {
+static inline void pop_msg_prio_stack() {
 
    --curr_msg_prio_stack_pos;
 }
 
 static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
 
-   if ((max_priority == (unsigned)-1) || (!comm_wait_is_active)) return 0;
+   if (max_priority == (unsigned)-1) return 0;
 
    MPI_Status status;
    int flag, index;
 
-   int max_i = top_msg_prio_stack();
+   int max_i;
 
-   // if there isnt an open request being handled
-   if (max_i == -1)
-      max_i = max_priority;
-   else
-      // allow only requests with higher priority to intercept the current one
-      --max_i;
+   // if wait is active
+   if (comm_wait_is_active) {
+      max_i = top_msg_prio_stack();
+
+      // if there isnt an open request being handled
+      if (max_i == -1)
+         max_i = max_priority;
+      else
+         // allow only requests with higher priority to intercept the current one
+         --max_i;
+   } else {
+     // check only the requests of the basic bsends
+     max_i = MPI_MSG_PRIO_BASIC_SEND;
+   }
 
    unsigned delivered_a_message = 0;
 
@@ -676,7 +701,7 @@ static unsigned get_data_type_size(enum yac_comm_data_type type) {
 }
 
 static unsigned get_free_request_handle(unsigned global_message_idx,
-                                        enum yac_message_priority priority) {
+                                        enum mpi_message_priority priority) {
 
    unsigned const inc_size = 128;
 
@@ -810,7 +835,7 @@ static void send_internal(void * buffer, unsigned count,
                           enum yac_comm_data_type data_type, unsigned dest,
                           unsigned tag, struct communicator * comm,
                           void * user_data, func_send_callback send_callback,
-                          enum yac_message_priority priority,
+                          enum mpi_message_priority priority,
                           unsigned free_buffer) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -860,7 +885,7 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
    memcpy(buffer, send_buffer, buffer_size);
 
    send_internal(buffer, count, data_type, dest, tag, comm, NULL, NULL,
-                 MSG_PRIO_HIGH, 1);
+                 MPI_MSG_PRIO_BASIC_SEND, 1);
 }
 
 static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
@@ -868,7 +893,7 @@ static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
                           struct communicator * comm, void * user_data,
                           func_recv_callback recv_callback,
                           func_recv_callback_cancel recv_callback_cancel,
-                          enum yac_message_priority priority,
+                          enum mpi_message_priority priority,
                           unsigned free_buffer) {
 
    struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
@@ -925,7 +950,7 @@ static void comm_recv_callback_mpi(unsigned count, enum yac_comm_data_type data_
                                    enum yac_message_priority priority) {
 
    recv_internal(count, data_type, source, tag, comm, user_data, recv_callback,
-                 recv_callback_cancel, priority, 1);
+                 recv_callback_cancel, convert_msg_prio(priority), 1);
 }
 
 static void comm_recv_mpi(void * recv_buffer, unsigned * count,
@@ -1544,7 +1569,7 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
   user_data->data.root = root;
   user_data->callback = bcast_callback;
   user_data->user_data = bcast_user_data;
-  user_data->priority = priority;
+  user_data->priority = convert_msg_prio(priority);
 
   // uses a hypercube algorithm to distribute the data
   if (root == mpi_comm->rank) {
@@ -1576,7 +1601,7 @@ static void comm_bcast_callback_mpi(void * buffer, unsigned count,
     unsigned src_rank = ((temp_rank ^ bit) + root) % mpi_comm->size;
 
     recv_internal(count, data_type, src_rank, tag, comm, user_data,
-                  recv_bcast_callback, NULL, priority, 0);
+                  recv_bcast_callback, NULL, convert_msg_prio(priority), 0);
   }
 }
 
@@ -1705,7 +1730,7 @@ static void comm_gatherv_callback_mpi(void * send_buffer, unsigned * counts,
   memcpy(temp_data->counts, counts,
          mpi_comm->size * sizeof(*(temp_data->counts)));
   temp_data->root = root;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   temp_data->buffer = malloc(get_data_type_size(data_type) * local_buffer_size);
   temp_data->buffer_p = temp_data->buffer;
   temp_data->user_data = user_data;
@@ -1791,7 +1816,7 @@ static void comm_allgather_callback_mpi(void * send_buffer, unsigned count,
   temp_data->count = count;
   temp_data->step = 1;
   temp_data->data_type = data_type;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   temp_data->buffer = malloc(get_data_type_size(data_type) * count *
                              (mpi_comm->size + mpi_comm->rank));
   temp_data->buffer_p_send = ((char*)temp_data->buffer) +
@@ -1904,7 +1929,7 @@ static void comm_allgatherv_callback_mpi(void * send_buffer, unsigned * counts,
          mpi_comm->size * sizeof(*(temp_data->counts)));
   temp_data->step = 1;
   temp_data->data_type = data_type;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   temp_data->buffer = malloc(get_data_type_size(data_type) *
                              (total_count + extra_count));
   temp_data->buffer_p_send = ((char*)temp_data->buffer) +
@@ -1992,7 +2017,7 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
          mpi_comm->size * sizeof(*(temp_data->counts)));
   temp_data->root = root;
   temp_data->user_data = user_data;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   temp_data->scatterv_callback = scatterv_callback;
 
   unsigned rel_rank = (mpi_comm->size + mpi_comm->rank - root) % mpi_comm->size;
@@ -2047,7 +2072,8 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
       recv_count += counts[(mpi_comm->rank + i)%mpi_comm->size];
 
     comm_recv_callback_mpi(recv_count, data_type, recv_rank, tag, comm,
-                           temp_data, recv_scatterv_callback, NULL, priority);
+                           temp_data, recv_scatterv_callback, NULL,
+                           convert_msg_prio(priority));
   }
 }
 
@@ -2055,7 +2081,7 @@ static struct temp_alltoallv_data *
 new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
                         unsigned dst_rank_mask,
                         enum yac_comm_data_type data_type,
-                        enum yac_message_priority priority,
+                        enum mpi_message_priority priority,
                         func_recv_callback alltoallv_callback,
                         void * user_data) {
 
@@ -2366,8 +2392,9 @@ static void comm_alltoallv_callback_mpi(void * send_buffer, unsigned * counts,
   while (num_ranks < comm_size) num_ranks <<= 1;
 
   struct temp_alltoallv_data * temp_data =
-    new_temp_alltoallv_data(num_ranks, comm_rank, 1, data_type, priority,
-                            alltoallv_callback, user_data);
+    new_temp_alltoallv_data(num_ranks, comm_rank, 1, data_type,
+                            convert_msg_prio(priority), alltoallv_callback,
+                            user_data);
 
   unsigned data_size = get_data_type_size(data_type);
   memcpy(temp_data->data_size_per_rank, counts, comm_size * sizeof(*counts));
@@ -2468,7 +2495,7 @@ static void comm_reduce_callback_mpi(void * buffer, unsigned count,
   struct temp_reduce_data * temp_data = malloc(1 * sizeof(*temp_data));
   temp_data->op = op;
   temp_data->root = root;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   unsigned buffer_size = count * get_data_type_size(data_type);
   temp_data->buffer = malloc(buffer_size);
   memcpy(temp_data->buffer, buffer, buffer_size);
@@ -2580,7 +2607,7 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
   temp_data->op = op;
   temp_data->rank_mask = 1;
   temp_data->local_rank = rank;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   unsigned buffer_size = count * get_data_type_size(data_type);
   temp_data->buffer = malloc(buffer_size);
   memcpy(temp_data->buffer, buffer, buffer_size);
@@ -2634,7 +2661,7 @@ static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
 
   temp_data->user_data = user_data;
   temp_data->barrier_callback = barrier_callback;
-  temp_data->priority = priority;
+  temp_data->priority = convert_msg_prio(priority);
   temp_data->step = 1;
 
   struct comm_message msg = {.buffer = NULL, .type = COMM_BYTE, .count = 0,
