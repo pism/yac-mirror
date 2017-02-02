@@ -130,6 +130,14 @@ struct field_interpolation_gen_request {
    unsigned rank;
 };
 
+struct send_msg {
+   unsigned * send_points;   //!< points from the array,  that is returned by
+                             //!< \ref yac_execute_interpolation_plan_element,
+                             //!< that need to be sent in the put operation
+   unsigned num_send_points; //!< number of points to be sent to the target
+   unsigned rank;            //!< target process rank
+};
+
 struct field_interpolation_data_src {
 
    struct communicator * comm;
@@ -157,14 +165,13 @@ struct field_interpolation_data_src {
    unsigned * halo_send_ranks, * halo_recv_ranks;
    unsigned num_halo_send_messages, num_halo_recv_messages;
 
-   struct dep_list send_list; //!< contains for each target process, that gets interpolated
-                              //!< points from this process, the points from the array, 
-                              //!< that is returned by
-                              //!< \ref yac_execute_interpolation_plan_element, that need to
-                              //!< be sent in the put operation
-                              //!<
-                              //!< \todo this should be replace by a better communication scheme/library (e.g. yaxt)
-   unsigned * send_ranks;     //!< target process ranks for the messages in send_list
+   // messages send from source to target containing interpolated points
+   struct send_msg * send_msgs; //!< contains for each target process, that gets
+                                //!< interpolated points from this process, the
+                                //!< points from the array, that is returned by
+                                //!< \ref yac_execute_interpolation_plan_element,
+                                //!< that need to be sent in the put operation
+   unsigned num_send_msgs;
    unsigned max_send_buffer_size;
 
    unsigned reference_counter; //!< number of active references if the data in
@@ -741,11 +748,16 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
+static int compare_send_msgs (const void * a, const void * b)
+{
+  return ( ((struct send_msg*)a)->rank - ((struct send_msg*)b)->rank );
+}
+
 /**
  * returns to the target processes the global ids of the points that are interpolated
  * by the local source process
  *
- * in addition the send_list for the put operation is generated
+ * in addition the send_msgs for the put operation are generated
  */
 static void
 return_interpolation_points(struct field_interpolation_gen_src * interp_src,
@@ -762,18 +774,8 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
       total_num_interpolated_points +=
          num_interpolated_points_per_method[i];
 
-   int * interpolated_points = NULL; // global ids of interpolated points that were
-                                     // requested by the current target process
-   unsigned interpolated_points_array_size = 0;
-
-   unsigned * send_points = NULL;
-   unsigned send_points_array_size = 0;
-   unsigned num_send_points = 0;
-
-   unsigned * num_send_points_per_target;
-
-   num_send_points_per_target = malloc(num_target_requests *
-                                       sizeof(*num_send_points_per_target));
+   interp_src->interp_data->total_num_interpolated_points =
+     total_num_interpolated_points;
 
    int * global_id_idx = malloc(total_num_interpolated_points *
                                 sizeof(*global_id_idx));
@@ -786,18 +788,33 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
 
    //---------------------------------------------------------------------
    // return to the target processes the global ids of the points that are
-   // interpolated by the local source process
+   // interpolated by the local source process and set up send_msgs
    //---------------------------------------------------------------------
+
+   interp_src->interp_data->num_send_msgs = num_target_requests;
+   interp_src->interp_data->send_msgs =
+      malloc(num_target_requests *
+             sizeof(*(interp_src->interp_data->send_msgs)));
+   interp_src->interp_data->max_send_buffer_size = 0;
+
+   int * interpolated_points; // global ids of interpolated points that were
+                              // requested by the current target process
+   unsigned * send_points;
+
+   {
+      unsigned max_num_points = 0;
+      for (i = 0; i < num_target_requests; ++i)
+         if (target_requests[i].num_points > max_num_points)
+            max_num_points = target_requests[i].num_points;
+
+      interpolated_points =
+         malloc(max_num_points * sizeof(*interpolated_points));
+      send_points = malloc(max_num_points * sizeof(*send_points));
+   }
 
    for (i = 0; i < num_target_requests; ++i) {
 
       unsigned curr_num_interpolated_points = 0;
-
-      ENSURE_ARRAY_SIZE(interpolated_points, interpolated_points_array_size,
-                        target_requests[i].num_points);
-
-      ENSURE_ARRAY_SIZE(send_points, send_points_array_size, num_send_points +
-                        target_requests[i].num_points);
 
       yac_mergesort(target_requests[i].global_ids,
                     target_requests[i].num_points,
@@ -815,12 +832,25 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
          if ((k < total_num_interpolated_points) &&
              (collected_global_ids[k] == target_requests[i].global_ids[j])) {
 
-            interpolated_points[curr_num_interpolated_points++] =
+            interpolated_points[curr_num_interpolated_points] =
                collected_global_ids[k];
-
-            send_points[num_send_points++] = global_id_idx[k];
+            send_points[curr_num_interpolated_points] = global_id_idx[k];
+            curr_num_interpolated_points++;
          }
       }
+
+      interp_src->interp_data->send_msgs[i].send_points =
+         malloc(curr_num_interpolated_points *
+                sizeof(*(interp_src->interp_data->send_msgs[i].send_points)));
+      memcpy(interp_src->interp_data->send_msgs[i].send_points, send_points,
+             curr_num_interpolated_points * sizeof(*send_points));
+      interp_src->interp_data->send_msgs[i].num_send_points =
+         curr_num_interpolated_points;
+      interp_src->interp_data->send_msgs[i].rank = target_requests[i].rank;
+      if (interp_src->interp_data->max_send_buffer_size <
+          curr_num_interpolated_points)
+         interp_src->interp_data->max_send_buffer_size =
+            curr_num_interpolated_points;
 
       // return global ids of interpolation points to targets
       // the matching receive can be found in the field_interpolation_gen_tgt
@@ -828,32 +858,25 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
       yac_comm_bsend(interpolated_points, curr_num_interpolated_points, COMM_INT,
                      target_requests[i].rank, interp_src->tags.results_send,
                      interp_src->interp_data->comm);
-
-      num_send_points_per_target[i] = curr_num_interpolated_points;
    }
 
-   //---------------------------------------
-   // set up send_list for the put operation
-   //---------------------------------------
-
-   interp_src->interp_data->total_num_interpolated_points =
-     total_num_interpolated_points;
-
+   free(send_points);
    free(interpolated_points);
 
-   send_points = realloc(send_points, num_send_points * sizeof(*send_points));
-   yac_set_dependencies(&(interp_src->interp_data->send_list), num_target_requests,
-                        num_send_points_per_target, send_points);
-   interp_src->interp_data->send_ranks =
-     malloc(num_target_requests *
-            sizeof(*(interp_src->interp_data->send_ranks)));
-   for (i = 0; i < num_target_requests; ++i) {
-      if (num_send_points_per_target[i] >
-          interp_src->interp_data->max_send_buffer_size)
-         interp_src->interp_data->max_send_buffer_size =
-           num_send_points_per_target[i];
-      interp_src->interp_data->send_ranks[i] = target_requests[i].rank;
-   }
+   // reorder send messages
+   unsigned rank = yac_get_comm_rank(interp_src->interp_data->comm);
+   unsigned size = yac_get_comm_size(interp_src->interp_data->comm);
+   for (unsigned i = 0; i < interp_src->interp_data->num_send_msgs; ++i)
+     if (interp_src->interp_data->send_msgs[i].rank < rank)
+        interp_src->interp_data->send_msgs[i].rank += size;
+   // the send order is invers to the receive order
+   qsort(interp_src->interp_data->send_msgs,
+         interp_src->interp_data->num_send_msgs,
+         sizeof(*(interp_src->interp_data->send_msgs)),
+         compare_send_msgs);
+   for (unsigned i = 0; i < interp_src->interp_data->num_send_msgs; ++i)
+     if (interp_src->interp_data->send_msgs[i].rank >= size)
+        interp_src->interp_data->send_msgs[i].rank -= size;
 
    // bring collected_global_ids into original order
    yac_quicksort_index(global_id_idx, total_num_interpolated_points,
@@ -2682,8 +2705,9 @@ yac_new_field_interpolation_gen_src(struct points *** points,
    generate_field_interpolation_gen_tag(interp_src, field_config_name,
                                         other_field_config_name);
    interp_src->interp_data->total_num_interpolated_points = 0;
-   yac_init_dep_list(&interp_src->interp_data->send_list);
-   interp_src->interp_data->send_ranks = NULL;
+   interp_src->interp_data->send_msgs = NULL;
+   interp_src->interp_data->num_send_msgs = 0;
+   interp_src->interp_data->max_send_buffer_size = 0;
    interp_src->interp_data->reference_counter = 1;
    interp_src->num_interpolated_points_per_method =
       calloc(num_interpolation_methods,
@@ -2932,13 +2956,14 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
       else
          extended_data[0][i] = NULL;
 
-   double ** send_buffer;
+   double ** send_buffer =
+      malloc(interp_src->interp_data->num_send_msgs * sizeof(*send_buffer));
 
-   send_buffer = malloc ( interp_src->interp_data->send_list.num_elements * sizeof(*send_buffer));
-
-   for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i)
-      send_buffer[i] = malloc ( collection_size * interp_src->interp_data->send_list.num_deps_per_element[i] *
-                                sizeof(*(send_buffer[i])));
+   for (i = 0; i < interp_src->interp_data->num_send_msgs; ++i)
+      send_buffer[i] =
+         malloc(collection_size *
+                interp_src->interp_data->send_msgs[i].num_send_points *
+                sizeof(*(send_buffer[i])));
 
    for (h = 0; h < collection_size; ++h) {
 
@@ -2960,21 +2985,19 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
        // collect results
        //----------------
 
-       for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i) {
+       for (i = 0; i < interp_src->interp_data->num_send_msgs; ++i) {
 
-           if (interp_src->interp_data->send_list.num_deps_per_element[i] == 0)
-                   continue;
+          if (interp_src->interp_data->send_msgs[i].num_send_points == 0)
+             continue;
 
-           unsigned const * send_points;
-           unsigned num_points_to_send;
+          unsigned const * send_points =
+             interp_src->interp_data->send_msgs[i].send_points;
+          unsigned num_points_to_send =
+             interp_src->interp_data->send_msgs[i].num_send_points;
 
-           send_points =
-               yac_get_dependencies_of_element(interp_src->interp_data->send_list, i);
-
-           num_points_to_send = interp_src->interp_data->send_list.num_deps_per_element[i];
-
-           for (j = 0; j < num_points_to_send; ++j)
-               send_buffer[i][h*num_points_to_send+j] = interpolated_data[send_points[j]];
+          for (j = 0; j < num_points_to_send; ++j)
+             send_buffer[i][h*num_points_to_send+j] =
+                interpolated_data[send_points[j]];
        }
    }
 
@@ -2982,19 +3005,15 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
    // distribute results
    //-------------------
 
-   for (i = 0; i < interp_src->interp_data->send_list.num_elements; ++i) {
+   for (i = 0; i < interp_src->interp_data->num_send_msgs; ++i) {
 
-       if (interp_src->interp_data->send_list.num_deps_per_element[i] == 0) {
-           free(send_buffer[i]);
-           continue;
+       if (interp_src->interp_data->send_msgs[i].num_send_points > 0) {
+          yac_comm_bsend(
+             send_buffer[i], collection_size *
+             interp_src->interp_data->send_msgs[i].num_send_points, COMM_DBLE,
+             interp_src->interp_data->send_msgs[i].rank, interp_src->tags.put,
+             interp_src->interp_data->comm);
        }
-
-       unsigned num_points_to_send =
-           collection_size * interp_src->interp_data->send_list.num_deps_per_element[i];
-
-       yac_comm_bsend(send_buffer[i], num_points_to_send, COMM_DBLE,
-                      interp_src->interp_data->send_ranks[i],
-                      interp_src->tags.put, interp_src->interp_data->comm);
        free(send_buffer[i]);
    }
 
@@ -3052,8 +3071,9 @@ field_interpolation_data_src_delete(struct field_interpolation_data_src * data) 
     }
     free(data->plans);
 
-    yac_free_dep_list(&(data->send_list));
-    free(data->send_ranks);
+    for (unsigned i = 0; i < data->num_send_msgs; ++i)
+       free(data->send_msgs[i].send_points);
+    free(data->send_msgs);
 
     free(data->halo_send_points);
     free(data->halo_recv_points);

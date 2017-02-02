@@ -89,23 +89,28 @@ struct field_interpolation_tags {
    unsigned get;
 };
 
+struct recv_msg {
+   struct dep_list list_from; //!< contains for each source process that interpolates
+                              //!< points for the local process the positions in the
+                              //!< receive buffer of data designated for each local
+                              //!< subdomain (dimension [message idx]; element in
+                              //!< list_from = domain)
+   struct dep_list list_to;   //!< contains for each source process that interpolates
+                              //!< points for the local process the positions where to
+                              //!< copy the interpolated points in a get operation
+                              //!< (dimension [message idx]; element in
+                              //!< list_to = domain)
+   unsigned rank;             //!< source process ranks for the messages in recv_list
+};
+
 struct field_interpolation_data_tgt {
 
    struct communicator * comm;
 
    unsigned num_subdomains;
-   struct dep_list * recv_list_from; //!< contains for each source process that interpolates
-                                     //!< points for the local process the positions in the
-                                     //!< receive buffer of data designated for each local
-                                     //!< subdomain (dimension [message idx]; element in
-                                     //!< recv_list_from = domain)
-   struct dep_list * recv_list_to;   //!< contains for each source process that interpolates
-                                     //!< points for the local process the positions where to
-                                     //!< copy the interpolated points in a get operation
-                                     //!< (dimension [message idx]; element in
-                                     //!< recv_list_to = domain)
+
+   struct recv_msg * recv_msgs;
    unsigned num_recv_messages;       //!< number of message to receive in a get operation
-   unsigned * recv_ranks;            //!< source process ranks for the messages in recv_list
    unsigned max_recv_buffer_size;
 
    unsigned reference_counter; //!< number of active references if the data in
@@ -301,8 +306,8 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    interp_tgt = search_data->interp_tgt;
 
-   interp_tgt->interp_data->recv_ranks[
-     interp_tgt->interp_data->num_recv_messages] = msg.src_rank;
+   interp_tgt->interp_data->recv_msgs[
+     interp_tgt->interp_data->num_recv_messages].rank = msg.src_rank;
 
    unsigned * recv_points;
    unsigned * num_recv_points_per_subdomain;
@@ -333,8 +338,8 @@ receive_interpolation_results_callback(struct communicator * comm,
                                  "data (receive_interpolation_results_callback)\n",
                                  __FILE__, __LINE__);
 
-   yac_set_dependencies(interp_tgt->interp_data->recv_list_from +
-                        interp_tgt->interp_data->num_recv_messages,
+   yac_set_dependencies(&(interp_tgt->interp_data->recv_msgs[
+                          interp_tgt->interp_data->num_recv_messages].list_from),
                         interp_tgt->interp_data->num_subdomains,
                         num_recv_points_per_subdomain,
                         matching_ids_idx);
@@ -345,8 +350,8 @@ receive_interpolation_results_callback(struct communicator * comm,
    memcpy(num_recv_points_per_subdomain_, num_recv_points_per_subdomain,
           interp_tgt->interp_data->num_subdomains *
           sizeof(*num_recv_points_per_subdomain_));
-   yac_set_dependencies(interp_tgt->interp_data->recv_list_to +
-                        interp_tgt->interp_data->num_recv_messages,
+   yac_set_dependencies(&(interp_tgt->interp_data->recv_msgs[
+                           interp_tgt->interp_data->num_recv_messages].list_to),
                         interp_tgt->interp_data->num_subdomains,
                         num_recv_points_per_subdomain_,
                         recv_points);
@@ -875,15 +880,9 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
          num_result_requests++;
    }
 
-   interp_tgt->interp_data->recv_ranks =
+   interp_tgt->interp_data->recv_msgs =
      malloc(num_result_requests *
-            sizeof(*(interp_tgt->interp_data->recv_ranks)));
-   interp_tgt->interp_data->recv_list_from =
-     malloc(num_result_requests *
-            sizeof(*(interp_tgt->interp_data->recv_list_from)));
-   interp_tgt->interp_data->recv_list_to =
-     malloc(num_result_requests *
-     sizeof(*(interp_tgt->interp_data->recv_list_to)));
+            sizeof(*(interp_tgt->interp_data->recv_msgs)));
    interp_tgt->interp_data->num_recv_messages = 0;
    interp_tgt->interp_data->max_recv_buffer_size = 0;
 
@@ -943,7 +942,7 @@ void print_non_interpolated_points(struct field_interpolation_gen_tgt * interp_t
 
       struct dep_list * curr_recv_list_to;
 
-      curr_recv_list_to = interp_tgt->interp_data->recv_list_to + i;
+      curr_recv_list_to = &(interp_tgt->interp_data->recv_msgs[i].list_to);
 
       if (yac_get_total_num_dependencies(*curr_recv_list_to) == 0)
          continue;
@@ -1019,7 +1018,11 @@ field_interpolation_gen_tgt_get_field_interpolation(
 
   return (struct field_interpolation *)interp_tgt;
 }
-  
+
+static int compare_recv_msgs (const void * a, const void * b)
+{
+  return ( ((struct recv_msg*)b)->rank - ((struct recv_msg*)a)->rank );
+}
 
 static void
 field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolation_gen) {
@@ -1033,18 +1036,25 @@ field_interpolation_gen_tgt_enddef(struct field_interpolation_gen * interpolatio
    yac_comm_wait(interp_tgt->interp_data->comm,
                  interp_tgt->tags.results_recv);
 
-   interp_tgt->interp_data->recv_ranks =
-    realloc(interp_tgt->interp_data->recv_ranks,
+   interp_tgt->interp_data->recv_msgs =
+    realloc(interp_tgt->interp_data->recv_msgs,
             interp_tgt->interp_data->num_recv_messages *
-            sizeof(*(interp_tgt->interp_data->recv_ranks)));
-   interp_tgt->interp_data->recv_list_from =
-     realloc(interp_tgt->interp_data->recv_list_from,
-             interp_tgt->interp_data->num_recv_messages *
-             sizeof(*(interp_tgt->interp_data->recv_list_from)));
-   interp_tgt->interp_data->recv_list_to =
-     realloc(interp_tgt->interp_data->recv_list_to,
-             interp_tgt->interp_data->num_recv_messages *
-             sizeof(*(interp_tgt->interp_data->recv_list_to)));
+            sizeof(*(interp_tgt->interp_data->recv_msgs)));
+
+   // reorder receive messages
+   unsigned rank = yac_get_comm_rank(interp_tgt->interp_data->comm);
+   unsigned size = yac_get_comm_size(interp_tgt->interp_data->comm);
+   for (unsigned i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i)
+     if (interp_tgt->interp_data->recv_msgs[i].rank <= rank)
+        interp_tgt->interp_data->recv_msgs[i].rank += size;
+   // the receive order is invers to the send order
+   qsort(interp_tgt->interp_data->recv_msgs,
+         interp_tgt->interp_data->num_recv_messages,
+         sizeof(*(interp_tgt->interp_data->recv_msgs)),
+         compare_recv_msgs);
+   for (unsigned i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i)
+     if (interp_tgt->interp_data->recv_msgs[i].rank >= size)
+        interp_tgt->interp_data->recv_msgs[i].rank -= size;
 
 #ifdef DEBUG
    print_non_interpolated_points(interp_tgt);
@@ -1083,13 +1093,14 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       unsigned num_points_to_recv;
 
       num_points_to_recv = collection_size *
-        yac_get_total_num_dependencies(interp_tgt->interp_data->recv_list_to[i]);
+        yac_get_total_num_dependencies(
+          interp_tgt->interp_data->recv_msgs[i].list_to);
 
       if (num_points_to_recv == 0) continue;
 
       yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
-                    interp_tgt->interp_data->recv_ranks[i], interp_tgt->tags.get,
-                    interp_tgt->interp_data->comm);
+                    interp_tgt->interp_data->recv_msgs[i].rank,
+                    interp_tgt->tags.get, interp_tgt->interp_data->comm);
 
       //---------------------------
       // copy results to data array
@@ -1103,12 +1114,12 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
 
          copy_points_to =
            yac_get_dependencies_of_element(
-             interp_tgt->interp_data->recv_list_to[i], j);
+             interp_tgt->interp_data->recv_msgs[i].list_to, j);
          copy_points_from =
            yac_get_dependencies_of_element(
-             interp_tgt->interp_data->recv_list_from[i], j);
+             interp_tgt->interp_data->recv_msgs[i].list_from, j);
          num_points_to_copy =
-           interp_tgt->interp_data->recv_list_to[i].num_deps_per_element[j];
+           interp_tgt->interp_data->recv_msgs[i].list_to.num_deps_per_element[j];
 
          for (h = 0; h < collection_size; ++h)
             for (k = 0; k < num_points_to_copy; ++k)
@@ -1137,12 +1148,10 @@ field_interpolation_data_tgt_delete(struct field_interpolation_data_tgt * data) 
      unsigned i;
 
      for (i = 0; i < data->num_recv_messages; ++i) {
-        yac_free_dep_list(data->recv_list_from+i);
-        yac_free_dep_list(data->recv_list_to+i);
+        yac_free_dep_list(&(data->recv_msgs[i].list_from));
+        yac_free_dep_list(&(data->recv_msgs[i].list_to));
      }
-     free(data->recv_list_from);
-     free(data->recv_list_to);
-     free(data->recv_ranks);
+     free(data->recv_msgs);
 
      free(data);
    }
