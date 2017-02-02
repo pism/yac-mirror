@@ -45,11 +45,30 @@ static unsigned num_local_comms = 0;
 struct local_comm_message {
 
    struct local_comm_message * next;
-   func_recv_callback recv_callback;
-   func_recv_callback_cancel recv_callback_cancel;
+   union {
+      struct {
+         func_recv_callback f;
+         func_recv_callback_cancel f_cancel;
+      } recv;
+      struct {
+         func_send_callback f;
+      } send;
+   } callback;
    void * user_data;
 
    struct comm_message message;
+};
+
+struct comm_request_local {
+
+  void (*waitall)(unsigned count, struct comm_request ** requests);
+  void (*free_request)(struct comm_request ** request);
+  void * buffer;
+  unsigned message_complete;
+
+  struct comm_request_local * next;
+  struct comm_request_local ** p_active_requests;
+  struct comm_request_local ** p_free_requests;
 };
 
 struct local_communicator {
@@ -65,6 +84,9 @@ struct local_communicator {
    struct local_comm_message * open_receives;
    struct local_comm_message * open_sends;
    struct local_comm_message * free_messages;
+
+   struct comm_request_local * active_requests;
+   struct comm_request_local * free_requests;
 
    unsigned name_hash;
 
@@ -126,6 +148,10 @@ static unsigned get_comm_rank_local(struct communicator * comm);
 static void comm_bsend_local(void const * send_buffer, unsigned count,
                              enum yac_comm_data_type data_type, unsigned dest,
                              unsigned tag, struct communicator * comm);
+static void comm_isend_local(void const * send_buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned dest,
+                             unsigned tag, struct communicator * comm,
+                             struct comm_request ** request);
 static void
 comm_recv_callback_local(unsigned count, enum yac_comm_data_type data_type,
                          unsigned source, unsigned tag,
@@ -136,7 +162,12 @@ comm_recv_callback_local(unsigned count, enum yac_comm_data_type data_type,
 static void comm_recv_local(void * recv_buffer, unsigned * count,
                             enum yac_comm_data_type data_type, unsigned source,
                             unsigned tag, struct communicator * comm);
+static void comm_irecv_local(void * recv_buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned source,
+                             unsigned tag, struct communicator * comm,
+                             struct comm_request ** request);
 static unsigned comm_wait_local(struct communicator * comm, unsigned tag);
+static void comm_waitall_local(unsigned count, struct comm_request ** requests);
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
 static unsigned get_unique_comm_tag_local(struct communicator * comm,
                                           char * identifier_string);
@@ -223,8 +254,10 @@ static struct communicator_vtable
       .get_size            = get_comm_size_local,
       .get_rank            = get_comm_rank_local,
       .bsend               = comm_bsend_local,
+      .isend               = comm_isend_local,
       .recv_callback       = comm_recv_callback_local,
       .recv                = comm_recv_local,
+      .irecv               = comm_irecv_local,
       .wait                = comm_wait_local,
       .cancel_recv         = comm_cancel_recv_local,
       .allgather           = NULL,
@@ -312,6 +345,8 @@ struct communicator * yac_named_local_comm_new(
    comm->open_receives = NULL;
    comm->open_sends = NULL;
    comm->free_messages = NULL;
+   comm->active_requests = NULL;
+   comm->free_requests = NULL;
    comm->name_hash = yac_hash(name);
    comm->parent_comm = (struct local_communicator *)parent_comm;
 
@@ -382,12 +417,10 @@ static struct local_comm_message * get_free_local_comm_message(
    return msg;
 }
 
-static void init_local_comm_message(struct local_comm_message * msg,
-                                    void * buffer, unsigned tag, unsigned count,
-                                    enum yac_comm_data_type type, unsigned dst_rank,
-                                    unsigned src_rank, void * user_data,
-                                    func_recv_callback recv_callback,
-                                    func_recv_callback_cancel recv_callback_cancel) {
+static void init_local_basic_comm_message(
+  struct local_comm_message * msg, void * buffer, unsigned tag, unsigned count,
+  enum yac_comm_data_type type, unsigned dst_rank, unsigned src_rank,
+  void * user_data) {
 
    msg->message.buffer = buffer;
    msg->message.tag = tag;
@@ -396,9 +429,29 @@ static void init_local_comm_message(struct local_comm_message * msg,
    msg->message.dst_rank = dst_rank;
    msg->message.src_rank = src_rank;
    msg->user_data = user_data;
-   msg->recv_callback = recv_callback;
-   msg->recv_callback_cancel = recv_callback_cancel;
    msg->next = NULL;
+}
+
+static void init_local_recv_comm_message(
+  struct local_comm_message * msg, void * buffer, unsigned tag, unsigned count,
+  enum yac_comm_data_type type, unsigned dst_rank, unsigned src_rank,
+  void * user_data, func_recv_callback recv_callback,
+  func_recv_callback_cancel recv_callback_cancel) {
+
+   init_local_basic_comm_message(msg, buffer, tag, count, type, dst_rank,
+                                 src_rank, user_data);
+   msg->callback.recv.f = recv_callback;
+   msg->callback.recv.f_cancel = recv_callback_cancel;
+}
+
+static void init_local_send_comm_message(
+  struct local_comm_message * msg, void * buffer, unsigned tag, unsigned count,
+  enum yac_comm_data_type type, unsigned dst_rank, unsigned src_rank,
+  void * user_data, func_send_callback send_callback) {
+
+   init_local_basic_comm_message(msg, buffer, tag, count, type, dst_rank,
+                                 src_rank, user_data);
+   msg->callback.send.f = send_callback;
 }
 
 static void free_comm_message_local(struct local_comm_message * msg,
@@ -410,9 +463,10 @@ static void free_comm_message_local(struct local_comm_message * msg,
    comm->free_messages = msg;
 }
 
-static void comm_bsend_local(void const * send_buffer, unsigned count,
-                             enum yac_comm_data_type data_type, unsigned dest,
-                             unsigned tag, struct communicator * comm) {
+static void send_internal(void const * send_buffer, unsigned count,
+                          enum yac_comm_data_type data_type, unsigned dest,
+                          unsigned tag, struct communicator * comm,
+                          void * user_data, func_send_callback send_callback) {
 
    struct local_communicator * local_comm = (struct local_communicator*)comm;
 
@@ -450,8 +504,8 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
 
    send_msg = get_free_local_comm_message(local_comm);
 
-   init_local_comm_message(send_msg, buffer, tag, count, data_type, dest,
-                           source, NULL, NULL, NULL);
+   init_local_send_comm_message(send_msg, buffer, tag, count, data_type, dest,
+                                source, user_data, send_callback);
 
    // check whether there is matching receive
 
@@ -470,14 +524,18 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
                                           recv_msg);
 
       if (send_msg->message.count > recv_msg->message.count) {
-	printf ( "ERROR send_msg->message.count %d > recv_msg->message.count %d\n",
-		 send_msg->message.count, recv_msg->message.count);
-        yac_internal_abort_message ( "ERROR: message truncated", __FILE__, __LINE__ );
+         printf(
+            "ERROR send_msg->message.count %d > recv_msg->message.count %d\n",
+            send_msg->message.count, recv_msg->message.count);
+        yac_internal_abort_message("ERROR: message truncated",
+                                   __FILE__, __LINE__);
       }
       // deliver message
-      if (recv_msg->recv_callback != NULL)
-         recv_msg->recv_callback((struct communicator *)recv_comm,
-                                 send_msg->message, recv_msg->user_data);
+      if (recv_msg->callback.recv.f != NULL)
+         recv_msg->callback.recv.f((struct communicator *)recv_comm,
+                                   send_msg->message, recv_msg->user_data);
+      if (send_msg->callback.send.f != NULL)
+        send_msg->callback.send.f(comm, send_msg->message, send_msg->user_data);
 
       // free messages
       free_comm_message_local(send_msg, local_comm);
@@ -498,6 +556,92 @@ static void comm_bsend_local(void const * send_buffer, unsigned count,
          temp->next = send_msg;
       }
    }
+}
+
+static void comm_bsend_local(void const * send_buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned dest,
+                             unsigned tag, struct communicator * comm) {
+
+  send_internal(send_buffer, count, data_type, dest, tag, comm, NULL, NULL);
+}
+
+static void free_comm_request_local(struct comm_request ** request) {
+
+  struct comm_request_local * request_local =
+    (struct comm_request_local *)*request;
+
+  if (*request == COMM_REQUEST_NULL) return;
+
+  struct comm_request_local * curr_active_request =
+    *(request_local->p_active_requests);
+
+  if (curr_active_request == NULL)
+    yac_internal_abort_message(
+      "ERROR(free_comm_request_local): no active request found in comm",
+      __FILE__, __LINE__);
+
+  if (curr_active_request == request_local) {
+    *(request_local->p_active_requests) = request_local->next;
+  } else {
+    while ((curr_active_request->next != NULL) &&
+           (curr_active_request->next != request_local))
+      curr_active_request = curr_active_request->next;
+    if (curr_active_request->next != request_local)
+      yac_internal_abort_message(
+        "ERROR(free_comm_request_local): could not find request in active "
+        "request list", __FILE__, __LINE__);
+    curr_active_request->next = request_local->next;
+  }
+
+  request_local->buffer = NULL;
+  request_local->next = *(request_local->p_free_requests);
+  *(request_local->p_free_requests) = request_local;
+  *request = COMM_REQUEST_NULL;
+}
+
+static struct comm_request_local *
+get_free_comm_request_local(struct local_communicator * local_comm) {
+
+  struct comm_request_local * request = local_comm->free_requests;
+
+  if (request == NULL) {
+    request = malloc(1 * sizeof(*request));
+    request->waitall = comm_waitall_local;
+    request->free_request = free_comm_request_local;
+    request->p_active_requests = &(local_comm->active_requests);
+    request->p_free_requests = &(local_comm->free_requests);
+  } else {
+    local_comm->free_requests = request->next;
+  }
+
+  request->next = local_comm->active_requests;
+  local_comm->active_requests = request;
+  request->buffer = NULL;
+  request->message_complete = 0;
+
+  return request;
+}
+
+static void isend_callback(struct communicator * comm, struct comm_message msg,
+                           void * user_data) {
+
+  struct comm_request_local * request_local =
+     (struct comm_request_local *)user_data;
+  request_local->message_complete = 1;
+}
+
+static void comm_isend_local(void const * send_buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned dest,
+                             unsigned tag, struct communicator * comm,
+                             struct comm_request ** request) {
+
+  struct comm_request_local * user_data =
+    get_free_comm_request_local((struct local_communicator*)comm);
+
+  *request = (struct comm_request*)user_data;
+
+  send_internal(send_buffer, count, data_type, dest, tag, comm, user_data,
+                isend_callback);
 }
 
 static void comm_recv_callback_local(unsigned count,
@@ -531,6 +675,8 @@ static void comm_recv_callback_local(unsigned count,
       // call callback routine
       if (recv_callback != NULL)
        recv_callback(comm, send_msg->message, user_data);
+      if (send_msg->callback.send.f != NULL)
+        send_msg->callback.send.f(comm, send_msg->message, send_msg->user_data);
 
       // free message
       free_comm_message_local(send_msg, local_comm);
@@ -545,9 +691,9 @@ static void comm_recv_callback_local(unsigned count,
 
       dest = get_comm_rank_local(comm);
 
-      init_local_comm_message(recv_msg, NULL, tag, count, data_type, dest, 
-                              source, user_data, recv_callback,
-                              recv_callback_cancel);
+      init_local_recv_comm_message(recv_msg, NULL, tag, count, data_type, dest,
+                                   source, user_data, recv_callback,
+                                   recv_callback_cancel);
 
       add_local_comm_message_to_end_of_list(&(local_comm->open_receives),
                                             recv_msg);
@@ -587,6 +733,10 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
     // remove send message from list of open sends
     remove_local_comm_message_from_list(&(local_comm->open_sends), send_msg);
 
+    // call callback routine
+    if (send_msg->callback.send.f != NULL)
+      send_msg->callback.send.f(comm, send_msg->message, send_msg->user_data);
+
     // free message
     free_comm_message_local(send_msg, local_comm);
 
@@ -594,6 +744,33 @@ static void comm_recv_local(void * recv_buffer, unsigned * count,
 
       yac_internal_abort_message ( "ERROR: invalid send message", __FILE__, __LINE__ );
   }
+}
+
+static void irecv_callback(struct communicator * comm, struct comm_message msg,
+                           void * user_data) {
+
+  struct comm_request_local * request_local =
+     (struct comm_request_local *)user_data;
+
+  memcpy(request_local->buffer, msg.buffer,
+         msg.count * get_data_size(msg.type));
+  request_local->message_complete = 1;
+}
+
+static void comm_irecv_local(void * recv_buffer, unsigned count,
+                             enum yac_comm_data_type data_type, unsigned source,
+                             unsigned tag, struct communicator * comm,
+                             struct comm_request ** request) {
+
+  struct comm_request_local * user_data = 
+    get_free_comm_request_local((struct local_communicator*)comm);
+
+  user_data->buffer = recv_buffer;
+  *request = (struct comm_request*)user_data;
+
+  comm_recv_callback_local(count, data_type, source, tag, comm,
+                           (void*)user_data, irecv_callback, NULL,
+                           MSG_PRIO_HIGH);
 }
 
 static unsigned comm_wait_local(struct communicator * comm, unsigned tag) {
@@ -621,6 +798,24 @@ static unsigned comm_wait_local(struct communicator * comm, unsigned tag) {
   return 0;
 }
 
+static void comm_waitall_local(unsigned count,
+                               struct comm_request ** requests) {
+
+  struct comm_request_local ** requests_local =
+     (struct comm_request_local **)requests;
+
+  for (unsigned i = 0; i < count; ++i) {
+    if (requests[i] != COMM_REQUEST_NULL) {
+      if (requests_local[i]->message_complete == 0)
+        yac_internal_abort_message(
+          "ERROR(comm_waitall_local): There should not be any open send/recv "
+          "message.", __FILE__, __LINE__);
+      free_comm_request_local(requests + i);
+      requests[i] = COMM_REQUEST_NULL;
+    }
+  }
+}
+
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
 
    struct local_communicator * local_comm = (struct local_communicator*)comm;
@@ -632,8 +827,8 @@ static void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
    while (msg != NULL && msg->message.tag == tag) {
 
       temp = msg->next;
-      if (msg->recv_callback_cancel != NULL)
-         msg->recv_callback_cancel(comm, msg->user_data);
+      if (msg->callback.recv.f_cancel != NULL)
+         msg->callback.recv.f_cancel(comm, msg->user_data);
       free_comm_message_local(msg, local_comm);
       msg = temp;
    }
@@ -648,8 +843,8 @@ static void comm_cancel_recv_local(struct communicator * comm, unsigned tag) {
          temp = msg;
          msg = msg->next;
          temp->next = msg->next;
-         if (msg->recv_callback_cancel != NULL)
-            msg->recv_callback_cancel(comm, msg->user_data);
+         if (msg->callback.recv.f_cancel != NULL)
+            msg->callback.recv.f_cancel(comm, msg->user_data);
          free_comm_message_local(msg, local_comm);
          msg = temp->next;
       } else
@@ -771,6 +966,24 @@ static void free_communicator_local(struct communicator * comm) {
       free(curr_msg->message.buffer);
       free(curr_msg);
       curr_msg = next_msg;
+   }
+
+   struct comm_request_local *curr_request, *next_request;
+
+   curr_request = local_comm->active_requests;
+
+   while (curr_request != NULL) {
+      next_request = curr_request->next;
+      free(curr_request);
+      curr_request = next_request;
+   }
+
+   curr_request = local_comm->free_requests;
+
+   while (curr_request != NULL) {
+      next_request = curr_request->next;
+      free(curr_request);
+      curr_request = next_request;
    }
 
    for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)

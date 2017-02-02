@@ -464,6 +464,87 @@ int main (void) {
           PUT_ERR("error in yac_comm_barrier_callback\n");
       }
 
+      { // test irecv and waitall
+
+        for (unsigned i = 0; i < 2; ++i) {
+          unsigned tag = 1;
+          unsigned send_buffer[1] = {0};
+          unsigned recv_buffer[1] = {-1};
+          struct comm_request * requests[1];
+
+          if (i == 0) yac_comm_bsend(send_buffer, 1, COMM_UINT, 0, tag, comm);
+          yac_comm_irecv(recv_buffer, 1, COMM_UINT, 0, tag, comm, requests);
+          if (i == 1) yac_comm_bsend(send_buffer, 1, COMM_UINT, 0, tag, comm);
+          yac_comm_waitall(1, requests);
+
+          if (recv_buffer[0] != 0)
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+        for (unsigned i = 0; i < 2; ++i) {
+          unsigned tag[2] = {1, 2};
+          unsigned send_buffer[2][2] = {{0,-2},{1,2}};
+          unsigned recv_buffer[2][2] = {{-1,-1},{-1,-1}};
+          struct comm_request * requests[2];
+
+          if (i == 0) yac_comm_bsend(send_buffer[0], 1, COMM_UINT, 0, tag[0], comm);
+          if (i == 0) yac_comm_bsend(send_buffer[1], 2, COMM_UINT, 0, tag[1], comm);
+          yac_comm_irecv(recv_buffer[0], 1, COMM_UINT, 0, tag[0], comm, &(requests[0]));
+          yac_comm_irecv(recv_buffer[1], 2, COMM_UINT, 0, tag[1], comm, &(requests[1]));
+          if (i == 1) yac_comm_bsend(send_buffer[0], 1, COMM_UINT, 0, tag[0], comm);
+          if (i == 1) yac_comm_bsend(send_buffer[1], 2, COMM_UINT, 0, tag[1], comm);
+          yac_comm_waitall(2, requests);
+
+          if ((recv_buffer[0][0] != 0) || (recv_buffer[0][1] != -1) ||
+              (recv_buffer[1][0] != 1) || (recv_buffer[1][1] != 2))
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+      }
+
+      { // test isend, irecv and waitall
+
+        for (unsigned i = 0; i < 2; ++i) {
+          unsigned tag = 1;
+          unsigned send_buffer[1] = {0};
+          unsigned recv_buffer[1] = {-1};
+          struct comm_request * requests[2];
+
+          if (i == 0) yac_comm_isend(send_buffer, 1, COMM_UINT, 0, tag, comm,
+                                     &(requests[1]));
+          yac_comm_irecv(recv_buffer, 1, COMM_UINT, 0, tag, comm,
+                         &(requests[0]));
+          if (i == 1) yac_comm_isend(send_buffer, 1, COMM_UINT, 0, tag, comm,
+                                     &(requests[1]));
+          yac_comm_waitall(2, requests);
+
+          if (recv_buffer[0] != 0)
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+        for (unsigned i = 0; i < 2; ++i) {
+          unsigned tag[2] = {1, 2};
+          unsigned send_buffer[2][2] = {{0,-2},{1,2}};
+          unsigned recv_buffer[2][2] = {{-1,-1},{-1,-1}};
+          struct comm_request * requests[4];
+
+          if (i == 0) yac_comm_isend(send_buffer[0], 1, COMM_UINT, 0, tag[0],
+                                     comm, &(requests[0]));
+          if (i == 0) yac_comm_isend(send_buffer[1], 2, COMM_UINT, 0, tag[1],
+                                     comm, &(requests[1]));
+          yac_comm_irecv(recv_buffer[0], 1, COMM_UINT, 0, tag[0], comm,
+                         &(requests[2]));
+          yac_comm_irecv(recv_buffer[1], 2, COMM_UINT, 0, tag[1], comm,
+                         &(requests[3]));
+          if (i == 1) yac_comm_isend(send_buffer[0], 1, COMM_UINT, 0, tag[0],
+                                     comm, &(requests[0]));
+          if (i == 1) yac_comm_isend(send_buffer[1], 2, COMM_UINT, 0, tag[1],
+                                     comm, &(requests[1]));
+          yac_comm_waitall(4, requests);
+
+          if ((recv_buffer[0][0] != 0) || (recv_buffer[0][1] != -1) ||
+              (recv_buffer[1][0] != 1) || (recv_buffer[1][1] != 2))
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+      }
+
       yac_free_communicator(child_comm);
       yac_free_communicator(comm);
    }
@@ -1442,6 +1523,72 @@ int main (void) {
             if (user_data != comm_size)
               PUT_ERR("error in yac_comm_barrier_callback\n");
         }
+      }
+
+      { // test irecv and waitall
+
+        unsigned * recv_buffer = malloc(comm_size * sizeof(*recv_buffer));
+        struct comm_request ** requests = malloc(comm_size * sizeof(*requests));
+
+        unsigned tag = 1;
+
+        for (unsigned i = 0; i < 2; ++i) {
+          for (unsigned rank = 0; rank < comm_size; ++rank) {
+
+            if (i == 0) yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%comm_size,
+                                       tag, comms[rank]);
+
+            yac_comm_irecv(recv_buffer + rank, 1, COMM_UINT,
+                           (rank-1+comm_size)%comm_size, tag, comms[rank],
+                           requests + rank);
+
+            if (i == 1) yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%comm_size,
+                                       tag, comms[rank]);
+          }
+
+          for (unsigned rank = 0; rank < comm_size; ++rank)
+            yac_comm_waitall(1, requests + rank);
+
+          for (unsigned rank = 0; rank < comm_size; ++rank)
+            if (recv_buffer[rank] != (rank-1+comm_size)%comm_size)
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+
+        free(requests);
+        free(recv_buffer);
+      }
+
+      { // test irecv, isend and waitall
+
+        unsigned * recv_buffer = malloc(comm_size * sizeof(*recv_buffer));
+        struct comm_request ** requests = malloc(2 * comm_size * sizeof(*requests));
+
+        unsigned tag = 1;
+
+        for (unsigned i = 0; i < 2; ++i) {
+          for (unsigned rank = 0; rank < comm_size; ++rank) {
+
+            if (i == 0) yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%comm_size,
+                                       tag, comms[rank], requests + 2*rank+1);
+
+            yac_comm_irecv(recv_buffer + rank, 1, COMM_UINT,
+                           (rank-1+comm_size)%comm_size, tag, comms[rank],
+                           requests + 2*rank+0);
+
+            if (i == 1) yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%comm_size,
+                                       tag, comms[rank], requests + 2*rank+1);
+          }
+
+          for (unsigned i = 0; i < 2 * comm_size; ++i)
+            yac_comm_waitall(1, requests + i);
+
+          for (unsigned rank = 0; rank < comm_size; ++rank)
+            if (recv_buffer[rank] != (rank-1+comm_size)%comm_size)
+            PUT_ERR("error in yac_comm_irecv/yac_comm_waitall\n");
+        }
+
+        free(requests);
+        free(recv_buffer);
       }
 
       for (unsigned i = 0; i < comm_size; ++i)

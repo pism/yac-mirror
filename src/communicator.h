@@ -73,6 +73,13 @@ struct comm_message {
    unsigned src_rank;        //!< rank of the sender process
 };
 
+struct comm_request {
+  void (*waitall)(unsigned count, struct comm_request ** requests);
+  void (*free_request)(struct comm_request ** request);
+};
+
+extern struct comm_request * COMM_REQUEST_NULL;
+
 //! arguments: %communicator, user_data
 typedef void (*func_send_callback) (struct communicator *, struct comm_message, void *);
 //! function pointer used in \ref yac_comm_recv_callback \n arguments: %communicator, message, user_data
@@ -103,6 +110,10 @@ struct communicator_vtable {
    void (*bsend)(void const * send_buffer, unsigned count,
                  enum yac_comm_data_type data_type, unsigned dest,
                  unsigned tag, struct communicator * comm);
+   void (*isend)(void const * send_buffer, unsigned count,
+                 enum yac_comm_data_type data_type, unsigned dest,
+                 unsigned tag, struct communicator * comm,
+                 struct comm_request ** request);
    void (*recv_callback)(unsigned count, enum yac_comm_data_type data_type,
                          unsigned source, unsigned tag,
                          struct communicator * comm, void * user_data,
@@ -112,6 +123,10 @@ struct communicator_vtable {
    void (*recv)(void * recv_buffer, unsigned * count,
                 enum yac_comm_data_type data_type, unsigned source,
                 unsigned tag, struct communicator * comm);
+   void (*irecv)(void * recv_buffer, unsigned count,
+                 enum yac_comm_data_type data_type, unsigned source,
+                 unsigned tag, struct communicator * comm,
+                 struct comm_request ** request);
    unsigned (*wait)(struct communicator * comm, unsigned tag);
    void (*cancel_recv)(struct communicator * comm, unsigned tag);
    void (*allgather)(void * send_buffer, unsigned send_count,
@@ -243,6 +258,22 @@ void yac_comm_bsend(void const * send_buffer, unsigned count, enum yac_comm_data
                     unsigned dest, unsigned tag, struct communicator * comm);
 
 /**
+ * unblocking send operation similar to MPI_Isend
+ * @param[in] send_buffer pointer to send buffer
+ * @param[in] count gives the maximum number of elements to be sent
+ * @param[in] data_type data type of the data elements to be received
+ * @param[in] dest rank in comm of the receiver
+ * @param[in] tag tag for identifying the message
+ * @param[in] comm
+ * @param[out] request request object that can be used to ensure that the
+ *                     receive is completed (see \ref yac_comm_waitall)
+ */
+void yac_comm_isend(void const * send_buffer, unsigned count,
+                    enum yac_comm_data_type data_type, unsigned dest,
+                    unsigned tag, struct communicator * comm,
+                    struct comm_request ** request);
+
+/**
  * initiates a asynchronous receive operation, once the message is received, the
  * recv_callback routine will be called
  * @param[in] count maximum number of elements to be received
@@ -279,6 +310,22 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
                    unsigned tag, struct communicator * comm);
 
 /**
+ * unblocking receive operation similar to MPI_Irecv
+ * @param[out] recv_buffer pointer to receive buffer
+ * @param[in] count gives the maximum number of elements to be received
+ * @param[in] data_type data type of the data elements to be received
+ * @param[in] source rank in comm of the sender
+ * @param[in] tag tag for identifying the message
+ * @param[in] comm
+ * @param[out] request request object that can be used to ensure that the
+ *                     receive is completed (see \ref yac_comm_waitall)
+ */
+void yac_comm_irecv(void * recv_buffer, unsigned count,
+                    enum yac_comm_data_type data_type, unsigned source,
+                    unsigned tag, struct communicator * comm,
+                    struct comm_request ** request);
+
+/**
  * waits until all requests in the %communicator with a specific tag have been completed
  * @param[in] comm
  * @param[in] tag tag of requests to be completet
@@ -287,6 +334,21 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
  *          0 if no message has been received and processed
  */
 unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
+
+/**
+ * waits until all requests in the %communicator with a specific tag have been
+ * completed
+ * @param[in] count number of entries in requests
+ * @param[in/out] requests request objects (see \ref yac_comm_irecv)
+ */
+void yac_comm_waitall(unsigned count, struct comm_request ** requests);
+
+/**
+ * frees a request object
+ * @param[in/out] request request object (see \ref yac_comm_isend and
+ *                                        \ref yac_comm_irecv)
+ */
+void yac_comm_free_request(struct comm_request ** request);
 
 /**
  * cancels a comm_recv_callback operation

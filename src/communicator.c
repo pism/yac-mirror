@@ -41,6 +41,10 @@
 
 // #define DEBUG
 
+static struct comm_request comm_request_null_ = {.waitall = NULL,
+                                                 .free_request = NULL};
+extern struct comm_request * COMM_REQUEST_NULL = &comm_request_null_;
+
 static void (**finalize_callback)(void) = NULL;
 static int num_finalize_callback = 0;
 
@@ -82,6 +86,23 @@ void yac_comm_bsend(void const * send_buffer, unsigned count,
    comm->vtable->bsend(send_buffer, count, data_type, dest, tag, comm);
 }
 
+void yac_comm_isend(void const * send_buffer, unsigned count,
+                    enum yac_comm_data_type data_type, unsigned dest,
+                    unsigned tag, struct communicator * comm,
+                    struct comm_request ** request) {
+
+   if (comm->vtable->isend == NULL)
+      yac_internal_abort_message(
+         "ERROR: routine yac_comm_isend not implemented", __FILE__, __LINE__);
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator yac_comm_isend: count %d src %d dest %d, "
+           "tag %d\n", count, yac_get_comm_rank(comm), dest, tag);
+#endif
+
+   comm->vtable->isend(send_buffer, count, data_type, dest, tag, comm, request);
+}
+
 void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
                             unsigned source, unsigned tag,
                             struct communicator * comm, void * user_data,
@@ -104,6 +125,24 @@ void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
 
    comm->vtable->recv_callback(count, data_type, source, tag, comm, user_data,
                                recv_callback, recv_callback_cancel, priority);
+}
+
+void yac_comm_irecv(void * recv_buffer, unsigned count,
+                    enum yac_comm_data_type data_type, unsigned source,
+                    unsigned tag, struct communicator * comm,
+                    struct comm_request ** request) {
+
+   if (comm->vtable->irecv == NULL)
+      yac_internal_abort_message(
+         "ERROR: routine yac_comm_irecv not implemented", __FILE__, __LINE__);
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator yac_comm_irecv: count %d src %d dest %d, "
+           "tag %d\n", count, source, yac_get_comm_rank(comm), tag);
+#endif
+
+   comm->vtable->irecv(recv_buffer, count, data_type, source, tag, comm,
+                       request);
 }
 
 void yac_comm_recv(void * recv_buffer, unsigned * count,
@@ -136,6 +175,39 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag) {
 #endif
 
    return comm->vtable->wait(comm, tag);
+}
+
+void yac_comm_waitall(unsigned count, struct comm_request ** requests) {
+
+   unsigned i;
+   for (i = 0; i < count; ++i) if (requests[i] != COMM_REQUEST_NULL) break;
+
+   if (i == count) return;
+
+   for (unsigned j = i + 1; j < count; ++j)
+      if ((requests[j] != COMM_REQUEST_NULL) &&
+          (requests[i]->waitall != requests[j]->waitall))
+         yac_internal_abort_message(
+            "ERROR: routine yac_comm_waitall waitall pointers do not match",
+            __FILE__, __LINE__);
+
+   if (requests[i]->waitall == NULL)
+      yac_internal_abort_message(
+         "ERROR: routine yac_comm_waitall not implemented", __FILE__, __LINE__);
+
+   return requests[i]->waitall(count, requests);
+}
+
+void yac_comm_free_request(struct comm_request ** request) {
+
+  if (*request == COMM_REQUEST_NULL) return;
+
+  if ((*request)->free_request == NULL)
+    yac_internal_abort_message("ERROR: routine free_request not implemented",
+                               __FILE__, __LINE__);
+
+   (*request)->free_request(request);
+   *request = COMM_REQUEST_NULL;
 }
 
 void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {

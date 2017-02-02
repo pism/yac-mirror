@@ -1357,6 +1357,9 @@ int main (void) {
             if (user_data[1] != 1)
               PUT_ERR("error in yac_comm_scatterv_callback\n");
           }
+
+          free(counts);
+          free(data);
         }
 
         { // test reduce with callback
@@ -1434,6 +1437,54 @@ int main (void) {
 
           if (user_data != 1)
             PUT_ERR("error in yac_comm_barrier_callback\n");
+        }
+
+        { // test irecv/waitall
+          unsigned tag = 1;
+          unsigned size = yac_get_comm_size(comm);
+          unsigned rank = yac_get_comm_rank(comm);
+
+          for (unsigned i = 0; i < 2; ++i) {
+
+            unsigned recv_rank = -1;
+            struct comm_request * requests[1];
+
+            if (i == 0)
+              yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm);
+            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (rank-1+size)%size, tag,
+                           comm, requests);
+            if (i == 1)
+              yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm);
+            yac_comm_waitall(1, requests);
+
+            if (recv_rank != (rank-1+size)%size)
+              PUT_ERR("error in irecv/waitall\n");
+          }
+        }
+
+        { // test isend/irecv/waitall
+          unsigned tag = 1;
+          unsigned size = yac_get_comm_size(comm);
+          unsigned rank = yac_get_comm_rank(comm);
+
+          for (unsigned i = 0; i < 2; ++i) {
+
+            unsigned recv_rank = -1;
+            struct comm_request * requests[2];
+
+            if (i == 0)
+              yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm,
+                             &(requests[0]));
+            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (rank-1+size)%size, tag,
+                           comm, &(requests[1]));
+            if (i == 1)
+              yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm,
+                             &(requests[0]));
+            yac_comm_waitall(2, requests);
+
+            if (recv_rank != (rank-1+size)%size)
+              PUT_ERR("error in isend/irecv/waitall\n");
+          }
         }
       }
 
