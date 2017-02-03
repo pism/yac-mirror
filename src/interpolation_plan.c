@@ -182,6 +182,169 @@ void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element
 }
 
 //----------------------------------------------------------------------------------
+// interpolation plan that generates the output values by directly assiging
+// values from the input data to the output
+//----------------------------------------------------------------------------------
+
+struct interpolation_plan_element_point {
+
+   unsigned num_interpolated_points;
+   unsigned * src_indices;
+   unsigned * num_remote_points_per_points_set;
+   unsigned num_pointsets;
+};
+
+static void
+do_interpolation_point(struct interpolation_plan_element ** plan_stack,
+                       double *** input_data, double * output_data) {
+
+
+  struct interpolation_plan_element_point * plan
+    = plan_stack[0]->child_data;
+
+  for (unsigned i = 0; i < plan->num_interpolated_points; ++i)
+    output_data[i] = input_data[plan->src_indices[i*3+0]]
+                               [plan->src_indices[i*3+1]]
+                               [plan->src_indices[i*3+2]];
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      input_data[0][i] += plan->num_remote_points_per_points_set[i];
+  output_data += plan->num_interpolated_points;
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->do_interpolation(plan_stack+1, input_data, output_data);
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      input_data[0][i] -= plan->num_remote_points_per_points_set[i];
+}
+
+static void
+free_interpolation_plan_element_point(
+  struct interpolation_plan_element * plan) {
+
+  struct interpolation_plan_element_point * plan_p = plan->child_data;
+
+  free(plan_p->src_indices);
+  free(plan_p->num_remote_points_per_points_set);
+  free(plan_p);
+}
+
+static void
+get_link_data_point(struct interpolation_plan_element ** plan_stack,
+                    int *** global_indices,
+                    unsigned * num_targets_per_plan,
+                    unsigned * num_links_per_plan,
+                    unsigned * num_weights_per_link_per_plan,
+                    unsigned ** num_links_per_tgt_per_plan,
+                    int ** src_indices_per_plan,
+                    unsigned ** pointset_indices_per_plan,
+                    double ** weights_per_plan) {
+
+  struct interpolation_plan_element_point * plan =
+    plan_stack[0]->child_data;
+
+  *num_targets_per_plan = plan->num_interpolated_points;
+  *num_links_per_plan = plan->num_interpolated_points;
+  *num_weights_per_link_per_plan = 1;
+  *num_links_per_tgt_per_plan =
+    malloc(plan->num_interpolated_points *
+           sizeof(**num_links_per_tgt_per_plan));
+  for (unsigned i = 0; i < plan->num_interpolated_points; ++i)
+    (*num_links_per_tgt_per_plan)[i] = 1;
+  *src_indices_per_plan =
+    malloc(plan->num_interpolated_points * sizeof(**src_indices_per_plan));
+  *pointset_indices_per_plan =
+    malloc(plan->num_interpolated_points * sizeof(**pointset_indices_per_plan));
+  *weights_per_plan =
+    malloc(plan->num_interpolated_points * sizeof(**weights_per_plan));
+  for (unsigned i = 0; i < plan->num_interpolated_points; ++i)
+    (*weights_per_plan)[i] = 1.0;
+
+  for (unsigned i = 0; i < plan->num_interpolated_points; ++i) {
+    (*src_indices_per_plan)[i] =
+      global_indices[plan->src_indices[i*3+0]]
+                    [plan->src_indices[i*3+1]]
+                    [plan->src_indices[i*3+2]];
+    (*pointset_indices_per_plan)[i] = plan->src_indices[i*3+1];
+  }
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      global_indices[0][i] += plan->num_remote_points_per_points_set[i];
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_link_data(plan_stack+1, global_indices,
+                                 num_targets_per_plan+1,
+                                 num_links_per_plan+1,
+                                 num_weights_per_link_per_plan+1,
+                                 num_links_per_tgt_per_plan+1,
+                                 src_indices_per_plan+1,
+                                 pointset_indices_per_plan+1,
+                                 weights_per_plan+1);
+
+  for (unsigned i = 0; i < plan->num_pointsets; ++i)
+    if (plan->num_remote_points_per_points_set[i] > 0)
+      global_indices[0][i] -= plan->num_remote_points_per_points_set[i];
+}
+
+static unsigned get_num_fixed_values_point(
+  struct interpolation_plan_element ** plan_stack) {
+
+  if (plan_stack[1] != NULL)
+    return plan_stack[1]->get_num_fixed_values(plan_stack+1);
+  else return 0;
+}
+
+static void
+get_fixed_data_point(struct interpolation_plan_element ** plan_stack,
+                     int const * global_ids,
+                     int ** global_tgt_indices_per_plan,
+                     unsigned * num_tgt_indices_per_plan,
+                     double * fixed_value_per_plan) {
+
+  struct interpolation_plan_element_point * plan =
+    plan_stack[0]->child_data;
+
+  if (plan_stack[1] != NULL)
+    plan_stack[1]->get_fixed_data(plan_stack+1,
+                                  global_ids+plan->num_interpolated_points,
+                                  global_tgt_indices_per_plan,
+                                  num_tgt_indices_per_plan,
+                                  fixed_value_per_plan);
+}
+
+void
+yac_init_interpolation_plan_element_point(
+  struct interpolation_plan_element * plan, unsigned num_interpolated_points,
+  unsigned * src_indices, unsigned * num_remote_points_per_points_set,
+  unsigned num_pointsets) {
+
+  struct interpolation_plan_element_point * plan_p
+    = malloc(1 * sizeof(*plan_p));
+
+  plan_p->num_interpolated_points = num_interpolated_points;
+  plan_p->src_indices =
+    malloc(3 * num_interpolated_points * sizeof(*(plan_p->src_indices)));
+  plan_p->num_remote_points_per_points_set =
+    malloc(num_pointsets * sizeof(*(plan_p->num_remote_points_per_points_set)));
+  plan_p->num_pointsets = num_pointsets;
+  memcpy(plan_p->num_remote_points_per_points_set,
+         num_remote_points_per_points_set,
+         num_pointsets * sizeof(*(plan_p->num_remote_points_per_points_set)));
+  memcpy(plan_p->src_indices, src_indices,
+         3 * num_interpolated_points * sizeof(*(plan_p->src_indices)));
+
+  plan->child_data                      = plan_p;
+  plan->do_interpolation                = do_interpolation_point;
+  plan->get_link_data                   = get_link_data_point;
+  plan->get_num_fixed_values            = get_num_fixed_values_point;
+  plan->get_fixed_data                  = get_fixed_data_point;
+  plan->free_interpolation_plan_element = free_interpolation_plan_element_point;
+}
+
+//----------------------------------------------------------------------------------
 // interpolation plan that generates the output values by the sum of some input data
 // points
 //----------------------------------------------------------------------------------
@@ -233,13 +396,13 @@ static void
 free_interpolation_plan_element_pointsum(
   struct interpolation_plan_element * plan) {
 
-  struct interpolation_plan_element_pointsum * plan_psum = plan->child_data;
+  struct interpolation_plan_element_pointsum * plan_p = plan->child_data;
 
-  free(plan_psum->src_indices);
-  free(plan_psum->num_src_per_tgt);
-  free(plan_psum->num_remote_points_per_points_set);
+  free(plan_p->src_indices);
+  free(plan_p->num_src_per_tgt);
+  free(plan_p->num_remote_points_per_points_set);
 
-  free(plan_psum);
+  free(plan_p);
 }
 
 static void
@@ -339,28 +502,28 @@ yac_init_interpolation_plan_element_pointsum(
   unsigned * src_indices, unsigned * num_src_per_tgt,
   unsigned * num_remote_points_per_points_set, unsigned num_pointsets) {
 
-  struct interpolation_plan_element_pointsum * plan_psum
-    = malloc(1 * sizeof(*plan_psum));
+  struct interpolation_plan_element_pointsum * plan_p
+    = malloc(1 * sizeof(*plan_p));
 
   unsigned total_num_dependencies = 0;
 
   for (unsigned i = 0; i < num_interpolated_points; ++i)
     total_num_dependencies += num_src_per_tgt[i];
 
-  plan_psum->num_interpolated_points          = num_interpolated_points;
-  plan_psum->src_indices                      = malloc(3 * total_num_dependencies * sizeof(*(plan_psum->src_indices)));
-  plan_psum->num_src_per_tgt                  = malloc(num_interpolated_points * sizeof(*(plan_psum->num_src_per_tgt)));
-  plan_psum->num_remote_points_per_points_set = malloc(num_pointsets * sizeof(*(plan_psum->num_remote_points_per_points_set)));
-  plan_psum->num_pointsets                    = num_pointsets;
-  memcpy(plan_psum->num_remote_points_per_points_set,
+  plan_p->num_interpolated_points          = num_interpolated_points;
+  plan_p->src_indices                      = malloc(3 * total_num_dependencies * sizeof(*(plan_p->src_indices)));
+  plan_p->num_src_per_tgt                  = malloc(num_interpolated_points * sizeof(*(plan_p->num_src_per_tgt)));
+  plan_p->num_remote_points_per_points_set = malloc(num_pointsets * sizeof(*(plan_p->num_remote_points_per_points_set)));
+  plan_p->num_pointsets                    = num_pointsets;
+  memcpy(plan_p->num_remote_points_per_points_set,
          num_remote_points_per_points_set,
-         num_pointsets * sizeof(*(plan_psum->num_remote_points_per_points_set)));
-  memcpy(plan_psum->num_src_per_tgt,
+         num_pointsets * sizeof(*(plan_p->num_remote_points_per_points_set)));
+  memcpy(plan_p->num_src_per_tgt,
          num_src_per_tgt,
-         num_interpolated_points * sizeof(*(plan_psum->num_src_per_tgt)));
-  memcpy(plan_psum->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_psum->src_indices)));
+         num_interpolated_points * sizeof(*(plan_p->num_src_per_tgt)));
+  memcpy(plan_p->src_indices, src_indices, 3 * total_num_dependencies * sizeof(*(plan_p->src_indices)));
 
-  plan->child_data                      = plan_psum;
+  plan->child_data                      = plan_p;
   plan->do_interpolation                = do_interpolation_pointsum;
   plan->get_link_data                   = get_link_data_pointsum;
   plan->get_num_fixed_values            = get_num_fixed_values_pointsum;

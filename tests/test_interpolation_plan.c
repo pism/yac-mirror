@@ -105,6 +105,41 @@ int main (void) {
    }
 
    {
+      struct interpolation_plan_element plan_1, plan_2;
+
+      unsigned num_points_1 = 5;
+      unsigned src_indices[][3] = {{0,0,0}, {0,0,1}, {0,0,2}, {1,0,1}, {1,0,0}};
+      unsigned num_remote_points = 3;
+
+      yac_init_interpolation_plan_element_point(
+         &plan_1, num_points_1, (unsigned*)src_indices, &num_remote_points, 1);
+
+      unsigned num_points_2 = 3;
+      unsigned fixed_value = 1337.0;
+
+      yac_init_interpolation_plan_element_fixed(&plan_2, num_points_2, fixed_value);
+
+      struct interpolation_plan_element *plan_stack[] = {&plan_1, &plan_2, NULL};
+
+      double raw_input_data[] = {1,2,3, 4,5};
+      double *subdomain_input_data[2][1] = {{raw_input_data+0}, {raw_input_data+3}};
+      double **input_data[] = {subdomain_input_data[0], subdomain_input_data[1]};
+      double output_data[] = {-1,-1,-1,-1,-1,-1,-1,-1,-1};
+
+      yac_execute_interpolation_plan_element(plan_stack, input_data, output_data);
+
+      double ref_output_data[] =
+         {1, 2, 3, 5, 4, fixed_value, fixed_value, fixed_value, -1};
+
+      for (i = 0; i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
+         if (ref_output_data[i] != output_data[i])
+            PUT_ERR("error in output_data\n");
+
+      yac_free_interpolation_plan_element(&plan_1);
+      yac_free_interpolation_plan_element(&plan_2);
+   }
+
+   {
 #define NUM_PLANS 6
       struct interpolation_plan_element plan[NUM_PLANS];
       unsigned num_pointsets = 2;

@@ -77,6 +77,29 @@ void yac_init_interpolation_plan_element_fixed(struct interpolation_plan_element
                                                double fixed_value);
 
 /**
+ * generates an interpolation plan element that directly assigns a point from
+ * the input to the output
+ *
+ * @param[in,out] plan                    interpolation plan element
+ * @param[in]     num_interpolated_points number of points to be interpolated
+ * @param[in]     src_indices             specifies the source point of each
+ *                                        target point
+ * @param[in]     num_remote_points_per_points_set number of source points from
+ *                                                 other source processes that
+ *                                                 are required for the
+ *                                                 interpolation
+ * @param[in]     num_pointsets           number of struct points per subdomain
+ *
+ * \remarks src_indices has size 3*num_interpolated_points, each entry contains
+ *          three values, which are the indices to the input_data argument of
+ *          routine \ref yac_execute_interpolation_plan_element
+ */
+void yac_init_interpolation_plan_element_point(
+  struct interpolation_plan_element * plan, unsigned num_interpolated_points,
+  unsigned * src_indices, unsigned * num_remote_points_per_points_set,
+  unsigned num_pointsets);
+
+/**
  * generates an interpolation plan element that assigns a sum to each point
  *
  * @param[in,out] plan                    interpolation plan element
