@@ -1434,6 +1434,69 @@ free_intermediate_method_data(struct intermediate_method_data * data) {
 
 /**
  * generates the interpolation plan based on the results \n
+ * uses a point-type plan for the interpolation plan
+ */
+static struct interpolation_plan_element *
+generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
+
+   if (*(data->num_interpolated_points) == 0) return NULL;
+
+   unsigned points_idx;
+   unsigned num_interpolated_points;
+   struct tgt_point_search_data * tgt_results;
+   struct interpolation_method_data_request * data_request;
+   unsigned num_pointsets;
+
+   points_idx = ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
+   num_interpolated_points = data->num_interpolated_points[0];
+   tgt_results = data->search_data.tgt_point_data;
+   data_request = ((struct interpolation_method_nnn*)(data->method_stack[0]))->data_request[0];
+   num_pointsets = ((struct interpolation_method_nnn*)(data->method_stack[0]))->num_pointsets;
+
+   unsigned * src_indices;
+   src_indices = malloc(3  * num_interpolated_points * sizeof(*src_indices));
+
+   for (unsigned i = 0; i < num_interpolated_points; ++i) {
+
+      if (tgt_results[i].results[0].is_local) {
+
+         src_indices[3*i+0] = tgt_results[i].results[0].data.local.subdomain_id+1;
+         src_indices[3*i+1] = points_idx;
+         src_indices[3*i+2] = tgt_results[i].results[0].data.local.local_id;
+
+      } else {
+
+         unsigned k;
+         for (k = 0; k < data_request->num_values; ++k)
+            if (data_request->global_ids[k] == tgt_results[i].results[0].global_id)
+               break;
+
+         src_indices[3*i+0] = 0;
+         src_indices[3*i+1] = points_idx;
+         src_indices[3*i+2] = k;
+      }
+   }
+
+   unsigned * num_remote_points;
+
+   num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
+   num_remote_points[points_idx] = data_request->num_values;
+
+   // generate a plan to execute the interpolation
+   struct interpolation_plan_element * plan = malloc(1 * sizeof(*plan));
+
+   yac_init_interpolation_plan_element_point(plan, num_interpolated_points,
+                                             src_indices, num_remote_points,
+                                             num_pointsets);
+
+   free(num_remote_points);
+   free(src_indices);
+
+   return plan;
+}
+
+/**
+ * generates the interpolation plan based on the results \n
  * uses a wpointsum as for the interpolation plan
  */
 static struct interpolation_plan_element *
@@ -1620,7 +1683,10 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    generate_data_request(data);
 
    // generate final results
-   data->plan_stack[0] = generate_interpolation_plan_nnn(data);
+   if (method->n == 1)
+      data->plan_stack[0] = generate_interpolation_plan_1nn(data);
+   else
+      data->plan_stack[0] = generate_interpolation_plan_nnn(data);
    if (data->plan_stack[0] != NULL) data->plan_stack++;
 
    struct interpolation_method ** method_stack     = data->method_stack+1;
