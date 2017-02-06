@@ -2213,11 +2213,8 @@ check_initial_cells(struct search_data * search_data,
 
       for (j = 0; j < num_grid_cells; ++j) {
 
-         yac_get_grid_cell(subdomain_grid, j, &cell);
-
          struct bounding_circle cell_circle;
-
-         yac_get_cell_bounding_circle(cell, &cell_circle);
+         yac_get_grid_cell2(subdomain_grid, j, &cell, &cell_circle);
 
          for (k = 0; k < num_missing_cells; ++k) {
 
@@ -2361,6 +2358,18 @@ add_initial_cells(struct search_data * search_data, struct domain * domain,
    }
 }
 
+static unsigned
+tgt_point_search_data_contains_local_cells(
+  struct domain * domain, struct tgt_point_search_data * tgt_point_data) {
+
+  for (unsigned i = 0; i < tgt_point_data->num_processed_cells +
+                       tgt_point_data->num_cells_to_be_processed; ++i)
+    if (!yac_is_halo_value(domain, tgt_point_data->local_cells[i].subdomain_id,
+                           CELL, tgt_point_data->local_cells[i].local_id, NULL))
+      return 1;
+  return 0;
+}
+
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
@@ -2402,9 +2411,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    data->global_ids = global_ids;
    data->tgt_location = tgt_location;
    search_data = &(data->search_data);
-   search_data->tgt_point_data = tgt_point_search_data_new(num_points, method_nnn->n,
-                                                           x_coordinates, y_coordinates,
-                                                           global_ids);
+   search_data->tgt_point_data = tgt_point_search_data_new(
+      num_points, method_nnn->n, x_coordinates, y_coordinates, global_ids);
    search_data->num_tgt_points = num_points;
    search_data->num_open_remote_requests = 0;
    search_data->orig_rank = -1;
@@ -2430,28 +2438,29 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
        add_initial_cells(search_data, domain, tgt_to_src_cell, i);
 
        for (j = 0; j < num_points; ++j)
-          put_to_front[j] |= search_data->tgt_point_data[j].num_cells_to_be_processed > 0;
+          put_to_front[j] |=
+            tgt_point_search_data_contains_local_cells(
+              domain, search_data->tgt_point_data + j);
 
        yac_free_dep_list(&tgt_to_src_cell);
     }
 
-    // count the number of target points for which at least on matching source cell
-    // was found
-    for (i = 0; i < num_points; ++i) if (put_to_front[i]) ++num_matching_tgt_points;
+    // count the number of target points for which at least on matching local
+    // source cell was found
+    for (i = 0; i < num_points; ++i)
+       if (put_to_front[i]) ++num_matching_tgt_points;
 
     *(data->num_interpolated_points) = num_matching_tgt_points;
-    reorder_points(global_ids, x_coordinates, y_coordinates, search_data->tgt_point_data,
-                   put_to_front, num_points, num_matching_tgt_points);
+    reorder_points(global_ids, x_coordinates, y_coordinates,
+                   search_data->tgt_point_data, put_to_front, num_points,
+                   num_matching_tgt_points);
 
-    for (i = 0; i < num_points - num_matching_tgt_points; ++i)
-       free(search_data->tgt_point_data[num_matching_tgt_points+i].local_cells);
     free(put_to_front);
 
-   // exchange the cells results of the initial search with the other source processes
-   // and determine points for which multiple source processes have found matching
-   // cells
-   // once this exchange is finished the algorithms continues in the routine
-   // do_search_continue_nnn
+   // exchange the cells results of the initial search with the other source
+   // processes and determine points for which multiple source processes have
+   // found matching cells once this exchange is finished the algorithms
+   // continues in the routine do_search_continue_nnn
    yac_exchange_results((struct interpolation_method*)method_nnn,
                         global_ids, num_matching_tgt_points, num_points,
                         method_nnn->tags.global_id_exchange_2,

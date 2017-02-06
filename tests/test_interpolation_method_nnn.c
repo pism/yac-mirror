@@ -1043,9 +1043,9 @@ int main (void) {
       double * input_remote_data[2][3] = {{input_remote_data_raw[0][0],
                                            input_remote_data_raw[0][1],
                                            input_remote_data_raw[0][2]},
-                                          {input_remote_data_raw[0][0],
-                                           input_remote_data_raw[0][1],
-                                           input_remote_data_raw[0][2]}};
+                                          {input_remote_data_raw[1][0],
+                                           input_remote_data_raw[1][1],
+                                           input_remote_data_raw[1][2]}};
       double ** input[2][3][1 + 1] = {{{input_remote_data[0]+0, input_per_subdomain+0},
                                        {input_remote_data[0]+1, input_per_subdomain+0},
                                        {input_remote_data[0]+2, input_per_subdomain+0}},
@@ -1069,23 +1069,27 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
-      unsigned ref_num_interpolated_points[2][3] = {{3,3,3},{9,9,9}};
-      int ref_interpolated_global_ids[2][3][9] = {{{0,4,8},
-                                                   {0,4,8},
-                                                   {0,4,8}},
-                                                  {{1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11}}};
-      double ref_output[2][3][9] = {{{1,5,11},
-                                     {(0+1+6)/3.0,(10+5+6)/3.0,(10+11+16)/3.0},
-                                     {(0+1+5+6)/4.0,(5+6+10+11)/4.0,(10+11+15+16)/4.0}},
-                                    {{2,3,4,6,7,8,12,13,14},
-                                     {(1+2+7)/3.0,(2+3+8)/3.0,(3+4+9)/3.0,
-                                      (11+6+7)/3.0,(12+7+8)/3.0,(13+8+9)/3.0,
-                                      (11+12+17)/3.0,(12+13+18)/3.0,(13+14+19)/3.0},
-                                     {(1+2+6+7)/4.0,(2+3+7+8)/4.0,(3+4+8+9)/4.0,
-                                      (6+7+11+12)/4.0,(7+8+12+13)/4.0,(8+9+13+14)/4.0,
-                                      (11+12+16+17)/4.0,(12+13+17+18)/4.0,(13+14+18+19)/4.0}}};
+      unsigned ref_num_interpolated_points[2][3] = {{6,6,6},{6,6,6}};
+      int ref_interpolated_global_ids[2][3][6] = {{{0,1,4,5,8,9},
+                                                   {0,1,4,5,8,9},
+                                                   {0,1,4,5,8,9}},
+                                                  {{2,3,6,7,10,11},
+                                                   {2,3,6,7,10,11},
+                                                   {2,3,6,7,10,11}}};
+      double ref_output[2][3][6] = {{{1,2,5,6,11,12},
+                                     {(0+1+6)/3.0,(1+2+7)/3.0,
+                                      (10+5+6)/3.0,(11+6+7)/3.0,
+                                      (10+11+16)/3.0,(11+12+17)/3.0},
+                                     {(0+1+5+6)/4.0,(1+2+6+7)/4.0,
+                                      (5+6+10+11)/4.0,(6+7+11+12)/4.0,
+                                      (10+11+15+16)/4.0,(11+12+16+17)/4.0}},
+                                    {{3,4,7,8,13,14},
+                                     {(2+3+8)/3.0,(3+4+9)/3.0,
+                                      (12+7+8)/3.0,(13+8+9)/3.0,
+                                      (12+13+18)/3.0,(13+14+19)/3.0},
+                                     {(2+3+7+8)/4.0,(3+4+8+9)/4.0,
+                                      (7+8+12+13)/4.0,(8+9+13+14)/4.0,
+                                      (12+13+17+18)/4.0,(13+14+18+19)/4.0}}};
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
@@ -1533,457 +1537,6 @@ int main (void) {
 
    { // interpolation on a two processes (2 src and 1 tgt), one source process has
      // one subdomain and the other two
-     // 1, 3 and 4 nearest neighbours per target point
-     // corner, cell and edge ids for a 4 x 3 grid
-     // 15--27--16--28--17--29--18--30--19
-     //  |       |       |       |       |
-     // 19  08  21  09  23  10  25  11  26
-     //  |       |       |       |       |
-     // 10--18--11--20--12--22--13--24--14
-     //  |       |       |       |       |
-     // 10  04  12  05  14  06  16  07  17
-     //  |       |       |       |       |
-     // 05--09--06--11--07--13--08--15--09
-     //  |       |       |       |       |
-     // 01  00  03  01  05  02  07  03  08
-     //  |       |       |       |       |
-     // 00--00--01--02--02--04--03--06--04
-     // the domain is distributed among the processes as follows:
-     // (index xy => x == subdomain
-     //              y == process
-     //
-     // 00--00--00--00--00--01--01--01--01
-     // |        |       |       |       |
-     // 00  00  00  00  00  01  01  01  01
-     // |        |       |       |       |
-     // 00--00--00--00--00--01--01--01--01
-     // |        |       |       |       |
-     // 00  00  00  00  00  11  11  11  11
-     // |        |       |       |       |
-     // 00--00--00--00--11--11--11--11--11
-     // |        |       |       |       |
-     // 00  00  00  00  11  11  11  11  11
-     // |        |       |       |       |
-     // 00--00--00--00--11--11--11--11--11
-     //
-     // the 10 target points are distributed as follows:
-     //
-     //                    8     9   10
-     //
-     // +----------+----------+----------+----------+
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // |          |          |       7  |          |
-     // |          |          |          |          |
-     // +----------+----------+----------+----------+
-     // |          |          |          |          |
-     // |          |          |  4       |       5  |  6
-     // |          |          |          |          |
-     // |          |       2  |          |          |  3
-     // |          |          |          |          |
-     // +----------+----------+----------+----------+
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // |          |          |          |          |
-     // +----------+----------+----------+----------+
-     //
-     //                    0     1
-
-      //--------------------
-      // set up global search
-      //--------------------
-
-         // one directional global search with two domains on three processes with one subdomain each
-
-         // comm worlds on both processes
-         struct communicator * comm_src[2], * comm_tgt;
-
-         comm_src[0] = yac_local_comm_new();
-         comm_src[1] = yac_local_comm_new();
-         comm_tgt = yac_local_comm_new();
-         
-         // named comms for the domains on both processes
-         struct communicator * comm_named_src[2], * comm_named_tgt;
-
-         comm_named_src[0] = yac_named_local_comm_new(comm_src[0], "src");
-         comm_named_src[1] = yac_named_local_comm_new(comm_src[1], "src");
-         comm_named_tgt = yac_named_local_comm_new(comm_tgt, "tgt");
-
-         // define a domain on source side
-
-         struct grid * grid_src_p0;
-         struct grid * grid_src_p1[2];
-         unsigned num_cells_src_p0[2] = {3,3};
-         unsigned num_cells_src_p1_0[2] = {3,3};
-         unsigned num_cells_src_p1_1[2] = {3,2};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_src_x_p0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_y_p0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_x_p1_0[4] = {1*rad,2*rad,3*rad,4*rad};
-         double coordinates_src_y_p1_0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_x_p1_1[4] = {1*rad,2*rad,3*rad,4*rad};
-         double coordinates_src_y_p1_1[3] = {1*rad,2*rad,3*rad};
-
-         grid_src_p0 = yac_reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
-         grid_src_p1[0] = yac_reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
-         grid_src_p1[1] = yac_reg2d_grid_new(coordinates_src_x_p1_1, coordinates_src_y_p1_1, num_cells_src_p1_1, cyclic_src);
-
-         struct subdomain subdomain_src_p0;
-         struct subdomain subdomain_src_p1[2];
-
-         int global_corner_ids_src_p0[16] = {0,1,2,3, 5,6,7,8, 10,11,12,13, 15,16,17,18};
-         int global_corner_ids_src_p1_0[16] = {1,2,3,4, 6,7,8,9, 11,12,13,14, 16,17,18,19};
-         int global_corner_ids_src_p1_1[12] = {6,7,8,9, 11,12,13,14, 16,17,18,19};
-         unsigned corner_is_on_rank_src_p0[16] = {-1,-1,1,1, -1,-1,1,1, -1,-1,-1,1, -1,-1,-1,1};
-         unsigned corner_is_on_rank_src_p1_0[16] = {0,-1,-1,-1, 0,-1,-1,-1, 0,0,1,1, 0,0,1,1};
-         unsigned corner_is_on_rank_src_p1_1[12] = {0,1,1,1, 0,0,-1,-1, 0,0,-1,-1};
-         int global_cell_ids_src_p0[9] = {0,1,2, 4,5,6, 8,9,10};
-         int global_cell_ids_src_p1_0[9] = {1,2,3, 5,6,7, 9,10,11};
-         int global_cell_ids_src_p1_1[6] = {5,6,7, 9,10,11};
-         unsigned cell_is_on_rank_src_p0[9] = {-1,-1,1, -1,-1,1, -1,-1,1};
-         unsigned cell_is_on_rank_src_p1_0[9] = {0,-1,-1, 0,-1,-1, 0,1,1};
-         unsigned cell_is_on_rank_src_p1_1[6] = {0,1,1, 0,-1,-1};
-         int global_edge_ids_src_p0[24] = {0,1,2,3,4,5,7, 9,10,11,12,13,14,16, 18,19,20,21,22,23,25, 27,28,29};
-         int global_edge_ids_src_p1_0[24] = {2,3,4,5,6,7,8, 11,12,13,14,15,16,17, 20,21,22,23,24,25,26, 28,29,30};
-         int global_edge_ids_src_p1_1[17] = {11,12,13,14,15,16,17, 20,21,22,23,24,25,26, 28,29,30};
-         unsigned edge_is_on_rank_src_p0[24] = {-1,-1,-1,-1,1,1,1, -1,-1,-1,-1,1,-1,1, -1,-1,-1,-1,1,-1,1, -1,-1,1};
-         unsigned edge_is_on_rank_src_p1_0[24] = {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1, 0,0,1,0,1,1,1, 0,1,1};
-         unsigned edge_is_on_rank_src_p1_1[17] = {0,0,1,0,1,1,1, 0,0,-1,0,-1,-1,-1, 0,-1,-1};
-
-         yac_init_subdomain_unstruct(&subdomain_src_p0, grid_src_p0, comm_named_src[0],
-                                     global_corner_ids_src_p0, corner_is_on_rank_src_p0,
-                                     global_cell_ids_src_p0, cell_is_on_rank_src_p0,
-                                     global_edge_ids_src_p0, edge_is_on_rank_src_p0);
-         yac_init_subdomain_unstruct(subdomain_src_p1+0, grid_src_p1[0], comm_named_src[1],
-                                     global_corner_ids_src_p1_0, corner_is_on_rank_src_p1_0,
-                                     global_cell_ids_src_p1_0, cell_is_on_rank_src_p1_0,
-                                     global_edge_ids_src_p1_0, edge_is_on_rank_src_p1_0);
-         yac_init_subdomain_unstruct(subdomain_src_p1+1, grid_src_p1[1], comm_named_src[1],
-                                     global_corner_ids_src_p1_1, corner_is_on_rank_src_p1_1,
-                                     global_cell_ids_src_p1_1, cell_is_on_rank_src_p1_1,
-                                     global_edge_ids_src_p1_1, edge_is_on_rank_src_p1_1);
-
-         struct domain domain_src[2];
-
-         struct subdomain * blocks_src_p0[1] = {&subdomain_src_p0};
-         struct subdomain * blocks_src_p1[2] = {subdomain_src_p1+0, subdomain_src_p1+1};
-
-         yac_init_domain(domain_src+0, comm_named_src[0], blocks_src_p0, 1, "domain_src");
-         yac_init_domain(domain_src+1, comm_named_src[1], blocks_src_p1, 2, "domain_src");
-
-         // define a domain on the target, which matches the one on the source processes
-
-         struct grid * grid_tgt;
-         unsigned num_cells_tgt[2] = {4,3};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-         double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
-
-         grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
-                                       num_cells_tgt, cyclic_tgt);
-
-         struct subdomain subdomain_tgt;
-
-         int global_corner_ids_tgt[20] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19};
-         unsigned corner_is_on_rank_tgt[20] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
-                                               -1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         int global_cell_ids_tgt[12] = {0,1,2,3,4,5,6,7,8,9,10,11};
-         unsigned cell_is_on_rank_tgt[12] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
-         int global_edge_ids_tgt[31] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,
-                                        17,18,19,20,21,22,23,24,25,26,27,28,29,30};
-         unsigned edge_is_on_rank_tgt[31] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,
-                                             -1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
-
-         yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
-                                     global_corner_ids_tgt, corner_is_on_rank_tgt,
-                                     global_cell_ids_tgt, cell_is_on_rank_tgt,
-                                     global_edge_ids_tgt, edge_is_on_rank_tgt);
-
-         struct domain domain_tgt;
-
-         struct subdomain * blocks_tgt[1] = {&subdomain_tgt};
-
-         yac_init_domain(&domain_tgt, comm_named_tgt, blocks_tgt, 1, "domain_tgt");
-
-         // finish domain definition
-         yac_enddef_domain(domain_src+0);
-         yac_enddef_domain(domain_src+1);
-         yac_enddef_domain(&domain_tgt);
-
-         // init global search on both processes
-
-         struct global_search * search[3];
-
-         search[0] = yac_global_search_new(domain_src+0, "domain_tgt", comm_src[0],
-                                           1,0, "component_src", "component_tgt");
-         search[1] = yac_global_search_new(domain_src+1, "domain_tgt", comm_src[1],
-                                           1,0, "component_src", "component_tgt");
-         search[2] = yac_global_search_new(&domain_tgt, "domain_src", comm_tgt,
-                                           0,1, "component_tgt", "component_src");
-
-         // finish initialisation of global search
-
-         yac_enddef_global_search(search[0]);
-         yac_enddef_global_search(search[1]);
-         yac_enddef_global_search(search[2]);
-
-         // points
-
-         struct points points_src_p0;
-         struct points points_src_p1[2];
-
-         yac_init_points(&points_src_p0, grid_src_p0, CORNER, coordinates_src_x_p0, coordinates_src_y_p0);
-         yac_init_points(points_src_p1+0, grid_src_p1[0], CORNER, coordinates_src_x_p1_0, coordinates_src_y_p1_0);
-         yac_init_points(points_src_p1+1, grid_src_p1[1], CORNER, coordinates_src_x_p1_1, coordinates_src_y_p1_1);
-
-         // point sets
-
-         struct points * points_per_subdomain_p0[1] = {&points_src_p0};
-         struct points * points_per_subdomain_p1[2][1] = {{points_src_p1+0},
-                                                          {points_src_p1+1}};
-         struct points ** points_set[2][2] = {{points_per_subdomain_p0, NULL},
-                                              {points_per_subdomain_p1[0],
-                                               points_per_subdomain_p1[1]}};
-
-      //----------------------------------------
-      // generation of interpolation method
-      //----------------------------------------
-
-      struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
-
-      for (i = 0; i < 2; ++i) {
-         method_1nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 1, 0);
-         method_3nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 3, 0);
-         method_4nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 4, 0);
-      }
-
-      //----------
-      // do search
-      //----------
-
-      struct interpolation_method * interpolation_method_stack[2][3][2] =
-         {{{method_1nn[0], NULL}, {method_3nn[0], NULL}, {method_4nn[0], NULL}},
-          {{method_1nn[1], NULL}, {method_3nn[1], NULL}, {method_4nn[1], NULL}}};
-      struct interpolation_plan_element * interpolation_plan_element_stack[2][3][2] =
-         {{{NULL, NULL}, {NULL, NULL}, {NULL, NULL}},
-          {{NULL, NULL}, {NULL, NULL}, {NULL, NULL}}};
-      int global_ids[2][3][12] = {{{0,1,2,3,4,5,6,7,8,9,10,11},
-                                   {0,1,2,3,4,5,6,7,8,9,10,11},
-                                   {0,1,2,3,4,5,6,7,8,9,10,11}},
-                                  {{0,1,2,3,4,5,6,7,8,9,10,11},
-                                   {0,1,2,3,4,5,6,7,8,9,10,11},
-                                   {0,1,2,3,4,5,6,7,8,9,10,11}}};
-      unsigned num_points = 12;
-      unsigned num_interpolated_points[2][3];
-      double coordinates_x_tgt[2][3][12] = {{{0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75},
-                                             {0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75},
-                                             {0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75}},
-                                            {{0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75},
-                                             {0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75},
-                                             {0.75, 1.75, 2.75, 3.75,
-                                              0.25, 1.25, 2.25, 3.25,
-                                              0.75, 1.75, 2.75, 3.75}}};
-      double coordinates_y_tgt[2][3][12] = {{{0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25},
-                                             {0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25},
-                                             {0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25}},
-                                            {{0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25},
-                                             {0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25},
-                                             {0.25, 0.25, 0.25, 0.25,
-                                              1.25, 1.25, 1.25, 1.25,
-                                              2.25, 2.25, 2.25, 2.25}}};
-
-      for ( i = 0; i < 2; ++i ) {
-         for ( j = 0; j < 3; ++j ) {
-            for ( k = 0; k < 12; ++k ) {
-               coordinates_x_tgt[i][j][k] *= rad;
-               coordinates_y_tgt[i][j][k] *= rad;
-            }
-         }
-      }
-      
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
-            yac_do_search_interpolation_method(interpolation_method_stack[i][j],
-               interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordinates_x_tgt[i][j], coordinates_y_tgt[i][j], CELL, num_points,
-               num_interpolated_points[i]+j, 0);
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
-            yac_enddef_interpolation_method(interpolation_method_stack[i][j]);
-
-      //------------------------------------
-      // get information on requested points
-      //------------------------------------
-
-      struct interpolation_method_data_request data_request_[2][3];
-      struct interpolation_method_data_request * data_request[2][3] =
-         {{data_request_[0]+0, data_request_[0]+1, data_request_[0]+2},
-          {data_request_[1]+0, data_request_[1]+1, data_request_[1]+2}};
-
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i][j],
-                                                          data_request[i]+j, 1);
-
-      //---------------------
-      // do the interpolation
-      //---------------------
-
-      double input_per_subdomain_raw_p0[16] = {0,1,-1,-1,5,6,-1,-1,10,11,12,-1,15,16,17,-1};
-      double input_per_subdomain_raw_p1_0[16] = {-1,2,3,4,-1,7,8,9,-1,-1,-1,-1,-1,-1,-1,-1};
-      double input_per_subdomain_raw_p1_1[12] = {-1,-1,-1,-1,-1,-1,13,14,-1,-1,18,19};
-      double * input_per_subdomain_p0[1] = {input_per_subdomain_raw_p0};
-      double * input_per_subdomain_p1_0[1] = {input_per_subdomain_raw_p1_0};
-      double * input_per_subdomain_p1_1[1] = {input_per_subdomain_raw_p1_1};
-      double input_remote_data_raw[2][3][16];
-      double * input_remote_data[2][3] = {{input_remote_data_raw[0][0],
-                                           input_remote_data_raw[0][1],
-                                           input_remote_data_raw[0][2]},
-                                          {input_remote_data_raw[0][0],
-                                           input_remote_data_raw[0][1],
-                                           input_remote_data_raw[0][2]}};
-      double ** input_p0[3][1 + 1] = {{input_remote_data[0]+0, input_per_subdomain_p0},
-                                      {input_remote_data[0]+1, input_per_subdomain_p0},
-                                      {input_remote_data[0]+2, input_per_subdomain_p0}};
-      double ** input_p1[3][1 + 2] = {{input_remote_data[1]+0, input_per_subdomain_p1_0, input_per_subdomain_p1_1},
-                                      {input_remote_data[1]+1, input_per_subdomain_p1_0, input_per_subdomain_p1_1},
-                                      {input_remote_data[1]+2, input_per_subdomain_p1_0, input_per_subdomain_p1_1}};
-      double output[2][3][9];
-
-      // set requested remote data
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_values; ++k)
-               input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
-
-      for (i = 0; i < 2; ++i) {
-         for (j = 0; j < 3; ++j)
-            yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0][j],
-                                                   input_p0[j], output[0][j]);
-         for (j = 0; j < 3; ++j)
-            yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1][j],
-                                                   input_p1[j], output[1][j]);
-      }
-
-      //---------------------------------
-      // testing results of interpolation
-      //---------------------------------
-
-      unsigned ref_num_interpolated_points[2][3] = {{3,3,3},{9,9,9}};
-      int ref_interpolated_global_ids[2][3][9] = {{{0,4,8},
-                                                   {0,4,8},
-                                                   {0,4,8}},
-                                                  {{1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11}}};
-      double ref_output[2][3][9] = {{{1,5,11},
-                                     {(0+1+6)/3.0,(10+5+6)/3.0,(10+11+16)/3.0},
-                                     {(0+1+5+6)/4.0,(5+6+10+11)/4.0,(10+11+15+16)/4.0}},
-                                    {{2,3,4,6,7,8,12,13,14},
-                                     {(1+2+7)/3.0,(2+3+8)/3.0,(3+4+9)/3.0,
-                                      (11+6+7)/3.0,(12+7+8)/3.0,(13+8+9)/3.0,
-                                      (11+12+17)/3.0,(12+13+18)/3.0,(13+14+19)/3.0},
-                                     {(1+2+6+7)/4.0,(2+3+7+8)/4.0,(3+4+8+9)/4.0,
-                                      (6+7+11+12)/4.0,(7+8+12+13)/4.0,(8+9+13+14)/4.0,
-                                      (11+12+16+17)/4.0,(12+13+17+18)/4.0,(13+14+18+19)/4.0}}};
-
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
-               PUT_ERR("wrong num of interpolated points\n");
-
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
-               if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
-                  PUT_ERR("wrong global ids interpolated by a process\n");
-
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
-               if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
-                  PUT_ERR("wrong result output buffer d\n");
-
-      //---------------
-      // cleanup
-      //---------------
-
-      for (i = 0; i < 2; ++i) {
-         yac_delete_interpolation_method(method_1nn[i]);
-         yac_delete_interpolation_method(method_3nn[i]);
-         yac_delete_interpolation_method(method_4nn[i]);
-      }
-
-      for (k = 0; k < 2; ++k) {
-         for (j = 0; j < 3; ++j) {
-            for (i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
-                            sizeof(interpolation_plan_element_stack[0][0][0]); ++i) {
-               yac_free_interpolation_plan_element(interpolation_plan_element_stack[k][j][i]);
-               free(interpolation_plan_element_stack[k][j][i]);
-            }
-            delete_interpolation_method_data_request_stack(data_request[k][j], 1);
-         }
-      }
-
-      yac_global_search_delete(search[0]);
-      yac_global_search_delete(search[1]);
-      yac_global_search_delete(search[2]);
-
-      yac_free_domain(domain_src+0);
-      yac_free_domain(domain_src+1);
-      yac_free_domain(&domain_tgt);
-
-      yac_free_points(&points_src_p0);
-      yac_free_points(points_src_p1+0);
-      yac_free_points(points_src_p1+1);
-
-      yac_delete_grid(grid_src_p0);
-      yac_delete_grid(grid_src_p1[0]);
-      yac_delete_grid(grid_src_p1[1]);
-      yac_delete_grid(grid_tgt);
-
-      yac_free_communicator(comm_src[0]);
-      yac_free_communicator(comm_src[1]);
-      yac_free_communicator(comm_tgt);
-
-      yac_free_communicator(comm_named_src[0]);
-      yac_free_communicator(comm_named_src[1]);
-      yac_free_communicator(comm_named_tgt);
-
-      yac_reset_interpolation_method();
-   }
-
-   { // interpolation on a two processes (2 src and 1 tgt), one source process has
-     // one subdomain and the other two
      // 1, 3 and 4 nearest neighbours per target point (some points lie outside
      // the source domain)
      // corner, cell and edge ids for a 4 x 3 grid
@@ -2295,9 +1848,9 @@ int main (void) {
       double * input_remote_data[2][3] = {{input_remote_data_raw[0][0],
                                            input_remote_data_raw[0][1],
                                            input_remote_data_raw[0][2]},
-                                          {input_remote_data_raw[0][0],
-                                           input_remote_data_raw[0][1],
-                                           input_remote_data_raw[0][2]}};
+                                          {input_remote_data_raw[1][0],
+                                           input_remote_data_raw[1][1],
+                                           input_remote_data_raw[1][2]}};
       double ** input_p0[3][1 + 1] = {{input_remote_data[0]+0, input_per_subdomain_p0},
                                       {input_remote_data[0]+1, input_per_subdomain_p0},
                                       {input_remote_data[0]+2, input_per_subdomain_p0}};
@@ -2330,26 +1883,27 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
-      unsigned ref_num_interpolated_points[2][3][2] = {{{0, 0},
-                                                        {0, 0},
-                                                        {0, 0}},
-                                                       {{11, 0},
-                                                        {11, 0},
-                                                        {0, 11}}};
-      int ref_interpolated_global_ids[2][3][11] = {{{-1}, {-1}, {-1}},
-                                                   {{2,4,5,7,1,0,6,3,8,9,10},
-                                                    {2,4,5,7,1,0,6,3,8,9,10},
-                                                    {2,4,5,7,1,0,6,3,8,9,10}}};
-      double ref_output[2][3][11] = {{{-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
-                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1},
-                                      {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1}},
-                                    {{7,12,14,13,2,2,14,9,17,17,18},
-                                     {(6+7+12)/3.0,(7+12+13)/3.0,(9+13+14)/3.0,
-                                      (12+13+18)/3.0,(2+3+7)/3.0,(1+2+3)/3.0,
-                                      (9+14+19)/3.0,(4+9+14)/3.0,(16+17+18)/3.0,
+      unsigned ref_num_interpolated_points[2][3][2] = {{{1, 0},
+                                                        {1, 0},
+                                                        {0, 1}},
+                                                       {{10, 0},
+                                                        {10, 0},
+                                                        {0, 10}}};
+      int ref_interpolated_global_ids[2][3][10] = {{{2}, {2}, {2}},
+                                                   {{4,5,7,3,0,1,6,8,9,10},
+                                                    {4,5,7,3,0,1,6,8,9,10},
+                                                    {4,5,7,3,0,1,6,8,9,10}}};
+      double ref_output[2][3][10] = {{{7,-1},
+                                      {(6+7+12)/3.0},
+                                      {1337}},
+                                    {{12,14,13,9,2,2,14,17,17,18},
+                                     {(7+12+13)/3.0,(9+13+14)/3.0,
+                                      (12+13+18)/3.0,(4+9+14)/3.0,
+                                      (1+2+3)/3.0,(2+3+7)/3.0,
+                                      (9+14+19)/3.0,(16+17+18)/3.0,
                                       (12+17+18)/3.0,(17+18+19)/3.0},
                                      {1337, 1337, 1337, 1337, 1337, 1337, 1337,
-                                      1337, 1337, 1337, 1337}}};
+                                      1337, 1337, 1337}}};
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
@@ -2367,7 +1921,8 @@ int main (void) {
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_points; ++k)
+            for (k = 0; k < num_interpolated_points[i][j][0] +
+                 num_interpolated_points[i][j][1]; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer\n");
 
@@ -2711,9 +2266,9 @@ int main (void) {
       double * input_remote_data[2][3] = {{input_remote_data_raw[0][0],
                                            input_remote_data_raw[0][1],
                                            input_remote_data_raw[0][2]},
-                                          {input_remote_data_raw[0][0],
-                                           input_remote_data_raw[0][1],
-                                           input_remote_data_raw[0][2]}};
+                                          {input_remote_data_raw[1][0],
+                                           input_remote_data_raw[1][1],
+                                           input_remote_data_raw[1][2]}};
       double ** input[2][3][1 + 1] = {{{input_remote_data[0]+0, input_per_subdomain+0},
                                        {input_remote_data[0]+1, input_per_subdomain+0},
                                        {input_remote_data[0]+2, input_per_subdomain+0}},
@@ -2737,64 +2292,64 @@ int main (void) {
       // testing results of interpolation
       //---------------------------------
 
-      unsigned ref_num_interpolated_points[2][3] = {{3,3,3},{9,9,9}};
-      int ref_interpolated_global_ids[2][3][9] = {{{0,4,8},
-                                                   {0,4,8},
-                                                   {0,4,8}},
-                                                  {{1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11},
-                                                   {1,2,3,5,6,7,9,10,11}}};
-      double ref_output[2][3][9] =
-        {{{1,5,11},
+      unsigned ref_num_interpolated_points[2][3] = {{6,6,6},{6,6,6}};
+      int ref_interpolated_global_ids[2][3][6] = {{{0,1,4,5,8,9},
+                                                   {0,1,4,5,8,9},
+                                                   {0,1,4,5,8,9}},
+                                                  {{2,3,6,7,10,11},
+                                                   {2,3,6,7,10,11},
+                                                   {2,3,6,7,10,11}}};
+      double ref_output[2][3][6] =
+        {{{1,2,5,6,11,12},
           {get_weighted_nnn(points_src+0, (unsigned[]){0,1,5}, (double[]){0,1,6}, 3,
                             coordinates_x_tgt[0][1][0], coordinates_y_tgt[0][1][0]),
-           get_weighted_nnn(points_src+0, (unsigned[]){8,4,5}, (double[]){10,5,6}, 3,
+           get_weighted_nnn(points_src+0, (unsigned[]){1,2,6}, (double[]){1,2,7}, 3,
                             coordinates_x_tgt[0][1][1], coordinates_y_tgt[0][1][1]),
+           get_weighted_nnn(points_src+0, (unsigned[]){8,4,5}, (double[]){10,5,6}, 3,
+                            coordinates_x_tgt[0][1][2], coordinates_y_tgt[0][1][2]),
+           get_weighted_nnn(points_src+0, (unsigned[]){9,5,6}, (double[]){11,6,7}, 3,
+                            coordinates_x_tgt[0][1][3], coordinates_y_tgt[0][1][3]),
            get_weighted_nnn(points_src+0, (unsigned[]){8,9,13}, (double[]){10,11,16}, 3,
-                            coordinates_x_tgt[0][1][2], coordinates_y_tgt[0][1][2])},
+                            coordinates_x_tgt[0][1][4], coordinates_y_tgt[0][1][4]),
+           get_weighted_nnn(points_src+0, (unsigned[]){9,10,14}, (double[]){11,12,17}, 3,
+                            coordinates_x_tgt[0][1][5], coordinates_y_tgt[0][1][5])},
           {get_weighted_nnn(points_src+0, (unsigned[]){0,1,4,5}, (double[]){0,1,5,6}, 4,
                             coordinates_x_tgt[0][2][0], coordinates_y_tgt[0][2][0]),
-           get_weighted_nnn(points_src+0, (unsigned[]){4,5,8,9}, (double[]){5,6,10,11}, 4,
+           get_weighted_nnn(points_src+0, (unsigned[]){1,2,5,6}, (double[]){1,2,6,7}, 4,
                             coordinates_x_tgt[0][2][1], coordinates_y_tgt[0][2][1]),
+           get_weighted_nnn(points_src+0, (unsigned[]){4,5,8,9}, (double[]){5,6,10,11}, 4,
+                            coordinates_x_tgt[0][2][2], coordinates_y_tgt[0][2][2]),
+           get_weighted_nnn(points_src+0, (unsigned[]){5,6,9,10}, (double[]){6,7,11,12}, 4,
+                            coordinates_x_tgt[0][2][3], coordinates_y_tgt[0][2][3]),
            get_weighted_nnn(points_src+0, (unsigned[]){8,9,12,13}, (double[]){10,11,15,16}, 4,
-                            coordinates_x_tgt[0][2][2], coordinates_y_tgt[0][2][2])}},
-         {{2,3,4,6,7,8,12,13,14},
-          {get_weighted_nnn(points_src+1, (unsigned[]){0,1,5}, (double[]){1,2,7}, 3,
+                            coordinates_x_tgt[0][2][4], coordinates_y_tgt[0][2][4]),
+           get_weighted_nnn(points_src+0, (unsigned[]){9,10,13,14}, (double[]){11,12,16,17}, 4,
+                            coordinates_x_tgt[0][2][5], coordinates_y_tgt[0][2][5])}},
+         {{3,4,7,8,13,14},
+          {get_weighted_nnn(points_src+1, (unsigned[]){1,2,6}, (double[]){2,3,8}, 3,
                             coordinates_x_tgt[1][1][0], coordinates_y_tgt[1][1][0]),
-           get_weighted_nnn(points_src+1, (unsigned[]){1,2,6}, (double[]){2,3,8}, 3,
-                            coordinates_x_tgt[1][1][1], coordinates_y_tgt[1][1][1]),
            get_weighted_nnn(points_src+1, (unsigned[]){2,3,7}, (double[]){3,4,9}, 3,
-                            coordinates_x_tgt[1][1][2], coordinates_y_tgt[1][1][2]),
-           get_weighted_nnn(points_src+1, (unsigned[]){8,4,5}, (double[]){11,6,7}, 3,
-                            coordinates_x_tgt[1][1][3], coordinates_y_tgt[1][1][3]),
-           get_weighted_nnn(points_src+1, (unsigned[]){9,5,6}, (double[]){12,7,8}, 3,
-                            coordinates_x_tgt[1][1][4], coordinates_y_tgt[1][1][4]),
-           get_weighted_nnn(points_src+1, (unsigned[]){10,6,7}, (double[]){13,8,9}, 3,
-                            coordinates_x_tgt[1][1][5], coordinates_y_tgt[1][1][5]),
-           get_weighted_nnn(points_src+1, (unsigned[]){8,9,13}, (double[]){11,12,17}, 3,
-                            coordinates_x_tgt[1][1][6], coordinates_y_tgt[1][1][6]),
-           get_weighted_nnn(points_src+1, (unsigned[]){9,10,14}, (double[]){12,13,18}, 3,
-                            coordinates_x_tgt[1][1][7], coordinates_y_tgt[1][1][7]),
-           get_weighted_nnn(points_src+1, (unsigned[]){10,11,15}, (double[]){13,14,19}, 3,
-                            coordinates_x_tgt[1][1][8], coordinates_y_tgt[1][1][8])},
-          {get_weighted_nnn(points_src+1, (unsigned[]){0,1,4,5}, (double[]){1,2,6,7}, 4,
-                            coordinates_x_tgt[1][1][0], coordinates_y_tgt[1][1][0]),
-           get_weighted_nnn(points_src+1, (unsigned[]){1,2,5,6}, (double[]){2,3,7,8}, 4,
                             coordinates_x_tgt[1][1][1], coordinates_y_tgt[1][1][1]),
-           get_weighted_nnn(points_src+1, (unsigned[]){2,3,6,7}, (double[]){3,4,8,9}, 4,
+           get_weighted_nnn(points_src+1, (unsigned[]){9,5,6}, (double[]){12,7,8}, 3,
                             coordinates_x_tgt[1][1][2], coordinates_y_tgt[1][1][2]),
-           get_weighted_nnn(points_src+1, (unsigned[]){4,5,8,9}, (double[]){6,7,11,12}, 4,
+           get_weighted_nnn(points_src+1, (unsigned[]){10,6,7}, (double[]){13,8,9}, 3,
                             coordinates_x_tgt[1][1][3], coordinates_y_tgt[1][1][3]),
-           get_weighted_nnn(points_src+1, (unsigned[]){5,6,9,10}, (double[]){7,8,12,13}, 4,
+           get_weighted_nnn(points_src+1, (unsigned[]){9,10,14}, (double[]){12,13,18}, 3,
                             coordinates_x_tgt[1][1][4], coordinates_y_tgt[1][1][4]),
+           get_weighted_nnn(points_src+1, (unsigned[]){10,11,15}, (double[]){13,14,19}, 3,
+                            coordinates_x_tgt[1][1][5], coordinates_y_tgt[1][1][5])},
+          {get_weighted_nnn(points_src+1, (unsigned[]){1,2,5,6}, (double[]){2,3,7,8}, 4,
+                            coordinates_x_tgt[1][2][0], coordinates_y_tgt[1][2][0]),
+           get_weighted_nnn(points_src+1, (unsigned[]){2,3,6,7}, (double[]){3,4,8,9}, 4,
+                            coordinates_x_tgt[1][2][1], coordinates_y_tgt[1][2][1]),
+           get_weighted_nnn(points_src+1, (unsigned[]){5,6,9,10}, (double[]){7,8,12,13}, 4,
+                            coordinates_x_tgt[1][2][2], coordinates_y_tgt[1][2][2]),
            get_weighted_nnn(points_src+1, (unsigned[]){6,7,10,11}, (double[]){8,9,13,14}, 4,
-                            coordinates_x_tgt[1][1][5], coordinates_y_tgt[1][1][5]),
-           get_weighted_nnn(points_src+1, (unsigned[]){8,9,12,13}, (double[]){11,12,16,17}, 4,
-                            coordinates_x_tgt[1][1][6], coordinates_y_tgt[1][1][6]),
+                            coordinates_x_tgt[1][2][3], coordinates_y_tgt[1][2][3]),
            get_weighted_nnn(points_src+1, (unsigned[]){9,10,13,14}, (double[]){12,13,17,18}, 4,
-                            coordinates_x_tgt[1][1][7], coordinates_y_tgt[1][1][7]),
+                            coordinates_x_tgt[1][2][4], coordinates_y_tgt[1][2][4]),
            get_weighted_nnn(points_src+1, (unsigned[]){10,11,14,15}, (double[]){13,14,18,19}, 4,
-                            coordinates_x_tgt[1][1][8], coordinates_y_tgt[1][1][8])}}};
+                            coordinates_x_tgt[1][2][5], coordinates_y_tgt[1][2][5])}}};
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
