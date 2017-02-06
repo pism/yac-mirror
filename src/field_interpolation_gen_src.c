@@ -2971,11 +2971,13 @@ field_interpolation_src_put(struct field_interpolation * interpolation,
            extended_data[i+1] = data[h][i];
 
        // do pre interpolation communication
-       exchange_halo_data(interp_src->interp_data,
-                          interp_src->tags.halo_exchange_send,
-                          interp_src->tags.halo_exchange_recv,
-                          (void***)extended_data,
-                          COMM_DBLE);
+       if ((interp_src->interp_data->num_halo_send_messages > 0) ||
+           (interp_src->interp_data->num_halo_recv_messages > 0))
+          exchange_halo_data(interp_src->interp_data,
+                             interp_src->tags.halo_exchange_send,
+                             interp_src->tags.halo_exchange_recv,
+                             (void***)extended_data,
+                             COMM_DBLE);
 
        // execute interpolation plan
        yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
