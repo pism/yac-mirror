@@ -43,7 +43,7 @@
  *    "Servant Sources" box "Servant Sources" [label="post 2nd set of callback receive message"];
  *    |||;
  *    "Master Sources" box "Servant Sources" [label="continue with second part",
- *                       URL="\ref do_search_interpolation_method_conserv_continue"];
+ *                       URL="\ref do_search_interpolation_method_conserv_continue_2"];
  *    |||;
  *    "Master Sources" box "Master Sources" [label="check if target cell is fully covered"];
  *    "Master Sources"->"Servant Sources" [label="list of cells that can be processed by the master"];
@@ -546,7 +546,7 @@ struct search_data_conserv {
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the conservative remapping interpolation method (this is
-                                                  //!< determined in \ref do_search_interpolation_method_conserv_continue
+                                                  //!< determined in \ref do_search_interpolation_method_conserv_continue_2
                                                   //!< ( \ref remove_cells ))
   unsigned num_partial_areas_messages_to_receive; //!< number of open message for source cell exchange
   unsigned num_accepts_messages_to_receive;       //!< number of open message for rejected target cells
@@ -938,7 +938,8 @@ compare_overlaps(const void * a, const void * b) {
 }
 
 static void
-do_search_interpolation_method_conserv_continue ( struct search_data_conserv * user_data ) {
+do_search_interpolation_method_conserv_continue_2(
+  struct search_data_conserv * user_data) {
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(user_data->method_stack[0]);
@@ -1183,63 +1184,46 @@ translate_rank(unsigned rank, unsigned * ranks, unsigned num_ranks) {
    return -1;
 }
 
-// -----------------------------------------------------------------------------
-
 static void
-do_search_interpolation_method_conserv ( struct interpolation_method ** method,
-                                         struct interpolation_plan_element ** plan_stack,
-                                         int * global_ids, double * x_coordinates,
-                                         double * y_coordinates,
-                                         enum yac_location tgt_location,
-                                         unsigned num_cells,
-                                         unsigned * num_interpolated_cells,
-                                         struct interpolation_method_data_request ** data_request ) {
+init_weight_provenance_data(
+  struct search_data_conserv * user_data) {
 
-  if (tgt_location != CELL)
-    yac_internal_abort_message("ERROR(do_search_interpolation_method_conserv): "
-                               "invalid target location (must be CELL)\n",
-                               __FILE__, __LINE__);
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(user_data->method_stack[0]);
 
-  unsigned i, j, n;
-  unsigned src_subdomain_idx;
+  struct domain * domain = method_conserv->domain;
+  unsigned num_subdomains = yac_get_num_subdomains(domain);
 
-  struct grid * grid;
+  struct communicator * comm =
+    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
 
-  unsigned nSourceCells;
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned comm_size = yac_get_comm_size(comm);
+
+  unsigned * domain_to_global_ranks =
+    malloc(comm_size * sizeof(*domain_to_global_ranks));
+
+  yac_comm_translate_ranks(yac_get_communicator(method_conserv->search), comm,
+                           domain_to_global_ranks);
+
+  struct grid_cell * SourceCell = NULL;
+  struct grid_cell  TargetCell;  unsigned nSourceCells;
   unsigned nmaxSourceCells = 0;
   unsigned initialisedSourceCells = 0;
   double * areas = NULL;
   unsigned nmaxAreas = 0;
 
-  num_interpolated_cells[0] = 0;
-
-  struct grid_cell * SourceCell = NULL;
-  struct grid_cell  TargetCell;
+  struct weight_provenance * weight_provenance = user_data->weight_provenance;
+  unsigned num_cells = user_data->num_cells;
+  double * x_coordinates = user_data->x_coordinates;
+  double * y_coordinates = user_data->y_coordinates;
+  int * global_ids = user_data->global_ids;
 
   yac_init_grid_cell ( &TargetCell );
 
-  struct interpolation_method_conserv * method_conserv;
-  method_conserv = (struct interpolation_method_conserv*)(method[0]);
-  method_conserv->data_request = data_request;
-
-  struct domain * domain = method_conserv->domain;
-  unsigned num_subdomains = yac_get_num_subdomains(domain);
-
-  struct weight_provenance *weight_provenance;
-  weight_provenance = malloc ( num_cells * sizeof(*weight_provenance) );
-
-  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
-
-  unsigned comm_rank = yac_get_comm_rank(comm);
-  unsigned comm_size = yac_get_comm_size(comm);
-  unsigned * domain_to_global_ranks = malloc(comm_size * sizeof(*domain_to_global_ranks));
-
-  yac_comm_translate_ranks(yac_get_communicator(method_conserv->search), comm,
-                           domain_to_global_ranks);
-
   // Loop over all target cells
 
-  for ( n = 0; n < num_cells; ++n ) {
+  for (unsigned n = 0; n < num_cells; ++n ) {
 
     weight_provenance[n].target_cell_id = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
@@ -1250,22 +1234,26 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // if there are no search results for a requested cell, we do not know how the
     // other source processes handle this cell -> we cannot deal with it
     if (source_target_relation == NULL)
-      yac_internal_abort_message("ERROR: there are no search results for a requested cell\n",
-                                 __FILE__, __LINE__);
+      yac_internal_abort_message(
+        "ERROR: there are no search results for a requested cell\n",
+        __FILE__, __LINE__);
 
     // Build target cell
 
-    grid = yac_get_subdomain_grid ( *source_target_relation->tgt_domain,
-                                    source_target_relation->tgt_subdomain_idx );
+    struct grid * grid =
+      yac_get_subdomain_grid(*source_target_relation->tgt_domain,
+                             source_target_relation->tgt_subdomain_idx );
 
-    yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &TargetCell );
+    yac_get_grid_cell(grid, source_target_relation->local_tgt_cell_id,
+                      &TargetCell);
 
     // initialise the list of source cells
 
     nSourceCells = 0;
 
-    for ( i = 0; i < num_subdomains; ++i )
-      nSourceCells += source_target_relation->num_overlapping_src_cells_per_subdomain[i];
+    for (unsigned i = 0; i < num_subdomains; ++i )
+      nSourceCells +=
+        source_target_relation->num_overlapping_src_cells_per_subdomain[i];
 
     ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
 
@@ -1281,48 +1269,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     weight_provenance[n].overlaps =
       malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
 
-    // set up prerequisites for communication among source processes
-    //
-    // check whether we are alone or if we have to share information
-    // with other sources for this particular target cell.
-    // in case we have to share information we have to determine
-    // master and servants for each target cells
-
-    weight_provenance[n].master_rank       = comm_rank;
-    weight_provenance[n].nbr_servant_ranks = 0;
-    weight_provenance[n].servant_ranks     = NULL;
-
-    if ( source_target_relation->num_other_src_ranks > 0 ) {
-
-      for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
-        weight_provenance[n].master_rank =
-          MIN(weight_provenance[n].master_rank,
-              translate_rank(source_target_relation->other_src_ranks[i],
-                             domain_to_global_ranks, comm_size));
-
-      if ( comm_rank == weight_provenance[n].master_rank ) {
-        weight_provenance[n].nbr_servant_ranks =
-          source_target_relation->num_other_src_ranks;
-        weight_provenance[n].servant_ranks =
-          malloc ( source_target_relation->num_other_src_ranks *
-                   sizeof(*(weight_provenance[n].servant_ranks)) );
-        for ( i = 0; i < source_target_relation->num_other_src_ranks; ++i )
-          weight_provenance[n].servant_ranks[i] =
-            translate_rank(source_target_relation->other_src_ranks[i],
-                           domain_to_global_ranks, comm_size);
-
-      } else // servants get negative numbers, used to distinguish later
-        weight_provenance[n].nbr_servant_ranks =
-          - source_target_relation->num_other_src_ranks;
-    }
-
-    i = 0;
-
     // loop over subdomains and collect geographical information plus provenance data for each cell
 
-    for ( src_subdomain_idx = 0; src_subdomain_idx < num_subdomains; ++src_subdomain_idx ) {
+    for (unsigned src_subdomain_idx = 0, i = 0;
+         src_subdomain_idx < num_subdomains; ++src_subdomain_idx) {
 
-      grid = yac_get_subdomain_grid ( *domain, src_subdomain_idx );
+      struct grid *grid = yac_get_subdomain_grid ( *domain, src_subdomain_idx );
 
       int const * global_src_ids = yac_get_global_ids ( domain,
                                                         src_subdomain_idx, CELL );
@@ -1337,7 +1289,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                      (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
                      (masks[src_subdomain_idx][points_idx] != NULL);
 
-      for ( j = 0; j < num_overlapping_src_cells; ++j ) {
+      for (unsigned j = 0; j < num_overlapping_src_cells; ++j ) {
 
         // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
@@ -1360,8 +1312,43 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
         weight_provenance[n].overlaps[i].rank           = comm_rank;
         ++i;
-
       }
+    }
+
+    // set up prerequisites for communication among source processes
+    //
+    // check whether we are alone or if we have to share information
+    // with other sources for this particular target cell.
+    // in case we have to share information we have to determine
+    // master and servants for each target cells
+
+    weight_provenance[n].master_rank       = comm_rank;
+    weight_provenance[n].nbr_servant_ranks = 0;
+    weight_provenance[n].servant_ranks     = NULL;
+
+    if ( source_target_relation->num_other_src_ranks > 0 ) {
+
+      for (unsigned i = 0; i < source_target_relation->num_other_src_ranks; ++i )
+        weight_provenance[n].master_rank =
+          MIN(weight_provenance[n].master_rank,
+              translate_rank(source_target_relation->other_src_ranks[i],
+                             domain_to_global_ranks, comm_size));
+
+      if ( comm_rank == weight_provenance[n].master_rank ) {
+        weight_provenance[n].nbr_servant_ranks =
+          source_target_relation->num_other_src_ranks;
+        weight_provenance[n].servant_ranks =
+          malloc ( source_target_relation->num_other_src_ranks *
+                   sizeof(*(weight_provenance[n].servant_ranks)) );
+        for (unsigned i = 0; i < source_target_relation->num_other_src_ranks;
+             ++i)
+          weight_provenance[n].servant_ranks[i] =
+            translate_rank(source_target_relation->other_src_ranks[i],
+                           domain_to_global_ranks, comm_size);
+
+      } else // servants get negative numbers, used to distinguish later
+        weight_provenance[n].nbr_servant_ranks =
+          - source_target_relation->num_other_src_ranks;
     }
 
     // store current size of weight_provenance[n].overlaps
@@ -1388,22 +1375,35 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     // scale area tolerance to target cell area
     weight_provenance[n].target_cell_area = target_cell_area;
 
-    for ( i = 0; i < nSourceCells; ++i ) {
+    for (unsigned i = 0; i < nSourceCells; ++i) {
       weight_provenance[n].overlaps[i].area = areas[i];
       weight_provenance[n].overlaps[i].weight = 0.0;
     }
   }
 
-  free(areas);
 
-  // from here on we work with the weight_provenance data, which does not contain any halo cells
-
-  for ( i = 0; i < initialisedSourceCells; ++i )
+  for (unsigned i = 0; i < initialisedSourceCells; ++i )
     yac_free_grid_cell ( &SourceCell[i] );
+  yac_free_grid_cell ( &TargetCell );
 
   free(SourceCell);
+  free(domain_to_global_ranks);
+  free(areas);
+}
 
-  yac_free_grid_cell ( &TargetCell );
+static void
+do_search_interpolation_method_conserv_continue(
+  struct search_data_conserv * user_data) {
+
+  struct interpolation_method_conserv * method_conserv =
+    (struct interpolation_method_conserv*)(user_data->method_stack[0]);
+
+  struct communicator * comm =
+    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+  unsigned comm_rank = yac_get_comm_rank(comm);
+
+  // from here on we work with the weight_provenance data, which does not
+  // contain any halo cells
 
   int *receives_rank_list = NULL;
   int *sends_rank_list = NULL;
@@ -1414,9 +1414,12 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   unsigned num_receives = 0;
   unsigned num_sends = 0;
 
+  struct weight_provenance * weight_provenance = user_data->weight_provenance;
+  unsigned num_cells = user_data->num_cells;
+
   // determine the send and receive operations
 
-  for ( n = 0; n < num_cells; ++n ) {
+  for (unsigned n = 0; n < num_cells; ++n ) {
 
     if ( weight_provenance[n].nbr_servant_ranks != 0 ) {
 
@@ -1427,52 +1430,36 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
         // build/fill receive lists
 
-        for ( i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i ) {
+        for (unsigned i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i) {
 
           ENSURE_ARRAY_SIZE ( receives_rank_list, receives_rank_list_size,
                               num_receives+1 );
 
-          insertion_sort_int ( weight_provenance[n].servant_ranks[i],
-                               receives_rank_list, &num_receives );
+          insertion_sort_int(weight_provenance[n].servant_ranks[i],
+                             receives_rank_list, &num_receives);
         }
       } else {
 
         // build/fill send lists
 
-        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
+        ENSURE_ARRAY_SIZE(sends_rank_list, sends_rank_list_size, num_sends+1);
 
         insertion_sort_int ( weight_provenance[n].master_rank,
                              sends_rank_list, &num_sends );
       }
-
     }
-
   }
-
-  struct search_data_conserv * user_data;
-
-  user_data = malloc(1 * sizeof(*user_data));
 
   // store data that is to be passed to do_search_final_conserv (via
   // recv_callback_partial_areas)
-  user_data->method_stack = method;
-  user_data->plan_stack = plan_stack;
-  user_data->global_ids = global_ids;
-  user_data->x_coordinates = x_coordinates;
-  user_data->y_coordinates = y_coordinates;
-  user_data->num_cells = num_cells;
-  user_data->num_interpolated_cells = num_interpolated_cells;
   user_data->num_partial_areas_messages_to_receive = num_receives;
   user_data->num_accepts_messages_to_receive = num_sends;
-  user_data->weight_provenance = weight_provenance;
-  user_data->target_cell_ids_to_remove = NULL;
-  user_data->num_target_cell_ids_to_remove = 0;
 
   // if we do not require any weights from other source processes, we have to call
-  // do_search_interpolation_method_conserv_continue here in order for it to not
+  // do_search_interpolation_method_conserv_continue_2 here in order for it to not
   // interfere with a call to do_search_final_conserv from recv_callback_accepts
   if (num_receives == 0)
-    do_search_interpolation_method_conserv_continue ( user_data );
+    do_search_interpolation_method_conserv_continue_2(user_data);
 
   // fill send buffer
 
@@ -1482,7 +1469,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     send_msg = malloc ( num_sends * sizeof(*send_msg) );
 
-    for ( i = 0; i < num_sends; ++i ) {
+    for (unsigned i = 0; i < num_sends; ++i ) {
       send_msg[i].num_target_cells   = 0;
       send_msg[i].buffer_size        = 0;
       send_msg[i].buffer_array_size  = 0;
@@ -1492,7 +1479,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
 
     // determine buffer size
 
-    for ( n = 0; n < num_cells; ++n ) {
+    for (unsigned n = 0; n < num_cells; ++n ) {
 
       if ( ( weight_provenance[n].master_rank != comm_rank ) &&
            ( weight_provenance[n].nbr_servant_ranks < 0    ) ) {
@@ -1507,18 +1494,17 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
         send_msg[index].buffer_size += yac_comm_pack_size(2, COMM_INT, comm);
         send_msg[index].buffer_size += yac_comm_pack_size(nbr_overlaps, COMM_INT, comm);
         send_msg[index].buffer_size += yac_comm_pack_size(nbr_overlaps, COMM_DBLE, comm);
-
       }
     }
 
     // allocate sufficient memory
 
-    for ( i = 0; i < num_sends; ++i )
+    for (unsigned i = 0; i < num_sends; ++i)
         ENSURE_ARRAY_SIZE(send_msg[i].cbuffer, send_msg[i].buffer_array_size, send_msg[i].buffer_size);
 
     // store data in send buffer
 
-    for ( n = 0; n < num_cells; ++n ) {
+    for (unsigned n = 0; n < num_cells; ++n) {
 
       if ( ( weight_provenance[n].master_rank != comm_rank ) &&
            ( weight_provenance[n].nbr_servant_ranks < 0    ) ) {
@@ -1534,7 +1520,7 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                       send_msg[index].cbuffer, send_msg[index].buffer_size,
                       &(send_msg[index].position), comm);
 
-        for ( i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
+        for (unsigned i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
             yac_comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
                           send_msg[index].cbuffer, send_msg[index].buffer_size,
                           &(send_msg[index].position), comm);
@@ -1553,15 +1539,16 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                              MSG_PRIO_HIGH );
   }
 
-  for ( i = 0; i < num_sends; ++i ) {
+  for (unsigned i = 0; i < num_sends; ++i) {
 
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].buffer_size > 0 ) {
 
-      yac_comm_bsend  ( send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
-                        method_conserv->tags.partial_areas_exchange, comm );
+      yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED,
+                     sends_rank_list[i],
+                     method_conserv->tags.partial_areas_exchange, comm );
 
       free(send_msg[i].cbuffer);
     }
@@ -1571,15 +1558,14 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
     {
       unsigned nbr_items[2] = {send_msg[i].num_target_cells,
                                send_msg[i].buffer_size};
-      yac_comm_bsend ( nbr_items, 2, COMM_UINT, sends_rank_list[i],
-                       method_conserv->tags.header1_exchange, comm );
+      yac_comm_bsend(nbr_items, 2, COMM_UINT, sends_rank_list[i],
+                     method_conserv->tags.header1_exchange, comm );
     }
   }
 
   free(sends_rank_list);
   free(receives_rank_list);
   free(send_msg);
-  free(domain_to_global_ranks);
 
   // receive first header to get the length of data, all
   // following header messages are received inside recv_callback_partial_areas
@@ -1592,13 +1578,58 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
                              comm, user_data, recv_callback_partial_areas, NULL,
                              MSG_PRIO_HIGH );
 
-  // do_search_final_conserv and do_search_interpolation_method_conserv_continue
+  // do_search_final_conserv and do_search_interpolation_method_conserv_continue_2
   // are called by the callback function in case
   // messages have to be processed from other source ranks. If no messages
   // are expected we call do_search_final_conserv here.
 
   if ( num_receives == 0 && num_sends == 0 )
     do_search_final_conserv ( user_data );
+}
+
+// -----------------------------------------------------------------------------
+
+static void
+do_search_interpolation_method_conserv ( struct interpolation_method ** method,
+                                         struct interpolation_plan_element ** plan_stack,
+                                         int * global_ids, double * x_coordinates,
+                                         double * y_coordinates,
+                                         enum yac_location tgt_location,
+                                         unsigned num_cells,
+                                         unsigned * num_interpolated_cells,
+                                         struct interpolation_method_data_request ** data_request ) {
+
+  if (tgt_location != CELL)
+    yac_internal_abort_message("ERROR(do_search_interpolation_method_conserv): "
+                               "invalid target location (must be CELL)\n",
+                               __FILE__, __LINE__);
+
+  struct interpolation_method_conserv * method_conserv;
+  method_conserv = (struct interpolation_method_conserv*)(method[0]);
+  method_conserv->data_request = data_request;
+  num_interpolated_cells[0] = 0;
+
+  struct search_data_conserv * user_data = malloc(1 * sizeof(*user_data));
+
+  // store data that is to be passed to do_search_final_conserv (via
+  // recv_callback_partial_areas)
+  user_data->method_stack = method;
+  user_data->plan_stack = plan_stack;
+  user_data->global_ids = global_ids;
+  user_data->x_coordinates = x_coordinates;
+  user_data->y_coordinates = y_coordinates;
+  user_data->num_cells = num_cells;
+  user_data->num_interpolated_cells = num_interpolated_cells;
+  user_data->num_partial_areas_messages_to_receive = 0;
+  user_data->num_accepts_messages_to_receive = 0;
+  user_data->weight_provenance =
+    malloc(num_cells * sizeof(*(user_data->weight_provenance)));
+  user_data->target_cell_ids_to_remove = NULL;
+  user_data->num_target_cell_ids_to_remove = 0;
+
+  init_weight_provenance_data(user_data);
+
+  do_search_interpolation_method_conserv_continue(user_data);
 }
 
 // -----------------------------------------------------------------------------
@@ -1746,12 +1777,12 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
   } else {
 
     // num_partial_areas_messages_to_receive must be decreased after
-    // do_search_interpolation_method_conserv_continue was called, because
+    // do_search_interpolation_method_conserv_continue_2 was called, because
     // otherwise it would be possible that recv_callback_accepts might call
-    // do_search_final_conserv before do_search_interpolation_method_conserv_continue
+    // do_search_final_conserv before do_search_interpolation_method_conserv_continue_2
     // was finished, which is mandatory
 
-    do_search_interpolation_method_conserv_continue ( search_data );
+    do_search_interpolation_method_conserv_continue_2 ( search_data );
 
     search_data->num_partial_areas_messages_to_receive--;
 
