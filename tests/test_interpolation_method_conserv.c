@@ -806,8 +806,8 @@ int main (void) {
       // do the interpolation
       //---------------------
 
-      double in_data_raw[NUM_SRC][2][9] = {{{2,3,5,6,8,9},{1,-1,4,-1,7,-1}},
-                                           {{-1},{-1,2,-1,-1,5,-1,-1,8,-1}},
+      double in_data_raw[NUM_SRC][2][9] = {{{2,5,8},{1,-1,4,-1,7,-1}},
+                                           {{3,6,9},{-1,2,-1,-1,5,-1,-1,8,-1}},
                                            {{-1},{-1,3,-1,6,-1,9}}};
       double * remote_data[NUM_SRC][1] = {{in_data_raw[0][0]},
                                           {in_data_raw[1][0]},
@@ -835,16 +835,17 @@ int main (void) {
       for (int i = 0; i < NUM_SRC; ++i)
          yac_get_source_exchange_data_interpolation_method(method_stack[i], &data_request[i], 1);
 
-      int ref_requested_global_ids[6] = {1,2,4,5,7,8};
-      int ref_requested_ranks[6] =      {1,2,1,2,1,2};
+      int ref_requested_global_ids[2][3] = {{1,4,7},{2,5,8}};
+      int ref_requested_ranks[2][3] =      {{1,1,1},{2,2,2}};
 
       struct interpolation_method_data_request ref_data_request[NUM_SRC] =
-         {{6, ref_requested_global_ids,  ref_requested_ranks},
-          {0,NULL,NULL}, {0,NULL,NULL}};
+         {{3, ref_requested_global_ids[0],  ref_requested_ranks[0]},
+          {3, ref_requested_global_ids[1],  ref_requested_ranks[1]},
+          {0,NULL,NULL}};
 
-      unsigned ref_num_interpolated_points[NUM_SRC] = {4,0,0};
-      int ref_global_ids[NUM_SRC][4] = {{0,1,2,3},{-1},{-1}};
-      double ref_out_data[NUM_SRC][4] = {{3,4,6,7},{-1,-1,-1,-1},{-1,-1,-1,-1}};
+      unsigned ref_num_interpolated_points[NUM_SRC] = {2,2,0};
+      int ref_global_ids[NUM_SRC][2] = {{0,2},{1,3},{-1}};
+      double ref_out_data[NUM_SRC][2] = {{3,6},{4,7},{-1,-1}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
 
@@ -1201,7 +1202,7 @@ int main (void) {
       // do the interpolation
       //---------------------
 
-      double in_data_raw[NUM_SRC][2][16] = {{{5,6,7,10,11},{0,1,2,3, -1,-1,-1,-1}},
+      double in_data_raw[NUM_SRC][2][16] = {{{5,6,7},{0,1,2,3, -1,-1,-1,-1}},
                                             {{15},{-1,-1,-1,-1, 4,5,6,7,
                                                    8,9,10,11, -1,-1,-1,-1}},
                                             {{-1},{-1,-1,-1,-1, 12,13,14,15}}};
@@ -1243,11 +1244,11 @@ int main (void) {
             yac_get_source_exchange_data_interpolation_method(
                method_stack[i][j], &data_request[i][j], 1);
 
-      int ref_num_requested_points[NUM_SRC][2] = {{5,5}, {0,1}, {0,0}};
-      int ref_requested_global_ids[NUM_SRC][2][5] = {{{5,6,7,10,11}, {5,6,7,10,11}},
+      int ref_num_requested_points[NUM_SRC][2] = {{3,3}, {0,1}, {0,0}};
+      int ref_requested_global_ids[NUM_SRC][2][5] = {{{5,6,7}, {5,6,7}},
                                                      {{-1}, {15}},
                                                      {{-1}, {-1}}};
-      int ref_requested_ranks[NUM_SRC][2][5] = {{{1,1,1,1,1},{1,1,1,1,1}},
+      int ref_requested_ranks[NUM_SRC][2][5] = {{{1,1,1},{1,1,1}},
                                                 {{-1},{2}},
                                                 {{-1},{-1}}};
 
@@ -1270,13 +1271,14 @@ int main (void) {
          }
       }
 
-      unsigned ref_num_interpolated_points[NUM_SRC][2] = {{3,6},{0,2},{0,0}};
-      int ref_global_ids[NUM_SRC][2][6] = {{{1,2,5},{0,1,2,3,4,5}},
-                                           {{-1},{7,8}},
+      unsigned ref_num_interpolated_points[NUM_SRC][2] = {{2,3},{1,5},{0,0}};
+      int ref_global_ids[NUM_SRC][2][5] = {{{1,2},{0,1,2}},
+                                           {{5},{3,4,5,7,8}},
                                            {{-1},{-1}}};
-      double ref_out_data[NUM_SRC][4][6] = {{{3.5,4.5,8.5},{1.5,3.5,4.5,1.25,5.25,8.5},
-                                             {3.5,4.5,8.5},{2.0,3.5,4.5,5.0,7.0,8.5}},
-                                            {{-1},{2.5,9.0},{-1},{10.0,12.0}},
+      double ref_out_data[NUM_SRC][4][5] = {{{3.5,4.5},{1.5,3.5,4.5},
+                                             {3.5,4.5},{2.0,3.5,4.5}},
+                                            {{8.5},{1.25,5.25,8.5,2.5,9.0},
+                                             {8.5},{5.0,7.0,8.5,10.0,12.0}},
                                             {{-1},{-1},{-1},{-1}}};
 
       for ( j = 0; j < NUM_SRC; ++j ) {
