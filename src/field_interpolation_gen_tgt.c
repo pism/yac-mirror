@@ -1019,8 +1019,7 @@ field_interpolation_gen_tgt_get_field_interpolation(
   return (struct field_interpolation *)interp_tgt;
 }
 
-static int compare_recv_msgs (const void * a, const void * b)
-{
+static int compare_recv_msgs (const void * a, const void * b) {
   return ( ((struct recv_msg*)b)->rank - ((struct recv_msg*)a)->rank );
 }
 

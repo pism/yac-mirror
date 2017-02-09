@@ -759,8 +759,7 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-static int compare_send_msgs (const void * a, const void * b)
-{
+static int compare_send_msgs (const void * a, const void * b) {
   return ( ((struct send_msg*)a)->rank - ((struct send_msg*)b)->rank );
 }
 
@@ -896,6 +895,10 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    free(global_id_idx);
 }
 
+static int compare_halo_send_msgs (const void * a, const void * b) {
+  return (((struct halo_send_msg*)a)->rank - ((struct halo_send_msg*)b)->rank);
+}
+
 /**
  * receive the halo requests from other source processes
  *
@@ -918,6 +921,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   unsigned num_pointsets = interp_src->interp_data->num_pointsets;
 
   int * buffer = (int*)(msg.buffer);
+  unsigned halo_comm_rank = yac_get_comm_rank(comm);
   unsigned halo_comm_size = yac_get_comm_size(comm);
   unsigned num_halo_send_msgs = 0;
   unsigned max_num_send_points = 0;
@@ -943,7 +947,6 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
     malloc(num_halo_send_msgs *
            sizeof(*(interp_src->interp_data->halo_send_msgs)));
   interp_src->interp_data->num_halo_send_msgs = num_halo_send_msgs;
-  num_halo_send_msgs = 0;
 
   struct halo_send_msg * curr_halo_send_msg =
     interp_src->interp_data->halo_send_msgs;
@@ -1038,9 +1041,26 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   free(global_ids_sort_idx);
   free(halo_search_data);
 
+  // reorder send messages
+  for (unsigned i = 0; i < interp_src->interp_data->num_halo_send_msgs; ++i)
+    if (interp_src->interp_data->halo_send_msgs[i].rank < halo_comm_rank)
+      interp_src->interp_data->halo_send_msgs[i].rank += halo_comm_size;
+  // the send order is invers to the receive order
+  qsort(interp_src->interp_data->halo_send_msgs,
+        interp_src->interp_data->num_halo_send_msgs,
+        sizeof(*(interp_src->interp_data->halo_send_msgs)),
+        compare_halo_send_msgs);
+  for (unsigned i = 0; i < interp_src->interp_data->num_halo_send_msgs; ++i)
+    if (interp_src->interp_data->halo_send_msgs[i].rank >= halo_comm_size)
+      interp_src->interp_data->halo_send_msgs[i].rank -= halo_comm_size;
+
   // at this point we can start the writing of the weight file if required
-   if (interp_src->num_weight_file_names > 0)
-      write_interpolation_to_file(interp_src);
+  if (interp_src->num_weight_file_names > 0)
+    write_interpolation_to_file(interp_src);
+}
+
+static int compare_halo_recv_msgs (const void * a, const void * b) {
+  return ( ((struct halo_recv_msg*)b)->rank - ((struct halo_recv_msg*)a)->rank );
 }
 
 /**
@@ -1178,6 +1198,19 @@ exchange_halo_requests(struct field_interpolation_gen_src * interp_src,
    free(send_buffer);
    yac_free_interpolation_method_data_request(
       data_request, interp_src->interp_data->num_pointsets);
+
+   // reorder halo receive messages
+   for (unsigned i = 0; i < interp_src->interp_data->num_halo_recv_msgs; ++i)
+     if (interp_src->interp_data->halo_recv_msgs[i].rank <= halo_comm_rank)
+        interp_src->interp_data->halo_recv_msgs[i].rank += halo_comm_size;
+   // the receive order is invers to the send order
+   qsort(interp_src->interp_data->halo_recv_msgs,
+         interp_src->interp_data->num_halo_recv_msgs,
+         sizeof(*(interp_src->interp_data->halo_recv_msgs)),
+         compare_halo_recv_msgs);
+   for (unsigned i = 0; i < interp_src->interp_data->num_halo_recv_msgs; ++i)
+     if (interp_src->interp_data->halo_recv_msgs[i].rank >= halo_comm_size)
+        interp_src->interp_data->halo_recv_msgs[i].rank -= halo_comm_size;
 }
 
 static void
