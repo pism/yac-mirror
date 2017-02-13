@@ -771,7 +771,7 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
     if (num_local_cell_ids == 0) continue;
 
     // sort local ids
-    yac_quicksort_index(local_cell_ids, num_local_cell_ids, NULL);
+    yac_quicksort_index((int*)local_cell_ids, num_local_cell_ids, NULL);
 
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);

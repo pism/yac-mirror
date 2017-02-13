@@ -115,11 +115,11 @@ int main (void) {
       enum yac_location src_locations[2] = {CORNER, CELL};
       enum yac_location tgt_location = CORNER;
       unsigned num_pointsets = 2;
-      unsigned num_links_per_pointset[2] = {num_links, 0};
+      int num_links_per_pointset[2] = {num_links, 0};
       int * tgt_id_fixed = NULL;
       unsigned num_fixed_tgt = 0;
       double * fixed_values = NULL;
-      unsigned * num_tgt_per_fixed_value = NULL;
+      int * num_tgt_per_fixed_value = NULL;
       unsigned num_fixed_values = 0;
 
       // create weight file
@@ -449,13 +449,13 @@ int main (void) {
                           2.5,2.6,2.7,2.8};
       unsigned num_links = 28;
       unsigned num_pointsets = 2;
-      unsigned num_links_per_pointset[2] = {num_links, 0};
+      int num_links_per_pointset[2] = {num_links, 0};
       enum yac_location src_locations[2] = {CORNER, CELL};
       enum yac_location tgt_location = CORNER;
       int * tgt_id_fixed = NULL;
       unsigned num_fixed_tgt = 0;
       double * fixed_values = NULL;
-      unsigned * num_tgt_per_fixed_value = NULL;
+      int * num_tgt_per_fixed_value = NULL;
       unsigned num_fixed_values = 0;
 
       // create weight file
@@ -763,13 +763,13 @@ int main (void) {
       double * weights = NULL;
       unsigned num_links = 0;
       unsigned num_pointsets = 2;
-      unsigned num_links_per_pointset[2] = {0, 0};
+      int num_links_per_pointset[2] = {0, 0};
       enum yac_location src_locations[2] = {CORNER, CELL};
       enum yac_location tgt_location = CORNER;
       int * tgt_id_fixed = NULL;
       unsigned num_fixed_tgt = 0;
       double * fixed_values = NULL;
-      unsigned * num_tgt_per_fixed_value = NULL;
+      int * num_tgt_per_fixed_value = NULL;
       unsigned num_fixed_values = 0;
 
       // create weight file
@@ -1059,13 +1059,13 @@ int main (void) {
       double * weights = NULL;
       unsigned num_links = 0;
       unsigned num_pointsets = 2;
-      unsigned num_links_per_pointset[2] = {0, 0};
+      int num_links_per_pointset[2] = {0, 0};
       enum yac_location src_locations[2] = {CORNER, CELL};
       enum yac_location tgt_location = CORNER;
       int tgt_id_fixed[] = {0, 2, 4, 6};
       unsigned num_fixed_tgt = 4;
       double fixed_values[] = {-1.0, -2.0};
-      unsigned num_tgt_per_fixed_value[] = {1,3};
+      int num_tgt_per_fixed_value[] = {1,3};
       unsigned num_fixed_values = 2;
 
       // create weight file

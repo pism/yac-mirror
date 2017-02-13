@@ -567,7 +567,7 @@ read_link_data(struct link_data ** links, unsigned * num_links,
         yac_internal_abort_message("ERROR(read_link_data): no point sets in file\n",
                                    __FILE__, __LINE__);
     if (tmp_num_pointsets != num_pointsets) {
-      if (io_idx == 0) fprintf(stderr, "number of source fields from file: %d "
+      if (io_idx == 0) fprintf(stderr, "number of source fields from file: %zu "
                                "interface: %d\n", tmp_num_pointsets, num_pointsets);
       yac_internal_abort_message("ERROR(read_link_data): number of source "
                                  "fields in file do not match with the number "
@@ -613,16 +613,16 @@ read_link_data(struct link_data ** links, unsigned * num_links,
       if (io_idx == 0) {
         fprintf(stderr, "source locations:\n"
                         "%*s : %*s\n",
-                        MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
+                        (int)(MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN)),
                         "weight file",
-                        MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
+                        (int)(MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN)),
                         "interface");
         for (unsigned i = 0; i < num_pointsets; ++i) {
           
           fprintf(stderr, "%*s : %*s\n",
-                  MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN),
+                  (int)(MAX(strlen("weight file"), YAC_MAX_LOC_STR_LEN)),
                   yac_loc2str(tmp_src_locations[i]),
-                  MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN),
+                  (int)(MAX(strlen("interface"), YAC_MAX_LOC_STR_LEN)),
                   yac_loc2str(src_locations[i]));
         }
       }
@@ -2211,7 +2211,8 @@ read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
 
   status = nc_inq_varid(ncid, "num_dst_per_fixed_value", &var_id);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, *num_tgt_indices_per_fixed_value);
+  status = nc_get_var_int(ncid, var_id,
+                          (int*)(*num_tgt_indices_per_fixed_value));
   if (status != NC_NOERR) handle_error(status);
 
   status = nc_inq_varid(ncid, "dst_address_fixed", &var_id);

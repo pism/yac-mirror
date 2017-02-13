@@ -999,7 +999,7 @@ int main(void) {
                                        9,9,9,9,9,9,9,9,9,
                                        10,10,10,10,10,10,10,10,10};
          double weights[NUM_LINKS];
-         unsigned num_links_per_src_field[2] = {0,NUM_LINKS};
+         int num_links_per_src_field[2] = {0,NUM_LINKS};
 
          for (int i = 0; i < NUM_LINKS; ++i)
            weights[i] = 1.0/9.0;
@@ -1010,7 +1010,7 @@ int main(void) {
          int * tgt_id_fixed = NULL;
          unsigned num_fixed_tgt = 0;
          double * fixed_values = NULL;
-         unsigned * num_tgt_per_fixed_value = NULL;
+         int * num_tgt_per_fixed_value = NULL;
          unsigned num_fixed_values = 0;
 
          write_weight_file(filename_in, src_address, tgt_address, weights,
@@ -1142,12 +1142,12 @@ int main(void) {
       unsigned ref_num_pointsets = 2;
       enum yac_location ref_src_locations[2] = {CORNER, CELL};
       enum yac_location ref_tgt_location = CORNER;
-      unsigned ref_num_links_per_pointset[2] = {4 * (16 - 4), 9 * 4};
+      int ref_num_links_per_pointset[2] = {4 * (16 - 4), 9 * 4};
       double ref_target_field[NUM_TGT][1][16];
       int const * ref_tgt_address_fixed = NULL;
       unsigned ref_num_fixed_tgt = 0;
       double const * ref_fixed_values = NULL;
-      unsigned const * ref_num_tgt_per_fixed_value = NULL;
+      int const * ref_num_tgt_per_fixed_value = NULL;
       unsigned ref_num_fixed_values = 0;
 #undef REF_NUM_LINKS
 
@@ -1466,7 +1466,7 @@ int main(void) {
          int tgt_address[NUM_LINKS] = {5,5,5,5, 6,6,6,6,
                                        9,9,9,9, 10,10,10,10};
          double weights[NUM_LINKS];
-         unsigned num_links_per_src_field[1] = {NUM_LINKS};
+         int num_links_per_src_field[1] = {NUM_LINKS};
 
          for (int i = 0; i < NUM_LINKS; ++i)
            weights[i] = 1.0/4.0;
@@ -1477,7 +1477,7 @@ int main(void) {
          int tgt_id_fixed[NUM_FIXED_TGT] = {0,3,12,15};
          unsigned num_fixed_tgt = NUM_FIXED_TGT;
          double fixed_values[NUM_FIXED_VALUE] = {-1.0};
-         unsigned num_tgt_per_fixed_value[NUM_FIXED_VALUE] = {NUM_FIXED_TGT};
+         int num_tgt_per_fixed_value[NUM_FIXED_VALUE] = {NUM_FIXED_TGT};
          unsigned num_fixed_values = NUM_FIXED_VALUE;
 
          write_weight_file(filename_in, src_address, tgt_address, weights,
@@ -1598,14 +1598,14 @@ int main(void) {
       unsigned ref_num_pointsets = 1;
       enum yac_location ref_src_locations[1] = {CORNER};
       enum yac_location ref_tgt_location = CORNER;
-      unsigned ref_num_links_per_pointset[1] = {REF_NUM_LINKS};
+      int ref_num_links_per_pointset[1] = {REF_NUM_LINKS};
       double ref_target_field[NUM_TGT][1][16];
 
       int const ref_tgt_address_fixed[REF_NUM_FIXED_TGT] =
         {0,3,12,15,1,2,4,7,8,11,13,14};
       unsigned ref_num_fixed_tgt = REF_NUM_FIXED_TGT;
       double const ref_fixed_values[REF_NUM_FIXED_VALUES] = {-1.0, -2.0};
-      unsigned const ref_num_tgt_per_fixed_value[REF_NUM_FIXED_VALUES] =
+      int const ref_num_tgt_per_fixed_value[REF_NUM_FIXED_VALUES] =
         {4, 8};
       unsigned ref_num_fixed_values = REF_NUM_FIXED_VALUES;
 #undef REF_NUM_FIXED_TGT

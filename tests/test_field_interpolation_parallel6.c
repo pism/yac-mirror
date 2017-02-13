@@ -92,7 +92,7 @@ double ref_weights[NUM_CELLS_Y][NUM_CELLS_X][4];
 int const * ref_tgt_address_fixed = NULL;
 unsigned ref_num_fixed_tgt = 0;
 double const * ref_fixed_values = NULL;
-unsigned const * ref_num_tgt_per_fixed_value = NULL;
+int const * ref_num_tgt_per_fixed_value = NULL;
 unsigned ref_num_fixed_values = 0;
 
 // grid information (is the same for source and target)
@@ -307,11 +307,11 @@ void submain_src(struct communicator * global_comm,
      int * tgt_id_fixed = NULL;
      unsigned num_fixed_tgt = 0;
      double * fixed_values = NULL;
-     unsigned * num_tgt_per_fixed_value = NULL;
+     int * num_tgt_per_fixed_value = NULL;
      unsigned num_fixed_values = 0;
      write_weight_file(filename_in, &src_address_file[0][0][0],
                        &tgt_address_file[0][0][0], &weights_file[0][0][0],
-                       num_links_file, src_location, 1, &num_links_file,
+                       num_links_file, src_location, 1, (int*)&num_links_file,
                        tgt_id_fixed, num_fixed_tgt, fixed_values,
                        num_tgt_per_fixed_value, num_fixed_values, tgt_location,
                        "domain 1", "domain 2");
@@ -554,7 +554,7 @@ void submain_src(struct communicator * global_comm,
         enum yac_location ref_tgt_location = CELL;
         check_weight_file(filename_out, &ref_src_address[0][0][0],
                           &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
-                          ref_num_links, ref_src_locations, 1, &ref_num_links,
+                          ref_num_links, ref_src_locations, 1, (int*)&ref_num_links,
                           ref_tgt_address_fixed, ref_num_fixed_tgt,
                           ref_fixed_values, ref_num_tgt_per_fixed_value,
                           ref_num_fixed_values, ref_tgt_location,

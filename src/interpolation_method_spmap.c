@@ -774,7 +774,7 @@ check_for_remote_points(unsigned * num_remote_points,
   }
 
   yac_quicksort_index(tmp_remote_points, tmp_num_remote_points,
-                      tmp_remote_point_ranks);
+                      (int*)tmp_remote_point_ranks);
 
   // remote duplicated entries
   unsigned j = tmp_num_remote_points > 0;
@@ -922,7 +922,7 @@ generate_interpolation_plan_spmap(struct search_results * results,
 
 static struct interpolation_method_data_request *
 generate_data_request(unsigned num_remote_points, int * remote_points,
-                      unsigned * remote_point_ranks, unsigned num_pointsets,
+                      int * remote_point_ranks, unsigned num_pointsets,
                       unsigned points_idx) {
 
   struct interpolation_method_data_request * data_request =
@@ -1049,7 +1049,7 @@ alltoallv_distribute_results_callback(struct communicator * comm,
       results[i].owner = NULL;
     } else {
       results[i].src_global_ids = recv_buffer;
-      results[i].owner = recv_buffer + results[i].num_src;
+      results[i].owner = (unsigned*)recv_buffer + results[i].num_src;
       recv_buffer += 2 * results[i].num_src;
     }
   }
@@ -1093,14 +1093,15 @@ insertion_sort_int(int element, int * a, unsigned * curr_length) {
    }
 }
 
-static unsigned
+static void
 remove_duplicated_src_points(struct dist_dir_data * dist_dir_data,
                              unsigned num_dist_dir_data) {
 
   for (unsigned i = 0; i < num_dist_dir_data; ++i) {
 
     yac_quicksort_index(dist_dir_data[i].src_global_ids,
-                        dist_dir_data[i].num_src, dist_dir_data[i].src_owner);
+                        dist_dir_data[i].num_src,
+                        (int*)(dist_dir_data[i].src_owner));
     unsigned tmp_num_src = dist_dir_data[i].num_src > 0;
     for (unsigned j = 1; j < dist_dir_data[i].num_src; ++j) {
 
@@ -1926,11 +1927,11 @@ static void
 sort_target_points(int * global_ids, double * x_coordinates,
                    double * y_coordinates, unsigned num_points) {
 
-  unsigned * orig_pos = malloc(num_points * sizeof(*orig_pos));
+  int * orig_pos = malloc(num_points * sizeof(*orig_pos));
   double * tmp_coordinates = malloc(num_points * sizeof(*tmp_coordinates));
 
   for (unsigned i = 0; i < num_points; ++i)
-    orig_pos[i] = i;
+    orig_pos[i] = (int)i;
 
   yac_quicksort_index (global_ids, num_points, orig_pos);
 

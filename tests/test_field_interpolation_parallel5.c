@@ -92,7 +92,7 @@ double ref_weights[4 * 36];
 int const * ref_tgt_address_fixed = NULL;
 unsigned ref_num_fixed_tgt = 0;
 double const * ref_fixed_values = NULL;
-unsigned const * ref_num_tgt_per_fixed_value = NULL;
+int const * ref_num_tgt_per_fixed_value = NULL;
 unsigned ref_num_fixed_values = 0;
 
 /*
@@ -426,11 +426,11 @@ void submain_src(struct communicator * global_comm,
      int * tgt_id_fixed = NULL;
      unsigned num_fixed_tgt = 0;
      double * fixed_values = NULL;
-     unsigned * num_tgt_per_fixed_value = NULL;
+     int * num_tgt_per_fixed_value = NULL;
      unsigned num_fixed_values = 0;
      write_weight_file(filename_in, src_address_file, tgt_address_file,
                        weights_file, num_links_file, src_locations,
-                       1, &num_links_file, tgt_id_fixed, num_fixed_tgt,
+                       1, (int*)&num_links_file, tgt_id_fixed, num_fixed_tgt,
                        fixed_values, num_tgt_per_fixed_value, num_fixed_values,
                        tgt_location, "domain 1", "domain 2");
    }
@@ -544,7 +544,7 @@ void submain_src(struct communicator * global_comm,
         enum yac_location ref_tgt_location = CELL;
         check_weight_file(filename_out, ref_src_address, ref_tgt_address,
                           ref_weights, ref_num_links, ref_src_locations,
-                          1, &ref_num_links, ref_tgt_address_fixed,
+                          1, (int*)&ref_num_links, ref_tgt_address_fixed,
                           ref_num_fixed_tgt, ref_fixed_values,
                           ref_num_tgt_per_fixed_value, ref_num_fixed_values,
                           ref_tgt_location, "domain 1", "domain 2");

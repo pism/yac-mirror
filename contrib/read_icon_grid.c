@@ -259,7 +259,7 @@ void read_icon_grid_information_parallel(
   close_icon_file(ncid);
 
   // determine required vertices for core cells
-  int num_core_vertices = num_local_cells * 3;
+  unsigned num_core_vertices = num_local_cells * 3;
   int * core_vertices = malloc(num_core_vertices * sizeof(*core_vertices));
   {
     memcpy(core_vertices, dist_vertex_of_cell,
@@ -346,7 +346,7 @@ void read_icon_grid_information_parallel(
   int num_halo_cells = 0;
   {
     int * tmp_cells = cells_of_vertex_core;
-    int num_tmp_cells = num_core_vertices * 6;
+    unsigned num_tmp_cells = num_core_vertices * 6;
 
     yac_quicksort_index(tmp_cells, num_tmp_cells, NULL);
     yac_remove_duplicates_int(tmp_cells, &num_tmp_cells);
@@ -370,7 +370,7 @@ void read_icon_grid_information_parallel(
   }
 
   // determine all vertices and get coordinates of halo cells
-  int num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
+  unsigned num_all_local_vertices = num_halo_cells * 3 + num_core_vertices;
   int * all_cell_to_vertex;
   int * all_local_vertices = realloc(core_vertices, num_all_local_vertices *
                                      sizeof(*all_local_vertices));
