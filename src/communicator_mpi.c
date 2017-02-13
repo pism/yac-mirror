@@ -373,6 +373,8 @@ struct temp_barrier_data {
 
   func_recv_callback barrier_callback;
   void * user_data;
+
+  unsigned send_count;
 };
 
 //! global requests of all priorities
@@ -1684,7 +1686,7 @@ static void recv_bcast_callback(struct communicator * comm,
                   bcast_data, send_bcast_callback, bcast_data->priority, 0);
   };
 
-  // this will reduce the send_count by one and all bcast_callback if all
+  // this will reduce the send_count by one and call bcast_callback if all
   // messages have already been delivered or no messages had to be been sent
   send_bcast_callback(comm, msg, bcast_data);
 }
@@ -2761,6 +2763,23 @@ static void comm_allreduce_callback_mpi(void * buffer, unsigned count,
   recv_data_allreduce_callback(comm, msg, temp_data);
 }
 
+static void send_data_barrier_callback(struct communicator * comm,
+                                       struct comm_message msg,
+                                       void * user_data) {
+
+  struct temp_barrier_data * temp_data = (struct temp_barrier_data *)user_data;
+
+  if (--(temp_data->send_count) == 0) {
+
+    msg.src_rank = msg.dst_rank;
+
+    if (temp_data->barrier_callback != NULL)
+      temp_data->barrier_callback(comm, msg, temp_data->user_data);
+
+    free(temp_data);
+  }
+}
+
 static void recv_data_barrier_callback(struct communicator * comm,
                                        struct comm_message msg,
                                        void * user_data) {
@@ -2771,20 +2790,19 @@ static void recv_data_barrier_callback(struct communicator * comm,
 
   if (temp_data->step >= comm_size) {
 
-    msg.src_rank = msg.dst_rank;
-
-    if (temp_data->barrier_callback != NULL)
-      temp_data->barrier_callback(comm, msg, temp_data->user_data);
-
-    free(temp_data);
+    // this will reduce the send_count by one and call barrier_callback if all
+    // send messages have already been delivered
+    send_data_barrier_callback(comm, msg, user_data);
     return;
   }
 
   unsigned dst_rank = (msg.dst_rank + temp_data->step) % comm_size;
   unsigned src_rank = (comm_size + msg.dst_rank - temp_data->step) % comm_size;
   temp_data->step <<= 1;
+  temp_data->send_count++;
 
-  yac_comm_bsend(NULL, 0, COMM_BYTE, dst_rank, msg.tag, comm);
+  send_internal(NULL, 0, COMM_BYTE, dst_rank, msg.tag, comm, user_data,
+                send_data_barrier_callback, temp_data->priority, 0);
   yac_comm_recv_callback(0, COMM_BYTE, src_rank, msg.tag, comm, temp_data,
                          recv_data_barrier_callback, NULL, temp_data->priority);
 }
@@ -2800,6 +2818,7 @@ static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
   temp_data->barrier_callback = barrier_callback;
   temp_data->priority = convert_msg_prio(priority);
   temp_data->step = 1;
+  temp_data->send_count = 1;
 
   struct comm_message msg = {.buffer = NULL, .type = COMM_BYTE, .count = 0,
                              .tag = tag, .dst_rank = yac_get_comm_rank(comm),
