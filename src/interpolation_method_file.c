@@ -395,11 +395,6 @@ static int compare_link_data_src_idx (const void* a, const void* b) {
     return (((struct link_data*)a)->src_idx - ((struct link_data*)b)->src_idx);
 }
 
-static int compare_link_data_rank (const void* a, const void* b) {
-
-  return (((struct link_data*)a)->rank - ((struct link_data*)b)->rank);
-}
-
 #ifdef HAVE_C_NETCDF
 static void handle_error(int status) {
   const char *err_string;
@@ -1978,21 +1973,24 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
                           comm, temp_data->method_file,
                           tgt_location_bcast_callback, MSG_PRIO_HIGH);
 
-  unsigned * send_size_per_rank =
-    calloc(comm_size, sizeof(*send_size_per_rank));
-
   unsigned link_pack_size = yac_comm_pack_size(2, COMM_INT, comm) +
                             yac_comm_pack_size(1, COMM_UINT, comm) +
                             yac_comm_pack_size(1, COMM_DBLE, comm);
 
+  unsigned * send_size_per_rank =
+    calloc(comm_size, sizeof(*send_size_per_rank));
   for (unsigned i = 0; i < num_links; ++i) {
 
     links[i].rank = compute_bucket(links[i].src_idx, comm_size);
     send_size_per_rank[links[i].rank] += link_pack_size;
   }
 
-  // sort all links based on the rank
-  qsort(links, num_links, sizeof(*links), compare_link_data_rank);
+  unsigned * pack_offset_per_rank =
+    malloc(comm_size * sizeof(*pack_offset_per_rank));
+  pack_offset_per_rank[0] = 0;
+  for (unsigned i = 1; i < comm_size; ++i)
+    pack_offset_per_rank[i] = pack_offset_per_rank[i-1] +
+                              send_size_per_rank[i-1];
 
   unsigned send_buffer_size = link_pack_size * num_links;
   void * send_buffer = malloc(send_buffer_size);
@@ -2001,7 +1999,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
   int position, offset = 0;
   for (unsigned i = 0; i < num_links; ++i) {
 
-    position = offset;
+    position = pack_offset_per_rank[links[i].rank];
 
     yac_comm_pack(&(links[i].src_idx), 1, COMM_INT, send_buffer,
                   send_buffer_size, &position, comm);
@@ -2012,9 +2010,10 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
     yac_comm_pack(&(links[i].weight), 1, COMM_DBLE, send_buffer,
                   send_buffer_size, &position, comm);
 
-    offset += link_pack_size;
+    pack_offset_per_rank[links[i].rank] += link_pack_size;
   }
 
+  free(pack_offset_per_rank);
   free(links);
 
   // distribute the link data 
