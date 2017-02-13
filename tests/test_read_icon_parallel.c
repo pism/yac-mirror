@@ -103,7 +103,12 @@ int cells_of_vertex[6][15] = {{1, 1,11,13,14,1, 2, 9,14,3, 4, 8,5,6,7},
 void write_test_grid_file(char const * file_name);
 
 int main(void) {
-
+#ifdef USE_MPI
+fputs("USE_MPI is defined\n", stderr);
+#endif
+#ifdef HAVE_C_NETCDF
+fputs("HAVE_C_NETCDF is defined\n", stderr);
+#endif
   MPI_Init(NULL, NULL);
 
   int comm_size, comm_rank;

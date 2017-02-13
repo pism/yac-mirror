@@ -355,7 +355,9 @@ void submain_tgt(struct communicator * global_comm,
       //---------------------------
 
       // ensure that the weight file has been written
+#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
+#endif
 
       double ref_target_field[2][6];
 
@@ -537,7 +539,9 @@ void submain_src(struct communicator * global_comm,
       //------------------------------
 
       // ensure that the weight file has been written
+#ifdef USE_MPI
       MPI_Barrier(MPI_COMM_WORLD);
+#endif
 
       if (my_rank == 0) {
         enum yac_location ref_src_locations[1] = {CORNER};

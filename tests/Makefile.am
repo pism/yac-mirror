@@ -85,10 +85,6 @@ test_SCRIPTS_ =						                      \
 xfail_test_SCRIPTS_ =                                   \
 	test_communicator_local_fail.sh
 
-if USE_C_NETCDF
-test_SCRIPTS_ += test_read_icon_parallel.sh
-endif
-
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
         test_bisection.x                               \
@@ -167,6 +163,7 @@ noinst_PROGRAMS +=                          \
         test_dummy_coupling.x               \
         test_dummy_coupling_c.x
 if USE_C_NETCDF
+test_SCRIPTS_ += test_read_icon_parallel.sh
 noinst_PROGRAMS += test_read_icon_parallel.x
 endif
 endif
