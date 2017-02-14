@@ -344,6 +344,8 @@ struct temp_alltoallv_data {
 
   func_recv_callback alltoallv_callback;
   void * user_data;
+
+  unsigned send_count;
 };
 
 struct temp_reduce_data {
@@ -2247,6 +2249,7 @@ new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
   temp_data->priority = priority;
   temp_data->alltoallv_callback = alltoallv_callback;
   temp_data->user_data = user_data;
+  temp_data->send_count = 1;
 
   return temp_data;
 }
@@ -2349,6 +2352,33 @@ void merge_buffers(void * in_buffer_a, unsigned * in_size_per_package_a,
   }
 }
 
+static void send_data_alltoallv_callback(struct communicator * comm,
+                                         struct comm_message msg,
+                                         void * user_data) {
+
+  struct temp_alltoallv_data * temp_data =
+    (struct temp_alltoallv_data *)user_data;
+
+  if (--(temp_data->send_count) == 0) {
+
+    // deliver data
+    struct comm_message tmp_msg = msg;
+
+    tmp_msg.buffer = temp_data->buffer;
+    tmp_msg.type = temp_data->data_type;
+    tmp_msg.count = temp_data->data_size_per_rank[0] /
+                    get_data_type_size(temp_data->data_type);
+    tmp_msg.src_rank = yac_get_comm_rank(comm);
+    tmp_msg.dst_rank = tmp_msg.src_rank;
+
+    if (temp_data->alltoallv_callback != NULL)
+      temp_data->alltoallv_callback(comm, tmp_msg, temp_data->user_data);
+
+    // clean up
+    delete_temp_alltoallv_data(temp_data);
+  }
+}
+
 static void recv_data_alltoallv_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data);
@@ -2433,19 +2463,9 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
   // if only data of the local process is left
   if (temp_data->num_ranks == 0) {
 
-    // deliver data
-    struct comm_message tmp_msg = msg;
-
-    tmp_msg.count = temp_data->data_size_per_rank[0] /
-                    get_data_type_size(temp_data->data_type);
-    tmp_msg.buffer = temp_data->buffer;
-    tmp_msg.src_rank = tmp_msg.dst_rank;
-
-    if (temp_data->alltoallv_callback != NULL)
-      temp_data->alltoallv_callback(comm, tmp_msg, temp_data->user_data);
-
-    // clean up
-    delete_temp_alltoallv_data(temp_data);
+    // this will reduce the send_count by one and call alltoallv_callback if all
+    // messages have already been delivered or no messages had to be been sent
+    send_data_alltoallv_callback(comm, msg, temp_data);
 
   } else {
 
@@ -2503,11 +2523,15 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
       unsigned total_size = 0;
       for (unsigned i = 0; i < temp_data->num_ranks; ++i)
         total_size += temp_data->send_data_size_per_rank[i];
+      void * send_buffer_copy = malloc(total_size);
+      memcpy(send_buffer_copy, temp_data->send_buffer, total_size);
       total_size /= get_data_type_size(temp_data->data_type);
       yac_comm_bsend(temp_data->send_data_size_per_rank, temp_data->num_ranks,
                      COMM_UINT, dst_rank, msg.tag, comm);
-      yac_comm_bsend(temp_data->send_buffer, total_size, temp_data->data_type,
-                     dst_rank, msg.tag, comm);
+      temp_data->send_count++;
+      send_internal(send_buffer_copy, total_size, temp_data->data_type,
+                    dst_rank, msg.tag, comm, temp_data,
+                    send_data_alltoallv_callback, temp_data->priority, 1);
 
       // set up receive for 
       yac_comm_recv_callback(temp_data->num_ranks, COMM_UINT, dst_rank, msg.tag,
