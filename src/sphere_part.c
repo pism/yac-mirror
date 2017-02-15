@@ -431,7 +431,7 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
    for (i = 0; i < num_grid_cells; ++i)
       local_cell_ids[i] = i;
 
-   partition_data(grid, local_cell_ids, num_grid_cells, 16,
+   partition_data(grid, local_cell_ids, num_grid_cells, I_list_tree_min_size,
                   &(search->base_node), gc_norm_vector);
 
    free(local_cell_ids);
@@ -459,7 +459,7 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
   init_point_sphere_part_node(&(search->base_node));
 
   partition_point_data(coordinates_xyz, local_point_ids, num_points,
-                       16, &(search->base_node),
+                       I_list_tree_min_size, &(search->base_node),
                        gc_norm_vector);
 
   search->coordinates_xyz = coordinates_xyz;
