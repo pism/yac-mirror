@@ -1336,7 +1336,7 @@ process_tgt_requests_links(struct intermediate_results * results) {
   struct communicator * comm = yac_get_domain_comm(method_file->domain);
   unsigned comm_size = yac_get_comm_size(comm);
 
-  unsigned req_idx, link_idx = 0;
+  unsigned req_idx, link_idx;
   unsigned num_links = method_file->dist_link_data.count;
   unsigned num_req = method_file->dist_tgt_indices.count;
   struct index_data * tgt_req = method_file->dist_tgt_indices.data;
@@ -1350,23 +1350,57 @@ process_tgt_requests_links(struct intermediate_results * results) {
                             yac_comm_pack_size(1, COMM_DBLE, comm);
   unsigned uint_pack_size = yac_comm_pack_size(1, COMM_UINT, comm);
 
-  int prev_tgt_idx = (num_req > 0)?(tgt_req[0].index-1):(-1);
+  // determine for target indices that are requested by multiple source
+  // processes the source process that will process the target point
+  req_idx = 0;
+  link_idx = 0;
+  while (req_idx < num_req) {
+
+    unsigned start_req_idx = req_idx++;
+    unsigned int tgt_idx = tgt_req[start_req_idx].index;
+    while ((req_idx < num_req) && (tgt_req[req_idx].index == tgt_idx))
+      ++req_idx;
+
+    // if only one process requests the current target index
+    if (req_idx - start_req_idx == 1) continue;
+
+    // find the first link that matches the target index
+    while ((link_idx < num_links) &&
+           (links[link_idx].tgt_idx < tgt_idx)) ++link_idx;
+
+    // if there is no link for the current target index
+    if ((link_idx >= num_links) || (links[link_idx].tgt_idx != tgt_idx))
+      continue;
+
+    // find the first link that matches the target index and has a source points
+    // that is located on one of the target processes requesting the target
+    // index
+    unsigned i = req_idx;
+    while ((link_idx < num_links) && (links[link_idx].tgt_idx == tgt_idx) &&
+           (i == req_idx)) {
+      for (i = start_req_idx; i < req_idx; ++i)
+        if (tgt_req[i].rank == links[link_idx].rank) break;
+      ++link_idx;
+    }
+
+    if (i == req_idx) i = start_req_idx;
+    for (unsigned j = start_req_idx; j < req_idx; ++j)
+      flags[j] = (unsigned)-1;
+    flags[i] = 0;
+  }
 
   // count the number of links per requested target index
-  // if a target index is requestes by more than one process, count the links
-  // only for one process, that the link count to -1 for the other processes
-  for (req_idx = 0; (req_idx < num_req) && (link_idx < num_links); ++req_idx) {
+  // if a target index is requested by more than one process, count the links
+  // only for one process, set the link count to -1 for the other processes
+  for (req_idx = 0, link_idx = 0; (req_idx < num_req) && (link_idx < num_links);
+       ++req_idx) {
 
     int tgt_idx = tgt_req[req_idx].index;
     unsigned rank = tgt_req[req_idx].rank;
 
     send_size_per_rank[rank] += uint_pack_size;
 
-    if (prev_tgt_idx == tgt_idx) {
-
-      flags[req_idx] = (unsigned)-1;
-      continue;
-    }
+    if (flags[req_idx] == (unsigned)-1) continue;
 
     while ((link_idx < num_links) &&
            (links[link_idx].tgt_idx < tgt_idx)) ++link_idx;
@@ -1378,17 +1412,10 @@ process_tgt_requests_links(struct intermediate_results * results) {
       ++link_idx;
     }
 
-    if (flags[req_idx] > 0) prev_tgt_idx = tgt_idx;
-
     send_size_per_rank[rank] += flags[req_idx] * link_pack_size;
   }
-
-  // process remainder
-  for (; req_idx < num_req; ++req_idx) {
-
+  for (; req_idx < num_req; ++req_idx)
     send_size_per_rank[tgt_req[req_idx].rank] += uint_pack_size;
-    flags[req_idx] = (prev_tgt_idx == tgt_req[req_idx].index)?((unsigned)-1):(0);
-  }
 
   unsigned * prefix_sum = malloc(comm_size * sizeof(*prefix_sum));
   unsigned send_buffer_size = send_size_per_rank[comm_size - 1];
@@ -1402,8 +1429,7 @@ process_tgt_requests_links(struct intermediate_results * results) {
   void * send_buffer = malloc(send_buffer_size);
 
   // pack answers
-  link_idx = 0;
-  for (unsigned req_idx = 0; req_idx < num_req; ++req_idx) {
+  for (req_idx = 0, link_idx = 0; req_idx < num_req; ++req_idx) {
 
     unsigned rank = tgt_req[req_idx].rank;
     int tgt_idx = tgt_req[req_idx].index;

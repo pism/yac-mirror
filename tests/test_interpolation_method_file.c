@@ -295,7 +295,7 @@ int main (void) {
 
       double in_data_raw[2][2][9] = {{{-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                       {0,1,-1,4,5,-1,8,9,10}},
-                                     {{0,1,4,5,8,-1,-1,-1,-1},
+                                     {{-1,-1,-1,-1,-1,-1,-1,-1,-1},
                                       {-1,2,3,-1,6,7,-1,-1,11}}};
       double * subdomain_in_data[2][2] = {{in_data_raw[0][1], NULL}, {in_data_raw[1][1], NULL}};
       double * halo_in_data[2][2] = {{in_data_raw[0][0], NULL}, {in_data_raw[1][0], NULL}};
@@ -322,16 +322,16 @@ int main (void) {
 
       struct interpolation_method_data_request ref_data_request[2][2] =
          {{{0, NULL, NULL}, {0, NULL, NULL}},
-          {{5, (int[]){0,1,4,5,8}, (int[]){0,0,0,0,0}}, {0, NULL, NULL}}};
+          {{0, NULL, NULL}, {0, NULL, NULL}}};
 
       check_data_request(data_request[0], ref_data_request[0], 2);
       check_data_request(data_request[1], ref_data_request[1], 2);
 
-      unsigned ref_num_interpolated_points[2] = {0,9};
+      unsigned ref_num_interpolated_points[2] = {5,4};
       unsigned ref_num_interpolated_points_per_process[2] =
          {ref_num_interpolated_points[0], ref_num_interpolated_points[1]};
-      int ref_global_ids[2][9] = {{0},{0,1,2,3,4,5,6,7,8}};
-      double ref_out_data[2][9] = {{0},{0*0,1*1,2*2,3*3,4*4,5*5,6*6,7*7,8*8}};
+      int ref_global_ids[2][5] = {{0,1,4,5,8},{2,3,6,7}};
+      double ref_out_data[2][5] = {{0*0,1*1,4*4,5*5,8*8},{2*2,3*3,6*6,7*7}};
 
       for (unsigned i = 0; i < 2; ++i)
          if (ref_num_interpolated_points[i] != num_interpolated_points[i])

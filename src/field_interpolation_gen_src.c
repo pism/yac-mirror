@@ -1672,13 +1672,7 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       }
    }
 
-   // the combination of isend/irecv/waitall causes problems with tests the use
-   // communicator_local
-   if (!yac_is_local_comm(interp_data->halo_comm))
-      yac_comm_waitall(num_requests, requests);
-   else
-      for (unsigned i = 0; i < num_requests; ++i)
-         yac_comm_free_request(&(requests[i]));
+   yac_comm_waitall(num_requests, requests);
 
    // unpack halo data
    curr_halo_recv_msg = interp_data->halo_recv_msgs;
