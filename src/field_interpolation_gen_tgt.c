@@ -111,7 +111,7 @@ struct field_interpolation_data_tgt {
 
    struct recv_msg * recv_msgs;
    unsigned num_recv_messages;       //!< number of message to receive in a get operation
-   unsigned max_recv_buffer_size;
+   unsigned total_recv_buffer_size;
 
    unsigned reference_counter; //!< number of active references if the data in
                                //!< this field interpolation
@@ -358,8 +358,7 @@ receive_interpolation_results_callback(struct communicator * comm,
 
    interp_tgt->interp_data->num_recv_messages++;
 
-   if (msg.count > interp_tgt->interp_data->max_recv_buffer_size)
-      interp_tgt->interp_data->max_recv_buffer_size = msg.count;
+   interp_tgt->interp_data->total_recv_buffer_size += msg.count;
 
    free(search_data);
 }
@@ -884,7 +883,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
      malloc(num_result_requests *
             sizeof(*(interp_tgt->interp_data->recv_msgs)));
    interp_tgt->interp_data->num_recv_messages = 0;
-   interp_tgt->interp_data->max_recv_buffer_size = 0;
+   interp_tgt->interp_data->total_recv_buffer_size = 0;
 
    for (i = 0; i < comm_size; ++i)
       if (has_overlap[i])
@@ -1072,58 +1071,74 @@ static void
 field_interpolation_tgt_get(struct field_interpolation * interpolation,
                             double *** data, int collection_size) {
 
-   struct field_interpolation_tgt * interp_tgt;
+   struct field_interpolation_tgt * interp_tgt =
+      (struct field_interpolation_tgt*)interpolation;
 
-   interp_tgt = (struct field_interpolation_tgt*)interpolation;
+   unsigned num_requests = interp_tgt->interp_data->num_recv_messages;
+   struct comm_request ** requests = malloc(num_requests * sizeof(*requests));
 
-   double * recv_buffer;
 
-   recv_buffer = malloc(collection_size * interp_tgt->interp_data->max_recv_buffer_size *
-                        sizeof(*recv_buffer));
+   double * recv_buffer =
+      malloc(collection_size * interp_tgt->interp_data->total_recv_buffer_size *
+             sizeof(*recv_buffer));
 
-   unsigned h, i, j, k;
-
-   for (i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i) {
+   double * restrict curr_recv_buffer = recv_buffer;
+   for (unsigned i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i) {
 
       //----------------
       // receive results
       //----------------
 
-      unsigned num_points_to_recv;
+      unsigned num_points_to_recv =
+         collection_size * yac_get_total_num_dependencies(
+         interp_tgt->interp_data->recv_msgs[i].list_to);
 
-      num_points_to_recv = collection_size *
-        yac_get_total_num_dependencies(
-          interp_tgt->interp_data->recv_msgs[i].list_to);
+      if (num_points_to_recv == 0) {
+         requests[i] = COMM_REQUEST_NULL;
+         continue;
+      }
 
-      if (num_points_to_recv == 0) continue;
+      yac_comm_irecv(curr_recv_buffer, num_points_to_recv, COMM_DBLE,
+                     interp_tgt->interp_data->recv_msgs[i].rank,
+                     interp_tgt->tags.get, interp_tgt->interp_data->comm,
+                     &(requests[i]));
 
-      yac_comm_recv(recv_buffer, &num_points_to_recv, COMM_DBLE,
-                    interp_tgt->interp_data->recv_msgs[i].rank,
-                    interp_tgt->tags.get, interp_tgt->interp_data->comm);
+      curr_recv_buffer += num_points_to_recv;
+   }
+
+   yac_comm_waitall(num_requests, requests);
+
+   curr_recv_buffer = recv_buffer;
+   for (unsigned i = 0; i < interp_tgt->interp_data->num_recv_messages; ++i) {
 
       //---------------------------
       // copy results to data array
       //---------------------------
 
-      for (j = 0; j < interp_tgt->interp_data->num_subdomains; ++j) {
+      unsigned num_points_to_recv =
+         collection_size * yac_get_total_num_dependencies(
+         interp_tgt->interp_data->recv_msgs[i].list_to);
 
-         unsigned const * copy_points_to;
-         unsigned const * copy_points_from;
-         unsigned num_points_to_copy;
+      if (num_points_to_recv == 0) continue;
 
-         copy_points_to =
+      for (unsigned j = 0; j < interp_tgt->interp_data->num_subdomains; ++j) {
+
+         unsigned const * restrict copy_points_to =
            yac_get_dependencies_of_element(
              interp_tgt->interp_data->recv_msgs[i].list_to, j);
-         copy_points_from =
+         unsigned const * restrict copy_points_from =
            yac_get_dependencies_of_element(
              interp_tgt->interp_data->recv_msgs[i].list_from, j);
-         num_points_to_copy =
+         unsigned num_points_to_copy =
            interp_tgt->interp_data->recv_msgs[i].list_to.num_deps_per_element[j];
 
-         for (h = 0; h < collection_size; ++h)
-            for (k = 0; k < num_points_to_copy; ++k)
-               data[h][j][copy_points_to[k]] = recv_buffer[h*num_points_to_copy+copy_points_from[k]];
+         for (unsigned h = 0; h < collection_size; ++h)
+            for (unsigned k = 0; k < num_points_to_copy; ++k)
+               data[h][j][copy_points_to[k]] =
+                  curr_recv_buffer[h*num_points_to_copy+copy_points_from[k]];
       }
+
+      curr_recv_buffer += num_points_to_recv;
    }
 
    free(recv_buffer);
