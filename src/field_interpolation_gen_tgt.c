@@ -702,15 +702,6 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
                           receive_interpolation_results_callback, NULL,
                           MSG_PRIO_HIGH);
 
-   // send point data
-   if (num_points_to_send > 0)
-      // send packed data
-      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, rank,
-                     interp_tgt->tags.point_data_send,
-                     interp_tgt->interp_data->comm);
-
-   free(buffer);
-
    unsigned header[4];
 
    header[0] = num_points_to_send;
@@ -723,6 +714,15 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
    // (new_field_interpolation_gen_src)
    yac_comm_bsend(header, 4, COMM_UINT, rank, interp_tgt->tags.point_data_header_send,
                   interp_tgt->interp_data->comm);
+
+   // send point data
+   if (num_points_to_send > 0)
+      // send packed data
+      yac_comm_bsend(buffer, buffer_size, COMM_PACKED, rank,
+                     interp_tgt->tags.point_data_send,
+                     interp_tgt->interp_data->comm);
+
+   free(buffer);
 }
 
 #ifdef DEBUG
