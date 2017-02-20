@@ -673,17 +673,39 @@ static unsigned check_open_requests(struct mpi_communicator * mpi_comm) {
 static int waitany_open_request_(MPI_Comm comm) {
 
   MPI_Status status;
-  int index;
+  int flag = 0, index = MPI_UNDEFINED;
 
-  mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
-                              &index, &status), comm);
+  // first check the send operations
+  if ((max_priority != (unsigned)-1) &&
+      (max_priority >= MPI_MSG_PRIO_BASIC_SEND) &&
+      (global_requests[MPI_MSG_PRIO_BASIC_SEND].num_requests > 0))
+    mpi_err_handler(
+      MPI_Testany(global_requests[MPI_MSG_PRIO_BASIC_SEND].num_requests,
+      global_requests[MPI_MSG_PRIO_BASIC_SEND].requests, &index, &flag,
+      &status), comm);
 
-  if (index == MPI_UNDEFINED) return 0;
+  unsigned message_idx;
+  enum mpi_message_priority priority;
+  if (flag && index != MPI_UNDEFINED) {
 
-  unsigned message_idx = global_message_ids_[index];
-  global_message_ids_[index] = -1;
+        message_idx =
+          global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index];
+        global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index] = -1;
+        priority = MPI_MSG_PRIO_BASIC_SEND;
 
-  push_msg_prio_stack((int)(global_messages[message_idx].priority));
+  // if no valid index was returned by MPI_Testany
+  } else {
+    mpi_err_handler(MPI_Waitany(num_global_requests_, global_requests_,
+                                &index, &status), comm);
+
+    if (index == MPI_UNDEFINED) return 0;
+
+    message_idx = global_message_ids_[index];
+    global_message_ids_[index] = -1;
+    priority = global_messages[message_idx].priority;
+  }
+
+  push_msg_prio_stack((int)priority);
   deliver_callback_message(message_idx, &status);
   pop_msg_prio_stack();
 
