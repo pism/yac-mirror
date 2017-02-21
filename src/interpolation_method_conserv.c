@@ -1296,6 +1296,8 @@ init_weight_provenance_data(
 
   for (unsigned n = 0; n < num_cells; ++n ) {
 
+    if ((n % 1024) == 0) yac_comm_check(comm);
+
     weight_provenance[n].target_cell_id = global_ids[n];
     weight_provenance[n].cell_can_be_interpolated = 0;
 

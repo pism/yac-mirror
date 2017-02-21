@@ -792,7 +792,7 @@ static void
 nnn_search_local(struct search_data * search_data, unsigned points_idx,
                  struct domain * domain, struct points *** points,
                  struct mask *** masks, unsigned num_src_per_tgt,
-                 unsigned use_source_mask) {
+                 unsigned use_source_mask, struct communicator * comm) {
 
    unsigned i, j, k, l;
    struct grid_cell cell;
@@ -811,6 +811,8 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
 
    // for all target points
    for (i = 0; i < search_data->num_tgt_points; ++i) {
+
+      if ((i % 1024) == 0) yac_comm_check(comm);
 
       struct tgt_point_search_data * curr_tgt_point_data;
 
@@ -1773,7 +1775,7 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
       // local search
       nnn_search_local(search_data, method->points_idx, method->domain,
                        method->points, method->masks, method->n,
-                       method->use_source_mask);
+                       method->use_source_mask, comm);
 
       int request_flag;
 
@@ -1948,7 +1950,7 @@ receive_search_request_cont_callback(struct communicator * comm,
    // local search
    nnn_search_local(search_data, method->points_idx, method->domain,
                     method->points, method->masks, method->n,
-                    method->use_source_mask);
+                    method->use_source_mask, comm);
 
    int request_flag;
 
@@ -2273,7 +2275,8 @@ do_search_continue_nnn_2(void * user_data,
    nnn_search_local(&(data->search_data), method_nnn->points_idx,
                     method_nnn->domain, method_nnn->points,
                     method_nnn->masks, method_nnn->n,
-                    method_nnn->use_source_mask);
+                    method_nnn->use_source_mask,
+                    yac_get_domain_comm(method_nnn->domain));
    
    request_flag = nnn_search_remote(data, &(data->search_data));
 
@@ -2443,6 +2446,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
               domain, search_data->tgt_point_data + j);
 
        yac_free_dep_list(&tgt_to_src_cell);
+
+       yac_comm_check(domain_comm);
     }
 
     // count the number of target points for which at least on matching local

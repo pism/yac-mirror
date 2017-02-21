@@ -1068,6 +1068,9 @@ do_search_final_patch ( struct search_data_patch * data ) {
     return;
   }
 
+  struct communicator * domain_comm =
+    yac_get_domain_comm(yac_get_local_domain(method_patch->search));
+
   double * abscissa = NULL;
   unsigned abscissa_size = 0;
   unsigned abscissa_maxsize = 0;
@@ -1094,6 +1097,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
   unsigned PT_maxsize = 0;
 
   for ( n = 0; n < data->num_cells; ++n ) {
+
+     if ((n % 1024) == 0) yac_comm_check(domain_comm);
 
      if (data->weight_provenance[n].cell_can_be_interpolated) {
 
