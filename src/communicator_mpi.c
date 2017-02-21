@@ -1182,14 +1182,9 @@ static void comm_recv_mpi(void * recv_buffer, unsigned * count,
    mpi_err_handler(MPI_Get_count(&status, get_mpi_datatype(data_type),
                    &received_count), mpi_comm->comm);
 
-   if (received_count == MPI_UNDEFINED) {
-   
-      fprintf(stderr, "MoHa: received_count %d count %d tag %d source %d\n",
-              received_count, *count, tag, source);
+   if (received_count == MPI_UNDEFINED)
       yac_internal_abort_message ("ERROR: Amount of received data does not match.",
                                   __FILE__, __LINE__);
-
-   }
 
    *count = (unsigned)received_count;
 

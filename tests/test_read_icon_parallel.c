@@ -103,12 +103,7 @@ int cells_of_vertex[6][15] = {{1, 1,11,13,14,1, 2, 9,14,3, 4, 8,5,6,7},
 void write_test_grid_file(char const * file_name);
 
 int main(void) {
-#ifdef USE_MPI
-fputs("USE_MPI is defined\n", stderr);
-#endif
-#ifdef HAVE_C_NETCDF
-fputs("HAVE_C_NETCDF is defined\n", stderr);
-#endif
+
   MPI_Init(NULL, NULL);
 
   int comm_size, comm_rank;
@@ -133,113 +128,117 @@ fputs("HAVE_C_NETCDF is defined\n", stderr);
   // ensure that the grid file exists
   MPI_Barrier(MPI_COMM_WORLD);
 
-  int nbr_vertices, nbr_cells;
-  int * num_vertices_per_cell;
-  int * cell_to_vertex;
-  int * global_cell_ids;
-  int * cell_owner;
-  int * global_vertex_ids;
-  int * vertex_owner;
-  double * x_vertices, * y_vertices;
-  double * x_cells, * y_cells;
-  int * cell_mask;
+  for (int i = -1; i < comm_size + 2; ++i) {
 
-  read_icon_grid_information_parallel(
-    filename, MPI_COMM_WORLD, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
-    &cell_to_vertex, &global_cell_ids, &cell_owner, &global_vertex_ids,
-    &vertex_owner, &x_vertices, &y_vertices, &x_cells, &y_cells, &cell_mask);
+    int nbr_vertices, nbr_cells;
+    int * num_vertices_per_cell;
+    int * cell_to_vertex;
+    int * global_cell_ids;
+    int * cell_owner;
+    int * global_vertex_ids;
+    int * vertex_owner;
+    double * x_vertices, * y_vertices;
+    double * x_cells, * y_cells;
+    int * cell_mask;
+
+    read_icon_grid_information_parallel(
+      filename, MPI_COMM_WORLD, &nbr_vertices, &nbr_cells, &num_vertices_per_cell,
+      &cell_to_vertex, &global_cell_ids, &cell_owner, &global_vertex_ids,
+      &vertex_owner, &x_vertices, &y_vertices, &x_cells, &y_cells, &cell_mask,
+      (unsigned)-1);
+
+    int ref_nbr_cells[4] = {11, 9, 14, 9};
+    int ref_nbr_vertices[4] = {11, 10, 13, 10};
+    int ref_cell_to_vertex[14][3];
+    int ref_global_cell_ids[4][14] = {{0,1,2,3,4,5,7,8,9,10,11},
+                                      {4,5,6,7,2,3,8,9,15},
+                                      {8,9,10,11,0,1,2,3,4,5,7,12,14,15},
+                                      {12,13,14,15,7,8,9,10,11}};
+    int ref_cell_owner[14];
+    int ref_global_vertex_ids[4][13] = {{0,1,2,5,6,7,9,10,11,12,13},
+                                        {5,6,7,8,9,10,11,12,13,14},
+                                        {0,1,2,3,5,6,7,8,9,10,11,12,13},
+                                        {1,2,3,4,6,7,8,10,11,13}};
+    int ref_vertex_owner[13];
+
+    {
+      int all_cell_to_vertex[16][3] =
+        {{0,1,5}, {1,5,6}, {5,6,9}, {6,9,10}, {9,10,12}, {10,12,13}, {12,13,14},
+         {10,11,13}, {7,10,11}, {6,7,10}, {2,6,7}, {1,2,6}, {2,3,7}, {3,4,8},
+         {3,7,8}, {7,8,11}};
+      for (int i = 0; i < ref_nbr_cells[comm_rank]; ++i) {
+        for (int j = 0; j < 3; ++j) {
+          for (int k = 0; k < ref_nbr_vertices[comm_rank]; ++k) {
+            if (all_cell_to_vertex[ref_global_cell_ids[comm_rank][i]][j] ==
+                ref_global_vertex_ids[comm_rank][k]) {
+              ref_cell_to_vertex[i][j] = k;
+              break;
+            }
+          }
+        }
+      }
+      int global_cell_owner[16] = {0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3};
+      for (int i = 0; i < ref_nbr_cells[comm_rank]; ++i) {
+        ref_cell_owner[i] =
+          global_cell_owner[ref_global_cell_ids[comm_rank][i]];
+        if (ref_cell_owner[i] == comm_rank) ref_cell_owner[i] = -1;
+      }
+      int global_vertex_owner[15] = {0,2,3,3,3,0,2,3,3,1,2,3,1,1,1};
+      for (int i = 0; i < ref_nbr_vertices[comm_rank]; ++i) {
+        ref_vertex_owner[i] =
+          global_vertex_owner[ref_global_vertex_ids[comm_rank][i]];
+        if (ref_vertex_owner[i] == comm_rank) ref_vertex_owner[i] = -1;
+      }
+    }
+
+    if (nbr_cells != ref_nbr_cells[comm_rank])
+      PUT_ERR("wrong number of vertices\n");
+    if (nbr_vertices != ref_nbr_vertices[comm_rank])
+      PUT_ERR("wrong number of vertices\n");
+    for (int i = 0; i < nbr_cells; ++i)
+      if (num_vertices_per_cell[i] != 3)
+        PUT_ERR("wrong number of vertices per cell\n");
+    for (int i = 0; i < nbr_cells; ++i) {
+      for (int j = 0; j < 3; ++j)
+        if (cell_to_vertex[3 * i + j] != ref_cell_to_vertex[i][j])
+          PUT_ERR("error in cell_to_vertex\n");
+      if (global_cell_ids[i] != ref_global_cell_ids[comm_rank][i])
+        PUT_ERR("wrong global cell id\n");
+      if (cell_owner[i] != ref_cell_owner[i])
+        PUT_ERR("wrong cell owner\n");
+      if (x_cells[i] != clon[ref_global_cell_ids[comm_rank][i]])
+        PUT_ERR("wrong cell longitude\n");
+      if (y_cells[i] != clat[ref_global_cell_ids[comm_rank][i]])
+        PUT_ERR("wrong cell latitude\n");
+      if (cell_mask[i] != mask[ref_global_cell_ids[comm_rank][i]])
+        PUT_ERR("wrong cell mask\n");
+    }
+    for (int i = 0; i < nbr_vertices; ++i) {
+      if (global_vertex_ids[i] != ref_global_vertex_ids[comm_rank][i])
+        PUT_ERR("wrong global vertex id\n");
+      if (vertex_owner[i] != ref_vertex_owner[i]) PUT_ERR("wrong vertex owner\n");
+      if (x_vertices[i] != vlon[ref_global_vertex_ids[comm_rank][i]])
+        PUT_ERR("wrong vertex longitude\n");
+      if (y_vertices[i] != vlat[ref_global_vertex_ids[comm_rank][i]])
+        PUT_ERR("wrong vertex latitude\n");
+    }
+
+    free(num_vertices_per_cell);
+    free(cell_to_vertex);
+    free(cell_owner);
+    free(vertex_owner);
+    free(global_cell_ids);
+    free(global_vertex_ids);
+    free(x_vertices);
+    free(y_vertices);
+    free(x_cells);
+    free(y_cells);
+    free(cell_mask);
+  }
 
   // ensure that all processes finished reading the file
   MPI_Barrier(MPI_COMM_WORLD);
   if (comm_rank == 0) unlink(filename);
-
-  int ref_nbr_cells[4] = {11, 9, 14, 9};
-  int ref_nbr_vertices[4] = {11, 10, 13, 10};
-  int ref_cell_to_vertex[14][3];
-  int ref_global_cell_ids[4][14] = {{0,1,2,3,4,5,7,8,9,10,11},
-                                    {4,5,6,7,2,3,8,9,15},
-                                    {8,9,10,11,0,1,2,3,4,5,7,12,14,15},
-                                    {12,13,14,15,7,8,9,10,11}};
-  int ref_cell_owner[14];
-  int ref_global_vertex_ids[4][13] = {{0,1,2,5,6,7,9,10,11,12,13},
-                                      {5,6,7,8,9,10,11,12,13,14},
-                                      {0,1,2,3,5,6,7,8,9,10,11,12,13},
-                                      {1,2,3,4,6,7,8,10,11,13}};
-  int ref_vertex_owner[13];
-
-  {
-    int all_cell_to_vertex[16][3] =
-      {{0,1,5}, {1,5,6}, {5,6,9}, {6,9,10}, {9,10,12}, {10,12,13}, {12,13,14},
-       {10,11,13}, {7,10,11}, {6,7,10}, {2,6,7}, {1,2,6}, {2,3,7}, {3,4,8},
-       {3,7,8}, {7,8,11}};
-    for (int i = 0; i < ref_nbr_cells[comm_rank]; ++i) {
-      for (int j = 0; j < 3; ++j) {
-        for (int k = 0; k < ref_nbr_vertices[comm_rank]; ++k) {
-          if (all_cell_to_vertex[ref_global_cell_ids[comm_rank][i]][j] ==
-              ref_global_vertex_ids[comm_rank][k]) {
-            ref_cell_to_vertex[i][j] = k;
-            break;
-          }
-        }
-      }
-    }
-    int global_cell_owner[16] = {0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3};
-    for (int i = 0; i < ref_nbr_cells[comm_rank]; ++i) {
-      ref_cell_owner[i] =
-        global_cell_owner[ref_global_cell_ids[comm_rank][i]];
-      if (ref_cell_owner[i] == comm_rank) ref_cell_owner[i] = -1;
-    }
-    int global_vertex_owner[15] = {0,2,3,3,3,0,2,3,3,1,2,3,1,1,1};
-    for (int i = 0; i < ref_nbr_vertices[comm_rank]; ++i) {
-      ref_vertex_owner[i] =
-        global_vertex_owner[ref_global_vertex_ids[comm_rank][i]];
-      if (ref_vertex_owner[i] == comm_rank) ref_vertex_owner[i] = -1;
-    }
-  }
-
-  if (nbr_cells != ref_nbr_cells[comm_rank])
-    PUT_ERR("wrong number of vertices\n");
-  if (nbr_vertices != ref_nbr_vertices[comm_rank])
-    PUT_ERR("wrong number of vertices\n");
-  for (int i = 0; i < nbr_cells; ++i)
-    if (num_vertices_per_cell[i] != 3)
-      PUT_ERR("wrong number of vertices per cell\n");
-  for (int i = 0; i < nbr_cells; ++i) {
-    for (int j = 0; j < 3; ++j)
-      if (cell_to_vertex[3 * i + j] != ref_cell_to_vertex[i][j])
-        PUT_ERR("error in cell_to_vertex\n");
-    if (global_cell_ids[i] != ref_global_cell_ids[comm_rank][i])
-      PUT_ERR("wrong global cell id\n");
-    if (cell_owner[i] != ref_cell_owner[i])
-      PUT_ERR("wrong cell owner\n");
-    if (x_cells[i] != clon[ref_global_cell_ids[comm_rank][i]])
-      PUT_ERR("wrong cell longitude\n");
-    if (y_cells[i] != clat[ref_global_cell_ids[comm_rank][i]])
-      PUT_ERR("wrong cell latitude\n");
-    if (cell_mask[i] != mask[ref_global_cell_ids[comm_rank][i]])
-      PUT_ERR("wrong cell mask\n");
-  }
-  for (int i = 0; i < nbr_vertices; ++i) {
-    if (global_vertex_ids[i] != ref_global_vertex_ids[comm_rank][i])
-      PUT_ERR("wrong global vertex id\n");
-    if (vertex_owner[i] != ref_vertex_owner[i]) PUT_ERR("wrong vertex owner\n");
-    if (x_vertices[i] != vlon[ref_global_vertex_ids[comm_rank][i]])
-      PUT_ERR("wrong vertex longitude\n");
-    if (y_vertices[i] != vlat[ref_global_vertex_ids[comm_rank][i]])
-      PUT_ERR("wrong vertex latitude\n");
-  }
-
-  free(num_vertices_per_cell);
-  free(cell_to_vertex);
-  free(cell_owner);
-  free(vertex_owner);
-  free(global_cell_ids);
-  free(global_vertex_ids);
-  free(x_vertices);
-  free(y_vertices);
-  free(x_cells);
-  free(y_cells);
-  free(cell_mask);
 
   MPI_Finalize();
 

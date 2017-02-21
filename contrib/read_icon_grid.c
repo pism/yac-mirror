@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <math.h>
 #ifdef HAVE_C_NETCDF
 #include <netcdf.h>
 
@@ -164,31 +165,154 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
 
 #ifdef USE_MPI
 
+// taken from scales-ppm library
+// https://www.dkrz.de/redmine/projects/scales-ppm
+static inline int
+partition_idx_from_element_idx(unsigned element_idx, unsigned num_elements,
+                               int num_partitions) {
+
+  return (int)((((unsigned long)element_idx) * ((unsigned long)num_partitions) +
+                (unsigned long)num_partitions - 1) /
+               ((unsigned long)num_elements));
+}
+
 void read_icon_grid_information_parallel(
   const char * filename, MPI_Comm comm, int * nbr_vertices, int * nbr_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices,
-  double ** x_cells, double ** y_cells, int ** cell_msk) {
+  double ** x_cells, double ** y_cells, int ** cell_msk,
+  unsigned io_proc_step) {
 
   int comm_rank, comm_size;
 
   MPI_Comm_rank(comm, &comm_rank);
   MPI_Comm_size(comm, &comm_size);
 
-  // open file
-  int ncid;
-  open_icon_file ( &ncid, filename );
+  if (io_proc_step >= (unsigned)comm_size)
+    io_proc_step = (unsigned)sqrtf((float)comm_size);
+  io_proc_step = MAX(1, io_proc_step);
 
-  // get number of cells and vertices
-  int dim_id;
   size_t ncells, nvertices;
-  handle_error(nc_inq_dimid(ncid, "cell", &dim_id));
-  handle_error(nc_inq_dimlen(ncid, dim_id, &ncells));
-  handle_error(nc_inq_dimid(ncid, "vertex", &dim_id));
-  handle_error(nc_inq_dimlen(ncid, dim_id, &nvertices));
 
-  *nbr_cells = ncells;
+  size_t read_local_start_cell = 0;
+  size_t read_num_local_cells = 0;
+  size_t read_local_start_vertex = 0;
+  size_t read_num_local_vertices = 0;
+  double * read_cell_lon = NULL;
+  double * read_cell_lat = NULL;
+  int * read_cell_mask = NULL;
+  double * read_vertex_lon = NULL;
+  double * read_vertex_lat = NULL;
+  int * read_dist_vertex_of_cell = NULL;
+  int * read_dist_cells_of_vertex = NULL;
+
+  if (((unsigned long)comm_rank % io_proc_step) == 0) {
+
+    unsigned long io_proc_idx =
+      (unsigned long)comm_rank/(unsigned long)io_proc_step;
+    unsigned long num_io_procs =
+      ((unsigned long)comm_size + (unsigned long)io_proc_step - 1)/
+      (unsigned long)io_proc_step;
+
+    // open file
+    int ncid;
+    open_icon_file ( &ncid, filename );
+
+    // get number of cells and vertices
+    int dim_id;
+    handle_error(nc_inq_dimid(ncid, "cell", &dim_id));
+    handle_error(nc_inq_dimlen(ncid, dim_id, &ncells));
+    handle_error(nc_inq_dimid(ncid, "vertex", &dim_id));
+    handle_error(nc_inq_dimlen(ncid, dim_id, &nvertices));
+
+    // determine local range for cell and vertex data
+    read_local_start_cell =
+      ((unsigned long)ncells * io_proc_idx) / num_io_procs;
+    read_num_local_cells =
+      ((unsigned long)ncells * (io_proc_idx+1)) / num_io_procs -
+      (unsigned long)read_local_start_cell;
+    read_local_start_vertex =
+      ((unsigned long)nvertices * io_proc_idx) / num_io_procs;
+    read_num_local_vertices =
+      ((unsigned long)nvertices * (io_proc_idx+1)) / num_io_procs -
+      (unsigned long)read_local_start_vertex;
+
+    // read basic grid data (each process its individual part)
+    read_cell_lon = malloc(read_num_local_cells * sizeof(*read_cell_lon));
+    read_cell_lat = malloc(read_num_local_cells * sizeof(*read_cell_lat));
+    read_cell_mask = malloc(read_num_local_cells * sizeof(*read_cell_mask));
+    read_vertex_lon = malloc(read_num_local_vertices * sizeof(*read_vertex_lon));
+    read_vertex_lat = malloc(read_num_local_vertices * sizeof(*read_vertex_lat));
+    read_dist_vertex_of_cell =
+      malloc(read_num_local_cells * 3 * sizeof(*read_dist_vertex_of_cell));
+    read_dist_cells_of_vertex =
+      malloc(read_num_local_vertices * 6 * sizeof(*read_dist_cells_of_vertex));
+    int varid;
+    handle_error(nc_inq_varid(ncid, "clon", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
+                                    &read_num_local_cells, read_cell_lon));
+    handle_error(nc_inq_varid(ncid, "clat", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_cell,
+                                    &read_num_local_cells, read_cell_lat));
+    handle_error(nc_inq_varid(ncid, "cell_sea_land_mask", &varid));
+    handle_error(nc_get_vara_int(ncid, varid, &read_local_start_cell,
+                                 &read_num_local_cells, read_cell_mask));
+    handle_error(nc_inq_varid(ncid, "vlon", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
+                                    &read_num_local_vertices, read_vertex_lon));
+    handle_error(nc_inq_varid(ncid, "vlat", &varid));
+    handle_error(nc_get_vara_double(ncid, varid, &read_local_start_vertex,
+                                    &read_num_local_vertices, read_vertex_lat));
+    {
+      int * buffer = malloc(MAX(3*read_num_local_cells,
+                                6*read_num_local_vertices) * sizeof(*buffer));
+      size_t tmp_start[2], tmp_count[2];
+      tmp_start[0] = 0, tmp_start[1] = read_local_start_cell;
+      tmp_count[0] = 3, tmp_count[1] = read_num_local_cells;
+      handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
+      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+      for (int i = 0; i < read_num_local_cells; ++i)
+        for (int j = 0; j < 3; ++j)
+          read_dist_vertex_of_cell[i * 3 + j] =
+            buffer[i + j * read_num_local_cells];
+      tmp_start[0] = 0, tmp_start[1] = read_local_start_vertex;
+      tmp_count[0] = 6, tmp_count[1] = read_num_local_vertices;
+      handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
+      handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
+      for (int i = 0; i < read_num_local_vertices; ++i)
+        for (int j = 0; j < 6; ++j)
+          read_dist_cells_of_vertex[i * 6 + j] =
+            buffer[i + j * read_num_local_vertices];
+      free(buffer);
+
+      // adjust for c indices
+      for (int i = 0; i < read_num_local_cells * 3; ++i)
+        if (read_dist_vertex_of_cell[i] > 0) read_dist_vertex_of_cell[i]--;
+      for (int i = 0; i < read_num_local_vertices * 6; ++i)
+        read_dist_cells_of_vertex[i]--;
+    }
+
+    close_icon_file(ncid);
+  } else {
+    read_cell_lon = malloc(1 * sizeof(*read_cell_lon));
+    read_cell_lat = malloc(1 * sizeof(*read_cell_lat));
+    read_cell_mask = malloc(1 * sizeof(*read_cell_mask));
+    read_vertex_lon = malloc(1 * sizeof(*read_vertex_lon));
+    read_vertex_lat = malloc(1 * sizeof(*read_vertex_lat));
+    read_dist_vertex_of_cell = malloc(1 * sizeof(*read_dist_vertex_of_cell));
+    read_dist_cells_of_vertex = malloc(1 * sizeof(*read_dist_cells_of_vertex));
+  }
+
+  {
+    int tmp;
+    if (comm_rank == 0) tmp = (int)ncells;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    ncells = (size_t)tmp;
+    if (comm_rank == 0) tmp = (int)nvertices;
+    MPI_Bcast(&tmp, 1, MPI_INT, 0, comm);
+    nvertices = (size_t)tmp;
+  }
 
   // determine local range for cell and vertex data
   size_t local_start_cell =
@@ -204,59 +328,107 @@ void read_icon_grid_information_parallel(
     ((unsigned long)nvertices * (unsigned long)(comm_rank+1)) /
     (unsigned long)comm_size - (unsigned long)local_start_vertex;
 
-  // read basic grid data (each process its individual part)
+  // redistribute basic cell data (from io decomposition)
   double * cell_lon = malloc(num_local_cells * sizeof(*cell_lon));
   double * cell_lat = malloc(num_local_cells * sizeof(*cell_lat));
   int * cell_mask = malloc(num_local_cells * sizeof(*cell_mask));
-  double * vertex_lon = malloc(num_local_vertices * sizeof(*vertex_lon));
-  double * vertex_lat = malloc(num_local_vertices * sizeof(*vertex_lat));
   int * dist_vertex_of_cell =
     malloc(num_local_cells * 3 * sizeof(*dist_vertex_of_cell));
-  int * dist_cells_of_vertex =
-    malloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
-  int varid;
-  handle_error(nc_inq_varid(ncid, "clon", &varid));
-  handle_error(nc_get_vara_double(ncid, varid, &local_start_cell,
-                                  &num_local_cells, cell_lon));
-  handle_error(nc_inq_varid(ncid, "clat", &varid));
-  handle_error(nc_get_vara_double(ncid, varid, &local_start_cell,
-                                  &num_local_cells, cell_lat));
-  handle_error(nc_inq_varid(ncid, "cell_sea_land_mask", &varid));
-  handle_error(nc_get_vara_int(ncid, varid, &local_start_cell,
-                               &num_local_cells, cell_mask));
-  handle_error(nc_inq_varid(ncid, "vlon", &varid));
-  handle_error(nc_get_vara_double(ncid, varid, &local_start_vertex,
-                                  &num_local_vertices, vertex_lon));
-  handle_error(nc_inq_varid(ncid, "vlat", &varid));
-  handle_error(nc_get_vara_double(ncid, varid, &local_start_vertex,
-                                  &num_local_vertices, vertex_lat));
   {
-    int * buffer =
-      malloc(MAX(3*num_local_cells, 6*num_local_vertices) * sizeof(*buffer));
-    size_t tmp_start[2], tmp_count[2];
-    tmp_start[0] = 0, tmp_start[1] = local_start_cell;
-    tmp_count[0] = 3, tmp_count[1] = num_local_cells;
-    handle_error(nc_inq_varid(ncid, "vertex_of_cell", &varid));
-    handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-    for (int i = 0; i < num_local_cells; ++i)
-      for (int j = 0; j < 3; ++j)
-        dist_vertex_of_cell[i * 3 + j] = buffer[i + j * num_local_cells];
-    tmp_start[0] = 0, tmp_start[1] = local_start_vertex;
-    tmp_count[0] = 6, tmp_count[1] = num_local_vertices;
-    handle_error(nc_inq_varid(ncid, "cells_of_vertex", &varid));
-    handle_error(nc_get_vara_int(ncid, varid, tmp_start, tmp_count, buffer));
-    for (int i = 0; i < num_local_vertices; ++i)
-      for (int j = 0; j < 6; ++j)
-        dist_cells_of_vertex[i * 6 + j] = buffer[i + j * num_local_vertices];
-    free(buffer);
+    int * send_count = calloc(comm_size, sizeof(*send_count));
+    int * recv_count = calloc(comm_size, sizeof(*recv_count));
 
-    // adjust for c indices
-    for (int i = 0; i < num_local_cells * 3; ++i)
-      if (dist_vertex_of_cell[i] > 0) dist_vertex_of_cell[i]--;
-    for (int i = 0; i < num_local_vertices * 6; ++i) dist_cells_of_vertex[i]--;
+    for (unsigned i = 0; i < read_num_local_cells; ++i)
+      send_count[
+        partition_idx_from_element_idx(
+          read_local_start_cell + i, ncells, comm_size)]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = malloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    send_displ[0] = 0;
+    recv_displ[0] = 0;
+    for (int i = 1; i < comm_size; ++i) {
+      send_displ[i] = send_displ[i-1] + send_count[i-1];
+      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    }
+
+    MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
+                  cell_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(read_cell_lat, send_count, send_displ, MPI_DOUBLE,
+                  cell_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(read_cell_mask, send_count, send_displ, MPI_INT,
+                  cell_mask, recv_count, recv_displ, MPI_INT, comm);
+
+    for (int i = 0; i < comm_size; ++i) {
+      send_count[i] *= 3;
+      send_displ[i] *= 3;
+      recv_count[i] *= 3;
+      recv_displ[i] *= 3;
+    }
+
+    MPI_Alltoallv(read_dist_vertex_of_cell, send_count, send_displ, MPI_INT,
+                  dist_vertex_of_cell, recv_count, recv_displ, MPI_INT, comm);
+
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(read_cell_lon);
+    free(read_cell_lat);
+    free(read_cell_mask);
+    free(read_dist_vertex_of_cell);
   }
 
-  close_icon_file(ncid);
+  // redistribute basic vertex data (from io decomposition)
+  double * vertex_lon = malloc(num_local_vertices * sizeof(*vertex_lon));
+  double * vertex_lat = malloc(num_local_vertices * sizeof(*vertex_lat));
+  int * dist_cells_of_vertex =
+    malloc(num_local_vertices * 6 * sizeof(*dist_cells_of_vertex));
+  {
+    int * send_count = calloc(comm_size, sizeof(*send_count));
+    int * recv_count = calloc(comm_size, sizeof(*recv_count));
+
+    for (unsigned i = 0; i < read_num_local_vertices; ++i)
+      send_count[
+        partition_idx_from_element_idx(
+          read_local_start_vertex + i, nvertices, comm_size)]++;
+
+    MPI_Alltoall(send_count, 1, MPI_INT, recv_count, 1, MPI_INT, comm);
+
+    int * send_displ = malloc(comm_size * sizeof(*send_displ));
+    int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
+    send_displ[0] = 0;
+    recv_displ[0] = 0;
+    for (int i = 1; i < comm_size; ++i) {
+      send_displ[i] = send_displ[i-1] + send_count[i-1];
+      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    }
+
+    MPI_Alltoallv(read_vertex_lon, send_count, send_displ, MPI_DOUBLE,
+                  vertex_lon, recv_count, recv_displ, MPI_DOUBLE, comm);
+    MPI_Alltoallv(read_vertex_lat, send_count, send_displ, MPI_DOUBLE,
+                  vertex_lat, recv_count, recv_displ, MPI_DOUBLE, comm);
+
+    for (int i = 0; i < comm_size; ++i) {
+      send_count[i] *= 6;
+      send_displ[i] *= 6;
+      recv_count[i] *= 6;
+      recv_displ[i] *= 6;
+    }
+
+    MPI_Alltoallv(read_dist_cells_of_vertex, send_count, send_displ, MPI_INT,
+                  dist_cells_of_vertex, recv_count, recv_displ, MPI_INT, comm);
+
+    free(recv_displ);
+    free(send_displ);
+    free(recv_count);
+    free(send_count);
+    free(read_vertex_lon);
+    free(read_vertex_lat);
+    free(read_dist_cells_of_vertex);
+  }
 
   // determine required vertices for core cells
   unsigned num_core_vertices = num_local_cells * 3;
