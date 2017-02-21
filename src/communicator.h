@@ -208,6 +208,7 @@ struct communicator_vtable {
                             void * user_data,
                             func_recv_callback barrier_callback,
                             enum yac_message_priority priority);
+   void (*check)(struct communicator * comm);
 };
 
 /** \brief %communicator structure
@@ -717,6 +718,14 @@ void yac_comm_barrier_callback(unsigned tag, struct communicator * comm,
                                void * user_data,
                                func_recv_callback barrier_callback,
                                enum yac_message_priority priority);
+
+/**
+ * Passes control to the communication layer in order for it to be able to
+ * process asynchronous messages.
+ * This routine can be called in task that are computationally intensive.
+ * @param[in] comm
+ */
+void yac_comm_check(struct communicator * comm);
 
 /**
  * terminates the parallel environment

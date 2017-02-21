@@ -246,6 +246,7 @@ static void comm_barrier_callback_local(unsigned tag,
                                         void * user_data,
                                         func_recv_callback barrier_callback,
                                         enum yac_message_priority priority);
+static void comm_check_local(struct communicator * comm);
 static void comm_finalize_local();
 
 static struct communicator_vtable
@@ -280,7 +281,8 @@ static struct communicator_vtable
       .alltoallv_callback  = comm_alltoallv_callback_local,
       .reduce_callback     = comm_reduce_callback_local,
       .allreduce_callback  = comm_allreduce_callback_local,
-      .barrier_callback    = comm_barrier_callback_local
+      .barrier_callback    = comm_barrier_callback_local,
+      .check               = comm_check_local
    };
 
 static void remove_local_comm_message_from_list
@@ -1616,6 +1618,10 @@ static void comm_barrier_callback_local(unsigned tag,
 
   comm_allgather_callback_local(NULL, 0, COMM_BYTE, tag, comm, user_data,
                                 barrier_callback, priority);
+}
+
+static void comm_check_local(struct communicator * comm) {
+  return;
 }
 
 static void comm_finalize_local() {

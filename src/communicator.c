@@ -547,6 +547,19 @@ void yac_add_comm_finalize_callback(void (*callback)(void)) {
    finalize_callback[num_finalize_callback++] = callback;
 }
 
+void yac_comm_check(struct communicator * comm) {
+
+#ifdef DEBUG
+   fprintf(stderr, "communicator comm_check\n");
+#endif
+
+   if (comm->vtable->check == NULL)
+      yac_internal_abort_message(
+        "ERROR: comm_check not implemented", __FILE__, __LINE__);
+
+   comm->vtable->check(comm);
+}
+
 void yac_comm_finalize() {
 
 #ifdef DEBUG

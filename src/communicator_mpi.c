@@ -211,6 +211,7 @@ static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
                                       void * user_data,
                                       func_recv_callback barrier_callback,
                                       enum yac_message_priority priority);
+static void comm_check_mpi(struct communicator * comm);
 static void comm_finalize_mpi();
 
 static struct communicator_vtable
@@ -245,7 +246,8 @@ static struct communicator_vtable
       .alltoallv_callback  = comm_alltoallv_callback_mpi,
       .reduce_callback     = comm_reduce_callback_mpi,
       .allreduce_callback  = comm_allreduce_callback_mpi,
-      .barrier_callback    = comm_barrier_callback_mpi
+      .barrier_callback    = comm_barrier_callback_mpi,
+      .check               = comm_check_mpi
    };
 
 struct mpi_communicator_message {
@@ -2962,6 +2964,13 @@ static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
                              .src_rank = yac_get_comm_rank(comm)};
 
   recv_data_barrier_callback(comm, msg, temp_data);
+}
+
+static void comm_check_mpi(struct communicator * comm) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator*)comm;
+
+  check_open_requests(mpi_comm);
 }
 
 static void comm_finalize_mpi() {
