@@ -411,14 +411,12 @@ static int yac_initialised_MPI = 0;
 
 static void ** bsend_buffers = NULL;
 static size_t * bsend_buffer_sizes = NULL;
-static unsigned * buffer_is_free = NULL;
+static unsigned ** buffer_is_free = NULL;
 static unsigned curr_num_bsend_buffers = 0;
 static unsigned max_num_bsend_buffers = 0;
-static unsigned const num_bsend_buffers_to_free = 64;
-// static unsigned const num_bsend_buffers_to_free = 1;
 static size_t total_bsend_buffer_size = 0;
-static size_t total_bsend_buffer_size_to_free = 64 * 2048;
-// static size_t total_bsend_buffer_size_to_free = 64;
+#define NUM_BSEND_BUFFERS_TO_FREE (64)
+#define TOTAL_BSEND_BUFFER_SIZE_TO_FREE (8 * 1024 * 1024)
 
 //taken from http://beige.ucs.indiana.edu/I590/node85.html
 static void mpi_err_handler(int error_code, MPI_Comm comm) {
@@ -690,10 +688,10 @@ static int waitany_open_request_(MPI_Comm comm) {
   enum mpi_message_priority priority;
   if (flag && index != MPI_UNDEFINED) {
 
-        message_idx =
-          global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index];
-        global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index] = -1;
-        priority = MPI_MSG_PRIO_BASIC_SEND;
+    message_idx =
+      global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index];
+    global_requests[MPI_MSG_PRIO_BASIC_SEND].global_message_idx[index] = -1;
+    priority = MPI_MSG_PRIO_BASIC_SEND;
 
   // if no valid index was returned by MPI_Testany
   } else {
@@ -922,7 +920,6 @@ static void send_internal(void * buffer, unsigned count,
    global_messages[message_idx].message.src_rank = mpi_comm->rank;
    global_messages[message_idx].free_buffer = free_buffer;
 
-
    global_messages[message_idx].comm = comm;
 
    global_messages[message_idx].request_idx = request_idx;
@@ -938,28 +935,40 @@ static void send_internal(void * buffer, unsigned count,
    check_open_requests(mpi_comm);
 }
 
-static void * get_bsend_buffer(size_t buffer_size) {
+static void free_bsend_buffers() {
 
-  unsigned buffer_idx = (unsigned)-1;
+  unsigned register i = 0;
 
-  // if we should reuse a buffer
-  if ((curr_num_bsend_buffers + 1 > num_bsend_buffers_to_free) ||
-      (buffer_size + total_bsend_buffer_size >
-       total_bsend_buffer_size_to_free)) {
+  while (i < curr_num_bsend_buffers) {
 
-    size_t curr_buffer_size = total_bsend_buffer_size + 1;
-    for (unsigned i = 0; i < curr_num_bsend_buffers; ++i) {
-      if ((buffer_is_free[i]) &&
-          (bsend_buffer_sizes[i] < curr_buffer_size) &&
-          (bsend_buffer_sizes[i] >= buffer_size)) {
-        curr_buffer_size = bsend_buffer_sizes[i];
-        buffer_idx = i;
-      }
+    if (!*(buffer_is_free[i])) {
+      i++;
+      continue;
     }
+
+    free(bsend_buffers[i]);
+    total_bsend_buffer_size -= bsend_buffer_sizes[i];
+    curr_num_bsend_buffers--;
+
+    bsend_buffers[i] = bsend_buffers[curr_num_bsend_buffers];
+    bsend_buffer_sizes[i] = bsend_buffer_sizes[curr_num_bsend_buffers];
+    unsigned * tmp_buffer_is_free = buffer_is_free[i];
+    buffer_is_free[i] = buffer_is_free[curr_num_bsend_buffers];
+    buffer_is_free[curr_num_bsend_buffers] = tmp_buffer_is_free;
   }
+}
+
+static unsigned get_bsend_buffer(size_t buffer_size) {
+
+  unsigned register buffer_idx;
+
+  // try to reuse a free bsend buffer
+  for (buffer_idx = 0; buffer_idx < curr_num_bsend_buffers; ++buffer_idx)
+    if (*(buffer_is_free[buffer_idx]) &&
+        (bsend_buffer_sizes[buffer_idx] == buffer_size)) break;
 
   // if we have to allocate a new buffer
-  if (buffer_idx > curr_num_bsend_buffers) {
+  if (buffer_idx == curr_num_bsend_buffers) {
 
     if (curr_num_bsend_buffers == max_num_bsend_buffers) {
 
@@ -975,46 +984,26 @@ static void * get_bsend_buffer(size_t buffer_size) {
       for (unsigned i = curr_num_bsend_buffers; i < max_num_bsend_buffers; ++i){
         bsend_buffers[i] = NULL;
         bsend_buffer_sizes[i] = 0;
-        buffer_is_free[i] = 1;
+        buffer_is_free[i] = malloc(sizeof(**buffer_is_free));
+        *(buffer_is_free[i]) = 1;
       }
     }
 
-    buffer_idx = curr_num_bsend_buffers;
-    bsend_buffers[buffer_idx] = malloc(buffer_size);
-    bsend_buffer_sizes[buffer_idx] = buffer_size;
+    bsend_buffers[curr_num_bsend_buffers] = malloc(buffer_size);
+    bsend_buffer_sizes[curr_num_bsend_buffers] = buffer_size;
     curr_num_bsend_buffers++;
     total_bsend_buffer_size += buffer_size;
   }
 
-  buffer_is_free[buffer_idx] = 0;
-  return bsend_buffers[buffer_idx];
+  *(buffer_is_free[buffer_idx]) = 0;
+
+  return buffer_idx;
 }
 
 static void bsend_callback(struct communicator * comm, struct comm_message msg,
-                           void * buffer) {
+                           void * buffer_is_free) {
 
-  unsigned buffer_idx;
-  for (buffer_idx = 0; buffer_idx < curr_num_bsend_buffers; ++buffer_idx)
-    if (bsend_buffers[buffer_idx] == buffer) break;
-
-  if (buffer_idx >= curr_num_bsend_buffers)
-    yac_internal_abort_message("ERROR(bsend_callback): Invalid buffer_idx.",
-                               __FILE__, __LINE__);
-
-  buffer_is_free[buffer_idx] = 1;
-
-  // if we have to free this buffer
-  if ((curr_num_bsend_buffers > num_bsend_buffers_to_free) ||
-      (total_bsend_buffer_size > total_bsend_buffer_size_to_free)) {
-
-    free(buffer);
-    total_bsend_buffer_size -= bsend_buffer_sizes[buffer_idx];
-    curr_num_bsend_buffers--;
-
-    bsend_buffers[buffer_idx] = bsend_buffers[curr_num_bsend_buffers];
-    bsend_buffer_sizes[buffer_idx] = bsend_buffer_sizes[curr_num_bsend_buffers];
-    buffer_is_free[buffer_idx] = buffer_is_free[curr_num_bsend_buffers];
-  }
+  *((unsigned*)buffer_is_free) = 1;
 }
 
 static void comm_bsend_mpi(void const * send_buffer, unsigned count,
@@ -1025,11 +1014,18 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
 
    size_t buffer_size = (size_t)count * (size_t)get_data_type_size(data_type);
 
-   void * buffer = get_bsend_buffer(buffer_size);
+   unsigned buffer_idx = get_bsend_buffer(buffer_size);
+   void * buffer = bsend_buffers[buffer_idx];
    memcpy(buffer, send_buffer, buffer_size);
 
-   send_internal(buffer, count, data_type, dest, tag, comm, buffer,
-                 bsend_callback, MPI_MSG_PRIO_BASIC_SEND, 0);
+   send_internal(buffer, count, data_type, dest, tag, comm,
+                 buffer_is_free[buffer_idx], bsend_callback,
+                 MPI_MSG_PRIO_BASIC_SEND, 0);
+
+  // if we should free some buffers
+  if ((curr_num_bsend_buffers > NUM_BSEND_BUFFERS_TO_FREE) ||
+      (total_bsend_buffer_size > TOTAL_BSEND_BUFFER_SIZE_TO_FREE))
+    free_bsend_buffers();
 }
 
 static void free_comm_request_mpi(struct comm_request ** request) {
@@ -2992,6 +2988,9 @@ static void comm_finalize_mpi() {
 
    for (unsigned i = 0; i < curr_num_bsend_buffers; ++i)
       free(bsend_buffers[i]);
+   for (unsigned i = 0; i < max_num_bsend_buffers; ++i)
+      free(buffer_is_free[i]);
+
    free(bsend_buffers);
    free(bsend_buffer_sizes);
    free(buffer_is_free);
