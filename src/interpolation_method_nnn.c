@@ -123,6 +123,7 @@ struct interpolation_method_nnn_tags {
    unsigned finished;                 //!< tag for messages that is send to inform other processes that a process has finished all its local work
    unsigned global_id_exchange_1[2];  //!< tags for the first global id exchange in \ref do_search_interpolation_method_nnn
    unsigned global_id_exchange_2[2];  //!< tags for the second global id exchange in \ref do_search_continue_nnn
+   unsigned exchange_results[2];      //!< tags for exchanging which target points are actually interpolated
 };
 
 struct interpolation_method_nnn {
@@ -144,13 +145,19 @@ struct interpolation_method_nnn {
    unsigned finished;
 };
 
+enum interp_flag {
+  LOCAL = 0,  //!< interpolated on the local process
+  NOT = 1,    //!< not assigned to any process yet
+  REMOTE = 2, //!< interpolated by a remote process
+};
+
 /**
  * contain the information for on source point that was found for a target point
  */
 struct tgt_point_results {
 
-   double distance; //!< distance between the source and target point in rad
    int global_id;   //!< global id of the source point
+   double distance; //!< distance between the source and target point in rad
 
    int is_local;    //!< true if the point is available in the local domain
 
@@ -174,6 +181,7 @@ struct tgt_point_results {
 struct tgt_point_search_data {
 
    int global_id;                 //!< global id of the target point
+   enum interp_flag flag;
    struct bounding_circle circle; //!< current bounding circle used to identify
                                   //!< potential source points (the centre of the
                                   //!< bounding circle is the target point)
@@ -214,7 +222,9 @@ struct tgt_point_search_data {
 struct search_data {
 
    struct tgt_point_search_data * tgt_point_data;
-   unsigned num_tgt_points;
+   unsigned num_tgt_points;           //!< total number of entries in tgt_point_data
+   unsigned num_tgt_points_to_interpolate; //!< number of tgt_point_data entries
+                                           //!< that are marked as LOCAL
 
    unsigned num_open_remote_requests; //!< number for forwarded search requests that
                                       //!< that have not yet been answered
@@ -288,6 +298,8 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    char const * str_global_id_exchange_1_b           = "global id exchange 1 b";
    char const * str_global_id_exchange_2_a           = "global id exchange 2 a";
    char const * str_global_id_exchange_2_b           = "global id exchange 2 b";
+   char const * str_exchange_results_a               = "exchange results a";
+   char const * str_exchange_results_b               = "exchange results b";
    char const * str_finished                         = "finished";
 
    struct global_search * search;
@@ -383,6 +395,22 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
                        stack_name, method->points_idx, method->distance_weighted,
                        method->n, method->use_source_mask,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_exchange_results_a);
+   method->tags.exchange_results[0] = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_exchange_results_b);
+   method->tags.exchange_results[1] = yac_get_unique_comm_tag(comm, str_buf);
+
+   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name,  source_domain_name, target_domain_name,
+                       stack_name, method->points_idx, method->distance_weighted,
+                       method->n, method->use_source_mask,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_finished);
    method->tags.finished = yac_get_unique_comm_tag(comm, str_buf);
 
@@ -392,7 +420,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
 static int
 compare_int(const void * a, const void * b) {
 
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+  return ((*(int*)a) - (*(int*)b));
 }
 
 static void
@@ -403,6 +431,7 @@ init_tgt_search_data(struct tgt_point_search_data * data,
    unsigned i;
 
    data->global_id = global_id;
+   data->flag = NOT;
    data->circle.base_point[0] = x_coordinate;
    data->circle.base_point[1] = y_coordinate;
    LLtoXYZ(data->circle.base_point[0], data->circle.base_point[1],
@@ -438,6 +467,7 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
    unsigned i, j;
 
    search_data->num_tgt_points = num_tgt_points;
+   search_data->num_tgt_points_to_interpolate = num_tgt_points;
    search_data->num_open_remote_requests = 0;
 
    search_data->tgt_point_data = malloc(num_tgt_points *
@@ -524,7 +554,8 @@ send_forward_search_results(struct search_data * search_data,
                  &position, comm);
 
    // pack the number of points for which the search was conducted
-   yac_comm_pack(&(search_data->num_tgt_points), 1, COMM_UINT, buffer, buffer_size, &position, comm);
+   yac_comm_pack(&(search_data->num_tgt_points), 1, COMM_UINT, buffer,
+                 buffer_size, &position, comm);
 
    unsigned i, j;
 
@@ -540,8 +571,10 @@ send_forward_search_results(struct search_data * search_data,
       ENSURE_ARRAY_SIZE(curr_tgt_point_data->remote_ranks,
                         curr_tgt_point_data->remote_ranks_array_size,
                         num_remote_ranks);
-      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].rank = yac_get_comm_rank(comm);
-      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].max_distance = curr_tgt_point_data->circle.inc_angle;
+      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].rank =
+        yac_get_comm_rank(comm);
+      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].max_distance =
+        curr_tgt_point_data->circle.inc_angle;
 
       buffer_size += yac_comm_pack_size(1, COMM_INT, comm);
       buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
@@ -810,7 +843,7 @@ nnn_search_local(struct search_data * search_data, unsigned points_idx,
    int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
    // for all target points
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
+   for (i = 0; i < search_data->num_tgt_points_to_interpolate; ++i) {
 
       if ((i % 1024) == 0) yac_comm_check(comm);
 
@@ -1063,7 +1096,7 @@ unpack_results(void * buffer, unsigned buffer_size, int * position,
 
    src_point.is_local = 0;
 
-   for (i = 0; i < num_remote_tgt_points; ++i) {
+   for (i = 0, j = 0; i < num_remote_tgt_points; ++i) {
 
       int global_id;
       unsigned num_found_src_points;
@@ -1074,11 +1107,10 @@ unpack_results(void * buffer, unsigned buffer_size, int * position,
                       COMM_UINT, comm);
       yac_comm_unpack(buffer, buffer_size, position, &circle_angle, 1, COMM_DBLE, comm);
 
-      for (j = 0; j < search_data->num_tgt_points; ++j)
-         if (search_data->tgt_point_data[j].global_id == global_id)
-            break;
+      while ((j < search_data->num_tgt_points_to_interpolate) &&
+             (search_data->tgt_point_data[j].global_id != global_id)) ++j;
 
-      if (j >= search_data->num_tgt_points)
+      if (j >= search_data->num_tgt_points_to_interpolate)
          yac_internal_abort_message("ERROR (unpack_results): did not find target point for"
                                     " which results were received\n", __FILE__, __LINE__);
 
@@ -1151,13 +1183,11 @@ pack_search_data_reference(struct search_data * search_data,
 }
 
 /**
-  * reorders the arrays global_ids, x_coordinates, y_coordinates and search_data
-  * such that the points specified in the put_to_front array are at the 
-  * beginning of the three arrays
+  * reorders search_data such that the points specified in the put_to_front
+  * array are at the beginning
   */
 static void
-reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
-               struct tgt_point_search_data * search_data, int * put_to_front,
+reorder_points(struct tgt_point_search_data * search_data, int * put_to_front,
                unsigned num_points, unsigned num_points_to_front) {
 
    unsigned i, j;
@@ -1169,57 +1199,17 @@ reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
          // find a point to replace the current one
          for (j = i + 1;!put_to_front[j];++j);
 
-         double temp_x, temp_y;
-         int temp_id, temp_put_to_front;
+         int temp_put_to_front;
          struct tgt_point_search_data temp_search_data;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
-         temp_search_data = search_data[i], search_data[i] = search_data[j], search_data[j] = temp_search_data;
-         temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
-         temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
+         temp_search_data = search_data[i];
+         search_data[i] = search_data[j];
+         search_data[j] = temp_search_data;
+         temp_put_to_front = put_to_front[i];
+         put_to_front[i] = put_to_front[j];
+         put_to_front[j] = temp_put_to_front;
       }
    }
-}
-
-/**
- * checks for target points for which an insufficient number of source points
- * have been found \n
- * these points are move to the end of the arrays global_ids, x_coordinates,
- * y_coordinates and search_data.tgt_point_data
- */
-static void
-check_for_failed_interpolation(struct intermediate_method_data * data) {
-
-   struct interpolation_method_nnn * method;
-
-   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
-
-   unsigned i;
-
-   unsigned num_interpolated_points;
-   unsigned num_failed_points = 0;
-   int * put_to_front;
-
-   num_interpolated_points = data->num_interpolated_points[0];
-   put_to_front = calloc(num_interpolated_points, sizeof(*put_to_front));
-
-   for (i = 0; i < num_interpolated_points; ++i)
-      if (data->search_data.tgt_point_data[i].num_found_points >= method->n)
-         put_to_front[i] = 1;
-      else
-         ++num_failed_points;
-
-   if (num_failed_points > 0) {
-
-      reorder_points(data->global_ids, data->x_coordinates, data->y_coordinates,
-                     data->search_data.tgt_point_data, put_to_front, num_interpolated_points,
-                     num_interpolated_points - num_failed_points);
-
-      data->num_interpolated_points[0] -= num_failed_points;
-   }
-
-   free(put_to_front);
 }
 
 /**
@@ -1248,7 +1238,7 @@ detect_local_points(struct intermediate_method_data * data) {
    unsigned i, j, k;
 
    // search for remote points that have the same rank as the local process
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
+   for (i = 0; i < data->num_interpolated_points[0]; ++i) {
 
       for (j = 0; j < search_data->tgt_point_data[i].num_found_points; ++j) {
 
@@ -1302,7 +1292,7 @@ detect_local_points(struct intermediate_method_data * data) {
                                     " ids correct?", __FILE__, __LINE__);
 
       // convert the "remote" points to local ones
-      for (i = 0; i < search_data->num_tgt_points; ++i) {
+      for (i = 0; i < data->num_interpolated_points[0]; ++i) {
 
          for (j = 0; j < search_data->tgt_point_data[i].num_found_points; ++j) {
 
@@ -1657,7 +1647,79 @@ finish_barrier_callback(struct communicator * comm,
       method->finish_callback(method->finish_user_data);
 }
 
+static void
+retrieve_tgt_point_data(struct tgt_point_search_data * tgt_point_data,
+                        unsigned num_tgt_points, double * x_coordinates,
+                        double * y_coordinates, int * global_ids) {
+
+  for (unsigned i = 0; i < num_tgt_points; ++i) {
+    global_ids[i] = tgt_point_data[i].global_id;
+    x_coordinates[i] = tgt_point_data[i].circle.base_point[0];
+    y_coordinates[i] = tgt_point_data[i].circle.base_point[1];
+  }
+}
+
 /**
+ * Marks points from the list of target points (even if they could
+ * be interpolated by the local process). This is done because they are going
+ * to be interpolated by another source process, which might later
+ * request some data from the local process to do the interpolation.
+ * @param[in] num_points_to_be_marked number of points that are interpolated
+ *                                    by another source process
+ * @param[in] global_ids_to_be_marked array with global ids of target points
+ *                                    that are to be marked from the local list
+ * @param[in,out] data                basic search data
+ *                                    (see \ref intermediate_method_data)
+ */
+static void
+mark_tgt_points(unsigned num_points_to_be_marked, int * global_ids_to_be_marked,
+                struct intermediate_method_data * data) {
+
+  if (num_points_to_be_marked == 0) return;
+
+  // first sort all global ids that need to be marked
+  yac_quicksort_index(global_ids_to_be_marked, num_points_to_be_marked, NULL);
+
+  // for all target points that need to be marked
+  for (unsigned i = 0, j = 0; i < num_points_to_be_marked; ++i) {
+
+    // find the matching entry in the local target points
+    while ((j < data->search_data.num_tgt_points) &&
+           (data->search_data.tgt_point_data[j].global_id <
+            global_ids_to_be_marked[i])) ++j;
+
+    // if no matching entry could be found
+    if ((j == data->search_data.num_tgt_points) ||
+        (data->search_data.tgt_point_data[j].global_id !=
+        global_ids_to_be_marked[i]))
+      yac_internal_abort_message(
+        "ERROR(mark_tgt_points): invalid global target id\n",
+        __FILE__, __LINE__);
+
+    // mark the target point
+    data->search_data.tgt_point_data[j].flag = REMOTE;
+  }
+}
+
+static inline int compare_tgt_point_data(const void * a,const void * b) {
+
+   return ((struct tgt_point_search_data*)a)->global_id -
+          ((struct tgt_point_search_data*)b)->global_id;
+}
+
+static inline int compare_tgt_point_data_flag(const void * a,const void * b) {
+
+   if (((struct tgt_point_search_data*)a)->flag !=
+       ((struct tgt_point_search_data*)b)->flag)
+      return ((struct tgt_point_search_data*)a)->flag -
+             ((struct tgt_point_search_data*)b)->flag;
+   else
+      return (((struct tgt_point_search_data*)a)->global_id -
+              ((struct tgt_point_search_data*)b)->global_id);
+}
+
+/**
+ * this routine receive all global ids
  * once the search is finished, this routine generates the data_request object for
  * the field_interpolation and the interpolation_plan \n
  * afterwards it informs all other source processes that the nnn search on this
@@ -1666,17 +1728,47 @@ finish_barrier_callback(struct communicator * comm,
  * stack for the remaining target points that could not be interpolated
  */
 static void
-finish_nnn_interpolation(struct intermediate_method_data * data){
+finish_nnn_interpolation_cont(void * user_data, int * global_ids_to_mark,
+                              unsigned num_global_ids) {
 
-   struct interpolation_method_nnn * method;
-   struct communicator * comm;
+   struct intermediate_method_data * data =
+      (struct intermediate_method_data *)user_data;
+   struct interpolation_method_nnn * method =
+      (struct interpolation_method_nnn *)(data->method_stack[0]);
+   struct communicator * comm = yac_get_domain_comm(method->domain);
 
-   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
-   comm = yac_get_domain_comm(method->domain);
+   //--------------------------------------------------------------
+   // reset all REMOTE flags to NOT
+   //--------------------------------------------------------------
+   for (unsigned i = 0; i < data->search_data.num_tgt_points; ++i)
+      if (data->search_data.tgt_point_data[i].flag == REMOTE)
+         data->search_data.tgt_point_data[i].flag = NOT;
 
-   // search for target points for which the number of found source
-   // points is insufficient
-   check_for_failed_interpolation(data);
+   //--------------------------------------------------------------
+   // mark all target points that are interpolated by remote
+   // source processes
+   //--------------------------------------------------------------
+   mark_tgt_points(num_global_ids, global_ids_to_mark, data);
+
+   //--------------------------------------------------------------
+   // sort tgt_point_data by the global ids and put the ones
+   // flagged as LOCAL in front
+   //--------------------------------------------------------------
+   qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
+         sizeof(*data->search_data.tgt_point_data),
+         compare_tgt_point_data_flag);
+
+   // count the number of interpolated points
+   unsigned num_interpolated_points = 0;
+   unsigned num_not_interpolated_points = 0;
+   for (unsigned i = 0; i < data->search_data.num_tgt_points; ++i) {
+      if (data->search_data.tgt_point_data[i].flag == LOCAL)
+         num_interpolated_points++;
+      else if (data->search_data.tgt_point_data[i].flag == NOT)
+         num_not_interpolated_points++;
+   }
+   data->search_data.num_tgt_points_to_interpolate = num_interpolated_points;
+   *(data->num_interpolated_points) = num_interpolated_points;
 
    // detect local result points that are marked as remote ones
    detect_local_points(data);
@@ -1691,14 +1783,20 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
       data->plan_stack[0] = generate_interpolation_plan_nnn(data);
    if (data->plan_stack[0] != NULL) data->plan_stack++;
 
+   // retrieve x_coordinates, y_coordinates and global_ids from tgt_point_data
+   retrieve_tgt_point_data(data->search_data.tgt_point_data,
+                           num_interpolated_points +
+                           num_not_interpolated_points,
+                           data->x_coordinates, data->y_coordinates,
+                           data->global_ids);
+
    struct interpolation_method ** method_stack     = data->method_stack+1;
    struct interpolation_plan_element ** plan_stack = data->plan_stack;
-   unsigned * num_interpolated_points              = data->num_interpolated_points+1;
+   unsigned * p_num_interpolated_points            = data->num_interpolated_points+1;
    double * x_coordinates                          = data->x_coordinates;
    double * y_coordinates                          = data->y_coordinates;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
    enum yac_location tgt_location                  = data->tgt_location;
-   unsigned num_tgt_points                         = data->search_data.num_tgt_points - *(data->num_interpolated_points);
 
    x_coordinates += *(data->num_interpolated_points);
    y_coordinates += *(data->num_interpolated_points);
@@ -1710,8 +1808,54 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
    if (*method_stack != NULL)
       (*method_stack)->vtable->do_search(
          method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
-         tgt_location, num_tgt_points, num_interpolated_points,
+         tgt_location, num_not_interpolated_points, p_num_interpolated_points,
          method->data_request+1);
+}
+
+/**
+ * once the search is finished, this routine exchanges the points that can be
+ * interpolated by the local process with the other source processes. This
+ * allows then to remove these points from their target point lists, which are
+ * then passed to the next interpolation method in the stack.
+ */
+static void
+finish_nnn_interpolation(struct intermediate_method_data * data){
+
+   struct interpolation_method_nnn * method =
+      (struct interpolation_method_nnn *)(data->method_stack[0]);
+   struct communicator * comm = yac_get_domain_comm(method->domain);
+
+   // search for target points for which the number of found source
+   // points is insufficient
+   for (unsigned i = 0; i < data->search_data.num_tgt_points_to_interpolate;
+        ++i)
+      if (data->search_data.tgt_point_data[i].num_found_points < method->n)
+         data->search_data.tgt_point_data[i].flag = NOT;
+
+   // get all points that can be interpolated
+   unsigned num_interpolated_points = 0;
+   for (unsigned i = 0; i < data->search_data.num_tgt_points_to_interpolate;
+        ++i)
+      if (data->search_data.tgt_point_data[i].flag == LOCAL)
+         data->global_ids[num_interpolated_points++] =
+            data->search_data.tgt_point_data[i].global_id;
+   // get the remaining points
+   for (unsigned i = 0, j = num_interpolated_points;
+        i < data->search_data.num_tgt_points; ++i)
+      if (data->search_data.tgt_point_data[i].flag != LOCAL)
+         data->global_ids[j++] =
+            data->search_data.tgt_point_data[i].global_id;
+
+   // sort the target point data by global ids
+   qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
+         sizeof(*data->search_data.tgt_point_data), compare_tgt_point_data);
+
+   // exchange final results with other source processes
+   yac_exchange_results((struct interpolation_method*)method,
+                        data->global_ids, num_interpolated_points,
+                        data->search_data.num_tgt_points,
+                        method->tags.exchange_results,
+                        comm, finish_nnn_interpolation_cont, data);
 }
 
 static void
@@ -1862,7 +2006,7 @@ nnn_search_remote(struct intermediate_method_data * data,
       int position = 0;
       unsigned num_tgt_points_to_send = 0;
 
-      for (j = 0; j < search_data->num_tgt_points; ++j) {
+      for (j = 0; j < search_data->num_tgt_points_to_interpolate; ++j) {
 
          // check whether there are remote ranks for this process
          if (search_data->tgt_point_data[j].num_remote_ranks == 0)
@@ -2098,62 +2242,6 @@ yac_new_interpolation_method_nnn(struct global_search * search,
 }
 
 /**
- * Removes points from the list of target points (even if they could
- * be interpolated by the local process). This is done because they are going
- * to be interpolated by another source process, which might later
- * request some data from the local process to do the interpolation.
- * @param[in] num_points_to_be_removed number of points that are interpolated
- *                                     by another source process
- * @param[in] global_ids_to_be_removed array with global ids of target points
- *                                     that are to be removed from the local list
- * @param[in] data                     basic search data
- *                                     (see \ref intermediate_method_data)
- */
-static void
-remove_points(unsigned num_points_to_be_removed, int * global_ids_to_be_removed,
-              struct intermediate_method_data * data) {
-
-  if (num_points_to_be_removed == 0) return;
-
-  unsigned new_num_points = data->search_data.num_tgt_points;
-  int * remaining_points;
-  yac_remove_points(data->global_ids, &new_num_points,
-                    global_ids_to_be_removed, num_points_to_be_removed,
-                    &remaining_points);
-
-  unsigned new_num_interpolated_points = 0;
-
-  int idx = (new_num_points > 0)?(remaining_points[0]):(-1);
-  for (unsigned i = 0, j = 0; i < data->search_data.num_tgt_points; ++i) {
-
-    if (i == idx) {
-
-      if (i != j) {
-        data->x_coordinates[j] = data->x_coordinates[idx];
-        data->y_coordinates[j] = data->y_coordinates[idx];
-        data->search_data.tgt_point_data[j] =
-          data->search_data.tgt_point_data[idx];
-      }
-
-      if (i < *(data->num_interpolated_points)) ++new_num_interpolated_points;
-      if (j < new_num_points - 1) idx = remaining_points[++j];
-    } else {
-
-      // if a cell is to be removed
-      free(data->search_data.tgt_point_data[i].results);
-      free(data->search_data.tgt_point_data[i].local_cells);
-    }
-  }
-
-  free(remaining_points);
-  *(data->num_interpolated_points) = new_num_interpolated_points;
-  data->search_data.num_tgt_points = new_num_points;
-  data->search_data.tgt_point_data =
-    realloc(data->search_data.tgt_point_data,
-            new_num_points * sizeof(*(data->search_data.tgt_point_data)));
-}
-
-/**
  * checks whether every target point has an initial source cell to start the search \n
  * if this is not the case (e.g. it did not fall into a source cell) the routine
  * searches for a source cell that is relatively close using brute force 
@@ -2168,7 +2256,7 @@ check_initial_cells(struct search_data * search_data,
    unsigned tgt_point_ids_array_size = 0;
 
    // search for target points that have no matching source cells
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
+   for (i = 0; i < search_data->num_tgt_points_to_interpolate; ++i) {
 
       if (search_data->tgt_point_data[i].num_cells_to_be_processed == 0) {
 
@@ -2251,7 +2339,7 @@ check_initial_cells(struct search_data * search_data,
  */
 static void
 do_search_continue_nnn_2(void * user_data,
-                         int * global_ids_to_remove,
+                         int * global_ids_to_mark,
                          unsigned num_global_ids) {
 
    struct intermediate_method_data * data;
@@ -2260,12 +2348,39 @@ do_search_continue_nnn_2(void * user_data,
    data = (struct intermediate_method_data *)user_data;
    method_nnn = (struct interpolation_method_nnn*)(data->method_stack[0]);
 
-   //--------------------------------------------------------------
-   // remove points that are interpolated by another source process
-   //--------------------------------------------------------------
-   remove_points(num_global_ids, global_ids_to_remove, data);
+   //-------------------------------------------------------------------
+   // mark target points that are interpolated by another source process
+   //-------------------------------------------------------------------
+   mark_tgt_points(num_global_ids, global_ids_to_mark, data);
+
+   //------------------------------------------------------------------------
+   // all target points not marked as LOCAL or REMOTE have to be interpolated
+   // by the local process
+   //------------------------------------------------------------------------
+   for (unsigned i = 0; i < data->search_data.num_tgt_points; ++i)
+     if (data->search_data.tgt_point_data[i].flag == NOT)
+       data->search_data.tgt_point_data[i].flag = LOCAL;
 
    int request_flag = 0;
+
+   //--------------------------------------------------------------
+   // sort tgt_point_data by the global ids and put the ones
+   // flagged as LOCAL in front
+   //--------------------------------------------------------------
+   qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
+         sizeof(*data->search_data.tgt_point_data),
+         compare_tgt_point_data_flag);
+
+   //-------------------------------------------------------------
+   // count the number of target point that are to be interpolated
+   // by the local process
+   //-------------------------------------------------------------
+   unsigned num_tgt_points_to_interpolate = 0;
+   for (unsigned i = 0; i < data->search_data.num_tgt_points; ++i)
+      if (data->search_data.tgt_point_data[i].flag == LOCAL)
+         ++num_tgt_points_to_interpolate;
+   data->search_data.num_tgt_points_to_interpolate =
+       num_tgt_points_to_interpolate;
 
    //---------------------------------------------------------
    // ensure that every target point has a initial source cell
@@ -2288,12 +2403,12 @@ do_search_continue_nnn_2(void * user_data,
 }
 
 /**
- * callback routine passed to exchange_results_init by
+ * callback routine passed to yac_exchange_results by
  * do_search_interpolation_method_nnn
  */
 static void
 do_search_continue_nnn(void * user_data,
-                       int * global_ids_to_remove,
+                       int * global_ids_to_mark,
                        unsigned num_global_ids) {
 
    struct intermediate_method_data * data;
@@ -2302,23 +2417,23 @@ do_search_continue_nnn(void * user_data,
    data = (struct intermediate_method_data *)user_data;
    method_nnn = (struct interpolation_method_nnn*)(data->method_stack[0]);
 
-   //--------------------------------------------------------------
-   // remove points that are interpolated by another source process
-   //--------------------------------------------------------------
-   remove_points(num_global_ids, global_ids_to_remove, data);
+   //-------------------------------------------------------------------
+   // mark target points that are interpolated by another source process
+   //-------------------------------------------------------------------
+   mark_tgt_points(num_global_ids, global_ids_to_mark, data);
 
    //----------------------------------------------------------------
    // distribute the target points that did not match any source cell
    //----------------------------------------------------------------
-   unsigned old_num_interpolated_points = data->num_interpolated_points[0];
-   data->num_interpolated_points[0] = data->search_data.num_tgt_points;
+   unsigned num_uninterpolated_points = 0;
+    for (unsigned i = 0; i < data->search_data.num_tgt_points; ++i)
+      if (data->search_data.tgt_point_data[i].flag == NOT)
+        data->global_ids[num_uninterpolated_points++] =
+          data->search_data.tgt_point_data[i].global_id;
 
    yac_exchange_results((struct interpolation_method*)method_nnn,
-                        data->global_ids+old_num_interpolated_points,
-                        data->num_interpolated_points[0] -
-                        old_num_interpolated_points,
-                        data->num_interpolated_points[0] -
-                        old_num_interpolated_points,
+                        data->global_ids, num_uninterpolated_points,
+                        num_uninterpolated_points,
                         method_nnn->tags.global_id_exchange_2,
                         yac_get_domain_comm(method_nnn->domain),
                         do_search_continue_nnn_2, data);
@@ -2417,19 +2532,14 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    search_data->tgt_point_data = tgt_point_search_data_new(
       num_points, method_nnn->n, x_coordinates, y_coordinates, global_ids);
    search_data->num_tgt_points = num_points;
+   search_data->num_tgt_points_to_interpolate = num_points;
    search_data->num_open_remote_requests = 0;
    search_data->orig_rank = -1;
-
-   unsigned num_matching_tgt_points = 0;
 
     struct dep_list tgt_to_src_cell;
     unsigned num_subdomains;
 
     num_subdomains = yac_get_num_subdomains(domain);
-
-    int * put_to_front;
-
-    put_to_front = calloc(num_points, sizeof(*put_to_front));
 
     // do an initial search that tries to find for each target point a matching
     // local cell
@@ -2441,33 +2551,37 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
        add_initial_cells(search_data, domain, tgt_to_src_cell, i);
 
        for (j = 0; j < num_points; ++j)
-          put_to_front[j] |=
-            tgt_point_search_data_contains_local_cells(
-              domain, search_data->tgt_point_data + j);
+         if (tgt_point_search_data_contains_local_cells(
+            domain, search_data->tgt_point_data + j))
+          search_data->tgt_point_data[j].flag = LOCAL;
 
        yac_free_dep_list(&tgt_to_src_cell);
 
        yac_comm_check(domain_comm);
     }
 
-    // count the number of target points for which at least on matching local
+    // sort the target point data by global ids
+    qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
+          sizeof(*data->search_data.tgt_point_data), compare_tgt_point_data);
+
+    // count the number of target points for which at least one matching local
     // source cell was found
-    for (i = 0; i < num_points; ++i)
-       if (put_to_front[i]) ++num_matching_tgt_points;
-
-    *(data->num_interpolated_points) = num_matching_tgt_points;
-    reorder_points(global_ids, x_coordinates, y_coordinates,
-                   search_data->tgt_point_data, put_to_front, num_points,
-                   num_matching_tgt_points);
-
-    free(put_to_front);
+    unsigned num_matching_tgt_points = 0;
+    for (unsigned i = 0; i < num_points; ++i)
+      if (search_data->tgt_point_data[i].flag == LOCAL)
+        data->global_ids[num_matching_tgt_points++] =
+          search_data->tgt_point_data[i].global_id;
+    for (unsigned i = 0, j = num_matching_tgt_points; i < num_points; ++i)
+      if (search_data->tgt_point_data[i].flag != LOCAL)
+        data->global_ids[j++] =
+          search_data->tgt_point_data[i].global_id;
 
    // exchange the cells results of the initial search with the other source
    // processes and determine points for which multiple source processes have
    // found matching cells once this exchange is finished the algorithms
    // continues in the routine do_search_continue_nnn
    yac_exchange_results((struct interpolation_method*)method_nnn,
-                        global_ids, num_matching_tgt_points, num_points,
+                        data->global_ids, num_matching_tgt_points, num_points,
                         method_nnn->tags.global_id_exchange_1,
                         domain_comm, do_search_continue_nnn, data);
 }
@@ -2489,6 +2603,8 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_1[1]) ||
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_2[0]) ||
          yac_comm_wait(domain_comm, method_nnn->tags.global_id_exchange_2[1]) ||
+         yac_comm_wait(domain_comm, method_nnn->tags.exchange_results[0]) ||
+         yac_comm_wait(domain_comm, method_nnn->tags.exchange_results[1]) ||
          yac_comm_wait(domain_comm,
                        method_nnn->tags.results_or_search_request_header) ||
          yac_comm_wait(domain_comm, method_nnn->tags.search_request) ||
