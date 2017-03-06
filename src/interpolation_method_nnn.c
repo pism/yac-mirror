@@ -2468,7 +2468,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
    // continues in the routine do_search_continue_nnn
    yac_exchange_results((struct interpolation_method*)method_nnn,
                         global_ids, num_matching_tgt_points, num_points,
-                        method_nnn->tags.global_id_exchange_2,
+                        method_nnn->tags.global_id_exchange_1,
                         domain_comm, do_search_continue_nnn, data);
 }
 
