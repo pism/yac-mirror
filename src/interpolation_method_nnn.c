@@ -2,42 +2,7 @@
  * @file interpolation_method_nnn.c
  * @brief implementation of the n-Nearest Neighbour interpolation method
  *
- * The Algorithm starts by matching the given target points with the
- * local source cells. The locally found target points are matched with the
- * results on the other source processes (\ref yac_exchange_results).
- * Afterwards the found target points are removed from all lists on all processes
- * except for the process, which the respective target point was assigned to.
- * (see \ref do_search_interpolation_method_nnn and \ref do_search_continue_nnn)
- *
- * The remaining target points that did not match any source cell are distributed
- * among the source processes (\ref yac_exchange_results).
- * (see \ref do_search_continue_nnn and \ref do_search_continue_nnn_2)
- *
- * Once all target points are distributed, each source process tries to find
- * the required number of source points for each target points
- * (\ref nnn_search_local). The algorithm builds a bounding circle around the
- * target points and checks all source cell that overlap with this circle. In case
- * did no contain sufficient source points, it is increased until this is the case.
- * If in the process of checking cells for potential source points the algorithms
- * checks a halo cell, a search request containing the results of the local search
- * is forwarded to the respective process (\ref nnn_search_remote).
- *
- * A process receiving a search request (\ref receive_search_request_callback)
- * might also need to forward the search to another source process. The algorithm
- * ensures that no cyclic forwarding occurs.
- *
- * The answer to a forwarded search request contains the results an the search radius
- * around the target point that was used on the remote source process. If the radius
- * is bigger than the one being used locally, the local search is repeated and
- * another forwarding might occur. If the process that received the answer
- * (\ref recv_results_callback) was also just handling a forwarded search request,
- * its results are returned to origin of the request.
- *
- * In order to avoid race conditions the handling of forwarded search requests and
- * the receiving and evaluation of search request results cannot be done in
- * parallel. However, they can occur in an arbitrary order.
- *
- * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
+ * @copyright Copyright  (C)  2017 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
  *
  * @version 1.0
@@ -80,12 +45,13 @@
 #include "utils.h"
 #include "geometry.h"
 #include "grid.h"
+#include "sphere_part.h"
 
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * x_coordinates,
-                                   double * y_coordinates,
+                                   int * global_ids, double * coordinates_x,
+                                   double * coordinates_y,
                                    enum yac_location tgt_location,
                                    unsigned num_points,
                                    unsigned * num_interpolated_points,
@@ -142,6 +108,12 @@ struct interpolation_method_nnn {
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
    unsigned use_source_mask;
+   unsigned num_domain_neighbours;            //!< number of neighbour processes
+   unsigned * domain_neighbour_ranks;         //!< ranks of all neighbour processes
+   struct point_sphere_part_search * non_halo_point_search;
+   unsigned * non_halo_local_ids;
+   unsigned * num_non_halo_local_ids_per_subdomain_prefix;
+   struct point_sphere_part_search ** halo_point_search;
    unsigned finished;
 };
 
@@ -156,8 +128,8 @@ enum interp_flag {
  */
 struct tgt_point_results {
 
-   int global_id;   //!< global id of the source point
-   double distance; //!< distance between the source and target point in rad
+   double cos_angle; //!< cosine of angle between the source and target point
+   int global_id;    //!< global id of the source point
 
    int is_local;    //!< true if the point is available in the local domain
 
@@ -182,41 +154,12 @@ struct tgt_point_search_data {
 
    int global_id;                 //!< global id of the target point
    enum interp_flag flag;
-   struct bounding_circle circle; //!< current bounding circle used to identify
-                                  //!< potential source points (the centre of the
-                                  //!< bounding circle is the target point)
+   double coordinate_x, coordinate_y;
+
+   double min_cos_angle; //!< minimum cosine angle of the results
 
    struct tgt_point_results * results; //!< the source points found for the target point
    unsigned num_found_points;          //!< number of found source points
-   struct {
-      unsigned local_id;
-      unsigned subdomain_id;
-      int global_id;
-   } * local_cells; //!< contains all local (including halo) cells that have
-                    //!< been and have to be checked for the target point \n
-                    //!< the first "num_processed_cells" entries contain
-                    //!< cells that have already been processes, these are
-                    //!< followed by "num_cells_to_be_processed" cells that
-                    //!< still need to be processes
-   unsigned local_cells_array_size;    //!< size of the local_cells array (can be bigger
-                                       //!< than "num_processed_cells" +
-                                       //!< "num_processed_cells")
-   unsigned num_processed_cells;       //!< number of cells that have already been
-                                       //!< checked for the target point
-   unsigned num_cells_to_be_processed; //!< number of cells that still have to be
-                                       //!< checked for the target point
-
-   struct {
-      double max_distance;
-      int rank;
-   } * remote_ranks; //!< contains information on processes that need to be
-                     //!< checked or already have been checked
-   unsigned remote_ranks_array_size;
-   unsigned num_remote_ranks;
-
-   int * no_search_forward_ranks; //!< contains rank to which no search is
-                                  //!< to be forwarded
-   unsigned num_no_search_forward_ranks; //!< number of ranks in no_search_forward_ranks
 };
 
 struct search_data {
@@ -228,12 +171,6 @@ struct search_data {
 
    unsigned num_open_remote_requests; //!< number for forwarded search requests that
                                       //!< that have not yet been answered
-
-   unsigned orig_rank; //!< if this search_request generated by forwarded search request,
-                       //!< this contains the respective rank, otherwise it is -1
-   unsigned search_data_reference; //!< if forwarded_search_request == true then this
-                                   //!< contains a reference of the original search_data
-                                   //!< on the process that forwarded this request
 };
 
 struct temp_search_request_data {
@@ -245,17 +182,29 @@ struct temp_search_request_data {
 #define RESULTS_MSG_TYPE 0
 #define SEARCH_REQUEST_MSG_TYPE 1
 
+struct request_record {
+
+  unsigned rank; //!< rank to which (a) request(s) have been sent
+  int * global_ids; //!< global ids of target points that have been sent
+                    //!< to this rank
+  unsigned global_ids_array_size;
+  unsigned num_global_ids; //!< number of entries in sent_global_ids
+};
+
 //! collection of data that is required through out the nearest neighbourhood search
 struct intermediate_method_data {
 
    struct search_data search_data; //!< search data for the target points that
                                    //!< are assigned to the process
 
+   struct request_record * request_records;
+   unsigned num_request_records;
+
    struct interpolation_method ** method_stack;
    struct interpolation_plan_element ** plan_stack;
    unsigned * num_interpolated_points;
-   double * x_coordinates;
-   double * y_coordinates;
+   double * coordinates_x;
+   double * coordinates_y;
    int * global_ids;
    enum yac_location tgt_location;
 };
@@ -425,36 +374,18 @@ compare_int(const void * a, const void * b) {
 
 static void
 init_tgt_search_data(struct tgt_point_search_data * data,
-                     unsigned num_src_per_tgt, double x_coordinate,
-                     double y_coordinate, int global_id) {
-
-   unsigned i;
+                     unsigned num_src_per_tgt, double coordinate_x,
+                     double coordinate_y, int global_id, double min_cos_angle) {
 
    data->global_id = global_id;
    data->flag = NOT;
-   data->circle.base_point[0] = x_coordinate;
-   data->circle.base_point[1] = y_coordinate;
-   LLtoXYZ(data->circle.base_point[0], data->circle.base_point[1],
-               data->circle.base_vector);
-   data->circle.inc_angle = 0;
+   data->coordinate_x = coordinate_x;
+   data->coordinate_y = coordinate_y;
 
-   data->results = malloc(num_src_per_tgt * sizeof(*(data->results)));
-   for (i = 0; i < num_src_per_tgt; ++i) {
+   data->min_cos_angle = min_cos_angle;
 
-      data->results[i].global_id = -1;
-      data->results[i].distance = -1;
-      data->results[i].is_local = -1;
-   }
+   data->results = NULL;
    data->num_found_points = 0;
-   data->local_cells = NULL;
-   data->local_cells_array_size = 0;
-   data->num_processed_cells = 0;
-   data->num_cells_to_be_processed = 0;
-   data->remote_ranks = NULL;
-   data->remote_ranks_array_size = 0;
-   data->num_remote_ranks = 0;
-   data->no_search_forward_ranks = NULL;
-   data->num_no_search_forward_ranks = 0;
 }
 
 static void
@@ -464,170 +395,125 @@ unpack_tgt_search_request(void * buffer, unsigned buffer_size,
                           struct search_data * search_data,
                           struct communicator * comm) {
 
-   unsigned i, j;
-
    search_data->num_tgt_points = num_tgt_points;
    search_data->num_tgt_points_to_interpolate = num_tgt_points;
    search_data->num_open_remote_requests = 0;
 
-   search_data->tgt_point_data = malloc(num_tgt_points *
-                                        sizeof(*(search_data->tgt_point_data)));
+   search_data->tgt_point_data =
+      malloc(num_tgt_points * sizeof(*(search_data->tgt_point_data)));
 
-   for (i = 0; i < num_tgt_points; ++i) {
+   for (unsigned i = 0; i < num_tgt_points; ++i) {
 
-      double x_coordinate, y_coordinate, circle_angle;
+      double coordinate_x, coordinate_y, min_cos_angle;
       int global_tgt_id;
 
       // unpack the information about the target point
-      yac_comm_unpack(buffer, buffer_size, position, &x_coordinate, 1, COMM_DBLE, comm);
-      yac_comm_unpack(buffer, buffer_size, position, &y_coordinate, 1, COMM_DBLE, comm);
-      yac_comm_unpack(buffer, buffer_size, position, &circle_angle, 1, COMM_DBLE, comm);
       yac_comm_unpack(buffer, buffer_size, position, &global_tgt_id, 1, COMM_INT, comm);
+      yac_comm_unpack(buffer, buffer_size, position, &coordinate_x, 1, COMM_DBLE, comm);
+      yac_comm_unpack(buffer, buffer_size, position, &coordinate_y, 1, COMM_DBLE, comm);
+
+      // unpack information about the minimum cosine angle of potential results
+      yac_comm_unpack(buffer, buffer_size, position, &min_cos_angle, 1, COMM_DBLE, comm);
 
       // initialise the specific target point information
-      init_tgt_search_data(search_data->tgt_point_data+i, num_src_per_tgt, x_coordinate,
-                           y_coordinate, global_tgt_id);
+      init_tgt_search_data(search_data->tgt_point_data+i, num_src_per_tgt,
+                           coordinate_x, coordinate_y, global_tgt_id,
+                           min_cos_angle);
 
-      // set the circle angle which is to be used for the nearest neighbour search
-      search_data->tgt_point_data[i].circle.inc_angle = circle_angle;
-
-      // unpack the ranks that are excluded from a forwarded search
-      yac_comm_unpack(buffer, buffer_size, position,
-                      &(search_data->tgt_point_data[i].num_no_search_forward_ranks),
-                      1, COMM_UINT, comm);
-      search_data->tgt_point_data[i].no_search_forward_ranks = malloc(
-         search_data->tgt_point_data[i].num_no_search_forward_ranks *
-         sizeof(*(search_data->tgt_point_data[i].no_search_forward_ranks)));
-      yac_comm_unpack(buffer, buffer_size, position, 
-                      search_data->tgt_point_data[i].no_search_forward_ranks,
-                      search_data->tgt_point_data[i].num_no_search_forward_ranks,
-                      COMM_INT, comm);
-
-      unsigned num_found_points;
-
-      // unpack the source points that have been found till now
-      yac_comm_unpack(buffer, buffer_size, position, &num_found_points, 1, COMM_UINT, comm);
-      search_data->tgt_point_data[i].num_found_points = num_found_points;
-
-      if (num_found_points > num_src_per_tgt)
-         yac_internal_abort_message("ERROR(unpack_tgt_search_request): num_found_points >"
-                                    " num_src_per_tgt\n", __FILE__, __LINE__);
-
-      for (j = 0; j < num_found_points; ++j) {
-         search_data->tgt_point_data[i].results[j].is_local = 0;
-         yac_comm_unpack(buffer, buffer_size, position,
-                         &(search_data->tgt_point_data[i].results[j].distance),
-                         1, COMM_DBLE, comm);
-         yac_comm_unpack(buffer, buffer_size, position,
-                         &(search_data->tgt_point_data[i].results[j].global_id),
-                         1, COMM_INT, comm);
-         yac_comm_unpack(buffer, buffer_size, position,
-                         &(search_data->tgt_point_data[i].results[j].data.remote.rank),
-                         1, COMM_INT, comm);
-      }
    }
-
-   // unpack an id to the search_data on the origin of the search request
-   yac_comm_unpack(buffer, buffer_size, position,
-                   &(search_data->search_data_reference),
-                   1, COMM_UINT, comm);
 }
 
-//! returns the result of a forwarded search request to the origin of the request
+//! returns the result of the search request to the origin of the request
 static void
-send_forward_search_results(struct search_data * search_data,
-                            struct interpolation_method_nnn * method,
-                            struct communicator * comm) {
+pack_and_send_results(struct request_record * records,
+                      struct search_data * search_data,
+                      struct interpolation_method_nnn * method,
+                      unsigned orig_rank, struct communicator * comm) {
 
-   char * buffer = NULL;
-   unsigned buffer_array_size = 0;
-   unsigned buffer_size = 0;
-   int position = 0;
+  char * buffer = NULL;
+  unsigned buffer_array_size = 0;
+  unsigned buffer_size = 0;
+  int position = 0;
 
-   buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
-   buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  // count the number of remote processes that may contain better source points
+  unsigned num_remote_ranks = 0;
+  for (unsigned i = 0; i < method->num_domain_neighbours; ++i)
+    if (records[i].num_global_ids > 0) num_remote_ranks++;
 
-   ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
+  buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
+  ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
 
-   // pack the reference of the search_data on the origin
-   yac_comm_pack(&(search_data->search_data_reference), 1, COMM_UINT, buffer, buffer_size,
-                 &position, comm);
+  // pack the number of remote ranks
+  yac_comm_pack(&num_remote_ranks, 1, COMM_UINT, buffer, buffer_size,
+                &position, comm);
 
-   // pack the number of points for which the search was conducted
-   yac_comm_pack(&(search_data->num_tgt_points), 1, COMM_UINT, buffer,
-                 buffer_size, &position, comm);
+  // pack the global target ids that may have to be sent to the respective
+  // remote process
+  for (unsigned i = 0; i < method->num_domain_neighbours; ++i) {
 
-   unsigned i, j;
+    if (records[i].num_global_ids == 0) continue;
 
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
+    buffer_size += yac_comm_pack_size(2, COMM_UINT, comm);
+    buffer_size += yac_comm_pack_size(records[i].num_global_ids, COMM_INT,
+                                      comm);
+    ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
 
-      unsigned num_found_points;
-      struct tgt_point_search_data * curr_tgt_point_data;
-      unsigned num_remote_ranks;
+    yac_comm_pack(&(records[i].rank), 1, COMM_UINT, buffer, buffer_size,
+                  &position, comm);
+    yac_comm_pack(&(records[i].num_global_ids), 1, COMM_UINT, buffer,
+                  buffer_size, &position, comm);
+    if (records[i].num_global_ids > 0)
+      yac_comm_pack(records[i].global_ids, records[i].num_global_ids, COMM_INT,
+                    buffer, buffer_size, &position, comm);
+  }
 
-      num_found_points = search_data->tgt_point_data[i].num_found_points;
-      curr_tgt_point_data = search_data->tgt_point_data + i;
-      num_remote_ranks = ++(curr_tgt_point_data->num_remote_ranks);
-      ENSURE_ARRAY_SIZE(curr_tgt_point_data->remote_ranks,
-                        curr_tgt_point_data->remote_ranks_array_size,
-                        num_remote_ranks);
-      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].rank =
-        yac_get_comm_rank(comm);
-      curr_tgt_point_data->remote_ranks[num_remote_ranks-1].max_distance =
-        curr_tgt_point_data->circle.inc_angle;
+  // pack locally found source points
+  for (unsigned i = 0; i < search_data->num_tgt_points; ++i) {
 
-      buffer_size += yac_comm_pack_size(1, COMM_INT, comm);
-      buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
-      buffer_size += yac_comm_pack_size(1, COMM_DBLE, comm);
-      buffer_size += yac_comm_pack_size(2*num_found_points, COMM_INT, comm);
-      buffer_size += yac_comm_pack_size(num_found_points, COMM_DBLE, comm);
-      buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
-      buffer_size += yac_comm_pack_size(num_remote_ranks, COMM_INT, comm);
-      buffer_size += yac_comm_pack_size(num_remote_ranks, COMM_DBLE, comm);
+    unsigned num_found_points =
+      search_data->tgt_point_data[i].num_found_points;
 
-      ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
+    if (num_found_points == 0) continue;
 
-      int comm_rank = yac_get_comm_rank(comm);
+    struct tgt_point_search_data * curr_tgt_point_data =
+      search_data->tgt_point_data + i;
 
-      yac_comm_pack(&(curr_tgt_point_data->global_id), 1, COMM_INT, buffer, buffer_size, &position, comm);
-      yac_comm_pack(&(curr_tgt_point_data->num_found_points), 1, COMM_UINT, buffer, buffer_size, &position, comm);
-      yac_comm_pack(&(curr_tgt_point_data->circle.inc_angle), 1, COMM_DBLE, buffer, buffer_size, &position, comm);
-      for (j = 0; j < curr_tgt_point_data->num_found_points; ++j) {
-         yac_comm_pack(&(curr_tgt_point_data->results[j].distance), 1, COMM_DBLE, buffer, buffer_size, &position, comm);
-         yac_comm_pack(&(curr_tgt_point_data->results[j].global_id), 1, COMM_INT, buffer, buffer_size, &position, comm);
-         if (curr_tgt_point_data->results[j].is_local)
-            yac_comm_pack(&comm_rank, 1, COMM_INT, buffer, buffer_size, &position, comm);
-         else
-            yac_comm_pack(&(curr_tgt_point_data->results[j].data.remote.rank), 1, COMM_INT, buffer, buffer_size, &position, comm);
-      }
+    buffer_size += yac_comm_pack_size(1, COMM_INT, comm); // global id
+    buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // num_found_points
+    buffer_size += yac_comm_pack_size(num_found_points, COMM_INT, comm); // global id
+    buffer_size += yac_comm_pack_size(num_found_points, COMM_DBLE, comm); // cos_angle
+    ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
 
-      yac_comm_pack(&num_remote_ranks, 1, COMM_UINT, buffer, buffer_size, &position, comm);
-      for (j = 0; j < num_remote_ranks; ++j) {
-         yac_comm_pack(&(curr_tgt_point_data->remote_ranks[j].rank), 1, COMM_INT, buffer,
-                       buffer_size, &position, comm);
-         yac_comm_pack(&(curr_tgt_point_data->remote_ranks[j].max_distance), 1, COMM_DBLE,
-                       buffer, buffer_size, &position, comm);
-      }
-   }
+    yac_comm_pack(&(curr_tgt_point_data->global_id), 1, COMM_INT, buffer,
+                  buffer_size, &position, comm);
+    yac_comm_pack(&(curr_tgt_point_data->num_found_points), 1, COMM_UINT,
+                  buffer, buffer_size, &position, comm);
+    for (unsigned j = 0; j < curr_tgt_point_data->num_found_points; ++j) {
+       yac_comm_pack(&(curr_tgt_point_data->results[j].cos_angle), 1, COMM_DBLE,
+                     buffer, buffer_size, &position, comm);
+       yac_comm_pack(&(curr_tgt_point_data->results[j].global_id), 1, COMM_INT,
+                     buffer, buffer_size, &position, comm);
+    }
+  }
 
-   // send data
-   yac_comm_bsend(buffer, buffer_size, COMM_PACKED, search_data->orig_rank,
-                  method->tags.results, comm);
+  unsigned header[2] = {RESULTS_MSG_TYPE, buffer_size};
 
-   unsigned header[2] = {RESULTS_MSG_TYPE, buffer_size};
-              
-   // send header
-   yac_comm_bsend(&header, 2, COMM_UINT, search_data->orig_rank,
-                  method->tags.results_or_search_request_header, comm);
+  // send header
+  yac_comm_bsend(&header, 2, COMM_UINT, orig_rank,
+                 method->tags.results_or_search_request_header, comm);
 
-   free(buffer);
+  // send data
+  yac_comm_bsend(buffer, buffer_size, COMM_PACKED, orig_rank,
+                 method->tags.results, comm);
+
+  free(buffer);
 }
 
 static struct tgt_point_search_data *
 tgt_point_search_data_new(unsigned num_points,
                           unsigned num_src_per_tgt,
-                          double * x_coordinates,
-                          double * y_coordinates,
+                          double * coordinates_x,
+                          double * coordinates_y,
                           int * global_ids) {
 
    struct tgt_point_search_data * data;
@@ -637,8 +523,8 @@ tgt_point_search_data_new(unsigned num_points,
    unsigned i;
 
    for (i = 0; i < num_points; ++i)
-      init_tgt_search_data(data+i, num_src_per_tgt, x_coordinates[i], 
-                           y_coordinates[i],global_ids[i]);
+      init_tgt_search_data(data+i, num_src_per_tgt, coordinates_x[i],
+                           coordinates_y[i], global_ids[i], -1.0);
 
    return data;
 }
@@ -677,6 +563,19 @@ get_local_point_ids(struct grid * grid, unsigned * cell_id,
    };
 }
 
+static int
+compare_results(const void * a, const void * b) {
+
+  int res = (((struct tgt_point_results*)b)->cos_angle >
+             ((struct tgt_point_results*)a)->cos_angle) -
+            (((struct tgt_point_results*)a)->cos_angle >
+             ((struct tgt_point_results*)b)->cos_angle);
+  if (res == 0)
+    res = ((struct tgt_point_results*)a)->global_id -
+          ((struct tgt_point_results*)b)->global_id;
+  return res;
+}
+
 /**
  * adds a source point to the results for a target point \n
  * the point is only added if the required number of source points per target points
@@ -689,497 +588,346 @@ add_src_point_to_results(struct tgt_point_results src_point,
                          struct tgt_point_search_data * search_data,
                          unsigned num_src_per_tgt) {
 
-   unsigned i;
+  // if the point is too far
+  if (src_point.cos_angle < search_data->min_cos_angle) return;
 
-   for (i = 0; i < search_data->num_found_points; ++i) {
-      // check whether point is already in the list
-      if (search_data->results[i].global_id == src_point.global_id) return;
-      // check whether there is a source point with a higher distance or a
-      // source point with equal distance but higher global_id
-      if ((search_data->results[i].distance > src_point.distance) ||
-          ((search_data->results[i].distance == src_point.distance) &&
-           (search_data->results[i].global_id > src_point.global_id))) break;
-   }
+  // if there are no results for the current target points yet
+  if (search_data->num_found_points == 0) {
+    search_data->results[0] = src_point;
+    search_data->num_found_points = 1;
+    if (num_src_per_tgt == 1) search_data->min_cos_angle = src_point.cos_angle;
+    return;
+  }
 
-   // if there are not yet enough source points or if there is a source point
-   // with higher distance
-   if (i < num_src_per_tgt) {
+  // check whether point is already in the list
+  for (unsigned i = 0; i < search_data->num_found_points; ++i)
+    if (search_data->results[i].global_id == src_point.global_id) return;
 
-      size_t copy_size;
+  unsigned i;
+  for (i = MIN(num_src_per_tgt-1, search_data->num_found_points); i > 0; --i) {
 
-      copy_size = (MIN(num_src_per_tgt-1, search_data->num_found_points) - i) *
-                  sizeof(*((*search_data).results));
+    if (compare_results(search_data->results+i-1, &src_point) > 0)
+      search_data->results[i] = search_data->results[i-1];
+    else
+      break;
+  }
 
-      if (copy_size > 0)
-         memmove(search_data->results+i+1, search_data->results+i, copy_size);
-
-      search_data->results[i] = src_point;
-      search_data->num_found_points = MIN(search_data->num_found_points + 1,
-                                          num_src_per_tgt);
-   }
-}
-
-/**
- * adds cells, which are adjacent to the current area that is being checked for a
- * target cell, to list of cells being checked in the next iteration
- */
-static void
-add_neighbours(struct tgt_point_search_data * search_data,
-               struct domain * domain) {
-
-   unsigned i, j, k;
-   unsigned num_neigh = 0;
-   unsigned num_cells;
-
-   num_cells = search_data->num_cells_to_be_processed + search_data->num_processed_cells;
-
-   // for all cells that have been processed in the last iteration
-   for (i = search_data->num_processed_cells; i < num_cells; ++i) {
-
-      struct dep_list cell_neigh_dep_list;
-      int const * global_ids;
-
-      // get neighs of current cell
-      cell_neigh_dep_list =
-         yac_get_cell_neigh_dep_list(
-          yac_get_subdomain_grid(*domain, search_data->local_cells[i].subdomain_id));
-      global_ids =
-        yac_get_global_ids(domain, search_data->local_cells[i].subdomain_id, CELL);
-
-      unsigned const * neighs;
-      unsigned num_cell_neigh;
-      unsigned num_added_neigh = 0;
-
-      neighs = yac_get_dependencies_of_element(cell_neigh_dep_list,
-                                               search_data->local_cells[i].local_id);
-      num_cell_neigh = cell_neigh_dep_list.num_deps_per_element[search_data->local_cells[i].local_id];
-
-      // add missing cells
-      for (j = 0; j < num_cell_neigh; ++j) {
-
-         for (k = 0; k < num_cells + num_neigh; ++k)
-            if (search_data->local_cells[k].global_id == global_ids[neighs[j]])
-               break;
-
-         if (k != num_cells + num_neigh) continue;
-
-         ENSURE_ARRAY_SIZE(search_data->local_cells, search_data->local_cells_array_size,
-                           num_cells + num_neigh + num_added_neigh + 1);
-
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].subdomain_id =
-            search_data->local_cells[i].subdomain_id;
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].local_id =
-            neighs[j];
-         search_data->local_cells[num_cells + num_neigh + num_added_neigh].global_id =
-            global_ids[neighs[j]];
-         num_added_neigh++;
-      }
-
-      num_neigh += num_added_neigh;
-   }
-
-   search_data->num_processed_cells += search_data->num_cells_to_be_processed;
-   search_data->num_cells_to_be_processed = num_neigh;
-}
-
-// computes the search distance that is to be used for the iteration of the local search
-static double
-get_max_search_distance(struct tgt_point_search_data * tgt_point_data,
-                        struct grid_cell * cell, struct domain * domain) {
-
-   double max_angle = tgt_point_data->circle.inc_angle;
-
-   unsigned j;
-
-   for (j = 0; j < tgt_point_data->num_found_points; ++j)
-      if (tgt_point_data->results[j].distance > max_angle)
-         max_angle = tgt_point_data->results[j].distance;
-
-   struct bounding_circle cell_bnd_circle;
-
-   for (j = 0; j < tgt_point_data->num_cells_to_be_processed; ++j) {
-
-      yac_get_grid_cell2(yac_get_subdomain_grid(*domain,
-         tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].subdomain_id),
-         tgt_point_data->local_cells[j+tgt_point_data->num_processed_cells].local_id,
-         cell, &cell_bnd_circle);
-
-      double curr_angle;
-
-      curr_angle = get_vector_angle(tgt_point_data->circle.base_vector,
-                                        cell_bnd_circle.base_vector) +
-                   cell_bnd_circle.inc_angle;
-
-      if (curr_angle > max_angle) max_angle = curr_angle;
-   }
-
-   for (j = 0; j < tgt_point_data->num_remote_ranks; ++j)
-      if (tgt_point_data->remote_ranks[j].max_distance > max_angle)
-         max_angle = tgt_point_data->remote_ranks[j].max_distance;
-
-   return max_angle;
+  search_data->results[i] = src_point;
+  search_data->num_found_points =
+    MIN(search_data->num_found_points + 1, num_src_per_tgt);
+  search_data->min_cos_angle =
+    search_data->results[search_data->num_found_points-1].cos_angle;
 }
 
 //! searches in the local data for source points
 static void
-nnn_search_local(struct search_data * search_data, unsigned points_idx,
-                 struct domain * domain, struct points *** points,
-                 struct mask *** masks, unsigned num_src_per_tgt,
-                 unsigned use_source_mask, struct communicator * comm) {
+nnn_search_local(struct search_data * search_data,
+                 struct interpolation_method_nnn * method,
+                 struct communicator * comm) {
 
-   unsigned i, j, k, l;
-   struct grid_cell cell;
 
-   yac_init_grid_cell(&cell);
+  unsigned buffer_size = MIN(search_data->num_tgt_points_to_interpolate, 1024);
+  double * tgt_coordinates_x = malloc(buffer_size * sizeof(*tgt_coordinates_x));
+  double * tgt_coordinates_y = malloc(buffer_size * sizeof(*tgt_coordinates_y));
 
-   unsigned num_subdomains = yac_get_num_subdomains(domain);
+  unsigned num_subdomains = yac_get_num_subdomains(method->domain);
 
-   unsigned * local_cell_ids = NULL;
-   unsigned local_cell_ids_array_size = 0;
-   unsigned num_cell_ids = 0;
+  double * cos_angles = NULL;
+  unsigned cos_angles_array_size = 0;
+  unsigned * local_point_ids = NULL;
+  unsigned local_point_ids_array_size = 0;
+  unsigned * num_local_point_ids =
+    malloc(MIN(search_data->num_tgt_points_to_interpolate, 1024) *
+           sizeof(*num_local_point_ids));
 
-   enum yac_location location = points[0][points_idx]->location;
+  union {
+    int const * one_sub;
+    int const ** n_sub;
+  } global_ids;
 
-   int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
+  enum yac_location location = method->points[0][method->points_idx]->location;
+  if (num_subdomains == 1) {
+    global_ids.one_sub = yac_get_global_ids(method->domain, 0, location);
+  } else {
+    global_ids.n_sub = malloc(num_subdomains * sizeof(*(global_ids.n_sub)));
+    for (unsigned i = 0; i < num_subdomains; ++i)
+      global_ids.n_sub[i] = yac_get_global_ids(method->domain, i, location);
+  }
 
-   // for all target points
-   for (i = 0; i < search_data->num_tgt_points_to_interpolate; ++i) {
+  unsigned num_interations =
+    (search_data->num_tgt_points_to_interpolate + 1023) / 1024;
+  for (unsigned i = 0; i < num_interations; ++i) {
 
-      if ((i % 1024) == 0) yac_comm_check(comm);
+    unsigned num_tgt_points =
+      MIN(1024, search_data->num_tgt_points_to_interpolate - i * 1024);
 
-      struct tgt_point_search_data * curr_tgt_point_data;
+    struct tgt_point_search_data * curr_tgt_point_data =
+      search_data->tgt_point_data + i * 1024;
 
-      curr_tgt_point_data = search_data->tgt_point_data + i;
+    yac_comm_check(comm);
 
-      // get the bounding circle of the previous call to
-      // nnn_search_local for this target points
+    for (unsigned j = 0; j < num_tgt_points; ++j) {
+      tgt_coordinates_x[j] = curr_tgt_point_data[j].coordinate_x;
+      tgt_coordinates_y[j] = curr_tgt_point_data[j].coordinate_y;
+    }
 
-      do { // for as long as there are source points that need to be checked
+    yac_point_sphere_part_search_NNN(
+      method->non_halo_point_search, num_tgt_points, tgt_coordinates_x,
+      tgt_coordinates_y, method->n, &cos_angles, &cos_angles_array_size,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
-         // compute the search range for the current iteration
-         curr_tgt_point_data->circle.inc_angle =
-            get_max_search_distance(curr_tgt_point_data, &cell, domain);
+    for (unsigned j = 0, result_offset = 0; j < num_tgt_points; ++j) {
 
-         // get cells that overlap with bounding circle but are not yet in
-         // the list of cell to be checked
+      struct tgt_point_results * results =
+        malloc(MAX(num_local_point_ids[j], method->n) * sizeof(*results));
 
-         unsigned num_cells = curr_tgt_point_data->num_processed_cells +
-                              curr_tgt_point_data->num_cells_to_be_processed;
+      // if there is only one subdomain
+      if (num_subdomains == 1) {
 
-         for (j = 0; j < num_subdomains; ++j) {
+        for (unsigned k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
+          unsigned local_id =
+            method->non_halo_local_ids[local_point_ids[result_offset]];
+          results[k].cos_angle = cos_angles[result_offset];
+          results[k].global_id = global_ids.one_sub[local_id];
+          results[k].is_local = 1;
+          results[k].data.local.local_id = local_id;
+          results[k].data.local.subdomain_id = 0;
+        }
+      } else {
 
-            struct grid * grid;
-            int const * global_ids;
+        for (unsigned k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
+          unsigned local_id = local_point_ids[result_offset];
+          unsigned subdomain_id;
+          for (
+            subdomain_id = 0; (subdomain_id < num_subdomains) && (local_id >=
+            method->num_non_halo_local_ids_per_subdomain_prefix[subdomain_id]);
+            ++subdomain_id);
+          local_id = method->non_halo_local_ids[local_id];
+          results[k].cos_angle = cos_angles[result_offset];
+          results[k].global_id = global_ids.n_sub[subdomain_id][local_id];
+          results[k].is_local = 1;
+          results[k].data.local.local_id = local_id;
+          results[k].data.local.subdomain_id = subdomain_id;
+        }
+      }
 
-            grid = yac_get_subdomain_grid(*domain, j);
-            global_ids = yac_get_global_ids(domain, j, CELL);
+      // sort results first by angle then by global id
+      qsort(results, num_local_point_ids[j], sizeof(*results),
+            compare_results);
 
-            yac_get_matching_grid_cells(grid, curr_tgt_point_data->circle, NULL,
-                                        0, &local_cell_ids, &local_cell_ids_array_size,
-                                        &num_cell_ids, 0);
+      curr_tgt_point_data[j].results = results;
+      curr_tgt_point_data[j].num_found_points =
+        MIN(num_local_point_ids[j], method->n);
+      if (curr_tgt_point_data[j].num_found_points == method->n)
+        curr_tgt_point_data[j].min_cos_angle =
+          curr_tgt_point_data[j].results[method->n-1].cos_angle;
+    }
+  }
 
-            for (k = 0; k < num_cell_ids; ++k) {
-
-               for (l = 0; l < num_cells; ++l)
-                  if (global_ids[local_cell_ids[k]] ==
-                      curr_tgt_point_data->local_cells[l].global_id)
-                     break;
-
-               // if the cell is not already in the list
-               if (l == num_cells) {
-
-                  ENSURE_ARRAY_SIZE(curr_tgt_point_data->local_cells,
-                                    curr_tgt_point_data->local_cells_array_size,
-                                    num_cells+1);
-
-                  curr_tgt_point_data->local_cells[num_cells].local_id = local_cell_ids[k];
-                  curr_tgt_point_data->local_cells[num_cells].subdomain_id = j;
-                  curr_tgt_point_data->local_cells[num_cells].global_id = global_ids[local_cell_ids[k]];
-                  curr_tgt_point_data->num_cells_to_be_processed++;
-                  num_cells++;
-               }
-            }
-         }
-
-         // for all cells that need to be checked
-         for (j = curr_tgt_point_data->num_processed_cells; j < num_cells; ++j) {
-
-            struct grid * grid;
-            unsigned subdomain_id;
-
-            subdomain_id = curr_tgt_point_data->local_cells[j].subdomain_id;
-            grid = yac_get_subdomain_grid(*domain, subdomain_id);
-
-            unsigned num_data_points = get_num_cell_data_points(grid,
-               curr_tgt_point_data->local_cells[j].local_id, location);
-
-            unsigned const * local_point_idx = get_local_point_ids(grid,
-               &(curr_tgt_point_data->local_cells[j].local_id), location);
-
-            int const * global_ids = yac_get_global_ids(domain, subdomain_id,
-                                                    location);
-
-            unsigned rank;
-
-            for (k = 0; k < num_data_points; ++k) {
-
-               double lonlat[2], xyz[3];
-
-               yac_get_point_coordinates(points[subdomain_id][points_idx],
-                                     local_point_idx[k], lonlat);
-
-               LLtoXYZ(lonlat[0], lonlat[1], xyz);
-
-               struct tgt_point_results src_point;
-
-               src_point.distance = get_vector_angle(xyz, curr_tgt_point_data->circle.base_vector);
-               src_point.global_id = global_ids[local_point_idx[k]];
-
-               struct mask * mask;
-
-               if (masks != NULL)
-                  mask = masks[subdomain_id][points_idx];
-               else
-                  mask = NULL;
-
-               // if the point is masked and if we have to ignore masked points
-               if (mask != NULL && mask->mask[local_point_idx[k]] && use_source_mask) continue;
-
-               // if current point is a halo point
-               if (yac_is_halo_value(domain, subdomain_id, location,
-                                 local_point_idx[k], &rank)) {
-
-                  src_point.is_local = 0;
-                  src_point.data.remote.rank = rank;
-               } else {
-                  src_point.is_local = 1;
-                  src_point.data.local.local_id = local_point_idx[k];
-                  src_point.data.local.subdomain_id = subdomain_id;
-               }
-
-               // add distances to results if they "fit"
-               add_src_point_to_results(src_point, curr_tgt_point_data, num_src_per_tgt);
-            }
-
-            // if current cell is halo cell
-            if (yac_is_halo_value(domain, subdomain_id, CELL,
-                              curr_tgt_point_data->local_cells[j].local_id, &rank)) {
-
-               // if the point is halo point in one local subdomain and belongs to a
-               // cell of another local subdomain, then the cell of the other subdomain
-               // will be checked as well, therefore we do not need to consider this
-               // point here
-               if (rank != comm_rank) {
-
-                  for (l = 0; l < curr_tgt_point_data->num_no_search_forward_ranks; ++l)
-                     if (rank == curr_tgt_point_data->no_search_forward_ranks[l])
-                        break;
-
-                  if (l != curr_tgt_point_data->num_no_search_forward_ranks)
-                     continue;
-
-                  for (l = 0; l < curr_tgt_point_data->num_remote_ranks; ++l)
-                     if (rank == curr_tgt_point_data->remote_ranks[l].rank)
-                        break;
-
-                  if (l != curr_tgt_point_data->num_remote_ranks)
-                     continue;
-
-                  ENSURE_ARRAY_SIZE(curr_tgt_point_data->remote_ranks,
-                                    curr_tgt_point_data->remote_ranks_array_size,
-                                    curr_tgt_point_data->num_remote_ranks+1);
-
-                  curr_tgt_point_data->num_remote_ranks++;
-                  curr_tgt_point_data->remote_ranks[l].rank = rank;
-                  curr_tgt_point_data->remote_ranks[l].max_distance = 0;
-               }
-            }
-         }
-
-         // if enough points have been found
-         if (curr_tgt_point_data->num_found_points == num_src_per_tgt) {
-
-            curr_tgt_point_data->num_processed_cells +=
-               curr_tgt_point_data->num_cells_to_be_processed;
-            curr_tgt_point_data->num_cells_to_be_processed = 0;
-
-         } else {
-
-            // add neighbour cells of all cells that have just been processes
-            add_neighbours(curr_tgt_point_data, domain);
-         }
-
-      } while (curr_tgt_point_data->num_cells_to_be_processed > 0);
-   }
-
-   yac_free_grid_cell(&cell);
-   free(local_cell_ids);
+  free(local_point_ids);
+  free(cos_angles);
+  free(num_local_point_ids);
+  if (num_subdomains > 1) free(global_ids.n_sub);
+  free(tgt_coordinates_y);
+  free(tgt_coordinates_x);
 }
 
-/**
- * pack all information on a target point that is required by a remote
- * process to perform a forwarded search
- */
 static void
-pack_tgt_search_request(struct tgt_point_search_data * point_data,
-                        void ** buffer, int * curr_buffer_size,
-                        int * position, struct communicator * comm) {
+pack_and_send_search_request(struct intermediate_method_data * data,
+                             struct request_record * records,
+                             unsigned num_records) {
 
-   unsigned num_no_search_forward_ranks =
-     MAX(point_data->num_no_search_forward_ranks, 1) +
-     point_data->num_remote_ranks;
+  struct interpolation_method_nnn * method =
+    (struct interpolation_method_nnn*)(data->method_stack[0]);
+  struct communicator * comm = yac_get_domain_comm(method->domain);
 
-   unsigned i;
+  char * send_buffer = NULL;
+  unsigned send_buffer_array_size = 0;
 
-   char * buffer_;
-   int buffer_size;
+  // for all entries in records
+  for (unsigned i = 0; i < num_records; ++i) {
 
-   buffer_ = (char *)*buffer;
+    if (records[i].num_global_ids == 0) continue;
 
-   buffer_size  = yac_comm_pack_size(3, COMM_DBLE, comm);
-   buffer_size += yac_comm_pack_size(1, COMM_INT, comm);
-   buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
-   buffer_size += yac_comm_pack_size(num_no_search_forward_ranks, COMM_INT, comm);
-   buffer_size += yac_comm_pack_size(1, COMM_UINT, comm);
-   buffer_size += yac_comm_pack_size(point_data->num_found_points, COMM_DBLE, comm);
-   buffer_size += yac_comm_pack_size(point_data->num_found_points, COMM_INT, comm);
-   buffer_size += yac_comm_pack_size(point_data->num_found_points, COMM_INT, comm);
+    unsigned num_points = records[i].num_global_ids;
+    unsigned send_buffer_size =
+      yac_comm_pack_size(3 * num_points, COMM_DBLE, comm) + // coordinate_x +
+                                                            // coordinate_y +
+                                                            // min_cos_angle
+      yac_comm_pack_size(1 * num_points, COMM_INT, comm);   // global_id
+    int position = 0;
 
-   ENSURE_ARRAY_SIZE(buffer_, *curr_buffer_size, *position + buffer_size);
+    ENSURE_ARRAY_SIZE(send_buffer, send_buffer_array_size, send_buffer_size);
 
-   yac_comm_pack(&(point_data->circle.base_point[0]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&(point_data->circle.base_point[1]), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&(point_data->circle.inc_angle), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&(point_data->global_id), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-   yac_comm_pack(&num_no_search_forward_ranks, 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
-   if (point_data->num_no_search_forward_ranks == 0) {
-     int comm_rank = yac_get_comm_rank(comm);
-     yac_comm_pack(&comm_rank, 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-   } else {
-     yac_comm_pack(point_data->no_search_forward_ranks, point_data->num_no_search_forward_ranks, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-   }
-   for (i = 0; i < point_data->num_remote_ranks; ++i)
-     yac_comm_pack(&(point_data->remote_ranks[i].rank), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
+    for (unsigned j = 0, k = 0; j < num_points; ++j) {
 
-   int comm_rank = yac_get_comm_rank(comm);
+      while (data->search_data.tgt_point_data[k].global_id !=
+             records[i].global_ids[j]) ++k;
 
-   // pack the current results
-   yac_comm_pack(&(point_data->num_found_points), 1, COMM_UINT, buffer_, *curr_buffer_size, position, comm);
-   for (i = 0; i < point_data->num_found_points; ++i) {
-      yac_comm_pack(&(point_data->results[i].distance), 1, COMM_DBLE, buffer_, *curr_buffer_size, position, comm);
-      yac_comm_pack(&(point_data->results[i].global_id), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-      if (point_data->results[i].is_local)
-         yac_comm_pack(&comm_rank, 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-      else
-         yac_comm_pack(&(point_data->results[i].data.remote.rank), 1, COMM_INT, buffer_, *curr_buffer_size, position, comm);
-   }
+      yac_comm_pack(&(data->search_data.tgt_point_data[k].global_id), 1,
+                    COMM_INT, send_buffer, send_buffer_size, &position, comm);
+      yac_comm_pack(&(data->search_data.tgt_point_data[k].coordinate_x), 1,
+                    COMM_DBLE, send_buffer, send_buffer_size, &position, comm);
+      yac_comm_pack(&(data->search_data.tgt_point_data[k].coordinate_y), 1,
+                    COMM_DBLE, send_buffer, send_buffer_size, &position, comm);
+      yac_comm_pack(&(data->search_data.tgt_point_data[k].min_cos_angle), 1,
+                    COMM_DBLE, send_buffer, send_buffer_size, &position, comm);
+    }
 
-   *buffer = buffer_;
+    data->search_data.num_open_remote_requests++;
+
+    unsigned header[3] = {SEARCH_REQUEST_MSG_TYPE, position, num_points};
+
+    // send header (does not contain data, just informs other process about
+    //              pending message)
+    yac_comm_bsend(header, 3, COMM_UINT, records[i].rank,
+                   method->tags.results_or_search_request_header, comm);
+
+    // send message
+    yac_comm_bsend(send_buffer, position, COMM_PACKED, records[i].rank,
+                   method->tags.search_request, comm);
+  }
+
+  free(send_buffer);
 }
 
-//! unpacks results received from another process that performed a forwarded search
+static int
+compare_request_records(const void * a, const void * b) {
+
+  return (((struct request_record*)a)->rank -
+          ((struct request_record*)b)->rank);
+}
+
+//! unpacks results received from another process that performed a search
 static void
-unpack_results(void * buffer, unsigned buffer_size, int * position,
+unpack_results(void * buffer, unsigned buffer_size,
                struct interpolation_method_nnn * method,
-               struct search_data * search_data, int remote_rank,
-               struct communicator * comm) {
+               struct intermediate_method_data * data,
+               struct request_record ** records, unsigned * num_records,
+               int remote_rank, struct communicator * comm) {
 
-   unsigned i, j, k, l;
+  int position = 0;
 
-   unsigned num_remote_tgt_points; // number of target points for which we
-                                   // have received search results
+  unsigned num_remote_rank;
+  yac_comm_unpack(buffer, buffer_size, &position, &num_remote_rank, 1,
+                  COMM_UINT, comm);
+  *num_records = num_remote_rank;
 
-   yac_comm_unpack(buffer, buffer_size, position, &num_remote_tgt_points, 1,
-                   COMM_UINT, comm);
+  *records = malloc(num_remote_rank * sizeof(**records));
 
-   struct tgt_point_results src_point;
+  for (unsigned i = 0; i < num_remote_rank; ++i) {
 
-   src_point.is_local = 0;
+    struct request_record record;
 
-   for (i = 0, j = 0; i < num_remote_tgt_points; ++i) {
+    // unpack data
+    yac_comm_unpack(buffer, buffer_size, &position, &(record.rank), 1,
+                    COMM_UINT, comm);
+    yac_comm_unpack(buffer, buffer_size, &position, &(record.num_global_ids), 1,
+                    COMM_UINT, comm);
+    record.global_ids_array_size = record.num_global_ids;
+    if (record.num_global_ids > 0) {
+      record.global_ids = malloc(record.num_global_ids *
+                                 sizeof(*(record.global_ids)));
+      yac_comm_unpack(buffer, buffer_size, &position, record.global_ids,
+                      record.num_global_ids, COMM_INT, comm);
+    } else {
+      record.global_ids = NULL;
+    }
 
-      int global_id;
-      unsigned num_found_src_points;
-      double circle_angle;
+    // check whether we already sent the current data to the respective rank
+    unsigned j;
+    for (j = 0; j < data->num_request_records; ++j)
+      if (data->request_records[j].rank == record.rank) break;
 
-      yac_comm_unpack(buffer, buffer_size, position, &global_id, 1, COMM_INT, comm);
-      yac_comm_unpack(buffer, buffer_size, position, &num_found_src_points, 1,
-                      COMM_UINT, comm);
-      yac_comm_unpack(buffer, buffer_size, position, &circle_angle, 1, COMM_DBLE, comm);
+    if (j == data->num_request_records) {
 
-      while ((j < search_data->num_tgt_points_to_interpolate) &&
-             (search_data->tgt_point_data[j].global_id != global_id)) ++j;
+      data->request_records = realloc(data->request_records,
+                                      (data->num_request_records + 1) *
+                                      sizeof(*(data->request_records)));
 
-      if (j >= search_data->num_tgt_points_to_interpolate)
-         yac_internal_abort_message("ERROR (unpack_results): did not find target point for"
-                                    " which results were received\n", __FILE__, __LINE__);
+      data->request_records[data->num_request_records] = record;
+      data->request_records[data->num_request_records].global_ids =
+        malloc(record.num_global_ids * sizeof(*(record.global_ids)));
+      memcpy(data->request_records[data->num_request_records].global_ids,
+             record.global_ids, record.num_global_ids *
+             sizeof(*(record.global_ids)));
+      data->num_request_records++;
 
-      for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
-         if (search_data->tgt_point_data[j].remote_ranks[k].rank == remote_rank) {
-            search_data->tgt_point_data[j].remote_ranks[k].max_distance = circle_angle;
-            break;
-         }
+    } else {
 
-      for (k = 0; k < num_found_src_points; ++k) {
+      ENSURE_ARRAY_SIZE(data->request_records[j].global_ids,
+                        data->request_records[j].global_ids_array_size,
+                        data->request_records[j].num_global_ids +
+                        record.num_global_ids);
 
-         yac_comm_unpack(buffer, buffer_size, position, &(src_point.distance), 1,
-                         COMM_DBLE, comm);
-         yac_comm_unpack(buffer, buffer_size, position, &(src_point.global_id), 1,
-                         COMM_INT, comm);
-         yac_comm_unpack(buffer, buffer_size, position, &(src_point.data.remote.rank), 1,
-                        COMM_INT, comm);
+      unsigned m = 0, sort_flag = 0;
+      for (unsigned k = 0, l = 0; k < record.num_global_ids; ++k) {
 
-         add_src_point_to_results(src_point, search_data->tgt_point_data+j, method->n);
+        while ((l < data->request_records[j].num_global_ids) &&
+               (data->request_records[j].global_ids[l] < record.global_ids[k]))
+          ++l;
+
+        if ((l == data->request_records[j].num_global_ids) ||
+            (data->request_records[j].global_ids[l] != record.global_ids[k])) {
+          data->request_records[j].global_ids[l++] = record.global_ids[k];
+          data->request_records[j].num_global_ids++;
+          sort_flag = 1;
+          if (m != k) record.global_ids[m] = record.global_ids[k];
+          m++;
+        } else if (data->request_records[j].global_ids[l] !=
+                   record.global_ids[k]) {
+          if (m != k) record.global_ids[m] = record.global_ids[k];
+          m++;
+        }
       }
+      record.num_global_ids = m;
 
-      unsigned num_remote_ranks;
+      if (sort_flag) qsort(data->request_records[j].global_ids,
+                           data->request_records[j].num_global_ids,
+                           sizeof(*(data->request_records[j].global_ids)),
+                           compare_int);
+    }
 
-      yac_comm_unpack(buffer, buffer_size, position, &num_remote_ranks, 1,
-                      COMM_UINT, comm);
-      for (k = 0; k < num_remote_ranks; ++k) {
+    (*records)[i] = record;
+  }
 
-         ENSURE_ARRAY_SIZE(search_data->tgt_point_data[j].remote_ranks,
-                           search_data->tgt_point_data[j].remote_ranks_array_size,
-                           search_data->tgt_point_data[j].num_remote_ranks+1);
+  qsort(*records, *num_records, sizeof(**records), compare_request_records);
 
-         int rank;
-         double max_distance;
+  struct tgt_point_results src_point;
+  src_point.is_local = 0;
+  src_point.data.remote.rank = remote_rank;
 
-         yac_comm_unpack(buffer, buffer_size, position, &rank, 1, COMM_INT, comm);
-         yac_comm_unpack(buffer, buffer_size, position, &max_distance, 1, COMM_DBLE, comm);
+  unsigned j = 0;
 
-         for (l = 0; l < search_data->tgt_point_data[j].num_remote_ranks; ++l)
-            if (search_data->tgt_point_data[j].remote_ranks[l].rank == rank) {
-               search_data->tgt_point_data[j].remote_ranks[l].max_distance = max_distance;
-               break;
-            }
+  while (position < buffer_size) {
 
-         if (l == search_data->tgt_point_data[j].num_remote_ranks) {
+    int global_id;
+    unsigned num_found_src_points;
 
-            search_data->tgt_point_data[j].remote_ranks[l].rank = rank;
-            search_data->tgt_point_data[j].remote_ranks[l].max_distance = max_distance;
-            search_data->tgt_point_data[j].num_remote_ranks++;
-         }
-      }
-   }
-}
+    yac_comm_unpack(buffer, buffer_size, &position, &global_id, 1, COMM_INT,
+                    comm);
+    yac_comm_unpack(buffer, buffer_size, &position, &num_found_src_points, 1,
+                    COMM_UINT, comm);
 
-static void
-pack_search_data_reference(struct search_data * search_data,
-                           void ** buffer, int * curr_buffer_size,
-                           int * position, struct communicator * comm) {
+    while ((j < data->search_data.num_tgt_points_to_interpolate) &&
+           (data->search_data.tgt_point_data[j].global_id != global_id)) ++j;
 
-   char * buffer_ = (char*)*buffer;
-                                       
-   ENSURE_ARRAY_SIZE(buffer_, *curr_buffer_size, *position +
-                     yac_comm_pack_size(1, COMM_UINT, comm));
+    if (j >= data->search_data.num_tgt_points_to_interpolate)
+      yac_internal_abort_message("ERROR (unpack_results): did not find target "
+                                 "point for which results were received\n",
+                                 __FILE__, __LINE__);
 
-   unsigned search_data_reference = yac_pointer_to_unique_id(search_data);
+    for (unsigned k = 0; k < num_found_src_points; ++k) {
 
-   yac_comm_pack(&search_data_reference, 1, COMM_UINT, buffer_, *curr_buffer_size,
-                 position, comm);
+       yac_comm_unpack(buffer, buffer_size, &position, &(src_point.cos_angle),
+                       1, COMM_DBLE, comm);
+       yac_comm_unpack(buffer, buffer_size, &position, &(src_point.global_id),
+                       1, COMM_INT, comm);
 
-   *buffer = buffer_;
+       add_src_point_to_results(src_point, data->search_data.tgt_point_data+j,
+                                method->n);
+    }
+  }
 }
 
 /**
@@ -1399,29 +1147,31 @@ static void
 free_search_data(struct search_data * search_data) {
 
    if (search_data->num_open_remote_requests != 0)
-      yac_internal_abort_message("ERROR (free_search_data): search_data still has open requests",
-                                 __FILE__, __LINE__);
+      yac_internal_abort_message(
+         "ERROR (free_search_data): search_data still has open requests",
+         __FILE__, __LINE__);
 
    unsigned i;
 
-   for (i = 0; i < search_data->num_tgt_points; ++i) {
-
+   for (i = 0; i < search_data->num_tgt_points; ++i)
       free(search_data->tgt_point_data[i].results);
-      free(search_data->tgt_point_data[i].local_cells);
-      free(search_data->tgt_point_data[i].remote_ranks);
-      free(search_data->tgt_point_data[i].no_search_forward_ranks);
-   }
 
    free(search_data->tgt_point_data);
-   free(search_data);
+}
+
+static void
+request_records_delete(struct request_record * records, unsigned n) {
+
+  for (unsigned i = 0; i < n; ++i) free(records[i].global_ids);
+  free(records);
 }
 
 static void
 free_intermediate_method_data(struct intermediate_method_data * data) {
 
-   // this works because search_data is the first object in data...I know it is
-   // a little hack
-   free_search_data((struct search_data *)data);
+   request_records_delete(data->request_records, data->num_request_records);
+   free_search_data(&(data->search_data));
+   free(data);
 }
 
 /**
@@ -1550,11 +1300,13 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
    double * weights;
    unsigned * num_src_per_tgt_array;
    unsigned * num_remote_points;
+   double * distances;
 
    weights = malloc(num_interpolated_points * num_src_per_tgt * sizeof(*weights));
    num_src_per_tgt_array = malloc(num_interpolated_points *
                                   sizeof(*num_src_per_tgt_array));
    num_remote_points = calloc(num_pointsets, sizeof(*num_remote_points));
+   distances = malloc(num_src_per_tgt * sizeof(*distances));
 
    if ( distance_weighted ) {
 
@@ -1564,15 +1316,17 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
                double distance_sum = 0.0;
 
-               for (j = 0; j < tgt_results[i].num_found_points; ++j)
-                 distance_sum += 1.0 / tgt_results[i].results[j].distance;
+               for (j = 0; j < num_src_per_tgt; ++j) {
+                 distances[j] = acos(tgt_results[i].results[j].cos_angle);
+                 distance_sum += 1.0 / distances[j];
+               }
 
                distance_sum = 1.0 / distance_sum;
 
-               for (j = 0; j < tgt_results[i].num_found_points; ++j) {
-                   if ( tgt_results[i].results[j].distance > 0.0 ) {
+               for (j = 0; j < num_src_per_tgt; ++j) {
+                   if ( distances[j] > 0.0 ) {
                        weights[i*num_src_per_tgt+j] =
-                           1.0 / tgt_results[i].results[j].distance * distance_sum;
+                           1.0 / distances[j] * distance_sum;
                    } else {
                        // special case: source and target at same location
                        break;
@@ -1581,9 +1335,9 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
                // special case: source and target at same location
 
-               if ( j < tgt_results[i].num_found_points ) {
+               if ( j < num_src_per_tgt ) {
 
-                   for ( int jj = 0; jj < tgt_results[i].num_found_points; ++jj )
+                   for ( int jj = 0; jj < num_src_per_tgt; ++jj )
                      weights[i*num_src_per_tgt+jj] = 0.0;
 
                    weights[i*num_src_per_tgt+j] = 1.0;
@@ -1591,7 +1345,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
                }
            }
 
-           for (j = tgt_results[i].num_found_points; j < num_src_per_tgt; ++j)
+           for (j = num_src_per_tgt; j < num_src_per_tgt; ++j)
              weights[i*num_src_per_tgt+j] = 0.0;
        }
 
@@ -1602,6 +1356,8 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
        for (i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
          weights[i] = 1.0 / (double)num_src_per_tgt;
    }
+
+   free(distances);
 
    for (i = 0; i < num_interpolated_points; ++i)
       num_src_per_tgt_array[i] = num_src_per_tgt;
@@ -1649,13 +1405,13 @@ finish_barrier_callback(struct communicator * comm,
 
 static void
 retrieve_tgt_point_data(struct tgt_point_search_data * tgt_point_data,
-                        unsigned num_tgt_points, double * x_coordinates,
-                        double * y_coordinates, int * global_ids) {
+                        unsigned num_tgt_points, double * coordinates_x,
+                        double * coordinates_y, int * global_ids) {
 
   for (unsigned i = 0; i < num_tgt_points; ++i) {
     global_ids[i] = tgt_point_data[i].global_id;
-    x_coordinates[i] = tgt_point_data[i].circle.base_point[0];
-    y_coordinates[i] = tgt_point_data[i].circle.base_point[1];
+    coordinates_x[i] = tgt_point_data[i].coordinate_x;
+    coordinates_y[i] = tgt_point_data[i].coordinate_y;
   }
 }
 
@@ -1783,23 +1539,23 @@ finish_nnn_interpolation_cont(void * user_data, int * global_ids_to_mark,
       data->plan_stack[0] = generate_interpolation_plan_nnn(data);
    if (data->plan_stack[0] != NULL) data->plan_stack++;
 
-   // retrieve x_coordinates, y_coordinates and global_ids from tgt_point_data
+   // retrieve coordinates_x, coordinates_y and global_ids from tgt_point_data
    retrieve_tgt_point_data(data->search_data.tgt_point_data,
                            num_interpolated_points +
                            num_not_interpolated_points,
-                           data->x_coordinates, data->y_coordinates,
+                           data->coordinates_x, data->coordinates_y,
                            data->global_ids);
 
    struct interpolation_method ** method_stack     = data->method_stack+1;
    struct interpolation_plan_element ** plan_stack = data->plan_stack;
    unsigned * p_num_interpolated_points            = data->num_interpolated_points+1;
-   double * x_coordinates                          = data->x_coordinates;
-   double * y_coordinates                          = data->y_coordinates;
+   double * coordinates_x                          = data->coordinates_x;
+   double * coordinates_y                          = data->coordinates_y;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
    enum yac_location tgt_location                  = data->tgt_location;
 
-   x_coordinates += *(data->num_interpolated_points);
-   y_coordinates += *(data->num_interpolated_points);
+   coordinates_x += *(data->num_interpolated_points);
+   coordinates_y += *(data->num_interpolated_points);
 
    yac_comm_barrier_callback(method->tags.finished, comm, data,
                              finish_barrier_callback, MSG_PRIO_LOW);
@@ -1807,7 +1563,7 @@ finish_nnn_interpolation_cont(void * user_data, int * global_ids_to_mark,
    // call next interpolation method on stack
    if (*method_stack != NULL)
       (*method_stack)->vtable->do_search(
-         method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
+         method_stack, plan_stack, global_ids, coordinates_x, coordinates_y,
          tgt_location, num_not_interpolated_points, p_num_interpolated_points,
          method->data_request+1);
 }
@@ -1877,76 +1633,37 @@ set_up_recv_results_or_search_request_callback(
                              NULL, MSG_PRIO_HIGH);
 }
 
-// forward declaration of nnn_search_remote, because it is used by
-// recv_results_callback, but recv_results_callback is also required by
-// nnn_search_remote
 static int
 nnn_search_remote(struct intermediate_method_data * data,
-                  struct search_data * search_data);
+                  struct search_data * search_data,
+                  struct request_record * request_records,
+                  unsigned orig_rank);
 
 
 static void
 recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                            void * user_data) {
 
-   struct intermediate_method_data * data;
-   struct interpolation_method_nnn * method;
-
-   data = (struct intermediate_method_data *)user_data;
-   method = (struct interpolation_method_nnn *)(data->method_stack[0]);
+   struct intermediate_method_data * data =
+      (struct intermediate_method_data *)user_data;
+   struct interpolation_method_nnn * method =
+      (struct interpolation_method_nnn *)(data->method_stack[0]);
 
    void * recv_buffer = msg.buffer;
    unsigned recv_buffer_size = msg.count;
-   int position = 0;
-
-   unsigned search_data_reference;
-
-   // unpack search_data_reference;
-   yac_comm_unpack(recv_buffer, recv_buffer_size, &position, &search_data_reference, 1,
-                   COMM_UINT, comm);
-
-   struct search_data * search_data =
-      yac_unique_id_to_pointer(search_data_reference);
 
    // unpack the results
-   unpack_results(recv_buffer, recv_buffer_size, &position, method, search_data,
-                  msg.src_rank, comm);
+   struct request_record * records = NULL;
+   unsigned num_records = 0;
+   unpack_results(recv_buffer, recv_buffer_size, method, data, &records,
+                  &num_records, msg.src_rank, comm);
 
-   // if some results are still missing
-   if (search_data->num_open_remote_requests-- <= 1) {
+   pack_and_send_search_request(data, records, num_records);
+   request_records_delete(records, num_records);
 
-
-      // local search
-      nnn_search_local(search_data, method->points_idx, method->domain,
-                       method->points, method->masks, method->n,
-                       method->use_source_mask, comm);
-
-      int request_flag;
-
-      // search again remotely if necessary
-      request_flag = nnn_search_remote(data, search_data);
-
-      // if the origin of the forwarded search was not the local process
-      if (search_data->orig_rank != -1) {
-
-         // if no search was forwarded
-         if (!request_flag) {
-
-            // send results to origin of forwarded search
-            send_forward_search_results(search_data, method, comm);
-
-            free_search_data(search_data);
-         }
-      } else {
-
-         // if there are no more open requests
-         if (data->search_data.num_open_remote_requests == 0) {
-
-            // everything is finished
-            finish_nnn_interpolation(data);
-         }
-      }
-   }
+   // if all results have been received
+   if (data->search_data.num_open_remote_requests-- == 1)
+      finish_nnn_interpolation(data);
 
    // set up new request
    set_up_recv_results_or_search_request_callback(method, data);
@@ -1973,99 +1690,83 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
                           recv_results_cont_callback, NULL, MSG_PRIO_HIGH);
 }
 
+static int compare_uint (const void * a, const void * b) {
+  return ( *(unsigned*)a - *(unsigned*)b );
+}
+
+static inline void
+add_global_id_to_request_record(struct request_record * record, int global_id) {
+
+  ENSURE_ARRAY_SIZE(record->global_ids, record->global_ids_array_size,
+                    record->num_global_ids + 1);
+
+  record->global_ids[record->num_global_ids++] = global_id;
+}
+
 /**
- * forwards search requests to other source processes, if necessary
+ * checks whether there may be better source points on neighbouring processes
  */
 static int
 nnn_search_remote(struct intermediate_method_data * data,
-                  struct search_data * search_data) {
+                  struct search_data * search_data,
+                  struct request_record * request_records,
+                  unsigned orig_rank) {
 
-   int request_flag = 0;
+  struct interpolation_method_nnn * method =
+    (struct interpolation_method_nnn*)(data->method_stack[0]);
+  struct tgt_point_search_data * tgt_point_data = search_data->tgt_point_data;
+  unsigned n = method->n;
 
-   struct interpolation_method_nnn * method;
-   struct communicator * comm;
+  // for each target point
+  for (unsigned i = 0; i < search_data->num_tgt_points_to_interpolate; ++i) {
 
-   method = (struct interpolation_method_nnn*)(data->method_stack[0]);
-   comm = yac_get_domain_comm(method->domain);
+    // if there are not enough results for the current target point 
+    if (tgt_point_data[i].num_found_points < n) {
 
-   unsigned comm_size, comm_rank;
+      for (unsigned j = 0; j < method->num_domain_neighbours; ++j)
+        if (method->domain_neighbour_ranks[j] != orig_rank)
+          add_global_id_to_request_record(
+            request_records + j, tgt_point_data[i].global_id);
+    } else {
 
-   comm_size = yac_get_comm_size(comm);
-   comm_rank = yac_get_comm_rank(comm);
+      // get maximum search distance
+      struct reduced_bounding_circle circle;
+      LLtoXYZ(tgt_point_data[i].coordinate_x, tgt_point_data[i].coordinate_y,
+              circle.base_vector);
+      circle.cos_inc_angle = tgt_point_data[i].min_cos_angle;
 
-   unsigned i, j, k, l;
+      // determine which neighbours have to receive a search request
+      for (unsigned j = 0; j < method->num_domain_neighbours; ++j) {
 
-   void * send_buffer = NULL;
-   int send_buffer_size = 0;
+        if (method->domain_neighbour_ranks[j] == orig_rank) continue;
 
-   // for all other processes
-   for (i = 0; i < comm_size; ++i) {
-
-      if (i == comm_rank) continue;
-
-      int position = 0;
-      unsigned num_tgt_points_to_send = 0;
-
-      for (j = 0; j < search_data->num_tgt_points_to_interpolate; ++j) {
-
-         // check whether there are remote ranks for this process
-         if (search_data->tgt_point_data[j].num_remote_ranks == 0)
-            continue;
-
-         // check whether we need information for the current point from the
-         // current rank
-         for (k = 0; k < search_data->tgt_point_data[j].num_remote_ranks; ++k)
-            if (i == search_data->tgt_point_data[j].remote_ranks[k].rank)
-              break;
-
-         if (k == search_data->tgt_point_data[j].num_remote_ranks)
-           continue;
-
-         // check if we already have the results from the current in a range
-         // bigger or equal to the current bounding_circle extent
-         if (search_data->tgt_point_data[j].circle.inc_angle <=
-             search_data->tgt_point_data[j].remote_ranks[k].max_distance)
-            continue;
-
-         // check whether the current rank is excluded from search forwarding
-         for (k = 0; k < search_data->tgt_point_data[j].num_no_search_forward_ranks; ++k)
-            if (i == search_data->tgt_point_data[j].no_search_forward_ranks[k]) break;
-         if (k != search_data->tgt_point_data[j].num_no_search_forward_ranks)
-            continue;
-
-         num_tgt_points_to_send++;
-
-         pack_tgt_search_request(search_data->tgt_point_data+j,
-                                 &send_buffer, &send_buffer_size, &position, comm);
+        // if the current neighbour has halo points in the bounding circle
+        if (yac_point_sphere_part_search_bnd_circle_contains_points(
+              method->halo_point_search[j], circle))
+          add_global_id_to_request_record(
+            request_records + j, tgt_point_data[i].global_id);
       }
+    }
+  }
 
-      if (position > 0) {
+  for (unsigned i = 0; i < method->num_domain_neighbours; ++i)
+    if (request_records[i].num_global_ids > 0) return 1;
+  return 0;
+}
 
-         // attach reference to the search_data object to the message
-         pack_search_data_reference(search_data, &send_buffer, &send_buffer_size,
-                                    &position, comm);
+static struct request_record *
+request_records_new(unsigned n, unsigned * ranks) {
 
-         // send message
-         yac_comm_bsend(send_buffer, position, COMM_PACKED, i, method->tags.search_request,
-                        comm);
+  struct request_record * records = malloc(n * sizeof(*records));
 
-         unsigned header[3] = {SEARCH_REQUEST_MSG_TYPE, position, num_tgt_points_to_send};
+  for (unsigned i = 0; i < n; ++i) {
+    records[i].rank = ranks[i];
+    records[i].global_ids = NULL;
+    records[i].global_ids_array_size = 0;
+    records[i].num_global_ids = 0;
+  }
 
-         // send header (does not contain data, just informs other process about
-         //              pending message)
-         yac_comm_bsend(header, 3, COMM_UINT, i,
-                        method->tags.results_or_search_request_header, comm);
-
-         request_flag = 1;
-
-         // set up recv callback for results
-         search_data->num_open_remote_requests++;
-      }
-   }
-
-   free(send_buffer);
-
-   return request_flag;
+  return records;
 }
 
 static void
@@ -2085,27 +1786,26 @@ receive_search_request_cont_callback(struct communicator * comm,
 
    int position = 0;
 
-   struct search_data * search_data = malloc(1 * sizeof(*search_data));
+   struct search_data search_data;
 
-   search_data->orig_rank = msg.src_rank;
    unpack_tgt_search_request(msg.buffer, msg.count, &position, num_tgt_points,
-                             method->domain, method->n, search_data, comm);
+                             method->domain, method->n, &search_data, comm);
 
    // local search
-   nnn_search_local(search_data, method->points_idx, method->domain,
-                    method->points, method->masks, method->n,
-                    method->use_source_mask, comm);
+   nnn_search_local(&search_data, method, comm);
 
-   int request_flag;
+   struct request_record * records =
+      request_records_new(method->num_domain_neighbours,
+                          method->domain_neighbour_ranks);
 
-   // forward search request to other processes if necessary
-   request_flag = nnn_search_remote(data, search_data);
+   // check whether there may be better source points on neighbouring processes
+   nnn_search_remote(data, &search_data, records, msg.src_rank);
 
-   // return results if no search request was forwarded
-   if (!request_flag) {
-      send_forward_search_results(search_data, method, comm);
-      free_search_data(search_data);
-   }
+   // pack and send the results of the local and remote search
+   pack_and_send_results(records, &search_data, method, msg.src_rank, comm);
+   free_search_data(&search_data);
+
+   request_records_delete(records, method->num_domain_neighbours);
 
    // set up new request
    set_up_recv_results_or_search_request_callback(method, data);
@@ -2172,6 +1872,126 @@ recv_results_or_search_request_callback(struct communicator * comm,
    }
 }
 
+static void
+generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
+
+  unsigned num_subdomains = yac_get_num_subdomains(method->domain);
+  unsigned num_neighbours = method->num_domain_neighbours;
+  unsigned points_idx = method->points_idx;
+  struct mask *** masks = method->masks;
+  struct points *** points = method->points;
+  enum yac_location location = points[0][points_idx]->location;
+
+  // allocate local_ids, coordinates_x, and coordinates_y
+  unsigned * local_ids;
+  double * coordinates_x, * coordinates_y;
+  unsigned total_num_local_ids = 0;
+  {
+    unsigned max_num_local_ids = 0;
+    for (unsigned subdomain_id = 0; subdomain_id < num_subdomains;
+         ++subdomain_id) {
+      unsigned data_size =
+        yac_get_subdomain_data_size(method->domain, subdomain_id, location);
+      if (data_size > max_num_local_ids) max_num_local_ids = data_size;
+      total_num_local_ids += data_size;
+    }
+    local_ids = malloc(max_num_local_ids * sizeof(*local_ids));
+    coordinates_x = malloc(total_num_local_ids * sizeof(*coordinates_x));
+    coordinates_y = malloc(total_num_local_ids * sizeof(*coordinates_y));
+  }
+
+  // generate sphere part point search for all non halo points
+  method->non_halo_local_ids =
+    malloc(total_num_local_ids * sizeof(*(method->non_halo_local_ids)));
+  if (num_subdomains > 1) {
+    method->num_non_halo_local_ids_per_subdomain_prefix =
+      malloc((num_subdomains + 1) *
+             sizeof(*(method->num_non_halo_local_ids_per_subdomain_prefix)));
+  } else {
+    method->num_non_halo_local_ids_per_subdomain_prefix = NULL;
+  }
+  unsigned num_non_masked_points = 0;
+  for (unsigned subdomain_id = 0; subdomain_id < num_subdomains;
+       ++subdomain_id) {
+
+    struct mask * mask = (masks != NULL)?masks[subdomain_id][points_idx]:NULL;
+
+    unsigned num_points =
+      yac_get_subdomain_data_size(method->domain, subdomain_id, location) -
+      yac_get_num_total_halo_points(method->domain, subdomain_id, location);
+
+    // get the local ids for the non halo points of the current subdomain
+    yac_get_non_halo_points(
+      method->domain, subdomain_id, location, NULL, local_ids);
+
+    // get the coordinates for the non halo points
+    unsigned curr_num_non_masked_points = 0;
+    for (unsigned i = 0; i < num_points; ++i) {
+
+      // if the point is masked
+      if ((mask != NULL) && (mask->mask[local_ids[i]])) continue;
+
+      double lonlat[2];
+      yac_get_point_coordinates(
+        points[subdomain_id][points_idx], local_ids[i], lonlat);
+      coordinates_x[num_non_masked_points] = lonlat[0];
+      coordinates_y[num_non_masked_points] = lonlat[1];
+      method->non_halo_local_ids[num_non_masked_points] = local_ids[i];
+      num_non_masked_points++;
+      curr_num_non_masked_points++;
+    }
+    if (method->num_non_halo_local_ids_per_subdomain_prefix != NULL) {
+      method->num_non_halo_local_ids_per_subdomain_prefix[subdomain_id] =
+        curr_num_non_masked_points;
+      if (subdomain_id > 0)
+        method->num_non_halo_local_ids_per_subdomain_prefix[subdomain_id] +=
+          method->num_non_halo_local_ids_per_subdomain_prefix[subdomain_id - 1];
+    }
+  }
+  method->non_halo_point_search =
+    yac_point_sphere_part_search_new(
+      num_non_masked_points, coordinates_x, coordinates_y);
+  if (num_non_masked_points)
+    method->non_halo_local_ids =
+      realloc(method->non_halo_local_ids, num_non_masked_points *
+              sizeof(*(method->non_halo_local_ids)));
+
+  // generate sphere part point search for all halo points
+  method->halo_point_search =
+    malloc(num_neighbours * sizeof(*(method->halo_point_search)));
+  for (unsigned neigh_idx = 0; neigh_idx < num_neighbours; ++neigh_idx) {
+
+    unsigned rank = method->domain_neighbour_ranks[neigh_idx];
+    unsigned num_halo_points = 0;
+
+    for (unsigned subdomain_id = 0;
+        subdomain_id < num_subdomains; ++subdomain_id) {
+
+      // get the local ids for the halo points of the current subdomain and
+      // current domain neighbour
+      unsigned num_points;
+      yac_get_halo_points(method->domain, subdomain_id, location, NULL,
+                          local_ids, &num_points, rank);
+
+      // get the coordinates for the non halo points
+      for (unsigned i = 0; i < num_points; ++i, ++num_halo_points) {
+        double lonlat[2];
+        yac_get_point_coordinates(
+          points[subdomain_id][points_idx], local_ids[i], lonlat);
+        coordinates_x[num_halo_points] = lonlat[0];
+        coordinates_y[num_halo_points] = lonlat[1];
+      }
+    }
+    method->halo_point_search[neigh_idx] =
+      yac_point_sphere_part_search_new(
+        num_halo_points, coordinates_x, coordinates_y);
+  }
+
+  free(coordinates_y);
+  free(coordinates_x);
+  free(local_ids);
+}
+
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
 yac_new_interpolation_method_nnn_mask(struct global_search * search,
@@ -2192,7 +2012,7 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->search = search;
    method->domain = domain;
    method->points = points;
-   method->masks = masks;
+   method->masks = (use_source_mask)?masks:NULL;
    method->num_pointsets = num_pointsets;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;
@@ -2200,6 +2020,11 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
+   yac_get_domain_neighbours(*domain, CELL, &(method->domain_neighbour_ranks),
+                             &(method->num_domain_neighbours));
+   qsort(method->domain_neighbour_ranks, method->num_domain_neighbours,
+         sizeof(*(method->domain_neighbour_ranks)), compare_uint);
+   generate_point_sphere_part_searches(method);
    method->finished = 0;
 
    yac_init_interpolation_method((struct interpolation_method *)method, search);
@@ -2242,98 +2067,6 @@ yac_new_interpolation_method_nnn(struct global_search * search,
 }
 
 /**
- * checks whether every target point has an initial source cell to start the search \n
- * if this is not the case (e.g. it did not fall into a source cell) the routine
- * searches for a source cell that is relatively close using brute force 
- */
-static void
-check_initial_cells(struct search_data * search_data,
-                    struct domain * domain) {
-
-   unsigned i, j, k;
-   unsigned num_missing_cells = 0;
-   unsigned * tgt_point_ids = NULL;
-   unsigned tgt_point_ids_array_size = 0;
-
-   // search for target points that have no matching source cells
-   for (i = 0; i < search_data->num_tgt_points_to_interpolate; ++i) {
-
-      if (search_data->tgt_point_data[i].num_cells_to_be_processed == 0) {
-
-         ENSURE_ARRAY_SIZE(tgt_point_ids, tgt_point_ids_array_size, num_missing_cells + 1);
-         tgt_point_ids[num_missing_cells++] = i;
-      }
-   }
-
-   // if all target points have a matching source cell
-   if (num_missing_cells == 0) return;
-
-   double * max_angle;
-
-   max_angle = malloc(num_missing_cells * sizeof(*max_angle));
-
-   for (i = 0; i < num_missing_cells; ++i)
-      max_angle[i] = -1;
-
-   struct grid_cell cell;
-
-   yac_init_grid_cell(&cell);
-
-   for (i = 0; i < search_data->num_tgt_points; ++i)
-      ENSURE_ARRAY_SIZE(search_data->tgt_point_data[i].local_cells,
-                        search_data->tgt_point_data[i].local_cells_array_size, 1);
-
-   unsigned num_subdomains;
-
-   num_subdomains = yac_get_num_subdomains(domain);
-
-   for (i = 0; i < num_subdomains; ++i) {
-
-      struct grid * subdomain_grid;
-
-      subdomain_grid = yac_get_subdomain_grid(*domain, i);
-
-      unsigned num_grid_cells;
-
-      num_grid_cells = yac_get_num_grid_cells(subdomain_grid);
-
-      int const * global_ids;
-
-      global_ids = yac_get_global_ids(domain, i, CELL);
-
-      for (j = 0; j < num_grid_cells; ++j) {
-
-         struct bounding_circle cell_circle;
-         yac_get_grid_cell2(subdomain_grid, j, &cell, &cell_circle);
-
-         for (k = 0; k < num_missing_cells; ++k) {
-
-            double angle;
-
-            angle = get_vector_angle(
-               search_data->tgt_point_data[tgt_point_ids[k]].circle.base_vector,
-               cell_circle.base_vector);
-
-            if (max_angle[k] == -1 || angle < max_angle[k]) {
-               max_angle[k] = angle;
-               search_data->tgt_point_data[tgt_point_ids[k]].local_cells[0].local_id = j;
-               search_data->tgt_point_data[tgt_point_ids[k]].local_cells[0].subdomain_id = i;
-               search_data->tgt_point_data[tgt_point_ids[k]].local_cells[0].global_id = global_ids[j];
-            }
-         }
-      }
-   }
-
-   for (i = 0; i < num_missing_cells; ++i)
-      if (max_angle[i] >= 0)
-         search_data->tgt_point_data[tgt_point_ids[i]].num_cells_to_be_processed = 1;
-
-   free(max_angle);
-   free(tgt_point_ids);
-   yac_free_grid_cell(&cell);
-}
-
-/**
  * callback routine passed to exchange_results_init by
  * do_search_continue_nnn
  */
@@ -2342,11 +2075,10 @@ do_search_continue_nnn_2(void * user_data,
                          int * global_ids_to_mark,
                          unsigned num_global_ids) {
 
-   struct intermediate_method_data * data;
-   struct interpolation_method_nnn * method_nnn;
-
-   data = (struct intermediate_method_data *)user_data;
-   method_nnn = (struct interpolation_method_nnn*)(data->method_stack[0]);
+   struct intermediate_method_data * data =
+      (struct intermediate_method_data *)user_data;
+   struct interpolation_method_nnn * method_nnn =
+      (struct interpolation_method_nnn*)(data->method_stack[0]);
 
    //-------------------------------------------------------------------
    // mark target points that are interpolated by another source process
@@ -2385,15 +2117,20 @@ do_search_continue_nnn_2(void * user_data,
    //---------------------------------------------------------
    // ensure that every target point has a initial source cell
    //---------------------------------------------------------
-   check_initial_cells(&(data->search_data), method_nnn->domain);
-   
-   nnn_search_local(&(data->search_data), method_nnn->points_idx,
-                    method_nnn->domain, method_nnn->points,
-                    method_nnn->masks, method_nnn->n,
-                    method_nnn->use_source_mask,
+   nnn_search_local(&(data->search_data), method_nnn,
                     yac_get_domain_comm(method_nnn->domain));
-   
-   request_flag = nnn_search_remote(data, &(data->search_data));
+
+   data->request_records =
+      request_records_new(method_nnn->num_domain_neighbours,
+                          method_nnn->domain_neighbour_ranks);
+   data->num_request_records = method_nnn->num_domain_neighbours;
+
+   request_flag = nnn_search_remote(data, &(data->search_data),
+                                    data->request_records, -1);
+
+   if (request_flag)
+     pack_and_send_search_request(data, data->request_records,
+                                  method_nnn->num_domain_neighbours);
 
    // set up recv_callback for remote search requests
    set_up_recv_results_or_search_request_callback(method_nnn, data);
@@ -2439,51 +2176,12 @@ do_search_continue_nnn(void * user_data,
                         do_search_continue_nnn_2, data);
 }
 
-/**
- * convert the initial search results into results usable by the nearest neighbour
- * search
- */
-static void
-add_initial_cells(struct search_data * search_data, struct domain * domain,
-                  struct dep_list tgt_to_src_cell, unsigned subdomain_id) {
-
-   unsigned i, j;
-
-   int const * global_ids;
-
-   global_ids = yac_get_global_ids(domain, subdomain_id, CELL);
-
-   for (i = 0; i < tgt_to_src_cell.num_elements; ++i) {
-
-      if (tgt_to_src_cell.num_deps_per_element[i] == 0) continue;
-
-      unsigned num_cells = tgt_to_src_cell.num_deps_per_element[i];
-      unsigned const * cell_ids = yac_get_dependencies_of_element(tgt_to_src_cell, i);
-
-      search_data->tgt_point_data[i].num_cells_to_be_processed = num_cells;
-
-      ENSURE_ARRAY_SIZE(search_data->tgt_point_data[i].local_cells,
-                        search_data->tgt_point_data[i].local_cells_array_size,
-                        search_data->tgt_point_data[i].num_cells_to_be_processed);
-
-      for (j = 0; j < num_cells; ++j) {
-
-         search_data->tgt_point_data[i].local_cells[j].local_id = cell_ids[j];
-         search_data->tgt_point_data[i].local_cells[j].subdomain_id = subdomain_id;
-         search_data->tgt_point_data[i].local_cells[j].global_id =
-            global_ids[cell_ids[j]];
-      }
-   }
-}
-
 static unsigned
-tgt_point_search_data_contains_local_cells(
-  struct domain * domain, struct tgt_point_search_data * tgt_point_data) {
+contains_local_cell(struct domain * domain, unsigned subdomain_id,
+                    unsigned const * local_cell_ids, unsigned num_cells) {
 
-  for (unsigned i = 0; i < tgt_point_data->num_processed_cells +
-                       tgt_point_data->num_cells_to_be_processed; ++i)
-    if (!yac_is_halo_value(domain, tgt_point_data->local_cells[i].subdomain_id,
-                           CELL, tgt_point_data->local_cells[i].local_id, NULL))
+  for (unsigned i = 0; i < num_cells; ++i)
+    if (!yac_is_halo_value(domain, subdomain_id, CELL, local_cell_ids[i], NULL))
       return 1;
   return 0;
 }
@@ -2491,99 +2189,99 @@ tgt_point_search_data_contains_local_cells(
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * x_coordinates,
-                                   double * y_coordinates,
+                                   int * global_ids, double * coordinates_x,
+                                   double * coordinates_y,
                                    enum yac_location tgt_location,
                                    unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
-   if ( ( x_coordinates == NULL || y_coordinates == NULL ) && num_points > 0 )
-     yac_internal_abort_message("ERROR: missing target point coordinates "
-                   "(x_coordinates == NULL || y_coordinates == NULL)",
-                   __FILE__, __LINE__);
+  if ( ( coordinates_x == NULL || coordinates_y == NULL ) && num_points > 0 )
+    yac_internal_abort_message("ERROR: missing target point coordinates "
+                  "(coordinates_x == NULL || coordinates_y == NULL)",
+                  __FILE__, __LINE__);
 
-   unsigned i, j;
+  struct interpolation_method_nnn * method_nnn;
+  method_nnn = (struct interpolation_method_nnn*)(method[0]);
 
-   struct interpolation_method_nnn * method_nnn;
-   method_nnn = (struct interpolation_method_nnn*)(method[0]);
+  method_nnn->data_request = data_request;
 
-   method_nnn->data_request = data_request;
+  struct intermediate_method_data * data;
+  struct search_data * search_data;
 
-   struct intermediate_method_data * data;
-   struct search_data * search_data;
+  struct domain * domain = method_nnn->domain;
 
-   struct domain * domain = method_nnn->domain;
+  struct communicator * domain_comm = yac_get_domain_comm(domain);
 
-   struct communicator * domain_comm = yac_get_domain_comm(domain);
+  // initialise data that is required for the nearest neighbourhood search
 
-   // initialise data that is required for the nearest neighbourhood search
+  data = malloc(1 * sizeof(*data));
+  data->method_stack = method;
+  data->plan_stack = plan_stack;
+  data->num_interpolated_points = num_interpolated_points;
+  *num_interpolated_points = 0;
+  data->coordinates_x = coordinates_x;
+  data->coordinates_y = coordinates_y;
+  data->global_ids = global_ids;
+  data->tgt_location = tgt_location;
+  search_data = &(data->search_data);
+  search_data->tgt_point_data = tgt_point_search_data_new(
+     num_points, method_nnn->n, coordinates_x, coordinates_y, global_ids);
+  search_data->num_tgt_points = num_points;
+  search_data->num_tgt_points_to_interpolate = num_points;
+  search_data->num_open_remote_requests = 0;
 
-   data = malloc(1 * sizeof(*data));
-   data->method_stack = method;
-   data->plan_stack = plan_stack;
-   data->num_interpolated_points = num_interpolated_points;
-   *num_interpolated_points = 0;
-   data->x_coordinates = x_coordinates;
-   data->y_coordinates = y_coordinates;
-   data->global_ids = global_ids;
-   data->tgt_location = tgt_location;
-   search_data = &(data->search_data);
-   search_data->tgt_point_data = tgt_point_search_data_new(
-      num_points, method_nnn->n, x_coordinates, y_coordinates, global_ids);
-   search_data->num_tgt_points = num_points;
-   search_data->num_tgt_points_to_interpolate = num_points;
-   search_data->num_open_remote_requests = 0;
-   search_data->orig_rank = -1;
+  struct dep_list tgt_to_src_cell;
+  unsigned num_subdomains;
 
-    struct dep_list tgt_to_src_cell;
-    unsigned num_subdomains;
+  num_subdomains = yac_get_num_subdomains(domain);
 
-    num_subdomains = yac_get_num_subdomains(domain);
+  // do an initial search that tries to find for each target point a matching
+  // local cell
+  for (unsigned subdomain_id = 0; subdomain_id < num_subdomains;
+       ++subdomain_id) {
 
-    // do an initial search that tries to find for each target point a matching
-    // local cell
-    for (i = 0; i < num_subdomains; ++i) {
+    yac_do_point_search_c2(
+      yac_get_subdomain_grid_search(method_nnn->search, subdomain_id), coordinates_x,
+      coordinates_y, num_points, &tgt_to_src_cell);
 
-       yac_do_point_search_c2(yac_get_subdomain_grid_search(method_nnn->search, i), x_coordinates,
-                              y_coordinates, num_points, &tgt_to_src_cell);
-
-       add_initial_cells(search_data, domain, tgt_to_src_cell, i);
-
-       for (j = 0; j < num_points; ++j)
-         if (tgt_point_search_data_contains_local_cells(
-            domain, search_data->tgt_point_data + j))
-          search_data->tgt_point_data[j].flag = LOCAL;
-
-       yac_free_dep_list(&tgt_to_src_cell);
-
-       yac_comm_check(domain_comm);
-    }
-
-    // sort the target point data by global ids
-    qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
-          sizeof(*data->search_data.tgt_point_data), compare_tgt_point_data);
-
-    // count the number of target points for which at least one matching local
-    // source cell was found
-    unsigned num_matching_tgt_points = 0;
     for (unsigned i = 0; i < num_points; ++i)
-      if (search_data->tgt_point_data[i].flag == LOCAL)
-        data->global_ids[num_matching_tgt_points++] =
-          search_data->tgt_point_data[i].global_id;
-    for (unsigned i = 0, j = num_matching_tgt_points; i < num_points; ++i)
-      if (search_data->tgt_point_data[i].flag != LOCAL)
-        data->global_ids[j++] =
-          search_data->tgt_point_data[i].global_id;
+      if (contains_local_cell(
+            domain, subdomain_id,
+            yac_get_dependencies_of_element(tgt_to_src_cell, i),
+            tgt_to_src_cell.num_deps_per_element[i]))
+       search_data->tgt_point_data[i].flag = LOCAL;
 
-   // exchange the cells results of the initial search with the other source
-   // processes and determine points for which multiple source processes have
-   // found matching cells once this exchange is finished the algorithms
-   // continues in the routine do_search_continue_nnn
-   yac_exchange_results((struct interpolation_method*)method_nnn,
-                        data->global_ids, num_matching_tgt_points, num_points,
-                        method_nnn->tags.global_id_exchange_1,
-                        domain_comm, do_search_continue_nnn, data);
+    yac_free_dep_list(&tgt_to_src_cell);
+
+    // give the communicator layer the chance to process messages
+    yac_comm_check(domain_comm);
+  }
+
+  // sort the target point data by global ids
+  qsort(data->search_data.tgt_point_data, data->search_data.num_tgt_points,
+        sizeof(*data->search_data.tgt_point_data), compare_tgt_point_data);
+
+  // count the number of target points for which at least one matching local
+  // source cell was found
+  unsigned num_matching_tgt_points = 0;
+  for (unsigned i = 0; i < num_points; ++i)
+    if (search_data->tgt_point_data[i].flag == LOCAL)
+      data->global_ids[num_matching_tgt_points++] =
+        search_data->tgt_point_data[i].global_id;
+  for (unsigned i = 0, j = num_matching_tgt_points; i < num_points; ++i)
+    if (search_data->tgt_point_data[i].flag != LOCAL)
+      data->global_ids[j++] =
+        search_data->tgt_point_data[i].global_id;
+
+  // exchange the cells results of the initial search with the other source
+  // processes and determine points for which multiple source processes have
+  // found matching cells once this exchange is finished the algorithms
+  // continues in the routine do_search_continue_nnn
+  yac_exchange_results((struct interpolation_method*)method_nnn,
+                       data->global_ids, num_matching_tgt_points, num_points,
+                       method_nnn->tags.global_id_exchange_1,
+                       domain_comm, do_search_continue_nnn, data);
 }
 
 /**
@@ -2593,9 +2291,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
 static void
 enddef_interpolation_method_nnn(struct interpolation_method ** method) {
 
-   struct interpolation_method_nnn * method_nnn;
-
-   method_nnn = (struct interpolation_method_nnn*)(method[0]);
+   struct interpolation_method_nnn * method_nnn =
+      (struct interpolation_method_nnn*)(method[0]);
 
    struct communicator * domain_comm = yac_get_domain_comm(method_nnn->domain);
 
@@ -2610,6 +2307,18 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
          yac_comm_wait(domain_comm, method_nnn->tags.search_request) ||
          yac_comm_wait(domain_comm, method_nnn->tags.results) ||
          yac_comm_wait(domain_comm, method_nnn->tags.finished));
+
+   unsigned num_subdomains = yac_get_num_subdomains(method_nnn->domain);
+   unsigned num_neighbours = method_nnn->num_domain_neighbours;
+
+   yac_delete_point_sphere_part_search(method_nnn->non_halo_point_search);
+   free(method_nnn->non_halo_local_ids);
+   free(method_nnn->num_non_halo_local_ids_per_subdomain_prefix);
+   for (unsigned i = 0; i < num_neighbours; ++i)
+      yac_delete_point_sphere_part_search(method_nnn->halo_point_search[i]);
+   free(method_nnn->halo_point_search);
+
+   free(method_nnn->domain_neighbour_ranks);
 
    if (method[1] != NULL)
       method[1]->vtable->enddef(method + 1);
