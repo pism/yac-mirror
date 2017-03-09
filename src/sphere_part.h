@@ -166,4 +166,15 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      unsigned * local_point_ids_array_size,
                                      unsigned * num_local_point_ids);
 
+/**
+ * This routine does a n nearest neighbour search between the points provided to
+ * this routine and the matching yac_point_sphere_part_search_new call.
+ */
+void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
+                                      unsigned num_points, double * x_coordinates,
+                                      double * y_coordinates, unsigned n,
+                                      unsigned ** local_point_ids,
+                                      unsigned * local_point_ids_array_size,
+                                      unsigned * num_local_point_ids);
+
 #endif // SPHERE_PART_H
