@@ -249,7 +249,8 @@ void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
 }
 
 void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
-                             enum yac_location data_location, int * global_ids) {
+                             enum yac_location data_location, int * global_ids,
+                             unsigned * local_ids) {
 
    struct subdomain * subdomain;
 
@@ -270,7 +271,7 @@ void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
          break;
       default:
          yac_internal_abort_message("ERROR: invalid data location "
-                                    "(yac_get_halo_points)\n", __FILE__,
+                                    "(yac_get_non_halo_points)\n", __FILE__,
                                     __LINE__);
          exit(EXIT_FAILURE);
    };
@@ -278,9 +279,14 @@ void yac_get_non_halo_points(struct domain * domain, unsigned subdomain_idx,
    unsigned num_points = yac_get_subdomain_data_size(domain, subdomain_idx,
                                                      data_location);
 
-   for (unsigned i = 0, j = 0; i < num_points; ++i)
-      if (mapping.global_ranks[i] == (unsigned)-1)
-        global_ids[j++] = mapping.global_ids[i];
+   if (global_ids != NULL)
+      for (unsigned i = 0, j = 0; i < num_points; ++i)
+         if (mapping.global_ranks[i] == (unsigned)-1)
+            global_ids[j++] = mapping.global_ids[i];
+   if (local_ids != NULL)
+      for (unsigned i = 0, j = 0; i < num_points; ++i)
+         if (mapping.global_ranks[i] == (unsigned)-1)
+            local_ids[j++] = i;
 }
 
 //void init_subdomain_reg2d(struct subdomain * subdomain,

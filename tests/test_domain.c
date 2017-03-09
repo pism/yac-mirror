@@ -247,7 +247,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 0, CORNER, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 0, CORNER, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 0, CORNER, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 16; ++i) {
 
@@ -263,7 +264,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 1, CORNER, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 1, CORNER, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 1, CORNER, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 16; ++i) {
 
@@ -284,7 +286,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 0, CELL, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 0, CELL, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 0, CELL, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
 
@@ -300,7 +303,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 1, CELL, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 1, CELL, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 1, CELL, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 9; ++i) {
 
@@ -321,7 +325,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 0, EDGE, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 0, EDGE, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 0, EDGE, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 24; ++i) {
 
@@ -337,7 +342,8 @@ int main (void) {
 
                yac_get_halo_points(&domain, 1, EDGE, tmp_global_ids[0],
                                    tmp_local_ids, 0);
-               yac_get_non_halo_points(&domain, 1, EDGE, tmp_global_ids[1]);
+               yac_get_non_halo_points(&domain, 1, EDGE, tmp_global_ids[1],
+                                       NULL);
 
                for (unsigned i = 0, j = 0, k = 0; i < 24; ++i) {
 

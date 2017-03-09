@@ -2462,7 +2462,7 @@ setup_dist_src_indices(struct intermediate_method_file_data_link * temp_data,
   // gather source indices
   for (unsigned i = 0, offset = 0; i < num_subdomains; ++i) {
 
-    yac_get_non_halo_points(domain, i, location, src_indices + offset);
+    yac_get_non_halo_points(domain, i, location, src_indices + offset, NULL);
     offset += yac_get_subdomain_data_size(domain, i, location) -
               yac_get_num_total_halo_points(domain, i, location);
   }
