@@ -260,6 +260,7 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
  * @param[out] global_ids array containing the global ids of points the are located on the process with the given rank
  * @param[out] local_ids array containing the local ids of points the are located on the process with the given rank
+ * @param[out] local_ids number of entries in global_ids and or local_ids
  * @param[in] rank the rank of a process in the domain communicator
  * @see yac_get_num_total_halo_points
  *
@@ -268,7 +269,8 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
  */
 void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
                          enum yac_location data_location,
-                         int * global_ids, unsigned * local_ids, unsigned rank);
+                         int * global_ids, unsigned * local_ids,
+                         unsigned * num_points, unsigned rank);
 
 /**
  * gets the non-halo points of a subdomain for a given rank

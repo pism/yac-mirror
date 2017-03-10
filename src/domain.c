@@ -204,7 +204,8 @@ struct communicator * yac_get_domain_comm(struct domain * domain) {
 
 void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
                          enum yac_location data_location, int * global_ids,
-                         unsigned * local_ids, unsigned rank) {
+                         unsigned * local_ids, unsigned * num_points,
+                         unsigned rank) {
 
    struct subdomain * subdomain;
 
@@ -230,18 +231,16 @@ void yac_get_halo_points(struct domain * domain, unsigned subdomain_idx,
          exit(EXIT_FAILURE);
    };
 
-   unsigned const * halo_points;
-   unsigned num_halo_points;
+   unsigned const * halo_points =
+      yac_get_dependencies_of_element(mapping.halo_points, rank);
+   unsigned num_halo_points = mapping.halo_points.num_deps_per_element[rank];
 
-   halo_points = yac_get_dependencies_of_element(mapping.halo_points, rank);
-   num_halo_points = mapping.halo_points.num_deps_per_element[rank];
-
-   unsigned i;
+   *num_points = num_halo_points;
 
    if (local_ids != NULL)
      memcpy(local_ids, halo_points, num_halo_points * sizeof(*local_ids));
 
-   for (i = 0; i < num_halo_points; ++i) {
+   for (unsigned i = 0; i < num_halo_points; ++i) {
 
       if (global_ids != NULL)
          global_ids[i] = mapping.global_ids[halo_points[i]];
