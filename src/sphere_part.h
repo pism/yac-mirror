@@ -162,6 +162,7 @@ void yac_delete_point_sphere_part_search(
 void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      unsigned num_points, double * x_coordinates,
                                      double * y_coordinates,
+                                     double * cos_angles,
                                      unsigned ** local_point_ids,
                                      unsigned * local_point_ids_array_size,
                                      unsigned * num_local_point_ids);
@@ -173,6 +174,8 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       unsigned num_points, double * x_coordinates,
                                       double * y_coordinates, unsigned n,
+                                      double ** cos_angles,
+                                      unsigned * cos_angles_array_size,
                                       unsigned ** local_point_ids,
                                       unsigned * local_point_ids_array_size,
                                       unsigned * num_local_point_ids);

@@ -137,7 +137,8 @@ void random_test() {
     for (unsigned n = 1; n < 16; ++n) {
 
       yac_point_sphere_part_search_NNN(search, num_points, x_coordinates[1],
-                                       y_coordinates[1], n, &local_point_ids,
+                                       y_coordinates[1], n, NULL, NULL,
+                                       &local_point_ids,
                                        &local_point_ids_array_size,
                                        num_local_point_ids);
 
@@ -200,7 +201,7 @@ void single_point_test() {
     malloc(num_points * sizeof(*num_local_point_ids));
 
   yac_point_sphere_part_search_NN(search, num_points, x_coordinates,
-                                  y_coordinates, &local_point_ids,
+                                  y_coordinates, NULL, &local_point_ids,
                                   &local_point_ids_array_size,
                                   num_local_point_ids);
 
@@ -256,7 +257,7 @@ void empty_branch_test() {
   }
 
   yac_point_sphere_part_search_NN(search, num_points_b, x_coordinates_b,
-                                  y_coordinates_b, &local_point_ids,
+                                  y_coordinates_b, NULL, &local_point_ids,
                                   &local_point_ids_array_size,
                                   num_local_point_ids);
 
