@@ -606,8 +606,7 @@ static void point_search_bnd_circle(struct point_sphere_part_node * node,
                                     double sin_inc_angle,
                                     unsigned ** restrict overlap_cells,
                                     unsigned * overlap_cells_array_size,
-                                    unsigned * restrict num_overlap_cells,
-                                    struct overlaps * search_interval_tree_buffer) {
+                                    unsigned * restrict num_overlap_cells) {
 
    double dot = node->gc_norm_vector[0]*bnd_circle_base_vector[0] +
                 node->gc_norm_vector[1]*bnd_circle_base_vector[1] +
@@ -628,8 +627,7 @@ static void point_search_bnd_circle(struct point_sphere_part_node * node,
       } else {
          point_search_bnd_circle(node->U, bnd_circle_base_vector, sin_inc_angle,
                                  overlap_cells, overlap_cells_array_size,
-                                 num_overlap_cells,
-                                 search_interval_tree_buffer);
+                                 num_overlap_cells);
       }
    }
 
@@ -648,8 +646,7 @@ static void point_search_bnd_circle(struct point_sphere_part_node * node,
       } else {
          point_search_bnd_circle(node->T, bnd_circle_base_vector, sin_inc_angle,
                                  overlap_cells, overlap_cells_array_size,
-                                 num_overlap_cells,
-                                 search_interval_tree_buffer);
+                                 num_overlap_cells);
       }
    }
 }
@@ -736,8 +733,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
   unsigned overlap_leaf_points_array_size = 0;
   unsigned num_overlap_leaf_points;
 
-  struct overlaps search_interval_tree_buffer = {0, 0, NULL};
-
   unsigned total_num_local_point_ids = 0;
 
   double * cos_distances = NULL;
@@ -815,8 +810,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                             sqrt(1.0 - MIN(cos_distance * cos_distance, 1.0)),
                             &overlap_leaf_points,
                             &overlap_leaf_points_array_size,
-                            &num_overlap_leaf_points,
-                            &search_interval_tree_buffer);
+                            &num_overlap_leaf_points);
 
     assert(num_overlap_leaf_points > 0);
 
@@ -848,7 +842,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
   free(cos_distances);
   free(overlap_leaf_points);
-  free(search_interval_tree_buffer.overlap_iv);
 }
 
 static unsigned
@@ -993,8 +986,6 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   unsigned overlap_leaf_points_array_size = 0;
   unsigned num_overlap_leaf_points;
 
-  struct overlaps search_interval_tree_buffer = {0, 0, NULL};
-
   unsigned total_num_local_point_ids = 0;
 
   double * cos_distances = NULL;
@@ -1110,8 +1101,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                             sqrt(1.0 - MIN(max_cos_distance * max_cos_distance,
                                  1.0)), &overlap_leaf_points,
                             &overlap_leaf_points_array_size,
-                            &num_overlap_leaf_points,
-                            &search_interval_tree_buffer);
+                            &num_overlap_leaf_points);
 
     assert(num_overlap_leaf_points > 0);
 
@@ -1157,7 +1147,6 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   free(cos_distances);
   free(n_cos_distances);
   free(overlap_leaf_points);
-  free(search_interval_tree_buffer.overlap_iv);
 }
 
 int yac_point_sphere_part_search_bnd_circle_contains_points(
