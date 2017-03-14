@@ -654,6 +654,68 @@ static void point_search_bnd_circle(struct point_sphere_part_node * node,
    }
 }
 
+static int point_check_bnd_circle(struct point_sphere_part_node * node,
+                                  double * bnd_circle_base_vector,
+                                  double sin_inc_angle, double cos_inc_angle,
+                                  struct point_sphere_part_search * search) {
+
+   double dot = node->gc_norm_vector[0]*bnd_circle_base_vector[0] +
+                node->gc_norm_vector[1]*bnd_circle_base_vector[1] +
+                node->gc_norm_vector[2]*bnd_circle_base_vector[2];
+
+   int ret = 0;
+
+   // angle + inc_angle >= M_PI_2
+   if (dot <= sin_inc_angle) {
+
+      if (node->flags & U_IS_LEAF) {
+
+         unsigned * node_point_indices = (unsigned*)(node->U);
+         unsigned num_node_point_indices = node->U_size;
+         double * coordinates_xyz = search->coordinates_xyz;
+         for (unsigned i = 0; i < num_node_point_indices; ++i) {
+            double cos_angle = coordinates_xyz[3*node_point_indices[i]+0] *
+                               bnd_circle_base_vector[0] +
+                               coordinates_xyz[3*node_point_indices[i]+1] *
+                               bnd_circle_base_vector[1] +
+                               coordinates_xyz[3*node_point_indices[i]+2] *
+                               bnd_circle_base_vector[2];
+            if (cos_angle > cos_inc_angle) return 1;
+         }
+
+      } else {
+         ret = point_check_bnd_circle(node->U, bnd_circle_base_vector,
+                                      sin_inc_angle, cos_inc_angle, search);
+      }
+   }
+
+   // angle - inc_angle < M_PI_2
+   if ((!ret) && (dot > - sin_inc_angle)) {
+
+      if (node->flags & T_IS_LEAF) {
+
+         unsigned * node_point_indices = (unsigned*)(node->T);
+         unsigned num_node_point_indices = node->T_size;
+         double * coordinates_xyz = search->coordinates_xyz;
+         for (unsigned i = 0; i < num_node_point_indices; ++i) {
+            double cos_angle = coordinates_xyz[3*node_point_indices[i]+0] *
+                               bnd_circle_base_vector[0] +
+                               coordinates_xyz[3*node_point_indices[i]+1] *
+                               bnd_circle_base_vector[1] +
+                               coordinates_xyz[3*node_point_indices[i]+2] *
+                               bnd_circle_base_vector[2];
+            if (cos_angle > cos_inc_angle) return 1;
+         }
+
+      } else {
+         ret = point_check_bnd_circle(node->T, bnd_circle_base_vector,
+                                      sin_inc_angle, cos_inc_angle, search);
+      }
+   }
+
+   return ret;
+}
+
 void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      unsigned num_points, double * x_coordinates,
                                      double * y_coordinates,
@@ -1096,6 +1158,19 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   free(n_cos_distances);
   free(overlap_leaf_points);
   free(search_interval_tree_buffer.overlap_iv);
+}
+
+int yac_point_sphere_part_search_bnd_circle_contains_points(
+  struct point_sphere_part_search * search,
+  struct reduced_bounding_circle circle) {
+
+  // cos(acos(cos_angle)+PI/2) = sin(acos(cos_angle))
+  //                           = sqrt(1-cos_angle*cos_angle)
+  return
+    point_check_bnd_circle(
+      &(search->base_node), circle.base_vector,
+      sqrt(1.0 - MIN(circle.cos_inc_angle * circle.cos_inc_angle, 1.0)),
+      circle.cos_inc_angle, search);
 }
 
 static void search_point(struct sphere_part_node * node,

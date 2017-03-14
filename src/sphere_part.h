@@ -180,4 +180,12 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       unsigned * local_point_ids_array_size,
                                       unsigned * num_local_point_ids);
 
+/**
+ * This routine returns true if the provided point_sphere_part_search contains
+ * a point that is within the provided bounding circle.
+ */
+int yac_point_sphere_part_search_bnd_circle_contains_points(
+  struct point_sphere_part_search * search,
+  struct reduced_bounding_circle circle);
+
 #endif // SPHERE_PART_H
