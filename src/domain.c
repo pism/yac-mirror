@@ -41,10 +41,6 @@
 #include "geometry.h"
 #include "ensure_array_size.h"
 
-static int compare_uint (const void * a, const void * b) {
-  return ( *(unsigned*)a - *(unsigned*)b );
-}
-
 // transforms the is_on_rank and global_ids array into a dependency list, which
 // contains for each rank the local ids of the halo points on that rank
 // this is stored in global_mapping.halo_points
