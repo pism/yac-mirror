@@ -82,6 +82,17 @@ struct bounding_circle {
    double inc_angle; // height >= pi -> everything
 };
 
+/**
+ * defines a spherical cap, which is used as a convex hull to describe the extents of subdomain
+ */
+struct reduced_bounding_circle {
+
+   //! the middle point of the spherical cap in cartesian coordinates (is a unit vector)
+   double base_vector[3];
+   //! cosine of angle between the middle point and the boundary of the spherical cap
+   double cos_inc_angle;
+};
+
 /** \example test_check_overlap.c
  * This contains examples on how to use check_overlap_cells.
  */
