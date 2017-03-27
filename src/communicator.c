@@ -232,7 +232,7 @@ unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_s
 
    unsigned tag = comm->vtable->get_unique_tag(comm, identifier_string);
 
-#ifndef DEBUG
+#if !(defined(DEBUG) || defined(DEBUG_TAGS))
    if (0)
 #endif
       fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
