@@ -219,7 +219,8 @@
      @param[in] num_vertices_per_cell_in - array containing the number of vertices for each cell
      @param[in] x_vertices               - array of vertex longitudes
      @param[in] y_vertices               - array of vertex latitudes
-     @param[in] cell_to_vertex_in        - connectivity of vertices belonging to cells
+     @param[in] cell_to_vertex_in        - connectivity of vertices belonging to cells\n
+                                         (the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
 */
 

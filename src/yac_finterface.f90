@@ -355,7 +355,8 @@ subroutine yac_fdef_elements_nonuniform_r4 ( subdomain_id,          &
   real, intent(in)     :: x_vertices_real(nbr_vertices)    !< [IN]  longitudes of vertices
   real, intent(in)     :: y_vertices_real(nbr_vertices)    !< [IN]  latitudes of vertices
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells
+  integer, intent(in)  :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
+                                                             !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -402,7 +403,8 @@ subroutine yac_fdef_elements_nonuniform_r8 ( subdomain_id,          &
   double precision, intent(in) :: x_vertices(nbr_vertices)           !< [IN]  longitudes of vertices
   double precision, intent(in) :: y_vertices(nbr_vertices)           !< [IN]  latitudes of vertices
 
-  integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells
+  integer, intent(in)          :: cell_to_vertex_in(nbr_connections) !< [IN] connectivity between vertices and cells\n
+                                                                     !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
   integer                      :: cell_to_vertex(nbr_connections)
 
@@ -441,7 +443,8 @@ subroutine yac_fdef_elements_unstruct_r4 ( subdomain_id,             &
   real, intent(in)     :: x_vertices_real(nbr_vertices)     !< [IN]  longitudes of vertices
   real, intent(in)     :: y_vertices_real(nbr_vertices)     !< [IN]  latitudes of vertices
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells
+  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
+                                                                                !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
   double precision       :: x_vertices(nbr_vertices)
   double precision       :: y_vertices(nbr_vertices)
@@ -489,7 +492,8 @@ subroutine yac_fdef_elements_unstruct_r8 ( subdomain_id,             &
   double precision, intent(in) :: x_vertices(nbr_vertices)     !< [IN]  longitudes of vertices
   double precision, intent(in) :: y_vertices(nbr_vertices)     !< [IN]  latitudes of vertices
 
-  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells
+  integer, intent(in)  :: cell_to_vertex_in(nbr_vertices_per_cell_in,nbr_cells) !< [IN] connectivity between vertices and cells\n
+                                                                                !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
 
   integer                      :: nbr_vertices_per_cell(nbr_cells)
   integer                      :: cell_to_vertex(nbr_vertices_per_cell_in,nbr_cells)
