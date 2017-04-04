@@ -942,7 +942,7 @@ subroutine yac_fput_single_domain_r8 ( field_id,         &
   double precision, intent (in) :: send_field(nbr_hor_points, collection_size)
                                                    !< [IN] returned field
   integer, intent (out)         :: info            !< [OUT] returned info
-  integer, intent (out)         :: ierror          !< [OUT]
+  integer, intent (out)         :: ierror          !< [OUT] returned error
 
   character (len=YAC_MAX_CHARLEN) :: message
 

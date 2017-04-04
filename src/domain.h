@@ -260,7 +260,7 @@ unsigned yac_get_num_total_halo_points(struct domain * domain,
  * @param[in] data_location indicates whether the user wants the halo points of the corners, cell, or edges
  * @param[out] global_ids array containing the global ids of points the are located on the process with the given rank
  * @param[out] local_ids array containing the local ids of points the are located on the process with the given rank
- * @param[out] local_ids number of entries in global_ids and or local_ids
+ * @param[out] num_points number of entries in global_ids and or local_ids
  * @param[in] rank the rank of a process in the domain communicator
  * @see yac_get_num_total_halo_points
  *
@@ -342,8 +342,7 @@ void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
                      unsigned * int_buf_size, unsigned * num_matching_cells);
 
 /**
- * unpacks a domain that was previously packed by \ref yac_pack_domain or
- * \ref yac_pack_domain_extent
+ * unpacks a domain that was previously packed by \ref yac_pack_domain
  * @param[out] domain
  * @param[in] comm communicator that contains all processes that have a part of the same global %domain
  * @param[in] domain_name name of the respective global %domain

@@ -92,6 +92,7 @@ yac_new_interpolation_method_patch_smooth ( struct global_search * search,
  * @param[in] masks               mask to be used for the weight generation
  * @param[in] num_pointsets       number of point sets
  * @param[in] polynom_order       order of the polynomial to be fitted
+ * @param[in] corner_weight       weight of corner values compared to the target point value
  * @param[in] gauss_order         gauss_order, is transferred into the number of gauss points per cell
  * @param[in] extent_source_patch_smooth allow extension of the overlapping patch by one row of neighbouring cells
  * @param[in] allow_extrapolation allow interpolation for target points that are outside the patch

@@ -56,6 +56,8 @@ unsigned AVG_ALLOW_PARTIAL_ELEMENT;  //!< if masked source information shall be 
  * @param[in] num_pointsets    number of point sets
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
+ * @param[in] distance_weighted specifies whether a distance weighted average is
+ *                              to be used instead of a simple average
  * @param[in] partial_coverage specifies how to handle masked source points
  * \remark masks is only used if use_source_mask is true
  */
@@ -81,6 +83,8 @@ yac_new_interpolation_method_avg(struct global_search * search,
  * @param[in] num_pointsets    number of point sets
  * @param[in] points_idx       which points set of the domain is to be used for
  *                             the interpolation
+ * @param[in] distance_weighted specifies whether a distance weighted average is
+ *                              to be used instead of a simple average
  * @param[in] use_source_mask  specifies how to handle masked source points
  * @param[in] partial_coverage specifies how to handle masked source points
  */

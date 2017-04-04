@@ -340,13 +340,13 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
  * waits until all requests in the %communicator with a specific tag have been
  * completed
  * @param[in] count number of entries in requests
- * @param[in/out] requests request objects (see \ref yac_comm_irecv)
+ * @param[in,out] requests request objects (see \ref yac_comm_irecv)
  */
 void yac_comm_waitall(unsigned count, struct comm_request ** requests);
 
 /**
  * frees a request object
- * @param[in/out] request request object (see \ref yac_comm_isend and
+ * @param[in,out] request request object (see \ref yac_comm_isend and
  *                                        \ref yac_comm_irecv)
  */
 void yac_comm_free_request(struct comm_request ** request);
@@ -656,6 +656,7 @@ void yac_comm_alltoallv_callback(void * send_buffer, unsigned * counts,
  * @param[in] buffer pointer to data to be combined
  * @param[in] count number of elements in buffer
  * @param[in] data_type data type of the elements in buffer
+ * @param[in] op operation to be applied in the reduction (see \ref func_comm_op)
  * @param[in] root rank on which the final result is available
  * @param[in] tag tag for identifying the reduce messages
  * @param[in] comm
@@ -682,6 +683,7 @@ void yac_comm_reduce_callback(void * buffer, unsigned count,
  * @param[in] buffer pointer to data to be combined
  * @param[in] count number of elements in buffer
  * @param[in] data_type data type of the elements in buffer
+ * @param[in] op operation to be applied in the reduction (see \ref func_comm_op)
  * @param[in] tag tag for identifying the allreduce messages
  * @param[in] comm
  * @param[in] user_data a pointer that is passed to allreduce_callback if the
