@@ -486,7 +486,7 @@ void submain_src(struct communicator * global_comm,
       enum yac_location locations[1] = {CORNER};
       method_file =
         yac_new_interpolation_method_file(search, &domain, "file/avg stack",
-                                          locations, 1, "weight_file_in.nc");
+                                          locations, 1, "weight_file_in.nc", 1);
       method_avg =
         yac_new_interpolation_method_avg_mask(search, &domain, "file/avg stack",
                                               points_set, NULL, 1, 0, 0, 0, 0);

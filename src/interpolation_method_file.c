@@ -189,6 +189,8 @@ struct interpolation_method_file {
   struct dist_index_data dist_tgt_indices;
   struct dist_link_data dist_link_data;
   struct dist_fixed_data dist_fixed_data;
+
+  unsigned io_proc_step;
 };
 
 struct tgt_reorder_data {
@@ -408,13 +410,12 @@ static void handle_error(int status) {
 
 static void
 get_io_proc_setup(unsigned comm_size, unsigned comm_rank,
-                  unsigned * io_proc_step, unsigned * num_io_procs,
+                  unsigned io_proc_step, unsigned * num_io_procs,
                   unsigned * is_io_proc) {
 
   // compute which procs do io
-  *io_proc_step = (unsigned)sqrtf((float)comm_size);
-  *num_io_procs = (comm_size + *io_proc_step - 1) / *io_proc_step;
-  *is_io_proc = !(comm_rank % *io_proc_step);
+  *num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
+  *is_io_proc = !(comm_rank % io_proc_step);
 }
 
 static void
@@ -422,14 +423,14 @@ read_link_data(struct link_data ** links, unsigned * num_links,
                enum yac_location * src_locations,
                enum yac_location * tgt_location, unsigned num_pointsets,
                char const * src_grid_name, char const * tgt_grid_name,
-               int ncid, struct communicator * comm) {
+               int ncid, struct communicator * comm, unsigned io_proc_step) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
-  unsigned io_proc_step, num_io_procs, is_io_proc;
+  unsigned num_io_procs, is_io_proc;
 
-  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
+  get_io_proc_setup(comm_size, comm_rank, io_proc_step, &num_io_procs,
                     &is_io_proc);
 
   *links = NULL;
@@ -1987,7 +1988,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
                  &tgt_location, temp_data->method_file->num_pointsets,
                  yac_get_local_domain_name(temp_data->method_file->search),
                  yac_get_remote_domain_name(temp_data->method_file->search),
-                 ncid, comm);
+                 ncid, comm, temp_data->method_file->io_proc_step);
 
   // broadcast target point location from file
   int tmp_tgt_location = (int)tgt_location;
@@ -2160,14 +2161,14 @@ static void
 read_fixed_data(int ** global_tgt_indices, unsigned * num_tgt_indices,
                 unsigned ** num_tgt_indices_per_fixed_value,
                 double ** fixed_values, unsigned * num_fixed_values,
-                int ncid, struct communicator * comm) {
+                int ncid, struct communicator * comm, unsigned io_proc_step) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
-  unsigned io_proc_step, num_io_procs, is_io_proc;
+  unsigned num_io_procs, is_io_proc;
 
-  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
+  get_io_proc_setup(comm_size, comm_rank, io_proc_step, &num_io_procs,
                     &is_io_proc);
 
   *global_tgt_indices = NULL;
@@ -2260,6 +2261,10 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
 
+  unsigned num_io_procs, is_io_proc;
+  get_io_proc_setup(comm_size, comm_rank, temp_data->method_file->io_proc_step,
+                    &num_io_procs, &is_io_proc);
+
   // read link data (each IO process has only a section of the global data)
   int * global_tgt_indices;
   unsigned num_tgt_indices;
@@ -2268,12 +2273,8 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
   unsigned num_fixed_values;
   read_fixed_data(&global_tgt_indices, &num_tgt_indices,
                   &num_tgt_indices_per_fixed_value, &fixed_values,
-                  &num_fixed_values, ncid, comm);
-
-  unsigned io_proc_step, num_io_procs, is_io_proc;
-
-  get_io_proc_setup(comm_size, comm_rank, &io_proc_step, &num_io_procs,
-                    &is_io_proc);
+                  &num_fixed_values, ncid, comm,
+                  temp_data->method_file->io_proc_step);
 
   // broadcast number of fixed values and the fixed values themselves
   unsigned root = 0;
@@ -2522,7 +2523,8 @@ yac_new_interpolation_method_file(struct global_search * search,
                                   char const * stack_name,
                                   enum yac_location * src_locations,
                                   unsigned num_pointsets,
-                                  char const * file_name) {
+                                  char const * file_name,
+                                  unsigned io_proc_step) {
 
   struct interpolation_method_file * method_file =
     malloc(1 * sizeof(*method_file));
@@ -2541,6 +2543,7 @@ yac_new_interpolation_method_file(struct global_search * search,
   method_file->dist_link_data.count = (unsigned)-1;
   method_file->dist_link_data.tgt_location = LOC_INVALID;
   method_file->dist_fixed_data.num_fixed_values = (unsigned)-1;
+  method_file->io_proc_step = io_proc_step;
 
   yac_init_interpolation_method((struct interpolation_method *)method_file,
                                 search);
@@ -2585,10 +2588,9 @@ yac_new_interpolation_method_file(struct global_search * search,
   for (unsigned i = 0; i < temp_data_link->num_locations; ++i)
     setup_dist_src_indices(temp_data_link, src_locations[i]);
 
-  unsigned io_proc_step, num_io_procs, is_io_proc;
-
+  unsigned num_io_procs, is_io_proc;
   get_io_proc_setup(yac_get_comm_size(comm), yac_get_comm_rank(comm),
-                    &io_proc_step, &num_io_procs, &is_io_proc);
+                    io_proc_step, &num_io_procs, &is_io_proc);
 
   int ncid, status;
 #ifndef HAVE_C_NETCDF

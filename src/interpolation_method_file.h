@@ -54,6 +54,7 @@
  * @param[in] num_pointsets number of point sets of the field
  * @param[in] file_name     name of file that contains the link and weights
  *                          information
+ * @param[in] io_proc_step  stride between ranks of io processes
  */
 struct interpolation_method *
 yac_new_interpolation_method_file(struct global_search * search,
@@ -61,6 +62,7 @@ yac_new_interpolation_method_file(struct global_search * search,
                                   char const * stack_name,
                                   enum yac_location * src_locations,
                                   unsigned num_pointsets,
-                                  char const * file_name);
+                                  char const * file_name,
+                                  unsigned io_proc_step);
 
 #endif // INTERPOLATION_METHOD_FILE_H

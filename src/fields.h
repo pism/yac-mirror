@@ -100,6 +100,13 @@ unsigned yac_get_coupling_field_collection_size(struct coupling_field * field);
 const char * yac_get_coupling_field_name(struct coupling_field * field);
 
 /**
+ * gets the component of the coupling field
+ * @param[in] field
+ * @return component
+ */
+struct component * yac_get_coupling_field_component(struct coupling_field * field);
+
+/**
  * gets the global component id of the coupling field
  * @param[in] field
  * @return global component id

@@ -144,6 +144,7 @@ struct transient {
           enum yac_interpolation_list type;
           enum yac_location * locations;
           char * filename;
+          unsigned io_proc_step;
         } user_file;
         struct {
           enum yac_interpolation_list type;
@@ -381,7 +382,8 @@ generate_interpolation_method_stack(
             method_stack_name,
             transient->data.src.interpolation_methods[i].user_file.locations,
             transient->num_pointsets,
-            transient->data.src.interpolation_methods[i].user_file.filename);
+            transient->data.src.interpolation_methods[i].user_file.filename,
+            transient->data.src.interpolation_methods[i].user_file.io_proc_step);
         free(transient->data.src.interpolation_methods[i].user_file.locations);
         free(transient->data.src.interpolation_methods[i].user_file.filename);
         break;
@@ -822,6 +824,10 @@ void generate_transient_src(struct transient * transient) {
             transient->data.src.interpolation_methods[i].user_file.locations[j] =
               LOC_UNDEFINED;
         }
+
+        transient->data.src.interpolation_methods[i].user_file.io_proc_step =
+          yac_component_get_io_proc_step(
+            yac_get_coupling_field_component(transient->field));
 
         break;
       }

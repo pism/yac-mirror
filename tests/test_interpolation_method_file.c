@@ -253,11 +253,11 @@ int main (void) {
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
                                           "file stack", src_locations, 2,
-                                          file_name);
+                                          file_name, 1);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
                                           "file stack", src_locations, 2,
-                                          file_name);
+                                          file_name, 1);
 
       //----------
       // do search
@@ -589,11 +589,11 @@ int main (void) {
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 2);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 2);
 
       //----------
       // do search
@@ -903,11 +903,11 @@ int main (void) {
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 1);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 1);
 
       //----------
       // do search
@@ -1199,11 +1199,11 @@ int main (void) {
       method_file[0] =
         yac_new_interpolation_method_file(search[0], &l_domain_p1_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 2);
       method_file[1] =
         yac_new_interpolation_method_file(search[1], &l_domain_p2_src,
                                           "file stack", src_locations,
-                                          num_pointsets, file_name);
+                                          num_pointsets, file_name, 2);
 
       //----------
       // do search

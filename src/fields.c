@@ -181,6 +181,11 @@ int yac_get_coupling_field_global_comp_id(struct coupling_field * field) {
   return field->global_comp_id;
 }
 
+struct component * yac_get_coupling_field_component(struct coupling_field * field) {
+
+  return (struct component *)yac_unique_id_to_pointer(field->local_comp_id);
+}
+
 enum yac_location
 yac_get_coupling_field_pointset_location(struct coupling_field * field,
                                          unsigned points_idx) {
