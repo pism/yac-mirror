@@ -47,6 +47,8 @@
  *                                    interpolated
  * @param[in] weight_file_name        if != NULL the result of the interpolation
  *                                    will be written to the file
+ * @param[in] io_proc_step            stride between ranks of io processes
+ *                                    (e.g. for writing weight files)
  * @return field interpolation generator
  *
  * \remarks - not all interpolations support the writing of the result to file
@@ -60,7 +62,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
                                     unsigned points_idx,
-                                    char const * weight_file_name);
+                                    char const * weight_file_name,
+                                    unsigned io_proc_step);
 
 /**
  * constructor for a field_interpolation_gen where both sides are source and target
@@ -79,6 +82,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
  * @param[in] mask_handling           how to handle masked target points
  * @param[in] weight_file_name        if != NULL the result of the interpolation
  *                                    will be written to the file
+ * @param[in] io_proc_step            stride between ranks of io processes
+ *                                    (e.g. for writing weight files)
  * @return field interpolation generator
  *
  * \remarks - not all interpolations support the writing of the result to file
@@ -95,6 +100,7 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                          unsigned points_idx,
                                          enum yac_field_interpolation_tgt_mask_handling
                                            mask_handling,
-                                         char const * weight_file_name);
+                                         char const * weight_file_name,
+                                         unsigned io_proc_step);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H

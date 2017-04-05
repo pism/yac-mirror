@@ -45,6 +45,8 @@
  *                                    used for the interpolation
  * @param[in] weight_file_name        if != NULL the result of the interpolation
  *                                    will be written to the file
+ * @param[in] io_proc_step            stride between ranks of io processes
+ *                                    (e.g. for writing weight files)
  * @return field interpolation generator
  *
  * @remarks The interpolation starts by applying the first entry in methods to the points
@@ -62,6 +64,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     struct global_search * search,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
-                                    char const * weight_file_name);
+                                    char const * weight_file_name,
+                                    unsigned io_proc_step);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H

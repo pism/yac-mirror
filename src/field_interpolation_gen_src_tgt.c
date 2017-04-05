@@ -96,7 +96,8 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                              unsigned points_idx,
                                              enum yac_field_interpolation_tgt_mask_handling
                                              mask_handling,
-                                             char const * weight_file_name) {
+                                             char const * weight_file_name,
+                                             unsigned io_proc_step) {
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt;
 
@@ -106,7 +107,7 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
    inter_src_tgt->inter_src =
     yac_new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
                                         search, other_field_config_name, methods,
-                                        weight_file_name);
+                                        weight_file_name, io_proc_step);
    inter_src_tgt->inter_tgt =
     yac_new_field_interpolation_gen_tgt_mask(points, masks, num_pointsets,
                                          field_config_name, search,
@@ -124,7 +125,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                         const char * other_field_config_name,
                                         struct interpolation_method ** methods,
                                         unsigned points_idx,
-                                        char const * weight_file_name) {
+                                        char const * weight_file_name,
+                                        unsigned io_proc_step) {
 
    struct field_interpolation_gen_src_tgt * inter_src_tgt;
 
@@ -134,7 +136,7 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
    inter_src_tgt->inter_src =
     yac_new_field_interpolation_gen_src(points, num_pointsets, field_config_name,
                                         search, other_field_config_name, methods,
-                                        weight_file_name);
+                                        weight_file_name, io_proc_step);
    inter_src_tgt->inter_tgt =
     yac_new_field_interpolation_gen_tgt(points, num_pointsets, field_config_name,
                                     search, other_field_config_name, points_idx);

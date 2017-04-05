@@ -205,6 +205,7 @@ struct field_interpolation_gen_src {
    enum yac_location * src_locations;
    unsigned num_interpolation_methods;
    enum yac_location tgt_location;
+   unsigned io_proc_step;
 
    struct field_interpolation_gen_src_tags tags;
    struct link_data_tags link_data_tags;
@@ -220,7 +221,6 @@ struct field_interpolation_src {
    struct field_interpolation_src_tags tags;
 
    struct field_interpolation_data_src * interp_data;
-   
 };
 
 struct temp_halo_search_data {
@@ -354,6 +354,8 @@ struct temp_weight_file_data {
 
   struct temp_link_data link;
   struct temp_fixed_data fixed;
+
+  unsigned io_proc_step;
 };
 
 static void
@@ -1880,7 +1882,7 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
 
   // redistribute link data among the io procs
 
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned io_proc_step = weight_file_data->io_proc_step;
   unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
   unsigned is_io_proc = !(comm_rank % io_proc_step);
 
@@ -2023,7 +2025,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
 
   // redistribute fixed data among the io procs
 
-  unsigned io_proc_step = (unsigned)sqrtf((float)comm_size);
+  unsigned io_proc_step = weight_file_data->io_proc_step;
   unsigned num_io_procs = (comm_size + io_proc_step - 1) / io_proc_step;
   unsigned is_io_proc = !(comm_rank % io_proc_step);
 
@@ -2667,6 +2669,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
     yac_get_local_domain_name(interp_src->search);
   weight_file_data->tgt_grid_name =
     yac_get_remote_domain_name(interp_src->search);
+  weight_file_data->io_proc_step = interp_src->io_proc_step;
 
   //-------------------------------------------
   // handle link data from interpolation stack
@@ -2774,7 +2777,8 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     struct global_search * search,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
-                                    char const * weight_file_name) {
+                                    char const * weight_file_name,
+                                    unsigned io_proc_step) {
 
    if (points == NULL)
       yac_internal_abort_message("ERROR: no point set defined", __FILE__, __LINE__);
@@ -2825,6 +2829,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                            sizeof(*(interp_src->interp_data->plans)));
    for (unsigned i = 0; i < num_interpolation_methods+1; ++i)
       interp_src->interp_data->plans[i] = NULL;
+   interp_src->io_proc_step = io_proc_step;
 
    unsigned comm_size;
 

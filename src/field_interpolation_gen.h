@@ -129,6 +129,8 @@ struct field_interpolation {
  *                                    interpolated
  * @param[in] weight_file_name        if != NULL the result of the interpolation
  *                                    will be written to the file
+ * @param[in] io_proc_step            stride between ranks of io processes
+ *                                    (e.g. for writing weight files)
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
@@ -146,7 +148,8 @@ yac_new_field_interpolation_gen(struct points *** points,
                                 unsigned is_source, unsigned is_target,
                                 struct interpolation_method ** methods,
                                 unsigned points_idx,
-                                char const * weight_file_name);
+                                char const * weight_file_name,
+                                unsigned io_proc_step);
 
 /**
  * generates a field interpolation generator
@@ -165,6 +168,8 @@ yac_new_field_interpolation_gen(struct points *** points,
  * @param[in] mask_handling           how to handle masked target points
  * @param[in] weight_file_name        if != NULL the result of the interpolation
  *                                    will be written to the file
+ * @param[in] io_proc_step            stride between ranks of io processes
+ *                                    (e.g. for writing weight files)
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
@@ -185,7 +190,8 @@ yac_new_field_interpolation_gen_mask(struct points *** points,
                                  unsigned points_idx,
                                  enum yac_field_interpolation_tgt_mask_handling
                                    mask_handling,
-                                 char const * weight_file_name);
+                                 char const * weight_file_name,
+                                 unsigned io_proc_step);
 
 void yac_enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 

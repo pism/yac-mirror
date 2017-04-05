@@ -2050,7 +2050,9 @@ generate_interpolations() {
                 curr_transient->search,
                 yac_get_coupling_field_name(curr_transient->field),
                 curr_transient->data.src.interpolation_method_stack,
-                curr_transient->data.src.weight_file_name);
+                curr_transient->data.src.weight_file_name,
+                yac_component_get_io_proc_step(
+                  curr_comp_pair->local_component));
           } else {
 
             curr_transient->interpolation_gen =
