@@ -47,7 +47,38 @@ struct component {
   char * name;
   unsigned int global_comp_id;
   struct communicator * communicator;
+  unsigned io_proc_step;
 };
+
+static unsigned compute_io_proc_step(unsigned comm_size) {
+
+  unsigned num_procs_per_node;
+
+  // estimate the number of processes per node
+  if (comm_size % 36 == 0) {
+    num_procs_per_node = 36;
+  } else if (comm_size % 24 == 0) {
+    num_procs_per_node = 24;
+  } else if (comm_size % 16 == 0) {
+    num_procs_per_node = 16;
+  } else if (comm_size % 12 == 0) {
+    num_procs_per_node = 12;
+  } else if (comm_size % 8 == 0) {
+    num_procs_per_node = 8;
+  } else if (comm_size % 6 == 0) {
+    num_procs_per_node = 6;
+  } else if (comm_size % 4 == 0) {
+    num_procs_per_node = 4;
+  } else if (comm_size % 2 == 0) {
+    num_procs_per_node = 2;
+  } else {
+    num_procs_per_node = 1;
+  }
+
+  unsigned num_nodes = comm_size / num_procs_per_node;
+  unsigned num_io_procs = MIN((unsigned)sqrt((float)num_nodes), 64);
+  return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
+}
 
 struct component * yac_component_new(char const * name) {
 
@@ -68,6 +99,7 @@ struct component * yac_component_new(char const * name) {
      fprintf (stderr, "Check def_comp call and xml file for %s!\n", name);
      yac_internal_abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
    }
+
 #else
    comp->global_comp_id = yac_hash(name);
 #endif
@@ -81,25 +113,67 @@ struct component * yac_component_new(char const * name) {
    else
       comp->communicator = yac_comm_split (yac_world_comm, comp->global_comp_id, 0);
 
+   comp->io_proc_step =
+      compute_io_proc_step(yac_get_comm_size(comp->communicator));
+
    return comp;
 }
 
 const char * yac_component_get_name(struct component * comp) {
+
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
 
   return comp->name;
 }
 
 unsigned int yac_component_get_global_id(struct component * comp) {
 
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
+
    return comp->global_comp_id;
 }
 
 struct communicator * yac_component_get_communicator(struct component * comp) {
 
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
+
    return comp->communicator;
 }
 
+void yac_component_set_io_proc_step(struct component * comp,
+                                    unsigned io_proc_step) {
+
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
+
+   if (io_proc_step == 0)
+      yac_internal_abort_message("ERROR: invalid io_proc_step",
+                                 __FILE__, __LINE__ );
+
+   comp->io_proc_step = io_proc_step;
+}
+
+unsigned yac_component_get_io_proc_step(struct component * comp) {
+
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
+
+   return comp->io_proc_step;
+}
+
 void yac_component_delete(struct component * comp) {
+
+   if (comp == NULL)
+      yac_internal_abort_message("ERROR: invalid component pointer",
+                                 __FILE__, __LINE__ );
 
   free(comp->name);
   yac_free_communicator(comp->communicator);

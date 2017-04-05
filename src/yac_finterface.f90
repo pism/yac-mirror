@@ -1218,6 +1218,32 @@ end subroutine yac_fget_localcomm
 
 ! ----------------------------------------------------------------------
 
+subroutine yac_fget_comp_io_proc_step ( comp_id, io_proc_step )
+
+   use mo_yac_finterface, dummy => yac_fget_comp_io_proc_step
+
+   integer, intent (in)  :: comp_id            !< [IN] component identifier
+   integer, intent (out) :: io_proc_step       !< [OUT] stride between ranks of io processes
+
+   call yac_cget_comp_io_proc_step ( comp_id, io_proc_step )
+
+end subroutine yac_fget_comp_io_proc_step
+
+! ----------------------------------------------------------------------
+
+subroutine yac_fset_comp_io_proc_step ( comp_id, io_proc_step )
+
+   use mo_yac_finterface, dummy => yac_fset_comp_io_proc_step
+
+   integer, intent (in) :: comp_id            !< [IN] component identifier
+   integer, intent (in) :: io_proc_step       !< [IN] stride between ranks of io processes
+
+   call yac_cset_comp_io_proc_step ( comp_id, io_proc_step )
+
+end subroutine yac_fset_comp_io_proc_step
+
+! ----------------------------------------------------------------------
+
 subroutine yac_fget_pair_rootcomm ( local_communicator, comp_name1, comp_name2 )
 
    use, intrinsic :: iso_c_binding, only : c_null_char

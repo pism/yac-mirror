@@ -277,6 +277,24 @@ void yac_cget_localcomm ( int * comm, int comp_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step ) {
+
+  struct component * comp = yac_unique_id_to_pointer(comp_id);
+
+  yac_component_set_io_proc_step(comp, io_proc_step);
+}
+
+/* ---------------------------------------------------------------------- */
+
+void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step ) {
+
+  struct component * comp = yac_unique_id_to_pointer(comp_id);
+
+  *io_proc_step = yac_component_get_io_proc_step(comp);
+}
+
+/* ---------------------------------------------------------------------- */
+
 #ifdef USE_MPI
 
 /* internal routine to serve the Fortran interface */

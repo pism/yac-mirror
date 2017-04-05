@@ -104,6 +104,28 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/** Setting io_proc_step for a component.
+
+     @param[in] comp_id      - component Id
+     @param[in] io_proc_step - stride between component processes doing io
+                               (e.g. writing weight files)
+*/
+
+     void yac_cset_comp_io_proc_step ( int comp_id, int io_proc_step );
+
+/* -------------------------------------------------------------------------------- */
+
+/** Getting io_proc_step from a component.
+
+     @param[in] comp_id       - component Id
+     @param[out] io_proc_step - stride between component processes doing io
+                                (e.g. writing weight files)
+*/
+
+     void yac_cget_comp_io_proc_step ( int comp_id, int * io_proc_step );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Providing the local MPI communicator
 
      @param[in] comp_id            - local component ID (from yac_def_comp), handle to the component struct

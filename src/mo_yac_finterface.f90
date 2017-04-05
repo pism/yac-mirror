@@ -1228,6 +1228,56 @@ module mo_yac_finterface
 
   !----------------------------------------------------------------------
   !>
+  !!   Fortran interface for setting and getting the io_proc_step of a component
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+
+     subroutine yac_fget_comp_io_proc_step ( comp_id, io_proc_step )
+
+       integer, intent (in)  :: comp_id            !< [IN] component identifier
+       integer, intent (out) :: io_proc_step       !< [OUT] stride between ranks of io processes
+
+     end subroutine yac_fget_comp_io_proc_step
+
+     subroutine yac_fset_comp_io_proc_step ( comp_id, io_proc_step )
+
+       integer, intent (in) :: comp_id            !< [IN] component identifier
+       integer, intent (in) :: io_proc_step       !< [IN] stride between ranks of io processes
+
+     end subroutine yac_fset_comp_io_proc_step
+
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+
+     subroutine yac_cget_comp_io_proc_step ( comp_id, io_proc_step ) &
+    &      bind ( c, name='yac_cget_comp_io_proc_step' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: comp_id
+       integer ( kind=c_int ) :: io_proc_step
+
+     end subroutine yac_cget_comp_io_proc_step
+
+     subroutine yac_cset_comp_io_proc_step ( comp_id, io_proc_step ) &
+    &      bind ( c, name='yac_cset_comp_io_proc_step' )
+
+       use, intrinsic :: iso_c_binding, only : c_int
+
+       integer ( kind=c_int ), value :: comp_id
+       integer ( kind=c_int ), value :: io_proc_step
+
+     end subroutine yac_cset_comp_io_proc_step
+
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
   !!   Fortran interface for getting back a local MPI communicator
   !!
   !----------------------------------------------------------------------

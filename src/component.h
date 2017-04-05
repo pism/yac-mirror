@@ -53,6 +53,9 @@ struct component * yac_component_new(char const * name);
 const char * yac_component_get_name(struct component * component);
 unsigned int yac_component_get_global_id(struct component * comp);
 struct communicator * yac_component_get_communicator(struct component * comp);
+unsigned yac_component_get_io_proc_step(struct component * comp);
+void yac_component_set_io_proc_step(struct component * comp,
+                                    unsigned io_proc_step);
 
 void yac_component_delete(struct component * component);
 
