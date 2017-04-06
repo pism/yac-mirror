@@ -909,8 +909,9 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
    double base_point[2];
 
    rad_inc_angle = circle.inc_angle + tol;
-   base_point[0] = circle.base_point[0] + tol;
-   base_point[1] = circle.base_point[1] + tol;
+   XYZtoLL(circle.base_vector, &(base_point[0]), &(base_point[1]));
+   base_point[0] += tol;
+   base_point[1] += tol;
 
    extent[1][0] = MAX(-M_PI_2, base_point[1] - rad_inc_angle);
    extent[1][1] = MIN( M_PI_2, base_point[1] + rad_inc_angle);

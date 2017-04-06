@@ -175,16 +175,15 @@ void test_circle(struct grid * grid, struct bounding_circle circle) {
 
 unsigned point_in_circle(double lon, double lat, struct bounding_circle circle) {
 
-   double const pi = 3.14159265358979323846;
    static double const tol = 1.0e-08;
    double angle;
+   double xyz[3];
 
-   if (circle.inc_angle + tol >= pi) return 1 == 1;
+   if (circle.inc_angle + tol >= M_PI) return 1 == 1;
 
+   LLtoXYZ(lon, lat, xyz);
 
-   angle = acos(sin(lat)*sin(circle.base_point[1])+
-                cos(lat)*cos(circle.base_point[1])*
-                cos(lon - circle.base_point[0]));
+   angle = get_vector_angle(xyz, circle.base_vector);
 
    return angle <= circle.inc_angle + tol;
 }

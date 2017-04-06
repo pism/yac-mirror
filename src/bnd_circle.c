@@ -167,8 +167,6 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
       bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
    }
 
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-           bnd_circle->base_point+1);
    bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);;
 }
 
@@ -253,8 +251,6 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
       bnd_circle->base_vector[0] = longest_edge_middle_point[0];
       bnd_circle->base_vector[1] = longest_edge_middle_point[1];
       bnd_circle->base_vector[2] = longest_edge_middle_point[2];
-      XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-              bnd_circle->base_point+1);
       bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector,
                                                longest_edge_start);
       bnd_circle->inc_angle += tol;
@@ -321,9 +317,6 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    bnd_circle->base_vector[2] = middle_point[2];
 
    bnd_circle->inc_angle = max_angle;
-
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-           bnd_circle->base_point+1);
 }
 
 // based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
@@ -454,9 +447,6 @@ void yac_get_grid_bounding_circle(struct grid * grid,
    }
 
    yac_free_grid_cell(&cell);
-
-   XYZtoLL(bnd_circle->base_vector, bnd_circle->base_point+0,
-           bnd_circle->base_point+1);
 }
 
 unsigned yac_extents_overlap(struct bounding_circle * extent_a,

@@ -165,8 +165,6 @@ get_equator_point_data(unsigned num_points, double * points) {
    // the equator is approximated by a polygon with num_points corners
 
    struct bounding_circle equator;
-   equator.base_point[0] = 0;
-   equator.base_point[0] = M_PI_2;
    equator.base_vector[0] = 0;
    equator.base_vector[1] = 0;
    equator.base_vector[2] = 1;

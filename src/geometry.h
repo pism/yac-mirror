@@ -74,8 +74,6 @@ struct edge {
  */
 struct bounding_circle {
 
-   //! the middle point of the spherical cap in spherical coordinates (in rad)
-   double base_point[2];
    //! the middle point of the spherical cap in cartesian coordinates (is a unit vector)
    double base_vector[3];
    //! angle between the middle point and the boundary of the spherical cap

@@ -376,7 +376,7 @@ static inline int compute_norm_vector(double a[], double b[], double norm[]) {
 }
 
 static double
-lat_edge_correction(double base_point[3], double a[3], double b[3],
+lat_edge_correction(double base_vec[3], double a[3], double b[3],
                     double lon_a, double lon_b) {
 
   double const tol = 1e-8;
@@ -413,7 +413,7 @@ lat_edge_correction(double base_point[3], double a[3], double b[3],
   // if the angle between a and b is to small to compute a norm vector
   if (compute_norm_vector(a, b, norm_ab)) return 0.0;
 
-  double scalar_base = scalar_product(norm_ab, base_point);
+  double scalar_base = scalar_product(norm_ab, base_vec);
   double scalar_middle_lat = scalar_product(norm_ab, middle_lat);
 
   // if the base point is on the same plane as a and b

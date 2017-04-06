@@ -113,6 +113,7 @@ struct src_point_search_data {
   int global_id;                 //!< global id of the source point
   unsigned local_id;             //!< local id of the source point
   unsigned subdomain_idx;        //!< subdomain index
+  double base_point[2];          //!< lon lat coordinates of source point
   struct bounding_circle circle; //!< current bounding circle used to identify
                                  //!< potential target points (the centre of the
                                  //!< bounding circle is the source point)
@@ -467,9 +468,9 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
         src_point_data[num_src_points].subdomain_idx = subdomain_idx;
         yac_get_point_coordinates(
           points[subdomain_idx][points_idx], i,
-          src_point_data[num_src_points].circle.base_point);
-        LLtoXYZ(src_point_data[num_src_points].circle.base_point[0],
-                src_point_data[num_src_points].circle.base_point[1],
+          src_point_data[num_src_points].base_point);
+        LLtoXYZ(src_point_data[num_src_points].base_point[0],
+                src_point_data[num_src_points].base_point[1],
                 src_point_data[num_src_points].circle.base_vector);
         src_point_data[num_src_points].circle.inc_angle = M_PI;
         src_point_data[num_src_points].tgt_point.global_id = -1;
@@ -499,9 +500,9 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
   for (unsigned i = 0; i < num_src_points; ++i) {
 
     search_data->x_coordinates[i] =
-      search_data->src_point_data[i].circle.base_point[0];
+      search_data->src_point_data[i].base_point[0];
     search_data->y_coordinates[i] =
-      search_data->src_point_data[i].circle.base_point[1];
+      search_data->src_point_data[i].base_point[1];
   }
 }
 
@@ -1437,8 +1438,8 @@ check_search_results(struct search_data search_data) {
       sprintf(str_err, "ERROR(interpolation_method_spmap) for source point %d "
               "(%lf, %lf) not matching target point was found\n",
               search_data.src_point_data[src_idx].global_id,
-              search_data.src_point_data[src_idx].circle.base_point[0],
-              search_data.src_point_data[src_idx].circle.base_point[1]);
+              search_data.src_point_data[src_idx].base_point[0],
+              search_data.src_point_data[src_idx].base_point[1]);
       yac_internal_abort_message(str_err, __FILE__, __LINE__);
     }
   }
@@ -1680,7 +1681,8 @@ pack_and_send_requests(struct intermediate_method_data * data) {
       src_point_data[src_idx].num_to_be_checked_ranks;
     int src_global_id = src_point_data[src_idx].global_id;
     int tgt_global_id = src_point_data[src_idx].tgt_point.global_id;
-    struct bounding_circle circle = src_point_data[src_idx].circle;
+    double * base_point = &(src_point_data[src_idx].base_point[0]);
+    double inc_angle = src_point_data[src_idx].circle.inc_angle;
 
     for (unsigned i = 0; i < num_to_be_checked_ranks; ++i) {
 
@@ -1688,12 +1690,10 @@ pack_and_send_requests(struct intermediate_method_data * data) {
                     position + to_be_checked_ranks[i], domain_comm);
       yac_comm_pack(&tgt_global_id, 1, COMM_INT, send_buffer, send_buffer_size,
                     position + to_be_checked_ranks[i], domain_comm);
-      yac_comm_pack(&(circle.base_point), 2, COMM_DBLE, send_buffer,
-                    send_buffer_size, position + to_be_checked_ranks[i],
-                    domain_comm);
-      yac_comm_pack(&(circle.inc_angle), 1, COMM_DBLE, send_buffer,
-                    send_buffer_size, position + to_be_checked_ranks[i],
-                    domain_comm);
+      yac_comm_pack(base_point, 2, COMM_DBLE, send_buffer, send_buffer_size,
+                    position + to_be_checked_ranks[i], domain_comm);
+      yac_comm_pack(&inc_angle, 1, COMM_DBLE, send_buffer, send_buffer_size,
+                    position + to_be_checked_ranks[i], domain_comm);
     }
 
     src_point_data[src_idx].num_to_be_checked_ranks = 0;
@@ -1863,17 +1863,17 @@ recv_search_request_cont_callback(struct communicator * comm,
                     &(search_data.src_point_data[i].tgt_point.global_id), 1,
                     COMM_INT, comm);
     yac_comm_unpack(msg.buffer, msg.count, &position,
-                    search_data.src_point_data[i].circle.base_point, 2,
+                    search_data.src_point_data[i].base_point, 2,
                     COMM_DBLE, comm);
     search_data.x_coordinates[i] =
-      search_data.src_point_data[i].circle.base_point[0];
+      search_data.src_point_data[i].base_point[0];
     search_data.y_coordinates[i] =
-      search_data.src_point_data[i].circle.base_point[1];
+      search_data.src_point_data[i].base_point[1];
     yac_comm_unpack(msg.buffer, msg.count, &position,
                     &(search_data.src_point_data[i].circle.inc_angle), 1,
                     COMM_DBLE, comm);
-    LLtoXYZ(search_data.src_point_data[i].circle.base_point[0],
-            search_data.src_point_data[i].circle.base_point[1],
+    LLtoXYZ(search_data.src_point_data[i].base_point[0],
+            search_data.src_point_data[i].base_point[1],
             search_data.src_point_data[i].circle.base_vector);
     search_data.src_point_data[i].tgt_point.rank = msg.src_rank;
     search_data.src_point_data[i].checked_ranks = NULL;

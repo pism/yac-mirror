@@ -625,10 +625,7 @@ int main (void) {
         { // global circle
 
           struct bounding_circle global_circle;
-          global_circle.base_point[0] = 0.0;
-          global_circle.base_point[1] = M_PI_2;
-          LLtoXYZ(global_circle.base_point[0], global_circle.base_point[1],
-                  global_circle.base_vector);
+          LLtoXYZ(0.0, M_PI_2, global_circle.base_vector);
           global_circle.inc_angle = M_PI;
 
           unsigned num_ranks[NPROC];
@@ -654,10 +651,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 0.0 * rad;
-          circle.base_point[1] = 0.0 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(0.0, 0.0, circle.base_vector);
           circle.inc_angle = 3.0 * rad;
 
           unsigned num_ranks;
@@ -678,10 +672,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 3.0 * rad;
-          circle.base_point[1] = 0.0 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(3.0 * rad, 0.0 * rad, circle.base_vector);
           circle.inc_angle = 4.0 * rad;
 
           unsigned num_ranks;
@@ -702,10 +693,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 0.0 * rad;
-          circle.base_point[1] = 0.0 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(0.0, 0.0, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -726,10 +714,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 1.5 * rad;
-          circle.base_point[1] = 3.5 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(1.5 * rad, 3.5 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -750,10 +735,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 1.5 * rad;
-          circle.base_point[1] = 2.5 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(1.5 * rad, 2.5 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -774,10 +756,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 3.0 * rad;
-          circle.base_point[1] = 2.0 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(3.0 * rad, 2.0 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -798,10 +777,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 2.5 * rad;
-          circle.base_point[1] = 4.5 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(2.5 * rad, 4.5 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -822,10 +798,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 3.5 * rad;
-          circle.base_point[1] = 4.5 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(3.5 * rad, 4.5 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -846,10 +819,7 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          circle.base_point[0] = 5.5 * rad;
-          circle.base_point[1] = 5.5 * rad;
-          LLtoXYZ(circle.base_point[0], circle.base_point[1],
-                  circle.base_vector);
+          LLtoXYZ(5.5 * rad, 5.5 * rad, circle.base_vector);
           circle.inc_angle = 1.0 * rad;
 
           unsigned num_ranks;
@@ -1053,10 +1023,7 @@ int main (void) {
             unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
-            extent.base_point[0] = 1.0 * rad;
-            extent.base_point[1] = 1.0 * rad;
-            LLtoXYZ(extent.base_point[0], extent.base_point[1],
-                    extent.base_vector);
+            LLtoXYZ(1.0 * rad, 1.0 * rad, extent.base_vector);
             LLtoXYZ(0.5 * rad, 0.5 * rad, tmp_vec);
             extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
 
@@ -1090,10 +1057,7 @@ int main (void) {
             unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
-            extent.base_point[0] = 2.0 * rad;
-            extent.base_point[1] = 1.0 * rad;
-            LLtoXYZ(extent.base_point[0], extent.base_point[1],
-                    extent.base_vector);
+            LLtoXYZ(2.0 * rad, 1.0 * rad, extent.base_vector);
             LLtoXYZ(1.5 * rad, 0.5 * rad, tmp_vec);
             extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
 
