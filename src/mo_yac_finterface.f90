@@ -441,7 +441,8 @@ module mo_yac_finterface
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
        integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell, nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                                        !!(the vertex indices per cell have to be in clockwise or counterclockwise ordering)
+                                                                                        !!(the vertex indices per cell have to be in
+                                                                                        !! clockwise or counterclockwise ordering)
 
      end subroutine yac_fdef_elements_unstruct_r8
 

@@ -43,7 +43,7 @@
 
 static struct comm_request comm_request_null_ = {.waitall = NULL,
                                                  .free_request = NULL};
-extern struct comm_request * COMM_REQUEST_NULL = &comm_request_null_;
+struct comm_request * COMM_REQUEST_NULL = &comm_request_null_;
 
 static void (**finalize_callback)(void) = NULL;
 static int num_finalize_callback = 0;
@@ -652,5 +652,5 @@ static void comm_op_or(void * invec, void * inoutvec, unsigned count,
   }
 }
 
-extern func_comm_op COMM_OP_SUM = comm_op_sum;
-extern func_comm_op COMM_OP_OR  = comm_op_or;
+func_comm_op COMM_OP_SUM = comm_op_sum;
+func_comm_op COMM_OP_OR  = comm_op_or;

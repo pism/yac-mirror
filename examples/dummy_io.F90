@@ -41,12 +41,10 @@ PROGRAM dummy_io
   INTEGER :: subdomain_id
   INTEGER :: subdomain_ids(nbr_subdomain_ids)
 
-  INTEGER :: nbr_fields
   INTEGER :: glb_index(nbr_cells)
   INTEGER :: owner_local(nbr_cells)
   INTEGER :: nbr_vertices_per_cell
 
-  REAL(wp), ALLOCATABLE :: buffer(:,:)
   REAL(wp), ALLOCATABLE :: buffer_lon(:)
   REAL(wp), ALLOCATABLE :: buffer_lat(:)
   INTEGER, ALLOCATABLE  :: cell_to_vertex(:,:)
