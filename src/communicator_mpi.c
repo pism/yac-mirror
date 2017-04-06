@@ -1060,7 +1060,7 @@ get_free_comm_request_mpi(struct mpi_communicator * comm_mpi) {
                                  sizeof(*(comm_mpi->requests)));
     for (unsigned i = tmp_requests_array_size;
          i < comm_mpi->requests_array_size; ++i)
-      (struct comm_request*)(comm_mpi->requests[i]) = COMM_REQUEST_NULL;
+      comm_mpi->requests[i] = (struct comm_request_mpi*)COMM_REQUEST_NULL;
   }
 
   struct comm_request_mpi * request = comm_mpi->requests[request_idx];
