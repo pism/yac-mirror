@@ -14,9 +14,9 @@ noinst_PROGRAMS = weights2vtk.x
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
-AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE)
+AM_CFLAGS = -I$(srcdir)/../src $(NETCDF_C_INCLUDE) $(MPI_C_INCLUDE)
 
-weights2vtk_x_LDADD = libgridio.a $(LDADD)
+weights2vtk_x_LDADD = libgridio.a $(LDADD) $(MPI_C_LIB)
 
 weights2vtk_x_SOURCES = weights2vtk.c
 

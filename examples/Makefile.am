@@ -49,7 +49,7 @@ EXTRA_DIST=             \
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
-ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD)
+ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
