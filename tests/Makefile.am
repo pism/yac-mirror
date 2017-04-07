@@ -5,13 +5,8 @@ test_PROGRAMS_ =                                    \
         test_cell_search.x                          \
         test_clipping.x                             \
         test_communicator_local.x                   \
-        test_communicator_mpi.x                     \
         test_compute_overlap_area.x                 \
         test_config_xml.x                           \
-        test_def_datetime.x                         \
-        test_def_elements.x                         \
-        test_def_grid.x                             \
-        test_def_points.x                           \
         test_dep_list.x                             \
         test_domain.x                               \
         test_events.x                               \
@@ -26,7 +21,6 @@ test_PROGRAMS_ =                                    \
         test_global_search.x                        \
         test_grid.x                                 \
         test_grid_bnd_circle.x                      \
-        test_init_final.x                           \
         test_interpolation_method.x                 \
         test_interpolation_method_avg.x             \
         test_interpolation_method_conserv.x         \
@@ -61,29 +55,34 @@ test_PROGRAMS_ += test_read_icon.x test_read_mpiom.x \
                   test_read_fesom.x
 endif
 
-test_SCRIPTS_ =						                      \
-        test_global_search_parallel.sh		      \
-        test_global_search_parallel2.sh			    \
-        test_interpolation_method_parallel.sh		\
-        test_field_interpolation_parallel.sh		\
-        test_field_interpolation_parallel2.sh		\
-        test_field_interpolation_parallel3.sh		\
-        test_field_interpolation_parallel4.sh		\
-        test_field_interpolation_parallel5.sh		\
-        test_field_interpolation_parallel6.sh		\
-        test_dummy_coupling.sh				          \
-        test_dummy_coupling_c.sh			          \
-        test_mpi_communicator.sh			          \
-        test_interpolation_method_conserv_parallel.sh	\
-        test_interpolation_method_patch_parallel.sh	  \
-        test_interpolation_method_patch_smooth_parallel.sh	  \
-        test_interpolation_method_spmap_parallel.sh	  \
-        test_interpolation_method_nnn_parallel.sh	    \
-        test_couple_config_parallel.sh \
+test_SCRIPTS_ =                                             \
+        test_global_search_parallel.sh                      \
+        test_global_search_parallel2.sh                     \
+        test_init_final.sh                                  \
+        test_interpolation_method_parallel.sh               \
+        test_field_interpolation_parallel.sh                \
+        test_field_interpolation_parallel2.sh               \
+        test_field_interpolation_parallel3.sh               \
+        test_field_interpolation_parallel4.sh               \
+        test_field_interpolation_parallel5.sh               \
+        test_field_interpolation_parallel6.sh               \
+        test_def_datetime.sh                                \
+        test_def_elements.sh                                \
+        test_def_grid.sh                                    \
+        test_def_points.sh                                  \
+        test_dummy_coupling.sh                              \
+        test_dummy_coupling_c.sh                            \
+        test_communicator_mpi.sh                            \
+        test_interpolation_method_conserv_parallel.sh       \
+        test_interpolation_method_patch_parallel.sh         \
+        test_interpolation_method_patch_smooth_parallel.sh  \
+        test_interpolation_method_spmap_parallel.sh         \
+        test_interpolation_method_nnn_parallel.sh           \
+        test_couple_config_parallel.sh                      \
         test_couple_config_2_parallel.sh
 
 xfail_test_SCRIPTS_ =                                   \
-	test_communicator_local_fail.sh
+        test_communicator_local_fail.sh
 
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
@@ -151,7 +150,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_patch_smooth_parallel.x     \
         test_interpolation_method_spmap_parallel.x     \
         test_interpolation_method_nnn_parallel.x       \
-        test_couple_config.x			                     \
+        test_couple_config.x                           \
         test_couple_config_2.x                         \
         test_load_balancer.x                           \
         test_read_cube_csv.x                           \
@@ -175,7 +174,7 @@ endif
 
 # the following is needed for conditionally compiled programs
 EXTRA_DIST = \
-    test_dummy_coupling.F90				\
+    test_dummy_coupling.F90 \
     test_dummy_coupling_c.c
 
 test_area_x_SOURCES = test_area.c tests.c tests.h

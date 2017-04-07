@@ -1,0 +1,4 @@
+#! @SHELL@
+test @HAVE_MPI@ -eq 1 || exit 77
+@MPI_LAUNCH@ -n 1 ./test_communicator_mpi.x
+@MPI_LAUNCH@ -n 16 ./test_communicator_mpi.x

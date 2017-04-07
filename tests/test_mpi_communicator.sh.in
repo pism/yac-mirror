@@ -1,3 +1,0 @@
-#! @SHELL@
-
-@MPI_LAUNCH@ -n 16 ./test_communicator_mpi.x

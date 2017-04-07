@@ -245,7 +245,12 @@ ACX_XLF_QEXTNAME_ADD_APPENDUS
 ACX_CHECK_CFORTRAN([$srcdir/src])
 
 # output
-AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
+AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
+        tests/test_def_datetime.sh                           \
+        tests/test_def_elements.sh                           \
+        tests/test_def_grid.sh                               \
+        tests/test_def_points.sh                             \
+        tests/test_init_final.sh                             \
         tests/test_interpolation_method_parallel.sh          \
         tests/test_interpolation_method_conserv_parallel.sh  \
         tests/test_interpolation_method_patch_parallel.sh    \
@@ -264,8 +269,8 @@ AC_CONFIG_FILES([tests/test_mpi_communicator.sh              \
         tests/test_couple_config_2_parallel.sh               \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
-	tests/test_communicator_local_fail.sh                \
-	tests/test_read_icon_parallel.sh                     \
+        tests/test_communicator_local_fail.sh                \
+        tests/test_read_icon_parallel.sh                     \
         examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
         util/serialrun],[chmod a+x "$ac_file"])
