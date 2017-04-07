@@ -1890,9 +1890,11 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
     }
   }
   send_list_size *= 2;
-  send_list_offsets[0] = 0;
-  for (unsigned i = 1; i < comm_size; ++i)
-    send_list_offsets[i] = send_list_offsets[i-1] + send_size_per_rank[i-1];
+  unsigned accum = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    send_list_offsets[i] = accum;
+    accum += send_size_per_rank[i];
+  }
 
   int * send_list = malloc(2 * send_list_size * sizeof(*send_list));
   // set local rank and number of target points in front of each message

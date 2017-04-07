@@ -68,16 +68,14 @@ void init_halo_data(unsigned const * is_on_rank, unsigned num_total_ranks,
       }
    }
 
-   unsigned * rank_offsets;
-   
-   rank_offsets = malloc(num_total_ranks * sizeof(*rank_offsets));
+   unsigned *rank_offsets = malloc(num_total_ranks * sizeof(*rank_offsets));
 
-   rank_offsets[0] = 0;
+   unsigned accum = 0;
 
    // compute the offsets for each rank (prescan)
-   for (i = 1; i < num_total_ranks; ++i) {
-
-      rank_offsets[i] = rank_offsets[i-1] + num_halo_points_per_rank[i-1];
+   for (i = 0; i < num_total_ranks; ++i) {
+     rank_offsets[i] = accum;
+     accum += num_halo_points_per_rank[i];
    }
 
    unsigned * rank_to_point_dependency;

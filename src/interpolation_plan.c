@@ -1241,7 +1241,8 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
 
   prev_fixed_value = (tmp_fixed_values[0].value == 1.0)?(-1.0):(1.0);
 
-  for(unsigned i = 0, k = -1, offset = 0; i < total_num_fixed_values; ++i) {
+  /* using size_t here because PGI 15.4 miscompiles with unsigned */
+  for (size_t i = 0, k = -1, offset = 0; i < total_num_fixed_values; ++i) {
 
     unsigned curr_plan_idx = tmp_fixed_values[i].plan_idx;
     unsigned curr_num_tgt_indices = num_tgt_indices_per_plan[curr_plan_idx];

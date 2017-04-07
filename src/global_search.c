@@ -1341,9 +1341,11 @@ void global_search_recv_overlapping_ranks_callback
   for (unsigned i = 0; i < msg.count; ++i)
     ++num_tgt_per_src[src_rank_indices_per_tgt[i]];
 
-  offsets[0] = 0;
-  for (unsigned i = 1; i < search->local_domain_size; ++i)
-    offsets[i] = offsets[i-1] + num_tgt_per_src[i-1];
+  unsigned accum = 0;
+  for (unsigned i = 0; i < search->local_domain_size; ++i) {
+    offsets[i] = accum;
+    accum += num_tgt_per_src[i];
+  }
 
   unsigned offset = 0;
 

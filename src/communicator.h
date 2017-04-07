@@ -117,7 +117,7 @@ struct communicator_vtable {
    void (*recv_callback)(unsigned count, enum yac_comm_data_type data_type,
                          unsigned source, unsigned tag,
                          struct communicator * comm, void * user_data,
-                         func_recv_callback recv_callback,
+                         func_recv_callback callback,
                          func_recv_callback_cancel recv_callback_cancel,
                          enum yac_message_priority priority);
    void (*recv)(void * recv_buffer, unsigned * count,
@@ -162,51 +162,51 @@ struct communicator_vtable {
    void (*bcast_callback)(void * buffer, unsigned count,
                           enum yac_comm_data_type data_type, unsigned root,
                           unsigned tag, struct communicator * comm,
-                          void * user_data, func_recv_callback bcast_callback,
+                          void * user_data, func_recv_callback callback,
                           enum yac_message_priority priority);
    void (*gatherv_callback)(void * send_buffer, unsigned * counts, 
                             enum yac_comm_data_type data_type, unsigned root,
                             unsigned tag, struct communicator * comm,
                             void * user_data,
-                            func_recv_callback gatherv_callback,
+                            func_recv_callback callback,
                             enum yac_message_priority priority);
    void (*allgather_callback)(void * send_buffer, unsigned count, 
                               enum yac_comm_data_type data_type, unsigned tag,
                               struct communicator * comm, void * user_data,
-                              func_recv_callback allgather_callback,
+                              func_recv_callback callback,
                               enum yac_message_priority priority);
    void (*allgatherv_callback)(void * send_buffer, unsigned * counts, 
                                enum yac_comm_data_type data_type, unsigned tag,
                                struct communicator * comm, void * user_data,
-                               func_recv_callback allgather_callback,
+                               func_recv_callback callback,
                                enum yac_message_priority priority);
    void (*scatterv_callback)(void * send_buffer, unsigned * counts, 
                              enum yac_comm_data_type data_type, unsigned root,
                              unsigned tag, struct communicator * comm,
                              void * user_data,
-                             func_recv_callback scatterv_callback,
+                             func_recv_callback callback,
                              enum yac_message_priority priority);
    void (*alltoallv_callback)(void * send_buffer, unsigned * counts,
                               enum yac_comm_data_type data_type,
                               unsigned tag, struct communicator * comm,
                               void * user_data,
-                              func_recv_callback alltoallv_callback,
+                              func_recv_callback callback,
                               enum yac_message_priority priority);
    void (*reduce_callback)(void * buffer, unsigned count,
                            enum yac_comm_data_type data_type,
                            func_comm_op op, unsigned root, unsigned tag,
                            struct communicator * comm, void * user_data,
-                           func_recv_callback allreduce_callback,
+                           func_recv_callback callback,
                            enum yac_message_priority priority);
    void (*allreduce_callback)(void * buffer, unsigned count,
                               enum yac_comm_data_type data_type,
                               func_comm_op op, unsigned tag,
                               struct communicator * comm, void * user_data,
-                              func_recv_callback allreduce_callback,
+                              func_recv_callback callback,
                               enum yac_message_priority priority);
    void (*barrier_callback)(unsigned tag, struct communicator * comm,
                             void * user_data,
-                            func_recv_callback barrier_callback,
+                            func_recv_callback callback,
                             enum yac_message_priority priority);
    void (*check)(struct communicator * comm);
 };

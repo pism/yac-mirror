@@ -277,9 +277,11 @@ yac_exchange_results(struct interpolation_method * method,
    char * send_buffer = malloc(send_buffer_size);
    {
       unsigned * prefix = malloc(comm_size * sizeof(*prefix));
-      prefix[0] = 0;
-      for (unsigned i = 1; i < comm_size; ++i)
-        prefix[i] = prefix[i-1] + send_buffer_sizes[i-1];
+      unsigned accum = 0;
+      for (unsigned i = 0; i < comm_size; ++i) {
+        prefix[i] = accum;
+        accum += send_buffer_sizes[i];
+      }
       int * positions = calloc(comm_size, sizeof(*positions));
       for (unsigned i = 0; i < comm_size; ++i) {
         yac_comm_pack(num_interpolated_values_per_rank + i, 1, COMM_UINT,

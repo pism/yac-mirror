@@ -1418,12 +1418,11 @@ process_tgt_requests_links(struct intermediate_results * results) {
     send_size_per_rank[tgt_req[req_idx].rank] += uint_pack_size;
 
   unsigned * prefix_sum = malloc(comm_size * sizeof(*prefix_sum));
-  unsigned send_buffer_size = send_size_per_rank[comm_size - 1];
+  unsigned send_buffer_size = 0;
 
-  prefix_sum[0] = 0;
-  for (unsigned i = 1; i < comm_size; ++i) {
-    send_buffer_size += send_size_per_rank[i-1];
-    prefix_sum[i] = prefix_sum[i-1] + send_size_per_rank[i-1];
+  for (unsigned i = 0; i < comm_size; ++i) {
+    prefix_sum[i] = send_buffer_size;
+    send_buffer_size += send_size_per_rank[i];
   }
 
   void * send_buffer = malloc(send_buffer_size);
@@ -1599,12 +1598,9 @@ process_tgt_requests_fixed(struct intermediate_results * results) {
       send_size_per_rank[tgt_req[i].rank] += fixed_data_pack_size;
 
   int * positions = malloc(comm_size * sizeof(*positions));
-  positions[0] = 0;
-  unsigned send_buffer_size = send_size_per_rank[0];
-
-  for (unsigned i = 1; i < comm_size; ++i) {
-
-    positions[i] = positions[i-1] + send_size_per_rank[i-1];
+  unsigned send_buffer_size = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    positions[i] = send_buffer_size;
     send_buffer_size += send_size_per_rank[i];
   }
 
@@ -1867,9 +1863,11 @@ finalise_dist_link_data(struct intermediate_method_file_data_link * temp_data) {
 
   unsigned * prefix_sum = malloc(comm_size * sizeof(*prefix_sum));
 
-  prefix_sum[0] = 0;
-  for (unsigned i = 1; i < comm_size; ++i)
-    prefix_sum[i] = prefix_sum[i-1] + send_size_per_rank[i-1];
+  unsigned accum = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    prefix_sum[i] = accum;
+    accum += send_size_per_rank[i];
+  }
 
   unsigned send_buffer_size = num_links * link_pack_size;
   void * send_buffer = malloc(send_buffer_size);
@@ -2013,10 +2011,11 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
 
   unsigned * pack_offset_per_rank =
     malloc(comm_size * sizeof(*pack_offset_per_rank));
-  pack_offset_per_rank[0] = 0;
-  for (unsigned i = 1; i < comm_size; ++i)
-    pack_offset_per_rank[i] = pack_offset_per_rank[i-1] +
-                              send_size_per_rank[i-1];
+  unsigned accum = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    pack_offset_per_rank[i] = accum;
+    accum += send_size_per_rank[i];
+  }
 
   unsigned send_buffer_size = link_pack_size * num_links;
   void * send_buffer = malloc(send_buffer_size);
@@ -2315,9 +2314,11 @@ setup_dist_fixed_data(struct intermediate_method_file_data_fixed * temp_data,
 
   int * positions = malloc(comm_size * sizeof(*positions));
 
-  positions[0] = 0;
-  for (unsigned i = 1; i < comm_size; ++i)
-    positions[i] = positions[i-1] + send_size_per_rank[i - 1];
+  int accum = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    positions[i] = accum;
+    accum += send_size_per_rank[i];
+  }
 
   void * send_buffer = malloc(send_buffer_size);
 
