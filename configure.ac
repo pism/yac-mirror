@@ -10,6 +10,8 @@ AC_CONFIG_HEADER([include/config.h])
 # tests for programs and corresponding features
 AC_PROG_CC
 AC_PROG_CC_C99
+# make sure "long double" actually gives the expected precision
+ACX_C99_TEST_LDBL_MAX_GT_DBL_MAX
 AC_C_RESTRICT
 AC_HEADER_STDC
 AC_PROG_FC
