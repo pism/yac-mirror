@@ -1867,6 +1867,9 @@ void global_search_bcast_domain_ranks_cont
    search_data->num_open_source_requests =
       (search->local_domain_is_source)?search->remote_domain_size:0;
 
+   // see comment below on why we need this variable here
+   unsigned local_domain_root_idx = search_data->local_domain_root_idx;
+
    if (search->local_domain_is_source) {
 
       unsigned num_subdomains  = yac_get_num_subdomains(search->local_domain);
@@ -1889,9 +1892,13 @@ void global_search_bcast_domain_ranks_cont
          yac_internal_abort_message("ERROR: global cell ids are not defined for"
                                     " the local domain", __FILE__, __LINE__);
 
+      // if the local process is the local domain root and a target but not a
+      // source process it is possible that search_data is already deallocated
+      // at this point, that is why we had to store local_domain_root_idx in a
+      // variable
+
       // if the process is the root of the local domain
-      if (yac_get_comm_rank(domain_comm) ==
-          search_data->local_domain_root_idx) {
+      if (yac_get_comm_rank(domain_comm) == local_domain_root_idx) {
 
         // if the local domain is also a source domain we wait with this receive
         // until root has gather all extents from the local domain
