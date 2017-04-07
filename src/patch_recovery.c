@@ -40,8 +40,12 @@
 #include <string.h>
 
 #if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
-#include <assert.h>
-#include "cfortran.h"
+#  include <assert.h>
+#  if defined HAVE_CLAPACK
+#    include <clapack.h>
+#  else
+#    include "cfortran.h"
+#  endif
 #elif defined HAVE_MKL_LAPACKE
 #include <mkl_lapacke.h>
 #else
@@ -497,7 +501,40 @@ void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
 }
 
 #if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
-#define LAPACK_COL_MAJOR 102
+#  if defined HAVE_CLAPACK
+#    define LAPACK_COL_MAJOR CblasColMajor
+static int
+LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
+                   int NRHS, double *A, int LDA, double *B, int LDB,
+                   double *work, int lwork)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dgels((enum CBLAS_ORDER)matrix_order,
+                       (enum CBLAS_TRANSPOSE)trans,
+                       M, N, NRHS, A, LDA, B, LDB);
+}
+
+static int
+LAPACKE_dgetrf(int matrix_order, int M, int N,
+               double *A, int LDA, int *IPIV)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dgetrf((enum CBLAS_ORDER)matrix_order,
+                        M, N, A, LDA, IPIV);
+}
+
+static int
+LAPACKE_dgetri_work(int matrix_order, int N, double *A,
+                    int LDA, const int *IPIV,
+                    double *WORK, int LWORK)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dgetri((enum CBLAS_ORDER)matrix_order,
+                        N, A, LDA, IPIV);
+}
+
+#  else
+#    define LAPACK_COL_MAJOR 102
 static int
 LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
                    int NRHS, double *A, int LDA, double *B, int LDB,
@@ -546,6 +583,7 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
               N,A,LDA,(int *)IPIV,WORK,LWORK,info);
   return info;
 }
+#  endif
 #endif
 
 /* --------------- polynomial treatment ---------------- */

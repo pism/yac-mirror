@@ -192,7 +192,7 @@ dnl   test for LAPACK library functions LAPACKE_dgels/dgels
 dnl
 AC_ARG_WITH([lapacke],
   [AC_HELP_STRING([--without-lapacke],
-     [disable checking for base lapacke, use MKL or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+     [disable checking for base lapacke, use MKL, Atlas clapack or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
   [AS_IF([test x"$with_lapacke" = xyes],[],[test x"$with_lapacke" != xno],[with_lapacke=auto])],
   [with_lapacke=auto])
 AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
@@ -202,19 +202,33 @@ AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
 
 AC_ARG_WITH([mkl-lapacke],
   [AC_HELP_STRING([--without-mkl-lapacke],
-     [disable checking for Intel MKL lapacke, use base lapacke or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+     [disable checking for Intel MKL lapacke, use base lapacke, Atlas clapack or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
   [AS_IF([test x"$with_mkl_lapacke" = xyes],[],[test x"$with_mkl_lapacke" != xno],[with_mkl_lapacke=auto])],
   [with_mkl_lapacke=auto])
 AS_IF([test $with_mkl_lapacke = yes -o $with_mkl_lapacke = auto],
   [ACX_C_PACKAGE([mkl],[mkl_lapacke.h],,,,[LAPACKE_dgels_work],[],
      [[-mkl]],,
      [AC_MSG_NOTICE([cannot link MKL library with C interface])])])
+
+AC_ARG_WITH([clapack],
+  [AC_HELP_STRING([--without-clapack],
+     [disable checking for Atlas clapack interface, use base or MKL lapacke or internal Fortran dgels wrapper instead @<:@default: auto@:>@])],
+  [AS_IF([test x"$with_clapack" = xyes],[],[test x"$with_clapack" != xno],[with_clapack=auto])],
+  [with_clapack=auto])
+AS_IF([test $with_clapack = yes -o $with_clapack = auto],
+  [ACX_C_PACKAGE([clapack],[clapack.h],,,,[clapack_dgels],[lapack],[[-lf77blas -lcblas -latlas]],,
+     [AC_MSG_NOTICE([cannot link clapack library with C interface])])])
+
 AS_IF([test x"$have_mkl_c_bindings" = xyes],
   [AC_DEFINE([HAVE_MKL_LAPACKE],[1],[Make use of MKL LAPACK C interface])
    LAPACK_C_LIB=$MKL_C_LIB
    LAPACK_C_INCLUDE=$MKL_C_INCLUDE],
   [test x"$have_lapack_c_bindings" = xyes],
   [AC_DEFINE([HAVE_LAPACKE],[1],[Make direct use of LAPACK C interface])],
+  [test x"$have_clapack_c_bindings" = xyes],
+  [LAPACK_C_LIB=$CLAPACK_C_LIB
+   LAPACK_C_INCLUDE=$CLAPACK_C_INCLUDE
+   AC_DEFINE([HAVE_CLAPACK],[1],[Make use of ATLAS CLAPACK interface])],
   [ACX_FORTRAN_PACKAGE([lapack],,,,,
      [dgels],[lapack essl],,,
      [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
