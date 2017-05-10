@@ -1386,13 +1386,14 @@ generate_result_dist_dir(struct intermediate_method_data * data,
     num_src_per_rank[
       (data->search_data.src_point_data[i].tgt_point.global_id/128)%comm_size]++;
 
-  unsigned * pack_offsets = tmp_buffer + 2 * comm_size;
   unsigned * send_size_per_rank = tmp_buffer + 3 * comm_size;
-  pack_offsets[0] = 0;
-  send_size_per_rank[0] = 2 + num_tgt_per_rank[0] + 2 * num_src_per_rank[0];
-  for (unsigned i = 1; i < comm_size; ++i) {
+  for (unsigned i = 0; i < comm_size; ++i)
     send_size_per_rank[i] = 2 + num_tgt_per_rank[i] + 2 * num_src_per_rank[i];
-    pack_offsets[i] = pack_offsets[i-1] + send_size_per_rank[i-1];
+  unsigned * pack_offsets = tmp_buffer + 2 * comm_size;
+  unsigned accum = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
+    pack_offsets[i] = accum;
+    accum += send_size_per_rank[i];
   }
 
   unsigned buffer_size = 2 * comm_size + data->tgt_points.num_tgt_points +
@@ -1667,10 +1668,12 @@ pack_and_send_requests(struct intermediate_method_data * data) {
   int send_buffer_size = src_point_pack_size * total_num_points_to_send;
   char * send_buffer = malloc(send_buffer_size);
   int * position = malloc(domain_size * sizeof(*position));
+  int accum = 0;
 
-  position[0] = 0;
-  for (unsigned i = 1; i < domain_size; ++i)
-    position[i] = position[i-1] + num_src_per_rank[i-1] * src_point_pack_size;
+  for (unsigned i = 0; i < domain_size; ++i) {
+    position[i] = accum;
+    accum += num_src_per_rank[i] * src_point_pack_size;
+  }
 
   // pack the data
   for (unsigned src_idx = 0; src_idx < num_src_points; ++src_idx) {

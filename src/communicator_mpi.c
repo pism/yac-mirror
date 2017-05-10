@@ -1420,15 +1420,12 @@ static void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
    // we assume the simplest method of using MPI_Allgatherv, therefore we can generate
    // the displ array automatically
 
-   int * displs;
-
-   displs = malloc(comm_size * sizeof(*displs));
-
-   unsigned i;
-
-   displs[0] = 0;
-   for (i = 1; i < comm_size; ++i)
-      displs[i] = displs[i-1] + recv_counts[i-1];
+   int * displs = malloc(comm_size * sizeof(*displs));
+   int accum = 0;
+   for (unsigned i = 0; i < comm_size; ++i) {
+      displs[i] = accum;
+      accum += recv_counts[i];
+   }
 
    mpi_err_handler(MPI_Allgatherv(send_buffer, send_count, get_mpi_datatype(data_type),
                                   recv_buffer, (int*)recv_counts, displs,

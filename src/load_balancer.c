@@ -259,11 +259,13 @@ static void process_collected_num_data_packages_per_rank(
                            comm_size - comm_rank);
 
   unsigned * msg_prefix_sum = malloc(num_procs * sizeof(msg_prefix_sum));
+  unsigned accum = 0;
 
   msg_prefix_sum[0] = 0;
-  for (unsigned i = 1; i < num_procs; ++i)
-    msg_prefix_sum[i] =
-      msg_prefix_sum[i-1] + num_msgs_per_rank[comm_rank+i-1];
+  for (unsigned i = 0; i < num_procs; ++i) {
+    msg_prefix_sum[i] = accum;
+    accum += num_msgs_per_rank[comm_rank+i];
+  }
 
   redist_msgs =
     malloc((msg_prefix_sum[num_procs-1] +

@@ -1916,10 +1916,11 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
     send_buffer_size_per_proc[i * io_proc_step] *= buffer_size_per_link;
   }
 
-  positions[0] = 0;
-  for (unsigned i = 1; i < num_io_procs; ++i)
-    positions[i] = positions[i-1] +
-                   send_buffer_size_per_proc[(i-1) * io_proc_step];
+  int accum = 0;
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    positions[i] = accum;
+    accum += send_buffer_size_per_proc[i * io_proc_step];
+  }
 
   unsigned send_buffer_size = weight_file_data->link.num_links * buffer_size_per_link;
   void * send_buffer = malloc(send_buffer_size);
@@ -2079,10 +2080,11 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
 
   void * send_buffer = malloc(send_buffer_size);
 
-  positions[0] = 0;
-  for (unsigned i = 1; i < num_io_procs; ++i)
-    positions[i] = positions[i-1] +
-                   send_buffer_size_per_proc[(i-1) * io_proc_step];
+  int accum = 0;
+  for (unsigned i = 0; i < num_io_procs; ++i) {
+    positions[i] = accum;
+    accum += send_buffer_size_per_proc[i * io_proc_step];
+  }
 
   for (unsigned i = 0;
        i < weight_file_data->fixed.collected_num_fixed_values; ++i) {

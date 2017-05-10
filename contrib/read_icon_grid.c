@@ -347,11 +347,12 @@ void read_icon_grid_information_parallel(
 
     int * send_displ = malloc(comm_size * sizeof(*send_displ));
     int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
-    send_displ[0] = 0;
-    recv_displ[0] = 0;
-    for (int i = 1; i < comm_size; ++i) {
-      send_displ[i] = send_displ[i-1] + send_count[i-1];
-      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
     }
 
     MPI_Alltoallv(read_cell_lon, send_count, send_displ, MPI_DOUBLE,
@@ -399,11 +400,12 @@ void read_icon_grid_information_parallel(
 
     int * send_displ = malloc(comm_size * sizeof(*send_displ));
     int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
-    send_displ[0] = 0;
-    recv_displ[0] = 0;
-    for (int i = 1; i < comm_size; ++i) {
-      send_displ[i] = send_displ[i-1] + send_count[i-1];
-      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
     }
 
     MPI_Alltoallv(read_vertex_lon, send_count, send_displ, MPI_DOUBLE,
@@ -460,11 +462,12 @@ void read_icon_grid_information_parallel(
 
     int * send_displ = malloc(comm_size * sizeof(*send_displ));
     int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
-    send_displ[0] = 0;
-    recv_displ[0] = 0;
-    for (int i = 1; i < comm_size; ++i) {
-      send_displ[i] = send_displ[i-1] + send_count[i-1];
-      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
     }
 
     int num_core_vertices_remote = 0;
@@ -565,11 +568,12 @@ void read_icon_grid_information_parallel(
 
     int * send_displ = malloc(comm_size * sizeof(*send_displ));
     int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
-    send_displ[0] = 0;
-    recv_displ[0] = 0;
-    for (int i = 1; i < comm_size; ++i) {
-      send_displ[i] = send_displ[i-1] + send_count[i-1];
-      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
     }
 
     int num_halo_cells_remote = 0;
@@ -666,11 +670,12 @@ void read_icon_grid_information_parallel(
 
     int * send_displ = malloc(comm_size * sizeof(*send_displ));
     int * recv_displ = malloc(comm_size * sizeof(*recv_displ));
-    send_displ[0] = 0;
-    recv_displ[0] = 0;
-    for (int i = 1; i < comm_size; ++i) {
-      send_displ[i] = send_displ[i-1] + send_count[i-1];
-      recv_displ[i] = recv_displ[i-1] + recv_count[i-1];
+    int send_accum = 0, recv_accum = 0;
+    for (int i = 0; i < comm_size; ++i) {
+      send_displ[i] = send_accum;
+      recv_displ[i] = recv_accum;
+      send_accum += send_count[i];
+      recv_accum += recv_count[i];
     }
 
     int num_all_local_vertices_remote = 0;
