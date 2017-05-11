@@ -39,6 +39,8 @@
 #include "xml/config_xml.h"
 #include "communicator_local.h"
 
+static int yac_components_new_first_call = 1;
+
 // general component struct
 struct component {
 
@@ -80,43 +82,102 @@ static unsigned compute_io_proc_step(unsigned comm_size) {
   return ((num_nodes + num_io_procs - 1) / num_io_procs) * num_procs_per_node;
 }
 
-struct component * yac_component_new(char const * name) {
+void yac_components_new(char const ** names, unsigned num_names,
+                        struct component ** comps) {
 
-   struct component * comp;
-
-   comp = malloc(1 * sizeof(*comp));
-
-   comp->name = malloc ((strlen(name) + 1) * sizeof(comp->name[0]));
-
-   // store user and derived data
-
-   strcpy(comp->name, name);
+   if (yac_components_new_first_call) yac_components_new_first_call = 0;
+   else yac_internal_abort_message(
+     "ERROR: yac_component_new can only be called once", __FILE__, __LINE__ );
 
 #ifdef USE_XML2
-   comp->global_comp_id = yac_xml_get_component_id_by_component_name (name);
-
-   if ( (int) comp->global_comp_id == -1 ) {
-     fprintf (stderr, "Check def_comp call and xml file for %s!\n", name);
-     yac_internal_abort_message ( "ERROR: mismatch in component name", __FILE__, __LINE__ );
-   }
-
+  int total_num_components = yac_xml_get_number_of_components();
 #else
-   comp->global_comp_id = yac_hash(name);
+  int total_num_components = num_names;
 #endif
 
-#ifdef DEBUG
-   printf ("global component id is %u \n", comp->global_comp_id);
+  unsigned * global_comp_ids = malloc(num_names * sizeof(*global_comp_ids));
+  int * idx = malloc(num_names * sizeof(*idx));
+
+  // for all names get component ids from xml
+  for (int i = 0; i < num_names; ++i) {
+#ifdef USE_XML2
+    global_comp_ids[i] = yac_xml_get_component_id_by_component_name(names[i]);
+#else
+    global_comp_ids[i] = yac_hash(name);
+#endif
+    if (global_comp_ids[i] == (unsigned)-1) {
+      fprintf (stderr, "Check def_comp call and xml file for %s!\n", names[i]);
+      yac_internal_abort_message(
+        "ERROR(yac_components_new): mismatch in component name",
+        __FILE__, __LINE__);
+    }
+    idx[i] = i;
+  }
+
+  yac_quicksort_index((int*)global_comp_ids, num_names, idx);
+
+  // check for duplicated component ids
+  for (int i = 1; i < num_names; ++i) {
+    if (global_comp_ids[i-1] == global_comp_ids[i])
+      yac_internal_abort_message(
+        "ERROR(yac_components_new): duplicated component ids",
+        __FILE__, __LINE__);
+  }
+
+  // for all components in xml
+  for (int i = 0; i < total_num_components; ++i) {
+
+#ifdef USE_XML2
+    int curr_comp_id = yac_xml_get_component_id(i);
+#else
+    int curr_comp_id = global_comp_ids[i];
 #endif
 
-   if (yac_is_local_comm(yac_world_comm))
-      comp->communicator = yac_named_local_comm_new(yac_world_comm, name);
-   else
-      comp->communicator = yac_comm_split (yac_world_comm, comp->global_comp_id, 0);
+    int curr_comp_idx;
+    for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
+      if (global_comp_ids[curr_comp_idx] == curr_comp_id) break;
 
-   comp->io_proc_step =
-      compute_io_proc_step(yac_get_comm_size(comp->communicator));
+    // if the local process has the current component
+    if (curr_comp_idx < num_names) {
 
-   return comp;
+      struct component * comp = malloc(1 * sizeof(*comp));
+
+      char const * curr_comp_name = names[idx[curr_comp_idx]];
+      comp->name = malloc(strlen(curr_comp_name) + 1);
+      strcpy(comp->name, curr_comp_name);
+      
+      comp->global_comp_id = curr_comp_id;
+
+      if (yac_is_local_comm(yac_world_comm))
+        yac_named_local_comm_new(yac_world_comm, curr_comp_name);
+       else
+        comp->communicator = yac_comm_split(yac_world_comm, 0, 0);
+      comps[idx[curr_comp_idx]] = comp;
+
+    } else {
+
+      if (!yac_is_local_comm(yac_world_comm)) {
+        struct communicator * dummy_comm = yac_comm_split(yac_world_comm, 1, 0);
+        yac_free_communicator(dummy_comm);
+      }
+    }
+  }
+
+  for (int i = 0; i < num_names; ++i)
+    comps[i]->io_proc_step =
+      compute_io_proc_step(yac_get_comm_size(comps[i]->communicator));
+
+  free(idx);
+  free(global_comp_ids);
+}
+
+struct component * yac_component_new(char const * name) {
+
+  struct component * comp;
+
+  yac_components_new(&name, 1, &comp);
+
+  return comp;
 }
 
 const char * yac_component_get_name(struct component * comp) {
@@ -178,4 +239,8 @@ void yac_component_delete(struct component * comp) {
   free(comp->name);
   yac_free_communicator(comp->communicator);
   free(comp);
+}
+
+void yac_components_new_first_call_reset() {
+  yac_components_new_first_call = 1;
 }

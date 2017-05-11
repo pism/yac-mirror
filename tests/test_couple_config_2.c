@@ -296,6 +296,7 @@ int main (void) {
       yac_xml_destroy_config_xml();
 
       yac_reset_interpolation_method();
+      yac_components_new_first_call_reset();
     }
   }
 

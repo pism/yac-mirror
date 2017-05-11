@@ -49,6 +49,8 @@
 struct component;
 
 struct component * yac_component_new(char const * name);
+void yac_components_new(char const ** names, unsigned num_names,
+                        struct component ** comps);
 
 const char * yac_component_get_name(struct component * component);
 unsigned int yac_component_get_global_id(struct component * comp);
@@ -58,5 +60,7 @@ void yac_component_set_io_proc_step(struct component * comp,
                                     unsigned io_proc_step);
 
 void yac_component_delete(struct component * component);
+
+void yac_components_new_first_call_reset();
 
 #endif

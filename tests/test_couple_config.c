@@ -135,8 +135,10 @@ int main (void) {
       yac_component_delete(components[0]);
 
       yac_free_couple_config();
+
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -212,6 +214,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -297,6 +300,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -370,6 +374,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -443,6 +448,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
@@ -535,6 +541,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 #endif
@@ -627,8 +634,8 @@ int main (void) {
         }
       }
 
-      yac_coupling_field_delete(coupling_fields[0]);
-      yac_coupling_field_delete(coupling_fields[1]);
+      for (unsigned i = 0; i < 3; ++i)
+        yac_coupling_field_delete(coupling_fields[i]);
       yac_free_points(&points);
       yac_free_domain(&domain);
       yac_delete_grid(grid);
@@ -637,6 +644,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 #endif
@@ -713,6 +721,7 @@ int main (void) {
       yac_free_couple_config();
     }
 
+    yac_components_new_first_call_reset();
     yac_xml_destroy_config_xml();
   }
 
