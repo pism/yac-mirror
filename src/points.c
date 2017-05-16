@@ -45,11 +45,14 @@ static char const * yac_location_str[] = {"CELL",
 void yac_init_points(struct points * points, struct grid * base_grid, enum yac_location location,
                      double * coordinates_x, double * coordinates_y) {
 
+   static unsigned unique_id = 0;
+
    points->location = location;
    points->coordinates_x = coordinates_x;
    points->coordinates_y = coordinates_y;
    points->base_grid = base_grid;
    points->point_grid = NULL;
+   points->unique_id = unique_id++;
 }
 
 struct grid * yac_get_base_grid(struct points * points) {

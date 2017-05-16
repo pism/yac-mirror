@@ -60,6 +60,8 @@ struct points {
    struct grid * base_grid;
 
    struct grid * point_grid;
+
+   unsigned unique_id;
 };
 
 /**
