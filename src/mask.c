@@ -36,13 +36,15 @@
 void yac_init_mask(struct mask * mask, unsigned const * mask_values,
                    struct points * points) {
 
+   static unsigned unique_id = 0;
+
    unsigned num_points;
 
    num_points = yac_get_data_size(*points);
 
    mask->mask = malloc(num_points * sizeof(*(mask->mask)));
-
    memcpy(mask->mask, mask_values, num_points * sizeof(*(mask->mask)));
+   mask->unique_id = unique_id++;
 }
 
 void yac_free_mask(struct mask * mask) {

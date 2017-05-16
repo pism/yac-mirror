@@ -41,6 +41,7 @@ struct mask {
 
    unsigned * mask; //!< array that contains entry for each data point on
                     //!< the grid (!= 0 => points is masked)
+   unsigned unique_id; //!< locally unique id
 };
 
 /**
