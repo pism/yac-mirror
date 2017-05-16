@@ -85,8 +85,7 @@ yac_coupling_field_new(char * field_name, const int local_comp_id,
                        struct mask *** masks, unsigned num_pointsets ) {
 
    struct coupling_field * cpl_field = malloc(1 * sizeof(*cpl_field));
-   struct component * component;
-   component = yac_unique_id_to_pointer(local_comp_id);
+   struct component * component = yac_unique_id_to_pointer(local_comp_id);
 
    if ( component != NULL ) 
        cpl_field->global_comp_id  = yac_component_get_global_id(component);
