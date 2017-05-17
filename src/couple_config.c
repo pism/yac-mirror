@@ -62,6 +62,8 @@
 #include "ensure_array_size.h"
 
 #ifdef USE_XML2
+#define MAX_FILE_NAME_LENGHT (512)
+#define MAX_ROUTINE_NAME_LENGTH (256)
 
 enum couple_status {
   INITIALISED  = 0,
@@ -95,8 +97,9 @@ struct transient {
 
   union {
     struct {
-      union { // every interpolation type needs to have the entry type as first
-              // entry in order to be able to compare them using memcmp
+      union { // - every interpolation type needs to have the entry type as first
+              //   entry in order to be able to compare them using memcmp
+              // - no pointers are allowed here in order to be comparable
         struct {
           enum yac_interpolation_list type;
         } general;
@@ -142,8 +145,7 @@ struct transient {
         } spmap;
         struct {
           enum yac_interpolation_list type;
-          enum yac_location * locations;
-          char * filename;
+          char filename[MAX_FILE_NAME_LENGHT];
           unsigned io_proc_step;
         } user_file;
         struct {
@@ -152,10 +154,8 @@ struct transient {
         } fixed;
         struct {
           enum yac_interpolation_list type;
-          func_constructor constructor_callback;
-          void * constructor_user_data;
-          func_do_search do_search_callback;
-          void * do_search_user_data;
+          char constructor_key[MAX_ROUTINE_NAME_LENGTH];
+          char do_search_key[MAX_ROUTINE_NAME_LENGTH];
         } check;
       } * interpolation_methods;
       int num_interpolations;
@@ -268,6 +268,11 @@ generate_interpolation_method_stack(
            sizeof(*interpolation_method_stack));
   interpolation_method_stack[transient->data.src.num_interpolations] = NULL;
 
+  struct points *** points = yac_get_coupling_field_pointsets(transient->field);
+  struct mask *** masks = yac_get_coupling_field_masks(transient->field);
+  unsigned num_pointsets =
+    yac_get_coupling_field_num_pointsets(transient->field);
+
   for (int i = 0; i < transient->data.src.num_interpolations; ++i) {
 
     struct interpolation_method * interp_method;
@@ -278,8 +283,7 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_avg(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets,
+            method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
                           .average.points_idx,
             transient->data.src.interpolation_methods[i]
@@ -293,8 +297,7 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_nnn_mask(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets,
+            method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
               .n_nearest_neighbor.distance_weighted,
             transient->data.src.interpolation_methods[i]
@@ -309,8 +312,7 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_conserv(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets,
+            method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
               .conservative.points_idx,
             transient->data.src.interpolation_methods[i]
@@ -326,8 +328,7 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_patch_mask(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets,
+            method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
               .patch_recovery.p_order,
             transient->data.src.interpolation_methods[i]
@@ -346,8 +347,7 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_patch_smooth_mask(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name, transient->points, transient->masks,
-            transient->num_pointsets,
+            method_stack_name, points, masks, num_pointsets,
             transient->data.src.interpolation_methods[i]
               .smooth_patch_recovery.p_order,
             transient->data.src.interpolation_methods[i]
@@ -368,24 +368,29 @@ generate_interpolation_method_stack(
         interp_method =
           yac_new_interpolation_method_spmap_mask(
               search, yac_get_coupling_field_domain(transient->field),
-              method_stack_name, transient->points, transient->masks,
-              transient->num_pointsets,
+              method_stack_name, points, masks, num_pointsets,
               transient->data.src.interpolation_methods[i]
                 .spmap.points_idx, transient->data.src.use_source_mask);
         break;
       }
       case (USER_FILE):
       {
+        enum yac_location * locations =
+          malloc(num_pointsets * sizeof(*locations));
+
+        for (unsigned i = 0; i < num_pointsets; ++i)
+          locations[i] =
+            (points != NULL && points[0] != NULL && points[0][i] != NULL)?
+              (points[0][i]->location):(LOC_UNDEFINED);
+
         interp_method =
           yac_new_interpolation_method_file(
             search, yac_get_coupling_field_domain(transient->field),
-            method_stack_name,
-            transient->data.src.interpolation_methods[i].user_file.locations,
-            transient->num_pointsets,
+            method_stack_name, locations, num_pointsets,
             transient->data.src.interpolation_methods[i].user_file.filename,
             transient->data.src.interpolation_methods[i].user_file.io_proc_step);
-        free(transient->data.src.interpolation_methods[i].user_file.locations);
-        free(transient->data.src.interpolation_methods[i].user_file.filename);
+
+        free(locations);
         break;
       }
       case (FIXED_VALUE):
@@ -396,12 +401,25 @@ generate_interpolation_method_stack(
       }
       case (CHECK):
       {
+        func_constructor constructor_callback = NULL;
+        void * constructor_user_data = NULL;
+        func_do_search do_search_callback = NULL;
+        void * do_search_user_data = NULL;
+        if (transient->data.src.interpolation_methods[i].
+              check.constructor_key[0] != '\0') {
+          yac_interpolation_method_get_constructor_callback(
+            transient->data.src.interpolation_methods[i].check.constructor_key,
+            &constructor_callback, &constructor_user_data);
+        }
+        if (transient->data.src.interpolation_methods[i].
+              check.do_search_key[0] != '\0') {
+          yac_interpolation_method_get_do_search_callback(
+            transient->data.src.interpolation_methods[i].check.do_search_key,
+            &do_search_callback, &do_search_user_data);
+        }
         interp_method = yac_new_interpolation_method_check(
-          transient->data.src.interpolation_methods[i].check.constructor_callback,
-          transient->data.src.interpolation_methods[i].check.constructor_user_data,
-          transient->data.src.interpolation_methods[i].check.do_search_callback,
-          transient->data.src.interpolation_methods[i].check.do_search_user_data,
-          search);
+          constructor_callback, constructor_user_data, do_search_callback,
+          do_search_user_data, search);
         break;
       }
       default:
@@ -809,26 +827,13 @@ void generate_transient_src(struct transient * transient) {
           yac_xml_get_interpolation_parameter_value_string(
             transient->couple_idx, transient->transient_idx, i, "filename" );
 
-        transient->data.src.interpolation_methods[i].user_file.filename =
-          malloc(strlen(filename) + 1);
-
+        if (strlen(filename) + 1 > MAX_FILE_NAME_LENGHT)
+          yac_internal_abort_message("ERROR: USER_FILE filename is too long!",
+                                     __FILE__, __LINE__);
         strcpy(transient->data.src.interpolation_methods[i].user_file.filename,
                filename);
 
         yac_xml_free_xml_string(filename);
-
-        transient->data.src.interpolation_methods[i].user_file.locations =
-          malloc(transient->num_pointsets * sizeof(enum yac_location));
-
-        for (unsigned j = 0; j < transient->num_pointsets; ++j) {
-          if (transient->points != NULL && transient->points[0] != NULL &&
-              transient->points[0][j] != NULL)
-            transient->data.src.interpolation_methods[i].user_file.locations[j] =
-              transient->points[0][j]->location;
-          else
-            transient->data.src.interpolation_methods[i].user_file.locations[j] =
-              LOC_UNDEFINED;
-        }
 
         transient->data.src.interpolation_methods[i].user_file.io_proc_step =
           yac_component_get_io_proc_step(
@@ -838,23 +843,21 @@ void generate_transient_src(struct transient * transient) {
       }
       case (CHECK):
       {
-        func_constructor constructor_callback = NULL;
-        void * constructor_user_data = NULL;
-        func_do_search do_search_callback = NULL;
-        void * do_search_user_data = NULL;
-
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx,
                                                 i, "constructor_key") != 0) {
 
-          char const * constructor_key = NULL;
-          constructor_key =
+          char const * constructor_key =
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "constructor_key");
-          yac_interpolation_method_get_constructor_callback(constructor_key,
-                                                        &constructor_callback,
-                                                        &constructor_user_data);
+
+          if (strlen(constructor_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR: CHECK constructor_key is too long!", __FILE__, __LINE__);
+          strcpy(transient->data.src.interpolation_methods[i].
+                   check.constructor_key, constructor_key);
+
           yac_xml_free_xml_string(constructor_key);
         }
 
@@ -862,25 +865,19 @@ void generate_transient_src(struct transient * transient) {
                                                 transient->transient_idx,
                                                 i, "do_search_key") != 0) {
 
-          char const * do_search_key = NULL;
-          do_search_key =
+          char const * do_search_key =
             yac_xml_get_interpolation_parameter_value_string(
               transient->couple_idx, transient->transient_idx, i,
               "do_search_key");
-          yac_interpolation_method_get_do_search_callback(do_search_key,
-                                                      &do_search_callback,
-                                                      &do_search_user_data);
+
+          if (strlen(do_search_key) + 1 > MAX_ROUTINE_NAME_LENGTH)
+            yac_internal_abort_message(
+              "ERROR: CHECK do_search_key is too long!", __FILE__, __LINE__);
+          strcpy(transient->data.src.interpolation_methods[i].
+                   check.do_search_key, do_search_key);
+
           yac_xml_free_xml_string(do_search_key);
         }
-
-        transient->data.src.interpolation_methods[i]
-          .check.constructor_callback = constructor_callback;
-        transient->data.src.interpolation_methods[i]
-          .check.constructor_user_data = constructor_user_data;
-        transient->data.src.interpolation_methods[i]
-          .check.do_search_callback = do_search_callback;
-        transient->data.src.interpolation_methods[i]
-          .check.do_search_user_data = do_search_user_data;
 
         break;
       }
@@ -2079,7 +2076,8 @@ generate_interpolations() {
         // generate field_interpolation_gen
         curr_transient->interpolation_gen =
           yac_new_field_interpolation_gen_src(
-            curr_transient->points, curr_transient->num_pointsets,
+            yac_get_coupling_field_pointsets(curr_transient->field),
+            yac_get_coupling_field_num_pointsets(curr_transient->field),
             yac_get_coupling_field_name(curr_transient->field),
             curr_transient->search,
             yac_get_coupling_field_name(curr_transient->field),
@@ -2091,8 +2089,9 @@ generate_interpolations() {
 
         curr_transient->interpolation_gen =
           yac_new_field_interpolation_gen_tgt_mask(
-            curr_transient->points, curr_transient->masks,
-            curr_transient->num_pointsets,
+            yac_get_coupling_field_pointsets(curr_transient->field),
+            yac_get_coupling_field_masks(curr_transient->field),
+            yac_get_coupling_field_num_pointsets(curr_transient->field),
             yac_get_coupling_field_name(curr_transient->field),
             curr_transient->search,
             yac_get_coupling_field_name(curr_transient->field),
