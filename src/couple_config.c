@@ -1164,102 +1164,122 @@ int compare_transients_by_config(const void * a, const void * b) {
   if (t_a->type != t_b->type)
     return (t_a->type == TGT)?-1:1;
 
-  unsigned num_subdomains;
+  // if the fields are different
+  if (t_a->field != t_b->field) {
 
-  {
-    unsigned num_subdomains_a =
-      yac_get_num_subdomains(yac_get_coupling_field_domain(t_a->field));
-    unsigned num_subdomains_b =
-      yac_get_num_subdomains(yac_get_coupling_field_domain(t_b->field));
-    if (num_subdomains_a != num_subdomains_b)
-      return num_subdomains_a - num_subdomains_b;
+    struct domain * domains[2] = {yac_get_coupling_field_domain(t_a->field),
+                                  yac_get_coupling_field_domain(t_b->field)};
 
-    num_subdomains = num_subdomains_a;
+    // compare domains
+    {
+      if (domains[0] != domains[1]) {
+        int ret = strcmp(yac_get_domain_name(domains[0]),
+                         yac_get_domain_name(domains[1]));
+        if (ret) return ret;
+        else
+          yac_internal_abort_message(
+            "ERROR: different domains have same name.",
+            __FILE__, __LINE__);
+      }
+    }
+
+    if ((yac_get_num_subdomains(domains[0]) == 0) ||
+        (yac_get_num_subdomains(domains[1]) == 0))
+      yac_internal_abort_message(
+        "ERROR: a domain used in an interpolation has no subdomain.",
+        __FILE__, __LINE__);
+
+
+    struct points *** points[2] =
+      {yac_get_coupling_field_pointsets(t_a->field),
+       yac_get_coupling_field_pointsets(t_b->field)};
+    struct mask *** masks[2] =
+      {yac_get_coupling_field_masks(t_a->field),
+      yac_get_coupling_field_masks(t_b->field)};
+    unsigned num_pointsets[2] =
+      {yac_get_coupling_field_num_pointsets(t_a->field),
+       yac_get_coupling_field_num_pointsets(t_b->field)};
+
+    if ((num_pointsets[0] == 0) || (num_pointsets[1] == 0))
+      yac_internal_abort_message(
+        "ERROR: transient used in an interpolation has no pointsets.",
+        __FILE__, __LINE__);
+
+    // if both transients have different numbers of pointsets
+    if (num_pointsets[0] != num_pointsets[1])
+      return (int)num_pointsets[0] - (int)num_pointsets[1];
+
+    // if points are defined for only one transient
+    if ((points[0] == NULL) ^ (points[1] == NULL))
+      return (points[0] == NULL) - (points[1] == NULL);
+
+    if ((points[0] != NULL) && (points[0][0] != NULL) &&
+        (points[1] != NULL) && (points[1][0] != NULL))
+      for (unsigned i = 0; i < num_pointsets[0]; ++i)
+        if (points[0][0][i]->unique_id != points[1][0][i]->unique_id)
+          return points[0][0][i]->unique_id - points[1][0][i]->unique_id;
+
+    int compare_masks;
+
+    switch(t_a->type) {
+
+      case(SRC):
+
+        if (t_a->data.src.use_source_mask != t_b->data.src.use_source_mask)
+          return (int)t_a->data.src.use_source_mask -
+                 (int)t_b->data.src.use_source_mask;
+
+        compare_masks = t_a->data.src.use_source_mask;
+        break;
+
+      case(TGT):
+
+        if (t_a->data.tgt.points_idx != t_b->data.tgt.points_idx)
+          return (int)t_a->data.tgt.points_idx -
+                 (int)t_b->data.tgt.points_idx;
+
+        if (t_a->data.tgt.mask_handling != t_b->data.tgt.mask_handling)
+          return (int)t_a->data.tgt.mask_handling -
+                 (int)t_b->data.tgt.mask_handling;
+
+        compare_masks = (t_a->data.tgt.mask_handling == TGT_NO_INTERP);
+        break;
+
+      default:
+        yac_internal_abort_message("ERROR: ", __FILE__, __LINE__);
+    };
+
+    if (compare_masks) {
+      // if mask is defined for only one transient
+      if ((masks[0] == NULL) ^ (masks[1] == NULL))
+        return (masks[0] == NULL) - (masks[1] == NULL);
+
+      if ((masks[0] != NULL) && (masks[0][0] != NULL) &&
+          (masks[1] != NULL) && (masks[1][0] != NULL))
+        for (unsigned i = 0; i < num_pointsets[0]; ++i)
+          if (masks[0][0][i]->unique_id != masks[1][0][i]->unique_id)
+            return masks[0][0][i]->unique_id - masks[1][0][i]->unique_id;
+    }
   }
 
-  struct points *** points[2] = {
-    yac_get_coupling_field_pointsets(t_a->field),
-    yac_get_coupling_field_pointsets(t_b->field)};
-  struct mask *** masks[2] = {
-    yac_get_coupling_field_masks(t_a->field),
-    yac_get_coupling_field_masks(t_b->field)};
-  unsigned num_pointsets[2] = {
-    yac_get_coupling_field_num_pointsets(t_a->field),
-    yac_get_coupling_field_num_pointsets(t_b->field)};
+  if (t_a->type == SRC) {
 
-  if (num_pointsets[0] != num_pointsets[1])
-    return (int)num_pointsets[0] - (int)num_pointsets[1];
+    if (t_a->data.src.num_interpolations != t_b->data.src.num_interpolations)
+      return (int)t_a->data.src.num_interpolations -
+             (int)t_b->data.src.num_interpolations;
 
-  if ((points[0] != NULL) ^ (points[1] != NULL))
-    return points[0] - points[1];
+    {
+      // we can use memcmp because interpolation_methods is initialised with
+      // zero and every entry in interpolation_methods contains the
+      // interpolation type
+      int cmp = memcmp(t_a->data.src.interpolation_methods,
+                       t_b->data.src.interpolation_methods,
+                       t_a->data.src.num_interpolations *
+                       sizeof(*(t_a->data.src.interpolation_methods)));
 
-  if ((points[0] != NULL) && (points[1] != NULL))
-    for (unsigned i = 0; i < num_subdomains; ++i)
-      for (unsigned j = 0; j < num_pointsets[0]; ++j)
-        if (points[0][i][j] != points[1][i][j])
-          return points[0][i][j] - points[1][i][j];
-
-  switch(t_a->type) {
-
-    case(SRC):
-
-      if (t_a->data.src.use_source_mask != t_b->data.src.use_source_mask)
-        return (int)t_a->data.src.use_source_mask -
-               (int)t_b->data.src.use_source_mask;
-
-      if (t_a->data.src.use_source_mask &&
-          ((masks[0] != NULL) || (masks[1] != NULL))) {
-
-        if ((masks[0] != NULL) && (masks[1] != NULL)) {
-          for (unsigned i = 0; i < num_subdomains; ++i)
-            for (unsigned j = 0; j < num_pointsets[0]; ++j)
-              if (masks[0][i][j] != masks[1][i][j])
-                return masks[0][i][j] - masks[1][i][j];
-        } else
-          return masks[0] - masks[1];
-      }
-
-      if (t_a->data.src.num_interpolations != t_b->data.src.num_interpolations)
-        return (int)t_a->data.src.num_interpolations -
-               (int)t_b->data.src.num_interpolations;
-
-      {
-        // we can use memcmp because interpolation_methods is initialised with
-        // zero and every entry in interpolation_methods contains the
-        // interpolation type
-        int cmp = memcmp(t_a->data.src.interpolation_methods,
-                         t_b->data.src.interpolation_methods,
-                         t_a->data.src.num_interpolations *
-                         sizeof(*(t_a->data.src.interpolation_methods)));
-
-        if (cmp) return cmp;
-      }
-
-      break;
-
-    case(TGT):
-
-      if (t_a->data.tgt.mask_handling != t_b->data.tgt.mask_handling)
-        return (int)t_a->data.tgt.mask_handling -
-               (int)t_b->data.tgt.mask_handling;
-
-      if ((t_a->data.tgt.mask_handling == TGT_NO_INTERP) &&
-          ((masks[0] != NULL) || (masks[1] != NULL))) {
-
-        if ((masks[0] != NULL) && (masks[1] != NULL)) {
-          for (unsigned i = 0; i < num_subdomains; ++i)
-            for (unsigned j = 0; j < num_pointsets[0]; ++j)
-              if (masks[0][i][j] != masks[0][i][j])
-                return masks[0][i][j] - masks[1][i][j];
-        } else
-          return masks[0] - masks[1];
-      }
-
-      break;
-
-    default:
-      yac_internal_abort_message("ERROR: ", __FILE__, __LINE__);
-  };
+      if (cmp) return cmp;
+    }
+  }
 
   return 0;
 }
