@@ -91,10 +91,6 @@ struct transient {
   int couple_idx;    //!< couple index for XML access
   int transient_idx; //!< transient index for XML access
 
-  struct points *** points;
-  struct mask *** masks;
-  unsigned num_pointsets;
-
   union {
     struct {
       union { // - every interpolation type needs to have the entry type as first
@@ -1010,11 +1006,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
   curr_transient->type = type;
   curr_transient->interpolation_gen = NULL;
 
-  curr_transient->points = yac_get_coupling_field_pointsets(curr_transient->field);
-  curr_transient->masks = yac_get_coupling_field_masks(curr_transient->field);
-  curr_transient->num_pointsets =
-    yac_get_coupling_field_num_pointsets(curr_transient->field);
-
   enum yac_reduction_type reduction_operation;
 
   switch (yac_xml_get_coupling_period_operation(couple_idx, transient_idx)) {
@@ -1186,19 +1177,27 @@ int compare_transients_by_config(const void * a, const void * b) {
     num_subdomains = num_subdomains_a;
   }
 
-  if (t_a->num_pointsets != t_b->num_pointsets)
-    return (int)t_a->num_pointsets - (int)t_b->num_pointsets;
+  struct points *** points[2] = {
+    yac_get_coupling_field_pointsets(t_a->field),
+    yac_get_coupling_field_pointsets(t_b->field)};
+  struct mask *** masks[2] = {
+    yac_get_coupling_field_masks(t_a->field),
+    yac_get_coupling_field_masks(t_b->field)};
+  unsigned num_pointsets[2] = {
+    yac_get_coupling_field_num_pointsets(t_a->field),
+    yac_get_coupling_field_num_pointsets(t_b->field)};
 
-  unsigned num_pointsets = t_a->num_pointsets;
+  if (num_pointsets[0] != num_pointsets[1])
+    return (int)num_pointsets[0] - (int)num_pointsets[1];
 
-  if ((t_a->points != NULL) ^ (t_b->points != NULL))
-    return t_a->points - t_b->points;
+  if ((points[0] != NULL) ^ (points[1] != NULL))
+    return points[0] - points[1];
 
-  if ((t_a->points != NULL) && (t_b->points != NULL))
+  if ((points[0] != NULL) && (points[1] != NULL))
     for (unsigned i = 0; i < num_subdomains; ++i)
-      for (unsigned j = 0; j < num_pointsets; ++j)
-        if (t_a->points[i][j] != t_b->points[i][j])
-          return t_a->points[i][j] - t_b->points[i][j];
+      for (unsigned j = 0; j < num_pointsets[0]; ++j)
+        if (points[0][i][j] != points[1][i][j])
+          return points[0][i][j] - points[1][i][j];
 
   switch(t_a->type) {
 
@@ -1209,15 +1208,15 @@ int compare_transients_by_config(const void * a, const void * b) {
                (int)t_b->data.src.use_source_mask;
 
       if (t_a->data.src.use_source_mask &&
-          ((t_a->masks != NULL) || (t_b->masks != NULL))) {
+          ((masks[0] != NULL) || (masks[1] != NULL))) {
 
-        if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
+        if ((masks[0] != NULL) && (masks[1] != NULL)) {
           for (unsigned i = 0; i < num_subdomains; ++i)
-            for (unsigned j = 0; j < num_pointsets; ++j)
-              if (t_a->masks[i][j] != t_b->masks[i][j])
-                return t_a->masks[i][j] - t_b->masks[i][j];
+            for (unsigned j = 0; j < num_pointsets[0]; ++j)
+              if (masks[0][i][j] != masks[1][i][j])
+                return masks[0][i][j] - masks[1][i][j];
         } else
-          return t_a->masks - t_b->masks;
+          return masks[0] - masks[1];
       }
 
       if (t_a->data.src.num_interpolations != t_b->data.src.num_interpolations)
@@ -1245,15 +1244,15 @@ int compare_transients_by_config(const void * a, const void * b) {
                (int)t_b->data.tgt.mask_handling;
 
       if ((t_a->data.tgt.mask_handling == TGT_NO_INTERP) &&
-          ((t_a->masks != NULL) || (t_b->masks != NULL))) {
+          ((masks[0] != NULL) || (masks[1] != NULL))) {
 
-        if ((t_a->masks != NULL) && (t_b->masks != NULL)) {
+        if ((masks[0] != NULL) && (masks[1] != NULL)) {
           for (unsigned i = 0; i < num_subdomains; ++i)
-            for (unsigned j = 0; j < num_pointsets; ++j)
-              if (t_a->masks[i][j] != t_b->masks[i][j])
-                return t_a->masks[i][j] - t_b->masks[i][j];
+            for (unsigned j = 0; j < num_pointsets[0]; ++j)
+              if (masks[0][i][j] != masks[0][i][j])
+                return masks[0][i][j] - masks[1][i][j];
         } else
-          return t_a->masks - t_b->masks;
+          return masks[0] - masks[1];
       }
 
       break;
