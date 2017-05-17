@@ -696,6 +696,8 @@ void generate_transient_src(struct transient * transient) {
               !strcmp(extrapolation_str, "True") ||
               !strcmp(extrapolation_str, "TRUE"))
             extrapolation = 1;
+
+          yac_xml_free_xml_string(extrapolation_str);
         }
 
         transient->data.src.interpolation_methods[i]
@@ -775,6 +777,8 @@ void generate_transient_src(struct transient * transient) {
               !strcmp(extrapolation_str, "True") ||
               !strcmp(extrapolation_str, "TRUE"))
             extrapolation = 1;
+
+          yac_xml_free_xml_string(extrapolation_str);
         }
 
         transient->data.src.interpolation_methods[i]
