@@ -173,6 +173,25 @@ int main (void) {
                   PUT_ERR("error in get_unique_comm_tag\n")
       }
 
+      { // test generation of unique ids
+         char const * tag_strings[] = {"corner", "cell", "edge"};
+         unsigned ids[3];
+
+         yac_get_unique_comm_tags(
+          comm, "generator string", tag_strings, 3, ids);
+
+         if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
+            PUT_ERR("error in get_unique_comm_tags\n")
+
+         unsigned tag;
+
+         yac_get_unique_comm_tags(
+          comm, "generator string", tag_strings, 1, &tag);
+
+         if (tag != ids[0])
+            PUT_ERR("error in get_unique_comm_tags\n")
+      }
+
       { // test sending of data (first send then recv)
 
          unsigned send_data[4] = {0,1,2,3};

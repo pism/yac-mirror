@@ -80,6 +80,7 @@ struct field_interpolation_gen_src_tags {
    unsigned halo_exchange_send;
    unsigned halo_exchange_recv;
    unsigned tgt_point_location_recv;
+   unsigned tgt_point_location_bcast;
 };
 
 static void
@@ -208,6 +209,7 @@ struct field_interpolation_gen_src {
    unsigned io_proc_step;
 
    struct field_interpolation_gen_src_tags tags;
+   struct field_interpolation_src_tags put_get_tags;
    struct link_data_tags link_data_tags;
    struct fixed_data_tags fixed_data_tags;
 
@@ -264,6 +266,7 @@ struct temp_tgt_point_location_data {
   func_recv_callback callback;
   struct communicator * comm;
   struct temp_point_search_data * search_data;
+  unsigned tag;
 };
 
 struct link {
@@ -386,13 +389,18 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
                                      char const * other_field_name) {
 
    char const * str_base_str                   = "field interpolation gen";
+   char const * str_generator_string           = "generator string";
    char const * str_results                    = "results";
    char const * str_point_data_header          = "point data header";
-   char const * str_halo_data                  = "halo init data";
-   char const * str_halo_exchange              = "halo init data exchange";
    char const * str_point_data                 = "point data";
-   char const * str_point_data_barrier         = "point data barrier";
    char const * str_tgt_point_location_recv    = "tgt point location";
+
+   char const * str_point_put_get              = "point put get";
+
+   char const * str_point_data_barrier         = "point data barrier";
+   char const * str_halo_init_data             = "halo init data";
+   char const * str_halo_init_exchange         = "halo init data exchange";
+   char const * str_tgt_point_location_bcast   = "tgt point location bcast";
 
    char const * str_alltoallv_link_data        = "alltoallv link data";
    char const * str_allreduce_num_links        = "allreduce num links";
@@ -402,6 +410,8 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    char const * str_allgatherv_meta_data       = "allgatherv fixed meta data";
    char const * str_alltoallv_fixed_data       = "alltoallv fixed data";
    char const * str_allreduce_num_fixed        = "allreduce num fixed";
+
+   char const * str_halo_exchange              = "halo exchange data";
 
    struct global_search * search;
 
@@ -436,145 +446,153 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
                       strlen(local_field_name) +
                       strlen(remote_field_name) + 1;
 
-   char * str_buf;
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string(unique_generator_string, str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_generator_string);
 
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+   char * search_tag_strings[5];
+   search_tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string(search_tag_strings[0], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_results);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_results);
-   interp_src->tags.results_send = yac_get_unique_comm_tag(search_comm, str_buf);
+   search_tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string(search_tag_strings[1], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_point_data);
 
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_point_data);
-   interp_src->tags.point_data_recv = yac_get_unique_comm_tag(search_comm, str_buf);
+   search_tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string(search_tag_strings[2], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name,
+                       str_point_data_header);
 
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_point_data_barrier);
-   interp_src->tags.point_data_barrier = yac_get_unique_comm_tag(search_comm, str_buf);
+   search_tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string(search_tag_strings[3], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_tgt_point_location_recv);
 
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_point_data_header);
-   interp_src->tags.point_data_header_recv = yac_get_unique_comm_tag(search_comm, str_buf);
+   search_tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string(search_tag_strings[4], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name, str_point_put_get);
 
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_halo_data);
-   interp_src->tags.halo_data_alltoallv = yac_get_unique_comm_tag(halo_comm, str_buf);
+   unsigned search_tags[5];
 
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = yac_get_unique_comm_tag(halo_comm, str_buf);
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
+   yac_get_unique_comm_tags(
+      search_comm, unique_generator_string, (char const **)search_tag_strings,
+      5, search_tags);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_tgt_point_location_recv);
-   interp_src->tags.tgt_point_location_recv = yac_get_unique_comm_tag(search_comm, str_buf);
+   interp_src->tags.results_send = search_tags[0];
+   interp_src->tags.point_data_recv = search_tags[1];
+   interp_src->tags.point_data_header_recv = search_tags[2];
+   interp_src->tags.tgt_point_location_recv = search_tags[3];
+   interp_src->put_get_tags.put = search_tags[4];
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_alltoallv_link_data);
-   interp_src->link_data_tags.alltoallv_link_data = yac_get_unique_comm_tag(search_comm, str_buf);
+   for (unsigned i = 0; i < 5; ++i) free(search_tag_strings[i]);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_allreduce_num_links);
-   interp_src->link_data_tags.allreduce_num_links = yac_get_unique_comm_tag(search_comm, str_buf);
+   char * halo_tag_strings[13];
+   halo_tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[0], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name,
+                       str_point_data_barrier);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_allreduce_meta_data);
-   interp_src->link_data_tags.allreduce_meta_data = yac_get_unique_comm_tag(search_comm, str_buf);
+   halo_tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[1], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_halo_init_data);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_allgather_num_fixed_values);
-   interp_src->fixed_data_tags.allgather_num_fixed_values = yac_get_unique_comm_tag(search_comm, str_buf);
+   halo_tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[2], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name,
+                       str_halo_init_exchange);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_allgatherv_meta_data);
-   interp_src->fixed_data_tags.allgatherv_meta_data = yac_get_unique_comm_tag(search_comm, str_buf);
+   halo_tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[3], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name,
+                       str_tgt_point_location_bcast);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_alltoallv_fixed_data);
-   interp_src->fixed_data_tags.alltoallv_fixed_data = yac_get_unique_comm_tag(search_comm, str_buf);
+   halo_tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[4], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_alltoallv_link_data);
 
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_allreduce_num_fixed);
-   interp_src->fixed_data_tags.allreduce_num_fixed = yac_get_unique_comm_tag(search_comm, str_buf);
+   halo_tag_strings[5] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[5], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_allreduce_num_links);
 
-   free(str_buf);
-}
+   halo_tag_strings[6] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[6], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_allreduce_meta_data);
 
-static void
-generate_field_interpolation_tag(struct field_interpolation_src * interp_src,
-                                 struct global_search * search,
-                                 char const * local_field_name,
-                                 char const * other_field_name) {
+   halo_tag_strings[7] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[7], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_allgather_num_fixed_values);
 
-   char const * str_base_str                   = "field interpolation";
-   char const * str_halo_exchange              = "halo exchange data";
-   char const * str_point_put_get              = "point put get";
+   halo_tag_strings[8] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[8], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_allgatherv_meta_data);
 
-   struct communicator * search_comm, * halo_comm;
+   halo_tag_strings[9] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[9], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_alltoallv_fixed_data);
 
-   search_comm = yac_get_communicator(search);
-   halo_comm = interp_src->interp_data->halo_comm;
+   halo_tag_strings[10] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[10], str_base_str, local_comp_name,
+                       remote_comp_name, local_domain_name, remote_domain_name,
+                       local_field_name, remote_field_name,
+                       str_allreduce_num_fixed);
 
-   char const * local_comp_name = yac_get_local_component_name(search);
-   char const * remote_comp_name = yac_get_remote_component_name(search);
+   halo_tag_strings[11] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[11], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_halo_exchange);
+   halo_tag_strings[12] = malloc(max_str_buf_size);
+   generate_tag_string(halo_tag_strings[12], str_base_str, remote_comp_name,
+                       local_comp_name, remote_domain_name, local_domain_name,
+                       remote_field_name, local_field_name, str_halo_exchange);
 
-   char const * local_domain_name = yac_get_local_domain_name(search);
-   char const * remote_domain_name = yac_get_remote_domain_name(search);
+   unsigned halo_tags[13];
 
-   char const * remote_field_name;
+   yac_get_unique_comm_tags(
+      halo_comm, unique_generator_string, (char const **)halo_tag_strings, 13,
+      halo_tags);
 
-   remote_field_name = other_field_name;
+   free(unique_generator_string);
 
-   unsigned max_tag_strlen;
+   interp_src->tags.point_data_barrier = halo_tags[0];
+   interp_src->tags.halo_data_alltoallv = halo_tags[1];
+   interp_src->tags.halo_exchange_send = halo_tags[2];
+   interp_src->tags.halo_exchange_recv = halo_tags[2];
+   interp_src->tags.tgt_point_location_bcast = halo_tags[3];
+   interp_src->link_data_tags.alltoallv_link_data = halo_tags[4];
+   interp_src->link_data_tags.allreduce_num_links = halo_tags[5];
+   interp_src->link_data_tags.allreduce_meta_data = halo_tags[6];
+   interp_src->fixed_data_tags.allgather_num_fixed_values = halo_tags[7];
+   interp_src->fixed_data_tags.allgatherv_meta_data = halo_tags[8];
+   interp_src->fixed_data_tags.alltoallv_fixed_data = halo_tags[9];
+   interp_src->fixed_data_tags.allreduce_num_fixed = halo_tags[10];
+   interp_src->put_get_tags.halo_exchange_send = halo_tags[11];
+   interp_src->put_get_tags.halo_exchange_recv = halo_tags[12];
 
-   max_tag_strlen = strlen(str_halo_exchange);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(local_comp_name) +
-                      strlen(remote_comp_name) +
-                      strlen(local_domain_name) +
-                      strlen(remote_domain_name) +
-                      strlen(local_field_name) +
-                      strlen(remote_field_name) + 1;
-
-   char * str_buf;
-
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
-
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_send = yac_get_unique_comm_tag(halo_comm, str_buf);
-   generate_tag_string(str_buf, str_base_str, remote_comp_name, local_comp_name,
-                       remote_domain_name, local_domain_name, remote_field_name,
-                       local_field_name, str_halo_exchange);
-   interp_src->tags.halo_exchange_recv = yac_get_unique_comm_tag(halo_comm, str_buf);
-
-   generate_tag_string(str_buf, str_base_str, local_comp_name, remote_comp_name,
-                       local_domain_name, remote_domain_name, local_field_name,
-                       remote_field_name, str_point_put_get);
-   interp_src->tags.put = yac_get_unique_comm_tag(search_comm, str_buf);
-
-   free(str_buf);
+   for (unsigned i = 0; i < 13; ++i) free(halo_tag_strings[i]);
 }
 
 /**
@@ -2736,7 +2754,7 @@ static void tgt_point_location_recv_callback(struct communicator * comm,
 
   unsigned root = yac_get_comm_rank(temp_data->comm);
 
-  yac_comm_bcast_callback(msg.buffer, 1, COMM_INT, root, msg.tag,
+  yac_comm_bcast_callback(msg.buffer, 1, COMM_INT, root, temp_data->tag,
                           temp_data->comm, temp_data->search_data,
                           temp_data->callback, MSG_PRIO_HIGH);
 
@@ -2920,6 +2938,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
       temp_data->callback = p_tgt_point_location_bcast_callback;
       temp_data->comm = interp_src->interp_data->halo_comm;
       temp_data->search_data = search_data;
+      temp_data->tag = interp_src->tags.tgt_point_location_bcast;
 
       unsigned target_rank =
          yac_get_lowest_remote_domain_rank(interp_src->search);
@@ -2936,7 +2955,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
 
       // get the target point location
       yac_comm_bcast_callback(NULL, 1, COMM_INT, halo_comm_local_root_rank,
-                              interp_src->tags.tgt_point_location_recv,
+                              interp_src->tags.tgt_point_location_bcast,
                               interp_src->interp_data->halo_comm, search_data,
                               p_tgt_point_location_bcast_callback, MSG_PRIO_HIGH);
    }
@@ -2961,7 +2980,9 @@ field_interpolation_gen_src_enddef(
           yac_comm_wait(interp_src->interp_data->comm,
                          interp_src->tags.point_data_recv) ||
           yac_comm_wait(interp_src->interp_data->halo_comm,
-                         interp_src->tags.point_data_barrier));
+                         interp_src->tags.point_data_barrier) ||
+          yac_comm_wait(interp_src->interp_data->halo_comm,
+                         interp_src->tags.tgt_point_location_bcast));
    yac_enddef_interpolation_method(interp_src->methods);
    while(yac_comm_wait(interp_src->interp_data->halo_comm,
                        interp_src->tags.halo_data_alltoallv) ||
@@ -3028,8 +3049,7 @@ field_interpolation_gen_src_get_field_interpolation
   interp_src->interp_data = interp_gen_src->interp_data;
   interp_src->interp_data->reference_counter++;
 
-  generate_field_interpolation_tag(interp_src, interp_gen_src->search,
-                                   local_field_name, remote_field_name);
+  interp_src->tags = interp_gen_src->put_get_tags;
 
   return (struct field_interpolation *)interp_src;
 }

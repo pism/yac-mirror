@@ -92,16 +92,6 @@ int main (void) {
             PUT_ERR("error in get_comm_size\n")
       }
 
-      {
-        struct communicator * test_comm =
-          yac_named_local_comm_new(comm, "get_unique_comm_tag_local_blank_test");
-
-        yac_get_unique_comm_tag(test_comm, NULL);
-        yac_get_unique_comm_tag(test_comm, NULL);
-
-        yac_free_communicator(test_comm);
-      }
-
       { // the unique id generation
          unsigned ids[3];
 
@@ -132,6 +122,25 @@ int main (void) {
             for (int j = 0; j < 3; ++j)
                if (ids[i] == ids_2[j])
                   PUT_ERR("error in get_unique_comm_tag\n")
+      }
+
+      { // test generation of unique ids
+         char const * tag_strings[] = {"corner", "cell", "edge"};
+         unsigned ids[3];
+
+         yac_get_unique_comm_tags(
+          comm, "generator string", tag_strings, 3, ids);
+
+         if (ids[0] == ids[1] || ids[0] == ids[2] || ids[1] == ids[2])
+            PUT_ERR("error in get_unique_comm_tags\n")
+
+         unsigned tag;
+
+         yac_get_unique_comm_tags(
+          comm, "generator string", tag_strings, 1, &tag);
+
+         if (tag != ids[0])
+            PUT_ERR("error in get_unique_comm_tags\n")
       }
 
       { // tests sending of data (first send then recv)

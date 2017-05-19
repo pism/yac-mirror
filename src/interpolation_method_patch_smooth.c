@@ -243,6 +243,7 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                                           char const * stack_name ) {
 
   char const * str_base_str                    = "interpolation method patch smooth";
+  char const * str_generator_string            = "generator string";
   char const * str_header1_exchange            = "header1 exchange";
   char const * str_header2_exchange            = "header2 exchange";
   char const * str_global_id_exchange          = "global id exchange";
@@ -279,11 +280,18 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                        + 10      // for use of source mask
                        +  1;     // for '\0'
 
-   char * str_buf;
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string ( unique_generator_string, max_str_buf_size, str_base_str, source_domain_name,
+                         target_domain_name, stack_name, method->points_idx,
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->polynom_order, method->gauss_order, method->corner_weight,
+                         method->allow_extrapolation, method->extend_source_patch_smooth,
+                         method->use_source_mask,
+                         str_generator_string );
 
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   char * tag_strings[5];
+   tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[0], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order, method->corner_weight,
@@ -291,9 +299,9 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          method->use_source_mask,
                          str_header1_exchange );
 
-   method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[1], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order, method->corner_weight,
@@ -301,9 +309,9 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          method->use_source_mask,
                          str_header2_exchange );
 
-   method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[2], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order, method->corner_weight,
@@ -311,9 +319,9 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          method->use_source_mask,
                          str_global_id_exchange );
 
-   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[3], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order, method->corner_weight,
@@ -321,9 +329,9 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          method->use_source_mask,
                          str_patch_smooth_cells_exchange );
 
-   method->tags.patch_cells_exchange = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str, source_domain_name,
+   tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[4], max_str_buf_size, str_base_str, source_domain_name,
                          target_domain_name, stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                          method->polynom_order, method->gauss_order, method->corner_weight,
@@ -331,9 +339,20 @@ generate_interpolation_method_patch_smooth_tag ( struct interpolation_method_pat
                          method->use_source_mask,
                          str_accepts_exchange );
 
-   method->tags.accepts_exchange = yac_get_unique_comm_tag(comm, str_buf);
+   unsigned tags[5];
 
-   free(str_buf);
+   yac_get_unique_comm_tags(
+      comm, unique_generator_string, (char const **)tag_strings, 5, tags);
+
+   free(unique_generator_string);
+
+   method->tags.header1_exchange = tags[0];
+   method->tags.header2_exchange = tags[1];
+   method->tags.global_id_exchange = tags[2];
+   method->tags.patch_cells_exchange = tags[3];
+   method->tags.accepts_exchange = tags[4];
+
+   for (unsigned i = 0; i < 5; ++i) free(tag_strings[i]);
 }
 
 // -----------------------------------------------------------------------------

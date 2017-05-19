@@ -247,6 +247,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                                             char const * stack_name ) {
 
   char const * str_base_str                = "interpolation method conserv";
+  char const * str_generator_string        = "generator string";
   char const * str_alltoallv_uncertain_tgt = "alltoallv uncertain tgt";
   char const * str_alltoallv_master_ranks  = "alltoallv master ranks";
   char const * str_header1_exchange        = "header1 exchange";
@@ -288,11 +289,22 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                                         + 10 // for normalisation
                                         + 10 // for use_source_mask
                                         + 1; //  for '\0'
-   char * str_buf;
 
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string ( unique_generator_string, max_str_buf_size, str_base_str,
+                         source_comp_name, target_comp_name,
+                         source_domain_name, target_domain_name,
+                         stack_name, method->points_idx,
+                         yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->enforced_conserv,
+                         method->partial_coverage,
+                         method->normalisation,
+                         method->use_source_mask,
+                         str_generator_string );
 
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   char * tag_strings[7];
+   tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[0], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -303,9 +315,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_alltoallv_uncertain_tgt );
 
-   method->tags.alltoallv_uncertain_tgt = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[1], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -316,9 +327,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_alltoallv_master_ranks );
 
-   method->tags.alltoallv_master_ranks = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[2], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -329,9 +339,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header1_exchange );
 
-   method->tags.header1_exchange = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[3], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -342,9 +351,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_header2_exchange );
 
-   method->tags.header2_exchange = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[4], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -355,9 +363,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_global_id_exchange );
 
-   method->tags.global_id_exchange = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[5] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[5], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -368,9 +375,8 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_partial_areas_exchange );
 
-   method->tags.partial_areas_exchange = yac_get_unique_comm_tag(comm, str_buf);
-
-   generate_tag_string ( str_buf, max_str_buf_size, str_base_str,
+   tag_strings[6] = malloc(max_str_buf_size);
+   generate_tag_string ( tag_strings[6], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
@@ -381,9 +387,22 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_accepts_exchange );
 
-   method->tags.accepts_exchange = yac_get_unique_comm_tag(comm, str_buf);
+   unsigned tags[7];
 
-   free(str_buf);
+   yac_get_unique_comm_tags(
+      comm, unique_generator_string, (char const **)tag_strings, 7, tags);
+
+   free(unique_generator_string);
+
+   method->tags.alltoallv_uncertain_tgt = tags[0];
+   method->tags.alltoallv_master_ranks = tags[1];
+   method->tags.header1_exchange = tags[2];
+   method->tags.header2_exchange = tags[3];
+   method->tags.global_id_exchange = tags[4];
+   method->tags.partial_areas_exchange = tags[5];
+   method->tags.accepts_exchange = tags[6];
+
+   for (unsigned i = 0; i < 7; ++i) free(tag_strings[i]);
 }
 
 // -----------------------------------------------------------------------------

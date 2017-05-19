@@ -139,11 +139,8 @@ int main (void) {
       check_do_search_key[i]);
   }
 
-  //for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config) {
-  for (unsigned tgt_config = 0; tgt_config < 1; ++tgt_config) {
-
-    //for (unsigned src_config = 0; src_config < 6; ++src_config) {
-    for (unsigned src_config = 0; src_config < 1; ++src_config) {
+  for (unsigned tgt_config = 0; tgt_config < 6; ++tgt_config) {
+    for (unsigned src_config = 0; src_config < 6; ++src_config) {
 
       for (unsigned i = 0; i < 2; ++i)
         for (unsigned j = 0; j < 2; ++j)

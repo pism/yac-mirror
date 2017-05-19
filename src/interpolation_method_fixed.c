@@ -109,6 +109,7 @@ static void
 generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * method) {
 
    char const * str_base_str             = "interpolation method fixed";
+   char const * str_generator_string     = "generator string";
    char const * str_global_id_exchange_a = "global id exchange a";
    char const * str_global_id_exchange_b = "global id exchange b";
 
@@ -118,7 +119,7 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
 
    struct communicator * comm;
 
-   comm = yac_get_communicator(search);
+   comm = yac_get_domain_comm(yac_get_local_domain(search));
 
    char const * source_comp_name = yac_get_local_component_name(search);
    char const * target_comp_name = yac_get_remote_component_name(search);
@@ -139,25 +140,39 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
                       strlen(target_domain_name) + 10 + 1; // (+ 10) for unique_method_id
                                                            // (+ 1)  for '\0'
 
-   char * str_buf;
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
+                       source_comp_name, target_comp_name,
+                       source_domain_name, target_domain_name,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                       str_generator_string);
 
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
-
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+   char * tag_strings[2];
+   tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_a);
-   method->tags.global_id_exchange[0] = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str,
+   tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str,
                        source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
                        str_global_id_exchange_b);
-   method->tags.global_id_exchange[1] = yac_get_unique_comm_tag(comm, str_buf);
 
-   free(str_buf);
+   unsigned tags[2];
+
+   yac_get_unique_comm_tags(
+      comm, unique_generator_string, (char const **)tag_strings, 2, tags);
+
+   free(unique_generator_string);
+
+   method->tags.global_id_exchange[0] = tags[0];
+   method->tags.global_id_exchange[1] = tags[1];
+
+   for (unsigned i = 0; i < 2; ++i) free(tag_strings[i]);
 }
 
 struct interpolation_method *

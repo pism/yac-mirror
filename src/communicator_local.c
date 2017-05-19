@@ -71,6 +71,10 @@ struct comm_request_local {
   struct comm_request_local ** p_free_requests;
 };
 
+static char ** unique_tag_stings = NULL;
+unsigned num_unique_tags = 0;
+unsigned unique_tags_array_size = 0;
+
 struct local_communicator {
 
    struct communicator_vtable * vtable;
@@ -171,6 +175,11 @@ static void comm_waitall_local(unsigned count, struct comm_request ** requests);
 static void comm_cancel_recv_local(struct communicator * comm, unsigned tag);
 static unsigned get_unique_comm_tag_local(struct communicator * comm,
                                           char * identifier_string);
+static void get_unique_comm_tags_local(struct communicator * comm,
+                                       char const * unique_generator_string,
+                                       char const ** tag_strings,
+                                       unsigned num_tag_strings,
+                                       unsigned * tags);
 static void comm_abort_local(struct communicator * comm);
 static void free_communicator_local(struct communicator * comm);
 static int comm_pack_size_local(int count, enum yac_comm_data_type type,
@@ -269,6 +278,7 @@ static struct communicator_vtable
       .get_remote_size     = NULL,
       .abort               = comm_abort_local,
       .get_unique_tag      = get_unique_comm_tag_local,
+      .get_unique_tags     = get_unique_comm_tags_local,
       .pack_size           = comm_pack_size_local,
       .pack                = comm_pack_local,
       .unpack              = comm_unpack_local,
@@ -876,7 +886,7 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
 
       tag = yac_hash(identifier_string);
 
-      for (unsigned i = 0; i < local_comm->num_unique_tags; ++i)
+      for (i = 0; i < local_comm->num_unique_tags; ++i)
          if (local_comm->unique_tags[i].tag == tag)
             break;
 
@@ -931,6 +941,33 @@ static unsigned get_unique_comm_tag_local(struct communicator * comm,
    local_comm->num_unique_tags++;
 
    return tag;
+}
+
+static void get_unique_comm_tags_local(struct communicator * comm,
+                                       char const * unique_generator_string,
+                                       char const ** tag_strings,
+                                       unsigned num_tag_strings,
+                                       unsigned * tags) {
+
+  for (unsigned i = 0; i < num_tag_strings; ++i) {
+    unsigned j;
+    for (j = 0; j < num_unique_tags; ++j) {
+
+      if (!strcmp(tag_strings[i], unique_tag_stings[j])) {
+        tags[i] = j;
+        break;
+      }
+    }
+    if (j == num_unique_tags) {
+      ENSURE_ARRAY_SIZE(unique_tag_stings, unique_tags_array_size,
+                        num_unique_tags + 1);
+      unsigned tag_string_length = strlen(tag_strings[i]);
+      unique_tag_stings[j] = malloc(tag_string_length + 1);
+      memcpy(unique_tag_stings[j], tag_strings[i], tag_string_length + 1);
+      tags[i] = j;
+      ++num_unique_tags;
+    }
+  }
 }
 
 static void comm_abort_local(struct communicator * comm) {
@@ -1626,6 +1663,12 @@ static void comm_check_local(struct communicator * comm) {
 
 static void comm_finalize_local() {
 
+   for (unsigned i = 0; i < num_unique_tags; ++i)
+      free(unique_tag_stings[i]);
+   free(unique_tag_stings);
+   unique_tag_stings = NULL;
+   num_unique_tags = 0;
+   unique_tags_array_size = 0;
    free(local_comms);
    local_comms = NULL;
    num_local_comms = 0;

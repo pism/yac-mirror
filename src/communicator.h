@@ -89,6 +89,10 @@ typedef void (*func_recv_callback_cancel) (struct communicator *, void *);
 //! function pointer used in reduce operations
 typedef void (*func_comm_op)(void * invec, void * inoutvec, unsigned count,
                              enum yac_comm_data_type type);
+//! 
+typedef void (*func_unique_tags_callback)(struct communicator *,
+                                          unsigned * unique_tags, void *);
+                                       
 
 extern func_comm_op COMM_OP_SUM;
 extern func_comm_op COMM_OP_OR;
@@ -148,6 +152,10 @@ struct communicator_vtable {
    void (*abort)(struct communicator * comm);
    unsigned (*get_unique_tag)(struct communicator * comm,
                               char * identifier_string);
+   void (*get_unique_tags)(struct communicator * comm,
+                           char const * unique_generator_string,
+                           char const ** tag_strings, unsigned num_tag_strings,
+                           unsigned * tags);
    int (*pack_size)(int count, enum yac_comm_data_type type,
                     struct communicator * comm);
    void (*pack)(void * in_buffer, int in_count, enum yac_comm_data_type type,
@@ -447,6 +455,25 @@ void yac_comm_abort(struct communicator * comm);
  *         identifier_string == NULL => random unique tag
  */
 unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_string);
+
+
+/**
+ * generates unique tags based on the provided string
+ * (which also needs to be unique)\n
+ * this routine needs to be called collectively among all processes in comm
+ * @param[in] comm
+ * @param[in] unique_generator_string string identifying this call, needs to be
+ *                                    identical on all processes
+ * @param[in] tag_strings identifier strings for all tags
+ * @param[in] num_tag_strings number of entries in tag_strings
+ * @param[out] tags
+ * @remark all processes need to provide the same tag strings, the order can be
+ *         different
+ */
+void yac_get_unique_comm_tags(struct communicator * comm,
+                              char const * unique_generator_string,
+                              char const ** tag_strings,
+                              unsigned num_tag_strings, unsigned * tags);
 
 /**
  * determines the number in bytes that are required to pack the given datatype

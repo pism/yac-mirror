@@ -243,6 +243,28 @@ unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_s
    return tag;
 }
 
+void yac_get_unique_comm_tags(struct communicator * comm,
+                              char const * unique_generator_string,
+                              char const ** tag_strings,
+                              unsigned num_tag_strings, unsigned * tags) {
+
+  if (comm->vtable->get_unique_tags == NULL)
+    yac_internal_abort_message(
+      "ERROR: routine get_unique_comm_tags not implemented",
+      __FILE__, __LINE__);
+
+  comm->vtable->get_unique_tags(
+    comm, unique_generator_string, tag_strings, num_tag_strings, tags);
+
+#if !(defined(DEBUG) || defined(DEBUG_TAGS))
+  if (0)
+#endif
+    for (unsigned i = 0; i < num_tag_strings; ++i)
+      fprintf(stderr, "communicator yac_get_unique_comm_tags: "
+              "rank %d string %s tag %d\n", yac_get_comm_rank(comm),
+              tag_strings[i], tags[i]);
+}
+
 void yac_free_communicator(struct communicator * comm) {
 
    if (comm->vtable->free == NULL)

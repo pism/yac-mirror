@@ -71,6 +71,11 @@ struct comm_request_mpi {
   unsigned request_is_free;
 };
 
+struct indexed_strings {
+  char const * str;
+  unsigned idx;
+};
+
 struct mpi_communicator {
 
    struct communicator_vtable * vtable;
@@ -93,6 +98,12 @@ struct mpi_communicator {
    } * unique_tags;
    unsigned num_unique_tags;
    unsigned unique_tags_array_size;
+
+   struct {
+      char * str;
+      unsigned free;
+   } * registered_tags;
+   unsigned max_num_registered_tags;
 };
 
 static unsigned get_comm_size_mpi(struct communicator * comm);
@@ -123,6 +134,10 @@ static void comm_waitall_mpi(unsigned count, struct comm_request ** requests);
 static void comm_cancel_recv_mpi(struct communicator * comm, unsigned tag);
 static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
                                         char * identifier_string);
+static void get_unique_comm_tags_mpi(struct communicator * comm,
+                                     char const * unique_generator_string,
+                                     char const ** tag_strings,
+                                     unsigned num_tag_strings, unsigned * tags);
 static void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                                void * recv_buffer, unsigned recv_count,
                                enum yac_comm_data_type data_type,
@@ -234,6 +249,7 @@ static struct communicator_vtable
       .get_remote_size     = get_comm_remote_size_mpi,
       .abort               = comm_abort_mpi,
       .get_unique_tag      = get_unique_comm_tag_mpi,
+      .get_unique_tags     = get_unique_comm_tags_mpi,
       .pack_size           = comm_pack_size_mpi,
       .pack                = comm_pack_mpi,
       .unpack              = comm_unpack_mpi,
@@ -498,6 +514,9 @@ static struct communicator * mpi_comm_new_(MPI_Comm mpi_comm) {
    comm->unique_tags = NULL;
    comm->num_unique_tags = 0;
    comm->unique_tags_array_size = 0;
+
+   comm->registered_tags = NULL;
+   comm->max_num_registered_tags = 0;
 
    return (struct communicator *)comm;
 }
@@ -1393,6 +1412,103 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
    return tag;
 }
 
+int compare_indexed_strings(const void * a, const void * b)
+{
+  return strcmp(((struct indexed_strings*)a)->str,
+                ((struct indexed_strings*)b)->str);
+}
+
+unsigned
+register_tag_string(struct mpi_communicator * mpi_comm, char const * str) {
+
+  unsigned i;
+
+  for (i = 0; i < mpi_comm->max_num_registered_tags; ++i)
+    if (!mpi_comm->registered_tags[i].free &&
+        !strcmp(mpi_comm->registered_tags[i].str, str)) break;
+
+  if (i != mpi_comm->max_num_registered_tags) return i;
+
+  for (i = 0; i < mpi_comm->max_num_registered_tags; ++i)
+    if (mpi_comm->registered_tags[i].free) break;
+
+  if (i == mpi_comm->max_num_registered_tags) {
+    ENSURE_ARRAY_SIZE(mpi_comm->registered_tags,
+                      mpi_comm->max_num_registered_tags,
+                      mpi_comm->max_num_registered_tags + 1);
+    for (unsigned j = i; j < mpi_comm->max_num_registered_tags; ++j) {
+      mpi_comm->registered_tags[j].free = 1;
+      mpi_comm->registered_tags[j].str = NULL;
+    }
+  }
+
+  mpi_comm->registered_tags[i].str = malloc(strlen(str) + 1);
+  strcpy(mpi_comm->registered_tags[i].str, str);
+  mpi_comm->registered_tags[i].free = 0;
+
+  if (i >= mpi_tag_ub)
+    yac_internal_abort_message(
+       "ERROR(register_tag_string): too many registered tags",
+       __FILE__, __LINE__);
+
+  return i;
+}
+
+static void
+get_unique_comm_tags_mpi(struct communicator * comm,
+                         char const * unique_generator_string,
+                         char const ** tag_strings, unsigned num_tag_strings,
+                         unsigned * tags) {
+
+  struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
+
+  // min reduce unique_generator_string size + num tags
+  unsigned unique_generator_string_len = strlen(unique_generator_string);
+  unsigned send_data[2] = {num_tag_strings, unique_generator_string_len};
+  unsigned recv_data[2];
+  mpi_err_handler(MPI_Allreduce(send_data, recv_data, 2, MPI_UNSIGNED, MPI_MIN,
+                                mpi_comm->comm), mpi_comm->comm);
+
+  if ((send_data[0] != recv_data[0]) || (send_data[1] != recv_data[1]))
+    yac_internal_abort_message(
+       "ERROR(get_unique_comm_tag_mpi): strlen(unique_generator_string) or "
+       "num_tag_strings do not match", __FILE__, __LINE__);
+
+  // min reduce unique_generator_string
+  char * min_unique_generator_string = malloc(unique_generator_string_len + 1);
+  min_unique_generator_string[unique_generator_string_len] = '\0';
+  mpi_err_handler(
+    MPI_Allreduce(unique_generator_string, min_unique_generator_string,
+                  unique_generator_string_len, MPI_CHAR, MPI_MIN,
+                  mpi_comm->comm), mpi_comm->comm);
+
+  if (strcmp(min_unique_generator_string, unique_generator_string))
+    yac_internal_abort_message(
+       "ERROR(get_unique_comm_tag_mpi): unique_generator_string does not match",
+       __FILE__, __LINE__);
+
+  free(min_unique_generator_string);
+
+  // sort tag strings
+  struct indexed_strings * indexed_tag_strings =
+    malloc(num_tag_strings * sizeof(*indexed_tag_strings));
+  for (unsigned i = 0; i < num_tag_strings; ++i) {
+    indexed_tag_strings[i].str = tag_strings[i];
+    indexed_tag_strings[i].idx = i;
+  }
+  qsort(indexed_tag_strings, num_tag_strings, sizeof(*indexed_tag_strings),
+        compare_indexed_strings);
+
+  // assigne free tags to strings
+  for (unsigned i = 0; i < num_tag_strings; ++i)
+    tags[indexed_tag_strings[i].idx] =
+      register_tag_string(mpi_comm, indexed_tag_strings[i].str);
+
+  free(indexed_tag_strings);
+
+  check_open_requests((struct mpi_communicator *)comm);
+}
+
 static void comm_allgather_mpi(void * send_buffer, unsigned send_count,
                                void * recv_buffer, unsigned recv_count, 
                                enum yac_comm_data_type data_type,
@@ -1621,6 +1737,10 @@ static void free_communicator_mpi(struct communicator * comm) {
    for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
       free(mpi_comm->unique_tags[i].identifier_string);
    free(mpi_comm->unique_tags);
+
+   for (unsigned i = 0; i < mpi_comm->max_num_registered_tags; ++i)
+      free(mpi_comm->registered_tags[i].str);
+   free(mpi_comm->registered_tags);
 
    free(mpi_comm->message_indices);
    if (mpi_comm->comm != MPI_COMM_NULL)

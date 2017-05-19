@@ -1918,27 +1918,37 @@ static void determine_unique_field_interpolation_configs() {
           send_buffer[4*i+3] =
             curr_comp_pair->transients[i].field_interpolation_config_idx;
 
-        char tag_str[2][1024];
+        char bcast_tag[1024], config_tag[1024], unique_generator_string[1024];
+        char * tag_str[2] = {bcast_tag, config_tag};
 
         if (send_buffer[4*0+2] == SRC) {
-          sprintf(tag_str[0], "bcast couple config %s%s",
+          sprintf(bcast_tag, "bcast couple config %s%s",
                   yac_component_get_name(curr_comp_pair->local_component),
                   curr_comp_pair->remote_component_name);
-          sprintf(tag_str[1], "couple config %s%s",
+          sprintf(config_tag, "couple config %s%s",
+                  yac_component_get_name(curr_comp_pair->local_component),
+                  curr_comp_pair->remote_component_name);
+          sprintf(unique_generator_string, "generator string %s%s",
                   yac_component_get_name(curr_comp_pair->local_component),
                   curr_comp_pair->remote_component_name);
         } else {
-          sprintf(tag_str[0], "bcast couple config %s%s",
+          sprintf(bcast_tag, "bcast couple config %s%s",
                   curr_comp_pair->remote_component_name,
                   yac_component_get_name(curr_comp_pair->local_component));
-          sprintf(tag_str[1], "couple config %s%s",
+          sprintf(config_tag, "couple config %s%s",
+                  curr_comp_pair->remote_component_name,
+                  yac_component_get_name(curr_comp_pair->local_component));
+          sprintf(unique_generator_string, "generator string %s%s",
                   curr_comp_pair->remote_component_name,
                   yac_component_get_name(curr_comp_pair->local_component));
         }
 
-        comp_tags[i] = yac_get_unique_comm_tag(comp_comm, tag_str[0]);
-        comp_pair_root_tags[i] = yac_get_unique_comm_tag(comm, tag_str[1]);
+        unsigned tags[2];
+        yac_get_unique_comm_tags(comm, unique_generator_string,
+                                 (char const **)tag_str, 2, tags);
 
+        comp_tags[i] = tags[0];
+        comp_pair_root_tags[i] = tags[1];
       }
 
       if (local_comp_root_rank == yac_get_comm_rank(comm)) {
@@ -2003,79 +2013,71 @@ generate_interpolations() {
 
   determine_unique_field_interpolation_configs();
 
-  enum transient_type curr_type[2] = {TGT, SRC};
+  // for all component pairs
+  for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
 
-  for (int type = 0; type < 2; ++type) {
+    struct component_pair_couple * curr_comp_pair =
+      couple_config.component_pairs + i;
 
-    // for all component pairs
-    for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
+    struct field_interpolation_gen *
+      interpolation_gen_buffer[curr_comp_pair->num_transients];
 
-      struct component_pair_couple * curr_comp_pair =
-        couple_config.component_pairs + i;
+    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
+      interpolation_gen_buffer[i] = NULL;
 
-      struct field_interpolation_gen *
-        interpolation_gen_buffer[curr_comp_pair->num_transients];
+    // for all transients
+    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
 
-      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-        interpolation_gen_buffer[i] = NULL;
+      struct transient * curr_transient =
+        curr_comp_pair->transients + k;
 
-      // for all transients
-      for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+      int field_interpolation_config_idx =
+        curr_transient->field_interpolation_config_idx;
 
-        struct transient * curr_transient =
-          curr_comp_pair->transients + k;
+      if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
 
-        int field_interpolation_config_idx =
-          curr_transient->field_interpolation_config_idx;
+        curr_transient->interpolation_gen =
+          interpolation_gen_buffer[field_interpolation_config_idx];
 
-        if (interpolation_gen_buffer[field_interpolation_config_idx] != NULL) {
+        if (curr_transient->type == SRC)
+          yac_field_interpolation_gen_add_weight_file_name(
+            interpolation_gen_buffer[field_interpolation_config_idx],
+            curr_transient->data.src.weight_file_name);
 
-          curr_transient->interpolation_gen =
-            interpolation_gen_buffer[field_interpolation_config_idx];
+      } else if (curr_transient->type == SRC) {
 
-          if (curr_transient->type == SRC)
-            yac_field_interpolation_gen_add_weight_file_name(
-              interpolation_gen_buffer[field_interpolation_config_idx],
-              curr_transient->data.src.weight_file_name);
+        // generate interpolation method stack
+        curr_transient->data.src.interpolation_method_stack =
+          generate_interpolation_method_stack(curr_transient->search,
+            yac_get_coupling_field_name(curr_transient->field),
+            curr_transient);
 
-        } else if (curr_transient->type == curr_type[type]) {
+        // generate field_interpolation_gen
+        curr_transient->interpolation_gen =
+          yac_new_field_interpolation_gen_src(
+            curr_transient->points, curr_transient->num_pointsets,
+            yac_get_coupling_field_name(curr_transient->field),
+            curr_transient->search,
+            yac_get_coupling_field_name(curr_transient->field),
+            curr_transient->data.src.interpolation_method_stack,
+            curr_transient->data.src.weight_file_name,
+            yac_component_get_io_proc_step(
+              curr_comp_pair->local_component));
+      } else {
 
-          if (curr_transient->type == SRC) {
-
-            // generate interpolation method stack
-            curr_transient->data.src.interpolation_method_stack =
-              generate_interpolation_method_stack(curr_transient->search,
-                yac_get_coupling_field_name(curr_transient->field),
-                curr_transient);
-
-            // generate field_interpolation_gen
-            curr_transient->interpolation_gen =
-              yac_new_field_interpolation_gen_src(
-                curr_transient->points, curr_transient->num_pointsets,
-                yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->search,
-                yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->data.src.interpolation_method_stack,
-                curr_transient->data.src.weight_file_name,
-                yac_component_get_io_proc_step(
-                  curr_comp_pair->local_component));
-          } else {
-
-            curr_transient->interpolation_gen =
-              yac_new_field_interpolation_gen_tgt_mask(
-                curr_transient->points, curr_transient->masks,
-                curr_transient->num_pointsets,
-                yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->search,
-                yac_get_coupling_field_name(curr_transient->field),
-                curr_transient->data.tgt.points_idx,
-                curr_transient->data.tgt.mask_handling);
-          }
-
-          interpolation_gen_buffer[field_interpolation_config_idx] =
-            curr_transient->interpolation_gen;
-        }
+        curr_transient->interpolation_gen =
+          yac_new_field_interpolation_gen_tgt_mask(
+            curr_transient->points, curr_transient->masks,
+            curr_transient->num_pointsets,
+            yac_get_coupling_field_name(curr_transient->field),
+            curr_transient->search,
+            yac_get_coupling_field_name(curr_transient->field),
+            curr_transient->data.tgt.points_idx,
+            curr_transient->data.tgt.mask_handling);
       }
+
+      interpolation_gen_buffer[field_interpolation_config_idx] =
+        curr_transient->interpolation_gen;
     }
   }
 }

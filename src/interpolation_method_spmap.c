@@ -229,6 +229,7 @@ generate_interpolation_method_spmap_tag(
   struct interpolation_method_spmap * method_spmap, char const * stack_name) {
 
    char const * str_base_str              = "interpolation method spmap 2";
+   char const * str_generator_string      = "generator string";
    char const * str_request_header        = "request header";
    char const * str_request_data          = "request data";
    char const * str_request_answer_header = "request answer header";
@@ -262,60 +263,80 @@ generate_interpolation_method_spmap_tag(
                                                             // (+ 2)  for mask handling
                                                             // (+ 10) for unique_method_id
                                                             // (+ 1)  for '\0'
-   char * str_buf;
 
-   str_buf = malloc(max_str_buf_size * sizeof(*str_buf));
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
+                       yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
+                       str_generator_string);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   char * tag_strings[7];
+   tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[0], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_header);
-   method_spmap->tags.request_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[1], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_data);
-   method_spmap->tags.request_data = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[2], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_answer_header);
-   method_spmap->tags.request_answer_header = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[3], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_request_answer_data);
-   method_spmap->tags.request_answer_data = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[4], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_continue_barrier);
-   method_spmap->tags.continue_barrier = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[5] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[5], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_create_dist_dir);
-   method_spmap->tags.create_dist_dir = yac_get_unique_comm_tag(comm, str_buf);
 
-   generate_tag_string(str_buf, max_str_buf_size, str_base_str, source_comp_name,
+   tag_strings[6] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[6], max_str_buf_size, str_base_str, source_comp_name,
                        target_comp_name, source_domain_name, target_domain_name,
                        stack_name, method_spmap->points_idx, method_spmap->masks != NULL,
                        yac_get_unique_id_interpolation_method((struct interpolation_method *)method_spmap),
                        str_distribute_results);
-   method_spmap->tags.distribute_results = yac_get_unique_comm_tag(comm, str_buf);
 
-   free(str_buf);
+   unsigned tags[7];
+
+   yac_get_unique_comm_tags(
+      comm, unique_generator_string, (char const **)tag_strings, 7, tags);
+
+   free(unique_generator_string);
+
+   method_spmap->tags.request_header = tags[0];
+   method_spmap->tags.request_data = tags[1];
+   method_spmap->tags.request_answer_header = tags[2];
+   method_spmap->tags.request_answer_data = tags[3];
+   method_spmap->tags.continue_barrier = tags[4];
+   method_spmap->tags.create_dist_dir = tags[5];
+   method_spmap->tags.distribute_results = tags[6];
+
+   for (unsigned i = 0; i < 7; ++i) free(tag_strings[i]);
 }
 
 struct interpolation_method *
