@@ -1088,9 +1088,10 @@ static void comm_isend_mpi(void const * send_buffer, unsigned count,
 
   *request = (struct comm_request*)request_mpi;
 
-  mpi_err_handler(MPI_Isend(send_buffer, count, get_mpi_datatype(data_type),
-                            dest, tag, mpi_comm->comm,
-                            &(request_mpi->request)), mpi_comm->comm);
+  mpi_err_handler(MPI_Isend((void*)send_buffer, count,
+                            get_mpi_datatype(data_type), dest, tag,
+                            mpi_comm->comm, &(request_mpi->request)),
+                  mpi_comm->comm);
 }
 
 static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
