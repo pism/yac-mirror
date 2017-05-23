@@ -877,8 +877,13 @@ generate_interpolation_plan_spmap(struct search_results * results,
       // if the current source point is local
       if (results[tgt_idx].owner[i] == comm_rank) {
 
+        int tgt_global_id = results[tgt_idx].tgt_global_id;
+        while (search_data->src_point_data[src_idx].tgt_point.global_id !=
+               tgt_global_id) ++src_idx;
+
 #if 1
-        if ((results[tgt_idx].tgt_global_id !=
+        if ((src_idx >= search_data->num_src_points) ||
+            (results[tgt_idx].tgt_global_id !=
              search_data->src_point_data[src_idx].tgt_point.global_id) ||
             (results[tgt_idx].src_global_ids[i] !=
              search_data->src_point_data[src_idx].global_id))
@@ -1196,7 +1201,8 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
 
         // check whether the current target points is available on the current
         // source rank
-        while (curr_tgt_global_ids[tgt_idx] < curr_tgt_global_id) ++tgt_idx;
+        while ((tgt_idx < curr_num_tgt_global_ids) &&
+               (curr_tgt_global_ids[tgt_idx] < curr_tgt_global_id)) ++tgt_idx;
 
         if ((tgt_idx < curr_num_tgt_global_ids) &&
             (curr_tgt_global_ids[tgt_idx] == curr_tgt_global_id))
@@ -1207,7 +1213,7 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
     }
   }
 
-  // ensure that target that is to be interpolated has a valid master rank
+  // ensure that each target that is to be interpolated has a valid master rank
   {
     unsigned dist_dir_data_idx;
     for (dist_dir_data_idx = 0; dist_dir_data_idx < num_tgt_global_ids;
@@ -1216,6 +1222,8 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
           (dist_dir_data[dist_dir_data_idx].master_rank == -1))
         break;
 
+    // if there are target points that have to be interpolated and have not yet
+    // an master process assigned to them
     if (dist_dir_data_idx != num_tgt_global_ids) {
 
       recv_buffer = (int*)(msg.buffer);
