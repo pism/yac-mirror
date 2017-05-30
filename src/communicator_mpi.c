@@ -1359,7 +1359,7 @@ static unsigned get_unique_comm_tag_mpi(struct communicator * comm,
 
       tag = yac_hash(identifier_string)%(mpi_tag_ub+1);
 
-      for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
+      for (i = 0; i < mpi_comm->num_unique_tags; ++i)
          if (mpi_comm->unique_tags[i].tag == tag)
             break;
 

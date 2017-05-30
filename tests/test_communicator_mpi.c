@@ -190,6 +190,16 @@ int main (void) {
 
          if (tag != ids[0])
             PUT_ERR("error in get_unique_comm_tags\n")
+       }
+
+       {
+         unsigned ids[2];
+
+         ids[0] = yac_get_unique_comm_tag(comm, "field interpolation gencomp_2comp_1grid_1_outgrid_1_intransient_from_2_to_1_3transient_from_2_to_1_3tgt point location");
+         ids[1] = yac_get_unique_comm_tag(comm, "field interpolation gencomp_1comp_2grid_1_ingrid_1_outtransient_from_2_to_1_1transient_from_2_to_1_1point data");
+
+         if (ids[0] != ids[1])
+            PUT_ERR("error in get_unique_comm_tag");
       }
 
       { // test sending of data (first send then recv)
