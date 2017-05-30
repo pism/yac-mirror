@@ -40,6 +40,7 @@
 #include "utils.h"
 
 // #define DEBUG
+// #define DEBUG_TAGS
 
 static struct comm_request comm_request_null_ = {.waitall = NULL,
                                                  .free_request = NULL};

@@ -284,7 +284,6 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/couple_config_test_6.xml                       \
         input/couple_config_test_7.xml                       \
         input/couple_config_test_8.xml                       \
-        input/couple_config_2_test_1.xml                     \
         input/coupling_toy.xml                               \
         input/coupling_toy_runoff.xml                        \
         input/check_smooth_patch_recovery.xml                \

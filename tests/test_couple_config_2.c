@@ -35,6 +35,8 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <unistd.h>
+#include <mpi.h>
 
 #include "tests.h"
 
@@ -56,8 +58,8 @@ void check_do_search(int const * global_ids, double const * x_coordinates,
                      double const * y_coordinates, unsigned num_points,
                      void * user_data);
 
-int get_num_unique_configurations(unsigned tgt_config[3][4],
-                                  unsigned src_config[3][4]);
+int get_num_unique_configurations(unsigned tgt_config[3][4][2],
+                                  unsigned src_config[3][4][2]);
 
 int main (void) {
 
@@ -72,47 +74,76 @@ int main (void) {
     return TEST_EXIT_CODE;
   }
 
+  char const * xml_config_filename = "couple_config_2_test_1.xml";
+  char const * xml_config_file_format =
+#include "test_couple_config_xml_string.h"
+;
+
   unsigned num_components = 3;
 
-  unsigned field_configuration[6][3][4];
+  unsigned field_configuration[6][3][4][2];
 
   for (unsigned comp_rank = 0; comp_rank < 3; ++comp_rank) {
     // all fields have different configurations on all processes
-    field_configuration[0][comp_rank][0] = 0;
-    field_configuration[0][comp_rank][1] = 1;
-    field_configuration[0][comp_rank][2] = 2;
-    field_configuration[0][comp_rank][3] = 3;
+    field_configuration[0][comp_rank][0][0] = 0;
+    field_configuration[0][comp_rank][1][0] = 1;
+    field_configuration[0][comp_rank][2][0] = 2;
+    field_configuration[0][comp_rank][3][0] = 3;
+    field_configuration[0][comp_rank][0][1] = 0;
+    field_configuration[0][comp_rank][1][1] = 1;
+    field_configuration[0][comp_rank][2][1] = 2;
+    field_configuration[0][comp_rank][3][1] = 3;
 
     // all fields have identical configurations on all processes
-    field_configuration[1][comp_rank][0] = 0;
-    field_configuration[1][comp_rank][1] = 0;
-    field_configuration[1][comp_rank][2] = 0;
-    field_configuration[1][comp_rank][3] = 0;
+    field_configuration[1][comp_rank][0][0] = 0;
+    field_configuration[1][comp_rank][1][0] = 0;
+    field_configuration[1][comp_rank][2][0] = 0;
+    field_configuration[1][comp_rank][3][0] = 0;
+    field_configuration[1][comp_rank][0][1] = 0;
+    field_configuration[1][comp_rank][1][1] = 0;
+    field_configuration[1][comp_rank][2][1] = 0;
+    field_configuration[1][comp_rank][3][1] = 0;
 
     // there are only two different configurations on all processes
-    field_configuration[2][comp_rank][0] = 0;
-    field_configuration[2][comp_rank][1] = 0;
-    field_configuration[2][comp_rank][2] = 1;
-    field_configuration[2][comp_rank][3] = 1;
+    field_configuration[2][comp_rank][0][0] = 0;
+    field_configuration[2][comp_rank][1][0] = 0;
+    field_configuration[2][comp_rank][2][0] = 1;
+    field_configuration[2][comp_rank][3][0] = 1;
+    field_configuration[2][comp_rank][0][1] = 0;
+    field_configuration[2][comp_rank][1][1] = 0;
+    field_configuration[2][comp_rank][2][1] = 1;
+    field_configuration[2][comp_rank][3][1] = 1;
 
     // all fields have identical configurations on all processes except the
     // first one
-    field_configuration[3][comp_rank][0] = (comp_rank == 0)?0:0;
-    field_configuration[3][comp_rank][1] = (comp_rank == 0)?1:0;
-    field_configuration[3][comp_rank][2] = (comp_rank == 0)?2:0;
-    field_configuration[3][comp_rank][3] = (comp_rank == 0)?3:0;
+    field_configuration[3][comp_rank][0][0] = 0;
+    field_configuration[3][comp_rank][1][0] = 0;
+    field_configuration[3][comp_rank][2][0] = 0;
+    field_configuration[3][comp_rank][3][0] = 0;
+    field_configuration[3][comp_rank][0][1] = (comp_rank == 0)?0:0;
+    field_configuration[3][comp_rank][1][1] = (comp_rank == 0)?1:0;
+    field_configuration[3][comp_rank][2][1] = (comp_rank == 0)?2:0;
+    field_configuration[3][comp_rank][3][1] = (comp_rank == 0)?3:0;
 
     //
-    field_configuration[4][comp_rank][0] = (comp_rank&1)?0:0;
-    field_configuration[4][comp_rank][1] = (comp_rank&1)?1:0;
-    field_configuration[4][comp_rank][2] = (comp_rank&1)?2:2;
-    field_configuration[4][comp_rank][3] = (comp_rank&1)?2:3;
+    field_configuration[4][comp_rank][0][0] = 0;
+    field_configuration[4][comp_rank][1][0] = 0;
+    field_configuration[4][comp_rank][2][0] = 2;
+    field_configuration[4][comp_rank][3][0] = 3;
+    field_configuration[4][comp_rank][0][1] = (comp_rank&1)?0:0;
+    field_configuration[4][comp_rank][1][1] = (comp_rank&1)?1:0;
+    field_configuration[4][comp_rank][2][1] = (comp_rank&1)?2:2;
+    field_configuration[4][comp_rank][3][1] = (comp_rank&1)?2:3;
 
     //
-    field_configuration[5][comp_rank][0] = 0;
-    field_configuration[5][comp_rank][1] = 1;
-    field_configuration[5][comp_rank][2] = 2;
-    field_configuration[5][comp_rank][3] = 0;
+    field_configuration[5][comp_rank][0][0] = 0;
+    field_configuration[5][comp_rank][1][0] = 1;
+    field_configuration[5][comp_rank][2][0] = 2;
+    field_configuration[5][comp_rank][3][0] = 0;
+    field_configuration[5][comp_rank][0][1] = 0;
+    field_configuration[5][comp_rank][1][1] = 1;
+    field_configuration[5][comp_rank][2][1] = 2;
+    field_configuration[5][comp_rank][3][1] = 0;
   }
 
   char check_constructor_key[2][1024];
@@ -146,7 +177,42 @@ int main (void) {
         for (unsigned j = 0; j < 2; ++j)
           num_interpolation_method_stacks[i][j] = 0;
 
-      yac_xml_init_config_xml("couple_config_2_test_1.xml", "coupling.xsd");
+      MPI_Barrier(MPI_COMM_WORLD);
+      if (rank == 0) {
+
+        // generate xml file
+        FILE * xml_config_file = fopen(xml_config_filename, "w+");
+        fprintf(xml_config_file, xml_config_file_format,
+                field_configuration[tgt_config][0][0][0] + 1,
+                field_configuration[tgt_config][0][1][0] + 1,
+                field_configuration[tgt_config][0][2][0] + 1,
+                field_configuration[tgt_config][0][3][0] + 1,
+                field_configuration[src_config][0][0][0] + 1,
+                field_configuration[src_config][0][1][0] + 1,
+                field_configuration[src_config][0][2][0] + 1,
+                field_configuration[src_config][0][3][0] + 1,
+                field_configuration[tgt_config][1][0][0] + 1,
+                field_configuration[tgt_config][1][1][0] + 1,
+                field_configuration[tgt_config][1][2][0] + 1,
+                field_configuration[tgt_config][1][3][0] + 1,
+                field_configuration[src_config][1][0][0] + 1,
+                field_configuration[src_config][1][1][0] + 1,
+                field_configuration[src_config][1][2][0] + 1,
+                field_configuration[src_config][1][3][0] + 1,
+                field_configuration[tgt_config][2][0][0] + 1,
+                field_configuration[tgt_config][2][1][0] + 1,
+                field_configuration[tgt_config][2][2][0] + 1,
+                field_configuration[tgt_config][2][3][0] + 1,
+                field_configuration[src_config][2][0][0] + 1,
+                field_configuration[src_config][2][1][0] + 1,
+                field_configuration[src_config][2][2][0] + 1,
+                field_configuration[src_config][2][3][0] + 1);
+        fclose(xml_config_file);
+      }
+
+      MPI_Barrier(MPI_COMM_WORLD);
+
+      yac_xml_init_config_xml(xml_config_filename, "coupling.xsd");
       yac_cdef_datetime ( NULL, NULL) ;
 
       char * component_names[3] = {"comp_1", "comp_2", "comp_3"};
@@ -182,12 +248,12 @@ int main (void) {
 
       for (unsigned i = 0; i < 4; ++i) {
         yac_init_subdomain_unstruct(&subdomain[0][i],
-                                    grid[field_configuration[tgt_config][comp_rank][i]],
+                                    grid[field_configuration[tgt_config][comp_rank][i][0]],
                                     component_comm, global_corner_ids,
                                     corner_is_on_rank, &global_cell_ids,
                                     &cell_is_on_rank, NULL, NULL);
         yac_init_subdomain_unstruct(&subdomain[1][i],
-                                    grid[field_configuration[src_config][comp_rank][i]],
+                                    grid[field_configuration[src_config][comp_rank][i][0]],
                                     component_comm, global_corner_ids,
                                     corner_is_on_rank, &global_cell_ids,
                                     &cell_is_on_rank, NULL, NULL);
@@ -254,12 +320,16 @@ int main (void) {
 
       for (unsigned i = 0; i < 8; ++i) {
         coupling_fields[0][i] =
-          yac_coupling_field_new(field_name_in[i], component_id, &domain[0][i&3],
-                                 point_sets[field_configuration[tgt_config][comp_rank][i&3]],
+          yac_coupling_field_new(field_name_in[i], component_id,
+                                 // &domain[0][i&3],
+                                 &domain[0][field_configuration[tgt_config][comp_rank][i&3][0]],
+                                 point_sets[field_configuration[tgt_config][comp_rank][i&3][1]],
                                  NULL, 1);
         coupling_fields[1][i] =
-          yac_coupling_field_new(field_name_out[i], component_id, &domain[1][i&3],
-                                 point_sets[field_configuration[src_config][comp_rank][i&3]],
+          yac_coupling_field_new(field_name_out[i], component_id,
+                                 // &domain[1][i&3],
+                                 &domain[1][field_configuration[src_config][comp_rank][i&3][0]],
+                                 point_sets[field_configuration[src_config][comp_rank][i&3][1]],
                                  NULL, 1);
       }
 
@@ -304,6 +374,8 @@ int main (void) {
 
   yac_comm_finalize();
 
+  if (rank == 0) unlink(xml_config_filename);
+
   return TEST_EXIT_CODE;
 
 #else // USE_XML2
@@ -329,8 +401,8 @@ void check_do_search(int const * global_ids, double const * x_coordinates,
   return;
 }
 
-int get_num_unique_configurations(unsigned tgt_config[3][4],
-                                  unsigned src_config[3][4]) {
+int get_num_unique_configurations(unsigned tgt_config[3][4][2],
+                                  unsigned src_config[3][4][2]) {
 
   unsigned num_configs = 0;
 
@@ -343,8 +415,8 @@ int get_num_unique_configurations(unsigned tgt_config[3][4],
       int differs = 0;
 
       for (unsigned j = 0; j < 3; ++j)
-        differs |= (tgt_config[j][i] != tgt_config[j][k]) ||
-                   (src_config[j][i] != src_config[j][k]);
+        differs |= (tgt_config[j][i][1] != tgt_config[j][k][1]) ||
+                   (src_config[j][i][1] != src_config[j][k][1]);
 
       if (!differs) break;
     }
