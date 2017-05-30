@@ -123,8 +123,6 @@ libyac_a_SOURCES =                              \
         intersection.c                          \
         interval_tree.c                         \
         interval_tree.h                         \
-	load_balancer.c				\
-	load_balancer.h				\
         mask.c                                  \
         mask.h                                  \
         mergesort.c                             \

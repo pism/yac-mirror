@@ -44,7 +44,6 @@ test_PROGRAMS_ =                                    \
         test_sphere_part.x                          \
         test_point_sphere_part.x                    \
         test_mergesort.x                            \
-        test_load_balancer.x                        \
         test_read_cube_csv.x                        \
         test_generate_cubed_sphere.x
 
@@ -152,7 +151,6 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_nnn_parallel.x       \
         test_couple_config.x                           \
         test_couple_config_2.x                         \
-        test_load_balancer.x                           \
         test_read_cube_csv.x                           \
         test_generate_cubed_sphere.x
 
@@ -330,8 +328,6 @@ test_events_x_SOURCES = test_events.c tests.c tests.h
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c tests.h
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c tests.h
-
-test_load_balancer_x_SOURCES = test_load_balancer.c tests.c tests.h
 
 test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c tests.h
 test_read_cube_csv_x_LDADD = ../contrib/libgridio.a $(LDADD)
