@@ -402,8 +402,9 @@ void yac_set_coupling_field_get_op(struct coupling_field * field, int event_id,
                                    struct field_interpolation * interpolation) {
 
    if (field->exchange_type != NOTHING)
-      yac_internal_abort_message("ERROR: a put or get operation has already been set\n",
-                                 __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: a put or get operation has already "
+                                 "been set\n", __FILE__, __LINE__);
+
    field->exchange_type = TARGET;
    field->exchange_data.get.event_id = event_id;
    field->exchange_data.get.interpolation = interpolation;

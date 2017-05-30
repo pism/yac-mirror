@@ -56,14 +56,14 @@
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_src_tgt(struct points *** points,
-                                    unsigned num_pointsets,
-                                    char const * field_config_name,
-                                    struct global_search * search,
-                                    const char * other_field_config_name,
-                                    struct interpolation_method ** methods,
-                                    unsigned points_idx,
-                                    char const * weight_file_name,
-                                    unsigned io_proc_step);
+                                        unsigned num_pointsets,
+                                        char const * field_config_name,
+                                        struct global_search * search,
+                                        const char * other_field_config_name,
+                                        struct interpolation_method ** methods,
+                                        unsigned points_idx,
+                                        char const * weight_file_name,
+                                        unsigned io_proc_step);
 
 /**
  * constructor for a field_interpolation_gen where source and target field are

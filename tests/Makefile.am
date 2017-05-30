@@ -80,7 +80,8 @@ test_SCRIPTS_ =                                             \
         test_interpolation_method_spmap_parallel.sh         \
         test_interpolation_method_nnn_parallel.sh           \
         test_couple_config_parallel.sh                      \
-        test_couple_config_2_parallel.sh
+        test_couple_config_2_parallel.sh                    \
+        test_couple_config_3_parallel.sh
 
 xfail_test_SCRIPTS_ =                                   \
         test_communicator_local_fail.sh
@@ -155,6 +156,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_method_nnn_parallel.x       \
         test_couple_config.x                           \
         test_couple_config_2.x                         \
+        test_couple_config_3.x                         \
         test_read_cube_csv.x                           \
         test_generate_cubed_sphere.x
 
@@ -328,6 +330,8 @@ test_interval_tree_x_SOURCES = test_interval_tree.c tests.c tests.h
 test_couple_config_x_SOURCES = test_couple_config.c tests.c tests.h
 
 test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c tests.h
+
+test_couple_config_3_x_SOURCES = test_couple_config_3.c tests.c tests.h
 
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h
 
