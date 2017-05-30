@@ -1393,13 +1393,11 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
       continue;
     }
 
-    struct domain * local_domains[2] = {
+    struct domain * local_domain =
       get_local_domain_(local_domain_name, local_global_component_id,
-                        num_fields, coupling_fields),
-      get_local_domain_(remote_domain_name, remote_global_component_id,
-                        num_fields, coupling_fields)};
+                        num_fields, coupling_fields);
 
-    if (local_domains[0] == NULL && local_domains[1] == NULL) {
+    if (local_domain == NULL) {
       fprintf ( stderr, "Search for domain name %s or %s in the following list failed.\n",
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
@@ -1413,39 +1411,34 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
         "ERROR: could not find matching local domain\n", __FILE__, __LINE__);
     }
 
-    for (int i = 0; i < 2; ++i) {
+    comp_pair->domain_pairs =
+      realloc(comp_pair->domain_pairs,
+              (comp_pair->num_domain_pairs + 1) *
+              sizeof(*(comp_pair->domain_pairs)));
 
-      if (local_domains[i] == NULL) continue;
+    struct domain_pair_couple * curr_domain_pair =
+      comp_pair->domain_pairs + comp_pair->num_domain_pairs;
 
-      comp_pair->domain_pairs =
-        realloc(comp_pair->domain_pairs,
-                (comp_pair->num_domain_pairs + 1) *
-                sizeof(*(comp_pair->domain_pairs)));
+    comp_pair->num_domain_pairs++;
 
-      struct domain_pair_couple * curr_domain_pair =
-        comp_pair->domain_pairs + comp_pair->num_domain_pairs;
+    curr_domain_pair->local_domain = local_domain;
+    curr_domain_pair->remote_domain_name = malloc((strlen(remote_domain_name) + 1));
+    strcpy(curr_domain_pair->remote_domain_name, remote_domain_name);
+    curr_domain_pair->search = NULL;
+    curr_domain_pair->transients = NULL;
+    curr_domain_pair->num_transients = 0;
 
-      comp_pair->num_domain_pairs++;
+    curr_domain_pair->local_is_source = 0;
+    curr_domain_pair->local_is_target = 0;
 
-      curr_domain_pair->local_domain = local_domains[i];
-      curr_domain_pair->remote_domain_name = malloc((strlen(remote_domain_name) + 1));
-      strcpy(curr_domain_pair->remote_domain_name, remote_domain_name);
-      curr_domain_pair->search = NULL;
-      curr_domain_pair->transients = NULL;
-      curr_domain_pair->num_transients = 0;
+    generate_transient(curr_domain_pair, transient_type,
+                       couple_idx, transient_idx, num_fields,
+                       coupling_fields);
 
-      curr_domain_pair->local_is_source = 0;
-      curr_domain_pair->local_is_target = 0;
-
-      generate_transient(curr_domain_pair, transient_type,
-                         couple_idx, transient_idx, num_fields,
-                         coupling_fields);
-
-      if (transient_type == SRC)
-        transient_type = TGT;
-      else
-        transient_type = SRC;
-    }
+    if (transient_type == SRC)
+      transient_type = TGT;
+    else
+      transient_type = SRC;
 
     yac_xml_free_xml_string(target_grid_name);
     yac_xml_free_xml_string(source_grid_name);

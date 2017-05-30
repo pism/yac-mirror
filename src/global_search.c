@@ -2158,34 +2158,26 @@ void global_search_receive_remote_domain_ranks
                           MSG_PRIO_HIGH);
 }
 
-struct global_search * yac_global_search_new(struct domain * local_domain,
-                                             char const * remote_domain_name,
-                                             struct communicator * comm,
-                                             unsigned local_domain_is_source,
-                                             unsigned local_domain_is_target,
-                                             char const * local_component_name,
-                                             char const * remote_component_name) {
+struct global_search *
+yac_global_search_new_(struct domain * local_domain,
+                       char const * remote_domain_name,
+                       struct global_search_tags tags,
+                       struct global_search_domain_tags domain_tags,
+                       struct communicator * comm,
+                       unsigned local_domain_is_source,
+                       unsigned local_domain_is_target,
+                       char const * local_component_name,
+                       char const * remote_component_name) {
 
-   struct global_search * search;
+   struct global_search * search = malloc(1 * sizeof(*search));
 
-   search = malloc(1 * sizeof(*search));
-
-   unsigned domain_size;
-   struct communicator * domain_comm;
-
-   domain_comm = yac_get_domain_comm(local_domain);
-   domain_size = yac_get_comm_size(domain_comm);
-
-   // generate tags
-   generate_global_search_domain_tags(
-      &(search->domain_tags), local_component_name, local_domain->name,
-      remote_component_name, remote_domain_name, domain_comm);
-   generate_global_search_tags(
-      &(search->tags), local_component_name, local_domain->name,
-      remote_component_name, remote_domain_name, comm);
+   struct communicator * domain_comm = yac_get_domain_comm(local_domain);
+   unsigned domain_size = yac_get_comm_size(domain_comm);
 
    unsigned num_subdomains = yac_get_num_subdomains(local_domain);
 
+   search->tags = tags;
+   search->domain_tags = domain_tags;
    search->local_domain = local_domain;
    search->remote_domains = NULL;
    search->num_remote_domains = 0;
@@ -2244,15 +2236,17 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
 
       // send ranks of local domain processes to global root
       yac_comm_bsend(&domain_size, 1, COMM_UINT, 0,
-                     search->tags.global_search_send_domain_ranks_header, comm);
+                     search->tags.global_search_send_domain_ranks_header,
+                     comm);
       yac_comm_bsend(search->local_domain_ranks, domain_size, COMM_UINT, 0,
                      search->tags.global_search_send_domain_ranks, comm);
 
      // set up receive for remote domain ranks
      yac_comm_recv_callback(1, COMM_UINT, COMM_ANYSOURCE,
-                            search->tags.global_search_recv_domain_ranks_header, comm,
-                            search_data, global_search_receive_remote_domain_ranks,
-                            NULL, MSG_PRIO_HIGH);
+                            search->tags.global_search_recv_domain_ranks_header,
+                            comm, search_data,
+                            global_search_receive_remote_domain_ranks, NULL,
+                            MSG_PRIO_HIGH);
    } else {
 
       // all non-local-domain root processes initialise broadcast for number of
@@ -2265,6 +2259,118 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
    }
 
    return search;
+}
+
+struct global_search *
+yac_global_search_new(struct domain * local_domain,
+                      char const * remote_domain_name,
+                      struct communicator * comm,
+                      unsigned local_domain_is_source,
+                      unsigned local_domain_is_target,
+                      char const * local_component_name,
+                      char const * remote_component_name) {
+
+   struct global_search_domain_tags domain_tags;
+   struct global_search_tags tags;
+
+   // generate tags
+   generate_global_search_tags(
+      &tags, local_component_name, local_domain->name,
+      remote_component_name, remote_domain_name, comm);
+   generate_global_search_domain_tags(
+      &domain_tags, local_component_name, local_domain->name,
+      remote_component_name, remote_domain_name,
+      yac_get_domain_comm(local_domain));
+
+   return yac_global_search_new_(
+      local_domain, remote_domain_name, tags, domain_tags, comm,
+      local_domain_is_source, local_domain_is_target,
+      local_component_name, remote_component_name);
+}
+
+void yac_global_search_all_local_new(
+  struct domain * domains[2], struct communicator * comm,
+  unsigned domain_is_source[2], char const * component_names[2],
+  struct global_search * searches[2]) {
+
+  struct global_search_domain_tags domain_tags;
+  struct global_search_tags tags[2];
+
+  int flag = strcmp(domains[0]->name, domains[1]->name) < 0;
+
+  // generate tags
+  generate_global_search_tags(
+     &(tags[0]), component_names[flag], domains[flag]->name,
+     component_names[flag^1], domains[flag^1]->name, comm);
+  generate_global_search_domain_tags(
+     &domain_tags, component_names[flag], domains[flag]->name,
+     component_names[flag^1], domains[flag^1]->name,
+     yac_get_domain_comm(domains[flag]));
+
+  searches[flag] = yac_global_search_new_(
+    domains[flag], domains[flag^1]->name, tags[0], domain_tags, comm,
+    domain_is_source[flag], domain_is_source[flag^1],
+    component_names[flag], component_names[flag^1]);
+
+  // generate tags
+  tags[1].global_search_send_grid_data_header =
+    tags[0].global_search_recv_grid_data_header;
+  tags[1].global_search_send_grid_data =
+    tags[0].global_search_recv_grid_data;
+  tags[1].global_search_recv_grid_data_header =
+    tags[0].global_search_send_grid_data_header;
+  tags[1].global_search_recv_grid_data =
+    tags[0].global_search_send_grid_data;
+  tags[1].global_search_send_extents_header =
+    tags[0].global_search_recv_extents_header;
+  tags[1].global_search_send_extents =
+    tags[0].global_search_recv_extents;
+  tags[1].global_search_recv_extents_header =
+    tags[0].global_search_send_extents_header;
+  tags[1].global_search_recv_extents =
+    tags[0].global_search_send_extents;
+  tags[1].global_search_send_results_header =
+    tags[0].global_search_recv_results_header;
+  tags[1].global_search_send_results =
+    tags[0].global_search_recv_results;
+  tags[1].global_search_recv_results_header =
+    tags[0].global_search_send_results_header;
+  tags[1].global_search_recv_results =
+    tags[0].global_search_send_results;
+  tags[1].global_search_send_multi_match_cells_header =
+    tags[0].global_search_recv_multi_match_cells_header;
+  tags[1].global_search_send_multi_match_cells =
+    tags[0].global_search_recv_multi_match_cells;
+  tags[1].global_search_recv_multi_match_cells_header =
+    tags[0].global_search_send_multi_match_cells_header;
+  tags[1].global_search_recv_multi_match_cells =
+    tags[0].global_search_send_multi_match_cells;
+  tags[1].global_search_send_overlapping_ranks =
+    tags[0].global_search_recv_overlapping_ranks;
+  tags[1].global_search_recv_overlapping_ranks =
+    tags[0].global_search_send_overlapping_ranks;
+  tags[1].global_search_send_num_overlapping_ranks =
+    tags[0].global_search_recv_num_overlapping_ranks;
+  tags[1].global_search_recv_num_overlapping_ranks =
+    tags[0].global_search_send_num_overlapping_ranks;
+  tags[1].global_search_recv_domain_ranks_header =
+    tags[0].global_search_send_domain_ranks_header;
+  tags[1].global_search_recv_domain_ranks =
+    tags[0].global_search_send_domain_ranks;
+  tags[1].global_search_send_domain_ranks_header =
+    tags[0].global_search_recv_domain_ranks_header;
+  tags[1].global_search_send_domain_ranks =
+    tags[0].global_search_recv_domain_ranks;
+
+  generate_global_search_domain_tags(
+     &domain_tags, component_names[flag^1], domains[flag^1]->name,
+     component_names[flag], domains[flag]->name,
+     yac_get_domain_comm(domains[flag^1]));
+
+  searches[flag^1] = yac_global_search_new_(
+    domains[flag^1], domains[flag]->name, tags[1], domain_tags, comm,
+    domain_is_source[flag^1], domain_is_source[flag],
+    component_names[flag^1], component_names[flag]);
 }
 
 void yac_enddef_global_search(struct global_search * search) {

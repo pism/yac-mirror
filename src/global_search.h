@@ -99,6 +99,29 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
                                              char const * remote_component_name);
 
 /**
+ * generates and starts the initialisation of global search objects for two
+ * locally available global domains \n
+ * the initialisation is asynchronous, a call to \ref yac_enddef_global_search
+ * is necessary to ensure that the global search is finished
+ * @param[in]  domains          pointers to both domains
+ * @param[in]  comm             %communicator containing the all processes of
+ *                              both global domains
+ * @param[in]  domain_is_source specifies whether the domains acts as a sources
+ * @param[in]  component_name   names of the components of both domains
+ * @param[out] searches         global search objects
+ * @see enddef_global_search
+ *
+ * \remark it is valid to specify that both domains are source
+ * \remark the values for domain_is_source must match with the values provided
+ *         on the other processes
+ */
+void yac_global_search_all_local_new(struct domain * domains[2],
+                                     struct communicator * comm,
+                                     unsigned domain_is_source[2],
+                                     char const * component_names[2],
+                                     struct global_search * searches[2]);
+
+/**
  * blocks until the global search is finished
  * @param[in] search
  */
