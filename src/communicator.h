@@ -447,17 +447,6 @@ unsigned yac_get_comm_remote_size(struct communicator * comm);
 void yac_comm_abort(struct communicator * comm);
 
 /**
- * generates a unique id based on the provided string (which also needs to be unique)\n
- * this function is suitable to generate tags
- * @param[in] comm
- * @param[in] identifier_string unique string that is used to generate a unique tag
- * @return identifier_string != NULL => unique tag specific for this string\n
- *         identifier_string == NULL => random unique tag
- */
-unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_string);
-
-
-/**
  * generates unique tags based on the provided string
  * (which also needs to be unique)\n
  * this routine needs to be called collectively among all processes in comm

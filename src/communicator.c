@@ -225,25 +225,6 @@ void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {
    comm->vtable->cancel_recv(comm, tag);
 }
 
-unsigned yac_get_unique_comm_tag(struct communicator * comm, char * identifier_string) {
-
-   if (comm->vtable->get_unique_tag == NULL)
-      yac_internal_abort_message("ERROR: routine get_unique_comm_tag not implemented",
-                                 __FILE__, __LINE__);
-
-   unsigned tag = comm->vtable->get_unique_tag(comm, identifier_string);
-
-#if !(defined(DEBUG) || defined(DEBUG_TAGS))
-   if (0)
-#endif
-      fprintf(stderr, "communicator get_unique_comm_tag: src %d, tag %d, "
-                      "identifier_string %s\n",
-              yac_get_comm_rank(comm), tag,
-              (identifier_string)?identifier_string:"NULL");
-
-   return tag;
-}
-
 void yac_get_unique_comm_tags(struct communicator * comm,
                               char const * unique_generator_string,
                               char const ** tag_strings,
