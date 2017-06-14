@@ -32,6 +32,8 @@
 
 #include "field_interpolation_gen.h"
 
+struct field_interpolation_tags;
+
 /**
  * constructor for a field_interpolation_gen on the source side
  * @param[in] points                  point sets
@@ -66,5 +68,16 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     struct interpolation_method ** methods,
                                     char const * weight_file_name,
                                     unsigned io_proc_step);
+
+struct field_interpolation_gen *
+yac_new_field_interpolation_gen_src_(struct points *** points,
+                                     unsigned num_pointsets,
+                                     char const * field_config_name,
+                                     struct global_search * search,
+                                     const char * other_field_config_name,
+                                     struct interpolation_method ** methods,
+                                     char const * weight_file_name,
+                                     unsigned io_proc_step,
+                                     struct field_interpolation_tags tags);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H

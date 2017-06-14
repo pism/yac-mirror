@@ -66,6 +66,7 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation_parallel4.sh               \
         test_field_interpolation_parallel5.sh               \
         test_field_interpolation_parallel6.sh               \
+        test_field_interpolation_parallel7.sh               \
         test_def_datetime.sh                                \
         test_def_elements.sh                                \
         test_def_grid.sh                                    \
@@ -146,6 +147,7 @@ noinst_PROGRAMS =                                      \
         test_field_interpolation_parallel4.x           \
         test_field_interpolation_parallel5.x           \
         test_field_interpolation_parallel6.x           \
+        test_field_interpolation_parallel7.x           \
         test_interpolation_method_conserv_parallel.x   \
         test_interpolation_method_patch_parallel.x     \
         test_interpolation_method_patch_smooth_parallel.x     \
@@ -283,6 +285,8 @@ test_field_interpolation_parallel4_x_SOURCES = test_field_interpolation_parallel
 test_field_interpolation_parallel5_x_SOURCES = test_field_interpolation_parallel5.c weight_file_common.c weight_file_common.h tests.c tests.h
 
 test_field_interpolation_parallel6_x_SOURCES = test_field_interpolation_parallel6.c weight_file_common.c weight_file_common.h tests.c tests.h
+
+test_field_interpolation_parallel7_x_SOURCES = test_field_interpolation_parallel7.c tests.c tests.h
 
 test_global_search_parallel_x_SOURCES = test_global_search_parallel.c tests.c tests.h
 

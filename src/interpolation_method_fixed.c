@@ -185,7 +185,7 @@ yac_new_interpolation_method_fixed(double fixed_value,
 
    method->fixed_value = fixed_value;
    method->search = search;
-   method->comm = yac_get_domain_comm(yac_get_local_domain(search));;
+   method->comm = yac_get_domain_comm(yac_get_local_domain(search));
    method->vtable = &interpolation_method_fixed_vtable;
    method->finish_callback = NULL;
    method->finish_user_data = NULL;

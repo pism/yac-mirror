@@ -40,6 +40,8 @@ enum yac_field_interpolation_tgt_mask_handling {
                     //!< interpolated
 };
 
+struct field_interpolation_tags;
+
 /**
  * constructor for a field_interpolation_gen on the target side
  * @param[in] points                  point sets
@@ -54,11 +56,20 @@ enum yac_field_interpolation_tgt_mask_handling {
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_tgt(struct points *** points,
-                                unsigned num_pointsets,
-                                char const * field_config_name,
-                                struct global_search * search,
-                                const char * other_field_config_name,
-                                unsigned points_idx);
+                                    unsigned num_pointsets,
+                                    char const * field_config_name,
+                                    struct global_search * search,
+                                    const char * other_field_config_name,
+                                    unsigned points_idx);
+
+struct field_interpolation_gen *
+yac_new_field_interpolation_gen_tgt_(struct points *** points,
+                                     unsigned num_pointsets,
+                                     char const * field_config_name,
+                                     struct global_search * search,
+                                     const char * other_field_config_name,
+                                     unsigned points_idx,
+                                     struct field_interpolation_tags tags);
 
 /**
  * constructor for a field_interpolation_gen on the target side
@@ -76,13 +87,25 @@ yac_new_field_interpolation_gen_tgt(struct points *** points,
  */
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
-                                     struct mask *** masks,
-                                     unsigned num_pointsets,
-                                     char const * field_config_name,
-                                     struct global_search * search,
-                                     const char * other_field_config_name,
-                                     unsigned points_idx,
-                                     enum yac_field_interpolation_tgt_mask_handling
-                                      mask_handling);
+                                         struct mask *** masks,
+                                         unsigned num_pointsets,
+                                         char const * field_config_name,
+                                         struct global_search * search,
+                                         const char * other_field_config_name,
+                                         unsigned points_idx,
+                                         enum yac_field_interpolation_tgt_mask_handling
+                                          mask_handling);
+
+struct field_interpolation_gen *
+yac_new_field_interpolation_gen_tgt_mask_(struct points *** points,
+                                          struct mask *** masks,
+                                          unsigned num_pointsets,
+                                          char const * field_config_name,
+                                          struct global_search * search,
+                                          const char * other_field_config_name,
+                                          unsigned points_idx,
+                                          enum yac_field_interpolation_tgt_mask_handling
+                                             mask_handling,
+                                          struct field_interpolation_tags tags);
 
 #endif // FIELD_INTERPOLATION_GEN_TGT_H

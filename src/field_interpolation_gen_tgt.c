@@ -84,7 +84,7 @@ struct field_interpolation_gen_tags {
    unsigned tgt_point_location_send;
 };
 
-struct field_interpolation_tags {
+struct field_interpolation_exchange_tags {
 
    unsigned get;
 };
@@ -122,7 +122,7 @@ struct field_interpolation_gen_tgt {
    struct field_interpolation_gen_vtable * vtable;
 
    struct field_interpolation_gen_tags tags;
-   struct field_interpolation_tags put_get_tags;
+   struct field_interpolation_exchange_tags put_get_tags;
 
    struct field_interpolation_data_tgt * interp_data;
 
@@ -138,7 +138,7 @@ struct field_interpolation_tgt {
 
    struct field_interpolation_vtable * vtable;
 
-   struct field_interpolation_tags tags;
+   struct field_interpolation_exchange_tags tags;
 
    struct field_interpolation_data_tgt * interp_data;
 };
@@ -149,121 +149,6 @@ struct temp_search_data {
    enum yac_location point_location;
    struct field_interpolation_gen_tgt * interp_tgt;
 };
-
-static void generate_tag_string(char * buf, char const * tag_base_str,
-                                char const * local_comp_name,
-                                char const * remote_comp_name,
-                                char const * local_domain_name,
-                                char const * remote_domain_name,
-                                char const * local_field_name,
-                                char const * remote_field_name,
-                                char const * tag_str) {
-
-   strcpy(buf, tag_base_str);
-   strcat(buf, local_comp_name);
-   strcat(buf, remote_comp_name);
-   strcat(buf, local_domain_name);
-   strcat(buf, remote_domain_name);
-   strcat(buf, local_field_name);
-   strcat(buf, remote_field_name);
-   strcat(buf, tag_str);
-}
-
-static void
-generate_field_interpolation_gen_tag(struct field_interpolation_gen_tgt * interp_tgt,
-                                     struct global_search * search,
-                                     char const * field_config_name,
-                                     char const * other_field_config_name) {
-
-   char const * str_base_str                = "field interpolation gen";
-   char const * str_generator_string        = "generator string";
-   char const * str_results                 = "results";
-   char const * str_point_data_header       = "point data header";
-   char const * str_point_data              = "point data";
-   char const * str_tgt_point_location_send = "tgt point location";
-
-   char const * str_point_put_get           = "point put get";
-
-   struct communicator * search_comm;
-
-   search_comm = yac_get_communicator(search);
-
-   char const * local_comp_name = yac_get_local_component_name(search);
-   char const * remote_comp_name = yac_get_remote_component_name(search);
-
-   char const * local_domain_name = yac_get_local_domain_name(search);
-   char const * remote_domain_name = yac_get_remote_domain_name(search);
-
-   char const * local_field_name;
-   char const * remote_field_name;
-
-   local_field_name  = field_config_name;
-   remote_field_name = other_field_config_name;
-
-   unsigned max_tag_strlen;
-
-   max_tag_strlen = strlen(str_tgt_point_location_send);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(local_comp_name) +
-                      strlen(remote_comp_name) +
-                      strlen(local_domain_name) +
-                      strlen(remote_domain_name) +
-                      strlen(local_field_name) +
-                      strlen(remote_field_name) + 1;
-
-   char * unique_generator_string = malloc(max_str_buf_size);
-   generate_tag_string(unique_generator_string, str_base_str, remote_comp_name,
-                       local_comp_name, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name,
-                       str_generator_string);
-
-   char * tag_strings[5];
-   tag_strings[0] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[0], str_base_str, remote_comp_name,
-                       local_comp_name, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name, str_results);
-
-   tag_strings[1] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[1], str_base_str, local_comp_name,
-                       remote_comp_name, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name, str_point_data);
-
-   tag_strings[2] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[2], str_base_str, local_comp_name,
-                       remote_comp_name, local_domain_name, remote_domain_name,
-                       local_field_name, remote_field_name,
-                       str_point_data_header);
-
-   tag_strings[3] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[3], str_base_str, remote_comp_name,
-                       local_comp_name, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name,
-                       str_tgt_point_location_send);
-
-   tag_strings[4] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[4], str_base_str, remote_comp_name,
-                       local_comp_name, remote_domain_name, local_domain_name,
-                       remote_field_name, local_field_name, str_point_put_get);
-
-   unsigned search_tags[5];
-
-   yac_get_unique_comm_tags(
-      search_comm, unique_generator_string, (char const **)tag_strings, 5,
-      search_tags);
-
-   free(unique_generator_string);
-
-   interp_tgt->tags.results_recv = search_tags[0];
-   interp_tgt->tags.point_data_send = search_tags[1];
-   interp_tgt->tags.point_data_header_send = search_tags[2];
-   interp_tgt->tags.tgt_point_location_send = search_tags[3];
-   interp_tgt->put_get_tags.get = search_tags[4];
-
-   for (unsigned i = 0; i < 5; ++i) free(tag_strings[i]);
-}
 
 /**
  * receives from source process the global ids of points which are interpolated by it
@@ -793,14 +678,12 @@ void print_non_overlapping_cells(struct field_interpolation_gen_tgt * interp_tgt
 #endif
 
 struct field_interpolation_gen *
-yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
-                                         struct mask *** masks,
-                                         unsigned num_pointsets,
-                                         char const * field_config_name,
-                                         struct global_search * search,
-                                         const char * other_field_config_name,
-                                         unsigned points_idx,
-                                         enum yac_field_interpolation_tgt_mask_handling mask_handling) {
+yac_new_field_interpolation_gen_tgt_mask_(
+   struct points *** points, struct mask *** masks, unsigned num_pointsets,
+   char const * field_config_name, struct global_search * search,
+   const char * other_field_config_name, unsigned points_idx,
+   enum yac_field_interpolation_tgt_mask_handling mask_handling,
+   struct field_interpolation_tags tags) {
 
    if (num_pointsets == 0 || points == NULL)
       yac_internal_abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
@@ -821,8 +704,11 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
    interp_tgt->interp_data->reference_counter = 1;
    interp_tgt->search = search;
 
-   generate_field_interpolation_gen_tag(interp_tgt, search, field_config_name,
-                                    other_field_config_name);
+   interp_tgt->tags.results_recv = tags.results_exchange;
+   interp_tgt->tags.point_data_send = tags.point_data_exchange;
+   interp_tgt->tags.point_data_header_send = tags.point_data_header_exchange;
+   interp_tgt->tags.tgt_point_location_send = tags.tgt_point_location_exchange;
+   interp_tgt->put_get_tags.get = tags.exchange;
 
    unsigned i, comm_size, comm_rank;
 
@@ -875,6 +761,49 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
 #endif
 
    return (struct field_interpolation_gen*)interp_tgt;
+}
+
+struct field_interpolation_gen *
+yac_new_field_interpolation_gen_tgt_mask(
+   struct points *** points, struct mask *** masks, unsigned num_pointsets,
+   char const * field_config_name, struct global_search * search,
+   const char * other_field_config_name, unsigned points_idx,
+   enum yac_field_interpolation_tgt_mask_handling mask_handling) {
+
+   if (num_pointsets == 0 || points == NULL)
+      yac_internal_abort_message(
+         "ERROR: no point set defined\n", __FILE__, __LINE__);
+
+   struct field_interpolation_tags tags =
+      yac_field_interpolation_generate_tag(
+         yac_get_communicator(search),
+         yac_get_remote_component_name(search),
+         yac_get_local_component_name(search),
+         yac_get_remote_domain_name(search),
+         yac_get_local_domain_name(search),
+         other_field_config_name,
+         field_config_name);
+
+   return
+      (struct field_interpolation_gen*)
+         yac_new_field_interpolation_gen_tgt_mask_(
+            points, masks, num_pointsets, field_config_name, search,
+            other_field_config_name, points_idx, mask_handling, tags);
+}
+
+struct field_interpolation_gen *
+yac_new_field_interpolation_gen_tgt_(struct points *** points,
+                                     unsigned num_pointsets,
+                                     char const * field_config_name,
+                                     struct global_search * search,
+                                     const char * other_field_config_name,
+                                     unsigned points_idx,
+                                     struct field_interpolation_tags tags) {
+
+   return
+      yac_new_field_interpolation_gen_tgt_mask_(
+         points, NULL, num_pointsets, field_config_name, search,
+         other_field_config_name, points_idx, TGT_IGNORE_MASK, tags);
 }
 
 struct field_interpolation_gen *

@@ -39,6 +39,108 @@
 #include "utils.h"
 #include "global_search.h"
 
+static void generate_tag_string(char * buf, char const * tag_base_str,
+                                char const * source_comp_name,
+                                char const * target_comp_name,
+                                char const * source_domain_name,
+                                char const * target_domain_name,
+                                char const * source_field_name,
+                                char const * target_field_name,
+                                char const * tag_str) {
+
+   strcpy(buf, tag_base_str);
+   strcat(buf, source_comp_name);
+   strcat(buf, target_comp_name);
+   strcat(buf, source_domain_name);
+   strcat(buf, target_domain_name);
+   strcat(buf, source_field_name);
+   strcat(buf, target_field_name);
+   strcat(buf, tag_str);
+}
+
+struct field_interpolation_tags
+yac_field_interpolation_generate_tag(struct communicator * comm,
+                                     char const * source_comp_name,
+                                     char const * target_comp_name,
+                                     char const * source_domain_name,
+                                     char const * target_domain_name,
+                                     char const * source_field_name,
+                                     char const * target_field_name) {
+
+   char const * str_base_str                = "field interpolation gen";
+   char const * str_generator_string        = "generator string";
+   char const * str_results                 = "results";
+   char const * str_point_data_header       = "point data header";
+   char const * str_point_data              = "point data";
+   char const * str_tgt_point_location_send = "tgt point location";
+
+   char const * str_point_put_get           = "point put get";
+
+   unsigned max_tag_strlen = strlen(str_tgt_point_location_send);
+
+   unsigned max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
+                               strlen(source_comp_name) +
+                               strlen(target_comp_name) +
+                               strlen(source_domain_name) +
+                               strlen(target_domain_name) +
+                               strlen(source_field_name) +
+                               strlen(target_field_name) + 1;
+
+   char * unique_generator_string = malloc(max_str_buf_size);
+   generate_tag_string(unique_generator_string, str_base_str, target_comp_name,
+                       source_comp_name, target_domain_name, source_domain_name,
+                       target_field_name, source_field_name,
+                       str_generator_string);
+
+   char * tag_strings[5];
+   tag_strings[0] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[0], str_base_str, target_comp_name,
+                       source_comp_name, target_domain_name, source_domain_name,
+                       target_field_name, source_field_name, str_results);
+
+   tag_strings[1] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[1], str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       source_field_name, target_field_name, str_point_data);
+
+   tag_strings[2] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[2], str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       source_field_name, target_field_name,
+                       str_point_data_header);
+
+   tag_strings[3] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[3], str_base_str, target_comp_name,
+                       source_comp_name, target_domain_name, source_domain_name,
+                       target_field_name, source_field_name,
+                       str_tgt_point_location_send);
+
+   tag_strings[4] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[4], str_base_str, target_comp_name,
+                       source_comp_name, target_domain_name, source_domain_name,
+                       target_field_name, source_field_name, str_point_put_get);
+
+   unsigned search_tags[5];
+
+   yac_get_unique_comm_tags(
+      comm, unique_generator_string, (char const **)tag_strings, 5,
+      search_tags);
+
+   free(unique_generator_string);
+
+   struct field_interpolation_tags tags;
+
+   tags.results_exchange = search_tags[0];
+   tags.point_data_exchange = search_tags[1];
+   tags.point_data_header_exchange = search_tags[2];
+   tags.tgt_point_location_exchange = search_tags[3];
+   tags.exchange = search_tags[4];
+
+   for (unsigned i = 0; i < 5; ++i) free(tag_strings[i]);
+
+   return tags;
+}
+
 /**
  * initialisation routines for target and source processes
  */

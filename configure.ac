@@ -263,6 +263,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_field_interpolation_parallel4.sh          \
         tests/test_field_interpolation_parallel5.sh          \
         tests/test_field_interpolation_parallel6.sh          \
+        tests/test_field_interpolation_parallel7.sh          \
         tests/test_global_search_parallel.sh                 \
         tests/test_global_search_parallel2.sh                \
         tests/test_global_search_parallel3.sh                \

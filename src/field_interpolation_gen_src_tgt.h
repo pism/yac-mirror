@@ -66,6 +66,42 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                     unsigned io_proc_step);
 
 /**
+ * constructor for a field_interpolation_gen where source and target field are
+ * both available locally
+ * @param[in] points_src            source point sets
+ * @param[in] num_pointsets_src     number of source point sets in points
+ * @param[in] field_config_name_src name of the local field configuration
+ * @param[in] search_src            global search used as the basis for the
+ *                                  interpolation
+ * @param[in] methods_src           interpolation method stack that is to be
+ *                                  used for the interpolation
+ * @param[in] weight_file_name_src  if != NULL the result of the interpolation
+ *                                  will be written to the file
+ * @param[in] io_proc_step_src      stride between ranks of io processes
+ *                                  (e.g. for writing weight files)
+ * @param[in] points_tgt            target point sets
+ * @param[in] num_pointsets_tgt     number of target point sets in points
+ * @param[in] field_config_name_tgt name if the target field configuration
+ * @param[in] search_tgt            global search used as the basis for the
+ *                                  interpolation
+ * @param[in] points_idx_tgt        which points set is to of the domain is to
+ *                                  interpolated
+ * @param[out] interp_gen_src       source field interpolation generator
+ * @param[out] interp_gen_tgt       target field interpolation generator
+ *
+ * \remarks - not all interpolations support the writing of the result to file
+ */
+void yac_new_field_interpolation_gen_src_tgt_2(
+  struct points *** points_src, unsigned num_pointsets_src,
+  char const * field_config_name_src, struct global_search * search_src,
+  struct interpolation_method ** methods_src, char const * weight_file_name_src,
+  unsigned io_proc_step_src, struct points *** points_tgt,
+  unsigned num_pointsets_tgt, char const * field_config_name_tgt,
+  struct global_search * search_tgt, unsigned points_idx_tgt,
+  struct field_interpolation_gen ** interp_gen_src,
+  struct field_interpolation_gen ** interp_gen_tgt);
+
+/**
  * constructor for a field_interpolation_gen where both sides are source and target
  * @param[in] points                  point sets
  * @param[in] masks                   masks
@@ -102,5 +138,43 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                            mask_handling,
                                          char const * weight_file_name,
                                          unsigned io_proc_step);
+
+/**
+ * constructor for a field_interpolation_gen where source and target field are
+ * both available locally
+ * @param[in] points_src            source point sets
+ * @param[in] num_pointsets_src     number of source point sets in points
+ * @param[in] field_config_name_src name of the local field configuration
+ * @param[in] search_src            global search used as the basis for the
+ *                                  interpolation
+ * @param[in] methods_src           interpolation method stack that is to be
+ *                                  used for the interpolation
+ * @param[in] weight_file_name_src  if != NULL the result of the interpolation
+ *                                  will be written to the file
+ * @param[in] io_proc_step_src      stride between ranks of io processes
+ *                                  (e.g. for writing weight files)
+ * @param[in] points_tgt            target point sets
+ * @param[in] num_pointsets_tgt     number of target point sets in points
+ * @param[in] field_config_name_tgt name if the target field configuration
+ * @param[in] search_tgt            global search used as the basis for the
+ *                                  interpolation
+ * @param[in] points_idx_tgt        which points set is to of the domain is to
+ *                                  interpolated
+ * @param[out] interp_gen_src       source field interpolation generator
+ * @param[out] interp_gen_tgt       target field interpolation generator
+ *
+ * \remarks - not all interpolations support the writing of the result to file
+ */
+void yac_new_field_interpolation_gen_src_tgt_mask_2(
+  struct points *** points_src, unsigned num_pointsets_src,
+  char const * field_config_name_src, struct global_search * search_src,
+  struct interpolation_method ** methods_src, char const * weight_file_name_src,
+  unsigned io_proc_step_src, struct points *** points_tgt,
+  struct mask *** masks_tgt, unsigned num_pointsets_tgt,
+  char const * field_config_name_tgt, struct global_search * search_tgt,
+  unsigned points_idx_tgt,
+  enum yac_field_interpolation_tgt_mask_handling mask_handling_tgt,
+  struct field_interpolation_gen ** interp_gen_src,
+  struct field_interpolation_gen ** interp_gen_tgt);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H

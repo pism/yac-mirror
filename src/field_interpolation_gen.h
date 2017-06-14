@@ -83,6 +83,14 @@
 typedef struct field_interpolation_gen * field_interpolation_gen;
 typedef struct field_interpolation * field_interpolation;
 
+struct field_interpolation_tags {
+   unsigned results_exchange;
+   unsigned point_data_exchange;
+   unsigned point_data_header_exchange;
+   unsigned tgt_point_location_exchange;
+   unsigned exchange;
+};
+
 struct field_interpolation_gen_vtable {
 
    void (*enddef)(field_interpolation_gen interpolation_gen);
@@ -110,6 +118,15 @@ struct field_interpolation {
 
    struct field_interpolation_vtable * vtable;
 };
+
+struct field_interpolation_tags
+yac_field_interpolation_generate_tag(struct communicator * comm,
+                                     char const * source_comp_name,
+                                     char const * target_comp_name,
+                                     char const * source_domain_name,
+                                     char const * target_domain_name,
+                                     char const * source_field_name,
+                                     char const * target_field_name);
 
 /**
  * generates a field interpolation generator
