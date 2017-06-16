@@ -1046,6 +1046,7 @@ field_interpolation_tgt_get(struct field_interpolation * interpolation,
       curr_recv_buffer += num_points_to_recv;
    }
 
+   free(requests);
    free(recv_buffer);
 }
 
