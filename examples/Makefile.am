@@ -4,6 +4,7 @@ noinst_PROGRAMS =       \
 	ICON_toy_unstruct.x   \
 	ICON_toy_unstruct_2.x \
 	ICON_toy_cube.x       \
+	OASIS3_MCT_example.x  \
 	toy_reg2d_atm.x       \
 	toy_reg2d_ocn.x       \
 	toy_woa_ocn.x         \
@@ -18,7 +19,7 @@ noinst_PROGRAMS =       \
 	perf_toy_cube.x       \
 	yac_ioserver.x
 
-AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml
+AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 AM_FCFLAGS = -I../src
 
 if USE_MPI
@@ -56,6 +57,8 @@ ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+
+OASIS3_MCT_example_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
@@ -106,6 +109,8 @@ ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
 ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
 
 ICON_toy_cube_x_SOURCES = ICON_toy_cube.c
+
+OASIS3_MCT_example_x_SOURCES = OASIS3_MCT_example.c
 
 perf_toy_icon_x_SOURCES = perf_toy_icon.c
 

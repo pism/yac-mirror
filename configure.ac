@@ -276,6 +276,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_read_icon_parallel.sh                     \
         examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
+        examples/OASIS3_MCT_example.sh                       \
         util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling.xsd                                   \
@@ -299,6 +300,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
         input/perf_toy.xml                                   \
+        input/coupling_OASIS3_MCT.xml                        \
         input/mesh_compA_convex.txt                          \
         input/mesh_compA_exact.txt                           \
 	input/cube_10x10.csv],[as_dir=examples; as_fn_mkdir_p examples

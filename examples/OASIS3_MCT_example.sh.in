@@ -1,0 +1,7 @@
+#! @SHELL@
+USE_MPI=@USE_MPI@
+if [ "x$USE_MPI" = xyes ]; then
+  @MPI_LAUNCH@ -n 38 ./OASIS3_MCT_example.x
+else
+  exit 77
+fi

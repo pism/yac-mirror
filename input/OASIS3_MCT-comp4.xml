@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<component
+	xmlns="http://www.w3schools.com"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.w3schools.com component.xsd">
+	<id>7</id>
+	<name>comp4</name>
+	<model>some_model...</model>
+	<simulated>ocean</simulated>
+	<transient_grid_refs>
+	</transient_grid_refs>
+	<transients>
+	</transients>
+	<grids>
+	</grids>
+
+</component>
