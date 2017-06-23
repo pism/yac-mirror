@@ -1,5 +1,5 @@
 /**
- * @file interface.c
+ * @file yac_interface.c
  *
  * @copyright Copyright  (C)  2013 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>
@@ -50,7 +50,7 @@
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
-#include "interface.h"
+#include "yac_interface.h"
 #include "mask.h"
 #include "points.h"
 #include "search.h"

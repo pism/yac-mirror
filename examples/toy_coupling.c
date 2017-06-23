@@ -44,7 +44,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "interface.h"
+#include "yac_interface.h"
 #include "points.h"
 #include "geometry.h"
 #include "vtk_output.h"

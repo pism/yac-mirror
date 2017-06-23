@@ -50,7 +50,7 @@
 #include "utils.h"
 #include "interpolation_method.h"
 #include "interpolation_method_check.h"
-#include "interface.h"
+#include "yac_interface.h"
 
 void check_constructor(void * user_data);
 

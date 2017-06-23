@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include "interface.h"
+#include "yac_interface.h"
 #include "points.h"
 
 #define NBR_CELLS 2

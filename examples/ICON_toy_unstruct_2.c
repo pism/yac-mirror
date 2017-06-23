@@ -50,7 +50,7 @@
 #include "utils.h"
 #include "component.h"
 #include "fields.h"
-#include "interface.h"
+#include "yac_interface.h"
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_mpiom_grid.h"

@@ -43,7 +43,7 @@
 #include <stdio.h>
 #include "config_xml.h"
 #include "fields.h"
-#include "interface.h"
+#include "yac_interface.h"
 
 char * fieldName;
 

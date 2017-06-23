@@ -47,7 +47,7 @@
 #include "domain.h"
 #include "couple_config.h"
 #include "utils.h"
-#include "interface.h"
+#include "yac_interface.h"
 
 int main (void) {
 

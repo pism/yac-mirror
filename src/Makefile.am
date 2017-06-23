@@ -96,8 +96,8 @@ libyac_a_SOURCES =                              \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \
-        interface.c                             \
-        interface.h                             \
+        yac_interface.c                         \
+        yac_interface.h                         \
         interpolation_method.c                  \
         interpolation_method.h                  \
         interpolation_method_avg.c              \

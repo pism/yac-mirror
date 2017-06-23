@@ -39,7 +39,7 @@
 #include "communicator.h"
 #include "domain.h"
 #include "config_xml.h"
-#include "interface.h"
+#include "yac_interface.h"
 #include "event.h"
 #include "yacpar.h"
 #include "fields.h"
