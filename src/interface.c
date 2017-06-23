@@ -56,6 +56,10 @@
 #include "search.h"
 #include "utils.h"
 
+int const YAC_LOCATION_CELL = 0;
+int const YAC_LOCATION_CORNER = 1;
+int const YAC_LOCATION_EDGE = 2;
+
 static int nbr_defined_components = 0;
 static int current_components_size = 0;
 static struct component ** list_of_components = NULL;

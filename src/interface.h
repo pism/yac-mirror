@@ -37,6 +37,9 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
 
+#ifndef YAC_INTERFACE_H
+#define YAC_INTERFACE_H
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -44,6 +47,10 @@
 #ifdef USE_MPI
 #include <mpi.h>
 #endif
+
+extern int const YAC_LOCATION_CELL;
+extern int const YAC_LOCATION_CORNER;
+extern int const YAC_LOCATION_EDGE;
 
 /** \example test_dummy_coupling_c.c
  * This example simulates a whole model setup with three components (ocean,
@@ -581,3 +588,5 @@ void yac_cget_model_timestep_id ( int field_id,
 void yac_redirstdout ( const char *filestem, int lenstr,
                        int parallel, int my_pe,
                        int npes, int *ierror );
+
+#endif // YAC_INTERFACE_H
