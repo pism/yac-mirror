@@ -104,6 +104,19 @@
 
 /* -------------------------------------------------------------------------------- */
 
+/** Elementary definition of the component.
+
+     @param[in] comp_names   - names of the components
+     @param[in] num_comps    - number of components
+     @param[in] comp_ids     - component Id's
+*/
+
+     void yac_cdef_comps ( const char ** comp_names,
+                           int num_comps,
+                           int * comp_ids );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Setting io_proc_step for a component.
 
      @param[in] comp_id      - component Id
@@ -128,7 +141,7 @@
 
 /** Providing the local MPI communicator
 
-     @param[in] comp_id            - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] comp_id            - local component ID (from yac_cdef_comp), handle to the component struct
      @param[in] local_communicator - returned local communicator
 
 */
@@ -169,7 +182,7 @@
 
 /** Elementary definition of the grid.
 
-     @param[in] comp_id        - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] comp_id        - local component ID (from yac_cdef_comp), handle to the component struct
      @param[in] subdomain_name - name of the complete grid
      @param[in] subdomain_id   - returned handle to the subdomain struct
 */
@@ -182,7 +195,7 @@
 
 /** Connect grid elements
 
-     @param[in] comp_id           - local component ID (from yac_def_comp), handle to the component struct
+     @param[in] comp_id           - local component ID (from yac_cdef_comp), handle to the component struct
      @param[in] nbr_subdomain_ids - number of subdomains that have to be glued together
      @param[in] subdomain_ids     - array of grid id from def_subdomain that have to be glued together
      @param[in] domain_id         -

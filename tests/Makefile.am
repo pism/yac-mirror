@@ -67,6 +67,7 @@ test_SCRIPTS_ =                                             \
         test_field_interpolation_parallel5.sh               \
         test_field_interpolation_parallel6.sh               \
         test_field_interpolation_parallel7.sh               \
+        test_def_comps.sh                                   \
         test_def_datetime.sh                                \
         test_def_elements.sh                                \
         test_def_grid.sh                                    \
@@ -97,6 +98,7 @@ noinst_PROGRAMS =                                      \
         test_communicator_mpi.x                        \
         test_compute_overlap_area.x                    \
         test_config_xml.x                              \
+        test_def_comps.x                               \
         test_def_datetime.x                            \
         test_def_elements.x                            \
         test_def_grid.x                                \
@@ -214,6 +216,8 @@ test_grid_x_SOURCES = test_grid.c tests.c tests.h
 test_dep_list_x_SOURCES = test_dep_list.c tests.c tests.h
 
 test_polecover_x_SOURCES = test_polecover.c tests.c tests.h
+
+test_def_comps_x_SOURCES = test_def_comps.F90 utest.F90 test_macros.inc
 
 test_def_datetime_x_SOURCES = test_def_datetime.F90 utest.F90 test_macros.inc
 
@@ -364,6 +368,9 @@ TESTS = $(test_PROGRAMS_) $(test_SCRIPTS_) $(xfail_test_PROGRAMS_) $(xfail_test_
 XFAIL_TESTS = $(xfail_test_PROGRAMS_) $(xfail_test_SCRIPTS_)
 
 FCLDADD = ../src/libyac.a ../mtime/libmtime.a $(MPI_FC_LIB) $(XML2_C_LIB) $(LAPACK_C_LIB) $(NETCDF_C_LIB)
+
+test_def_comps.$(OBJEXT): utest.$(OBJEXT)
+test_def_comps_x_LDADD = $(FCLDADD)
 
 test_def_elements.$(OBJEXT): utest.$(OBJEXT)
 test_def_elements_x_LDADD = $(FCLDADD)

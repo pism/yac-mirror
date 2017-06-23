@@ -376,6 +376,43 @@ void yac_cdef_comp ( char const * comp_name, int * comp_id ) {
 
 /* ---------------------------------------------------------------------- */
 
+void
+yac_cdef_comps ( char const ** comp_names, int num_comps, int * comp_ids ) {
+
+  struct component * components[num_comps];
+
+  yac_components_new(comp_names, num_comps, components);
+
+  for (int i = 0; i < num_comps; ++i)
+    comp_ids[i] = yac_pointer_to_unique_id(components[i]);
+
+  int redirect = yac_xml_redirect_stdout();
+
+  if ( redirect ) {
+      int ierr;
+      int lenstr = (int) strlen(comp_names[0]);
+#ifdef USE_MPI
+      struct communicator * comm =
+        yac_component_get_communicator(yac_unique_id_to_pointer(comp_ids[0]));
+      int rank = yac_get_comm_rank (comm);
+      int size = yac_get_comm_size (comm);
+      if ( redirect == 1 )
+        yac_redirstdout ( comp_names[0], lenstr, 0, rank, size, &ierr ); // all redirect
+      else
+        yac_redirstdout ( comp_names[0], lenstr, 1, rank, size, &ierr ); // only root redirect
+#else
+      yac_redirstdout ( comp_names[0], lenstr, 1, 0, 1, &ierr );
+#endif
+  }
+
+  ENSURE_ARRAY_SIZE(list_of_components, current_components_size,
+                    nbr_defined_components + num_comps);
+  for (int i = 0; i < num_comps; ++i, ++nbr_defined_components)
+    list_of_components[nbr_defined_components] = components[i];
+}
+
+/* ---------------------------------------------------------------------- */
+
 void yac_cdef_subdomain ( int const comp_id,
                           char const * subdomain_name,
                           int * subdomain_id ) {

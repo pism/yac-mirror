@@ -14,6 +14,7 @@
 !!  - yac_fsearch
 !!
 !!  - yac_fdef_comp
+!!  - yac_fdef_comps
 !!  - yac_fdef_datetime
 !!  - yac_fdef_subdomain
 !!  - yac_fconnect_subdomains
@@ -211,6 +212,20 @@ module mo_yac_finterface
 
   end interface
 
+  interface
+
+     subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
+
+        import :: YAC_MAX_CHARLEN
+
+        integer, intent(in)   :: num_comps
+        character(len=YAC_MAX_CHARLEN), intent(in) :: comp_names(num_comps)
+        integer, intent(out)  :: comp_ids(num_comps)
+
+     end subroutine yac_fdef_comps
+
+  end interface
+
   ! --- ISO_C interface -------------------------------------------------
 
   interface
@@ -224,6 +239,21 @@ module mo_yac_finterface
        integer   ( kind=c_int )               :: comp_id
 
      end subroutine yac_cdef_comp
+
+  end interface
+
+  interface
+
+     subroutine yac_cdef_comps ( comp_names, num_comps, comp_ids ) &
+    &      bind ( c, name='yac_cdef_comps' )
+
+       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+
+       type ( c_ptr )                :: comp_names(*)
+       integer ( kind=c_int ), value :: num_comps
+       integer ( kind=c_int )        :: comp_ids(*)
+
+     end subroutine yac_cdef_comps
 
   end interface
 

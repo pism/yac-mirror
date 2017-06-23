@@ -246,6 +246,7 @@ ACX_CHECK_CFORTRAN([$srcdir/src])
 
 # output
 AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
+        tests/test_def_comps.sh                              \
         tests/test_def_datetime.sh                           \
         tests/test_def_elements.sh                           \
         tests/test_def_grid.sh                               \

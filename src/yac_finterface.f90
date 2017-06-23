@@ -29,6 +29,7 @@
 !!
 !! - \ref yac_fdef_datetime
 !! - \ref yac_fdef_comp
+!! - \ref yac_fdef_comps
 !! - \ref yac_fdef_subdomain
 !! - \ref yac_fconnect_subdomains
 !! - \ref mo_yac_finterface::yac_fdef_points "yac_fdef_points (*)"
@@ -171,6 +172,30 @@ subroutine yac_fdef_comp ( comp_name, comp_id )
   call yac_cdef_comp ( TRIM(comp_name) // c_null_char, comp_id )
 
 end subroutine yac_fdef_comp
+
+! ------------------------ def_comps ------------------------------------
+
+subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
+
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc
+  use mo_yac_finterface, dummy => yac_fdef_comp
+
+  integer, intent(in)   :: num_comps !< [IN]  number of components
+  character(len=YAC_MAX_CHARLEN), intent(in) :: comp_names(num_comps) !< [IN]  component names
+  integer, intent(out)  :: comp_ids(num_comps) !< [OUT] returned handle to the components
+
+  integer :: i
+  character(len=YAC_MAX_CHARLEN+1) :: comp_names_cpy(num_comps)
+  type(c_ptr) :: comp_name_ptrs(num_comps)
+
+  do i = 1, num_comps
+    comp_names_cpy(i) = trim(comp_names(i)) // c_null_char
+    comp_name_ptrs(i) = c_loc(comp_names_cpy(i));
+  end do
+
+  call yac_cdef_comps ( comp_name_ptrs, num_comps, comp_ids )
+
+end subroutine yac_fdef_comps
 
 ! ------------------------ def_subdomain ------------------------------------
 
