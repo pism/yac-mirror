@@ -39,7 +39,8 @@ program test_def_points
   use mo_yac_finterface, only : yac_fdef_comp,      &
                                 yac_fdef_subdomain, &
                                 yac_fdef_elements,  &
-                                yac_fdef_points, YAC_MAX_CHARLEN
+                                yac_fdef_points,    &
+                                CELL, YAC_MAX_CHARLEN
 
   implicit none
 
@@ -130,7 +131,7 @@ program test_def_points
 
   call start_test("def_points")
 
-  location = 0 ! one point per cell (see definition of enum yac_location in points.h)
+  location = CELL ! one point per cell
 
   x_points(1) =   0.0
   y_points(1) =   0.5
