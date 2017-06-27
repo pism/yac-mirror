@@ -92,6 +92,7 @@ static const char INTERPOLATION[] = "interpolation";
 static const char METHOD[] = "method";
 static const char USE_SOURCE_MASK[] = "use_source_mask";
 static const char USE_TARGET_MASK[] = "use_target_mask";
+static const char MAPPING_ON_SOURCE[] = "mapping_on_source";
 static const char DEBUG_MODE[] = "debug_mode";
 static const char AT_SOURCE_BEFORE_INTERPOLATION[] =
       "at_source_before_interpolation";
@@ -1583,6 +1584,23 @@ int yac_xml_get_use_target_mask(const int couple_index,
 
    xmlFree(value);
    return retval;
+}
+
+int yac_xml_mapping_on_source(const int couple_index,
+      const int transient_couple_index) {
+   check_couple_parameters(couple_index, transient_couple_index, __LINE__);
+
+   xmlNodePtr transient_couple_node = get_transient_couple_node(couple_index,
+         transient_couple_index);
+   xmlNodePtr mapping_on_source_node = get_node_by_name(
+         transient_couple_node, MAPPING_ON_SOURCE);
+
+   if ((mapping_on_source_node == NULL) ||
+       !xmlStrcmp(mapping_on_source_node->children->content,
+                  (const xmlChar *) TRUE_STR)) {
+      return 1; // true
+   }
+   return 0; // false
 }
 
 int yac_xml_debug_mode_at_source_before_interpolation(const int couple_index,
