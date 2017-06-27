@@ -167,6 +167,8 @@ struct transient {
     } tgt;
   } data;
 
+  int mapping_on_source;
+
   int event_id;
 
   int field_interpolation_config_idx; //!< used internally to identify identical
@@ -1079,6 +1081,10 @@ void generate_transient(struct domain_pair_couple * domain_pair,
     yac_internal_abort_message(
       "ERROR: different calendars in use! Reconfigure model setup.\n",
       __FILE__, __LINE__);
+
+  // where is the mapping to be executed in the put/get-operation
+  curr_transient->mapping_on_source =
+    yac_xml_mapping_on_source(couple_idx, transient_idx);
 
   // generate an event
 
