@@ -2150,6 +2150,22 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
   }
 }
 
+static void redistribute_weight_file_data(
+  struct temp_weight_file_data * weight_file_data,
+  struct communicator * comm) {
+
+  // if this is root
+  if (yac_get_comm_rank(comm) == 0)
+    // create weight file and write fixed and link meta data
+    create_weight_file(weight_file_data);
+
+  // distribute fixed and link data among I/O processes and write it to file
+  redistribute_link_data(weight_file_data, comm);
+  if (weight_file_data->fixed.collected_num_fixed_values > 0)
+    redistribute_fixed_data(weight_file_data, comm);
+  free_temp_weight_file_data(weight_file_data);
+}
+
 static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
                                                      struct comm_message msg,
                                                      void * user_data) {
@@ -2170,19 +2186,8 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
          sizeof(*weight_file_data->link.num_links_per_pointset));
 
   // if the link data meta data has already been distributed
-  if (weight_file_data->fixed.collected_num_fixed_values != -1) {
-
-    // if this is root
-    if (msg.dst_rank == 0)
-      // create weight file and write fixed and link meta data
-      create_weight_file(weight_file_data);
-    
-
-    // distribute fixed and link data among I/O processes and write it to file
-    redistribute_link_data(weight_file_data, comm);
-    redistribute_fixed_data(weight_file_data, comm);
-    free_temp_weight_file_data(weight_file_data);
-  }
+  if (weight_file_data->fixed.collected_num_fixed_values != -1)
+    redistribute_weight_file_data(weight_file_data, comm);
 }
 
 void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
@@ -2357,19 +2362,8 @@ allgatherv_fixed_meta_data_callback(struct communicator * comm,
   weight_file_data->fixed.collected_num_fixed_values = num_fixed_values;
 
   // if the link data meta data has already been distributed
-  if (weight_file_data->link.total_num_links != -1) {
-
-    // if this is root
-    if (msg.dst_rank == 0)
-      // create weight file and write fixed and link meta data
-      create_weight_file(weight_file_data);
-
-    // distribute fixed and link data among I/O processes and write it to file
-    redistribute_link_data(weight_file_data, comm);
-    if (weight_file_data->fixed.collected_num_fixed_values > 0)
-      redistribute_fixed_data(weight_file_data, comm);
-    free_temp_weight_file_data(weight_file_data);
-  }
+  if (weight_file_data->link.total_num_links != -1)
+    redistribute_weight_file_data(weight_file_data, comm);
 }
 
 static void
