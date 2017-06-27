@@ -362,7 +362,9 @@ struct temp_weight_file_data {
 };
 
 static void
-write_interpolation_to_file(struct field_interpolation_gen_src * interp_src);
+write_interpolation_to_file(
+  struct field_interpolation_gen_src * interp_src,
+  struct interpolation_method_data_request * data_request);
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_comp_name,
@@ -1043,10 +1045,6 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   for (unsigned i = 0; i < interp_src->interp_data->num_halo_send_msgs; ++i)
     if (interp_src->interp_data->halo_send_msgs[i].rank >= halo_comm_size)
       interp_src->interp_data->halo_send_msgs[i].rank -= halo_comm_size;
-
-  // at this point we can start the writing of the weight file if required
-  if (interp_src->num_weight_file_names > 0)
-    write_interpolation_to_file(interp_src);
 }
 
 static int compare_halo_recv_msgs (const void * a, const void * b) {
@@ -1059,17 +1057,10 @@ static int compare_halo_recv_msgs (const void * a, const void * b) {
  */
 static void
 exchange_halo_requests(struct field_interpolation_gen_src * interp_src,
-                       struct interpolation_method ** methods) {
+                       struct interpolation_method ** methods,
+                       struct interpolation_method_data_request * data_request) {
 
    unsigned total_num_halo_points = 0;
-
-   struct interpolation_method_data_request * data_request;
-
-   // get the data_requests of the interpolation methods
-   data_request =
-     malloc(interp_src->interp_data->num_pointsets * sizeof(*data_request));
-   yac_get_source_exchange_data_interpolation_method(
-     methods, &data_request, interp_src->interp_data->num_pointsets);
 
    unsigned halo_comm_size =
       yac_get_comm_size(interp_src->interp_data->halo_comm);
@@ -1183,8 +1174,6 @@ exchange_halo_requests(struct field_interpolation_gen_src * interp_src,
 
    free(num_points_per_rank);
    free(send_buffer);
-   yac_free_interpolation_method_data_request(
-      data_request, interp_src->interp_data->num_pointsets);
 
    // reorder halo receive messages
    for (unsigned i = 0; i < interp_src->interp_data->num_halo_recv_msgs; ++i)
@@ -2591,7 +2580,9 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
 }
 
 static void
-write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
+write_interpolation_to_file(
+  struct field_interpolation_gen_src * interp_src,
+  struct interpolation_method_data_request * data_request) {
 
   //--------------------------------------------------------------------------
   // create input data for interpolation plan containing global source indices
@@ -2604,13 +2595,7 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
     malloc(interp_src->interp_data->num_pointsets *
            sizeof(**global_indices));
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-     if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
-        global_indices[0][i] =
-          malloc(
-           interp_src->interp_data->num_halo_recv_points_per_points_set[i] *
-           sizeof(***global_indices));
-     else
-        global_indices[0][i] = NULL;
+    global_indices[0][i] = data_request[i].global_ids;
 
   struct domain * local_domain = yac_get_local_domain(interp_src->search);
 
@@ -2623,11 +2608,6 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
         global_indices[i+1][j] =
            (int*)yac_get_global_ids(local_domain, i, interp_src->src_locations[j]);
   }
-
-  exchange_halo_data(interp_src->interp_data,
-                     interp_src->tags.halo_exchange_send,
-                     interp_src->tags.halo_exchange_recv,
-                     (void***)global_indices, COMM_INT);
 
   struct temp_weight_file_data * weight_file_data =
     malloc(1 * sizeof(*weight_file_data));
@@ -2655,8 +2635,6 @@ write_interpolation_to_file(struct field_interpolation_gen_src * interp_src) {
                                  weight_file_data);
 
   // global indices are not needed anymore
-  for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-    free(global_indices[0][i]);
   for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
     free(global_indices[i]);
   free(global_indices);
@@ -2688,9 +2666,26 @@ static void method_finish_callback(void * data) {
                                search_data->target_requests,
                                search_data->collected_global_ids);
 
+   // get the data_requests of the interpolation methods
+   struct interpolation_method_data_request * data_request =
+      malloc(search_data->interp_src->interp_data->num_pointsets *
+             sizeof(*data_request));
+   yac_get_source_exchange_data_interpolation_method(
+      search_data->methods, &data_request,
+      search_data->interp_src->interp_data->num_pointsets);
+
+   // write the weight file if required
+   if (search_data->interp_src->num_weight_file_names > 0)
+      write_interpolation_to_file(search_data->interp_src, data_request);
+
    // exchange halo requests with other source processes and set up local halo
    // receive list
-   exchange_halo_requests(search_data->interp_src, search_data->methods);
+   exchange_halo_requests(search_data->interp_src, search_data->methods,
+                          data_request);
+
+   // free the data request
+   yac_free_interpolation_method_data_request(
+      data_request, search_data->interp_src->interp_data->num_pointsets);
 
    cleanup_search_data(search_data);
 }
