@@ -67,7 +67,8 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
                                     char const * weight_file_name,
-                                    unsigned io_proc_step);
+                                    unsigned io_proc_step,
+                                    int mapping_on_source);
 
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_src_(struct points *** points,
@@ -78,6 +79,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
                                      struct interpolation_method ** methods,
                                      char const * weight_file_name,
                                      unsigned io_proc_step,
-                                     struct field_interpolation_tags tags);
+                                     struct field_interpolation_tags tags,
+                                     int mapping_on_source);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_H

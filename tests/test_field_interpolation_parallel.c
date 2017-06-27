@@ -264,7 +264,7 @@ void source_main(struct communicator * global_comm,
    interpolation_gen =
     yac_new_field_interpolation_gen_src(points_set, 1, "source field", search,
                                         "target field",
-                                        interpolation_method_stack, NULL, 1);
+                                        interpolation_method_stack, NULL, 1, 1);
 
    yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -429,7 +429,7 @@ void target_main(struct communicator * global_comm,
 
    interpolation_gen =
     yac_new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
-                                        "source field", 0);
+                                        "source field", 0, 1);
 
    yac_enddef_field_interpolation_gen(interpolation_gen);
 

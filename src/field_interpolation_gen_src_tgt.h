@@ -63,7 +63,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                         struct interpolation_method ** methods,
                                         unsigned points_idx,
                                         char const * weight_file_name,
-                                        unsigned io_proc_step);
+                                        unsigned io_proc_step,
+                                        int mapping_on_source);
 
 /**
  * constructor for a field_interpolation_gen where source and target field are
@@ -99,7 +100,7 @@ void yac_new_field_interpolation_gen_src_tgt_2(
   unsigned num_pointsets_tgt, char const * field_config_name_tgt,
   struct global_search * search_tgt, unsigned points_idx_tgt,
   struct field_interpolation_gen ** interp_gen_src,
-  struct field_interpolation_gen ** interp_gen_tgt);
+  struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source);
 
 /**
  * constructor for a field_interpolation_gen where both sides are source and target
@@ -137,7 +138,8 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                          enum yac_field_interpolation_tgt_mask_handling
                                            mask_handling,
                                          char const * weight_file_name,
-                                         unsigned io_proc_step);
+                                         unsigned io_proc_step,
+                                         int mapping_on_source);
 
 /**
  * constructor for a field_interpolation_gen where source and target field are
@@ -175,6 +177,6 @@ void yac_new_field_interpolation_gen_src_tgt_mask_2(
   unsigned points_idx_tgt,
   enum yac_field_interpolation_tgt_mask_handling mask_handling_tgt,
   struct field_interpolation_gen ** interp_gen_src,
-  struct field_interpolation_gen ** interp_gen_tgt);
+  struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source);
 
 #endif // FIELD_INTERPOLATION_GEN_SRC_TGT_H

@@ -2414,7 +2414,8 @@ generate_interpolations() {
             tgt_transient->search, tgt_transient->data.tgt.points_idx,
             tgt_transient->data.tgt.mask_handling,
             &(src_transient->interpolation_gen),
-            &(tgt_transient->interpolation_gen));
+            &(tgt_transient->interpolation_gen),
+            src_transient->mapping_on_source);
 
         } else if (curr_transient->type == SRC) {
 
@@ -2429,7 +2430,8 @@ generate_interpolations() {
               curr_transient->data.src.interpolation_method_stack,
               curr_transient->data.src.weight_file_name,
               yac_component_get_io_proc_step(
-                curr_comp_pair->local_component));
+                curr_comp_pair->local_component),
+              curr_transient->mapping_on_source);
         } else {
 
           // generate field_interpolation_gen
@@ -2442,7 +2444,8 @@ generate_interpolations() {
               curr_transient->search,
               yac_get_coupling_field_name(curr_transient->field),
               curr_transient->data.tgt.points_idx,
-              curr_transient->data.tgt.mask_handling);
+              curr_transient->data.tgt.mask_handling,
+              curr_transient->mapping_on_source);
         }
       }
 

@@ -60,7 +60,7 @@ yac_new_field_interpolation_gen_tgt(struct points *** points,
                                     char const * field_config_name,
                                     struct global_search * search,
                                     const char * other_field_config_name,
-                                    unsigned points_idx);
+                                    unsigned points_idx, int mapping_on_source);
 
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_tgt_(struct points *** points,
@@ -69,7 +69,8 @@ yac_new_field_interpolation_gen_tgt_(struct points *** points,
                                      struct global_search * search,
                                      const char * other_field_config_name,
                                      unsigned points_idx,
-                                     struct field_interpolation_tags tags);
+                                     struct field_interpolation_tags tags,
+                                     int mapping_on_source);
 
 /**
  * constructor for a field_interpolation_gen on the target side
@@ -94,7 +95,7 @@ yac_new_field_interpolation_gen_tgt_mask(struct points *** points,
                                          const char * other_field_config_name,
                                          unsigned points_idx,
                                          enum yac_field_interpolation_tgt_mask_handling
-                                          mask_handling);
+                                          mask_handling, int mapping_on_source);
 
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_tgt_mask_(struct points *** points,
@@ -106,6 +107,7 @@ yac_new_field_interpolation_gen_tgt_mask_(struct points *** points,
                                           unsigned points_idx,
                                           enum yac_field_interpolation_tgt_mask_handling
                                              mask_handling,
-                                          struct field_interpolation_tags tags);
+                                          struct field_interpolation_tags tags,
+                                          int mapping_on_source);
 
 #endif // FIELD_INTERPOLATION_GEN_TGT_H

@@ -207,6 +207,7 @@ struct field_interpolation_gen_src {
    unsigned num_interpolation_methods;
    enum yac_location tgt_location;
    unsigned io_proc_step;
+   int mapping_on_source;
 
    struct field_interpolation_gen_src_tags tags;
    struct field_interpolation_src_tags put_get_tags;
@@ -2744,7 +2745,8 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
                                      struct interpolation_method ** methods,
                                      char const * weight_file_name,
                                      unsigned io_proc_step,
-                                     struct field_interpolation_tags tags) {
+                                     struct field_interpolation_tags tags,
+                                     int mapping_on_source) {
 
    if (points == NULL)
       yac_internal_abort_message("ERROR: no point set defined", __FILE__, __LINE__);
@@ -2802,6 +2804,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    for (unsigned i = 0; i < num_interpolation_methods+1; ++i)
       interp_src->interp_data->plans[i] = NULL;
    interp_src->io_proc_step = io_proc_step;
+   interp_src->mapping_on_source = mapping_on_source;
 
    unsigned comm_size;
 
@@ -2923,7 +2926,8 @@ yac_new_field_interpolation_gen_src(struct points *** points,
                                     const char * other_field_config_name,
                                     struct interpolation_method ** methods,
                                     char const * weight_file_name,
-                                    unsigned io_proc_step) {
+                                    unsigned io_proc_step,
+                                    int mapping_on_source) {
 
    if (points == NULL)
       yac_internal_abort_message(
@@ -2943,7 +2947,7 @@ yac_new_field_interpolation_gen_src(struct points *** points,
       (struct field_interpolation_gen*)yac_new_field_interpolation_gen_src_(
          points, num_pointsets, field_config_name, search,
          other_field_config_name, methods, weight_file_name, io_proc_step,
-         tags);
+         tags, mapping_on_source);
 }
 
 static void

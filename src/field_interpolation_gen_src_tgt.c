@@ -98,7 +98,8 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                              enum yac_field_interpolation_tgt_mask_handling
                                              mask_handling,
                                              char const * weight_file_name,
-                                             unsigned io_proc_step) {
+                                             unsigned io_proc_step,
+                                             int mapping_on_source) {
 
    int cmp_comp_names = strcmp(yac_get_local_component_name(search),
                                yac_get_remote_component_name(search));
@@ -123,12 +124,13 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
             yac_new_field_interpolation_gen_src(
                points, num_pointsets, field_config_name, search,
                other_field_config_name, methods, weight_file_name,
-               io_proc_step);
+               io_proc_step, mapping_on_source);
       else
          inter_src_tgt->inter_tgt =
             yac_new_field_interpolation_gen_tgt_mask(
                points, masks, num_pointsets, field_config_name, search,
-               other_field_config_name, points_idx, mask_handling);
+               other_field_config_name, points_idx, mask_handling,
+               mapping_on_source);
    }
 
    return (struct field_interpolation_gen*)inter_src_tgt;
@@ -144,7 +146,7 @@ void yac_new_field_interpolation_gen_src_tgt_mask_2(
   unsigned points_idx_tgt,
   enum yac_field_interpolation_tgt_mask_handling mask_handling_tgt,
   struct field_interpolation_gen ** interp_gen_src,
-  struct field_interpolation_gen ** interp_gen_tgt) {
+  struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source) {
 
   struct field_interpolation_tags tags =
      yac_field_interpolation_generate_tag(
@@ -160,12 +162,12 @@ void yac_new_field_interpolation_gen_src_tgt_mask_2(
      yac_new_field_interpolation_gen_src_(
         points_src, num_pointsets_src, field_config_name_src, search_src,
         field_config_name_tgt, methods_src, weight_file_name_src,
-        io_proc_step_src, tags);
+        io_proc_step_src, tags, mapping_on_source);
   *interp_gen_tgt =
      yac_new_field_interpolation_gen_tgt_mask_(
         points_tgt, masks_tgt, num_pointsets_tgt, field_config_name_tgt,
         search_tgt, field_config_name_src, points_idx_tgt,
-        mask_handling_tgt, tags);
+        mask_handling_tgt, tags, mapping_on_source);
 }
 
 struct field_interpolation_gen *
@@ -177,7 +179,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                         struct interpolation_method ** methods,
                                         unsigned points_idx,
                                         char const * weight_file_name,
-                                        unsigned io_proc_step) {
+                                        unsigned io_proc_step,
+                                        int mapping_on_source) {
 
    int cmp_comp_names = strcmp(yac_get_local_component_name(search),
                                yac_get_remote_component_name(search));
@@ -203,12 +206,12 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
             yac_new_field_interpolation_gen_src(
                points, num_pointsets, field_config_name, search,
                other_field_config_name, methods, weight_file_name,
-               io_proc_step);
+               io_proc_step, mapping_on_source);
       else
          inter_src_tgt->inter_tgt =
             yac_new_field_interpolation_gen_tgt(
                points, num_pointsets, field_config_name, search,
-               other_field_config_name, points_idx);
+               other_field_config_name, points_idx, mapping_on_source);
    }
 
    return (struct field_interpolation_gen*)inter_src_tgt;
@@ -222,13 +225,13 @@ void yac_new_field_interpolation_gen_src_tgt_2(
   unsigned num_pointsets_tgt, char const * field_config_name_tgt,
   struct global_search * search_tgt, unsigned points_idx_tgt,
   struct field_interpolation_gen ** interp_gen_src,
-  struct field_interpolation_gen ** interp_gen_tgt) {
+  struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source) {
 
   yac_new_field_interpolation_gen_src_tgt_mask_2(
     points_src, num_pointsets_src, field_config_name_src, search_src,
     methods_src, weight_file_name_src, io_proc_step_src, points_tgt, NULL,
     num_pointsets_tgt, field_config_name_tgt, search_tgt, points_idx_tgt,
-    TGT_IGNORE_MASK, interp_gen_src, interp_gen_tgt);
+    TGT_IGNORE_MASK, interp_gen_src, interp_gen_tgt, mapping_on_source);
 }
 
 static struct field_interpolation *

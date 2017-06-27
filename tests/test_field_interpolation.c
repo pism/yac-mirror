@@ -206,10 +206,10 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0, NULL, 1);
+                                        interpolation_method_stack, 0, NULL, 1, 1);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
@@ -431,10 +431,10 @@ int main(void) {
         yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
                                         "target field", 1, 0,
                                         interpolation_method_stack, 0,
-                                        filename_out, 1);
+                                        filename_out, 1, 1);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
@@ -652,10 +652,10 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0, NULL, 1);
+                                        interpolation_method_stack, 0, NULL, 1, 1);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 

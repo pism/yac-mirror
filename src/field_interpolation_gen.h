@@ -166,7 +166,8 @@ yac_new_field_interpolation_gen(struct points *** points,
                                 struct interpolation_method ** methods,
                                 unsigned points_idx,
                                 char const * weight_file_name,
-                                unsigned io_proc_step);
+                                unsigned io_proc_step,
+                                int mapping_on_source);
 
 /**
  * generates a field interpolation generator
@@ -208,7 +209,8 @@ yac_new_field_interpolation_gen_mask(struct points *** points,
                                  enum yac_field_interpolation_tgt_mask_handling
                                    mask_handling,
                                  char const * weight_file_name,
-                                 unsigned io_proc_step);
+                                 unsigned io_proc_step,
+                                 int mapping_on_source);
 
 void yac_enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 

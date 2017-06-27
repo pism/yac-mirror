@@ -128,6 +128,8 @@ struct field_interpolation_gen_tgt {
 
    struct global_search * search;
 
+   int mapping_on_source;
+
 #ifdef DEBUG
    struct domain * domain;
    enum yac_location point_location;
@@ -683,7 +685,7 @@ yac_new_field_interpolation_gen_tgt_mask_(
    char const * field_config_name, struct global_search * search,
    const char * other_field_config_name, unsigned points_idx,
    enum yac_field_interpolation_tgt_mask_handling mask_handling,
-   struct field_interpolation_tags tags) {
+   struct field_interpolation_tags tags, int mapping_on_source) {
 
    if (num_pointsets == 0 || points == NULL)
       yac_internal_abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
@@ -703,6 +705,7 @@ yac_new_field_interpolation_gen_tgt_mask_(
 #endif
    interp_tgt->interp_data->reference_counter = 1;
    interp_tgt->search = search;
+   interp_tgt->mapping_on_source = mapping_on_source;
 
    interp_tgt->tags.results_recv = tags.results_exchange;
    interp_tgt->tags.point_data_send = tags.point_data_exchange;
@@ -768,7 +771,8 @@ yac_new_field_interpolation_gen_tgt_mask(
    struct points *** points, struct mask *** masks, unsigned num_pointsets,
    char const * field_config_name, struct global_search * search,
    const char * other_field_config_name, unsigned points_idx,
-   enum yac_field_interpolation_tgt_mask_handling mask_handling) {
+   enum yac_field_interpolation_tgt_mask_handling mask_handling,
+   int mapping_on_source) {
 
    if (num_pointsets == 0 || points == NULL)
       yac_internal_abort_message(
@@ -788,7 +792,8 @@ yac_new_field_interpolation_gen_tgt_mask(
       (struct field_interpolation_gen*)
          yac_new_field_interpolation_gen_tgt_mask_(
             points, masks, num_pointsets, field_config_name, search,
-            other_field_config_name, points_idx, mask_handling, tags);
+            other_field_config_name, points_idx, mask_handling, tags,
+            mapping_on_source);
 }
 
 struct field_interpolation_gen *
@@ -798,12 +803,14 @@ yac_new_field_interpolation_gen_tgt_(struct points *** points,
                                      struct global_search * search,
                                      const char * other_field_config_name,
                                      unsigned points_idx,
-                                     struct field_interpolation_tags tags) {
+                                     struct field_interpolation_tags tags,
+                                     int mapping_on_source) {
 
    return
       yac_new_field_interpolation_gen_tgt_mask_(
          points, NULL, num_pointsets, field_config_name, search,
-         other_field_config_name, points_idx, TGT_IGNORE_MASK, tags);
+         other_field_config_name, points_idx, TGT_IGNORE_MASK, tags,
+         mapping_on_source);
 }
 
 struct field_interpolation_gen *
@@ -812,12 +819,14 @@ yac_new_field_interpolation_gen_tgt(struct points *** points,
                                     char const * field_config_name,
                                     struct global_search * search,
                                     const char * other_field_config_name,
-                                    unsigned points_idx) {
+                                    unsigned points_idx,
+                                    int mapping_on_source) {
 
    return yac_new_field_interpolation_gen_tgt_mask(points, NULL, num_pointsets,
                                                    field_config_name, search,
-                                                   other_field_config_name, points_idx,
-                                                   TGT_IGNORE_MASK);
+                                                   other_field_config_name,
+                                                   points_idx, TGT_IGNORE_MASK,
+                                                   mapping_on_source);
 }
 
 #ifdef DEBUG
