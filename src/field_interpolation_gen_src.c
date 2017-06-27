@@ -2487,15 +2487,14 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   unsigned * num_links_per_point_set;
   unsigned num_weights_per_link;
   unsigned * num_links_per_tgt;
-  int * src_indices;
-  unsigned * pointset_indices;
-  double * weights;
 
   yac_get_link_data(interp_src->interp_data->plans, global_indices,
                     interp_src->interp_data->num_pointsets,
                     &num_targets, &num_links_per_point_set,
-                    &num_weights_per_link, &num_links_per_tgt, &src_indices,
-                    &pointset_indices, &weights);
+                    &num_weights_per_link, &num_links_per_tgt,
+                    &weight_file_data->link.src_indices,
+                    &weight_file_data->link.pointset_indices,
+                    &weight_file_data->link.weights);
 
   //-----------------------
   // gather local link data
@@ -2523,24 +2522,12 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   // afterwards redistribute link data among io procs
   //--------------------------------------------------------------------------
 
-  weight_file_data->link.tags =
-    interp_src->link_data_tags;
-  weight_file_data->link.num_links =
-    num_links;
-  weight_file_data->link.src_indices =
-    src_indices;
-  weight_file_data->link.tgt_indices =
-    tgt_indices;
-  weight_file_data->link.pointset_indices =
-    pointset_indices;
-  weight_file_data->link.weights =
-    weights;
-  weight_file_data->link.num_pointsets =
-    interp_src->interp_data->num_pointsets;
-  weight_file_data->link.src_locations =
-    interp_src->src_locations;
-  weight_file_data->link.tgt_location =
-    interp_src->tgt_location;
+  weight_file_data->link.tags = interp_src->link_data_tags;
+  weight_file_data->link.num_links = num_links;
+  weight_file_data->link.tgt_indices = tgt_indices;
+  weight_file_data->link.num_pointsets = interp_src->interp_data->num_pointsets;
+  weight_file_data->link.src_locations = interp_src->src_locations;
+  weight_file_data->link.tgt_location = interp_src->tgt_location;
 
   int min_tgt_index = 0;
   int max_tgt_index = 0;
