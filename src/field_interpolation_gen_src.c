@@ -362,10 +362,29 @@ struct temp_weight_file_data {
   unsigned io_proc_step;
 };
 
+struct temp_interpolation_plan_data {
+
+  // link data
+  unsigned num_tgt_indices_links;
+  unsigned * num_links_per_point_set;
+  unsigned num_weights_per_link;
+  unsigned * num_links_per_tgt;
+  int * src_indices;
+  unsigned * pointset_indices;
+  double * weights;
+
+  // fixed data
+  int * global_tgt_indices;
+  unsigned num_tgt_indices_fixed;
+  unsigned * num_tgt_per_fixed_value;
+  double * fixed_values;
+  unsigned num_fixed_values;
+};
+
 static void
 write_interpolation_to_file(
   struct field_interpolation_gen_src * interp_src,
-  struct interpolation_method_data_request * data_request);
+  struct temp_interpolation_plan_data * interp_plan_data);
 
 static void generate_tag_string(char * buf, char const * tag_base_str,
                                 char const * local_comp_name,
@@ -2447,9 +2466,10 @@ allgather_num_fixed_values_callback(struct communicator * comm,
 }
 
 void
-handle_interp_stack_fixed_data(struct field_interpolation_gen_src * interp_src,
-                               int const * global_tgt_indices,
-                               struct temp_weight_file_data * weight_file_data) {
+handle_interp_stack_fixed_data(
+  struct field_interpolation_gen_src * interp_src,
+  struct temp_interpolation_plan_data * interp_plan_data,
+  struct temp_weight_file_data * weight_file_data) {
 
   weight_file_data->fixed.tags = interp_src->fixed_data_tags;
 
@@ -2457,12 +2477,17 @@ handle_interp_stack_fixed_data(struct field_interpolation_gen_src * interp_src,
   // get fixed target point information from interpolation plan stack
   //-----------------------------------------------------------------
 
-  yac_get_fixed_data(interp_src->interp_data->plans, global_tgt_indices,
-                     &weight_file_data->fixed.global_tgt_indices,
-                     &weight_file_data->fixed.num_tgt_indices,
-                     &weight_file_data->fixed.num_tgt_per_fixed_value,
-                     &weight_file_data->fixed.fixed_values,
-                     &weight_file_data->fixed.num_fixed_values);
+  weight_file_data->fixed.global_tgt_indices =
+    interp_plan_data->global_tgt_indices;
+  interp_plan_data->global_tgt_indices = NULL;
+  weight_file_data->fixed.num_tgt_indices =
+    interp_plan_data->num_tgt_indices_fixed;
+  weight_file_data->fixed.num_tgt_per_fixed_value =
+    interp_plan_data->num_tgt_per_fixed_value;
+  interp_plan_data->num_tgt_per_fixed_value = NULL;
+  weight_file_data->fixed.fixed_values = interp_plan_data->fixed_values;
+  interp_plan_data->fixed_values =  NULL;
+  weight_file_data->fixed.num_fixed_values = interp_plan_data->num_fixed_values;
 
   //-----------------------------------------------
   // gather number of fixed values on all processes
@@ -2476,25 +2501,15 @@ handle_interp_stack_fixed_data(struct field_interpolation_gen_src * interp_src,
 }
 void
 handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
-                              int *** global_indices,
+                              struct temp_interpolation_plan_data * interp_plan_data,
                               struct temp_weight_file_data * weight_file_data) {
 
-  //----------------------------------------
-  // get links from interpolation plan stack
-  //----------------------------------------
-
-  unsigned num_targets;
-  unsigned * num_links_per_point_set;
-  unsigned num_weights_per_link;
-  unsigned * num_links_per_tgt;
-
-  yac_get_link_data(interp_src->interp_data->plans, global_indices,
-                    interp_src->interp_data->num_pointsets,
-                    &num_targets, &num_links_per_point_set,
-                    &num_weights_per_link, &num_links_per_tgt,
-                    &weight_file_data->link.src_indices,
-                    &weight_file_data->link.pointset_indices,
-                    &weight_file_data->link.weights);
+  weight_file_data->link.src_indices = interp_plan_data->src_indices;
+  interp_plan_data->src_indices = NULL;
+  weight_file_data->link.pointset_indices = interp_plan_data->pointset_indices;
+  interp_plan_data->pointset_indices = NULL;
+  weight_file_data->link.weights = interp_plan_data->weights;
+  interp_plan_data->weights = NULL;
 
   //-----------------------
   // gather local link data
@@ -2503,17 +2518,18 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
   unsigned num_links = 0;
 
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-    num_links += num_links_per_point_set[i];
+    num_links += interp_plan_data->num_links_per_point_set[i];
 
   int * tgt_indices = malloc(num_links * sizeof(*tgt_indices));
 
   for (unsigned num_remaining_links = num_links, tgt_idx = 0, offset = 0;
        num_remaining_links > 0;
-       num_remaining_links -= num_links_per_tgt[tgt_idx++]) {
+       num_remaining_links -= interp_plan_data->num_links_per_tgt[tgt_idx++]) {
 
     unsigned tgt_id = interp_src->collected_global_ids[tgt_idx];
 
-    for (unsigned i = 0; i < num_links_per_tgt[tgt_idx]; ++i, ++offset)
+    for (unsigned i = 0; i < interp_plan_data->num_links_per_tgt[tgt_idx];
+         ++i, ++offset)
       tgt_indices[offset] = tgt_id;
   }
 
@@ -2544,15 +2560,12 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
     malloc((5 + weight_file_data->link.num_pointsets) *
            sizeof(*weight_file_meta_data));
   weight_file_meta_data[0] = num_links;
-  weight_file_meta_data[1] = num_weights_per_link;
+  weight_file_meta_data[1] = interp_plan_data->num_weights_per_link;
   weight_file_meta_data[2] = weight_file_data->link.num_pointsets;
   ((int*)weight_file_meta_data)[3] = min_tgt_index;
   ((int*)weight_file_meta_data)[4] = max_tgt_index;
   for (unsigned i = 0; i < weight_file_data->link.num_pointsets; ++i)
-    weight_file_meta_data[5+i] = num_links_per_point_set[i];
-
-  free(num_links_per_point_set);
-  free(num_links_per_tgt);
+    weight_file_meta_data[5+i] = interp_plan_data->num_links_per_point_set[i];
 
   // reduce meta data
   yac_comm_allreduce_callback(weight_file_meta_data,
@@ -2570,7 +2583,41 @@ handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
 static void
 write_interpolation_to_file(
   struct field_interpolation_gen_src * interp_src,
+  struct temp_interpolation_plan_data * interp_plan_data) {
+
+  struct temp_weight_file_data * weight_file_data =
+    malloc(1 * sizeof(*weight_file_data));
+
+  weight_file_data->link.total_num_links = -1;
+  weight_file_data->fixed.collected_num_fixed_values = -1;
+  weight_file_data->weight_file_name = interp_src->weight_file_names[0];
+  weight_file_data->src_grid_name =
+    yac_get_local_domain_name(interp_src->search);
+  weight_file_data->tgt_grid_name =
+    yac_get_remote_domain_name(interp_src->search);
+  weight_file_data->io_proc_step = interp_src->io_proc_step;
+
+  //-------------------------------------------
+  // handle link data from interpolation stack
+  //-------------------------------------------
+
+  handle_interp_stack_link_data(interp_src, interp_plan_data, weight_file_data);
+
+  //------------------------------------------------
+  // handle fixed tgt data from interpolation stack
+  //------------------------------------------------
+
+  handle_interp_stack_fixed_data(interp_src, interp_plan_data,
+                                 weight_file_data);
+}
+
+static struct temp_interpolation_plan_data *
+get_interpolation_plan_data(
+  struct field_interpolation_gen_src * interp_src,
   struct interpolation_method_data_request * data_request) {
+
+  struct temp_interpolation_plan_data * interp_plan_data =
+    malloc(1 * sizeof(*interp_plan_data));
 
   //--------------------------------------------------------------------------
   // create input data for interpolation plan containing global source indices
@@ -2594,38 +2641,51 @@ write_interpolation_to_file(
 
      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
         global_indices[i+1][j] =
-           (int*)yac_get_global_ids(local_domain, i, interp_src->src_locations[j]);
+           (int*)yac_get_global_ids(local_domain, i,
+                                    interp_src->src_locations[j]);
   }
 
-  struct temp_weight_file_data * weight_file_data =
-    malloc(1 * sizeof(*weight_file_data));
-
-  weight_file_data->link.total_num_links = -1;
-  weight_file_data->fixed.collected_num_fixed_values = -1;
-  weight_file_data->weight_file_name = interp_src->weight_file_names[0];
-  weight_file_data->src_grid_name =
-    yac_get_local_domain_name(interp_src->search);
-  weight_file_data->tgt_grid_name =
-    yac_get_remote_domain_name(interp_src->search);
-  weight_file_data->io_proc_step = interp_src->io_proc_step;
-
-  //-------------------------------------------
-  // handle link data from interpolation stack
-  //-------------------------------------------
-
-  handle_interp_stack_link_data(interp_src, global_indices, weight_file_data);
-
-  //------------------------------------------------
-  // handle fixed tgt data from interpolation stack
-  //------------------------------------------------
-
-  handle_interp_stack_fixed_data(interp_src, interp_src->collected_global_ids,
-                                 weight_file_data);
+  // get link data
+  yac_get_link_data(interp_src->interp_data->plans, global_indices,
+                    interp_src->interp_data->num_pointsets,
+                    &interp_plan_data->num_tgt_indices_links,
+                    &interp_plan_data->num_links_per_point_set,
+                    &interp_plan_data->num_weights_per_link,
+                    &interp_plan_data->num_links_per_tgt,
+                    &interp_plan_data->src_indices,
+                    &interp_plan_data->pointset_indices,
+                    &interp_plan_data->weights);
 
   // global indices are not needed anymore
   for (unsigned i = 0; i < interp_src->interp_data->num_subdomains + 1; ++i)
     free(global_indices[i]);
   free(global_indices);
+
+  // get fixed data
+  yac_get_fixed_data(interp_src->interp_data->plans,
+                     interp_src->collected_global_ids,
+                     &interp_plan_data->global_tgt_indices,
+                     &interp_plan_data->num_tgt_indices_fixed,
+                     &interp_plan_data->num_tgt_per_fixed_value,
+                     &interp_plan_data->fixed_values,
+                     &interp_plan_data->num_fixed_values);
+
+  return interp_plan_data;
+}
+
+static void
+free_interpolation_plan_data(
+  struct temp_interpolation_plan_data * interp_plan_data) {
+
+  free(interp_plan_data->num_links_per_point_set);
+  free(interp_plan_data->num_links_per_tgt);
+  free(interp_plan_data->src_indices);
+  free(interp_plan_data->pointset_indices);
+  free(interp_plan_data->weights);
+  free(interp_plan_data->global_tgt_indices);
+  free(interp_plan_data->num_tgt_per_fixed_value);
+  free(interp_plan_data->fixed_values);
+  free(interp_plan_data);
 }
 
 /**
@@ -2663,8 +2723,12 @@ static void method_finish_callback(void * data) {
       search_data->interp_src->interp_data->num_pointsets);
 
    // write the weight file if required
-   if (search_data->interp_src->num_weight_file_names > 0)
-      write_interpolation_to_file(search_data->interp_src, data_request);
+   if (search_data->interp_src->num_weight_file_names > 0) {
+      struct temp_interpolation_plan_data * interp_plan_data =
+        get_interpolation_plan_data(search_data->interp_src, data_request);
+      write_interpolation_to_file(search_data->interp_src, interp_plan_data);
+      free_interpolation_plan_data(interp_plan_data);
+   }
 
    // exchange halo requests with other source processes and set up local halo
    // receive list
