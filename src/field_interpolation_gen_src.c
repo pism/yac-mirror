@@ -547,6 +547,11 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
    for (unsigned i = 0; i < 13; ++i) free(halo_tag_strings[i]);
 }
 
+static int compare_int(const void * a, const void * b) {
+
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+}
+
 /**
  * merges all collected target requests (coordinates and global ids) and
  * applies the interpolation method stack to this information
@@ -565,8 +570,8 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    for (unsigned i = 0; i < search_data->num_target_requests; ++i) {
       search_data->total_num_points += search_data->target_requests[i].num_points;
       if ( search_data->target_requests[i].num_points > 0 )
-      point_coordinates_are_available &= search_data->target_requests[i].x_coordinates !=
-                                         NULL;
+      point_coordinates_are_available &=
+         search_data->target_requests[i].x_coordinates != NULL;
    }
 
    search_data->collected_global_ids = malloc(search_data->total_num_points *
@@ -603,6 +608,18 @@ collect_target_requests_barrier_callback(struct communicator * comm,
                 search_data->target_requests[i].num_points *
                 sizeof(*(search_data->collected_y_coordinates)));
       }
+
+      // we do not need the coordinates from the request anymore
+      free(search_data->target_requests[i].x_coordinates);
+      search_data->target_requests[i].x_coordinates = NULL;
+      free(search_data->target_requests[i].y_coordinates);
+      search_data->target_requests[i].y_coordinates = NULL;
+
+      // sort the global ids, makes some lookups easier later on
+      yac_mergesort(search_data->target_requests[i].global_ids,
+              search_data->target_requests[i].num_points,
+              sizeof(*(search_data->target_requests[i].global_ids)),
+              compare_int);
 
       offset += search_data->target_requests[i].num_points;
 
@@ -739,11 +756,6 @@ receive_interpolation_init_header_callback(struct communicator * comm,
    }
 }
 
-static int compare_int(const void * a, const void * b) {
-
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
-}
-
 static int compare_send_msgs (const void * a, const void * b) {
   return ( ((struct send_msg*)a)->rank - ((struct send_msg*)b)->rank );
 }
@@ -810,11 +822,6 @@ return_interpolation_points(struct field_interpolation_gen_src * interp_src,
    for (i = 0; i < num_target_requests; ++i) {
 
       unsigned curr_num_interpolated_points = 0;
-
-      yac_mergesort(target_requests[i].global_ids,
-                    target_requests[i].num_points,
-                    sizeof(*(target_requests[i].global_ids)),
-                    compare_int);
 
       k = 0;
 
@@ -1197,11 +1204,8 @@ static void
 cleanup_search_data(struct temp_point_search_data * search_data) {
 
    // free search_data
-   for (unsigned i = 0; i < search_data->num_target_requests; ++i) {
-      free(search_data->target_requests[i].x_coordinates);
-      free(search_data->target_requests[i].y_coordinates);
+   for (unsigned i = 0; i < search_data->num_target_requests; ++i)
       free(search_data->target_requests[i].global_ids);
-   }
    free(search_data->target_requests);
    free(search_data->collected_x_coordinates);
    free(search_data->collected_y_coordinates);
