@@ -333,9 +333,9 @@ test_interval_tree_x_SOURCES = test_interval_tree.c tests.c tests.h
 
 test_couple_config_x_SOURCES = test_couple_config.c tests.c tests.h
 
-test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c tests.h
+test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c tests.h test_couple_config_xml_string.h
 
-test_couple_config_3_x_SOURCES = test_couple_config_3.c tests.c tests.h
+test_couple_config_3_x_SOURCES = test_couple_config_3.c tests.c tests.h test_couple_config_3_xml_string.h
 
 test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h
 

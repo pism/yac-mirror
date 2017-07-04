@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 
 #ifdef USE_MPI
 #include <mpi.h>
@@ -64,11 +65,24 @@ void submain_1(struct communicator * global_comm,
 void submain_2(struct communicator * global_comm,
                struct communicator * domain_comm);
 
-int main (void) {
+int mapping_on_source;
+
+int main(int argc, char *argv[]) {
 
 #ifndef USE_MPI
    return EXIT_SKIP_TEST;
 #else
+
+   if (argc != 2) {
+      PUT_ERR("wrong number of arguments\n");
+      return TEST_EXIT_CODE;
+   }
+
+   mapping_on_source = strcmp(argv[1], "src") == 0;
+   if (!mapping_on_source && strcmp(argv[1], "tgt")) {
+      PUT_ERR("invalid argument (has to be either \"src\" or \"tgt\")\n");
+      return TEST_EXIT_CODE;
+   }
 
    struct communicator * global_comm;
 
@@ -267,7 +281,7 @@ void submain_2(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 2", search,
                                                 "field 1",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -359,7 +373,7 @@ void submain_2(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 2", search,
                                                 "field 1",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -451,7 +465,7 @@ void submain_2(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 2", search,
                                                 "field 1",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -543,7 +557,8 @@ void submain_2(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt_mask(points_set, mask_set, 1, "field 2",
                                                      search, "field 1",
                                                      interpolation_method_stack, 0,
-                                                     TGT_NO_INTERP, NULL, 1, 1);
+                                                     TGT_NO_INTERP, NULL, 1,
+                                                     mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -792,7 +807,7 @@ void submain_1(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 1", search,
                                                 "field 2",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -879,7 +894,7 @@ void submain_1(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 1", search,
                                                 "field 2",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -967,7 +982,7 @@ void submain_1(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt(points_set, 1, "field 1", search,
                                                 "field 2",
                                                 interpolation_method_stack, 0,
-                                                NULL, 1, 1);
+                                                NULL, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -1055,7 +1070,8 @@ void submain_1(struct communicator * global_comm,
         yac_new_field_interpolation_gen_src_tgt_mask(points_set, mask_set, 1, "field 1",
                                                      search, "field 2",
                                                      interpolation_method_stack, 0,
-                                                     TGT_NO_INTERP, NULL, 1, 1);
+                                                     TGT_NO_INTERP, NULL, 1,
+                                                     mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 

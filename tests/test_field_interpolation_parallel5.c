@@ -39,6 +39,7 @@
 #include <stdio.h>
 #include <math.h>
 #include <unistd.h>
+#include <string.h>
 
 #ifdef USE_MPI
 #include <mpi.h>
@@ -197,11 +198,24 @@ unsigned cell_is_on_rank[4][2][6] =
    {{2,-1,2,-1,2,-1},{-1,-1,-1,-1,-1,-1}},
    {{3,3,3,-1,-1,-1},{-1,-1,-1,-1,-1,-1}}};
 
-int main (void) {
+int mapping_on_source;
+
+int main(int argc, char *argv[]) {
 
 #if !(defined(USE_MPI) && defined(HAVE_C_NETCDF))
    return EXIT_SKIP_TEST;
 #else
+
+  if (argc != 2) {
+    PUT_ERR("wrong number of arguments\n");
+    return TEST_EXIT_CODE;
+  }
+
+  mapping_on_source = strcmp(argv[1], "src") == 0;
+  if (!mapping_on_source && strcmp(argv[1], "tgt")) {
+    PUT_ERR("invalid argument (has to be either \"src\" or \"tgt\")\n");
+    return TEST_EXIT_CODE;
+  }
 
   generate_ref_weights();
 
@@ -325,7 +339,8 @@ void submain_tgt(struct communicator * global_comm,
       interpolation_gen =
         yac_new_field_interpolation_gen_tgt_mask(points_set, NULL, 1, "field 2",
                                                  search, "field 1", 0,
-                                                 TGT_NO_INTERP, 1);
+                                                 TGT_NO_INTERP,
+                                                 mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -503,7 +518,7 @@ void submain_src(struct communicator * global_comm,
       interpolation_gen =
         yac_new_field_interpolation_gen_src(points_set, 1, "field 1", search,
                                             "field 2", interpolation_method_stack,
-                                            filename_out, 1, 1);
+                                            filename_out, 1, mapping_on_source);
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 

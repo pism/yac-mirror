@@ -2,4 +2,5 @@
 
 test @HAVE_C_NETCDF@ -eq 1 || exit 77
 test @HAVE_MPI@ -eq 1 || exit 77
-@MPI_LAUNCH@ -n 8 ./test_field_interpolation_parallel5.x
+@MPI_LAUNCH@ -n 8 ./test_field_interpolation_parallel5.x tgt && \
+@MPI_LAUNCH@ -n 8 ./test_field_interpolation_parallel5.x src

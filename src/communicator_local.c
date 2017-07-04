@@ -803,7 +803,9 @@ static unsigned comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      yac_internal_abort_message ( "ERROR(comm_wait_local): There should not be any open receive messages.", __FILE__, __LINE__ );
+      yac_internal_abort_message(
+        "ERROR(comm_wait_local): There should not be any open receive messages.",
+        __FILE__, __LINE__);
     else
       msg = msg->next;
 
@@ -811,7 +813,9 @@ static unsigned comm_wait_local(struct communicator * comm, unsigned tag) {
 
   while (msg != NULL)
     if (msg->message.tag == tag)
-      yac_internal_abort_message ( "ERROR(comm_wait_local): There should not be any open send message.", __FILE__, __LINE__ );
+      yac_internal_abort_message(
+        "ERROR(comm_wait_local): There should not be any open send message.",
+        __FILE__, __LINE__ );
     else
       msg = msg->next;
 

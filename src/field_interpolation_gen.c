@@ -67,16 +67,19 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
                                      char const * source_field_name,
                                      char const * target_field_name) {
 
-   char const * str_base_str                = "field interpolation gen";
-   char const * str_generator_string        = "generator string";
-   char const * str_results                 = "results";
-   char const * str_point_data_header       = "point data header";
-   char const * str_point_data              = "point data";
-   char const * str_tgt_point_location_send = "tgt point location";
+   char const * str_base_str              = "field interpolation gen";
+   char const * str_generator_string      = "generator string";
+   char const * str_results               = "results";
+   char const * str_point_data_header     = "point data header";
+   char const * str_point_data            = "point data";
+   char const * str_tgt_point_location    = "tgt point location";
+   char const * str_interp_data_msg_count = "interp data msg count";
+   char const * str_interp_data_header    = "interp data header";
+   char const * str_interp_data           = "interp data";
 
    char const * str_point_put_get           = "point put get";
 
-   unsigned max_tag_strlen = strlen(str_tgt_point_location_send);
+   unsigned max_tag_strlen = strlen(str_interp_data_msg_count);
 
    unsigned max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
                                strlen(source_comp_name) +
@@ -92,7 +95,7 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
                        target_field_name, source_field_name,
                        str_generator_string);
 
-   char * tag_strings[5];
+   char * tag_strings[6];
    tag_strings[0] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
@@ -113,17 +116,35 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
    generate_tag_string(tag_strings[3], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name,
-                       str_tgt_point_location_send);
+                       str_tgt_point_location);
 
    tag_strings[4] = malloc(max_str_buf_size);
-   generate_tag_string(tag_strings[4], str_base_str, target_comp_name,
+   generate_tag_string(tag_strings[4], str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       source_field_name, target_field_name,
+                       str_interp_data_msg_count);
+
+   tag_strings[5] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[5], str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       source_field_name, target_field_name,
+                       str_interp_data_header);
+
+   tag_strings[6] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[6], str_base_str, source_comp_name,
+                       target_comp_name, source_domain_name, target_domain_name,
+                       source_field_name, target_field_name,
+                       str_interp_data);
+
+   tag_strings[7] = malloc(max_str_buf_size);
+   generate_tag_string(tag_strings[7], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name, str_point_put_get);
 
-   unsigned search_tags[5];
+   unsigned search_tags[7];
 
    yac_get_unique_comm_tags(
-      comm, unique_generator_string, (char const **)tag_strings, 5,
+      comm, unique_generator_string, (char const **)tag_strings, 8,
       search_tags);
 
    free(unique_generator_string);
@@ -134,9 +155,12 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
    tags.point_data_exchange = search_tags[1];
    tags.point_data_header_exchange = search_tags[2];
    tags.tgt_point_location_exchange = search_tags[3];
-   tags.exchange = search_tags[4];
+   tags.interp_data_msg_count = search_tags[4];
+   tags.interp_data_header = search_tags[5];
+   tags.interp_data = search_tags[6];
+   tags.exchange = search_tags[7];
 
-   for (unsigned i = 0; i < 5; ++i) free(tag_strings[i]);
+   for (unsigned i = 0; i < 8; ++i) free(tag_strings[i]);
 
    return tags;
 }

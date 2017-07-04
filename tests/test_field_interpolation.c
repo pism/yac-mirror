@@ -66,7 +66,9 @@ int main(void) {
 
    int component_id = yac_pointer_to_unique_id(NULL);
 
-   { // simple fixed value "interpolation" on a single process
+   // simple fixed value "interpolation" on a single process
+   for (unsigned mapping_on_source = 0; mapping_on_source < 2;
+        ++mapping_on_source) {
 
       //--------------------
       // set up global search
@@ -185,8 +187,12 @@ int main(void) {
          struct points ** points_set[2] = {points_per_subdomain[0],
                                            points_per_subdomain[1]};
 
-         field[0] = yac_coupling_field_new("source field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
-         field[1] = yac_coupling_field_new("target field", component_id, &l_domain_p2, points_set + 1, NULL, 1);
+         field[0] = yac_coupling_field_new("source field", component_id,
+                                           &l_domain_p1, points_set + 0,
+                                           NULL, 1);
+         field[1] = yac_coupling_field_new("target field", component_id,
+                                           &l_domain_p2, points_set + 1,
+                                           NULL, 1);
 
          // set up fixed interpolation method
 
@@ -206,10 +212,12 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0, NULL, 1, 1);
+                                        interpolation_method_stack, 0, NULL, 1,
+                                        mapping_on_source);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1,
+                                        mapping_on_source);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
@@ -282,7 +290,9 @@ int main(void) {
       yac_reset_interpolation_method();
    }
 
-   { // NNN interpolation without any result using a single process
+   // NNN interpolation without any result using a single process
+   for (unsigned mapping_on_source = 0; mapping_on_source < 2;
+        ++mapping_on_source) {
 
       //--------------------
       // set up global search
@@ -431,10 +441,11 @@ int main(void) {
         yac_new_field_interpolation_gen(points_set + 0, 1, "source field", search[0],
                                         "target field", 1, 0,
                                         interpolation_method_stack, 0,
-                                        filename_out, 1, 1);
+                                        filename_out, 1, mapping_on_source);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1,
+                                        mapping_on_source);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 
@@ -509,10 +520,12 @@ int main(void) {
       yac_reset_interpolation_method();
    }
 
-   { // simple fixed value "interpolation" on a single process
-     // for two domains that do not overlap -> points are not interpolated
-     // add "#define DEBUG" in field_interpolation_gen_tgt.c to get a list of
-     // the respective points
+   // simple fixed value "interpolation" on a single process
+   // for two domains that do not overlap -> points are not interpolated
+   // add "#define DEBUG" in field_interpolation_gen_tgt.c to get a list of
+   // the respective points
+   for (unsigned mapping_on_source = 0; mapping_on_source < 2;
+        ++mapping_on_source) {
 
       //--------------------
       // set up global search
@@ -652,10 +665,12 @@ int main(void) {
       interpolation_gen[0] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "source field", search[0],
                                         "target field", 1, 0,
-                                        interpolation_method_stack, 0, NULL, 1, 1);
+                                        interpolation_method_stack, 0, NULL, 1,
+                                        mapping_on_source);
       interpolation_gen[1] =
         yac_new_field_interpolation_gen(points_set + 1, 1, "target field", search[1],
-                                        "source field", 0, 1, NULL, 0, NULL, 1, 1);
+                                        "source field", 0, 1, NULL, 0, NULL, 1,
+                                        mapping_on_source);
       yac_enddef_field_interpolation_gen(interpolation_gen[0]);
       yac_enddef_field_interpolation_gen(interpolation_gen[1]);
 

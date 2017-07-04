@@ -88,6 +88,9 @@ struct field_interpolation_tags {
    unsigned point_data_exchange;
    unsigned point_data_header_exchange;
    unsigned tgt_point_location_exchange;
+   unsigned interp_data_msg_count;
+   unsigned interp_data_header;
+   unsigned interp_data;
    unsigned exchange;
 };
 

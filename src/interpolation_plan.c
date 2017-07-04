@@ -1021,6 +1021,7 @@ void yac_get_link_data(struct interpolation_plan_element ** plan_stack,
   
   if (num_plans == 0) {
 
+    *num_targets = 0;
     *num_weights_per_link = 0;
     *num_links_per_tgt = NULL;
     *src_indices = NULL;

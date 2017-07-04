@@ -270,6 +270,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_global_search_parallel3.sh                \
         tests/test_couple_config_parallel.sh                 \
         tests/test_couple_config_2_parallel.sh               \
+        tests/test_couple_config_3_parallel.sh               \
         tests/test_dummy_coupling.sh                         \
         tests/test_dummy_coupling_c.sh                       \
         tests/test_communicator_local_fail.sh                \

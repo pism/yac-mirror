@@ -34,6 +34,7 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #ifdef USE_MPI
 #include <mpi.h>
@@ -64,15 +65,26 @@ void target_main(struct communicator * global_comm,
 void source_main(struct communicator * global_comm,
                  struct communicator * source_comm);
 
-int main (void) {
+int mapping_on_source;
+
+int main(int argc, char *argv[]) {
 
 #ifndef USE_MPI
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator * global_comm;
+   if (argc != 2) {
+      PUT_ERR("wrong number of arguments\n");
+      return TEST_EXIT_CODE;
+   }
 
-   global_comm = yac_mpi_comm_new();
+   mapping_on_source = strcmp(argv[1], "src") == 0;
+   if (!mapping_on_source && strcmp(argv[1], "tgt")) {
+      PUT_ERR("invalid argument (has to be either \"src\" or \"tgt\")\n");
+      return TEST_EXIT_CODE;
+   }
+
+   struct communicator * global_comm = yac_mpi_comm_new();
 
    if (yac_get_comm_size(global_comm) == 4)
    {
@@ -264,7 +276,8 @@ void source_main(struct communicator * global_comm,
    interpolation_gen =
     yac_new_field_interpolation_gen_src(points_set, 1, "source field", search,
                                         "target field",
-                                        interpolation_method_stack, NULL, 1, 1);
+                                        interpolation_method_stack, NULL, 1,
+                                        mapping_on_source);
 
    yac_enddef_field_interpolation_gen(interpolation_gen);
 
@@ -429,7 +442,7 @@ void target_main(struct communicator * global_comm,
 
    interpolation_gen =
     yac_new_field_interpolation_gen_tgt(points_set, 1, "target field", search,
-                                        "source field", 0, 1);
+                                        "source field", 0, mapping_on_source);
 
    yac_enddef_field_interpolation_gen(interpolation_gen);
 
