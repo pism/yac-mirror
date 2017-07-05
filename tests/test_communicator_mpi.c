@@ -77,6 +77,10 @@ void allgather_callback(struct communicator * comm, struct comm_message message,
 void allgatherv_callback(struct communicator * comm, struct comm_message message,
                          void * orig_data);
 
+// callback function passed to yac_comm_scatter_callback
+void scatter_callback(struct communicator * comm, struct comm_message message,
+                      void * orig_data);
+
 // callback function passed to yac_comm_scatterv_callback
 void scatterv_callback(struct communicator * comm, struct comm_message message,
                        void * orig_data);
@@ -432,6 +436,27 @@ int main (void) {
         while (yac_comm_wait(comm, tag));
 
         if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
+      }
+
+      { // test scatter with callback
+
+        unsigned size = yac_get_comm_size(comm);
+        unsigned count = 4;
+        unsigned * data = malloc(size * count * sizeof(data));
+        for (unsigned i = 0; i < size * count; ++i) data[i] = i;
+        unsigned tag = 1;
+        unsigned root = 0;
+        unsigned user_data[3] = {root, count, -1};
+
+        yac_comm_scatter_callback(data, count, COMM_UINT, root, tag, comm,
+                                  user_data, scatter_callback, MSG_PRIO_HIGH);
+
+        while (yac_comm_wait(comm, tag));
+
+        if (user_data[2] != 1)
+          PUT_ERR("error in yac_comm_scatter_callback\n");
+
+        free(data);
       }
 
       { // test scatterv with callback
@@ -904,6 +929,33 @@ int main (void) {
           if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
         }
 
+        { // test scatter with callback
+
+          unsigned size = yac_get_comm_size(comm);
+          unsigned count = 3;
+          unsigned * data = malloc(size * count * sizeof(data));
+          for (unsigned i = 0; i < size * count; ++i) data[i] = i;
+          unsigned tag = 1;
+
+          // for all possible root's
+          for (unsigned i = 0; i < size; ++i) {
+
+            unsigned root = i;
+
+            unsigned user_data[3] = {root, count, -1};
+
+            yac_comm_scatter_callback(data, count, COMM_UINT, root, tag, comm,
+                                      user_data, scatter_callback,
+                                      MSG_PRIO_HIGH);
+
+            while (yac_comm_wait(comm, tag));
+
+            if (user_data[2] != 1)
+              PUT_ERR("error in yac_comm_scatter_callback\n");
+          }
+          free(data);
+        }
+
         { // test scatterv with callback
 
           unsigned size = yac_get_comm_size(comm);
@@ -1319,6 +1371,34 @@ int main (void) {
           if (user_data[0] != 1) PUT_ERR("error in yac_comm_allgatherv_callback\n");
         }
 
+        { // test scatter with callback
+
+          unsigned size = yac_get_comm_size(comm);
+          unsigned count = 6;
+          unsigned * data = malloc(size * count * sizeof(data));
+          for (unsigned i = 0; i < size * count; ++i) data[i] = i;
+          unsigned tag = 1;
+
+          // for all possible root's
+          for (unsigned i = 0; i < size; ++i) {
+
+            unsigned root = i;
+
+            unsigned user_data[3] = {root, count, -1};
+
+            yac_comm_scatter_callback(data, count, COMM_UINT, root, tag, comm,
+                                      user_data, scatter_callback,
+                                      MSG_PRIO_HIGH);
+
+            while (yac_comm_wait(comm, tag));
+
+            if (user_data[2] != 1)
+              PUT_ERR("error in yac_comm_scatter_callback\n");
+          }
+
+          free(data);
+        }
+
         { // test scatterv with callback
 
           unsigned size = yac_get_comm_size(comm);
@@ -1606,6 +1686,36 @@ int main (void) {
             if (func)
               if (user_data[0] != 1)
                 PUT_ERR("error in yac_comm_allgatherv_callback\n");
+          }
+
+          { // test scatter with callback
+
+            unsigned count = 5;
+            unsigned size = yac_get_comm_size(split_comm);
+            unsigned * data = malloc(size * count * sizeof(data));
+            for (unsigned i = 0; i < size * count; ++i) data[i] = i;
+            unsigned tag = 1;
+
+            // for all possible root's
+            for (unsigned i = 0; i < size; ++i) {
+
+              unsigned root = i;
+
+              unsigned user_data[3] = {root, count, -1};
+
+              yac_comm_scatter_callback(data, count, COMM_UINT, root, tag,
+                                        split_comm, user_data,
+                                        (func)?scatter_callback:NULL,
+                                        MSG_PRIO_HIGH);
+
+              while (yac_comm_wait(split_comm, tag));
+
+              if (func)
+                if (user_data[2] != 1)
+                  PUT_ERR("error in yac_comm_scatter_callback\n");
+            }
+
+            free(data);
           }
 
           { // test scatterv with callback
@@ -2018,6 +2128,30 @@ void allgatherv_callback(struct communicator * comm, struct comm_message message
     PUT_ERR("error in message.src_rank\n");
 
   ((unsigned *)orig_data)[0] = 1;
+}
+
+void scatter_callback(struct communicator * comm, struct comm_message message,
+                      void * orig_data) {
+
+  unsigned root = ((unsigned *)orig_data)[0];
+  unsigned count = ((unsigned *)orig_data)[1];
+  unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned * buffer = (unsigned*)(message.buffer);
+
+  if (count != message.count)
+    PUT_ERR("error in message.count\n");
+
+  if (message.type != COMM_UINT)
+    PUT_ERR("error in message.type\n");
+
+  for (unsigned i = 0; i < count; ++i)
+    if (buffer[i] != i + comm_rank * count)
+      PUT_ERR("error in message.buffer\n");
+
+  if (message.src_rank != root)
+    PUT_ERR("error in message.src_rank\n");
+
+  ((unsigned *)orig_data)[2] = 1;
 }
 
 void scatterv_callback(struct communicator * comm, struct comm_message message,

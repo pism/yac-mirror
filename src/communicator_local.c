@@ -223,6 +223,13 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
                                            void * user_data,
                                            func_recv_callback allgatherv_callback,
                                            enum yac_message_priority priority);
+static void comm_scatter_callback_local(void * send_buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned root, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback scatter_callback,
+                                        enum yac_message_priority priority);
 static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
                                          enum yac_comm_data_type data_type,
                                          unsigned root, unsigned tag,
@@ -287,6 +294,7 @@ static struct communicator_vtable
       .gatherv_callback    = comm_gatherv_callback_local,
       .allgather_callback  = comm_allgather_callback_local,
       .allgatherv_callback = comm_allgatherv_callback_local,
+      .scatter_callback    = comm_scatter_callback_local,
       .scatterv_callback   = comm_scatterv_callback_local,
       .alltoallv_callback  = comm_alltoallv_callback_local,
       .reduce_callback     = comm_reduce_callback_local,
@@ -1469,6 +1477,30 @@ static void comm_allgatherv_callback_local(void * send_buffer, unsigned * counts
                               data_type, 0, tag, comm, temp_data,
                               final_allgatherv_callback, priority);
   }
+}
+
+static void comm_scatter_callback_local(void * send_buffer, unsigned count,
+                                        enum yac_comm_data_type data_type,
+                                        unsigned root, unsigned tag,
+                                        struct communicator * comm,
+                                        void * user_data,
+                                        func_recv_callback scatter_callback,
+                                        enum yac_message_priority priority) {
+
+  unsigned comm_rank = get_comm_rank_local(comm);
+  unsigned comm_size = get_comm_size_local(comm);
+
+  if (comm_rank == root) {
+
+    for (unsigned i = 0; i < comm_size; ++i) {
+
+      comm_bsend_local(send_buffer, count, data_type, i, tag, comm);
+      send_buffer = (char*)send_buffer + count * get_data_size(data_type);
+    }
+  }
+
+  comm_recv_callback_local(count, data_type, root, tag, comm,
+                           user_data, scatter_callback, NULL, priority);
 }
 
 static void comm_scatterv_callback_local(void * send_buffer, unsigned * counts,
