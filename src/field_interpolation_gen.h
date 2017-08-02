@@ -151,6 +151,9 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
  *                                    will be written to the file
  * @param[in] io_proc_step            stride between ranks of io processes
  *                                    (e.g. for writing weight files)
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target
@@ -191,6 +194,9 @@ yac_new_field_interpolation_gen(struct points *** points,
  *                                    will be written to the file
  * @param[in] io_proc_step            stride between ranks of io processes
  *                                    (e.g. for writing weight files)
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator or NULL if ((!is_source) && (!is_target))
  *
  * \remarks - a process can be source and target

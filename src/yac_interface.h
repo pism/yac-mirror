@@ -1,5 +1,5 @@
 /**
- * @file interface.h
+ * @file yac_interface.h
  * @brief C User Interface
  *
  * For a detailed description of the Fortran interface please see

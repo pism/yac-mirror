@@ -49,6 +49,9 @@
  *                                    will be written to the file
  * @param[in] io_proc_step            stride between ranks of io processes
  *                                    (e.g. for writing weight files)
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator
  *
  * \remarks - not all interpolations support the writing of the result to file
@@ -89,6 +92,9 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
  *                                  interpolated
  * @param[out] interp_gen_src       source field interpolation generator
  * @param[out] interp_gen_tgt       target field interpolation generator
+ * @param[in] mapping_on_source     is the mapping in the put-get-operation to
+ *                                  be executed on the source processes (on
+ *                                  the target otherwise)
  *
  * \remarks - not all interpolations support the writing of the result to file
  */
@@ -121,6 +127,9 @@ void yac_new_field_interpolation_gen_src_tgt_2(
  *                                    will be written to the file
  * @param[in] io_proc_step            stride between ranks of io processes
  *                                    (e.g. for writing weight files)
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator
  *
  * \remarks - not all interpolations support the writing of the result to file
@@ -156,14 +165,19 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
  * @param[in] io_proc_step_src      stride between ranks of io processes
  *                                  (e.g. for writing weight files)
  * @param[in] points_tgt            target point sets
+ * @param[in] masks_tgt             target masks
  * @param[in] num_pointsets_tgt     number of target point sets in points
  * @param[in] field_config_name_tgt name if the target field configuration
  * @param[in] search_tgt            global search used as the basis for the
  *                                  interpolation
  * @param[in] points_idx_tgt        which points set is to of the domain is to
  *                                  interpolated
+ * @param[in] mask_handling_tgt     how to handle masked target points
  * @param[out] interp_gen_src       source field interpolation generator
  * @param[out] interp_gen_tgt       target field interpolation generator
+ * @param[in] mapping_on_source     is the mapping in the put-get-operation to
+ *                                  be executed on the source processes (on
+ *                                  the target otherwise)
  *
  * \remarks - not all interpolations support the writing of the result to file
  */

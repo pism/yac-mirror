@@ -52,6 +52,9 @@ struct field_interpolation_tags;
  * @param[in] other_field_config_name name of the source field configuration
  * @param[in] points_idx              which points set is to of the domain is to
  *                                    interpolated
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator
  */
 struct field_interpolation_gen *
@@ -84,6 +87,9 @@ yac_new_field_interpolation_gen_tgt_(struct points *** points,
  * @param[in] points_idx              which points set is to of the domain is to
  *                                    interpolated
  * @param[in] mask_handling           how to handle masked target points
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator
  */
 struct field_interpolation_gen *

@@ -1,5 +1,5 @@
 /**
- * \page cInterface The c interface (\ref interface.h)
+ * \page cInterface The c interface (\ref yac_interface.h)
    \tableofcontents
    - \ref yac_cinit
    - \ref yac_cdef_comp

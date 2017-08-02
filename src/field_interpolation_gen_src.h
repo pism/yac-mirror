@@ -49,6 +49,9 @@ struct field_interpolation_tags;
  *                                    will be written to the file
  * @param[in] io_proc_step            stride between ranks of io processes
  *                                    (e.g. for writing weight files)
+ * @param[in] mapping_on_source       is the mapping in the put-get-operation to
+ *                                    be executed on the source processes (on
+ *                                    the target otherwise)
  * @return field interpolation generator
  *
  * @remarks The interpolation starts by applying the first entry in methods to the points

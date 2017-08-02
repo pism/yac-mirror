@@ -107,7 +107,7 @@ struct global_search * yac_global_search_new(struct domain * local_domain,
  * @param[in]  comm             %communicator containing the all processes of
  *                              both global domains
  * @param[in]  domain_is_source specifies whether the domains acts as a sources
- * @param[in]  component_name   names of the components of both domains
+ * @param[in]  component_names  names of the components of both domains
  * @param[out] searches         global search objects
  * @see enddef_global_search
  *
