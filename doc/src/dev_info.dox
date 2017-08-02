@@ -29,4 +29,12 @@ Last but not least, a new tests needs to be provided to check for the correctnes
 - placing \code #define VERBOSE \endcode above the \code #include "tests.h" \endcode
   in the tests will print the string passed to the \code PUT_ERR() \endcode macro
   when the respective error occures
+
+\subsection dev_tips_debug_communication Communication
+
+- YAC can be compiled with macros that help debug the communication
+  - \code DEBUG \endcode verbose output on nearly all communication calls within
+    YAC
+  - \code DEBUG_TAGS \endcode all tag strings and their associated tags will be
+    printed
  */
