@@ -178,14 +178,14 @@ end subroutine yac_fdef_comp
 subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
   use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc
-  use mo_yac_finterface, dummy => yac_fdef_comp
+  use mo_yac_finterface, dummy => yac_fdef_comps
 
   integer, intent(in)   :: num_comps !< [IN]  number of components
   character(len=YAC_MAX_CHARLEN), intent(in) :: comp_names(num_comps) !< [IN]  component names
   integer, intent(out)  :: comp_ids(num_comps) !< [OUT] returned handle to the components
 
   integer :: i
-  character(len=YAC_MAX_CHARLEN+1) :: comp_names_cpy(num_comps)
+  character(len=YAC_MAX_CHARLEN+1), target :: comp_names_cpy(num_comps)
   type(c_ptr) :: comp_name_ptrs(num_comps)
 
   do i = 1, num_comps
