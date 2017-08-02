@@ -95,7 +95,7 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
                        target_field_name, source_field_name,
                        str_generator_string);
 
-   char * tag_strings[6];
+   char * tag_strings[8];
    tag_strings[0] = malloc(max_str_buf_size);
    generate_tag_string(tag_strings[0], str_base_str, target_comp_name,
                        source_comp_name, target_domain_name, source_domain_name,
@@ -141,7 +141,7 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
                        source_comp_name, target_domain_name, source_domain_name,
                        target_field_name, source_field_name, str_point_put_get);
 
-   unsigned search_tags[7];
+   unsigned search_tags[8];
 
    yac_get_unique_comm_tags(
       comm, unique_generator_string, (char const **)tag_strings, 8,
