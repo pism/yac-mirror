@@ -177,20 +177,25 @@ end subroutine yac_fdef_comp
 
 subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
-  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc
+  use, intrinsic :: iso_c_binding, only : c_null_char, c_ptr, c_loc, c_char
   use mo_yac_finterface, dummy => yac_fdef_comps
 
   integer, intent(in)   :: num_comps !< [IN]  number of components
-  character(len=YAC_MAX_CHARLEN), intent(in) :: comp_names(num_comps) !< [IN]  component names
+  character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                           comp_names(num_comps) !< [IN]  component names
   integer, intent(out)  :: comp_ids(num_comps) !< [OUT] returned handle to the components
 
-  integer :: i
-  character(len=YAC_MAX_CHARLEN+1), target :: comp_names_cpy(num_comps)
+  integer :: i, j
+  character(kind=c_char), target :: comp_names_cpy(YAC_MAX_CHARLEN+1, num_comps)
   type(c_ptr) :: comp_name_ptrs(num_comps)
 
+  comp_names_cpy = c_null_char
+
   do i = 1, num_comps
-    comp_names_cpy(i) = trim(comp_names(i)) // c_null_char
-    comp_name_ptrs(i) = c_loc(comp_names_cpy(i));
+    do j = 1, len_trim(comp_names(i))
+      comp_names_cpy(j,i) = comp_names(i)(j:j)
+    end do
+    comp_name_ptrs(i) = c_loc(comp_names_cpy(1,i));
   end do
 
   call yac_cdef_comps ( comp_name_ptrs, num_comps, comp_ids )

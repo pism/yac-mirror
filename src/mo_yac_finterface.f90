@@ -216,10 +216,12 @@ module mo_yac_finterface
 
      subroutine yac_fdef_comps ( comp_names, num_comps, comp_ids )
 
+        use, intrinsic :: iso_c_binding, only : c_char
         import :: YAC_MAX_CHARLEN
 
         integer, intent(in)   :: num_comps
-        character(len=YAC_MAX_CHARLEN), intent(in) :: comp_names(num_comps)
+        character(kind=c_char, len=YAC_MAX_CHARLEN), intent(in) :: &
+                                 comp_names(num_comps)
         integer, intent(out)  :: comp_ids(num_comps)
 
      end subroutine yac_fdef_comps
@@ -247,7 +249,7 @@ module mo_yac_finterface
      subroutine yac_cdef_comps ( comp_names, num_comps, comp_ids ) &
     &      bind ( c, name='yac_cdef_comps' )
 
-       use, intrinsic :: iso_c_binding, only : c_int, c_char, c_ptr
+       use, intrinsic :: iso_c_binding, only : c_int, c_ptr
 
        type ( c_ptr )                :: comp_names(*)
        integer ( kind=c_int ), value :: num_comps
@@ -470,9 +472,10 @@ module mo_yac_finterface
        double precision, intent(in) :: x_vertices(nbr_vertices)         !< [IN]  longitudes of vertices
        double precision, intent(in) :: y_vertices(nbr_vertices)         !< [IN]  latitudes of vertices
 
-       integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell, nbr_cells) !< [IN] connectivity between vertices and cells\n
-                                                                                        !!(the vertex indices per cell have to be in
-                                                                                        !! clockwise or counterclockwise ordering)
+       integer, intent(in)          :: cell_to_vertex(nbr_vertices_per_cell, nbr_cells)
+                                                                        !< [IN] connectivity between vertices and cells\n
+                                                                        !!(the vertex indices per cell have to be in
+                                                                        !! clockwise or counterclockwise ordering)
 
      end subroutine yac_fdef_elements_unstruct_r8
 
