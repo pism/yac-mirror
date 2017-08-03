@@ -2,10 +2,8 @@
  * \page Configuration Configuration examples for different systems
 \tableofcontents
    - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/mistral">Mistral</A>
-   - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/blizzard">Blizzard</A>
-   - <A HREF="http://cis.zmaw.de/hardware/compute/linux-cluster-thunder.html">Thunder</A>
-   - OSX
-   - Kubuntu
+   - Debian Linux
+   - Apple OSX
 
 
 
@@ -36,6 +34,7 @@ LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 With bullx MPI use e.g.
 
 \code
+
 module load intel/16.0.2
 module load bullxmpi/bullxmpi-1.2.8.4
 
@@ -46,126 +45,96 @@ LDFLAGS=-Wl,-rpath,/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14/lib \
 --with-xml2-include=/usr/include/libxml2 \
 --with-xml2-lib=/usr/lib64/ \
 --with-netcdf-root=/sw/rhel6-x64/netcdf/netcdf_c-4.3.2-intel14 
-\endcode
 
-
-\section Blizzard Blizzard AIX61 Power6
-
-Initially, modules have to be loaded and the configure has to be prepared:
-
-\code
-module load GNU/autoconf-2.68
-module load GNU/automake-1.11.1
-
-module load IBM/xlc11.1.0.8
-module load IBM/xlf13.1.0.8
-
-autoreconf -i
-\endcode
-
-One possibility to invoke the configure, kindly provided by T. Jahns (DKRZ)
-- here with the latest version of the NetCDF library - is:
-
-\code
-configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" LDFLAGS="-Wl,-brtl" \
---with-netcdf-root=/sw/aix61/netcdf-4.2.1.1-64bit-threadsafe \
---with-xml2-include=/sw/aix61/libxml2-2.7.8/include/libxml2 \
---with-xml2-lib=/sw/aix61/libxml2-2.7.8/lib
-\endcode
-
-Here, -Wl,-brtl invokes the Run-Time-Link mode of the loader. An alternative would be
-
-\code
-configure FC=xlf95_r CC=xlc_r CFLAGS="-g -DANSI_C" \
---with-netcdf-root=/sw/aix61/netcdf-4.2.1.1-64bit \
---with-hdf5-root=/sw/aix61/hdf5-1.8.9-64bit \
---with-zlib-root=/sw/aix61/zlib-1.2.6 \
---with-szip-root=/sw/aix61/szip-2.1-64bit \
---with-curl-root=/sw/aix61/curl-7.21.3 \
---with-xml2-include=/sw/aix61/libxml2-2.7.8/include/libxml2 \
---with-xml2-lib=/sw/aix61/libxml2-2.7.8/lib
 \endcode
 
 
 
-\section Thunder Thunder Linux-Cluster Debian 6.0 (squeeze)
+
+
+\section Linux Linux PC Debian 8.2 (jessie)
 
 \code
-module load openmpi/1.6.5-static-gcc48
+
+module purge
+module load gcc/6.2.0
+module load openmpi/1.10.3-static-gcc62
 
 configure \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc48/bin/mpicc  \
-FC=/sw/squeeze-x64/mpilib/openmpi-1.6.5-static-gcc48/bin/mpif90 \
-CFLAGS="-g -Wall -O0 -DUSE_MPI" \
-FCFLAGS="-cpp -g" \
-LDFLAGS="-g" \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.1.3-static-gccsys/lib \
+--with-netcdf-include=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/include \
+--with-netcdf-lib=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/lib \
 --with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib
+--with-xml2-lib=/usr/lib \
+CC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-gcc62/bin/mpicc \
+FC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-gcc62/bin/mpif90 \
+CFLAGS="-g -O0 -pg" \
+FCFLAGS="-g -pg" \
+LDFLAGS="-g -pg"
+
 \endcode
 
 or
 
 \code
-module load openmpi/1.8.4-static-gcc51
+module purge
+module load openmpi/1.10.3-static-intel17
+module load intel/17.0.1
 
 configure \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-gcc51/bin/mpicc  \
-FC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-gcc51/bin/mpif90 \
-CFLAGS="-DUSE_MPI" \
-FCFLAGS="-cpp -I/sw/squeeze-x64/netcdf_fortran-4.4.2-static-gcc51/include" \
-LDFLAGS="" \
---with-netcdf-include=/sw/squeeze-x64/netcdf-4.3.3.1-static/include \
---with-netcdf-lib=/sw/squeeze-x64/netcdf-4.3.3.1-static/lib \
+--with-netcdf-include=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/include \
+--with-netcdf-lib=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/lib \
 --with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib
+--with-xml2-lib=/usr/lib \
+--with-mkl-include=/opt/zmaw/sw/jessie-x64/intel/intel-17.0.1/compilers_and_libraries_2016.2.181/linux/mkl/include \
+--with-mkl-lib=/opt/zmaw/sw/jessie-x64/intel/intel-17.0.1/compilers_and_libraries_2016.2.181/linux/mkl/lib \
+CC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-intel17/bin/mpicc \
+FC=/sw/jessie-x64/mpi/openmpi-1.10.3-static-intel17/bin/mpif90 \
+CFLAGS="-g" \
+FCFLAGS="-g -fpp" \
+LDFLAGS="-g"
 \endcode
 
 or
 
 \code
-module load openmpi/1.8.4-static-intel16
-module load intel/16.0.0
+
+module purge
+module load mpich/3.2-static-nag61
+module load nag/6.1.6106
 
 configure \
-CC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-intel16/bin/mpicc  \
-FC=/sw/squeeze-x64/mpilib/openmpi-1.8.4-static-intel16/bin/mpif90 \
-CFLAGS="-O3 -fp-model source" \
-FCFLAGS="-cpp -O3 -fp-model source" \
-LDFLAGS="-O3" \
---with-netcdf-root=/sw/squeeze-x64/netcdf-4.1.3-static-intel16 \
+--with-netcdf-include=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/include \
+--with-netcdf-lib=/sw/jessie-x64/netcdf-4.3.3.1-gccsys/lib \
 --with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib
+--with-xml2-lib=/usr/lib \
+--without-mpi-pack-external \
+CC=/sw/jessie-x64/mpi/mpich-3.2-static-nag61/bin/mpicc \
+FC=/sw/jessie-x64/mpi/mpich-3.2-static-nag61/bin/mpif90 \
+CFLAGS="-g -O0" \
+FCFLAGS="-g -fpp" \
+LDFLAGS="-g"
+
 \endcode
 
 
 
-\section OSX Apple OSX 10.11.4 (El Capitan) (gcc 5.3.0, mpich 3.2)
+
+\section Apple Apple OSX 10.12.6 (Sierra) (gcc 6.3.0, mpich 3.3, netcdf 4.4.1)
 
 \code
-configure --enable-MPI CC=/opt/local/bin/mpicc FC=/opt/local/bin/mpif90 \
-CFLAGS=-"arch x86_64 -g -DWITHOUT_PACK_EXTERNAL" \
-FCFLAGS="-g -cpp" \
+
+configure \
+--enable-MPI
+CC=/opt/local/bin/mpicc \
+FC=/opt/local/bin/mpif90 \
+CFLAGS=-"-g -rdynamic arch x86_64 -g -DWITHOUT_PACK_EXTERNAL" \
+FCFLAGS="-g -rdynamic -cpp" \
 RANLIB="ranlib -c" \
 --with-netcdf-lib=/opt/local/lib \
 --with-netcdf-include=/opt/local/include \
 --with-xml2-include=/opt/local/include/libxml2 \
 --with-xml2-lib=/opt/local/lib
-\endcode
 
-
-
-\section Kubuntu Kubuntu 12.04 (precise pangolin), not supported anymore
-
-OpenMPI-1.4.4 for use with gfortran, the respective mpi90 and mpicc are
-already included in the path.
-
-\code
-configure FC=mpif90 CC=mpicc \
---with-xml2-include=/usr/include/libxml2 \
---with-xml2-lib=/usr/lib/i386-linux-gnu \
---with-mpi-root=/home/rene/OpenMPI-1.4.4_gfortran
 \endcode
 
 
