@@ -2,19 +2,48 @@
  * \page version_info Condensed release information
 
 
-\section version_121 Version 1.2.1 (planned for Jul 2016)
+\section version_121 Version 1.2.1 (planned for Sep 2017)
 
-- experimental new interpolation methods smoothed patch recovery and source to target mapping
-- fix to ensure bit-reproducability for conservative remapping and nearest-neighbour interpolation
-- makes write_restart and debug_mode optional in xml
-- bug fix for writing out weight files, older versions irgnore writing out of some files
-- new interface yac_fdef_field_nomaask
-- support of ISO format for time steps and coupling period
-- removing of unused fuctions and variables
-- bug fix in Fortran interface removes useless use statement
+- new features in user interface:
+
+  - couple_config now supports coupling of domains located on the same process
+  - extension of the user interface by yac_cdef_comps and yac_fdef_comps
+  - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1
+  - interface yac_fdef_field_nomask
+  - support of ISO format for time steps and coupling period
+
+- new internal features:
+
+  - point_sphere_part_search for optimised search in source point mapping (spmap) and n nearest neighbour (nnn)
+  - interpolation plan type pointsum
+  - interpolation plan type point for special case of 1 nearest neighbour
+  - yac_bsend now integrated into communicator_mpi to allow for waiting of bsends to be completed (results in performance improvements)
+  - parallel reading of grid files especially required for high resolution grids like R02B11
+  - experimental new interpolation methods smoothed patch recovery and source to target mapping
+  - yac_comm_isend and yac_comm_irecv
+  - yac_comm_check can now be used to pass on control to communication from time to time when processes a kept busy with huge but low-priority tasks, used in conserv, nnn, and patch.
+  - DEBUG_TAGS prints tags and their associated strings
+  - ATLAS is now supported by configure
+  - component now contains information on good IO-processor count used for reading and writing weight files
+  - collective routine yac_get_unique_comm_tags as a replacement for yac_get_unique_comm_tag which was unsave to use
+  - constructor yac_global_search_all_local_new
+  - constructor yac_new_field_interpolation_gen_src_tgt_2
+
+- bug fixes:
+
+  - rewrite of spmap to overcome various problems
+  - writing out weight files: older versions ignore writing out of some files
+  - ensure bit-reproducability for conservative remapping and nearest-neighbour interpolation
+  - useless use statements in Fortran interface removed
+
+- implementation of a less complex communication scheme for n nearest neighbour search
+- significant performance improvement in sphere part
+- removing of unused functions and variables
 - autotools update
 - update of GUI manual
 - cleaner handling of timestep and timelag in the GUI
+- makes write_restart and debug_mode optional in xml
+
 
 
 \section version_120 Version 1.2.0 (30 Nov 2015)
@@ -25,8 +54,8 @@
 \section version_110 Version 1.1.0 (28 Oct 2015)
 
 - first complete version of the GUI
-- reduction of MPI messages by using asychonous collective operations
-- performace improvements in couple_config and global search 
+- reduction of MPI messages by using asynchronous collective operations
+- performance improvements in couple_config and global search 
 - fix of several memory leaks
 - replaces mpi_pack, mpi_unpack, mpi_pack_size with its external counterpart
 - weighted average
