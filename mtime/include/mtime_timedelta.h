@@ -36,7 +36,7 @@ struct _juliandelta;
 
 struct _timedelta
 {
-  bool          flag_std_form; ///< Is timedelta formatted in standard form (eg. PT30M10S) or long form (eg. PT3000S)? 
+  int          flag_std_form; ///< Is timedelta formatted in standard form (eg. PT30M10S) or long form (eg. PT3000S)? 
   char 		sign;	///< sign of time delta. Sign can be '+' or '-'.
 
   int64_t 	year;	///< Year part of timedelta.
@@ -49,11 +49,16 @@ struct _timedelta
 };
 
 
-/* Used only for storing division of two time-delta results. */
+/**
+ * @struct _divisionquotienttimespan
+ *
+ * @brief Struct _divisionquotienttimespan is used for storing division of two time-delta results. 
+ */
+
 struct _divisionquotienttimespan
 {
-  int64_t quotient;
-  int64_t remainder_in_ms;
+  int64_t quotient;          ///< Quotient of two timedeltas.
+  int64_t remainder_in_ms;   ///< Remainder in milli seconds of two timedeltas division.
 };
 
 struct _timedelta*
@@ -84,6 +89,9 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime *dt, struct _ti
 
 struct _divisionquotienttimespan*
 divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimespan* quo_ret);
+
+struct _divisionquotienttimespan*
+divideTwoDatetimeDiffsInSeconds(struct _datetime* dt1_dividend, struct _datetime* dt2_dividend,struct _datetime* dt1_divisor, struct _datetime* dt2_divisor, int64_t * denominator_ret,  struct _divisionquotienttimespan* quo_ret);
 
 struct _divisionquotienttimespan*
 divideDatetimeDifferenceInSeconds(struct _datetime* dt1, struct _datetime* dt2, struct _timedelta* divisor, struct _divisionquotienttimespan* quo_ret);

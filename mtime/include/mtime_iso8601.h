@@ -31,7 +31,7 @@ typedef enum
 
 struct iso8601_duration
 {
-  bool 		flag_std_form;
+  int 		flag_std_form;
   char 		sign;
   int64_t 	year;
   int 		month;
@@ -77,3 +77,5 @@ verify_string_duration(const char* test_string, struct iso8601_duration* dummy_i
  * @}
  */
 #endif
+
+/*! \endcond */

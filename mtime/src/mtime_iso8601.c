@@ -541,11 +541,16 @@ _match:
 	    char _ms[8] = {'\0'};
 	    strncpy( _ms, ts, (size_t)(te-ts));
 	    _ms[8-1] = '\0';
-	    dtObj->ms = atoi(_ms);
-	  }
+            if(strlen(_ms) == 1)
+              dtObj->ms = atoi(_ms)*100;
+            else if(strlen(_ms) == 2)
+              dtObj->ms = atoi(_ms)*10;
+            else
+              dtObj->ms = atoi(_ms);
+          }
 	break;
 	case 13:
-#line 202 "mtime_iso8601.rl"
+#line 207 "mtime_iso8601.rl"
 	{
 	    te = p;                 
 	    char _du_year[MAX_BUFFER_LENGTH] = {'\0'};
@@ -586,7 +591,7 @@ _match:
 	  }
 	break;
 	case 14:
-#line 242 "mtime_iso8601.rl"
+#line 247 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_month[MAX_BUFFER_LENGTH] = {'\0'};
@@ -596,7 +601,7 @@ _match:
 	  }
 	break;
 	case 15:
-#line 251 "mtime_iso8601.rl"
+#line 256 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_day[MAX_BUFFER_LENGTH] = {'\0'};
@@ -606,7 +611,7 @@ _match:
 	  }
 	break;
 	case 16:
-#line 260 "mtime_iso8601.rl"
+#line 265 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_hour[MAX_BUFFER_LENGTH] = {'\0'};
@@ -616,7 +621,7 @@ _match:
 	  }
 	break;
 	case 17:
-#line 269 "mtime_iso8601.rl"
+#line 274 "mtime_iso8601.rl"
 	{
 	    te = p;
 	    char _du_minute[MAX_BUFFER_LENGTH] = {'\0'};
@@ -626,52 +631,35 @@ _match:
 	  }
 	break;
 	case 18:
-#line 278 "mtime_iso8601.rl"
+#line 283 "mtime_iso8601.rl"
 	{
-	    te = p;
-	    char _du_second[MAX_BUFFER_LENGTH] = {'\0'};
-	    char* _du_ms;
-	    int _ms;
-            int _seconds;            
-            div_t _split;
+            te = p;
+            char _du_second[MAX_BUFFER_LENGTH] = {'\0'};
+            char* _du_ms;
+            int _ms;
 
-	    strncpy( _du_second, ts, (size_t)(te-ts));
-            if (strstr(_du_second,"."))
-	      {
-		_du_ms = (strstr(_du_second,".")+1);
-		if (_du_ms[0] == '-')
-		  _du_ms = _du_ms + 1;
-
-		_ms = atoi(_du_ms);
-
-		if (strlen(_du_ms) == 1)
-		  duObj->ms += _ms*100;
-		else if (strlen(_du_ms) == 2)
-		  duObj->ms += _ms*10;
-		else
-		  duObj->ms += _ms;
+            strncpy( _du_second, ts, (size_t)(te-ts));
+            _du_second[MAX_BUFFER_LENGTH-1] = '\0';
+            duObj->second = atoi(_du_second);
+ 
+            if(strstr(_du_second,"."))
+              {
+                _du_ms = (strstr(_du_second,".")+1);
+                if(_du_ms[0] == '-')
+                  _du_ms = _du_ms + 1;
+ 
+                _ms = atoi(_du_ms);
+ 
+                if(strlen(_du_ms) == 1)
+                  duObj->ms = _ms*100;
+                else if(strlen(_du_ms) == 2)
+                  duObj->ms = _ms*10;
+                else
+                  duObj->ms = _ms;        
               }               
-
-            if (duObj->ms > 999)
-              {             
-                _split = div(duObj->ms, 1000);
-                duObj->second += _split.quot;
-                duObj->ms = _split.rem;
-              }
-
-	    strncpy( _du_second, ts, (size_t)(te-ts));
-	    _du_second[MAX_BUFFER_LENGTH-1] = '\0';
-            _seconds = atoi(_du_second);
-            _seconds += duObj->day * 86400 + duObj->hour * 3600 + duObj->minute * 60 + duObj->second; 
-            duObj->day = _seconds / 86400;
-            _seconds -= duObj->day * 86400;
-            duObj->hour = _seconds / 3600;
-            _seconds -= duObj->hour * 3600;
-            duObj->minute = _seconds / 60;
-            duObj->second = _seconds - duObj->minute * 60;
-	  }
+          }
 	break;
-#line 675 "mtime_iso8601.c"
+#line 663 "mtime_iso8601.c"
 		}
 	}
 
@@ -684,7 +672,7 @@ _again:
 	_out: {}
 	}
 
-#line 558 "mtime_iso8601.rl"
+#line 545 "mtime_iso8601.rl"
 
     
 }
@@ -749,9 +737,9 @@ get_date_time(const char* buffer, struct iso8601_datetime* datetimeObj, struct i
     else if((stat == DURATION_MATCH_STD || stat == DURATION_MATCH_LONG) && (RAISE_YEAR_OUT_OF_BOUND_EXCEPTION == false))
       {
        if (stat == DURATION_MATCH_STD)    /* STD: eg. P01Y05M */
-         durationObj->flag_std_form = true;
+         durationObj->flag_std_form = 1;
        else				  /*LONG: eg. P17M    */
-         durationObj->flag_std_form = false;
+         durationObj->flag_std_form = 0;
   
 	/* Set sign of duration. */
 	if (duObj.sign == '$')

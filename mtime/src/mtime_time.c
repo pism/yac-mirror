@@ -27,20 +27,23 @@
 /**
  * @brief Construct new Time using an ISO 8601 conforming string.
  *
- *
  *         Strings of the following form are valid:
- *      
- *         Extended Format:
- *			HH:MM:SS.SSS < .SSS can be of length 1-3>
- *			HH:MM:SS
- *			HH:MM
- *			HH
+ *
+ *         <table>      
+ *         <tr><th> Extended Format: <th>
+ *         <tr><td> HH:MM:SS.SSS <td> .SSS can be of length 1-3
+ *         <tr><td> HH:MM:SS     <td>
+ *         <tr><td> HH:MM        <td>
+ *         <tr><td> HH           <td>
+ *         </table>      
  *         
- *         Basic Format:
- *			HHMMSS.SSS  < .SSS can be of length 1-3>
- *			HHMMSS
- *			HHMM
- *			HH		
+ *         <table>      
+ *         <tr><th> Basic Format: </th>
+ *         <tr><td> HHMMSS.SSS  <td> .SSS can be of length 1-3
+ *         <tr><td> HHMMSS      <td>
+ *         <tr><td> HHMM        <td>
+ *         <tr><td> HH          <td>
+ *         </table>                      
  *
  *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
  *
@@ -63,7 +66,7 @@ newTime(const char* ts)
 
       if (strstr(ts,":")) /* Extended Format.  */
         strcpy(dts, "0000-01-01T");
-      else		  /* Basic Format.     */
+      else                /* Basic Format.     */
         strcpy(dts, "00000101T");
 
       strncat(dts, ts, MAX_DATETIME_STR_LEN - 8);
@@ -83,7 +86,7 @@ newTime(const char* ts)
           free(dts);
           dts = NULL;
           deallocate_iso8601_datetime(isoDt);
-	  isoDt = NULL;
+          isoDt = NULL;
           return NULL ;
         }
 
@@ -93,7 +96,7 @@ newTime(const char* ts)
           free(dts);
           dts = NULL;
           deallocate_iso8601_datetime(isoDt);
-	  isoDt = NULL;
+          isoDt = NULL;
           return NULL ;
         }
 
@@ -118,13 +121,13 @@ newTime(const char* ts)
  * @brief Construct new Time using 'raw' numerical values.
  *
  * @param  _hour
- *	  An "int" value denoting the hour part of time. 
+ *        An "int" value denoting the hour part of time. 
  * @param  _minute
- *	  An "int" value denoting the minute part of time.
+ *        An "int" value denoting the minute part of time.
  * @param  _second
- *	  An "int" value denoting the second part of time.
+ *        An "int" value denoting the second part of time.
  * @param  _ms
- *	  An "int" value denoting the milli-second part of time.
+ *        An "int" value denoting the milli-second part of time.
  *
  * @return t
  *         A pointer to a filled Time. 
@@ -196,7 +199,7 @@ deallocateTime(struct _time* t)
  *         A pointer to struct _time. Copy "FROM" time object.
  *
  * @param  tdest
- *	  A pointer to struct _time. Copy "TO" time object.
+ *        A pointer to struct _time. Copy "TO" time object.
  *
  * @return tdest
  *         A pointer to 'copied' time Object.

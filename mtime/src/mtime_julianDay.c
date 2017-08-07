@@ -156,10 +156,12 @@ newJulianDelta(char _sign, int64_t _day, int64_t _ms)
       if (jd == NULL )
         return NULL ;
 
-      jd->sign = _sign;
-      jd->day = _day;
-      jd->ms = _ms;
+      imaxdiv_t refactor_ms = imaxdiv((intmax_t) _ms, (intmax_t) NO_OF_MS_IN_A_DAY);
 
+      jd->sign = _sign;
+      jd->day = _day + refactor_ms.quot;
+      jd->ms = refactor_ms.rem;
+      
       return jd;
     }
   else

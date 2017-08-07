@@ -26,26 +26,30 @@
 /**
  * @brief Construct new Date using an ISO 8601 conforming string. 
  *
- * 	  MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
+ *         MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
+ *
+ *         Strings of the following form are valid:
+ *      
+ *         <table>
+ *         <tr><th>Extended Format:  <th>
+ *         <tr><td> +/-([Y]+)-MM-DD  <td> [Y]+ stands for year and can be of any char length (>= 1) 
+ *                                         but must be in range: [MIN allowed year, MAX allowed year]. 
+ *                                         Sign can be +/- or emtpy with default +
+ *         <tr><td> +/-([Y]+)-MM     <td>
+ *         </table>
+ *
+ *         <table> 
+ *         <tr><th>Basic Format:     <th>
+ *         <tr><td> +/-YYYYMMDD      <td> Note that Year is 4 char long. 
+ *                                        Sign can be +/- or empty with default +
+ *         </table>
+ *
+ *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
  *
  * @param  ds
  *         A pointer to char. The string should contain parameters with which Date object is to be created.
  *	   A string literal can be accepted.
  * 
- *         Strings of the following form are valid:
- *      
- *         Extended Format:
- *              +/-([Y]+)-MM-DD  <[Y]+ stands for year can be of any char length (>= 1) 
- *                                                      but must be in range: [MIN allowed year, MAX allowed year]. Sign can be +/- or '' aliasing +>
- *              +/-([Y]+)-MM
- *         
- *         Basic Format:
- *              +/-YYYYMMDD     < Note that Year is 4 char long. Sign can be +/- or '' aliasing +>
- *   
- *
- *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
- *
- *
  * @return d
  *         A pointer to an initialized date object. 
  */

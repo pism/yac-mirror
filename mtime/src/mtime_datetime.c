@@ -28,33 +28,39 @@
 /**
  * @brief Construct new DateTime using an ISO 8601 conforming string.
  *
- *	  MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
+ *        MAX allowed year = 2147483647 and MIN allowed year = -2147483648.
+ *
+ *         Strings of the following form are valid:
+ *      
+ *         <table>
+ *         <tr><th> Extended Format: <th>
+ *         <tr><td> +/-([Y]+)-MM-DDTHH:MM:SS.SSS  <td> [Y]+ stands for year can be of any char length (>= 1) 
+ *                                                     but must be in range: [MIN allowed year, MAX allowed year]. 
+ *                                                     Sign can be +/- or empty with default +.
+ *                                                     Also, .SSS can be of length 1-3
+ *         <tr><td> +/-([Y]+)-MM-DDTHH:MM:SS      <td>
+ *         <tr><td> +/-([Y]+)-MM-DDTHH:MM         <td>
+ *         <tr><td> +/-([Y]+)-MM-DDTHH            <td>
+ *         <tr><td> +/-([Y]+)-MM-DD               <td>
+ *         <tr><td> +/-([Y]+)-MM                  <td>
+ *         </table>
+ *         
+ *         <table>
+ *         <tr><th> Basic Format: <th>       
+ *         <tr><td> +/-YYYYMMDDTHHMMSS.SSS        <td> Note that Year is 4 char long. 
+ *                                                     Sign can be +/- or empty with default +. 
+ *                                                     Also, .SSS can be of length 1-3
+ *         <tr><td> +/-YYYYMMDDTHHMMSS            <td>
+ *         <tr><td> +/-YYYYMMDDTHHMM              <td>
+ *         <tr><td> +/-YYYYMMDDTHH                <td> 
+ *         <tr><td> +/-YYYYMMDD                   <td>
+ *         </table>
+ *
+ *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
  *
  * @param  dts
  *         A pointer to char. The string should contain parameters with which DateTime is created.
- *	   A string literal can be accepted.
- *	   Strings of the following form are valid:
- *	
- *	   Extended Format:
- *		+/-([Y]+)-MM-DDTHH:MM:SS.SSS  <[Y]+ stands for year can be of any char length (>= 1) 
- *							but must be in range: [MIN allowed year, MAX allowed year]. Sign can be +/- or '' aliasing +.  *						      Also,  .SSS can be of length 1-3>
- *
- *		+/-([Y]+)-MM-DDTHH:MM:SS
- *		+/-([Y]+)-MM-DDTHH:MM
- *		+/-([Y]+)-MM-DDTHH
- *		+/-([Y]+)-MM-DD
- *		+/-([Y]+)-MM
- *         
- *	   Basic Format:
- *         	+/-YYYYMMDDTHHMMSS.SSS < Note that Year is 4 char long. Sign can be +/- or '' aliasing +. Also,  .SSS can be of length 1-3>
- *	   	+/-YYYYMMDDTHHMMSS
- *	   	+/-YYYYMMDDTHHMM
- *	   	+/-YYYYMMDDTHH
- *	   	+/-YYYYMMDD
- *         
- *   
- *
- *         In essence, strings follow the guidelines in ISO8601 standard (but do not support all formats).
+ *         A string literal can be accepted.
  *
  * @return dt
  *         A pointer to a filled datetime. 
@@ -84,15 +90,15 @@ newDateTime(const char* dts)
           return NULL ;
         }
 
-      dt->date.year 	= isoDt->year;
-      dt->date.month 	= isoDt->month;
-      dt->date.day 	= isoDt->day;
-      dt->time.hour 	= isoDt->hour;
-      dt->time.minute	= isoDt->minute;
-      dt->time.second	= isoDt->second;
-      dt->time.ms	= isoDt->ms;
+      dt->date.year     = isoDt->year;
+      dt->date.month    = isoDt->month;
+      dt->date.day      = isoDt->day;
+      dt->time.hour     = isoDt->hour;
+      dt->time.minute   = isoDt->minute;
+      dt->time.second   = isoDt->second;
+      dt->time.ms       = isoDt->ms;
 
-      //Cleanup.	
+      //Cleanup.        
       deallocate_iso8601_datetime(isoDt);
     
       return dt;
@@ -195,7 +201,7 @@ deallocateDateTime(struct _datetime* dt)
  *
  * @return boolean
  *         if (dt1 > dt2), return greater_than. If (dt1 == dt2), return equal_to. If (dt1 < dt2), return less_than. 
- *	   Return compare_error indicating error.
+ *         Return compare_error indicating error.
  */
 
 compare_return_val
@@ -315,13 +321,13 @@ replaceDatetime(struct _datetime* dtsrc, struct _datetime* dtdest)
 {
   if ((dtdest != NULL) && (dtsrc != NULL)){
 
-  dtdest->date.year 	= dtsrc->date.year;
-  dtdest->date.month 	= dtsrc->date.month;
-  dtdest->date.day 	= dtsrc->date.day;
-  dtdest->time.hour 	= dtsrc->time.hour;
-  dtdest->time.minute 	= dtsrc->time.minute;
-  dtdest->time.second 	= dtsrc->time.second;
-  dtdest->time.ms 	= dtsrc->time.ms;
+  dtdest->date.year     = dtsrc->date.year;
+  dtdest->date.month    = dtsrc->date.month;
+  dtdest->date.day      = dtsrc->date.day;
+  dtdest->time.hour     = dtsrc->time.hour;
+  dtdest->time.minute   = dtsrc->time.minute;
+  dtdest->time.second   = dtsrc->time.second;
+  dtdest->time.ms       = dtsrc->time.ms;
 
   return dtdest;
 }
@@ -375,15 +381,15 @@ convertDateToDateTime(struct _date* d, struct _datetime* dt_return)
 {
   if ((d != NULL) && (dt_return != NULL)){
 
-    dt_return->date.year 	= d->year;
-    dt_return->date.month 	= d->month;
-    dt_return->date.day 	= d->day;
+    dt_return->date.year        = d->year;
+    dt_return->date.month       = d->month;
+    dt_return->date.day         = d->day;
 
     /* Add dummy time. */
-    dt_return->time.hour 	= 0;
-    dt_return->time.minute 	= 0;
-    dt_return->time.second 	= 0;
-    dt_return->time.ms 		= 0;
+    dt_return->time.hour        = 0;
+    dt_return->time.minute      = 0;
+    dt_return->time.second      = 0;
+    dt_return->time.ms          = 0;
 
     return dt_return;
   }
@@ -429,6 +435,7 @@ convertDateTimeToDate(struct _datetime* dt, struct _date* d_return)
     return NULL;
 }
 
+/*! \endcond */
 
 /**
  * @brief Get the 'day-of-year' value of a DateTime.
@@ -460,24 +467,24 @@ getDayOfYearFromDateTime(struct _datetime* dt)
         {
           if (testYearIsLeapYear(dt->date.year))
             {
-	      /* Leap year. */
+              /* Leap year. */
               doy = nofDaysAfterARGMonthsInLeapYear[dt->date.month - 1] + dt->date.day;
             }
           else
             {
-	      /* Non-leap year. */
+              /* Non-leap year. */
               doy = nofDaysAfterARGMonthsInNonLeapYear[dt->date.month - 1] + dt->date.day;
             }
 
         }
       else if (ct == YEAR_OF_365_DAYS)
         {
-	  /* Non-leap year characteristics. */
+          /* Non-leap year characteristics. */
           doy = nofDaysAfterARGMonthsInNonLeapYear[dt->date.month - 1] + dt->date.day;
         }
       else if (ct == YEAR_OF_360_DAYS)
         {
-	  /* Each month has 30 days. */
+          /* Each month has 30 days. */
           doy = (dt->date.month - 1) * NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360 + dt->date.day;
         }
 
@@ -519,24 +526,24 @@ getNoOfDaysInMonthDateTime(struct _datetime* dt)
         {
           if (testYearIsLeapYear(dt->date.year))
             {
-	      /* Leap year. */
+              /* Leap year. */
               nod = nofDaysAfterARGMonthsInLeapYear[dt->date.month] - nofDaysAfterARGMonthsInLeapYear[dt->date.month - 1];
             }
           else
             {
-	      /* Non leap year. */
+              /* Non leap year. */
               nod = nofDaysAfterARGMonthsInNonLeapYear[dt->date.month] - nofDaysAfterARGMonthsInNonLeapYear[dt->date.month - 1];
             }
 
         }
       else if (ct == YEAR_OF_365_DAYS)
         {
-	  /* Non-leap year. */
+          /* Non-leap year. */
           nod = nofDaysAfterARGMonthsInNonLeapYear[dt->date.month] - nofDaysAfterARGMonthsInNonLeapYear[dt->date.month - 1];
         }
       else if (ct == YEAR_OF_360_DAYS)
         {
-	  /* Each month has 30 days. */
+          /* Each month has 30 days. */
           nod = NO_OF_DAYS_IN_A_MONTH_FOR_CAL_TYPE360;
         }
 
@@ -576,23 +583,23 @@ getNoOfDaysInYearDateTime(struct _datetime* dt)
         {
           if (testYearIsLeapYear(dt->date.year))
             {
-	      /* Leap year. */
+              /* Leap year. */
               nod = NO_OF_DAYS_IN_A_LEAP_YEAR;
             }
           else
             {
-	      /* Non leap year. */
+              /* Non leap year. */
               nod = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
         }
       else if (ct == YEAR_OF_365_DAYS)
         {
-	  /* Non Leap year. */
+          /* Non Leap year. */
           nod = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
         }
       else if (ct == YEAR_OF_360_DAYS)
         {
-	  /* Year has 360 days. */
+          /* Year has 360 days. */
           nod = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE360;
         }
 
@@ -617,11 +624,11 @@ int64_t
 getNoOfSecondsElapsedInMonthDateTime(struct _datetime* dt)
 {
   if ( dt != NULL )
-    return (	(dt->date.day-1) 	* (NO_OF_MS_IN_A_DAY / NO_OF_MS_IN_A_SECOND) 
-		+ dt->time.hour 	* (NO_OF_MS_IN_A_HOUR / NO_OF_MS_IN_A_SECOND) 
-		+ dt->time.minute 	* (NO_OF_MS_IN_A_MINUTE / NO_OF_MS_IN_A_SECOND) 
-		+ dt->time.second
-	   );
+    return (    (dt->date.day-1)        * (NO_OF_MS_IN_A_DAY / NO_OF_MS_IN_A_SECOND) 
+                + dt->time.hour         * (NO_OF_MS_IN_A_HOUR / NO_OF_MS_IN_A_SECOND) 
+                + dt->time.minute       * (NO_OF_MS_IN_A_MINUTE / NO_OF_MS_IN_A_SECOND) 
+                + dt->time.second
+           );
   else
     return -1;
 }
@@ -641,10 +648,10 @@ int
 getNoOfSecondsElapsedInDayDateTime(struct _datetime* dt)
 {
   if ( dt != NULL )
-    return  (	  dt->time.hour 	* (NO_OF_MS_IN_A_HOUR / NO_OF_MS_IN_A_SECOND) 
-		+ dt->time.minute 	* (NO_OF_MS_IN_A_MINUTE / NO_OF_MS_IN_A_SECOND) 
-		+ dt->time.second
-	    );
+    return  (     dt->time.hour         * (NO_OF_MS_IN_A_HOUR / NO_OF_MS_IN_A_SECOND) 
+                + dt->time.minute       * (NO_OF_MS_IN_A_MINUTE / NO_OF_MS_IN_A_SECOND) 
+                + dt->time.second
+            );
   else
     return -1;
 }
@@ -753,12 +760,12 @@ datetimeToBasicString(struct _datetime* dt, char* toStr)
 
     if (dt->date.year < 0)
       snprintf(toStr,MAX_DATETIME_STR_LEN,"% 05d%02d%02dT%02d%02d%02d.%03d",
-      			(int)dt->date.year, dt->date.month, dt->date.day,
-      			dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms); //TODO on LUIS: Should we block when year is > 9999 format?
+                        (int)dt->date.year, dt->date.month, dt->date.day,
+                        dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms); //TODO on LUIS: Should we block when year is > 9999 format?
     else
       snprintf(toStr,MAX_DATETIME_STR_LEN,"%04d%02d%02dT%02d%02d%02d.%03d",
-      			(int)dt->date.year, dt->date.month, dt->date.day,
-			dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms);
+                        (int)dt->date.year, dt->date.month, dt->date.day,
+                        dt->time.hour, dt->time.minute, dt->time.second, dt->time.ms);
 
   return toStr;
 }
@@ -799,18 +806,18 @@ datetimeToPosixString(struct _datetime* dt, char* toStr, char* fmtString)
         return NULL;
       }
     else if ( 
-		(	(dt->date.year == POSIXSTRING_YEAR_LOWER_BOUND) 
-			&& 
-			(dt->date.month < POSIXSTRING_MONTH_LOWER_BOUND)
-		) 
-		||  
-		(	(dt->date.year == POSIXSTRING_YEAR_LOWER_BOUND) 
-			&& 
-			(dt->date.month == POSIXSTRING_MONTH_LOWER_BOUND) 
-			&& 	
-			(dt->date.day <POSIXSTRING_DAY_LOWER_BOUND) 
-		) 
-	    )
+                (       (dt->date.year == POSIXSTRING_YEAR_LOWER_BOUND) 
+                        && 
+                        (dt->date.month < POSIXSTRING_MONTH_LOWER_BOUND)
+                ) 
+                ||  
+                (       (dt->date.year == POSIXSTRING_YEAR_LOWER_BOUND) 
+                        && 
+                        (dt->date.month == POSIXSTRING_MONTH_LOWER_BOUND) 
+                        &&      
+                        (dt->date.day <POSIXSTRING_DAY_LOWER_BOUND) 
+                ) 
+            )
       {
         return NULL;
       }

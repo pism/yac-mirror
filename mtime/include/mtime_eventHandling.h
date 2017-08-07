@@ -94,6 +94,8 @@ struct _event
   struct _timedelta*            eventInterval;               ///< TimeDelta between succesive triggers. MUST be specified.
   struct _timedelta*            eventOffset;                 ///< Shift eventReferenceDateTime by 'eventOffset' . Can be NULL; stays a NULL pointer: Logically 0.
 
+  bool                          neverTriggerEvent;           ///< for cases an event is set by an interval of 0
+  
   bool                          triggerCurrentEvent;         ///< is this event active?
 
   bool                          nextEventIsFirst;            ///< Is the next scheduled event the first to be triggered?
@@ -125,13 +127,13 @@ bool
 isCurrentEventActive(struct _event* e, struct _datetime* current_dt, struct _timedelta* plus_slack, struct _timedelta* minus_slack);
 
 bool
-iseventNextInNextDays(struct _event* e);
+iseventNextInNextDay(struct _event* e);
 
 bool
-iseventNextInNextMonths(struct _event* e);
+iseventNextInNextMonth(struct _event* e);
 
 bool
-iseventNextInNextYears(struct _event* e);
+iseventNextInNextYear(struct _event* e);
 
 char*
 eventToString(struct _event* e, char* string);

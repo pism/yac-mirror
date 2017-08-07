@@ -167,7 +167,8 @@ getEventGroupName(struct _eventGroup* eg, char* gname)
 {
   if ((eg != NULL) && (gname != NULL))
     {
-      strncpy(gname,eg->eventGroupName,MAX_GROUPNAME_STR_LEN);
+      strncpy(gname, eg->eventGroupName, MAX_GROUPNAME_STR_LEN-1);
+      gname[MAX_GROUPNAME_STR_LEN-1] = '\0';
       return gname;
     }
   else
@@ -285,11 +286,36 @@ newEvent(const char* _en,
       e->eventLastDateTime = NULL; // Logically equivalent to Inf.
     } 
 
-
   /* _eventInterval must be defined. */
   e->eventInterval = newTimeDelta(_eventInterval);
   if (e->eventInterval == NULL)
     goto cleanup_and_exit;
+
+  if (e->eventInterval->year == 0 && e->eventInterval->month == 0 && e->eventInterval->day == 0
+      && e->eventInterval->hour == 0 && e->eventInterval->minute == 0 && e->eventInterval->second == 0 && e->eventInterval->ms == 0)
+    {
+      e->neverTriggerEvent   = true;
+      
+      e->triggerCurrentEvent = false;
+
+      e->nextEventIsFirst    = false;
+      e->lastEventWasFinal   = false;
+      
+      e->eventisFirstInDay   = false;
+      e->eventisFirstInMonth = false;
+      e->eventisFirstInYear  = false;
+      e->eventisLastInDay    = false;
+      e->eventisLastInMonth  = false;
+      e->eventisLastInYear   = false;
+
+      /* Removed to prevent segfaults ... deallocateTimeDelta(e->eventInterval); */
+      
+      e->eventOffset = NULL;      
+      e->triggeredPreviousEventDateTime = NULL;
+      e->triggerNextEventDateTime = NULL;
+
+      return e;
+    }
 
   if (_eventOffset)
     {
@@ -314,6 +340,8 @@ newEvent(const char* _en,
     goto cleanup_and_exit;
 
   /* Init the Flags. */
+  e->neverTriggerEvent          = false;
+  
   e->triggerCurrentEvent 	= false;
 
   e->nextEventIsFirst 		= true;
@@ -443,11 +471,38 @@ newEventWithDataType(const char* _en,
       e->eventLastDateTime = NULL; // Logically equivalent to Inf.
 
 
+  if (_eventInterval->year == 0 && _eventInterval->month == 0 && _eventInterval->day == 0
+      && _eventInterval->hour == 0 && _eventInterval->minute == 0 && _eventInterval->second == 0 && _eventInterval->ms == 0)
+    {
+      e->neverTriggerEvent   = true;
+      
+      e->triggerCurrentEvent = false;
+
+      e->nextEventIsFirst    = false;
+      e->lastEventWasFinal   = false;
+      
+      e->eventisFirstInDay   = false;
+      e->eventisFirstInMonth = false;
+      e->eventisFirstInYear  = false;
+      e->eventisLastInDay    = false;
+      e->eventisLastInMonth  = false;
+      e->eventisLastInYear   = false;
+
+      /* Added to prevent segfaults ... */
+      e->eventInterval = constructAndCopyTimeDelta(_eventInterval);      
+      e->eventOffset = NULL;      
+      e->triggeredPreviousEventDateTime = NULL;
+      e->triggerNextEventDateTime = NULL;
+
+      return e;
+    }
+  
   /* _eventInterval must be defined. */
   e->eventInterval = constructAndCopyTimeDelta(_eventInterval);
   if (e->eventInterval == NULL)
     goto cleanup_and_exit;
 
+  
   /* Event trigger offset. */
   if (_eventOffset)
     e->eventOffset = constructAndCopyTimeDelta(_eventOffset);
@@ -468,6 +523,8 @@ newEventWithDataType(const char* _en,
     goto cleanup_and_exit;
 
   /* Init the Flags. */
+  e->neverTriggerEvent          = false;
+
   e->triggerCurrentEvent 	= false;
 
   e->nextEventIsFirst 		= true;
@@ -657,7 +714,12 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
   
   if ((event != NULL ) && (current_dt != NULL)) { // allowed slacks can be NULL.
     
-    /* If Event has been triggered for a datetime and checkd once again return that state */
+    if (event->neverTriggerEvent)
+      {
+        return false;
+      }
+
+    /* If Event has been triggered for a datetime and checked once again return that state */
     
     if (event->eventsLastEvaluationDateTime != NULL)
       {
@@ -711,15 +773,15 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 	
 	/* If the event being triggred is the first event to be triggered, it is all of FirstIn*  */
 	/* If previous triggered event had a different day/month/year, this event must be FirstIn* */
-	if( (event->nextEventIsFirst == true) || (iseventNextInNextDays(event) == true))
+	if( (event->nextEventIsFirst == true) || (iseventNextInNextDay(event) == true))
 	  {
 	    event->eventisFirstInDay = true;
 	  }
-	if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonths(event) == true))
+	if( (event->nextEventIsFirst == true)  || (iseventNextInNextMonth(event) == true))
 	  {
 	    event->eventisFirstInMonth = true;
 	  }
-	if( (event->nextEventIsFirst == true)  || (iseventNextInNextYears(event) == true))
+	if( (event->nextEventIsFirst == true)  || (iseventNextInNextYear(event) == true))
 	  {
 	    event->eventisFirstInYear = true;
 	  }
@@ -765,7 +827,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 		(cmp_val_flag == greater_than)
 		) 
 	    || 
-	    (iseventNextInNextDays(event) == true)
+	    (iseventNextInNextDay(event) == true)
 	    )
 	  {
 	    event->eventisLastInDay = true;
@@ -777,7 +839,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 	     (cmp_val_flag == greater_than)
 	     )
 	   ||
-	   (iseventNextInNextMonths(event) == true))
+	   (iseventNextInNextMonth(event) == true))
 	  {
 	    event->eventisLastInMonth = true;
 	  }
@@ -788,7 +850,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 	      (cmp_val_flag == greater_than)
               )
 	    || 
-	    (iseventNextInNextYears(event) == true))
+	    (iseventNextInNextYear(event) == true))
 	  {
 	    event->eventisLastInYear = true;
 	  }
@@ -816,7 +878,7 @@ isCurrentEventActive(struct _event* event, struct _datetime* current_dt, struct 
 
 /* Is next event in next day(s) of previous event. */
 bool
-iseventNextInNextDays(struct _event* e)
+iseventNextInNextDay(struct _event* e)
 {
   if( e != NULL )
     {
@@ -848,7 +910,7 @@ iseventNextInNextDays(struct _event* e)
 
 /* Is next event in next month(s) of previous event. */
 bool
-iseventNextInNextMonths(struct _event* e)
+iseventNextInNextMonth(struct _event* e)
 {
   if( e != NULL )
     {
@@ -882,7 +944,7 @@ iseventNextInNextMonths(struct _event* e)
 
 /* Is next event in next year(s) of previous event. */
 bool
-iseventNextInNextYears(struct _event* e)
+iseventNextInNextYear(struct _event* e)
 {
   if( e != NULL )
     {
@@ -963,7 +1025,7 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
 {
   if ((start_dt != NULL) && (timestep != NULL) && (ref_dt != NULL) && (first_trigger_dt != NULL) ) //offset can be NULL.
     { 
-      
+
       if (timestep->year != 0 && timestep->month == 0 && timestep->day == 0
           && timestep->hour == 0 && timestep->minute == 0 && timestep->second == 0 && timestep->ms == 0)
         {
@@ -973,14 +1035,21 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
           struct _datetime *anchor = constructAndCopyDateTime(ref_dt);
           addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place. 
           
-          /* Determine difference between anchor and start year */
-          int64_t differenceOfYears = start_dt->date.year - anchor->date.year; // result always >= 0.
-          int64_t yearsToAdd = differenceOfYears % timestep->year;
+	  if (compareDatetime(anchor, start_dt) == greater_than)
+	    {
+	      replaceDatetime(anchor, first_trigger_dt);
+	    }
+	  else
+	    {
+	      /* Determine difference between anchor and start year */
+	      int64_t differenceOfYears = start_dt->date.year - anchor->date.year; // result always >= 0.
+	      int64_t yearsToAdd = differenceOfYears % timestep->year;
           
-          /* We only need to update the year */
-          replaceDatetime(start_dt, first_trigger_dt);
-          first_trigger_dt->date.year += yearsToAdd;
-          
+	      /* We only need to update the year */
+	      replaceDatetime(anchor, first_trigger_dt);
+	      first_trigger_dt->date.year += yearsToAdd;
+	    }
+	      
           /* Cleanup. */
           deallocateDateTime(anchor);
 
@@ -992,22 +1061,29 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
                && timestep->hour == 0 && timestep->minute == 0 && timestep->second == 0 && timestep->ms == 0)
         {
           /* NOTE: months only is again a trivial case. */
-                    
+
           /* Get anchor. ref + offset is the real anchor. */
           struct _datetime *anchor = constructAndCopyDateTime(ref_dt);
           addTimeDeltaToDateTime(ref_dt, offset, anchor); // Note: If offset is null, no addition takes place. 
-          
-          /* Determine difference between anchor and start in months */
-          int differenceOfMonths = 12*(start_dt->date.year - anchor->date.year) + start_dt->date.month - anchor->date.month;
-          
-          int yearsToAdd = differenceOfMonths / 12;
-          int monthsToAdd = differenceOfMonths % timestep->month;
-          
-          /* We only need to update the year */
-          replaceDatetime(anchor, first_trigger_dt);
-          first_trigger_dt->date.year += yearsToAdd;
-          first_trigger_dt->date.month += monthsToAdd;
 
+	  if (compareDatetime(anchor, start_dt) == greater_than)
+	    {
+	      replaceDatetime(anchor, first_trigger_dt);
+	    }
+	  else
+	    {
+	      /* Determine difference between anchor and start in months */
+	      int differenceOfMonths = 12*(start_dt->date.year - anchor->date.year) + start_dt->date.month - anchor->date.month;
+
+	      int yearsToAdd = differenceOfMonths / 12;
+	      int monthsToAdd = differenceOfMonths % timestep->month;
+
+	      /* We only need to update the year and month */
+	      replaceDatetime(anchor, first_trigger_dt);
+	      first_trigger_dt->date.year += yearsToAdd;
+	      first_trigger_dt->date.month += monthsToAdd;
+	    }
+	      
           /* Cleanup. */
           deallocateDateTime(anchor);
 
@@ -1224,7 +1300,6 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
           deallocateJulianDelta(timestep_fastfwd_jd);
           deallocateJulianDelta(timestep_fastbkw_jd);
           
-          
           /* And return. */
           return first_trigger_dt;
         }
@@ -1245,7 +1320,7 @@ getEventFirstTriggerDateTime(struct _datetime* start_dt, struct _timedelta* time
           
           /* Cleanup. */
           deallocateDateTime(anchor);
-          
+
           /* And return. */
           return first_trigger_dt;          
         }
@@ -1358,7 +1433,7 @@ getEventName(struct _event* e, char* ename)
   if ((e != NULL) && (ename != NULL))
     {
       strncpy(ename, e->eventName, MAX_EVENTNAME_STR_LEN-1);
-      ename[MAX_EVENTNAME_STR_LEN] = '\0';
+      ename[MAX_EVENTNAME_STR_LEN-1] = '\0';
       return ename;
     }
   else
