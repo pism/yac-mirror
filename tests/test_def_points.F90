@@ -40,7 +40,8 @@ program test_def_points
                                 yac_fdef_subdomain, &
                                 yac_fdef_elements,  &
                                 yac_fdef_points,    &
-                                CELL, YAC_MAX_CHARLEN
+                                YAC_LOCATION_CELL,  &
+                                YAC_MAX_CHARLEN
 
   implicit none
 
@@ -131,7 +132,7 @@ program test_def_points
 
   call start_test("def_points")
 
-  location = CELL ! one point per cell
+  location = YAC_LOCATION_CELL ! one point per cell
 
   x_points(1) =   0.0
   y_points(1) =   0.5

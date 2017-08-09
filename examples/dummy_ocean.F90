@@ -11,7 +11,7 @@ PROGRAM dummy_ocean
        &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
        &                       yac_ffinalize, yac_fput, yac_fget,           &
        &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       CELL
+       &                       YAC_LOCATION_CELL
 
   IMPLICIT NONE
 
@@ -136,7 +136,7 @@ PROGRAM dummy_ocean
   CALL yac_fdef_points (           &
        & subdomain_id,             &
        & nbr_cells,                &
-       & CELL,                     &
+       & YAC_LOCATION_CELL,        &
        & buffer_lon,               &
        & buffer_lat,               &
        & cell_point_ids(1) )
@@ -153,7 +153,7 @@ PROGRAM dummy_ocean
   CALL yac_fdef_index_location (   &
        & subdomain_id,             &
        & nbr_cells,                &
-       & CELL,                     &
+       & YAC_LOCATION_CELL,        &
        & glb_index,                &
        & owner_local )
 

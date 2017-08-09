@@ -81,17 +81,16 @@ module mo_yac_finterface
 
   integer, parameter :: YAC_MAX_CHARLEN = 132
 
+
   !----------------------------------------------------------------------
   !>
   !!   Point types (see also points.h)
   !!
   !----------------------------------------------------------------------
 
-  enum, bind(c)
-   enumerator :: CELL   = 0
-   enumerator :: CORNER = 1
-   enumerator :: EDGE   = 2
-  end enum
+  integer, parameter :: YAC_LOCATION_CELL = 0
+  integer, parameter :: YAC_LOCATION_CORNER = 1
+  integer, parameter :: YAC_LOCATION_EDGE = 2
 
   !----------------------------------------------------------------------
   !>

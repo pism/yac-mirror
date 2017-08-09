@@ -16,7 +16,7 @@ PROGRAM dummy_atmosphere
        &                       yac_fget_role_of_field,                      &
        &                       yac_fget_field_name_from_id,                 &
        &                       yac_fget_field_id_from_name,                 &
-       &                       yac_abort_message, CELL
+       &                       yac_abort_message, YAC_LOCATION_CELL
 
   IMPLICIT NONE
 
@@ -144,7 +144,7 @@ PROGRAM dummy_atmosphere
   CALL yac_fdef_points (           &
        & subdomain_id,             &
        & nbr_cells,                &
-       & CELL,                     &
+       & YAC_LOCATION_CELL,        &
        & buffer_lon,               &
        & buffer_lat,               &
        & cell_point_ids(1) )
@@ -161,7 +161,7 @@ PROGRAM dummy_atmosphere
   CALL yac_fdef_index_location (   &
        & subdomain_id,             &
        & nbr_cells,                &
-       & CELL,                     &
+       & YAC_LOCATION_CELL,        &
        & glb_index,                &
        & owner_local )
 

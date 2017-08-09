@@ -172,7 +172,9 @@ void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates
  *                                  the source points, that build the source cell into
  *                                  which the respective target point falls
  * @param[in]  points               point set to be used for the search
- *                                  (points can have location type CELL or CORNER)
+ *                                  (points can have location type
+ *                                   \ref YAC_LOCATION_CELL or
+ *                                   \ref YAC_LOCATION_CORNER)
  * @see global_search_new
  */
 void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates,

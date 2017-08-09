@@ -8,7 +8,7 @@ PROGRAM dummy_io
        &                       yac_fdef_elements, yac_fdef_points, &
        &                       yac_fdef_mask, yac_fdef_field,      &
        &                       yac_fsearch, yac_ffinalize,         &
-       &                       CELL
+       &                       YAC_LOCATION_CELL
 
   IMPLICIT NONE
 
@@ -143,7 +143,7 @@ PROGRAM dummy_io
      CALL yac_fdef_points (           &
           & subdomain_id,             &
           & nbr_cells,                &
-          & CELL,                     &
+          & YAC_LOCATION_CELL,        &
           & buffer_lon,               &
           & buffer_lat,               &
           & cell_point_ids(igrid) )
@@ -160,7 +160,7 @@ PROGRAM dummy_io
      CALL yac_fdef_index_location (   &
           & subdomain_id,             &
           & nbr_cells,                &
-          & CELL,                     &
+          & YAC_LOCATION_CELL,        &
           & glb_index,                &
           & owner_local )
 
