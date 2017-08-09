@@ -176,12 +176,13 @@ particular cell.
 
 If data do not represent values of the complete cell it is possible to
 define sets of points for each subdomain. Here we specify points at
-some location inside of a cell (location = 0, see \ref points.h)
+some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
+\ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE)
 
 \code
   int nbr_points[2];
 
-  int location;
+  int location = YAC_LOCATION_CELL;
   int point_id;
 
   double x_points;
@@ -192,8 +193,6 @@ some location inside of a cell (location = 0, see \ref points.h)
 
   x_points = malloc ( nbr_points[0] * sizeof(*x_points) );
   y_points = malloc ( nbr_points[1] * sizeof(*y_points) );
-
-  ...
 
   yac_cdef_points_reg2d ( subdomain_id,
                           nbr_points,
@@ -233,7 +232,7 @@ to the calling process are flag with -1.
 
   yac_cdef_index_location ( subdomain_id,
                             nbr_cells,
-                            CELL,
+                            YAC_LOCATION_CELL,
                             global_index,
                             owner_local );
 \endcode
@@ -667,22 +666,22 @@ particular cell.
 
 If data do not represent values of the complete cell it is possible to
 define sets of points for each subdomain. Here we specify points at
-some location inside of a cell (location = 0, see \ref points.h)
+some location inside of a cell (location can be \ref YAC_LOCATION_CELL,
+\ref YAC_LOCATION_CORNER, or \ref YAC_LOCATION_EDGE)
 
 \code
   INTEGER, PARAMETER :: nbr_points = 5
 
-  INTEGER, PARAMETER :: CELL = 0
   INTEGER            :: point_id
 
   DOUBLE PRECISION   :: x_points(nbr_points)
   DOUBLE PRECISION   :: y_points(nbr_points)
 
-  CALL yac_fdef_points ( subdomain_id, &       ! [IN]
-                         nbr_points,   &       ! [IN]
-                         CELL,         &       ! [IN]
-                         x_points,     &       ! [IN]
-                         y_points,     &       ! [IN]
+  CALL yac_fdef_points ( subdomain_id,      &  ! [IN]
+                         nbr_points,        &  ! [IN]
+                         YAC_LOCATION_CELL, &  ! [IN]
+                         x_points,          &  ! [IN]
+                         y_points,          &  ! [IN]
                          point_id )            ! [OUT]
 \endcode
 
@@ -702,7 +701,7 @@ to the calling process are flag with -1.
   CALL yac_fdef_index_location (   &
        & subdomain_id,             &
        & nbr_cells,                &
-       & CELL,                     &
+       & YAC_LOCATION_CELL,        &
        & glb_index,                &
        & owner_local )
 \endcode
