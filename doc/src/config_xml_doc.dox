@@ -1,5 +1,5 @@
 /**
- * \page config_xml_example_doc Example on how to use XML routines from \ref config_xml.h
+ * \page config_xml_example_doc Example on how to use XML routines from config_xml.h
  *
  * If a %component's name is known and is present in the given coupling xml
  * file, more information about the %component can be retrieved by this name.

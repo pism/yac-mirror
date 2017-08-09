@@ -6,28 +6,28 @@
 
 - new features in user interface:
 
-  - couple_config now supports coupling of domains located on the same process
-  - extension of the user interface by yac_cdef_comps and yac_fdef_comps
-  - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1
-  - interface yac_fdef_field_nomask
+  - couple_config (\ref yac_setup_couple_config) now supports coupling of domains located on the same process
+  - extension of the user interface by \ref yac_cdef_comps and \ref yac_fdef_comps
+  - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1 (see <https://www.geosci-model-dev-discuss.net/gmd-2017-64/>)
+  - interface \ref yac_fdef_field_nomask
   - support of ISO format for time steps and coupling period
 
 - new internal features:
 
-  - point_sphere_part_search for optimised search in source point mapping (spmap) and n nearest neighbour (nnn)
+  - \ref point_sphere_part_search for optimised search in source point mapping (spmap) and n nearest neighbour (nnn)
   - interpolation plan type pointsum
   - interpolation plan type point for special case of 1 nearest neighbour
-  - yac_bsend now integrated into communicator_mpi to allow for waiting of bsends to be completed (results in performance improvements)
+  - \ref yac_comm_bsend now integrated into communicator_mpi to allow for waiting of bsends to be completed (results in performance improvements)
   - parallel reading of grid files especially required for high resolution grids like R02B11
   - experimental new interpolation methods smoothed patch recovery and source to target mapping
-  - yac_comm_isend and yac_comm_irecv
-  - yac_comm_check can now be used to pass on control to communication from time to time when processes a kept busy with huge but low-priority tasks, used in conserv, nnn, and patch.
+  - \ref yac_comm_isend and \ref yac_comm_irecv
+  - \ref yac_comm_check can now be used to pass on control to communication from time to time when processes a kept busy with huge but low-priority tasks, used in conserv, nnn, and patch.
   - DEBUG_TAGS prints tags and their associated strings
   - ATLAS is now supported by configure
   - component now contains information on good IO-processor count used for reading and writing weight files
-  - collective routine yac_get_unique_comm_tags as a replacement for yac_get_unique_comm_tag which was unsave to use
-  - constructor yac_global_search_all_local_new
-  - constructor yac_new_field_interpolation_gen_src_tgt_2
+  - collective routine \ref yac_get_unique_comm_tags as a replacement for yac_get_unique_comm_tag which was unsave to use
+  - constructor \ref yac_global_search_all_local_new
+  - constructor \ref yac_new_field_interpolation_gen_src_tgt_2
 
 - bug fixes:
 
