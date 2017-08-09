@@ -95,6 +95,7 @@ the ISO-C standard.</p>
    <dd>
         \ref yac_cinit                   <br />
         \ref yac_cdef_comp               <br />
+        \ref yac_cdef_comps              <br />
         \ref yac_cdef_datetime           <br />
         \ref yac_cget_localcomm          <br />
         \ref yac_cdef_subdomain          <br />
@@ -131,6 +132,7 @@ the ISO-C standard.</p>
    <dd>
         \ref yac_finit                                                         <br />
         \ref yac_fdef_comp                                                     <br />
+        \ref yac_fdef_comps                                                    <br />
         \ref yac_fdef_datetime                                                 <br />
         \ref yac_fget_localcomm                                                <br />
         \ref yac_fdef_subdomain                                                <br />

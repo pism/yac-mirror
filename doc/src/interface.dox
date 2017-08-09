@@ -1,8 +1,9 @@
 /**
- * \page cInterface The c interface (\ref yac_interface.h)
+ * \page cInterface The c interface (yac_interface.h)
    \tableofcontents
    - \ref yac_cinit
    - \ref yac_cdef_comp
+   - \ref yac_cdef_comps
    - \ref yac_cdef_datetime
    - \ref yac_cget_localcomm
    - \ref yac_cdef_subdomain
@@ -61,21 +62,30 @@ Both arguments are optional:
 
 \code
 
-  int const nbr_comps = ... ;
-  int * comp_ids;
-
-  comp_ids = malloc ( nbr_comps * sizeof (*comp_ids) );
-
+  int comp_id;
   char * comp_name = "dummy_atmosphere";
 
-  yac_cdef_comp_dummy ( comp_name, &comp_ids[0] );
+  yac_cdef_comp ( comp_name, &comp_id );
+
+\endcode
+
+\code
+
+  int const nbr_comps = ... ;
+  char const * comp_names[nbr_comps] = {
+    "component a",
+    "component b",
+    ...};
+  int comp_ids[nbr_comps];
+
+  yac_cdef_comps ( comp_names, nbr_comps, comp_ids );
 
 \endcode
 
 The components are identified by a unique component name. The returned
 comp_id is used in subsequent calls for further definitions for this
 particular component. It is possible to define more than one component
-per process. In this example we define only one component.
+per process.
 
 Once, all components have been defined, a local communicator can be
 retrieved for each component identified by its local comp ID.
@@ -475,10 +485,11 @@ call to yac_cfinalize.
 
 
 /**
- * \page FortranInterface The Fortran interface (\ref yac_finterface.f90 and \ref mo_yac_finterface.f90)
+ * \page FortranInterface The Fortran interface (yac_finterface.f90 and mo_yac_finterface.f90)
    \tableofcontents
    - \ref yac_finit
    - \ref yac_fdef_comp
+   - \ref yac_fdef_comps
    - \ref yac_fdef_datetime
    - \ref yac_fget_localcomm
    - \ref yac_fdef_subdomain
@@ -515,10 +526,10 @@ call to yac_cfinalize.
 
 
 \code
-  INTEGER, PARAMETER :: max_char_length = 132
+  INTEGER, PARAMETER :: YAC_MAX_CHARLEN = 132
 
-  CHARACTER(LEN=max_char_length) :: xml_filename
-  CHARACTER(LEN=max_char_length) :: xsd_filename
+  CHARACTER(LEN=YAC_MAX_CHARLEN) :: xml_filename
+  CHARACTER(LEN=YAC_MAX_CHARLEN) :: xsd_filename
   ...
   xml_filename = "coupling_aquaplanet.xml"
   xsd_filename = "coupling.xsd"
@@ -552,11 +563,22 @@ Both arguments are optional:
 
 \code
   INTEGER                        :: comp_id
-  CHARACTER(LEN=max_char_length) :: comp_name
+  CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_name
 
   comp_name = 'Ocean'
   CALL yac_fdef_comp ( comp_name,  &                 ! [IN]
                        comp_id )                     ! [OUT]
+\endcode
+
+\code
+  INTEGER                        :: comp_ids(2)
+  CHARACTER(LEN=YAC_MAX_CHARLEN) :: comp_names(2)
+
+  comp_names(1) = 'Ocean'
+  comp_names(2) = 'Atmosphere'
+  CALL yac_fdef_comp ( comp_names,  &                ! [IN]
+                       2,                            ! [IN]
+                       comp_ids )                    ! [OUT]
 \endcode
 
 The components are identified by a unique component name. The returned
@@ -597,7 +619,7 @@ grid
 \code
   INTEGER, PARAMETER             :: nbr_subdomains = ...
   INTEGER                        :: subdomain_ids(nbr_subdomains)
-  CHARACTER(LEN=max_char_length) :: grid_name
+  CHARACTER(LEN=YAC_MAX_CHARLEN) :: grid_name
 
   grid_name = 'CellGrid'
 
