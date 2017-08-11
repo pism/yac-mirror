@@ -1494,7 +1494,7 @@ get_unique_comm_tags_mpi(struct communicator * comm,
   char * min_unique_generator_string = malloc(unique_generator_string_len + 1);
   min_unique_generator_string[unique_generator_string_len] = '\0';
   mpi_err_handler(
-    MPI_Allreduce(unique_generator_string, min_unique_generator_string,
+    MPI_Allreduce( (void*) unique_generator_string, min_unique_generator_string,
                   unique_generator_string_len, MPI_CHAR, MPI_MIN,
                   mpi_comm->comm), mpi_comm->comm);
 
