@@ -67,9 +67,12 @@ struct comm_request_mpi {
   void (*free_request)(struct comm_request ** request);
 
   MPI_Request request;
-
-  unsigned request_is_free;
 };
+
+static struct comm_request_mpi ** restrict free_comm_requests_stack = NULL;
+unsigned free_comm_requests_stack_pos = (unsigned)-1;
+MPI_Request * restrict mpi_requests_buffer = NULL;
+unsigned max_num_comm_request_mpi = 0;
 
 struct indexed_strings {
   char const * str;
@@ -88,9 +91,6 @@ struct mpi_communicator {
    unsigned * message_indices;
    unsigned message_indices_size;
    unsigned num_open_messages;
-
-   struct comm_request_mpi ** requests;
-   unsigned requests_array_size;
 
    struct {
       char * identifier_string;
@@ -523,9 +523,6 @@ static struct communicator * mpi_comm_new_(MPI_Comm mpi_comm) {
       comm->rank = -1;
       comm->size = -1;
    }
-
-   comm->requests = NULL;
-   comm->requests_array_size = 0;
 
    comm->unique_tags = NULL;
    comm->num_unique_tags = 0;
@@ -1065,6 +1062,8 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
 
 static void free_comm_request_mpi(struct comm_request ** request) {
 
+  if (*request == COMM_REQUEST_NULL) return;
+
   struct comm_request_mpi * request_mpi = (struct comm_request_mpi *)*request;
 
   *request = COMM_REQUEST_NULL;
@@ -1072,46 +1071,37 @@ static void free_comm_request_mpi(struct comm_request ** request) {
   if (request_mpi->request != MPI_REQUEST_NULL)
     mpi_err_handler(MPI_Request_free(&(request_mpi->request)), MPI_COMM_WORLD);
 
-  request_mpi->request_is_free = 1;
+  free_comm_requests_stack[++free_comm_requests_stack_pos] = request_mpi;
 }
+
+#define MAX_NUM_COMM_REQUEST_MPI_INC (128)
 
 struct comm_request_mpi *
 get_free_comm_request_mpi(struct mpi_communicator * comm_mpi) {
 
-  unsigned request_idx;
-  for (request_idx = 0; request_idx < comm_mpi->requests_array_size;
-       ++request_idx)
-    if (((struct comm_request*)(comm_mpi->requests[request_idx]) ==
-         COMM_REQUEST_NULL) ||
-        (comm_mpi->requests[request_idx]->request_is_free))
-      break;
+  // if there was no free request
+  if (free_comm_requests_stack_pos == (unsigned)-1) {
 
-  if (request_idx == comm_mpi->requests_array_size) {
+    max_num_comm_request_mpi += MAX_NUM_COMM_REQUEST_MPI_INC;
+    free_comm_requests_stack = realloc(free_comm_requests_stack,
+                                       max_num_comm_request_mpi *
+                                       sizeof(*free_comm_requests_stack));
+    mpi_requests_buffer = realloc(mpi_requests_buffer,
+                                  max_num_comm_request_mpi *
+                                  sizeof(*mpi_requests_buffer));
 
-    unsigned tmp_requests_array_size = comm_mpi->requests_array_size;
-    comm_mpi->requests_array_size += 128;
-    comm_mpi->requests = realloc(comm_mpi->requests,
-                                 comm_mpi->requests_array_size *
-                                 sizeof(*(comm_mpi->requests)));
-    for (unsigned i = tmp_requests_array_size;
-         i < comm_mpi->requests_array_size; ++i)
-      comm_mpi->requests[i] = (struct comm_request_mpi*)COMM_REQUEST_NULL;
+    for (unsigned i = 0; i < MAX_NUM_COMM_REQUEST_MPI_INC; ++i) {
+      struct comm_request_mpi * request_mpi = malloc(1 * sizeof(*request_mpi));
+      request_mpi->waitall = comm_waitall_mpi;
+      request_mpi->free_request = free_comm_request_mpi;
+      free_comm_requests_stack[++free_comm_requests_stack_pos] = request_mpi;
+    }
   }
 
-  struct comm_request_mpi * request = comm_mpi->requests[request_idx];
-  if ((struct comm_request*)(comm_mpi->requests[request_idx]) ==
-      COMM_REQUEST_NULL) {
-    comm_mpi->requests[request_idx] =
-      malloc(1 * sizeof(**(comm_mpi->requests)));
-    comm_mpi->requests[request_idx]->waitall = comm_waitall_mpi;
-    comm_mpi->requests[request_idx]->free_request = free_comm_request_mpi;
-  }
-
-  comm_mpi->requests[request_idx]->request = MPI_REQUEST_NULL;
-  comm_mpi->requests[request_idx]->request_is_free = 0;
-
-  return comm_mpi->requests[request_idx];
+  return free_comm_requests_stack[free_comm_requests_stack_pos--];
 }
+
+#undef MAX_NUM_COMM_REQUEST_MPI_INC
 
 static void comm_isend_mpi(void const * send_buffer, unsigned count,
                            enum yac_comm_data_type data_type, unsigned dest,
@@ -1287,23 +1277,20 @@ static void comm_waitall_mpi(unsigned count, struct comm_request ** requests) {
   struct comm_request_mpi ** requests_mpi =
     (struct comm_request_mpi **)requests;
 
-  MPI_Request * array_of_requests = malloc(count * sizeof(*array_of_requests));
-
   unsigned valid_count = 0;
-  for (unsigned i = 0; i < count; ++i)
-    if (requests[i] != COMM_REQUEST_NULL)
-      array_of_requests[valid_count++] = requests_mpi[i]->request;
-
-  mpi_err_handler(MPI_Waitall(valid_count, array_of_requests,
-                              MPI_STATUSES_IGNORE), MPI_COMM_WORLD);
-
-  free(array_of_requests);
-
   for (unsigned i = 0; i < count; ++i) {
     if (requests[i] == COMM_REQUEST_NULL) continue;
-    requests_mpi[i]->request = MPI_REQUEST_NULL;
-    requests_mpi[i]->request_is_free = 1;
+
+    mpi_requests_buffer[valid_count++] = requests_mpi[i]->request;
+    free_comm_requests_stack[free_comm_requests_stack_pos + valid_count] =
+      requests_mpi[i];
+    requests[i] = COMM_REQUEST_NULL;
   }
+
+  free_comm_requests_stack_pos += valid_count;
+
+  mpi_err_handler(MPI_Waitall(valid_count, mpi_requests_buffer,
+                              MPI_STATUSES_IGNORE), MPI_COMM_WORLD);
 }
 
 static void cancel_recv_callback_message(unsigned message_idx) {
@@ -1742,13 +1729,6 @@ static void free_communicator_mpi(struct communicator * comm) {
          }
       }
    } while (flag);
-
-   comm_waitall_mpi(mpi_comm->requests_array_size,
-                    (struct comm_request**)mpi_comm->requests);
-   for (unsigned i = 0; i < mpi_comm->requests_array_size; ++i)
-      if (((struct comm_request**)mpi_comm->requests)[i] != COMM_REQUEST_NULL)
-         free(mpi_comm->requests[i]);
-   free(mpi_comm->requests);
 
    for (unsigned i = 0; i < mpi_comm->num_unique_tags; ++i)
       free(mpi_comm->unique_tags[i].identifier_string);
@@ -3230,6 +3210,11 @@ static void comm_finalize_mpi() {
    msg_prio_stack = NULL;
    msg_prio_stack_size = 0;
    curr_msg_prio_stack_pos = -1;
+
+   while(free_comm_requests_stack_pos != (unsigned)-1)
+     free(free_comm_requests_stack[free_comm_requests_stack_pos--]);
+   free(free_comm_requests_stack);
+   free(mpi_requests_buffer);
 
    for (unsigned i = 0; i < curr_num_bsend_buffers; ++i)
       free(bsend_buffers[i]);
