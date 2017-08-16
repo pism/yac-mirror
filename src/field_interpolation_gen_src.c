@@ -249,6 +249,13 @@ struct field_interpolation_gen_src {
    struct field_interpolation_data_src * interp_data;
 };
 
+struct put_buffers {
+
+  double ** buffer;
+  struct comm_request ** requests;
+  int collection_size;
+};
+
 struct field_interpolation_src {
 
    struct field_interpolation_vtable * vtable;
@@ -256,6 +263,11 @@ struct field_interpolation_src {
    struct field_interpolation_src_tags tags;
 
    struct field_interpolation_data_src * interp_data;
+
+   // buffers and communication requests used in the put operation
+   struct put_buffers * put_buffers;
+   unsigned put_buffers_array_size;
+   unsigned num_put_buffers;
 };
 
 struct temp_halo_search_data {
@@ -3925,10 +3937,58 @@ field_interpolation_gen_src_get_field_interpolation
     interp_src->vtable = &field_interpolation_src_mapping_on_tgt_vtable;
   interp_src->interp_data = interp_gen_src->interp_data;
   interp_src->interp_data->reference_counter++;
+  interp_src->put_buffers = NULL;
+  interp_src->put_buffers_array_size = 0;
+  interp_src->num_put_buffers = 0;
 
   interp_src->tags = interp_gen_src->put_get_tags;
 
   return (struct field_interpolation *)interp_src;
+}
+
+static struct put_buffers *
+get_put_buffers(struct field_interpolation_src * interp_src,
+                int collection_size) {
+
+  for (unsigned i = 0; i < interp_src->num_put_buffers; ++i) {
+
+    if (interp_src->put_buffers[i].collection_size == collection_size) {
+
+      // wait until potential previous put operation is finished
+      yac_comm_waitall(interp_src->interp_data->mapping_on.src.num_send_msgs,
+                       interp_src->put_buffers[i].requests);
+
+      return interp_src->put_buffers + i;
+    }
+  }
+
+  // no matching put buffers have been found
+
+  ENSURE_ARRAY_SIZE(interp_src->put_buffers, interp_src->put_buffers_array_size,
+                    interp_src->num_put_buffers + 1);
+
+  struct put_buffers * put_buffers =
+    interp_src->put_buffers + interp_src->num_put_buffers;
+  interp_src->num_put_buffers++;
+
+  put_buffers->buffer =
+    malloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
+           sizeof(*(put_buffers->buffer)));
+  put_buffers->requests =
+    malloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
+           sizeof(*(put_buffers->requests)));
+  put_buffers->collection_size = collection_size;
+
+  for (unsigned i = 0;
+       i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i) {
+    put_buffers->buffer[i] =
+      malloc(collection_size *
+             interp_src->interp_data->mapping_on.src.send_msgs[i].
+             num_send_points * sizeof(*(put_buffers->buffer[i])));
+    put_buffers->requests[i] = COMM_REQUEST_NULL;
+  }
+
+  return put_buffers;
 }
 
 static void
@@ -3963,15 +4023,10 @@ field_interpolation_src_put_mapping_on_src(
       else
          extended_data[0][i] = NULL;
 
-   double ** send_buffer =
-      malloc(interp_src->interp_data->mapping_on.src.num_send_msgs *
-             sizeof(*send_buffer));
+   struct put_buffers * put_buffers =
+      get_put_buffers(interp_src, collection_size);
 
-   for (i = 0; i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i)
-      send_buffer[i] =
-         malloc(collection_size *
-                interp_src->interp_data->mapping_on.src.send_msgs[i].
-                  num_send_points * sizeof(*(send_buffer[i])));
+   double ** restrict send_buffers = put_buffers->buffer;
 
    for (h = 0; h < collection_size; ++h) {
 
@@ -4008,7 +4063,7 @@ field_interpolation_src_put_mapping_on_src(
              interp_src->interp_data->mapping_on.src.send_msgs[i].num_send_points;
 
           for (j = 0; j < num_points_to_send; ++j)
-             send_buffer[i][h*num_points_to_send+j] =
+             send_buffers[i][h*num_points_to_send+j] =
                 interpolated_data[send_points[j]];
        }
    }
@@ -4022,16 +4077,13 @@ field_interpolation_src_put_mapping_on_src(
        if (interp_src->interp_data->mapping_on.src.send_msgs[i].
              num_send_points > 0) {
           yac_comm_bsend(
-             send_buffer[i], collection_size *
+             send_buffers[i], collection_size *
              interp_src->interp_data->mapping_on.src.send_msgs[i].
                num_send_points, COMM_DBLE,
              interp_src->interp_data->mapping_on.src.send_msgs[i].rank,
              interp_src->tags.put, interp_src->interp_data->comm);
        }
-       free(send_buffer[i]);
    }
-
-   free(send_buffer);
 
    for (i = 0; i < interp_src->interp_data->num_pointsets; ++i)
       free(extended_data[0][i]);
@@ -4165,6 +4217,20 @@ field_interpolation_src_delete(struct field_interpolation * interpolation) {
    struct field_interpolation_src * interp_src;
 
    interp_src = (struct field_interpolation_src *)interpolation;
+
+   for (unsigned i = 0; i < interp_src->num_put_buffers; ++i) {
+
+      yac_comm_waitall(
+        interp_src->interp_data->mapping_on.src.num_send_msgs,
+        interp_src->put_buffers[i].requests);
+
+      for (unsigned j = 0;
+           j < interp_src->interp_data->mapping_on.src.num_send_msgs; ++j)
+        free(interp_src->put_buffers[i].buffer[j]);
+      free(interp_src->put_buffers[i].buffer);
+      free(interp_src->put_buffers[i].requests);
+   }
+   free(interp_src->put_buffers);
 
    field_interpolation_data_src_delete(interp_src->interp_data);
 
