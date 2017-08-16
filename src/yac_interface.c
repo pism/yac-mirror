@@ -129,15 +129,7 @@ void yac_cfinalize () {
 
   /* free memory */
 
-  yac_free_couple_config();
-
-  int i;
-
-  for (i = 0; i < nbr_defined_components; ++i)
-    yac_component_delete(list_of_components[i]);
-  free(list_of_components);
-
-  for ( i = 0; i < nbr_defined_fields; ++ i ) {
+  for (int i = 0; i < nbr_defined_fields; ++ i ) {
     struct coupling_field * cpl_field = yac_unique_id_to_pointer(list_of_field_ids[i]);
     yac_coupling_field_delete ( cpl_field );
   }
@@ -146,7 +138,7 @@ void yac_cfinalize () {
   current_field_id_size = 0;
   list_of_field_ids = NULL;
 
-  for (i = 0; i < nbr_defined_domains; ++ i) {
+  for (int i = 0; i < nbr_defined_domains; ++ i) {
     yac_free_domain(list_of_domains[i]);
     free(list_of_domains[i]);
   }
@@ -155,7 +147,13 @@ void yac_cfinalize () {
   current_domains_size = 0;
   list_of_domains = NULL;
 
-  for (i = 0; i < nbr_defined_subdomains; ++i) {
+  yac_free_couple_config();
+
+  for (int i = 0; i < nbr_defined_components; ++i)
+    yac_component_delete(list_of_components[i]);
+  free(list_of_components);
+
+  for (int i = 0; i < nbr_defined_subdomains; ++i) {
     free(list_of_subdomains[i].corner.global_ids);
     free(list_of_subdomains[i].corner.global_ranks);
     free(list_of_subdomains[i].cell.global_ids);
@@ -172,7 +170,7 @@ void yac_cfinalize () {
   }
   free(list_of_subdomains);
 
-  for (i = 0; i < nbr_defined_points; ++i) {
+  for (int i = 0; i < nbr_defined_points; ++i) {
     free(list_of_points[i].x_points);
     free(list_of_points[i].y_points);
     yac_free_points(list_of_points[i].points);
@@ -183,7 +181,7 @@ void yac_cfinalize () {
   current_defined_points_size = 0;
   list_of_points = NULL;
 
-  for (i = 0; i < nbr_defined_masks; ++i) {
+  for (int i = 0; i < nbr_defined_masks; ++i) {
     yac_free_mask(list_of_masks[i]);
     free(list_of_masks[i]);
   }
