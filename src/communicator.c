@@ -180,23 +180,16 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag) {
 
 void yac_comm_waitall(unsigned count, struct comm_request ** requests) {
 
-   unsigned i;
-   for (i = 0; i < count; ++i) if (requests[i] != COMM_REQUEST_NULL) break;
-
-   if (i == count) return;
-
-   for (unsigned j = i + 1; j < count; ++j)
-      if ((requests[j] != COMM_REQUEST_NULL) &&
-          (requests[i]->waitall != requests[j]->waitall))
-         yac_internal_abort_message(
-            "ERROR: routine yac_comm_waitall waitall pointers do not match",
-            __FILE__, __LINE__);
-
-   if (requests[i]->waitall == NULL)
-      yac_internal_abort_message(
-         "ERROR: routine yac_comm_waitall not implemented", __FILE__, __LINE__);
-
-   return requests[i]->waitall(count, requests);
+   for (unsigned i = 0; i < count; ++i) {
+      if (requests[i] != COMM_REQUEST_NULL) {
+         if (requests[i]->waitall == NULL)
+            yac_internal_abort_message(
+               "ERROR: routine yac_comm_waitall not implemented",
+               __FILE__, __LINE__);
+         requests[i]->waitall(count, requests);
+         return;
+      }
+   }
 }
 
 void yac_comm_free_request(struct comm_request ** request) {
