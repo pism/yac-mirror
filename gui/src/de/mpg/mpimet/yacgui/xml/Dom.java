@@ -92,7 +92,6 @@ public class Dom {
 		public static final String AT_TARGET = "at_target";
 		
 		public static final String FILENAME = "filename";
-		public static final String YAC_LOCATION = "yac_location";
 		
 		public static final String DATE = "date";
 		public static final String TOOL = "tool";

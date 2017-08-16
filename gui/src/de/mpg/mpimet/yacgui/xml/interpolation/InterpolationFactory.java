@@ -6,7 +6,6 @@ import de.mpg.mpimet.yacgui.utils.Logger;
 import de.mpg.mpimet.yacgui.xml.Dom;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
 import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weighted;
-import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 
 /**
  * Definite the class of InterpolationFactory for loading current interpolations  
@@ -225,23 +224,13 @@ public class InterpolationFactory {
 	 */
 	private static UserFileInterpolation createUserFile(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 2);
+			checkAttributesSize(attributes, 1);
 			
 			String[] attribute1 = attributes.get(0);
 			checkAttributeLength(attribute1);
 			checkAttributeName(attribute1, Dom.Attribute.FILENAME);
-			
-			String[] attribute2 = attributes.get(1);
-			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.YAC_LOCATION);
-			
 			String filename = attribute1[1];
-
-			if (!YacLocation.isValidString(attribute2[1])) {
-				throw new IllegalArgumentException("YacLocation String is invalid");
-			}
-			YacLocation yacLocation = YacLocation.objectFromString(attribute2[1]);
-			return new UserFileInterpolation(filename, yacLocation);
+			return new UserFileInterpolation(filename);
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

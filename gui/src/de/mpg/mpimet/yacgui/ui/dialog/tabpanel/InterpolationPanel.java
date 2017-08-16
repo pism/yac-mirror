@@ -36,7 +36,6 @@ import de.mpg.mpimet.yacgui.xml.interpolation.NNearestNeighborInterpolation.Weig
 import de.mpg.mpimet.yacgui.xml.interpolation.PatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.SmoothedPatchRecoveryInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation;
-import de.mpg.mpimet.yacgui.xml.interpolation.UserFileInterpolation.YacLocation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Source2TargetMapInterpolation;
  
 
@@ -78,7 +77,6 @@ public class InterpolationPanel extends JPanel {
 	
 	//for user file
 	private static final String LABEL_FILE = "file: ";
-	private static final String LABEL_YAC_LOCATION = "YAC location: ";
 	
 	private static final int DEFAULT_SELECTED_INDEX = 0;
 
@@ -385,14 +383,6 @@ public class InterpolationPanel extends JPanel {
 			FilenamePanel filenamePanel = new FilenamePanel();
 			parametersPanel.add(filenamePanel);
 			parameterComponents.put(LABEL_FILE, filenamePanel);
-			
-			JPanel yacLocationPanel = new JPanel();
-			yacLocationPanel.add(new JLabel(LABEL_YAC_LOCATION));
-			JComboBox<String> yacLocationComboBox = new JComboBox<String>(new String[] {
-					YacLocation.CELL.toString(), YacLocation.EDGE.toString(), YacLocation.CORNER.toString()});
-			yacLocationPanel.add(yacLocationComboBox);
-			parameterComponents.put(LABEL_YAC_LOCATION, yacLocationComboBox);
-			parametersPanel.add(yacLocationPanel);
 			break;
 		case SOURCE2TARGET_MAP:
 			parametersPanel = new JPanel();
@@ -461,7 +451,7 @@ public class InterpolationPanel extends JPanel {
 		            DecimalFormat format = (DecimalFormat)nf;
 		            //set maximun fraction digits 5, like 0.00001, for the reason that more digits can not completely show in the field
 		            format.setMaximumFractionDigits(5);
-		            //Behaves as for RoundingMode.UP if the discarded fraction is ¡Ý 0.5
+		            //Behaves as for RoundingMode.UP if the discarded fraction is ï¿½ï¿½ 0.5
 		            format.setRoundingMode(RoundingMode.HALF_UP);
 		            InternationalFormatter formatter = new InternationalFormatter(format);
 		            //allow user to enter any inputs at first time no matter valid or not, check the validation when finish the edit of this field
@@ -557,11 +547,7 @@ public class InterpolationPanel extends JPanel {
 			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
 			String filename = userFileInterpolation.getFilename();
 			
-			filenamePanel.setFilename(filename);
-			
-			@SuppressWarnings("unchecked")
-			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
-			yacLocationComboBox.setSelectedItem(userFileInterpolation.getYacLocation().toString());
+			filenamePanel.setFilename(filename);			
 			break;
 		case SOURCE2TARGET_MAP:
 			Source2TargetMapInterpolation source2targetmap = (Source2TargetMapInterpolation) interpolation;
@@ -676,13 +662,8 @@ public class InterpolationPanel extends JPanel {
 		case USER_FILE:
 			FilenamePanel filenamePanel = (FilenamePanel) parameterComponents.get(LABEL_FILE);
 			String filePath = filenamePanel.getFilename();
-			
-			@SuppressWarnings("unchecked")
-			JComboBox<String> yacLocationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_YAC_LOCATION);
-			String yacLocationValue = (String) yacLocationComboBox.getSelectedItem();
-			
-			YacLocation yacLocation = YacLocation.objectFromString(yacLocationValue);
-			interpolation = new UserFileInterpolation(filePath, yacLocation);
+
+			interpolation = new UserFileInterpolation(filePath);
 			break;
 		case SOURCE2TARGET_MAP:
 //          no parameter 

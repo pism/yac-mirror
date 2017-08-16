@@ -144,7 +144,6 @@ struct transient {
           enum yac_interpolation_list type;
           char filename[MAX_FILE_NAME_LENGHT];
           unsigned io_proc_step;
-          enum yac_location location;
         } user_file;
         struct {
           enum yac_interpolation_list type;
@@ -383,24 +382,21 @@ generate_interpolation_method_stack(
       }
       case (USER_FILE):
       {
-        enum yac_location * locations;
-	if ( transient->data.src.interpolation_methods[i].user_file.location == LOC_UNDEFINED ) {
-            locations = malloc(num_pointsets * sizeof(*locations));
-            for (unsigned i = 0; i < num_pointsets; ++i)
-              locations[i] =
-                (points != NULL && points[0] != NULL && points[0][i] != NULL)?
-                  (points[0][i]->location):(LOC_UNDEFINED);
-	} else {
-            num_pointsets = 1;
-            locations = malloc(num_pointsets * sizeof(*locations));
-            locations[0] = transient->data.src.interpolation_methods[i].user_file.location;
-        }
+        enum yac_location * locations =
+          malloc(num_pointsets * sizeof(*locations));
+
+        for (unsigned i = 0; i < num_pointsets; ++i)
+          locations[i] =
+            (points != NULL && points[0] != NULL && points[0][i] != NULL)?
+              (points[0][i]->location):(LOC_UNDEFINED);
+
         interp_method =
           yac_new_interpolation_method_file(
             search, yac_get_coupling_field_domain(transient->field),
             method_stack_name, locations, num_pointsets,
             transient->data.src.interpolation_methods[i].user_file.filename,
             transient->data.src.interpolation_methods[i].user_file.io_proc_step);
+
         free(locations);
         break;
       }
@@ -853,25 +849,6 @@ void generate_transient_src(struct transient * transient) {
         transient->data.src.interpolation_methods[i].user_file.io_proc_step =
           yac_component_get_io_proc_step(
             yac_get_coupling_field_component(transient->field));
-
-        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
-                                                 transient->transient_idx, i,
-                                                 "yac_location" ) == 1) {
-          const char * yac_location_str =
-            yac_xml_get_interpolation_parameter_value_string(
-              transient->couple_idx, transient->transient_idx, i,
-              "yac_location" );
-
-          transient->data.src.interpolation_methods[i].user_file.location =
-            yac_str2loc(yac_location_str);
-
-          yac_xml_free_xml_string(yac_location_str);
-
-      } else {
-
-          transient->data.src.interpolation_methods[i].user_file.location = LOC_UNDEFINED;
-
-      }
 
         break;
       }

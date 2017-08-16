@@ -63,8 +63,6 @@ public class Default {
 
 	
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
-	
-	public static final String INTERPOLATION_ATTR_YAC_LOCATION = Dom.Value.CELL;
 
 	/**
 	 * Creates an implementation of {@link Interpolation} according to 
@@ -112,7 +110,6 @@ public class Default {
 		case USER_FILE:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] { Dom.Attribute.FILENAME, null });
-			attributes.add(new String[] { Dom.Attribute.YAC_LOCATION, INTERPOLATION_ATTR_YAC_LOCATION });
 			break;
 		case SOURCE2TARGET_MAP:
 			attributes = new ArrayList<String[]>();

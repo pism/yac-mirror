@@ -43,7 +43,7 @@
     
     <target name="clean">
         <delete dir="bin"/>
-        <delete file="./CouplingGui.jar" />
+        <delete file="./CouplingGUI.jar" />
     </target>
     
     <target depends="init" name="build">
@@ -56,14 +56,14 @@
     </target>
     
     <target name="create_run_jar" depends="build">
-   		<jar destfile= "./CouplingGui.jar" >
+   		<jar destfile= "./CouplingGUI.jar" >
        		<manifest>
            		<attribute name="Main-Class" value="${main.class}"/>
 	        </manifest>
 	        <fileset dir="./bin"/>
 	        <zipfileset dir="./lib"/>
    		</jar>
-   		<chmod file="./CouplingGui.jar" perm="ugo+rx"/>
+   		<chmod file="./CouplingGUI.jar" perm="ugo+rx"/>
 	</target>
     
     <target name="CouplingGui">
