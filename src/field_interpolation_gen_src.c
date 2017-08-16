@@ -49,7 +49,6 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 #include "global_search.h"
-#include "communicator_local.h"
 
 static void
 field_interpolation_gen_src_enddef(struct field_interpolation_gen * interpolation_gen);
@@ -4072,16 +4071,19 @@ field_interpolation_src_put_mapping_on_src(
    // distribute results
    //-------------------
 
+   struct comm_request ** requests = put_buffers->requests;
+
    for (i = 0; i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i) {
 
        if (interp_src->interp_data->mapping_on.src.send_msgs[i].
              num_send_points > 0) {
-          yac_comm_bsend(
+          yac_comm_isend(
              send_buffers[i], collection_size *
              interp_src->interp_data->mapping_on.src.send_msgs[i].
                num_send_points, COMM_DBLE,
              interp_src->interp_data->mapping_on.src.send_msgs[i].rank,
-             interp_src->tags.put, interp_src->interp_data->comm);
+             interp_src->tags.put, interp_src->interp_data->comm,
+             requests + i);
        }
    }
 
