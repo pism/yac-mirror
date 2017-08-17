@@ -62,6 +62,7 @@ struct local_comm_message {
 struct comm_request_local {
 
   void (*waitall)(unsigned count, struct comm_request ** requests);
+  unsigned (*testsome)(unsigned count, struct comm_request ** requests);
   void (*free_request)(struct comm_request ** request);
   void * buffer;
   unsigned message_complete;
@@ -627,6 +628,7 @@ get_free_comm_request_local(struct local_communicator * local_comm) {
   if (request == NULL) {
     request = malloc(1 * sizeof(*request));
     request->waitall = comm_waitall_local;
+    request->testsome = NULL;
     request->free_request = free_comm_request_local;
     request->p_active_requests = &(local_comm->active_requests);
     request->p_free_requests = &(local_comm->free_requests);

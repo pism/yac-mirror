@@ -43,6 +43,7 @@
 // #define DEBUG_TAGS
 
 static struct comm_request comm_request_null_ = {.waitall = NULL,
+                                                 .testsome = NULL,
                                                  .free_request = NULL};
 struct comm_request * COMM_REQUEST_NULL = &comm_request_null_;
 
@@ -190,6 +191,21 @@ void yac_comm_waitall(unsigned count, struct comm_request ** requests) {
          return;
       }
    }
+}
+
+unsigned yac_comm_testsome(unsigned count, struct comm_request ** requests) {
+
+   for (unsigned i = 0; i < count; ++i) {
+      if (requests[i] != COMM_REQUEST_NULL) {
+          if (requests[i]->testsome == NULL)
+            yac_internal_abort_message(
+            "ERROR: routine yac_comm_testsome not implemented",
+            __FILE__, __LINE__);
+         return requests[i]->testsome(count, requests);
+      }
+   }
+
+   return count;
 }
 
 void yac_comm_free_request(struct comm_request ** request) {

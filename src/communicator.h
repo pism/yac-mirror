@@ -75,6 +75,7 @@ struct comm_message {
 
 struct comm_request {
   void (*waitall)(unsigned count, struct comm_request ** requests);
+  unsigned (*testsome)(unsigned count, struct comm_request ** requests);
   void (*free_request)(struct comm_request ** request);
 };
 
@@ -355,6 +356,9 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag);
  * @param[in,out] requests request objects (see \ref yac_comm_irecv)
  */
 void yac_comm_waitall(unsigned count, struct comm_request ** requests);
+
+
+unsigned yac_comm_testsome(unsigned count, struct comm_request ** requests);
 
 /**
  * frees a request object
