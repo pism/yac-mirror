@@ -158,7 +158,7 @@ public class InterpolationFactory {
 	 * Creates an implementation createInterpolation of {@link PatchRecoveryInterpolation} 
 	 * @param attributes  List of parameters of PatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
+ 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> gauss order, attributes[3] -> polynomial order 
 	 * @return a object of {@link PatchRecoveryInterpolation}.
 	 */
 	private static PatchRecoveryInterpolation createPatchRecovery(List<String[]> attributes) {
@@ -219,7 +219,7 @@ public class InterpolationFactory {
 	 * Creates an implementation createInterpolation of {@link UserFileInterpolation} 
 	 * @param attributes  List of parameters of UserFileInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
+ 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> gauss order, attributes[3] -> polynomial order 
 	 * @return a object of {@link UserFileInterpolation}.
 	 */
 	private static UserFileInterpolation createUserFile(List<String[]> attributes) {
@@ -241,7 +241,7 @@ public class InterpolationFactory {
 	 * Creates an implementation createInterpolation of {@link Source2TargetMapInterpolation} 
 	 * @param attributes  List of parameters of Source2TargetMapInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
  	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> guass order, attributes[3] -> polynomial order 
+ 	 * meaning attributes[0] -> allow extrapolation, attributes[1] -> extend source patch, attributes[2] -> gauss order, attributes[3] -> polynomial order 
 	 * @return a object of {@link Source2TargetMapInterpolation}.
 	 */
 	private static Source2TargetMapInterpolation createSource2TargetMap(List<String[]> attributes) {
