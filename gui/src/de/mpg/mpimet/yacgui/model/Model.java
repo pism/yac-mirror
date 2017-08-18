@@ -163,6 +163,9 @@ public class Model {
 	
 	/**
 	 * Loads two components into the model to show them in UI.
+	 * 
+	 * @param leftCompId
+	 * @param rightCompId
 	 */
 	public void loadComponents(int leftCompId, int rightCompId) {
 		
@@ -477,6 +480,7 @@ public class Model {
 	 *            of source component panel
 	 * @param targetIndex
 	 *            of target component panel
+	 * @return connection
 	 */
 	public Connection addConnection(Align sourceAlign, int sourceIndex, int targetIndex) {
 		checkIndex(sourceAlign, sourceIndex);
@@ -503,10 +507,10 @@ public class Model {
 	}
 	
 	/**
-	 * Returns true, if component specified with align is coupled with any other component
+	 * Checks alignment of component
 	 * 
 	 * @param align
-	 * @return
+	 * @return true, if component specified with align is coupled with any other component
 	 */
 	public boolean isComponentCoupled(Align align) {
 		String componentId = String.valueOf(getSide(align).component.getId());
@@ -609,6 +613,7 @@ public class Model {
 	 * 
 	 * @param align
 	 *            the side to check (LEFT or RIGHT)
+	 * @return status
 	 */
 	private boolean checkComponentOverwrite(Align align) {
 		if (getSide(align).component != null) {
@@ -621,7 +626,7 @@ public class Model {
 	 * Checks if both components (align LEFT and RIGHT) are loaded, i.e. if both
 	 * Half left and Half right have a component member.
 	 * 
-	 * @throws Error
+	 * @throws IllegalStateException Error
 	 */
 	private void checkBothComponentsLoaded() {
 		if (leftSide.component == null || rightSide.component == null) {

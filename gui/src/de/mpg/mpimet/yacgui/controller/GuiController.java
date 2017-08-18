@@ -412,6 +412,8 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	/**
 	 * Saves coupling to known file location.<br>
 	 * If no file location is set, "save as" dialog will be opened.
+	 * 
+	 * @param saveAs
 	 */
 	public void saveCoupling(boolean saveAs) {
 		if (saveAs || saveDestination == null ) {
@@ -824,6 +826,7 @@ public class GuiController implements SelectComponentsDialogActionsListener {
 	 * @param align
 	 *            LEFT or RIGHT
 	 * @param transientStandardName
+	 * @param collectionSize
 	 */
 	private void disableAllCheckBoxesBut(Align align, String transientStandardName,
 			int collectionSize) {

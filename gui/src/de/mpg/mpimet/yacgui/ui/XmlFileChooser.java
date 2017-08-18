@@ -24,6 +24,8 @@ public class XmlFileChooser {
 	/**
 	 * Creates and shows JFileChooser for opening a File. Filters files with '.xml' extension.
 	 * 
+	 * @param parentPanel
+	 * @param multipleSelection
 	 * @return File array containing user file selections,
 	 * 			in case of not multiple selection - array with single element
 	 * 			in case of dialog cancel - null
@@ -56,7 +58,7 @@ public class XmlFileChooser {
 	 * @see XmlFileChooser#chooseFileOpen(JPanel, boolean)
 	 * 
 	 * @param parentPanel
-	 * @return
+	 * @return file
 	 */
 	public static File chooseFileOpen(JPanel parentPanel) {
 		File[] files = chooseFileOpen(parentPanel, false); 
@@ -65,8 +67,9 @@ public class XmlFileChooser {
 	}
 
 	/**
-	 * Creates JFileChooser for saving a File.<br>
+	 * Creates JFileChooser for saving a File.
 	 * 
+	 * @param  parentPanel
 	 * @return File chosen by user
 	 */
 	public static File chooseFileSave(JPanel parentPanel) {

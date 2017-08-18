@@ -84,7 +84,8 @@ public class XmlDomHandler {
 	}
 	
 	/**
-	 * @param filename	Path to xml file to be parsed
+	 * @param filename	path to xml file to be parsed
+	 * @param type      componenent of coupling xml file
 	 * @throws XmlDomHandlerException if file is malformed (does not validate)
 	 */
 	public XmlDomHandler(String filename, XmlType type) throws XmlDomHandlerException {
@@ -94,8 +95,9 @@ public class XmlDomHandler {
 	/**
 	 * Parses provided xml file and validates it according founded xsd file.
 	 * 
-	 * @param filename
-	 * @param type
+	 * @param filename path to xml file to be parsed
+	 * @param type     componenent of coupling xml file
+	 * @throws  XmlDomHandlerException if file is malformed (does not validate)
 	 */
 	public void parseXml(String filename, XmlType type) throws XmlDomHandlerException {
 		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();

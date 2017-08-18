@@ -84,7 +84,7 @@ public class Connections {
 	 * @param targetIndex
 	 * @param hasInterpolation
 	 * @return connection
-	 * @throws IllegalConnectionException
+	 * @throws IllegalConnectionException Illegal Connection
 	 */
 	public Connection addConnection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation)
 			throws IllegalConnectionException {

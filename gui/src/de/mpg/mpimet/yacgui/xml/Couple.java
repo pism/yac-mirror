@@ -36,7 +36,7 @@ public class Couple {
 	 * @see TransientCouple#sourceComponentRef
 	 * 
 	 * @param componentRef
-	 * @return
+	 * @return component id
 	 */
 	public int getComponentIdForComponentRef(int componentRef) {
 		switch (componentRef) {

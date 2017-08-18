@@ -275,6 +275,7 @@ public class CouplingGui extends JFrame implements WindowListener  {
 	
 	/**
 	 * Launches GUI.
+	 * @param args
 	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(new Runnable() {

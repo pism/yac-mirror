@@ -76,6 +76,8 @@ public class TransientCouple {
 	 * @param maskValue
 	 * @param debugMode
 	 * @param enforceWriteRestart
+	 * @param enforceWriteWeightFile
+	 * @param weightFilename
 	 */
 	public TransientCouple(int transientId, int sourceComponentRef, int sourceTransientGridRefId, 
 			int targetTransienGridtRefId, Timestep timestep, boolean useSourceMask,

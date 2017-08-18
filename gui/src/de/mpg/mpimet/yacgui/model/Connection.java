@@ -21,6 +21,7 @@ public class Connection {
 	 * @param sourceAlign	LEFT or RIGHT
 	 * @param sourceIndex	index of source transient panel
 	 * @param targetIndex	index of target transient panel
+	 * @param hasInterpolation switch
 	 */
 	public Connection(Align sourceAlign, int sourceIndex, int targetIndex, boolean hasInterpolation) {
 		this(sourceAlign, sourceAlign.getOpposite(), sourceIndex, targetIndex, hasInterpolation);
@@ -37,6 +38,7 @@ public class Connection {
 	 *            index of source transient panel
 	 * @param targetIndex
 	 *            index of target transient panel
+	 * @param hasInterpolations switch
 	 * @throws IllegalArgumentException
 	 *             if targetAlign is not different from sourceAlign
 	 */

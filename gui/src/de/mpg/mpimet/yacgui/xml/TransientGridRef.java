@@ -22,9 +22,10 @@ public class TransientGridRef implements Comparable<TransientGridRef> {
 	/**
 	 * Creates a TransientGridRef object with id, transientRef and usersGrid.
 	 * 
-	 * @param id			ID of this TransientGridRef
-	 * @param transientRef	ID of referenced Transient 
-	 * @param gridRef		ID of referenced Grid
+	 * @param id			 ID of this TransientGridRef
+	 * @param transientRef	 ID of referenced Transient 
+	 * @param gridRef		 ID of referenced Grid
+	 * @param collectionSize number of phyical fields of vertival levels in transient
 	 */
 	public TransientGridRef(int id, int transientRef, int gridRef, int collectionSize) {
 		this.id = id;

@@ -61,7 +61,7 @@ public enum TimestepUnit {
 	 * Example: integer values can be formatted as strings, but not vice versa.
 	 * 
 	 * @param toCompare
-	 * @return
+	 * @return true if time units are identical
 	 */
 	public boolean isTypeCompatibleWith(TimestepUnit toCompare) {
 		return toCompare != null && 

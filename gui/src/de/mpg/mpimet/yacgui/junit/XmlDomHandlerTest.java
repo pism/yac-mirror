@@ -59,6 +59,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 
 	/**
 	 * Test method for {@link XmlDomHandler}.
+	 * 
+	 * @throws Error XmlDomHandlerException
 	 */
 	@Test
 	public void testXmlDomHandler() {
@@ -76,6 +78,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 
 	/**
 	 * Test method for {@link XmlDomHandler#parseXml(String, XmlType)}.
+	 * 
+	 * @throws Error XmlDomHandlerException
 	 */
 	@Test
 	public void testParseXml() {
@@ -94,6 +98,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	
 	/**
 	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
+	 * 
+	 * @throws XmlDomHandlerException XmlDomHandlerException
 	 */
 	@Test
 	public void testParseXmlException_FileNotFound() throws XmlDomHandlerException {
@@ -103,7 +109,8 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 	
 	/**
 	 * Test method for {@link de.mpg.mpimet.yacgui.utils.XmlDomHandler#parseXml(String, XmlType)}.
-	 * @throws XmlDomHandlerException 
+	 *
+	 * @throws XmlDomHandlerException XmlDomHandlerException
 	 */
 	@Test
 	public void testParseXmlException_notValidating1() throws XmlDomHandlerException {

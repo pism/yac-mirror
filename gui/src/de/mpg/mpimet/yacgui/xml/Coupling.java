@@ -244,7 +244,7 @@ public class Coupling {
 	 * Adds a new couple to couplesMap and returns its id.
 	 * 
 	 * @param couple
-	 * @return
+	 * @return couple id
 	 */
 	public String addCouple(Couple couple) {
 		int component1Id = couple.getComponent1Id();

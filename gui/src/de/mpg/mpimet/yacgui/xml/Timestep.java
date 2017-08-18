@@ -170,6 +170,8 @@ public class Timestep {
 	
 	/**
 	 * Returns default Timestep
+	 * 
+	 * @return default Timestep
 	 */
 	public static Timestep getDefault() {
 		return new Timestep(Default.TIMESTEP_SOURCE, Default.TIMESTEP_TARGET,

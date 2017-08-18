@@ -112,7 +112,7 @@ public class Utils {
 	 * Used for tests
 	 * 
 	 * @param transients
-	 * @return
+	 * @return transient standard names
 	 */
 	public static List<String> getTransientStandardNames(Map<Integer, Transient> transients) {
 		List<String> transientStandardNames = new ArrayList<String>();
@@ -126,7 +126,7 @@ public class Utils {
 	 * Used for tests
 	 * 
 	 * @param grids
-	 * @return
+	 * @return alias names
 	 */
 	public static List<String> getAliasNames(Map<Integer, Grid> grids) {
 		List<String> aliasNames = new ArrayList<String>();
@@ -142,7 +142,7 @@ public class Utils {
 	 * 
 	 * @param transients
 	 * @param transientStandardNames
-	 * @return
+	 * @return true if name is empty
 	 */
 	public static boolean transientsContainAll(Map<Integer, Transient> transients, 
 			Collection<String> transientStandardNames) {
@@ -158,7 +158,7 @@ public class Utils {
 	 * 
 	 * @param grids
 	 * @param aliasNames
-	 * @return
+	 * @return true if name is empty
 	 */
 	public static boolean gridsContainAll(Map<Integer, Grid> grids, Collection<String> aliasNames) {
 		Set<String> names = new HashSet<String>(aliasNames);
