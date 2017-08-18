@@ -27,7 +27,6 @@ import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
 /**
  * Definite the class of InterpolationsTab create components and update their status
  * @author Maxim Yastremsky
- * @update Junpei Xu 30/06/2016
  */
 public class InterpolationsTab extends AbstractTab implements InterpolationUpdateListener {
 	
@@ -182,8 +181,8 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	}
 	
 	/**
-	*function of loading interpolation to panel and expand interpolationPanels list when it is more than 3
-	*@param InterpolationPanel panel
+	* function of loading interpolation to panel and expand interpolationPanels list when it is more than 3
+	* @param panel interpolation Panel
 	*/
 	private void addInterpolationPanel(InterpolationPanel panel) {
 		interpltnsContainerPanel.add(panel);
@@ -199,7 +198,7 @@ public class InterpolationsTab extends AbstractTab implements InterpolationUpdat
 	/**
 	 * function will be called when press clear button {@link InterpolationPanel}
 	 * remove the index of this panel and update indexes of all next panels 
-	 * @param panel the interpolation panel to be removed
+	 * @param panel interpolation panel to be removed
 	 */
 	public void onInterpolationRemoved(InterpolationPanel panel) {
 		if (interpolationPanelsList.size() > DEFAULT_INTERPOLATIONS_NUMBER) {

@@ -4,7 +4,6 @@ package de.mpg.mpimet.yacgui.xml.interpolation;
  * Enumerates all types of available interpolations
  * 
  * @author Maxim Yastremsky
- * @update Junpei Xu 30/06/2016
  */
 public enum InterpolationMethod {
 	

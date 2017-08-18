@@ -7,7 +7,6 @@ import de.mpg.mpimet.yacgui.xml.Dom;
  * Definite interpolation method smoothed patch recovery
  * 
  * @author Junpei Xu
- * @update Junpei Xu 30/06/2016
  */
 public class SmoothedPatchRecoveryInterpolation extends Interpolation {
 
