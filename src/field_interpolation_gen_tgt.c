@@ -1638,10 +1638,11 @@ field_interpolation_tgt_get_mapping_on_src(
       &(interp_tgt->interp_data->mapping_on.src);
    unsigned num_recv_messages = mapping_on_src->num_recv_messages;
    struct recv_msg_src * recv_msgs = mapping_on_src->recv_msgs;
-   unsigned num_requests = mapping_on_src->num_recv_messages;
    unsigned num_subdomains = interp_tgt->interp_data->num_subdomains;
 
-   struct comm_request ** requests = malloc(num_requests * sizeof(*requests));
+   unsigned num_open_requests = 0;
+   struct comm_request ** requests =
+      malloc(mapping_on_src->num_recv_messages * sizeof(*requests));
 
    double * recv_buffer =
       malloc(collection_size * mapping_on_src->total_recv_buffer_size *
@@ -1657,19 +1658,22 @@ field_interpolation_tgt_get_mapping_on_src(
       unsigned num_points_to_recv =
          collection_size * yac_get_total_num_dependencies(recv_msgs[i].list_to);
 
-      if (num_points_to_recv == 0) {
-         requests[i] = COMM_REQUEST_NULL;
-         continue;
-      }
+      if (num_points_to_recv == 0) continue;
+
+      if (num_open_requests > 64)
+        num_open_requests =
+          yac_comm_testsome(num_open_requests, requests);
 
       yac_comm_irecv(curr_recv_buffer, num_points_to_recv, COMM_DBLE,
                      recv_msgs[i].rank, interp_tgt->tags.get,
-                     interp_tgt->interp_data->comm, &(requests[i]));
+                     interp_tgt->interp_data->comm,
+                     requests + num_open_requests++);
 
       curr_recv_buffer += num_points_to_recv;
    }
 
-   yac_comm_waitall(num_requests, requests);
+   yac_comm_waitall(num_open_requests, requests);
+   free(requests);
 
    curr_recv_buffer = recv_buffer;
    for (unsigned i = 0; i < num_recv_messages; ++i) {
@@ -1701,7 +1705,6 @@ field_interpolation_tgt_get_mapping_on_src(
       curr_recv_buffer += num_points_to_recv;
    }
 
-   free(requests);
    free(recv_buffer);
 }
 
@@ -1718,8 +1721,8 @@ field_interpolation_tgt_get_mapping_on_tgt(
   struct recv_msg_tgt * recv = &(mapping_on_tgt->recv);
 
   // receive data
-  unsigned num_requests = recv->num_msgs;
-  struct comm_request ** requests = malloc(num_requests * sizeof(*requests));
+  unsigned num_open_requests = 0;
+  struct comm_request ** requests = malloc(recv->num_msgs * sizeof(*requests));
 
   double * recv_buffer =
     malloc(collection_size * recv->total_buffer_size * sizeof(*recv_buffer));
@@ -1732,17 +1735,17 @@ field_interpolation_tgt_get_mapping_on_tgt(
 
     unsigned num_points_to_recv = collection_size * recv->msgs[i].count;
 
-    if (num_points_to_recv == 0) {
-       requests[i] = COMM_REQUEST_NULL;
-       continue;
-    }
+    if (num_open_requests > 64)
+      num_open_requests =
+        yac_comm_testsome(num_open_requests, requests);
 
     yac_comm_irecv(recv->msgs[i].offset + recv_buffer, num_points_to_recv,
                    COMM_DBLE, recv->msgs[i].rank, interp_tgt->tags.get,
-                   interp_tgt->interp_data->comm, &(requests[i]));
+                   interp_tgt->interp_data->comm,
+                   requests + num_open_requests++);
   }
 
-  yac_comm_waitall(num_requests, requests);
+  yac_comm_waitall(num_open_requests, requests);
   free(requests);
 
   // interpolate data
