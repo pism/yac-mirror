@@ -103,7 +103,7 @@ void yac_components_new(char const ** names, unsigned num_names,
 #ifdef USE_XML2
     global_comp_ids[i] = yac_xml_get_component_id_by_component_name(names[i]);
 #else
-    global_comp_ids[i] = yac_hash(name);
+    global_comp_ids[i] = yac_hash(names[i]);
 #endif
     if (global_comp_ids[i] == (unsigned)-1) {
       fprintf (stderr, "Check def_comp call and xml file for %s!\n", names[i]);
