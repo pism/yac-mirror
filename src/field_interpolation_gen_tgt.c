@@ -121,7 +121,8 @@ struct recv_msg_src {
 
 struct src_indices {
   unsigned index;
-  unsigned collection_factor;
+  unsigned collection_offset;
+  unsigned collection_stride;
 };
 
 struct mapping_data_src {
@@ -775,7 +776,8 @@ static int compare_links_subdomain_id(const void * a, const void * b) {
 static void
 generate_receive_data(struct mapping_data_tgt * mapping_on_tgt,
                       unsigned * recv_count_per_rank, unsigned comm_size,
-                      unsigned * src_index_to_collection_factor) {
+                      unsigned * src_index_to_collection_offset,
+                      unsigned * src_index_to_collection_stride) {
 
   unsigned num_recv_messages = 0;
   for (unsigned i = 0; i < comm_size; ++i)
@@ -794,10 +796,12 @@ generate_receive_data(struct mapping_data_tgt * mapping_on_tgt,
       mapping_on_tgt->recv.msgs[j].count = count;
       mapping_on_tgt->recv.msgs[j].offset = total_buffer_size;
       mapping_on_tgt->recv.msgs[j].rank = i;
+      for (unsigned k = 0; k < count; ++k, ++l) {
+        src_index_to_collection_offset[l] = total_buffer_size;
+        src_index_to_collection_stride[l] = count;
+      }
       total_buffer_size += count;
       ++j;
-      for (unsigned k = 0; k < count; ++k, ++l)
-        src_index_to_collection_factor[l] = total_buffer_size;
     }
   }
   mapping_on_tgt->recv.total_buffer_size = total_buffer_size;
@@ -811,7 +815,8 @@ static int compare_fixed(const void * a, const void * b) {
 
 static void
 generate_interpolation_data(struct temp_interp_data * temp_interp_data,
-                            unsigned * src_index_to_collection_factor) {
+                            unsigned * src_index_to_collection_offset,
+                            unsigned * src_index_to_collection_stride) {
 
   struct mapping_data_tgt * mapping_on_tgt =
     &(temp_interp_data->interp_tgt->interp_data->mapping_on.tgt);
@@ -853,8 +858,10 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
 
       mapping_on_tgt->link_data.src_indices[i].index =
         temp_interp_data->links[i].index;
-      mapping_on_tgt->link_data.src_indices[i].collection_factor =
-          src_index_to_collection_factor[temp_interp_data->links[i].index];
+      mapping_on_tgt->link_data.src_indices[i].collection_offset =
+          src_index_to_collection_offset[temp_interp_data->links[i].index];
+      mapping_on_tgt->link_data.src_indices[i].collection_stride =
+          src_index_to_collection_stride[temp_interp_data->links[i].index];
       for (unsigned k = 0; k < temp_interp_data->num_weights_per_link; ++k)
         mapping_on_tgt->link_data.weights
           [i * temp_interp_data->num_weights_per_link + k] =
@@ -996,7 +1003,8 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
   yac_comm_cancel_recv(interp_tgt->interp_data->comm,
                        interp_tgt->tags.interp_data_header);
 
-  unsigned * src_index_to_collection_factor = NULL;
+  unsigned * src_index_to_collection_offset = NULL;
+  unsigned * src_index_to_collection_stride = NULL;
 
   // if the interpolation data contains links
   if (temp_interp_data->num_links > 0) {
@@ -1030,14 +1038,17 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
     }
     ++total_buffer_size;
 
-    src_index_to_collection_factor =
-      malloc(total_buffer_size * sizeof(*src_index_to_collection_factor));
+    src_index_to_collection_offset =
+      malloc(total_buffer_size * sizeof(*src_index_to_collection_offset));
+    src_index_to_collection_stride =
+      malloc(total_buffer_size * sizeof(*src_index_to_collection_stride));
 
     // generate receive data
     generate_receive_data(&(interp_tgt->interp_data->mapping_on.tgt),
                           recv_count_per_rank,
                           yac_get_comm_size(interp_tgt->interp_data->comm),
-                          src_index_to_collection_factor);
+                          src_index_to_collection_offset,
+                          src_index_to_collection_stride);
     free(recv_count_per_rank);
   }
 
@@ -1051,9 +1062,11 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
   }
 
   // generate interpolation data
-  generate_interpolation_data(temp_interp_data, src_index_to_collection_factor);
+  generate_interpolation_data(temp_interp_data, src_index_to_collection_offset,
+                              src_index_to_collection_stride);
 
-  free(src_index_to_collection_factor);
+  free(src_index_to_collection_stride);
+  free(src_index_to_collection_offset);
   free(temp_interp_data->links);
   free(temp_interp_data->weights);
   free(temp_interp_data->fixed);
@@ -1733,14 +1746,13 @@ field_interpolation_tgt_get_mapping_on_tgt(
     // receive data
     //-------------
 
-    unsigned num_points_to_recv = collection_size * recv->msgs[i].count;
-
     if (num_open_requests > 64)
       num_open_requests =
         yac_comm_testsome(num_open_requests, requests);
 
-    yac_comm_irecv(recv->msgs[i].offset + recv_buffer, num_points_to_recv,
-                   COMM_DBLE, recv->msgs[i].rank, interp_tgt->tags.get,
+    yac_comm_irecv(recv->msgs[i].offset * collection_size + recv_buffer,
+                   collection_size * recv->msgs[i].count, COMM_DBLE,
+                   recv->msgs[i].rank, interp_tgt->tags.get,
                    interp_tgt->interp_data->comm,
                    requests + num_open_requests++);
   }
@@ -1795,8 +1807,10 @@ field_interpolation_tgt_get_mapping_on_tgt(
              ++j, ++weight_idx)
           accu += weights[weight_idx] *
                   recv_buffer[src_indices[weight_idx].index +
+                              src_indices[weight_idx].collection_offset *
+                              (collection_size - 1) +
                               collection_idx *
-                              src_indices[weight_idx].collection_factor];
+                              src_indices[weight_idx].collection_stride];
 
         data[collection_idx][subdomain_idx]
             [tgt_indices_link[points_idx_link]] = accu;

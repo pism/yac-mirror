@@ -55,6 +55,8 @@
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
 
+#define MAX_COLLECTION_SIZE (10)
+
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
                         unsigned num_points_per_subdomain);
@@ -288,38 +290,73 @@ void source_main(struct communicator * global_comm,
    // do the interpolation
    //---------------------
 
-   double *** source_data[1];
+   double *** source_data[MAX_COLLECTION_SIZE];
 
-   double source_field_p0_subdomain0[] = { 0, 1,-1,
-                                           6, 7, 8,
-                                          -1,13,-1};
-   double * source_field_p0_subdomain0_[1] = {source_field_p0_subdomain0};
+   double source_field_p0_subdomain0[MAX_COLLECTION_SIZE][9] =
+      {{ 0, 1,-1, 6, 7, 8, -1,13,-1}};
+   double * source_field_p0_subdomain0_[MAX_COLLECTION_SIZE][1];
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+      source_field_p0_subdomain0_[i][0] = source_field_p0_subdomain0[i];
 
-   double source_field_p0_subdomain1[] = {12,-1,14,-1,-1,-1,
-                                          18,19,20,21,22,-1,
-                                          24,25,26,27,28,29};
+   double source_field_p0_subdomain1[MAX_COLLECTION_SIZE][18] =
+      {{12,-1,14,-1,-1,-1, 18,19,20,21,22,-1, 24,25,26,27,28,29}};
 
-   double * source_field_p0_subdomain1_[1] = {source_field_p0_subdomain1};
+   double * source_field_p0_subdomain1_[MAX_COLLECTION_SIZE][1];
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+      source_field_p0_subdomain1_[i][0] = source_field_p0_subdomain1[i];
 
-   double source_field_p1[] = { 2, 3, 4, 5,
-                               -1, 9,10,11,
-                               -1,15,16,17,
-                               -1,-1,-1,23};
-   double * source_field_p1_[1] = {source_field_p1};
+   double source_field_p1[MAX_COLLECTION_SIZE][16] =
+      {{ 2, 3, 4, 5, -1, 9,10,11, -1,15,16,17, -1,-1,-1,23}};
+   double * source_field_p1_[MAX_COLLECTION_SIZE][1];
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+      source_field_p1_[i][0] = source_field_p1[i];
 
-   double ** source_field_p0_subdomain0__[2];
+   double ** source_field_p0_subdomain0__[MAX_COLLECTION_SIZE][2];
 
-   if (my_rank == 0) {
-      source_field_p0_subdomain0__[0] = source_field_p0_subdomain0_;
-      source_field_p0_subdomain0__[1] = source_field_p0_subdomain1_;
-   } else {
-      source_field_p0_subdomain0__[0] = source_field_p1_;
-      source_field_p0_subdomain0__[1] = NULL;
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i) {
+      if (my_rank == 0) {
+         source_field_p0_subdomain0__[i][0] = source_field_p0_subdomain0_[i];
+         source_field_p0_subdomain0__[i][1] = source_field_p0_subdomain1_[i];
+      } else {
+         source_field_p0_subdomain0__[i][0] = source_field_p1_[i];
+         source_field_p0_subdomain0__[i][1] = NULL;
+      }
    }
 
-   source_data[0] = source_field_p0_subdomain0__;
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+      source_data[i] = source_field_p0_subdomain0__[i];
 
-   yac_put_field(interpolation, source_data, 1);
+   for (unsigned i = 1; i < MAX_COLLECTION_SIZE; ++i) {
+      for (unsigned j = 0;
+           j < sizeof(source_field_p0_subdomain0[0]) /
+               sizeof(source_field_p0_subdomain0[0][0]); ++j)
+         if (source_field_p0_subdomain0[0][j] != -1)
+            source_field_p0_subdomain0[i][j] =
+               source_field_p0_subdomain0[0][j] + i * 100;
+         else source_field_p0_subdomain0[i][j] = -1;
+      for (unsigned j = 0;
+           j < sizeof(source_field_p0_subdomain1[0]) /
+               sizeof(source_field_p0_subdomain1[0][0]); ++j)
+         if (source_field_p0_subdomain1[0][j] != -1)
+            source_field_p0_subdomain1[i][j] =
+               source_field_p0_subdomain1[0][j] + i * 100;
+         else source_field_p0_subdomain1[i][j] = -1;
+      for (unsigned j = 0;
+           j < sizeof(source_field_p1[0]) /
+               sizeof(source_field_p1[0][0]); ++j)
+         if (source_field_p1[0][j] != -1)
+            source_field_p1[i][j] =
+               source_field_p1[0][j] + i * 100;
+         else source_field_p1[i][j] = -1;
+   }
+
+
+   for (unsigned collection_size = 1; collection_size <= MAX_COLLECTION_SIZE;
+        ++collection_size) {
+   // for (unsigned collection_size = 1; collection_size <= 1; ++collection_size) {
+
+      yac_put_field(interpolation, source_data, collection_size);
+   }
 
    //--------
    // cleanup
@@ -455,34 +492,51 @@ void target_main(struct communicator * global_comm,
    // do the interpolation
    //---------------------
 
-   double target_field[16] = {-1,-1,-1,-1,
-                              -1,-1,-1,-1,
-                              -1,-1,-1,-1,
-                              -1,-1,-1,-1};
-   double * target_field_[1] = {target_field};
-   double ** target_data[1] = {target_field_};
+   double target_field[MAX_COLLECTION_SIZE][16];
+   double * target_field_[MAX_COLLECTION_SIZE][1];
+   for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+     target_field_[i][0] = target_field[i];
+   double ** target_data[MAX_COLLECTION_SIZE];
+      for (unsigned i = 0; i < MAX_COLLECTION_SIZE; ++i)
+         target_data[i] = target_field_[i];
 
-   yac_get_field(interpolation, target_data, 1);
+   for (unsigned collection_size = 1; collection_size <= MAX_COLLECTION_SIZE;
+        ++collection_size) {
+   // for (unsigned collection_size = 1; collection_size <= 1; ++collection_size) {
+
+      for (unsigned i = 0; i < collection_size; ++i)
+        for (unsigned j = 0; j < 16; ++j)
+          target_field[i][j] = -1;
+
+      yac_get_field(interpolation, target_data, collection_size);
 
    //----------------------------
    // check interpolation results
    //----------------------------
 
-   double ref_target_data[2][16] = {{3.5,4.5,5.5,6.5,
-                                     9.5,10.5,11.5,12.5,
-                                     15.5,16.5,17.5,18.5,
-                                     21.5,22.5,23.5,24.5},
-                                    {-1,7.5,1337,-1,
-                                     -1,13.5,1337,-1,
-                                     -1,19.5,1337,-1,
-                                     -1,25.5,1337,-1}};
-   unsigned field_size[2] = {16,16};
+      double ref_target_data[2][16] = {{3.5,4.5,5.5,6.5,
+                                        9.5,10.5,11.5,12.5,
+                                        15.5,16.5,17.5,18.5,
+                                        21.5,22.5,23.5,24.5},
+                                       {-1,7.5,1337,-1,
+                                        -1,13.5,1337,-1,
+                                        -1,19.5,1337,-1,
+                                        -1,25.5,1337,-1}};
+      unsigned field_size[2] = {16,16};
 
-   unsigned i;
-
-   for (i = 0; i < field_size[my_rank]; ++i)
-      if (target_data[0][0][i] != ref_target_data[my_rank][i])
-         PUT_ERR("error in interpolated data on target side\n");
+      for (unsigned i = 0; i < collection_size; ++i) {
+        for (unsigned j = 0; j < field_size[my_rank]; ++j) {
+          if ((ref_target_data[my_rank][j] == -1) ||
+              (ref_target_data[my_rank][j] == 1337)) {
+            if (target_data[i][0][j] != ref_target_data[my_rank][j])
+               PUT_ERR("error in interpolated data on target side\n");
+          } else {
+            if (target_data[i][0][j] != ref_target_data[my_rank][j] + i * 100)
+               PUT_ERR("error in interpolated data on target side\n");
+          }
+        }
+      }
+   }
 
    //---------
    // clean up
