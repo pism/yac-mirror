@@ -286,7 +286,8 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
 
    char const * str_base_str           = "field interpolation gen tgt";
    char const * str_generator_string   = "generator string";
-   char const * str_scatter_interp_data_msg_count = "scatter interp data msg count";
+   char const * str_scatter_interp_data_msg_count =
+                                         "scatter interp data msg count";
 
    unsigned max_tag_strlen = strlen(str_scatter_interp_data_msg_count);
 
@@ -330,9 +331,11 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
 }
 
 /**
- * receives from source process the global ids of points which are interpolated by it
+ * receives from source process the global ids of points which are interpolated
+ * by it
  *
- * the matching call to comm_recv_callback can be found in \ref send_interpolation_data
+ * the matching call to comm_recv_callback can be found in
+ * \ref send_interpolation_data
  */
 static void
 receive_interpolation_results_callback(struct communicator * comm,
@@ -388,12 +391,12 @@ receive_interpolation_results_callback(struct communicator * comm,
    free(search_data);
 }
 
-static void
-pack_points_data_cell(void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
-                      unsigned * num_points_to_send, struct global_search * search,
-                      enum yac_location point_location, struct points *** points,
-                      struct mask *** masks, unsigned points_idx, unsigned rank,
-                      struct communicator * comm) {
+static void pack_points_data_cell(
+   void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
+   unsigned * num_points_to_send, struct global_search * search,
+   enum yac_location point_location, struct points *** points,
+   struct mask *** masks, unsigned points_idx, unsigned rank,
+   struct communicator * comm) {
 
    unsigned num_subdomains =
       yac_get_num_subdomains(yac_get_local_domain(search));
@@ -415,7 +418,8 @@ pack_points_data_cell(void ** buffer, unsigned * buffer_size, unsigned * has_coo
    *has_coordinates = 1;
 
    for (unsigned i = 0; i < num_subdomains; ++i)
-      if (points == NULL || points[i] == NULL || points[i][points_idx] == NULL ||
+      if (points == NULL || points[i] == NULL ||
+          points[i][points_idx] == NULL ||
           points[i][points_idx]->coordinates_x == NULL ||
           points[i][points_idx]->coordinates_x == NULL) {
          *has_coordinates = 0;
@@ -458,7 +462,8 @@ pack_points_data_cell(void ** buffer, unsigned * buffer_size, unsigned * has_coo
          unsigned local_id;
          local_id = matching_local_cell_ids[j];
 
-         if (masks != NULL && masks[i] != NULL && masks[i][points_idx] != NULL &&
+         if (masks != NULL && masks[i] != NULL &&
+             masks[i][points_idx] != NULL &&
              masks[i][points_idx]->mask[local_id] == 1) {
 
             --*num_points_to_send;
@@ -483,21 +488,21 @@ static int compare_int(const void * a, const void * b) {
 }
 
 /**
- * packs CORNER or EDGE point data, of points that might be able to be interpolated
- * by the  specified source process (defined by rank), of the local target process
- * into the array point_coords and global_ids
+ * packs CORNER or EDGE point data, of points that might be able to be
+ * interpolated by the  specified source process (defined by rank), of the local
+ * target process into the array point_coords and global_ids
  *
  * this routine is slightly more complex than pack_points_data_cell, because the
- * global_search object only contains information about cells the overlap with the
- * source data, from this we have to derive the respective information for corners
- * or edges
+ * global_search object only contains information about cells the overlap with
+ * the source data, from this we have to derive the respective information for
+ * corners or edges
  */
-static void
-pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
-                             unsigned * num_points_to_send, struct global_search * search,
-                             enum yac_location point_location, struct points *** points,
-                             struct mask *** masks, unsigned points_idx, unsigned rank,
-                             struct communicator * comm) {
+static void pack_points_data_corner_edge(
+   void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
+   unsigned * num_points_to_send, struct global_search * search,
+   enum yac_location point_location, struct points *** points,
+   struct mask *** masks, unsigned points_idx, unsigned rank,
+   struct communicator * comm) {
 
    struct domain * domain = yac_get_local_domain(search);
    unsigned num_subdomains = yac_get_num_subdomains(domain);
@@ -519,7 +524,8 @@ pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * 
    *has_coordinates = 1;
 
    for (unsigned i = 0; i < num_subdomains; ++i)
-      if (points == NULL || points[i] == NULL || points[i][points_idx] == NULL ||
+      if (points == NULL || points[i] == NULL ||
+          points[i][points_idx] == NULL ||
           points[i][points_idx]->coordinates_x == NULL ||
           points[i][points_idx]->coordinates_x == NULL) {
          *has_coordinates = 0;
@@ -535,7 +541,8 @@ pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * 
 
       unsigned num_local_ids = 0;
 
-      matching_local_cell_ids = yac_get_dependencies_of_element(*search_results, i);
+      matching_local_cell_ids =
+         yac_get_dependencies_of_element(*search_results, i);
       num_matching_local_cell_ids = search_results->num_deps_per_element[i];
 
       struct grid * grid;
@@ -548,11 +555,15 @@ pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * 
          unsigned curr_num_points;
 
          if (point_location == EDGE) {
-            curr_local_ids = yac_get_cell_edge_indices(grid, matching_local_cell_ids[j]);
-            curr_num_points = yac_get_num_cell_edges(grid, matching_local_cell_ids[j]);
+            curr_local_ids =
+               yac_get_cell_edge_indices(grid, matching_local_cell_ids[j]);
+            curr_num_points =
+               yac_get_num_cell_edges(grid, matching_local_cell_ids[j]);
          } else {
-            curr_local_ids = yac_get_cell_corner_indices(grid, matching_local_cell_ids[j]);
-            curr_num_points = yac_get_num_cell_corners(grid, matching_local_cell_ids[j]);
+            curr_local_ids =
+               yac_get_cell_corner_indices(grid, matching_local_cell_ids[j]);
+            curr_num_points =
+               yac_get_num_cell_corners(grid, matching_local_cell_ids[j]);
          }
 
          ENSURE_ARRAY_SIZE(local_ids, local_ids_array_size,
@@ -619,20 +630,23 @@ pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * 
       subdomain_global_ids = yac_get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
-         yac_internal_abort_message("ERROR(field_interpolation_gen_tgt):global corner or edge ids "
-                                    "are undefined\n", __FILE__, __LINE__);
+         yac_internal_abort_message(
+            "ERROR(field_interpolation_gen_tgt):global corner or edge ids "
+            "are undefined\n", __FILE__, __LINE__);
 
       double temp_coord_buffer[2];
 
       // pack the corners into the buffers
       for (unsigned j = 0; j < num_local_ids; ++j) {
 
-         if (masks != NULL && masks[i] != NULL && masks[i][points_idx] != NULL &&
+         if (masks != NULL && masks[i] != NULL &&
+             masks[i][points_idx] != NULL &&
              masks[i][points_idx]->mask[local_ids[j]] == 1)
             continue;
 
-         yac_comm_pack((void*)(subdomain_global_ids + local_ids[j]), 1, COMM_INT,
-                       *buffer, max_buffer_size, (int*)buffer_size, comm);
+         yac_comm_pack(
+            (void*)(subdomain_global_ids + local_ids[j]), 1, COMM_INT, *buffer,
+            max_buffer_size, (int*)buffer_size, comm);
 
          if (*has_coordinates) {
             yac_get_point_coordinates(points[i][points_idx], local_ids[j],
@@ -653,12 +667,12 @@ pack_points_data_corner_edge(void ** buffer, unsigned * buffer_size, unsigned * 
  * specified source process (defined by rank), of the local target process
  * into the array point_coords and global_ids
  */
-static void
-pack_point_data(void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
-                unsigned * num_points_to_send, struct global_search * search,
-                enum yac_location point_location, struct points *** points,
-                struct mask *** masks, unsigned points_idx, unsigned rank,
-                struct communicator * comm) {
+static void pack_point_data(
+  void ** buffer, unsigned * buffer_size, unsigned * has_coordinates,
+  unsigned * num_points_to_send, struct global_search * search,
+  enum yac_location point_location, struct points *** points,
+  struct mask *** masks, unsigned points_idx, unsigned rank,
+  struct communicator * comm) {
 
    switch(point_location) {
 
@@ -686,11 +700,11 @@ pack_point_data(void ** buffer, unsigned * buffer_size, unsigned * has_coordinat
  * send the data about points that need to be interpolated to the
  * specified source process and sets up a comm_recv_callback for the results
  */
-static void
-send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigned rank,
-                        struct global_search * search, struct points *** points,
-                        struct mask *** masks, unsigned points_idx,
-                        enum yac_field_interpolation_tgt_mask_handling mask_handling) {
+static void send_interpolation_data(
+  struct field_interpolation_gen_tgt * interp_tgt, unsigned rank,
+  struct global_search * search, struct points *** points,
+  struct mask *** masks, unsigned points_idx,
+  enum yac_field_interpolation_tgt_mask_handling mask_handling) {
 
    enum yac_location point_location = points[0][points_idx]->location;
    struct communicator * comm = interp_tgt->interp_data->comm;
@@ -717,8 +731,8 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
       search_data->interp_tgt = interp_tgt;
 
       // set up receive for results
-      // the matching send can be found in the field_interpolation_gen_src routine
-      // return_interpolation_points
+      // the matching send can be found in the field_interpolation_gen_src
+      // routine return_interpolation_points
       yac_comm_recv_callback(num_points_to_send, COMM_INT, rank,
                              interp_tgt->tags.results_recv, comm, search_data,
                              receive_interpolation_results_callback, NULL,
@@ -733,8 +747,8 @@ send_interpolation_data(struct field_interpolation_gen_tgt * interp_tgt, unsigne
    header[3] = buffer_size;
 
    // send header (buffer size, point_location)
-   // the matching receive can be found in the field_interpolation_gen_src constructor
-   // (new_field_interpolation_gen_src)
+   // the matching receive can be found in the field_interpolation_gen_src
+   // constructor  (new_field_interpolation_gen_src)
    yac_comm_bsend(header, 4, COMM_UINT, rank,
                   interp_tgt->tags.point_data_header_send, comm);
 
@@ -1185,8 +1199,8 @@ static void unpack_fixed_data(
   struct temp_interp_data * temp_interp_data) {
 
   unsigned curr_num_packed_fixed, curr_num_fixed_tgt_indices;
-  yac_comm_unpack(msg.buffer, msg.count, pos, &curr_num_packed_fixed, 1, COMM_UINT,
-                  comm);
+  yac_comm_unpack(msg.buffer, msg.count, pos, &curr_num_packed_fixed, 1,
+                  COMM_UINT, comm);
   yac_comm_unpack(msg.buffer, msg.count, pos, &curr_num_fixed_tgt_indices, 1,
                   COMM_UINT, comm);
 
@@ -1417,7 +1431,8 @@ yac_new_field_interpolation_gen_tgt_mask_(
    struct field_interpolation_tags tags, int mapping_on_source) {
 
    if (num_pointsets == 0 || points == NULL)
-      yac_internal_abort_message("ERROR: no point set defined\n", __FILE__, __LINE__);
+      yac_internal_abort_message("ERROR: no point set defined\n",
+      __FILE__, __LINE__);
 
    struct field_interpolation_gen_tgt * interp_tgt;
 
@@ -1880,7 +1895,8 @@ field_interpolation_data_tgt_delete(
 }
 
 static void
-field_interpolation_gen_tgt_delete(struct field_interpolation_gen * interpolation_gen) {
+field_interpolation_gen_tgt_delete(
+  struct field_interpolation_gen * interpolation_gen) {
 
    struct field_interpolation_gen_tgt * interp_tgt;
 
