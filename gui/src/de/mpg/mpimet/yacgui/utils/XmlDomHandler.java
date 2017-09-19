@@ -400,9 +400,12 @@ public class XmlDomHandler {
 			DebugMode debugMode = new DebugMode(atSourceBeforeInterpolation, atSourceAfterInterpolation, atTarget);
 
 			// <mapping_on_source>
+			boolean mappingOnSource = true;
 			Element mappingOnSourceElement = (Element) transientCoupleElement
 					.getElementsByTagName(Dom.MAPPING_ON_SOURCE).item(0);
-			boolean mappingOnSource = Boolean.parseBoolean(mappingOnSourceElement.getTextContent());
+			if (mappingOnSourceElement != null) {
+				mappingOnSource = Boolean.parseBoolean(mappingOnSourceElement.getTextContent());
+			}
 
 			// <enforce_write_restart>
 			Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
