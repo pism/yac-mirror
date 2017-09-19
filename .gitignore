@@ -29,6 +29,7 @@ a.out
 .autotools
 .settings
 /gui/.settings
+/gui/doc
 /gui/bin/
 .DS_Store
 /gui/manual/*.aux
