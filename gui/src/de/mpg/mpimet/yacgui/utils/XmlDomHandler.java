@@ -643,6 +643,12 @@ public class XmlDomHandler {
 					targetTimeLagElement.setTextContent(String.valueOf(timestep.getTargetTimeLag()));
 					timestepElement.appendChild(targetTimeLagElement);
 
+					// <mapping_on_source>
+					Element mappingOnSourceElement = doc.createElement(Dom.MAPPING_ON_SOURCE);
+					boolean mappingOnSource = transientCouple.isMappingOnSource();
+					mappingOnSourceElement.setTextContent(String.valueOf(transientCouple.getMappingOnSource()));
+					transientCoupleElement.appendChild(mappingOnSourceElement);
+					
 					// <interpolation_requirements>
 					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);
 					transientCoupleElement.appendChild(interpolationRequirementsElement);
@@ -702,12 +708,6 @@ public class XmlDomHandler {
 					enforceWriteWeightFileElement.setTextContent(String.valueOf(enforceWriteWeightFile));
 					enforceWriteWeightFileElement.setAttribute(Dom.Attribute.FILENAME, transientCouple.getWeightFilename());
 					transientCoupleElement.appendChild(enforceWriteWeightFileElement);
-
-					// <mapping_on_source>
-					Element mappingOnSourceElement = doc.createElement(Dom.MAPPING_ON_SOURCE);
-					boolean mappingOnSource = transientCouple.isMappingOnSource();
-					mappingOnSourceElement.setTextContent(String.valueOf(transientCouple.getMappingOnSource()));
-					transientCoupleElement.appendChild(mappingOnSourceElement);
 
 					coupleElement.appendChild(transientCoupleElement);
 				}
