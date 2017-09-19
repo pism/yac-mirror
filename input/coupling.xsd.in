@@ -182,10 +182,10 @@
     	minOccurs="1" maxOccurs="1" />
     <xs:element name="timestep" type="timestep_type"
     	minOccurs="1" maxOccurs="1" />
-    <xs:element name="interpolation_requirements" type="interpolation_type" 
-    	minOccurs="1" maxOccurs="1" />
     <xs:element name="mapping_on_source" type="xs:boolean"
     	minOccurs="0" maxOccurs="1" />
+    <xs:element name="interpolation_requirements" type="interpolation_type" 
+    	minOccurs="1" maxOccurs="1" />
     <xs:element name="debug_mode" type="debug_mode_type"
     	minOccurs="0" maxOccurs="1" />
     <xs:element name="enforce_write_restart" type="xs:boolean"

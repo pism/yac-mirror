@@ -399,6 +399,11 @@ public class XmlDomHandler {
 			boolean atTarget = Boolean.parseBoolean(debugModeElement.getAttribute(Dom.Attribute.AT_TARGET));
 			DebugMode debugMode = new DebugMode(atSourceBeforeInterpolation, atSourceAfterInterpolation, atTarget);
 
+			// <mapping_on_source>
+			Element mappingOnSourceElement = (Element) transientCoupleElement
+					.getElementsByTagName(Dom.MAPPING_ON_SOURCE).item(0);
+			boolean mappingOnSource = Boolean.parseBoolean(mappingOnSourceElement.getTextContent());
+
 			// <enforce_write_restart>
 			Element enforceWriteRestartElement = (Element) transientCoupleElement.getElementsByTagName(Dom.ENFORCE_WRITE_RESTART).item(0);
 			boolean enforceWriteRestart = Boolean.parseBoolean(enforceWriteRestartElement.getTextContent());
@@ -410,7 +415,7 @@ public class XmlDomHandler {
 			String weightFilename = enforceWriteWeightFileElement.getAttribute(Dom.Attribute.FILENAME);
 
 			TransientCouple transientCouple = new TransientCouple(transientId, sourceComponentRef, sourceTransientGridRef, 
-					targetTransientGridRef, timestep, useSourceMask, useTargetMask, interpolations,
+					targetTransientGridRef, timestep, mappingOnSource, useSourceMask, useTargetMask, interpolations,
 					maskValue, debugMode, enforceWriteRestart, enforceWriteWeightFile, weightFilename);
 			transientCouples.add(transientCouple);
 		}
@@ -634,7 +639,7 @@ public class XmlDomHandler {
 					Element targetTimeLagElement = doc.createElement(Dom.TARGET_TIMELAG);
 					targetTimeLagElement.setTextContent(String.valueOf(timestep.getTargetTimeLag()));
 					timestepElement.appendChild(targetTimeLagElement);
-					
+
 					// <interpolation_requirements>
 					Element interpolationRequirementsElement = doc.createElement(Dom.INTERPOLATION_REQUIREMENTS);
 					transientCoupleElement.appendChild(interpolationRequirementsElement);
@@ -694,6 +699,12 @@ public class XmlDomHandler {
 					enforceWriteWeightFileElement.setTextContent(String.valueOf(enforceWriteWeightFile));
 					enforceWriteWeightFileElement.setAttribute(Dom.Attribute.FILENAME, transientCouple.getWeightFilename());
 					transientCoupleElement.appendChild(enforceWriteWeightFileElement);
+
+					// <mapping_on_source>
+					Element mappingOnSourceElement = doc.createElement(Dom.MAPPING_ON_SOURCE);
+					boolean mappingOnSource = transientCouple.isMappingOnSource();
+					mappingOnSourceElement.setTextContent(String.valueOf(transientCouple.getMappingOnSource()));
+					transientCoupleElement.appendChild(mappingOnSourceElement);
 
 					coupleElement.appendChild(transientCoupleElement);
 				}

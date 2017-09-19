@@ -28,6 +28,7 @@ public class Dom {
 	public static final String SIMULATED = "simulated";
 	public static final String TIMESTEP = "timestep";
 	public static final String TRANSIENT = "transient";
+	public static final String MAPPING_ON_SOURCE = "mapping_on_source";
 	public static final String TRANSIENT_GRID_REF = "transient_grid_ref";
 	public static final String GRID = "grid";
 	public static final String COUPLE = "couple";
