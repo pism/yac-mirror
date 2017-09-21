@@ -42,6 +42,7 @@ test_PROGRAMS_ =                                    \
         test_polecover.x                            \
         test_quicksort.x                            \
         test_sphere_part.x                          \
+        test_version.x                              \
         test_point_sphere_part.x                    \
         test_mergesort.x                            \
         test_read_cube_csv.x                        \
@@ -142,6 +143,7 @@ noinst_PROGRAMS =                                      \
         test_quicksort.x                               \
         test_sphere_part.x                             \
         test_point_sphere_part.x                       \
+        test_version.x                                 \
         test_mergesort.x                               \
         test_interpolation_method_parallel.x           \
         test_field_interpolation_parallel.x            \
@@ -236,6 +238,8 @@ test_cell_search_x_SOURCES = test_cell_search.c tests.c tests.h
 test_check_overlap_x_SOURCES = test_check_overlap.c tests.c tests.h
 
 test_quicksort_x_SOURCES = test_quicksort.c tests.c tests.h
+
+test_version_x_SOURCES = test_version.F90 utest.F90 test_macros.inc
 
 test_communicator_local_x_SOURCES = test_communicator_local.c tests.c tests.h
 
@@ -386,6 +390,9 @@ test_def_points_x_LDADD = $(FCLDADD)
 
 test_init_final.$(OBJEXT): utest.$(OBJEXT)
 test_init_final_x_LDADD = $(FCLDADD)
+
+test_version.$(OBJEXT): utest.$(OBJEXT)
+test_version_x_LDADD = $(FCLDADD)
 
 test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
 test_dummy_coupling_x_LDADD = $(FCLDADD)

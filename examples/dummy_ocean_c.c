@@ -83,6 +83,8 @@ int main () {
   yac_cdef_comp ( comp_name, &comp_id );
   comp_ids[0] = comp_id;
 
+  printf ( "YAC Version %s\n", yac_cget_version() );
+
   yac_cget_localcomm ( &local_comm, comp_id );
 
 #ifdef USE_MPI

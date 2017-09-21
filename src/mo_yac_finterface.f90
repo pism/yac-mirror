@@ -164,17 +164,6 @@ module mo_yac_finterface
   ! --- ISO_C interface -------------------------------------------------
 
   interface
-     subroutine yac_ffinalize ()
-     end subroutine yac_ffinalize
-  end interface
-
-  !----------------------------------------------------------------------
-  !>
-  !!   Fortran2C interface for the coupler initialisation
-  !!
-  !----------------------------------------------------------------------
-
-  interface
      subroutine yac_cinit ( xml_filename, schema_filename ) &
     &      bind ( c, name='yac_cinit' )
 
@@ -187,11 +176,46 @@ module mo_yac_finterface
 
   end interface
 
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for the coupler termination
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+     subroutine yac_ffinalize ()
+     end subroutine yac_ffinalize
+  end interface
+
   ! --- ISO_C interface -------------------------------------------------
 
   interface
      subroutine yac_cfinalize () bind ( c, name='yac_cfinalize' )
      end subroutine yac_cfinalize
+  end interface
+
+  !----------------------------------------------------------------------
+  !>
+  !!   Fortran interface for getting the yac version
+  !!
+  !----------------------------------------------------------------------
+
+  interface
+     function yac_fget_version () result (version_string)
+     import :: YAC_MAX_CHARLEN
+     character(len=YAC_MAX_CHARLEN) :: version_string
+     end function yac_fget_version
+  end interface
+
+  ! --- ISO_C interface -------------------------------------------------
+
+  interface
+     function yac_cget_version () bind ( c, name='yac_cget_version' )
+
+     use, intrinsic :: iso_c_binding, only : c_ptr
+     type(c_ptr) :: yac_cget_version
+
+     end function yac_cget_version
   end interface
 
   !----------------------------------------------------------------------

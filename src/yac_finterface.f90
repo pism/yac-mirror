@@ -121,7 +121,31 @@ subroutine yac_ffinalize ( )
 
 end subroutine yac_ffinalize
 
-! -------------------------- init -------------------------------------
+! -------------------------- version ----------------------------------
+
+function yac_fget_version () result (version_string)
+
+  use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
+  use mo_yac_finterface, dummy => yac_fget_version
+
+  type (c_ptr)                                           :: c_string_ptr
+  character (len=1, kind=c_char), dimension (:), pointer :: version_chars => null ()
+  character (len=YAC_MAX_CHARLEN)                        :: version_string
+
+  c_string_ptr = yac_cget_version()
+
+  CALL c_f_pointer ( c_string_ptr, version_chars, [ YAC_MAX_CHARLEN ])
+
+  version_string = " "
+
+  do i=1, YAC_MAX_CHARLEN
+    if (version_chars(i) == c_null_char) exit
+    version_string(i:i) = version_chars(i)
+  end do
+
+end function yac_fget_version
+
+! -------------------------- dates ------------------------------------
 
 subroutine yac_fdef_datetime ( start_datetime, end_datetime )
 

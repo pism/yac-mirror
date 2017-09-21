@@ -55,6 +55,7 @@
 #include "points.h"
 #include "search.h"
 #include "utils.h"
+#include "version.h"
 
 int const YAC_LOCATION_CELL = CELL;
 int const YAC_LOCATION_CORNER = CORNER;
@@ -226,6 +227,15 @@ char * yac_get_start_datetime () {
 
 char * yac_get_end_datetime () {
   return job_end_datetime;
+}
+
+/* ---------------------------------------------------------------------- */
+
+/* The YAC version number is provided in version.h
+ */
+
+char * yac_cget_version () {
+  return yac_version;
 }
 
 /* ---------------------------------------------------------------------- */

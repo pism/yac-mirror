@@ -4,14 +4,13 @@ PROGRAM dummy_ocean
   USE mpi
 #endif
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fget_localcomm, yac_fget_pair_rootcomm,  &
-       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                       yac_fdef_elements, yac_fdef_points,          &
-       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
-       &                       yac_ffinalize, yac_fput, yac_fget,           &
-       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       YAC_LOCATION_CELL
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_localcomm, &
+       &                       yac_fdef_subdomain, yac_fconnect_subdomains,  &
+       &                       yac_fdef_elements, yac_fdef_points,           &
+       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,   &
+       &                       yac_ffinalize, yac_fput, yac_fget,            &
+       &                       yac_fget_nbr_fields, yac_fget_field_ids,      &
+       &                       YAC_LOCATION_CELL, yac_fget_version
 
   IMPLICIT NONE
 
@@ -35,6 +34,8 @@ PROGRAM dummy_ocean
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
 
+  CHARACTER(LEN=max_char_length) :: version
+
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)
@@ -57,7 +58,7 @@ PROGRAM dummy_ocean
   INTEGER, ALLOCATABLE  :: cell_mask(:)
   INTEGER, ALLOCATABLE  :: field_id(:)
 
-  INTEGER :: local_comm, npes, rank, pair_comm
+  INTEGER :: local_comm, npes, rank
 
 #ifdef USE_MPI
   CALL mpi_init (ierror)
@@ -73,7 +74,10 @@ PROGRAM dummy_ocean
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 
+  print *, "YAC Version: ", TRIM(yac_fget_version())
+
   CALL yac_fget_localcomm ( local_comm, comp_id )
+  print *, 'Local Comm', local_comm
 
 #ifdef USE_MPI
   CALL mpi_comm_rank ( local_comm, rank, ierror )
@@ -222,10 +226,6 @@ PROGRAM dummy_ocean
   ENDDO
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
-
-  CALL yac_fget_pair_rootcomm ( pair_comm, TRIM(comp_name), "dummyicon-io" )
-  CALL mpi_comm_size ( pair_comm, npes, ierror )
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
   DEALLOCATE(field_id)
 

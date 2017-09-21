@@ -4,19 +4,20 @@ PROGRAM dummy_atmosphere
   USE mpi
 #endif
 
-  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp,                    &
-       &                       yac_fget_localcomm, yac_fget_pair_rootcomm,  &
-       &                       yac_fdef_subdomain, yac_fconnect_subdomains, &
-       &                       yac_fdef_elements, yac_fdef_points,          &
-       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,  &
-       &                       yac_ffinalize, yac_fput, yac_fget,           &
-       &                       yac_fget_nbr_fields, yac_fget_field_ids,     &
-       &                       yac_fget_model_timestep,                     &
-       &                       yac_fget_coupling_timestep,                  &
-       &                       yac_fget_role_of_field,                      &
-       &                       yac_fget_field_name_from_id,                 &
-       &                       yac_fget_field_id_from_name,                 &
-       &                       yac_abort_message, YAC_LOCATION_CELL
+  USE mo_yac_finterface, ONLY: yac_finit, yac_fdef_comp, yac_fget_localcomm, &
+       &                       yac_fdef_subdomain, yac_fconnect_subdomains,  &
+       &                       yac_fdef_elements, yac_fdef_points,           &
+       &                       yac_fdef_mask, yac_fdef_field, yac_fsearch,   &
+       &                       yac_ffinalize, yac_fput, yac_fget,            &
+       &                       yac_fget_nbr_fields, yac_fget_field_ids,      &
+       &                       yac_fget_model_timestep,                      &
+       &                       yac_fget_coupling_timestep,                   &
+       &                       yac_fget_role_of_field,                       &
+       &                       yac_fget_field_name_from_id,                  &
+       &                       yac_fget_field_id_from_name,                  &
+       &                       yac_abort_message, YAC_LOCATION_CELL,         &
+       &                       yac_fget_version
+
 
   IMPLICIT NONE
 
@@ -80,6 +81,8 @@ PROGRAM dummy_atmosphere
   comp_name = "dummyicon-atmosphere"
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
+
+  print *, "YAC Version: ", TRIM(yac_fget_version())
 
   CALL yac_fget_localcomm ( local_comm, comp_id )
 
@@ -230,10 +233,6 @@ PROGRAM dummy_atmosphere
   ENDDO
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
-
-  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummyicon-io" )
-  CALL mpi_comm_size ( local_comm, npes, ierror )
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
 
   DEALLOCATE(field_id)
 

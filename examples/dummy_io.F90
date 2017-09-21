@@ -227,14 +227,6 @@ PROGRAM dummy_io
 
   CALL yac_fsearch ( 1, comp_ids, no_of_fields, field_id, ierror )
 
-  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummyicon-atmosphere" )
-  CALL mpi_comm_size ( local_comm, npes, ierror )
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
-
-  CALL yac_fget_pair_rootcomm ( local_comm, TRIM(comp_name), "dummyicon-ocean" )
-  CALL mpi_comm_size ( local_comm, npes, ierror )
-  WRITE ( 6 , * ) TRIM(comp_name), " rank ", rank, ": size of pair is ", npes
-
   CALL yac_ffinalize
 
 #ifdef USE_MPI

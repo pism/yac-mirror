@@ -455,6 +455,13 @@ char * yac_get_start_datetime ();
 
 char * yac_get_end_datetime ();
 
+/** query routine for the yac version
+*/
+
+char * yac_cget_version ();
+
+/* -------------------------------------------------------------------------------- */
+
 /** query routine for number of coupling fields defined
 
      @param[in] nbr_fields         - number of fields defined on the calling process
