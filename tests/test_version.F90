@@ -40,7 +40,7 @@ program test_version
 
   call start_test("yac_version")
 
-  print *, 'YAC Version: ', yac_fget_version()
+  print *, 'YAC Version: ' // yac_fget_version()
 
   call stop_test
 
