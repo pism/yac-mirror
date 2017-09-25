@@ -12,6 +12,11 @@
   - example based on OASIS_MCT paper (Craig et al, 2017), their Fig. 1 (see <https://www.geosci-model-dev-discuss.net/gmd-2017-64/>)
   - interface \ref yac_fdef_field_nomask
   - support of ISO format for time steps and coupling period
+  - constants for location of data points \ref YAC_LOCATION_CELL, \ref YAC_LOCATION_CORNER and \ref YAC_LOCATION_EDGE
+  - interface \ref yac_fset_comp_io_proc_step and \ref yac_fget_comp_io_proc_step
+  - interface.h renamed to \ref yac_interface.h
+  - interpolation method file now read point location from weight file
+  - interpolation method file now supports fixed values
 
 - new internal features:
 
@@ -19,9 +24,9 @@
   - interpolation plan type pointsum
   - interpolation plan type point for special case of 1 nearest neighbour
   - \ref yac_comm_bsend now integrated into communicator_mpi to allow for waiting of bsends to be completed (results in performance improvements)
-  - parallel reading of grid files especially required for high resolution grids like R02B11
+  - parallel reading of grid files especially required for high resolution grids like R02B11 (\ref read_icon_grid_information_parallel)
   - experimental new interpolation methods smoothed patch recovery and source to target mapping
-  - \ref yac_comm_isend and \ref yac_comm_irecv
+  - new communication routines \ref yac_comm_isend, \ref yac_comm_irecv, \ref yac_comm_testsome, \ref yac_comm_waitall, \ref yac_comm_free_request, \ref yac_comm_scatter_callback and \ref yac_comm_reduce_callback
   - \ref yac_comm_check can now be used to pass on control to communication from time to time when processes a kept busy with huge but low-priority tasks, used in conserv, nnn, and patch.
   - DEBUG_TAGS prints tags and their associated strings
   - ATLAS is now supported by configure
@@ -37,13 +42,16 @@
   - ensure bit-reproducability for conservative remapping and nearest-neighbour interpolation
   - useless use statements in Fortran interface removed
 
-- implementation of a less complex communication scheme for n nearest neighbour search
+- new interpolation method spmap (source point mapping); maps all non-masked source points to the nearest target point
+- rework of n nearest neighbour interpolation method; much fast and less complex communication scheme
 - significant performance improvement in sphere part
 - removing of unused functions and variables
 - autotools update
 - update of GUI manual
 - cleaner handling of timestep and timelag in the GUI
 - makes write_restart and debug_mode optional in xml
+- components now can share one, some or all processes
+
 
 
 
