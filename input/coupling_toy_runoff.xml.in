@@ -5,11 +5,11 @@
         xmlns="http://www.w3schools.com"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
-        
+
         <redirect redirect_of_root="false" redirect_stdout="true"/>
 
 	<components>
-                <component id="1"> 
+                <component id="1">
                         <name>ATMOS</name>
                         <model>some_model...</model>
                         <simulated>ocean</simulated>
@@ -28,28 +28,28 @@
                         </transient_grid_refs>
                 </component>
         </components>
-        
+
         <transients>
                 <transient id="1"  transient_standard_name="runoff_field_atm2oce" />
                 <transient id="2"  transient_standard_name="runoff_field_oce2atm" />
         </transients>
-        
+
         <grids>
                 <grid id="1" alias_name="grid1" />
         </grids>
-        
+
         <dates>
                 <start_date>2008-03-09T16:05:07</start_date>
                 <end_date>2008-03-10T16:05:07</end_date>
                 <calendar>proleptic-gregorian</calendar>
         </dates>
         <timestep_unit>second</timestep_unit>
-        
+
         <couples>
                 <couple>
                         <component1 component_id="1" />
                         <component2 component_id="2" />
-                        
+
                         <transient_couple transient_id="1">
                                 <source component_ref="1" transient_grid_ref="1" />
                                 <target                   transient_grid_ref="1" />
@@ -67,7 +67,7 @@
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_a2o.nc">true</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="2">
                                 <source component_ref="2" transient_grid_ref="2" />
                                 <target                   transient_grid_ref="2" />
@@ -85,7 +85,7 @@
                                 </interpolation_requirements>
                                 <enforce_write_weight_file filename="runoff_o2a.nc">true</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                  </couple>
 
         </couples>
