@@ -128,9 +128,12 @@ function yac_fget_version () result (version_string)
   use, intrinsic :: iso_c_binding, only : c_ptr, c_char, c_null_char, c_f_pointer
   use mo_yac_finterface, dummy => yac_fget_version
 
+  implicit none
+
   type (c_ptr)                                           :: c_string_ptr
   character (len=1, kind=c_char), dimension (:), pointer :: version_chars => null ()
   character (len=YAC_MAX_CHARLEN)                        :: version_string
+  integer :: i
 
   c_string_ptr = yac_cget_version()
 
