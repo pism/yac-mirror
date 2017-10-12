@@ -129,7 +129,7 @@ LDFLAGS="-g"
 
 
 
-\section Apple Apple OSX 10.12.6 (Sierra) (gcc 6.3.0, mpich 3.3, netcdf 4.4.1)
+\section Apple Apple OSX 10.13 (High Sierra) (gcc 7.2.0, mpich 3.3, netcdf 4.4.1)
 
 \code
 
