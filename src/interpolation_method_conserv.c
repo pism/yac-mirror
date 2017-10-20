@@ -1758,10 +1758,10 @@ compare_uncertain_tgt_global_id(const void * a, const void * b) {
   struct temp_uncertain_tgt * t_b = (struct temp_uncertain_tgt *)b;
 
   int ret;
-  if (ret = (t_a->global_id > t_b->global_id) -
-            (t_a->global_id < t_b->global_id)) return ret;
-  if (ret = (t_a->num_src_points < t_b->num_src_points) -
-            (t_a->num_src_points > t_b->num_src_points)) return ret;
+  if ( (ret = (t_a->global_id > t_b->global_id) -
+              (t_a->global_id < t_b->global_id) )) return ret;
+  if ( (ret = (t_a->num_src_points < t_b->num_src_points) -
+              (t_a->num_src_points > t_b->num_src_points) )) return ret;
   return (t_a->src_rank > t_b->src_rank) - (t_a->src_rank < t_b->src_rank);
 }
 
@@ -1772,8 +1772,8 @@ compare_uncertain_tgt_src_rank(const void * a, const void * b) {
   struct temp_uncertain_tgt * t_b = (struct temp_uncertain_tgt *)b;
 
   int ret;
-  if (ret = (t_a->src_rank > t_b->src_rank) -
-            (t_a->src_rank < t_b->src_rank)) return ret;
+  if ( (ret = (t_a->src_rank > t_b->src_rank) -
+              (t_a->src_rank < t_b->src_rank) )) return ret;
   return (t_a->global_id > t_b->global_id) - (t_a->global_id < t_b->global_id);
 }
 
