@@ -2592,6 +2592,7 @@ yac_new_interpolation_method_file(struct global_search * search,
         case (CELL):   cell_flag = 1;   break;
         case (CORNER): corner_flag = 1; break;
         case (EDGE):   edge_flag = 1;   break;
+        default: yac_internal_abort_message("ERROR: invalid src_location", __FILE__, __LINE__);
       };
     }
     temp_data_link->num_locations = cell_flag + corner_flag + edge_flag;

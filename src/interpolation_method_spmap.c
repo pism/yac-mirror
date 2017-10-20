@@ -999,7 +999,6 @@ do_search_final(struct intermediate_method_data * data,
     generate_data_request(num_remote_points, remote_points, remote_point_ranks,
                           method_spmap->num_pointsets,
                           method_spmap->points_idx);
-  method_spmap->data_request;
 
   // generate interpolation plan
   data->plan_stack[0] =

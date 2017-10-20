@@ -1655,10 +1655,9 @@ exchange_halo_requests_target(
   // copy link data into an array of "struct link_"
   // this makes working with the links easier
   unsigned num_links = 0;
-  if (interp_plan_data->num_links_per_pointset != NULL);
-    for (unsigned i = 0;
-         i < search_data->interp_src->interp_data->num_pointsets; ++i)
-      num_links += interp_plan_data->num_links_per_pointset[i];
+  for (unsigned i = 0;
+       i < search_data->interp_src->interp_data->num_pointsets; ++i)
+    num_links += interp_plan_data->num_links_per_pointset[i];
 
   struct link_ * links = malloc(num_links * sizeof(*links));
   double * weights = malloc(num_links * interp_plan_data->num_weights_per_link *

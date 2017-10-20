@@ -120,6 +120,8 @@ void yac_get_coordinate_array_sizes (struct grid * grid, enum yac_location locat
 
          break;
       }
+      default:
+         yac_internal_abort_message ( "ERROR: get_coordinate_arry_size: location must be one of CORNER/EDGE/CELL.", __FILE__, __LINE__ );
    };
 }
 
