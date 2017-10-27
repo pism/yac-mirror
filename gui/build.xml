@@ -17,7 +17,8 @@
     <property name="source" value="1.7"/>
     
     <path id="JUnit 4.libraryclasspath">
-        <pathelement location="./lib/junit-4.8.1.jar/"/>
+        <pathelement location="./lib/junit-4.12.jar/"/>
+        <pathelement location="lib/hamcrest-core-1.3.jar" />
     </path>
     
     <path id="CouplingGUI.classpath">
