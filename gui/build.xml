@@ -10,7 +10,6 @@
   	<!-- javadoc packages -->
 	<property name="packages" value="de.mpg.mpimet.yacgui.*"/>
     
-    
     <property name="junit.output.dir" value="junit"/>
     <property name="debuglevel" value="source,lines,vars"/>
     <property name="target" value="1.7"/>
@@ -49,7 +48,7 @@
     
     <target depends="init" name="build">
         <echo message="${ant.project.name}: ${ant.file}"/>
-        <javac debug="true" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false">
+        <javac debug="true" debuglevel="${debuglevel}" destdir="bin" includeantruntime="false" createMissingPackageInfoClass="false">
             <src path="src"/>
             <src path="res"/>
             <classpath refid="CouplingGUI.classpath"/>
