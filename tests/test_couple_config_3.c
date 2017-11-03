@@ -36,7 +36,10 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+
+#ifdef USE_MPI
 #include <mpi.h>
+#endif
 
 #include "tests.h"
 
@@ -55,7 +58,7 @@ char * str_logical[2] = {"true", "false"};
 
 int main (void) {
 
-#ifdef USE_XML2
+#if defined(USE_XML2) && defined(USE_MPI)
 
   yac_world_comm = yac_mpi_comm_new();
   int rank = yac_get_comm_rank(yac_world_comm);
@@ -217,11 +220,11 @@ int main (void) {
 
   return TEST_EXIT_CODE;
 
-#else // USE_XML2
+#else // USE_XML2 && USE_MPI
 
   return EXIT_SKIP_TEST;
 
-#endif // USE_XML2
+#endif // USE_XML2 && USE_MPI
 }
 
 void check_constructor(void * user_data) {
