@@ -3,7 +3,7 @@
 \tableofcontents
    - <A HREF="http://www.dkrz.de/Nutzerportal-en/doku/mistral">Mistral</A>
    - Debian Linux
-   - Apple OSX
+   - macOS
 
 
 
@@ -129,18 +129,17 @@ LDFLAGS="-g"
 
 
 
-\section Apple Apple OSX 10.13 (High Sierra) (gcc 7.2.0, mpich 3.3, netcdf 4.4.1)
+\section macOS macOS 10.13.1 (High Sierra) (gcc 7.2.0, mpich 3.3, netcdf 4.4.1)
 
 \code
 
 autoreconf -i
 
 configure \
---enable-MPI
 CC=/opt/local/bin/mpicc \
 FC=/opt/local/bin/mpif90 \
-CFLAGS=-"-g -rdynamic arch x86_64 -g -DWITHOUT_PACK_EXTERNAL" \
-FCFLAGS="-g -rdynamic -cpp" \
+CFLAGS="-g" \
+FCFLAGS="-g -cpp" \
 RANLIB="ranlib -c" \
 --with-netcdf-lib=/opt/local/lib \
 --with-netcdf-include=/opt/local/include \
