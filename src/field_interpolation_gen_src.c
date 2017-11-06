@@ -1720,7 +1720,7 @@ exchange_halo_requests_target(
   struct communicator * halo_comm =
     search_data->interp_src->interp_data->halo_comm;
   unsigned halo_comm_size = yac_get_comm_size(halo_comm);
-  void * send_buffer = NULL;
+  char * send_buffer = NULL;
   unsigned send_buffer_size = 0;
   unsigned * send_size_per_rank =
     calloc(halo_comm_size, sizeof(*send_size_per_rank));
