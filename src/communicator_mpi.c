@@ -3297,8 +3297,8 @@ static void comm_finalize_mpi() {
 
 #else
 
-struct communicator * yac_mpi_comm_new(struct communicator * comm) {
+struct communicator * yac_mpi_comm_new() {
    yac_internal_abort_message ( "ERROR: not implemented.", __FILE__, __LINE__ );
-   return NULL;
+   return (struct communicator *)NULL;
 }
 #endif
