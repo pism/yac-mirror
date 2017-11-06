@@ -140,7 +140,6 @@ CC=/opt/local/bin/mpicc \
 FC=/opt/local/bin/mpif90 \
 CFLAGS="-g" \
 FCFLAGS="-g -cpp" \
-RANLIB="ranlib -c" \
 --with-netcdf-lib=/opt/local/lib \
 --with-netcdf-include=/opt/local/include \
 --with-xml2-include=/opt/local/include/libxml2 \
