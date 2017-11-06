@@ -149,7 +149,8 @@ void yac_components_new(char const ** names, unsigned num_names,
       comp->global_comp_id = curr_comp_id;
 
       if (yac_is_local_comm(yac_world_comm))
-        yac_named_local_comm_new(yac_world_comm, curr_comp_name);
+        comp->communicator =
+          yac_named_local_comm_new(yac_world_comm, curr_comp_name);
        else
         comp->communicator = yac_comm_split(yac_world_comm, 0, 0);
       comps[idx[curr_comp_idx]] = comp;
