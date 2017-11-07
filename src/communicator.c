@@ -632,6 +632,7 @@ static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
   switch (type) {
     default : yac_internal_abort_message("ERROR(comm_op_sum): unsupported or "
                                          "invalid data type", __FILE__, __LINE__);
+      break;
     case (COMM_UINT): this_comm_op_sum = comm_op_sum[0]; break;
     case (COMM_INT): this_comm_op_sum = comm_op_sum[1]; break;
     case (COMM_DBLE): this_comm_op_sum = comm_op_sum[2]; break;
@@ -669,6 +670,7 @@ static void comm_op_or(void * invec, void * inoutvec, unsigned count,
   switch (type) {
     default : yac_internal_abort_message("ERROR(comm_op_or): unsupported or "
                                          "invalid data type", __FILE__, __LINE__);
+      break;
     case (COMM_UINT): this_comm_op_or = comm_op_or[0]; break;
     case (COMM_INT): this_comm_op_or = comm_op_or[1]; break;
     case (COMM_BYTE): this_comm_op_or = comm_op_or[2]; break;
