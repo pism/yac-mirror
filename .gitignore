@@ -8,6 +8,7 @@ gmon.out
 *.class
 /doc/html
 /aclocal.m4
+/build
 /configure
 /config
 !/config/checksrc
