@@ -7,6 +7,7 @@ gmon.out
 *.Po
 *.class
 /doc/html
+doxygen_sqlite3.db
 /aclocal.m4
 /build
 /configure
