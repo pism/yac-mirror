@@ -698,6 +698,26 @@ void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff,
      }
   }
 
+#ifdef VERBOSE
+  // print out matrix in Matlab format
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+     for ( mj = 0; mj < num_coeff; ++mj ) {
+    	 if ( mj == 0  && mi == 0 ) {
+    		 printf ("[ %f ", Minv[mi*num_coeff+mj]);
+    	 }
+    	 else if ( mj == num_coeff-1 && mi == num_coeff-1 ) {
+    		 printf (" %f ]\n", Minv[mi*num_coeff+mj]);
+    	 }
+    	 else if ( mj == num_coeff-1 && mi != num_coeff-1 ) {
+    		 printf (" %f ;\n", Minv[mi*num_coeff+mj]);
+    	 }
+    	 else {
+    		 printf (" %f ", Minv[mi*num_coeff+mj]);
+    	 }
+     }
+  }
+#endif
+
   inverse ( Minv, num_coeff );
 
   for ( n = 0; n < num_points; ++n ) {
@@ -749,6 +769,28 @@ void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
             Minv[mi*num_coeff+mj] += PT[mi*num_points+n]*PT[mj*num_points+n];
      }
   }
+
+#ifdef VERBOSE
+  // print out matrix in Matlab format
+  for ( mi = 0; mi < num_coeff; ++mi ) {
+	  for ( mj = 0; mj < num_coeff; ++mj ) {
+		  if ( num_coeff > 1 ) {
+			  if ( mj == 0  && mi == 0 ) {
+				  printf ("[ %f ", Minv[mi*num_coeff+mj]);
+			  }
+			  else if ( mj == num_coeff-1 && mi == num_coeff-1 ) {
+				  printf (" %f ]\n", Minv[mi*num_coeff+mj]);
+			  }
+			  else if ( mj == num_coeff-1 && mi != num_coeff-1 ) {
+				  printf (" %f ;\n", Minv[mi*num_coeff+mj]);
+			  }
+			  else {
+				  printf (" %f ", Minv[mi*num_coeff+mj]);
+			  }
+		  }
+	  }
+  }
+#endif
 
   inverse ( Minv, num_coeff );
 
