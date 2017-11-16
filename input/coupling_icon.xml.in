@@ -245,7 +245,6 @@
                                                 allow_extrapolation="0" />
                                         <interpolation method="fixed_value" user_value="-5.0"/>
                                 </interpolation_requirements>
-                                <mapping_on_source>true</mapping_on_source>
                                 <debug_mode at_source_before_interpolation="true"
                                         at_source_after_interpolation="true"
                                         at_target="false" />
