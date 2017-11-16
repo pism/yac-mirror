@@ -39,8 +39,8 @@
 #include "communicator_mpi.h"
 #include "utils.h"
 
-// #define DEBUG
-// #define DEBUG_TAGS
+// #define YAC_DEBUG_COMMUNICATION
+// #define YAC_DEBUG_COMMUNICATION_TAGS
 
 static struct comm_request comm_request_null_ = {.waitall = NULL,
                                                  .testsome = NULL,
@@ -80,7 +80,7 @@ void yac_comm_bsend(void const * send_buffer, unsigned count,
       yac_internal_abort_message("ERROR: routine comm_bsend not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_bsend: count %d src %d dest %d, tag %d\n",
            count, yac_get_comm_rank(comm), dest, tag);
 #endif
@@ -97,7 +97,7 @@ void yac_comm_isend(void const * send_buffer, unsigned count,
       yac_internal_abort_message(
          "ERROR: routine yac_comm_isend not implemented", __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator yac_comm_isend: count %d src %d dest %d, "
            "tag %d\n", count, yac_get_comm_rank(comm), dest, tag);
 #endif
@@ -116,7 +116,7 @@ void yac_comm_recv_callback(unsigned count, enum yac_comm_data_type data_type,
       yac_internal_abort_message("ERROR: routine comm_recv_callback not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_recv_callback: count %d src %d dest %d, "
            "tag %d\n", count, source, yac_get_comm_rank(comm), tag);
 #endif
@@ -138,7 +138,7 @@ void yac_comm_irecv(void * recv_buffer, unsigned count,
       yac_internal_abort_message(
          "ERROR: routine yac_comm_irecv not implemented", __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator yac_comm_irecv: count %d src %d dest %d, "
            "tag %d\n", count, source, yac_get_comm_rank(comm), tag);
 #endif
@@ -155,7 +155,7 @@ void yac_comm_recv(void * recv_buffer, unsigned * count,
       yac_internal_abort_message("ERROR: routine comm_recv not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_recv: count %d src %d dest %d, tag %d\n",
            *count, source, yac_get_comm_rank(comm), tag);
 #endif
@@ -169,7 +169,7 @@ unsigned yac_comm_wait(struct communicator * comm, unsigned tag) {
       yac_internal_abort_message("ERROR: routine comm_wait not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_wait: rank %d, tag %d\n",
            yac_get_comm_rank(comm), tag);
    fflush(stdout);
@@ -226,7 +226,7 @@ void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {
       yac_internal_abort_message("ERROR: routine comm_cancel_recv not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_cancel_recv: src %d, tag %d\n",
            yac_get_comm_rank(comm), tag);
 #endif
@@ -247,7 +247,7 @@ void yac_get_unique_comm_tags(struct communicator * comm,
   comm->vtable->get_unique_tags(
     comm, unique_generator_string, tag_strings, num_tag_strings, tags);
 
-#if !(defined(DEBUG) || defined(DEBUG_TAGS))
+#if !(defined(YAC_DEBUG_COMMUNICATION) || defined(YAC_DEBUG_COMMUNICATION_TAGS))
   if (0)
 #endif
     for (unsigned i = 0; i < num_tag_strings; ++i)
@@ -262,7 +262,7 @@ void yac_free_communicator(struct communicator * comm) {
       yac_internal_abort_message("ERROR: routine free_communicator not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator free_communicator: rank %d\n",
            yac_get_comm_rank(comm));
 #endif
@@ -278,7 +278,7 @@ void yac_comm_allgather(void * send_buffer, unsigned send_count,
       yac_internal_abort_message("ERROR: routine comm_allgather not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_allgather: src %d\n",
            yac_get_comm_rank(comm));
 #endif
@@ -295,7 +295,7 @@ void yac_comm_allgatherv(void * send_buffer, unsigned send_count,
       yac_internal_abort_message("ERROR: routine comm_allgatherv not implemented",
                     __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_allgatherv: src %d\n",
            yac_get_comm_rank(comm));
 #endif
@@ -310,7 +310,7 @@ struct communicator * yac_comm_dup(struct communicator * comm) {
       yac_internal_abort_message("ERROR: routine comm_dup not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_dup: src %d \n",
            yac_get_comm_rank(comm));
 #endif
@@ -325,7 +325,7 @@ struct communicator * yac_comm_split(struct communicator * comm,
       yac_internal_abort_message("ERROR: routine comm_split not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_split: rank %d, color %d, key %d\n",
            yac_get_comm_rank(comm), color, key);
 #endif
@@ -342,7 +342,7 @@ struct communicator * yac_comm_split_intercomm(struct communicator * comm,
       yac_internal_abort_message("ERROR: routine comm_split_intercomm not implemented",
                                  __FILE__, __LINE__);
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_split_intercomm: rank %d, group %d\n",
            yac_get_comm_rank(comm), group);
 #endif
@@ -578,7 +578,7 @@ void yac_add_comm_finalize_callback(void (*callback)(void)) {
 
 void yac_comm_check(struct communicator * comm) {
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_check\n");
 #endif
 
@@ -591,7 +591,7 @@ void yac_comm_check(struct communicator * comm) {
 
 void yac_comm_finalize() {
 
-#ifdef DEBUG
+#ifdef YAC_DEBUG_COMMUNICATION
    fprintf(stderr, "communicator comm_finalize\n");
 #endif
 

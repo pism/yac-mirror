@@ -1151,7 +1151,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
            polynom_order--;
            num_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
         }
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH
         printf ("gauss order                         %d \n", gauss_order );
         printf ("polynom order                       %d \n", polynom_order );
         printf ("number of gauss points per triangle %d \n", num_gauss_points );
@@ -1283,7 +1283,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
         yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells, num_total_gausspoints,
                                   PT, data->weight_provenance[n].weight );
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH
         printf ( "interpolation method: patch recovery\n" );
         printf ( "cell: %d\n",n );
         for ( i = 0; i < num_source_cells; ++i )
@@ -1466,7 +1466,7 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
                  break;
         }
 
-#ifdef DEBUG_PATCH
+#ifdef YAC_DEBUG_PATCH
         if (weight_provenance[n].target_cell_id == 17418) {
           printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
           double tgt_coords[3];

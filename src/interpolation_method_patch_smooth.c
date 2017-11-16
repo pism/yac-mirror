@@ -1153,7 +1153,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
            polynom_order--;
            num_coeff = yac_get_num_polynomial_coefficients ( polynom_order );
         }
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
         printf ("gauss order                         %d \n", gauss_order );
         printf ("polynom order                       %d \n", polynom_order );
         printf ("number of gauss points per triangle %d \n", num_gauss_points );
@@ -1297,7 +1297,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
           unsigned num_corners;
           num_corners = data->weight_provenance[n].TargetCell.num_corners;
           double ** corner_weights = (double **) malloc(num_corners*sizeof(double *));
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
           printf ( "cell %i has %i corners\n",n,num_corners );
 #endif
           for (unsigned corner = 0; corner < num_corners; ++corner) {
@@ -1306,7 +1306,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
                 &(data->weight_provenance[n].TargetCell.coordinates_xyz[3*corner]), PT );
             yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_source_cells,
                 num_total_gausspoints, PT, corner_weights[corner] );
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
             for (unsigned k = 0; k < num_source_cells; ++k) {
               printf ("cell[%i], corner[%i], source cell [%i], corner weights: %f \n",n,corner,k,corner_weights[corner][k]);
             }
@@ -1331,12 +1331,12 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
           // finally compute the distance weights for each corner
           for (unsigned corner = 0; corner < num_corners; ++corner) {
             corner_distance_weights[corner] = 1.0 / corner_distances[corner]*distance_sum;
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
             printf ( "corner_distance_weights[%d] = %g\n",corner,corner_distance_weights[corner] );
 #endif
           }
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
           printf ( "------ ORIGINAL CENTER WEIGHT  -------\n" );
           for ( i = 0; i < num_source_cells; ++i )
             printf ("weight[%i]: %f \n", i, data->weight_provenance[n].weight[i]);
@@ -1362,7 +1362,7 @@ do_search_final_patch_smooth ( struct search_data_patch_smooth * data ) {
           free(corner_weights);
         }
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
         printf ( "interpolation method: smooth smooth patch recovery\n" );
         printf ( "cell: %d\n",n );
         for ( i = 0; i < num_source_cells; ++i )
@@ -1557,7 +1557,7 @@ do_search_interpolation_method_patch_smooth_continue ( struct search_data_patch_
                  break;
         }
 
-#ifdef DEBUG_PATCH
+#ifdef YAC_DEBUG_PATCH
         if (weight_provenance[n].target_cell_id == 17418) {
           printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
           double tgt_coords[3];
@@ -1905,7 +1905,7 @@ do_search_interpolation_method_patch_smooth ( struct interpolation_method ** met
 
     yac_get_grid_cell ( grid, source_target_relation->local_tgt_cell_id, &(weight_provenance[n].TargetCell) );
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH_SMOOTH
     for (unsigned i = 0; i < weight_provenance[n].TargetCell.num_corners; ++i) {
       printf( "CORNERLOOP corner_x_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_x[i] );
       printf( "CORNERLOOP corner_y_coordinates[%d][%d]:%g\n",n,i,weight_provenance[n].TargetCell.coordinates_y[i] );

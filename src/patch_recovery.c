@@ -698,7 +698,7 @@ void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff,
      }
   }
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH
   // print out matrix in Matlab format
   for ( mi = 0; mi < num_coeff; ++mi ) {
      for ( mj = 0; mj < num_coeff; ++mj ) {
@@ -770,7 +770,7 @@ void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
      }
   }
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_INT_PATCH
   // print out matrix in Matlab format
   for ( mi = 0; mi < num_coeff; ++mi ) {
 	  for ( mj = 0; mj < num_coeff; ++mj ) {

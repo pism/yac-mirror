@@ -84,8 +84,8 @@ struct point_sphere_part_node {
 };
 
 
-#define SPHERE_PART_DEBUG
-#ifdef SPHERE_PART_DEBUG
+#define YAC_DEBUG_SPHERE_PART
+#ifdef YAC_DEBUG_SPHERE_PART
 struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
 #endif
 

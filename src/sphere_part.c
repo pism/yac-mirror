@@ -1690,7 +1690,7 @@ void yac_delete_point_sphere_part_search(
    free(search);
 }
 
-#ifdef SPHERE_PART_DEBUG
+#ifdef YAC_DEBUG_SPHERE_PART
 struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search) {
 
    return &(((struct sphere_part_search *)search)->base_node);

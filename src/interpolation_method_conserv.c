@@ -1057,7 +1057,7 @@ do_search_interpolation_method_conserv_continue_2(
       for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
 
-#ifdef DEBUG_CONSERV
+#ifdef YAC_DEBUG_CONSERV
       if ( weight_provenance[n].target_cell_id == -1 ) {
         printf ("cell %d area tol %e area diff %e num overlaps %d target area %e \n",
         weight_provenance[n].target_cell_id,
@@ -1140,8 +1140,8 @@ do_search_interpolation_method_conserv_continue_2(
 
       } else {
 
-//#define DEBUG_CONSERV
-#ifdef DEBUG_CONSERV
+//#define YAC_DEBUG_CONSERV
+#ifdef YAC_DEBUG_CONSERV
 
         {
           int global_id = -1; // provide global cell id for the cell that you

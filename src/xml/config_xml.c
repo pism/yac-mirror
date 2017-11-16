@@ -314,7 +314,7 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
       snprintf(message, sizeof(message), XML_NOT_VALIDATING);
       yac_internal_abort_message(message, __FILE__, __LINE__);
    }
-#ifdef VERBOSE_XML
+#ifdef YAC_VERBOSE_XML
    else
    fprintf(stdout, "XML %s validates against schema.\n", xml_filename);
 #endif
@@ -334,7 +334,7 @@ void yac_xml_init_config_xml(const char * xml_filename, const char * schema_file
    no_of_grids = get_number_of_grid_elements(coupling);
    no_of_couples = get_number_of_couple_elements(coupling);
    no_of_transient_couples = (int *) calloc(no_of_couples, sizeof(int));
-#ifdef VERBOSE_XML
+#ifdef YAC_VERBOSE_XML
    fprintf(stdout, "XML parsed, contains %d components and %d couples. \n",
          no_of_components, no_of_couples);
 #endif
@@ -392,7 +392,7 @@ void yac_xml_destroy_config_xml() {
    no_of_couples = -1;
    free(no_of_transient_couples);
    no_of_transient_couples = NULL;
-#ifdef VERBOSE_XML
+#ifdef YAC_VERBOSE_XML
    fprintf(stdout, "Successfully freed document tree.\n");
 #endif
 }
@@ -2187,27 +2187,27 @@ static int is_numeric(const char * s) {
 static const char NO_XML_SUPPORT[] = "YAC configured without XML support";
 
 void yac_xml_init_config_xml(const char * xml_filename, const char * schema_filename) {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_XML
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
 }
 
 const char * yac_xml_get_start_date() {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_XML
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
   return NO_XML_SUPPORT;
 }
 
 const char * yac_xml_get_end_date() {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_XML
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
   return NO_XML_SUPPORT;
 }
 
 int yac_xml_redirect_stdout() {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_XML
   printf ( "WARNING: Compiled without xml support!\n");
 #endif
   return 0;

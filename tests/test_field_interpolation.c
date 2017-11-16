@@ -522,8 +522,6 @@ int main(void) {
 
    // simple fixed value "interpolation" on a single process
    // for two domains that do not overlap -> points are not interpolated
-   // add "#define DEBUG" in field_interpolation_gen_tgt.c to get a list of
-   // the respective points
    for (unsigned mapping_on_source = 0; mapping_on_source < 2;
         ++mapping_on_source) {
 

@@ -1,4 +1,4 @@
-//#define VERBOSE
+//#define YAC_VERBOSE_EVENT
 /**
  * @file event.c
  *
@@ -183,7 +183,7 @@ void yac_event_add ( int event_id,
 
   if ( event->coupling == NULL ) yac_internal_abort_message ( "ERROR in event definition", __FILE__, __LINE__ );
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
   char datetime_str[MAX_DATETIME_STR_LEN];
   printf ("event add for event ID %d \n", event_id );
   printf ("- start   date:    %s\n", datetimeToString(event->startdate,datetime_str) );
@@ -202,7 +202,7 @@ void yac_event_add ( int event_id,
   if ( event->lag > 0 ) {
     for ( int lag = 0; lag < event->lag; ++lag )
       event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
     printf ("- model   time lag:  %d\n", event->lag );
     printf ("- new current date:  %s\n", datetimeToString(event->currentdate,datetime_str) );
 #endif
@@ -246,7 +246,7 @@ int yac_event_check ( int event_id ) {
 
      -------------------------------------------------------------------- */
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
   char datetime_str[MAX_DATETIME_STR_LEN];
   printf ("- current date: %s\n", datetimeToString(event->currentdate,datetime_str) );
   printf ("- stop    date: %s\n", datetimeToString(event->stopdate,datetime_str) );
@@ -257,14 +257,14 @@ int yac_event_check ( int event_id ) {
   /* Detect a restart event */
 
   if ( compareDatetime(event->currentdate,event->stopdate) == 0 ) {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
      printf ("event check for event ID %d delivers RESTART\n", event_id );
 #endif
      event->action = RESTART;
      return RESTART;
 
   } else if ( compareDatetime(event->currentdate,event->stopdate) > 0 ) {
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
      printf ("event check for event ID %d delivers OUT_OF_BOUND\n", event_id );
 #endif
      event->action = OUT_OF_BOUND;
@@ -278,7 +278,7 @@ int yac_event_check ( int event_id ) {
                               event->dummy_time_step,
                               event->dummy_time_step ) != 0 ) {
 
-#ifdef VERBOSE
+#ifdef YAC_VERBOSE_EVENT
      printf ("event check for event ID %d delivers COUPLING\n", event_id );
 #endif
      event->action = COUPLING;
