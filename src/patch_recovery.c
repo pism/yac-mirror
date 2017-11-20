@@ -698,21 +698,31 @@ void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff,
      }
   }
 
+#define YAC_VERBOSE_INT_PATCH
 #ifdef YAC_VERBOSE_INT_PATCH
-  // print out matrix in Matlab format
+  //
+  // print out matrix in Matlab format.
+  //
+  // In Matlab,
+  //
+  // B = inv(A)
+  // C = A*B
+  //
+  // should deliver the identity matrix C
+  //
   for ( mi = 0; mi < num_coeff; ++mi ) {
      for ( mj = 0; mj < num_coeff; ++mj ) {
     	 if ( mj == 0  && mi == 0 ) {
-    		 printf ("[ %f ", Minv[mi*num_coeff+mj]);
+             printf ("A = [ %4.8f ", Minv[mi*num_coeff+mj]);
     	 }
     	 else if ( mj == num_coeff-1 && mi == num_coeff-1 ) {
-    		 printf (" %f ]\n", Minv[mi*num_coeff+mj]);
+             printf (" %4.8f ]\n", Minv[mi*num_coeff+mj]);
     	 }
     	 else if ( mj == num_coeff-1 && mi != num_coeff-1 ) {
-    		 printf (" %f ;\n", Minv[mi*num_coeff+mj]);
+             printf (" %4.8f ;\n", Minv[mi*num_coeff+mj]);
     	 }
     	 else {
-    		 printf (" %f ", Minv[mi*num_coeff+mj]);
+             printf (" %4.8f ", Minv[mi*num_coeff+mj]);
     	 }
      }
   }
@@ -771,21 +781,30 @@ void yac_patch_P0weights_opt ( unsigned num_points, unsigned num_coeff,
   }
 
 #ifdef YAC_VERBOSE_INT_PATCH
-  // print out matrix in Matlab format
+  //
+  // print out matrix in Matlab format.
+  //
+  // In Matlab,
+  //
+  // B = inv(A)
+  // C = A*B
+  //
+  // should deliver the identity matrix C
+  //
   for ( mi = 0; mi < num_coeff; ++mi ) {
 	  for ( mj = 0; mj < num_coeff; ++mj ) {
 		  if ( num_coeff > 1 ) {
 			  if ( mj == 0  && mi == 0 ) {
-				  printf ("[ %f ", Minv[mi*num_coeff+mj]);
+	              printf ("A = [ %4.8f ", Minv[mi*num_coeff+mj]);
 			  }
 			  else if ( mj == num_coeff-1 && mi == num_coeff-1 ) {
-				  printf (" %f ]\n", Minv[mi*num_coeff+mj]);
+	              printf (" %4.8f ]\n", Minv[mi*num_coeff+mj]);
 			  }
 			  else if ( mj == num_coeff-1 && mi != num_coeff-1 ) {
-				  printf (" %f ;\n", Minv[mi*num_coeff+mj]);
+				  printf (" %4.8f ;\n", Minv[mi*num_coeff+mj]);
 			  }
 			  else {
-				  printf (" %f ", Minv[mi*num_coeff+mj]);
+	              printf (" %4.8f ", Minv[mi*num_coeff+mj]);
 			  }
 		  }
 	  }
