@@ -849,11 +849,11 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     qsort(temp_interp_data->links, num_links,
           sizeof(*(temp_interp_data->links)), compare_links_subdomain_id);
 
-    for (unsigned i = 1; i < num_links; ++i)
-      if ((temp_interp_data->links[i].tgt_index !=
-           temp_interp_data->links[i-1].tgt_index) ||
-          (temp_interp_data->links[i].subdomain_id !=
-           temp_interp_data->links[i-1].subdomain_id)) ++num_linked_points;
+    struct link *links = temp_interp_data->links;
+    for (size_t i = 1; i < num_links; ++i)
+      num_linked_points
+        += ((links[i].tgt_index != links[i-1].tgt_index) |
+            (links[i].subdomain_id != links[i-1].subdomain_id));
 
     struct link_data *link_data = &mapping_on_tgt->link_data;
     link_data->num_links_per_point
@@ -869,7 +869,6 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
 
     unsigned curr_subdomain_id = -1;
     int curr_tgt_index = -1;
-    struct link *links = temp_interp_data->links;
     for (size_t i = 0, points_idx_link = -1; i < num_links; ++i) {
       size_t link_index = links[i].index;
       link_data->src_indices[i].index = (unsigned)link_index;
