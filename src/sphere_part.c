@@ -117,7 +117,6 @@ struct point_sphere_part_search {
 
    struct point_sphere_part_node base_node;
    double * coordinates_xyz;
-   unsigned * inclusive_node_size;
 };
 
 static void normalise_vector(double v[]) {
@@ -493,8 +492,6 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
   search->coordinates_xyz = coordinates_xyz;
 
   free(local_point_ids);
-
-  search->inclusive_node_size = NULL;
 
   return search;
 }
@@ -874,45 +871,6 @@ inv_insertion_sort_dble(double element, double * a, unsigned * curr_length) {
   ++(*curr_length);
 }
 
-static unsigned
-get_inclusive_node_size(struct point_sphere_part_node * node,
-                        unsigned * inclusive_node_size, unsigned access_mask,
-                        unsigned depth_mask) {
-
-  unsigned U_size = 0;
-  unsigned T_size = 0;
-
-  if (node->flags & U_IS_LEAF)
-    U_size = node->U_size;
-  else
-    U_size = get_inclusive_node_size(
-      node->U, inclusive_node_size, access_mask << 1, (depth_mask << 1) | 1);
-
-  if (node->flags & T_IS_LEAF)
-    T_size = node->T_size;
-  else
-    T_size = get_inclusive_node_size(
-      node->T, inclusive_node_size, (access_mask | 1) << 1, (depth_mask << 1) | 1);
-
-  inclusive_node_size[access_mask + (depth_mask << 1)] = U_size;
-  inclusive_node_size[access_mask + 1 + (depth_mask << 1)] = T_size;
-
-  return U_size + T_size;
-}
-
-static unsigned *
-generate_inclusive_node_size(struct point_sphere_part_node * base_node) {
-
-  unsigned * inclusive_node_size =
-    calloc(2 * get_max_free_depth_mask(base_node, 1),
-           sizeof(*inclusive_node_size));
-
-  unsigned total_num_points =
-    get_inclusive_node_size(base_node, inclusive_node_size, 0, 0);
-
-  return inclusive_node_size;
-}
-
 static unsigned get_leaf_points(unsigned * leaf_points,
                                 struct point_sphere_part_node * node) {
 
@@ -976,10 +934,6 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
   if (search == NULL) return;
 
-  if (search->inclusive_node_size == NULL)
-    search->inclusive_node_size =
-      generate_inclusive_node_size(&(search->base_node));
-
   struct point_sphere_part_node * base_node = &(search->base_node);
 
   unsigned * overlap_leaf_points = NULL;
@@ -999,23 +953,17 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   // coarse search
   for (unsigned i = 0; i < num_points; ++i) {
 
-    struct point_sphere_part_node * curr_node = base_node, * prev_node;
-
     double coordinates_xyz[3];
     LLtoXYZ(x_coordinates[i], y_coordinates[i], coordinates_xyz);
 
-    unsigned access_mask = 0;
-    unsigned depth_mask = 0;
-    unsigned prev_access_mask;
-    unsigned prev_depth_mask;
+    struct point_sphere_part_node * curr_node = base_node;
+    struct point_sphere_part_node * next_node;
+    unsigned next_node_size, next_node_is_leaf;
+
     unsigned num_leaf_points = 0;
 
     // get the matching leaf for the current point
     do {
-
-      prev_node = curr_node;
-      prev_access_mask = access_mask;
-      prev_depth_mask = depth_mask;
 
       double dot = curr_node->gc_norm_vector[0]*coordinates_xyz[0] +
                    curr_node->gc_norm_vector[1]*coordinates_xyz[1] +
@@ -1023,48 +971,32 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
       // angle >= M_PI_2
       if (dot <= 0.0) {
-        if (!(curr_node->flags & U_IS_LEAF)) {
-          access_mask = access_mask << 1;
-          depth_mask = (depth_mask << 1) | 1;
-          curr_node = curr_node->U;
-        } else {
-          if (curr_node->U_size >= n) {
-            ENSURE_ARRAY_SIZE(leaf_points, leaf_points_array_size,
-                              curr_node->U_size);
-            memcpy(leaf_points, curr_node->U,
-                   curr_node->U_size * sizeof(*leaf_points));
-            num_leaf_points = curr_node->U_size;
-          }
-          break;
-        }
+        next_node = curr_node->U;
+        next_node_size = curr_node->U_size;
+        next_node_is_leaf = curr_node->flags & U_IS_LEAF;
       } else {
-        if (!(curr_node->flags & T_IS_LEAF)) {
-          access_mask = (access_mask | 1) << 1;
-          depth_mask = (depth_mask << 1) | 1;
-          curr_node = curr_node->T;
-        } else {
-          if (curr_node->T_size >= n) {
-            ENSURE_ARRAY_SIZE(leaf_points, leaf_points_array_size,
-                              curr_node->T_size);
-            memcpy(leaf_points, curr_node->T,
-                   curr_node->T_size * sizeof(*leaf_points));
-            num_leaf_points = curr_node->T_size;
-          }
-          break;
-        }
+        next_node = curr_node->T;
+        next_node_size = curr_node->T_size;
+        next_node_is_leaf = curr_node->flags & T_IS_LEAF;
       }
 
-      if (search->inclusive_node_size[access_mask + (depth_mask << 1)] < n) {
-        curr_node = prev_node;
-        access_mask = prev_access_mask;
-        depth_mask = prev_depth_mask;
+      // if the next node is too small
+      if (next_node_size < n) {
         break;
+      // if the next node is a leaf
+      } else if (next_node_is_leaf) {
+        ENSURE_ARRAY_SIZE(leaf_points, leaf_points_array_size, next_node_size);
+        memcpy(leaf_points, next_node, next_node_size * sizeof(*leaf_points));
+        num_leaf_points = next_node_size;
+        break;
+      // go down one level in the tree
+      } else {
+        curr_node = next_node;
       }
     } while (1);
 
     if (num_leaf_points == 0) {
-      num_leaf_points =
-        search->inclusive_node_size[access_mask + (depth_mask << 1)];
+      num_leaf_points = curr_node->U_size + curr_node->T_size;
       ENSURE_ARRAY_SIZE(leaf_points, leaf_points_array_size, num_leaf_points);
       num_leaf_points = get_leaf_points(leaf_points, curr_node);
     }
@@ -1686,7 +1618,6 @@ void yac_delete_point_sphere_part_search(
 
    free_point_sphere_part_tree(&(search->base_node));
    free(search->coordinates_xyz);
-   free(search->inclusive_node_size);
    free(search);
 }
 

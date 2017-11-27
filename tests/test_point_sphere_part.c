@@ -51,7 +51,13 @@ void empty_branch_test();
 
 int main(void) {
 
-  random_test();
+  srand(1365441);
+
+  for (unsigned i = 0; i < 10; ++i) {
+    random_test(1);
+    random_test(100);
+    random_test(650);
+  }
   single_point_test();
   empty_branch_test();
 
@@ -78,10 +84,47 @@ static int compare_distance_index(const void * a, const void * b) {
   return ret;
 }
 
-void random_test() {
+point_sphere_test_NNN(
+  struct point_sphere_part_search * search, unsigned n,
+  double * x_coordinates, double * y_coordinates, unsigned num_points,
+  unsigned ** local_point_ids, unsigned * local_point_ids_array_size,
+  unsigned * num_local_point_ids, struct distance_index * distances) {
 
-  unsigned const num_tests = 100;
-  unsigned const num_points = 100;
+  yac_point_sphere_part_search_NNN(search, num_points, x_coordinates,
+                                   y_coordinates, n, NULL, NULL,
+                                   local_point_ids, local_point_ids_array_size,
+                                   num_local_point_ids);
+
+  // check results
+  for (unsigned j = 0, offset = 0; j < num_points; ++j) {
+
+    struct distance_index * curr_distances = distances + j * num_points;
+
+    unsigned ref_num_local_points = 1, m = 0;
+    for (; (ref_num_local_points < num_points); ++ref_num_local_points)
+      if (curr_distances[ref_num_local_points-1].distance !=
+          curr_distances[ref_num_local_points].distance)
+        if (++m == n) break;
+
+    if (num_local_point_ids[j] != ref_num_local_points) {
+      PUT_ERR("wrong number of local points found\n");
+      continue;
+    }
+
+    unsigned num_matching_points = 0;
+    for (unsigned k = 0; k < ref_num_local_points; ++k)
+      for (unsigned l = 0; l < ref_num_local_points; ++l)
+        if (curr_distances[k].index == (*local_point_ids)[offset+l])
+          ++num_matching_points;
+
+    if (num_matching_points != ref_num_local_points)
+      PUT_ERR("wrong results\n");
+
+    offset += ref_num_local_points;
+  }
+}
+
+void random_test(unsigned const num_points) {
 
   double * x_coordinates[2];
   double * y_coordinates[2];
@@ -101,78 +144,42 @@ void random_test() {
   struct distance_index * distances =
     malloc(num_points * num_points * sizeof(*distances));
 
-  srand(1365441);
+  for (unsigned j = 0; j < 2; ++j) {
+    for (unsigned k = 0; k < num_points; ++k) {
 
-  for (unsigned i = 0; i < num_tests; ++i) {
+      x_coordinates[j][k] =
+        2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
+      y_coordinates[j][k] =
+        M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
 
-    for (unsigned j = 0; j < 2; ++j) {
-      for (unsigned k = 0; k < num_points; ++k) {
-
-        x_coordinates[j][k] =
-          2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
-        y_coordinates[j][k] =
-          M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
-
-        LLtoXYZ(x_coordinates[j][k], y_coordinates[j][k],
-                xyz_coordinates[j] + 3 * k);
-      }
+      LLtoXYZ(x_coordinates[j][k], y_coordinates[j][k],
+              xyz_coordinates[j] + 3 * k);
     }
-
-    for (unsigned j = 0; j < num_points; ++j) {
-      for (unsigned k = 0; k < num_points; ++k) {
-
-        distances[j * num_points + k].distance =
-        get_vector_angle(xyz_coordinates[1] + j * 3,
-                         xyz_coordinates[0] + k * 3);
-        distances[j * num_points + k].index = k;
-      }
-      qsort(distances + j * num_points, num_points, sizeof(*distances),
-            compare_distance_index);
-    }
-
-    struct point_sphere_part_search * search =
-      yac_point_sphere_part_search_new(num_points, x_coordinates[0],
-                                       y_coordinates[0]);
-
-    for (unsigned n = 1; n < 16; ++n) {
-
-      yac_point_sphere_part_search_NNN(search, num_points, x_coordinates[1],
-                                       y_coordinates[1], n, NULL, NULL,
-                                       &local_point_ids,
-                                       &local_point_ids_array_size,
-                                       num_local_point_ids);
-
-
-      // check results
-      for (unsigned j = 0, offset = 0; j < num_points; ++j) {
-
-        struct distance_index * curr_distances = distances + j * num_points;
-
-        unsigned ref_num_local_points = 1, m = 0;
-        for (; (ref_num_local_points < num_points); ++ref_num_local_points)
-          if (curr_distances[ref_num_local_points-1].distance !=
-              curr_distances[ref_num_local_points].distance)
-            if (++m == n) break;
-
-        if (num_local_point_ids[j] != ref_num_local_points) {
-          PUT_ERR("wrong number of local points found\n");
-          continue;
-        }
-
-        unsigned num_matching_points = 0;
-        for (unsigned k = 0; k < ref_num_local_points; ++k)
-          for (unsigned l = 0; l < ref_num_local_points; ++l)
-            if (curr_distances[k].index == local_point_ids[offset+l])
-              ++num_matching_points;
-
-        if (num_matching_points != ref_num_local_points)
-          PUT_ERR("wrong results\n");
-
-        offset += ref_num_local_points;
-      }
-    }
-    yac_delete_point_sphere_part_search(search);
   }
+
+  for (unsigned j = 0; j < num_points; ++j) {
+    for (unsigned k = 0; k < num_points; ++k) {
+
+      distances[j * num_points + k].distance =
+      get_vector_angle(xyz_coordinates[1] + j * 3,
+                       xyz_coordinates[0] + k * 3);
+      distances[j * num_points + k].index = k;
+    }
+    qsort(distances + j * num_points, num_points, sizeof(*distances),
+          compare_distance_index);
+  }
+
+  struct point_sphere_part_search * search =
+    yac_point_sphere_part_search_new(num_points, x_coordinates[0],
+                                     y_coordinates[0]);
+
+  for (unsigned n = 1; n < 16; ++n)
+    point_sphere_test_NNN(
+      search, n, x_coordinates[1], y_coordinates[1], num_points,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids, 
+      distances);
+
+  yac_delete_point_sphere_part_search(search);
 
   free(distances);
   free(local_point_ids);
