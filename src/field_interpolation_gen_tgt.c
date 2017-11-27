@@ -855,31 +855,28 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
           (temp_interp_data->links[i].subdomain_id !=
            temp_interp_data->links[i-1].subdomain_id)) ++num_linked_points;
 
-    mapping_on_tgt->link_data.num_links_per_point =
-      calloc(num_linked_points,
-             sizeof(*(mapping_on_tgt->link_data.num_links_per_point)));
-    mapping_on_tgt->link_data.src_indices =
-      malloc(num_links * sizeof(*(mapping_on_tgt->link_data.src_indices)));
-    mapping_on_tgt->link_data.tgt_indices =
-      malloc(num_linked_points *
-             sizeof(*(mapping_on_tgt->link_data.tgt_indices)));
-    mapping_on_tgt->link_data.weights =
-      malloc(num_links * sizeof(*(mapping_on_tgt->link_data.weights)));
-    mapping_on_tgt->link_data.num_points = num_linked_points;
-    mapping_on_tgt->link_data.num_weights_per_link =
-      temp_interp_data->num_weights_per_link;
+    struct link_data *link_data = &mapping_on_tgt->link_data;
+    link_data->num_links_per_point
+      = calloc(num_linked_points, sizeof(*(link_data->num_links_per_point)));
+    link_data->src_indices
+      = malloc(num_links * sizeof(*(link_data->src_indices)));
+    link_data->tgt_indices
+      = malloc(num_linked_points * sizeof(*(link_data->tgt_indices)));
+    link_data->weights
+      = malloc(num_links * sizeof(*(link_data->weights)));
+    link_data->num_points = num_linked_points;
+    link_data->num_weights_per_link = temp_interp_data->num_weights_per_link;
 
     unsigned curr_subdomain_id = -1;
     int curr_tgt_index = -1;
     struct link *links = temp_interp_data->links;
-    struct link_data *link_data = &mapping_on_tgt->link_data;
     for (size_t i = 0, points_idx_link = -1; i < num_links; ++i) {
-
-      link_data->src_indices[i].index = links[i].index;
+      size_t link_index = links[i].index;
+      link_data->src_indices[i].index = (unsigned)link_index;
       link_data->src_indices[i].collection_offset
-        = src_index_to_collection_offset[links[i].index];
+        = src_index_to_collection_offset[link_index];
       link_data->src_indices[i].collection_stride
-        = src_index_to_collection_stride[links[i].index];
+        = src_index_to_collection_stride[link_index];
       size_t ofs = i * temp_interp_data->num_weights_per_link;
       for (size_t k = 0; k < temp_interp_data->num_weights_per_link; ++k)
         link_data->weights[ofs + k] = links[i].weights[k];
