@@ -140,18 +140,21 @@ struct recv_msg_tgt {
   unsigned total_buffer_size;
 };
 
+// link data
+struct link_data {
+  unsigned * num_points_per_subdomain;
+  unsigned * num_links_per_point;
+  struct src_indices * src_indices;
+  unsigned * tgt_indices;
+  double * weights;
+  unsigned num_points;
+  unsigned num_weights_per_link;
+} link_data;
+
 struct mapping_data_tgt {
 
   // link data
-  struct {
-    unsigned * num_points_per_subdomain;
-    unsigned * num_links_per_point;
-    struct src_indices * src_indices;
-    unsigned * tgt_indices;
-    double * weights;
-    unsigned num_points;
-    unsigned num_weights_per_link;
-  } link_data;
+  struct link_data link_data;
 
   // fixed data
   struct {
@@ -836,7 +839,7 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
     &(temp_interp_data->interp_tgt->interp_data->mapping_on.tgt);
   unsigned num_subdomains =
     temp_interp_data->interp_tgt->interp_data->num_subdomains;
-  unsigned num_links = temp_interp_data->num_links;
+  size_t num_links = temp_interp_data->num_links;
 
   if (num_links > 0) {
 
@@ -868,30 +871,29 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
 
     unsigned curr_subdomain_id = -1;
     int curr_tgt_index = -1;
-    for (unsigned i = 0, points_idx_link = -1; i < num_links; ++i) {
+    struct link *links = temp_interp_data->links;
+    struct link_data *link_data = &mapping_on_tgt->link_data;
+    for (size_t i = 0, points_idx_link = -1; i < num_links; ++i) {
 
-      mapping_on_tgt->link_data.src_indices[i].index =
-        temp_interp_data->links[i].index;
-      mapping_on_tgt->link_data.src_indices[i].collection_offset =
-          src_index_to_collection_offset[temp_interp_data->links[i].index];
-      mapping_on_tgt->link_data.src_indices[i].collection_stride =
-          src_index_to_collection_stride[temp_interp_data->links[i].index];
-      for (unsigned k = 0; k < temp_interp_data->num_weights_per_link; ++k)
-        mapping_on_tgt->link_data.weights
-          [i * temp_interp_data->num_weights_per_link + k] =
-            temp_interp_data->links[i].weights[k];
+      link_data->src_indices[i].index = links[i].index;
+      link_data->src_indices[i].collection_offset
+        = src_index_to_collection_offset[links[i].index];
+      link_data->src_indices[i].collection_stride
+        = src_index_to_collection_stride[links[i].index];
+      size_t ofs = i * temp_interp_data->num_weights_per_link;
+      for (size_t k = 0; k < temp_interp_data->num_weights_per_link; ++k)
+        link_data->weights[ofs + k] = links[i].weights[k];
 
-      if ((temp_interp_data->links[i].subdomain_id != curr_subdomain_id) ||
-          (temp_interp_data->links[i].tgt_index != curr_tgt_index)) {
+      if ((links[i].subdomain_id != curr_subdomain_id) ||
+          (links[i].tgt_index != curr_tgt_index)) {
 
         ++points_idx_link;
-        mapping_on_tgt->link_data.tgt_indices[points_idx_link] =
-          temp_interp_data->links[i].tgt_index;
-        curr_tgt_index = temp_interp_data->links[i].tgt_index;
-        curr_subdomain_id = temp_interp_data->links[i].subdomain_id;
-        mapping_on_tgt->link_data.num_points_per_subdomain[curr_subdomain_id]++;
+        link_data->tgt_indices[points_idx_link] = links[i].tgt_index;
+        curr_tgt_index = links[i].tgt_index;
+        curr_subdomain_id = links[i].subdomain_id;
+        link_data->num_points_per_subdomain[curr_subdomain_id]++;
       }
-      mapping_on_tgt->link_data.num_links_per_point[points_idx_link]++;
+      link_data->num_links_per_point[points_idx_link]++;
     }
   }
 
