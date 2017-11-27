@@ -515,25 +515,28 @@ static void pack_points_data_corner_edge(
 
    *num_points_to_send = 0;
 
-   struct dep_list const * search_results;
-
-   search_results = yac_get_matching_local_cell_ids(search, rank);
+   struct dep_list const * search_results
+     = yac_get_matching_local_cell_ids(search, rank);
 
    if (search_results == NULL) return;
 
    unsigned const * matching_local_cell_ids;
    unsigned num_matching_local_cell_ids;
 
-   *has_coordinates = 1;
+   unsigned has_coordinates_ = 1;
 
-   for (unsigned i = 0; i < num_subdomains; ++i)
-      if (points == NULL || points[i] == NULL ||
-          points[i][points_idx] == NULL ||
-          points[i][points_idx]->coordinates_x == NULL ||
-          points[i][points_idx]->coordinates_x == NULL) {
-         *has_coordinates = 0;
+   if (points == NULL)
+     has_coordinates = 0;
+   else
+     for (size_t i = 0; i < num_subdomains; ++i)
+       if (points[i] == NULL ||
+           points[i][points_idx] == NULL ||
+           points[i][points_idx]->coordinates_x == NULL ||
+           points[i][points_idx]->coordinates_x == NULL) {
+         has_coordinates_ = 0;
          break;
-      }
+       }
+   *has_coordinates = has_coordinates_;
 
    *buffer = NULL;
    *buffer_size = 0;
@@ -623,8 +626,8 @@ static void pack_points_data_corner_edge(
 
       max_buffer_size =
         *buffer_size + yac_comm_pack_size(num_local_ids, COMM_INT, comm) +
-        ((*has_coordinates)?(yac_comm_pack_size(2 * num_local_ids, COMM_DBLE,
-                                               comm)):(0));
+        (has_coordinates_?(yac_comm_pack_size(2 * num_local_ids, COMM_DBLE,
+                                              comm)):(0));
 
       *buffer = realloc(*buffer, max_buffer_size);
 
@@ -651,7 +654,7 @@ static void pack_points_data_corner_edge(
             (void*)(subdomain_global_ids + local_ids[j]), 1, COMM_INT, *buffer,
             max_buffer_size, (int*)buffer_size, comm);
 
-         if (*has_coordinates) {
+         if (has_coordinates_) {
             yac_get_point_coordinates(points[i][points_idx], local_ids[j],
                                       temp_coord_buffer);
             yac_comm_pack((void*)temp_coord_buffer, 2, COMM_DBLE, *buffer,
