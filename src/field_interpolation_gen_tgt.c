@@ -486,8 +486,8 @@ static void pack_points_data_cell(
 }
 
 static int compare_int(const void * a, const void * b) {
-
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+  int a_ = *(const int*)a, b_ = *(const int*)b;
+  return (a_ > b_) - (a_ < b_);
 }
 
 /**
@@ -766,8 +766,8 @@ static void send_interpolation_data(
 
 static int compare_links_src_rank(const void * a, const void * b) {
 
-  struct link * link_a = (struct link*)a;
-  struct link * link_b = (struct link*)b;
+  const struct link * link_a = a;
+  const struct link * link_b = b;
 
   if (link_a->src_rank != link_b->src_rank)
     return ( link_a->src_rank - link_b->src_rank );
@@ -778,8 +778,8 @@ static int compare_links_src_rank(const void * a, const void * b) {
 
 static int compare_links_subdomain_id(const void * a, const void * b) {
 
-  struct link * link_a = (struct link*)a;
-  struct link * link_b = (struct link*)b;
+  const struct link * link_a = a;
+  const struct link * link_b = b;
 
   if (link_a->subdomain_id != link_b->subdomain_id)
     return ( link_a->subdomain_id - link_b->subdomain_id );
