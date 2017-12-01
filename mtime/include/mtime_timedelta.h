@@ -79,13 +79,11 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2);
 struct _timedelta*
 replaceTimeDelta(struct _timedelta* tdsrc, struct _timedelta* tddest);
 
-/*! \cond PRIVATE */
 struct _juliandelta*
 timeDeltaToJulianDelta(struct _timedelta *td, struct _datetime *dt, struct _juliandelta *jd);
 
 struct _timedelta*
 julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime *dt, struct _timedelta* td_return);
-/*! \endcond */
 
 struct _divisionquotienttimespan*
 divideTimeDeltaInSeconds(struct _timedelta* dividend, struct _timedelta* divisor, struct _divisionquotienttimespan* quo_ret);

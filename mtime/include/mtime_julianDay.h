@@ -50,13 +50,13 @@ newJulianDay(int64_t _day, int64_t _ms);
 void
 deallocateJulianDay(struct _julianday* jd);
 
-/*! \cond PRIVATE */
 struct _juliandelta*
 newJulianDelta(char _sign, int64_t _day, int64_t _ms);
 
 void
 deallocateJulianDelta(struct _juliandelta* jd);
 
+/*! \cond PRIVATE */
 struct _julianday*
 addJulianDelta(struct _julianday* jd1, struct _juliandelta* jd2, struct _julianday* jd);
 
