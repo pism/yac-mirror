@@ -1,13 +1,23 @@
 #if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
 #  if defined HAVE_CLAPACK
 #    define LAPACK_COL_MAJOR CblasColMajor
+
+// see e.g. http://www.icl.utk.edu/files/publications/2017/icl-utk-950-2017.pdf ; July 2, 2017
+//
+// Note: CBLAS_ORDER was renamed CBLAS_LAYOUT around LAPACK 3.6.0.
+// typedef  enum {CblasRowMajor =101,  CblasColMajor =102}  CBLAS_LAYOUT;
+// typedef  enum {CblasNoTrans =111,  CblasTrans =112,  CblasConjTrans =113}  CBLAS_TRANSPOSE;
+// typedef  enum {CblasUpper =121,  CblasLower =122}  CBLAS_UPLO;
+// typedef  enum {CblasNonUnit =131,  CblasUnit =132}  CBLAS_DIAG;
+// typedef  enum {CblasLeft =141,  CblasRight =142}  CBLAS_SIDE;
+
 static int
 LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
                    int NRHS, double *A, int LDA, double *B, int LDB,
                    double *work, int lwork)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgels((enum CBLAS_ORDER)matrix_order,
+  return clapack_dgels((enum CBLAS_LAYOUT)matrix_order,
                        (enum CBLAS_TRANSPOSE)trans,
                        M, N, NRHS, A, LDA, B, LDB);
 }
@@ -18,8 +28,18 @@ LAPACKE_dgelsd_work(int matrix_order, int M, int N,
                    double *work, int lwork)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgelsd((enum CBLAS_ORDER)matrix_order,
+  return clapack_dgelsd((enum CBLAS_LAYOUT)matrix_order,
                        M, N, NRHS, A, LDA, B, LDB);
+}
+
+static int
+LAPACKE_dgesv(int matrix_order, int N, int NRHS,
+               double *A, int LDA, int *IPIV,
+               double *B, int LDB)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dgesv((enum CBLAS_LAYOUT)matrix_order,
+                       N, NRHS, A, LDA, IPIV, B, LDB);
 }
 
 static int
@@ -27,7 +47,7 @@ LAPACKE_dgetrf(int matrix_order, int M, int N,
                double *A, int LDA, int *IPIV)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgetrf((enum CBLAS_ORDER)matrix_order,
+  return clapack_dgetrf((enum CBLAS_LAYOUT)matrix_order,
                         M, N, A, LDA, IPIV);
 }
 
@@ -37,9 +57,31 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
                     double *WORK, int LWORK)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgetri((enum CBLAS_ORDER)matrix_order,
+  return clapack_dgetri((enum CBLAS_LAYOUT)matrix_order,
                         N, A, LDA, IPIV);
 }
+
+static int
+LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
+                     double* A, int LDA, int* IPIV,
+                     double* WORK, int LWORK )
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dsytrf((enum CBLAS_LAYOUT)matrix_order,
+                        (enum CBLAS_UPLO)uplo,
+                         N, A, LDA, IPIV);
+}
+
+static int
+LAPACKE_dsytri( int matrix_order, char uplo, int N,
+                double* A, int LDA, int* IPIV)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  return clapack_dsytrf((enum CBLAS_LAYOUT)matrix_order,
+                        (enum CBLAS_UPLO)uplo,
+                        N, A, LDA, IPIV);
+}
+
 
 #  else
 #    define LAPACK_COL_MAJOR 102
@@ -83,6 +125,23 @@ LAPACKE_dgelsd_work(int matrix_order, int M, int N,
 }
 
 static int
+LAPACKE_dgesv(int matrix_order, int N, int NRHS,
+               double *A, int LDA, int *IPIV,
+               double *B, int LDB)
+{
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  PROTOCCALLSFSUB8(DGESV,dgesv,INT,INT,DOUBLEV,
+                   INT,INTV,DOUBLEV,INT,PINT);
+
+  int info;
+
+  CCALLSFSUB8(DGESV,dgesv,INT,INT,DOUBLEV,INT,INTV,
+              DOUBLEV,INT,PINT,
+              N,NRHS,A,LDA,IPIV,B,LDB,info);
+  return info;
+}
+
+static int
 LAPACKE_dgetrf(int matrix_order, int M, int N,
                double *A, int LDA, int *IPIV)
 {
@@ -108,6 +167,31 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
 
   CCALLSFSUB7(DGETRI,dgetri,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT,
               N,A,LDA,(int *)IPIV,WORK,LWORK,info);
+  return info;
+}
+
+static int
+LAPACKE_dsytrf_work(int matrix_order, char uplo, int N,
+                    double* A, int LDA, int* IPIV,
+                    double* WORK, int LWORK )
+{
+  int info;
+  char uplo_farg[2] = { uplo, '\0' };
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  CCALLSFSUB8(DSYTRF,dsytrf,STRING,INT,DOUBLEV,INT,INTV,DOUBLEV,INT,PINT,
+              uplo_farg,N,A,LDA,(int *)IPIV,WORK,LWORK,info);
+  return info;
+}
+
+static int
+LAPACKE_dsytri(int matrix_order, char uplo, int N,
+               double* A, int LDA, int* IPIV)
+{
+  int info;
+  char uplo_farg[2] = { uplo, '\0' };
+  assert(matrix_order == LAPACK_COL_MAJOR);
+  CCALLSFSUB6(DSYTRF,dsytrf,STRING,INT,DOUBLEV,INT,INTV,PINT,
+              uplo_farg,N,A,LDA,(int *)IPIV,info);
   return info;
 }
 
