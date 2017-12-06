@@ -81,6 +81,7 @@ test_SCRIPTS_ =                                             \
         test_interpolation_method_patch_smooth_parallel.sh  \
         test_interpolation_method_spmap_parallel.sh         \
         test_interpolation_method_nnn_parallel.sh           \
+        test_nnn_search_parallel.sh                         \
         test_couple_config_parallel.sh                      \
         test_couple_config_2_parallel.sh                    \
         test_couple_config_3_parallel.sh
@@ -133,6 +134,7 @@ noinst_PROGRAMS =                                      \
         test_interpolation_plan.x                      \
         test_interval_tree.x                           \
         test_mask.x                                    \
+        test_nnn_search_parallel.x                     \
         test_check_overlap.x                           \
         test_patch_recovery.x                          \
         test_partial_areas.x                           \
@@ -348,6 +350,8 @@ test_events_x_SOURCES = test_events.c tests.c tests.h
 test_find_overlap_x_SOURCES = test_find_overlap.c tests.c tests.h
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c tests.h
+
+test_nnn_search_parallel_x_SOURCES = test_nnn_search_parallel.c tests.c tests.h
 
 test_read_cube_csv_x_SOURCES = test_read_cube_csv.c tests.c tests.h
 test_read_cube_csv_x_LDADD = ../contrib/libgridio.a $(LDADD)

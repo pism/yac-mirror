@@ -275,6 +275,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_dummy_coupling_c.sh                       \
         tests/test_communicator_local_fail.sh                \
         tests/test_read_icon_parallel.sh                     \
+        tests/test_nnn_search_parallel.sh                    \
         examples/toy_coupling.sh                             \
         examples/ICON_toy.sh                                 \
         examples/OASIS3_MCT_example.sh                       \

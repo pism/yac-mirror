@@ -127,6 +127,8 @@ libyac_a_SOURCES =                              \
         mask.h                                  \
         mergesort.c                             \
         mo_yac_finterface.f90                   \
+        nnn_search.c                            \
+        nnn_search.h                            \
         patch_recovery.c                        \
         patch_recovery.h                        \
         points.c                                \
