@@ -47,14 +47,16 @@
 
 /* number of gauss integration points in a unit triangle */
 
-static unsigned const num_gauss_points[8] = {1,1,3,4,6,7,12,13};
+// TODO: move to a central place or include file and make it accessible for more routines
+
+static unsigned const num_gauss_points[13] = {1,1,3,4,6,7,12,13,16,19,25,27,33};
 static void inverse ( double* A, int n );
 static void transposed ( double* A, double* B, int m, int n );
 
 static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d_b2,  double* C, int d_c1, int d_c2 );
 
 unsigned yac_get_number_of_quadrature_points ( unsigned order ) {
-  if ( order < 1 || order > 7 ) {
+  if ( order < 1 || order > 12 ) {
     printf ( "Quadrature of order %i not supported.\n", order );
     yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
@@ -120,21 +122,19 @@ void yac_linear_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[i]         = 0.5*(1.0-z);
     abscissa[order-1-i] = 0.5*(1.0+z);
 
-    /* weights and their symmetric counterpart
-
-    weight[i]         = 0.5 * (( 1.0 - z*z) * pp*pp );
-    weight[order-1-i] = w[i];  */
   }
 
 }
 
-void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
+void yac_triangle_gauss_legendre ( unsigned gauss_order, double * abscissa ) {
 
-  if ( order == 1 ) {
+  // TODO: move to a central place or include file and make it accessible for more routines
+
+  if ( gauss_order == 1 ) {
     abscissa[0]  =  0.33333333333333333;
     abscissa[1]  =  0.33333333333333333;
   }
-  else if ( order == 2 ) {
+  else if ( gauss_order == 2 ) {
     abscissa[0]  =  0.16666666666666667;
     abscissa[1]  =  0.16666666666666667;
     abscissa[2]  =  0.66666666666666667;
@@ -142,7 +142,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[4]  =  0.16666666666666667;
     abscissa[5]  =  0.66666666666666667;
   }
-  else if ( order == 3 ) {
+  else if ( gauss_order == 3 ) {
     abscissa[0]  =  0.33333333333333333;
     abscissa[1]  =  0.33333333333333333;
     abscissa[2]  =  0.20000000000000000;
@@ -152,7 +152,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[6]  =  0.20000000000000000;
     abscissa[7]  =  0.60000000000000000;
   }
-  else if ( order == 4 ) {
+  else if ( gauss_order == 4 ) {
     abscissa[0]  =  0.091576213509771;
     abscissa[1]  =  0.091576213509771;
     abscissa[2]  =  0.816847572980459;
@@ -166,7 +166,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[10] =  0.445948490915965;
     abscissa[11] =  0.108103018168070;
   }
-  else if ( order == 5 ) {
+  else if ( gauss_order == 5 ) {
     abscissa[0]  =  0.333333333333333;
     abscissa[1]  =  0.333333333333333;
     abscissa[2]  =  0.101286507323456;
@@ -182,7 +182,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[12] =  0.470142064105115;
     abscissa[13] =  0.059715871789770;
   }
-  else if ( order == 6 ) {
+  else if ( gauss_order == 6 ) {
     abscissa[0]  =  0.063089014491502;
     abscissa[1]  =  0.063089014491502;
     abscissa[2]  =  0.873821971016996;
@@ -208,7 +208,7 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[22] =  0.310352451033785;
     abscissa[23] =  0.636502499121399;
   }
-  else if ( order == 7 ) {
+  else if ( gauss_order == 7 ) {
     abscissa[0]  =  0.333333333333333;
     abscissa[1]  =  0.333333333333333;
     abscissa[2]  =  0.260345966079038;
@@ -236,6 +236,255 @@ void yac_triangle_gauss_legendre ( unsigned order, double * abscissa ) {
     abscissa[24] =  0.312865496004874;
     abscissa[25] =  0.638444188569809;
   }
+  else if ( gauss_order == 8 ) {
+	abscissa[0]  =  0.333333333333333;
+    abscissa[1]  =  0.333333333333333;
+    abscissa[2]  =  0.081414823414554;
+    abscissa[3]  =  0.459292588292723;
+    abscissa[4]  =  0.459292588292723;
+    abscissa[5]  =  0.081414823414554;
+    abscissa[6]  =  0.459292588292723;
+    abscissa[7]  =  0.459292588292723;
+    abscissa[8]  =  0.658861384496480;
+    abscissa[9]  =  0.170569307751760;
+    abscissa[10] =  0.170569307751760;
+    abscissa[11] =  0.658861384496480;
+    abscissa[12] =  0.170569307751760;
+    abscissa[13] =  0.170569307751760;
+    abscissa[14] =  0.898905543365938;
+    abscissa[15] =  0.050547228317031;
+    abscissa[16] =  0.050547228317031;
+    abscissa[17] =  0.898905543365938;
+    abscissa[18] =  0.050547228317031;
+    abscissa[19] =  0.050547228317031;
+    abscissa[20] =  0.008394777409958;
+    abscissa[21] =  0.263112829634638;
+    abscissa[22] =  0.263112829634638;
+    abscissa[23] =  0.008394777409958;
+    abscissa[24] =  0.008394777409958;
+    abscissa[25] =  0.728492392955404;
+    abscissa[26] =  0.728492392955404;
+    abscissa[27] =  0.008394777409958;
+    abscissa[28] =  0.263112829634638;
+    abscissa[29] =  0.728492392955404;
+    abscissa[30] =  0.728492392955404;
+    abscissa[31] =  0.263112829634638;
+  }
+  else if ( gauss_order == 9 ) {
+    abscissa[0]  =  0.333333333333333;
+    abscissa[1]  =  0.333333333333333;
+    abscissa[2]  =  0.020634961602525;
+    abscissa[3]  =  0.489682519198738;
+    abscissa[4]  =  0.489682519198738;
+    abscissa[5]  =  0.020634961602525;
+    abscissa[6]  =  0.489682519198738;
+    abscissa[7]  =  0.489682519198738;
+    abscissa[8]  =  0.125820817014127;
+    abscissa[9]  =  0.437089591492937;
+    abscissa[10] =  0.437089591492937;
+    abscissa[11] =  0.125820817014127;
+    abscissa[12] =  0.437089591492937;
+    abscissa[13] =  0.437089591492937;
+    abscissa[14] =  0.623592928761935;
+    abscissa[15] =  0.188203535619033;
+    abscissa[16] =  0.188203535619033;
+    abscissa[17] =  0.623592928761935;
+    abscissa[18] =  0.188203535619033;
+    abscissa[19] =  0.188203535619033;
+    abscissa[20] =  0.910540973211095;
+    abscissa[21] =  0.044729513394453;
+    abscissa[22] =  0.044729513394453;
+    abscissa[23] =  0.910540973211095;
+    abscissa[24] =  0.044729513394453;
+    abscissa[25] =  0.044729513394453;
+    abscissa[26] =  0.036838412054736;
+    abscissa[27] =  0.221962989160766;
+    abscissa[28] =  0.036838412054736;
+    abscissa[29] =  0.741198598784498;
+    abscissa[30] =  0.221962989160766;
+    abscissa[31] =  0.036838412054736;
+    abscissa[32] =  0.741198598784498;
+    abscissa[33] =  0.036838412054736;
+    abscissa[34] =  0.221962989160766;
+    abscissa[35] =  0.741198598784498;
+    abscissa[36] =  0.741198598784498;
+    abscissa[37] =  0.221962989160766;
+  }
+  else if ( gauss_order == 10 ) {
+    abscissa[0]  =  0.333333333333333;
+    abscissa[1]  =  0.333333333333333;
+    abscissa[2]  =  0.028844733232685;
+    abscissa[3]  =  0.485577633383657;
+    abscissa[4]  =  0.485577633383657;
+    abscissa[5]  =  0.028844733232685;
+    abscissa[6]  =  0.485577633383657;
+    abscissa[7]  =  0.485577633383657;
+    abscissa[8]  =  0.781036849029926;
+    abscissa[9]  =  0.109481575485037;
+    abscissa[10] =  0.109481575485037;
+    abscissa[11] =  0.781036849029926;
+    abscissa[12] =  0.109481575485037;
+    abscissa[13] =  0.109481575485037;
+    abscissa[14] =  0.141707219414880;
+    abscissa[15] =  0.307939838764121;
+    abscissa[16] =  0.141707219414880;
+    abscissa[17] =  0.550352941820999;
+    abscissa[18] =  0.307939838764121;
+    abscissa[19] =  0.141707219414880;
+    abscissa[20] =  0.550352941820999;
+    abscissa[21] =  0.141707219414880;
+    abscissa[22] =  0.307939838764121;
+    abscissa[23] =  0.550352941820999;
+    abscissa[24] =  0.550352941820999;
+    abscissa[25] =  0.307939838764121;
+    abscissa[26] =  0.025003534762686;
+    abscissa[27] =  0.246672560639903;
+    abscissa[28] =  0.025003534762686;
+    abscissa[29] =  0.728323904597411;
+    abscissa[30] =  0.246672560639903;
+    abscissa[31] =  0.025003534762686;
+    abscissa[32] =  0.728323904597411;
+    abscissa[33] =  0.025003534762686;
+    abscissa[34] =  0.246672560639903;
+    abscissa[35] =  0.728323904597411;
+    abscissa[36] =  0.728323904597411;
+    abscissa[37] =  0.246672560639903;
+    abscissa[38] =  0.009540815400299;
+    abscissa[39] =  0.066803251012200;
+    abscissa[40] =  0.009540815400299;
+    abscissa[41] =  0.923655933587500;
+    abscissa[42] =  0.066803251012200;
+    abscissa[43] =  0.009540815400299;
+    abscissa[44] =  0.923655933587500;
+    abscissa[45] =  0.009540815400299;
+    abscissa[46] =  0.066803251012200;
+    abscissa[47] =  0.923655933587500;
+    abscissa[48] =  0.923655933587500;
+    abscissa[49] =  0.066803251012200;
+  }
+  else if ( gauss_order == 11 ) {
+    abscissa[0]  = -0.069222096541517;
+    abscissa[1]  =  0.534611048270758;
+    abscissa[2]  =  0.534611048270758;
+    abscissa[3]  = -0.069222096541517;
+    abscissa[4]  =  0.534611048270758;
+    abscissa[5]  =  0.534611048270758;
+    abscissa[6]  =  0.202061394068290;
+    abscissa[7]  =  0.398969302965855;
+    abscissa[8]  =  0.398969302965855;
+    abscissa[9]  =  0.202061394068290;
+    abscissa[10] =  0.398969302965855;
+    abscissa[11] =  0.398969302965855;
+    abscissa[12] =  0.593380199137435;
+    abscissa[13] =  0.203309900431282;
+    abscissa[14] =  0.203309900431282;
+    abscissa[15] =  0.593380199137435;
+    abscissa[16] =  0.203309900431282;
+    abscissa[17] =  0.203309900431282;
+    abscissa[18] =  0.761298175434837;
+    abscissa[19] =  0.119350912282581;
+    abscissa[20] =  0.119350912282581;
+    abscissa[21] =  0.761298175434837;
+    abscissa[22] =  0.119350912282581;
+    abscissa[23] =  0.119350912282581;
+    abscissa[24] =  0.935270103777448;
+    abscissa[25] =  0.032364948111276;
+    abscissa[26] =  0.032364948111276;
+    abscissa[27] =  0.935270103777448;
+    abscissa[28] =  0.032364948111276;
+    abscissa[29] =  0.032364948111276;
+    abscissa[30] =  0.050178138310495;
+    abscissa[31] =  0.356620648261293;
+    abscissa[32] =  0.050178138310495;
+    abscissa[33] =  0.593201213428213;
+    abscissa[34] =  0.356620648261293;
+    abscissa[35] =  0.050178138310495;
+    abscissa[36] =  0.593201213428213;
+    abscissa[37] =  0.050178138310495;
+    abscissa[38] =  0.356620648261293;
+    abscissa[39] =  0.593201213428213;
+    abscissa[40] =  0.593201213428213;
+    abscissa[41] =  0.356620648261293;
+    abscissa[42] =  0.021022016536166;
+    abscissa[43] =  0.171488980304042;
+    abscissa[44] =  0.021022016536166;
+    abscissa[45] =  0.807489003159792;
+    abscissa[46] =  0.171488980304042;
+    abscissa[47] =  0.021022016536166;
+    abscissa[48] =  0.807489003159792;
+    abscissa[49] =  0.021022016536166;
+    abscissa[50] =  0.171488980304042;
+    abscissa[51] =  0.807489003159792;
+    abscissa[52] =  0.807489003159792;
+    abscissa[53] =  0.171488980304042;
+  } else if ( gauss_order == 12 ) {
+    abscissa[0]  = 0.023565220452390;
+    abscissa[1]  = 0.488217389773805;
+    abscissa[2]  = 0.488217389773805;
+    abscissa[3]  = 0.023565220452390;
+    abscissa[4]  = 0.488217389773805;
+    abscissa[5]  = 0.488217389773805;
+    abscissa[6]  = 0.120551215411079;
+    abscissa[7]  = 0.439724392294460;
+    abscissa[8]  = 0.439724392294460;
+    abscissa[9]  = 0.120551215411079;
+    abscissa[10] = 0.439724392294460;
+    abscissa[11] = 0.439724392294460;
+    abscissa[12] = 0.457579229975768;
+    abscissa[13] = 0.271210385012116;
+    abscissa[14] = 0.271210385012116;
+    abscissa[15] = 0.457579229975768;
+    abscissa[16] = 0.271210385012116;
+    abscissa[17] = 0.271210385012116;
+    abscissa[18] = 0.744847708916828;
+    abscissa[19] = 0.127576145541586;
+    abscissa[20] = 0.127576145541586;
+    abscissa[21] = 0.744847708916828;
+    abscissa[22] = 0.127576145541586;
+    abscissa[23] = 0.127576145541586;
+    abscissa[24] = 0.957365299093579;
+    abscissa[25] = 0.021317350453210;
+    abscissa[26] = 0.021317350453210;
+    abscissa[27] = 0.957365299093579;
+    abscissa[28] = 0.021317350453210;
+    abscissa[29] = 0.021317350453210;
+    abscissa[30] = 0.115343494534698;
+    abscissa[31] = 0.275713269685514;
+    abscissa[32] = 0.115343494534698;
+    abscissa[33] = 0.608943235779788;
+    abscissa[34] = 0.275713269685514;
+    abscissa[35] = 0.115343494534698;
+    abscissa[36] = 0.608943235779788;
+    abscissa[37] = 0.115343494534698;
+    abscissa[38] = 0.275713269685514;
+    abscissa[39] = 0.608943235779788;
+    abscissa[40] = 0.608943235779788;
+    abscissa[41] = 0.275713269685514;
+    abscissa[42] = 0.022838332222257;
+    abscissa[43] = 0.281325580989940;
+    abscissa[44] = 0.022838332222257;
+    abscissa[45] = 0.695836086787803;
+    abscissa[46] = 0.281325580989940;
+    abscissa[47] = 0.022838332222257;
+    abscissa[48] = 0.695836086787803;
+    abscissa[49] = 0.022838332222257;
+    abscissa[50] = 0.281325580989940;
+    abscissa[51] = 0.695836086787803;
+    abscissa[52] = 0.695836086787803;
+    abscissa[53] = 0.281325580989940;
+    abscissa[54] = 0.025734050548330;
+    abscissa[55] = 0.116251915907597;
+    abscissa[56] = 0.025734050548330;
+    abscissa[57] = 0.858014033544073;
+    abscissa[58] = 0.116251915907597;
+    abscissa[59] = 0.025734050548330;
+    abscissa[60] = 0.858014033544073;
+    abscissa[61] = 0.025734050548330;
+    abscissa[62] = 0.116251915907597;
+    abscissa[63] = 0.858014033544073;
+    abscissa[64] = 0.858014033544073;
+    abscissa[65] = 0.116251915907597;
+  }
   else {
     printf ( "Quadrature of order %i not supported.\n", order );
     yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
@@ -249,7 +498,6 @@ void yac_quad_2d_locations ( unsigned order, double * abscissa ) {
 
   unsigned i, j;
   double absc[order];
-  // double *w;
  
   unsigned const dim = 2;
 
@@ -259,7 +507,6 @@ void yac_quad_2d_locations ( unsigned order, double * abscissa ) {
     for ( j = 0; j < order; ++j ) {
       abscissa[(i*order+j)*dim]   = absc[i];
       abscissa[(i*order+j)*dim+1] = absc[j];
-      // weights[i*order+j]           = w[i]*w[j];
     }
   }
 }
