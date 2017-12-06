@@ -264,7 +264,7 @@ void yac_exchange_results(struct interpolation_method * method,
 /**
  * utility routine for interpolation methods
  * moves entries from global_ids that are in global_ids_to_remove to the end of
- * global_ids while remaining the original order
+ * global_ids while keeping the original order
  *
  * @param[in,out] global_ids               array containing global indices
  * @param[in,out] num_global_ids           number of entries in global_ids, is
@@ -274,7 +274,7 @@ void yac_exchange_results(struct interpolation_method * method,
  *                                         from global_ids
  * @param[in]     num_global_ids_to_remove number of entries in
  *                                         global_ids_to_remove
- * @param[out]    remaining_points         positions all all points that remain
+ * @param[out]    remaining_points         positions of all points that remain
  *                                         in global_ids
  *
  * @remark the user is responsible for freeing remaining_points
