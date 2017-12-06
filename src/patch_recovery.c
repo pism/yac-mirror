@@ -39,20 +39,7 @@
 #include <math.h>
 #include <string.h>
 
-#if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
-#  include <assert.h>
-#  if defined HAVE_CLAPACK
-#    include <clapack.h>
-#  else
-#    include "cfortran.h"
-#  endif
-#elif defined HAVE_MKL_LAPACKE
-#  include <mkl_lapacke.h>
-#else
-#  include <lapacke.h>
-#endif
-
-#include "lapack_alternatives.h"
+#include "yac_lapack_interface.h"
 
 #include "geometry.h"
 #include "utils.h"

@@ -1,5 +1,52 @@
+/**
+ * @file yac_lapack_interface.h
+ * @brief lapack includes and alternative interfaces
+ *
+ * This include file assembles the necessary include files to access the
+ * lapack routines required by YAC. In YAC itself only calls to the
+ * LAPACKE variant are used. If LAPACKE is not available the required interfaces
+ * are provided here to give access to CBLAS/ATLAS and the original LAPACK Fortran
+ * functions via cfortran.h.
+ *
+ * - \ref dgelsd.f
+ * - \ref dgels.f
+ * - \ref dgesv.f
+ * - \ref dgetrf.f
+ * - \ref dgetri.f
+ * - \ref dsytrf.f
+ * - \ref dsytri.f
+ *
+ * @copyright Copyright  (C)  2017 Moritz Hanke <hanke@dkrz.de>
+ *                                 Rene Redler <rene.redler@mpimet.mpg.de>
+ *
+ * @version 1.0
+ * @author Moritz Hanke <hanke@dkrz.de>
+ *         Rene Redler <rene.redler@mpimet.mpg.de>
+ */
+/*
+ * Keywords:
+ * Maintainer: Rene Redler <rene.redler@mpimet.mpg.de>
+ * URL: https://doc.redmine.dkrz.de/YAC/html/index.html
+ *
+ * This file is part of YAC.
+ *
+ * YAC is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * YAC is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
+ */
 #if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
+#  include <assert.h>
 #  if defined HAVE_CLAPACK
+#    include <clapack.h>
 #    define LAPACK_COL_MAJOR CblasColMajor
 
 // see e.g. http://www.icl.utk.edu/files/publications/2017/icl-utk-950-2017.pdf ; July 2, 2017
@@ -84,6 +131,7 @@ LAPACKE_dsytri( int matrix_order, char uplo, int N,
 
 
 #  else
+#    include "cfortran.h"
 #    define LAPACK_COL_MAJOR 102
 static int
 LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
@@ -194,6 +242,11 @@ LAPACKE_dsytri(int matrix_order, char uplo, int N,
               uplo_farg,N,A,LDA,(int *)IPIV,info);
   return info;
 }
-
 #  endif
+
+#elif defined HAVE_MKL_LAPACKE
+#  include <mkl_lapacke.h>
+#else
+#  include <lapacke.h>
 #endif
+
