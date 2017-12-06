@@ -980,7 +980,8 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
             if ((i != num_values - 1) &&
                 (mapping_on_tgt->fixed.num_points_per_value[i+1] == 0))
               yac_quicksort_index(
-                mapping_on_tgt->fixed.tgt_indices + temp_num_tgt_indices,
+                (int*)(mapping_on_tgt->fixed.tgt_indices +
+                       temp_num_tgt_indices),
                 mapping_on_tgt->fixed.num_points_per_value[i], NULL);
           temp_num_tgt_indices += mapping_on_tgt->fixed.num_points_per_value[i];
 
