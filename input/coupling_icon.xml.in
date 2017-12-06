@@ -5,11 +5,11 @@
         xmlns="http://www.w3schools.com"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://www.w3schools.com coupling.xsd">
-        
+
         <redirect redirect_of_root="false" redirect_stdout="false"/>
 
         <components>
-                <component id="1"> 
+                <component id="1">
                         <name>ICON</name>
                         <model>some_model...</model>
                         <simulated>ocean</simulated>
@@ -26,6 +26,10 @@
                                 <transient_grid_ref id="10" transient_ref="10" grid_ref="1" collection_size="1"/>
                                 <transient_grid_ref id="11" transient_ref="11" grid_ref="1" collection_size="1"/>
                                 <transient_grid_ref id="12" transient_ref="12" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="13" transient_ref="13"  grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="14" transient_ref="14" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="15" transient_ref="15" grid_ref="1" collection_size="1"/>
+                                <transient_grid_ref id="16" transient_ref="16" grid_ref="1" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="2">
@@ -45,6 +49,10 @@
                                 <transient_grid_ref id="10" transient_ref="10" grid_ref="2" collection_size="1"/>
                                 <transient_grid_ref id="11" transient_ref="11" grid_ref="2" collection_size="1"/>
                                 <transient_grid_ref id="12" transient_ref="12" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="13" transient_ref="13"  grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="14" transient_ref="14" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="15" transient_ref="15" grid_ref="2" collection_size="1"/>
+                                <transient_grid_ref id="16" transient_ref="16" grid_ref="2" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="3">
@@ -64,6 +72,10 @@
                                 <transient_grid_ref id="10" transient_ref="10" grid_ref="3" collection_size="1"/>
                                 <transient_grid_ref id="11" transient_ref="11" grid_ref="3" collection_size="1"/>
                                 <transient_grid_ref id="12" transient_ref="12" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="13" transient_ref="13"  grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="14" transient_ref="14" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="15" transient_ref="15" grid_ref="3" collection_size="1"/>
+                                <transient_grid_ref id="16" transient_ref="16" grid_ref="3" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
                 <component id="4">
@@ -83,10 +95,14 @@
                                 <transient_grid_ref id="10" transient_ref="10" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="11" transient_ref="11" grid_ref="4" collection_size="1"/>
                                 <transient_grid_ref id="12" transient_ref="12" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="13" transient_ref="13"  grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="14" transient_ref="14" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="15" transient_ref="15" grid_ref="4" collection_size="1"/>
+                                <transient_grid_ref id="16" transient_ref="16" grid_ref="4" collection_size="1"/>
                         </transient_grid_refs>
                 </component>
         </components>
-        
+
         <transients>
                 <transient id="1"  transient_standard_name="reg2d_conserv_field_out" />
                 <transient id="2"  transient_standard_name="unstruct_conserv_field_out" />
@@ -100,28 +116,32 @@
                 <transient id="10" transient_standard_name="unstruct_patch_field_out" />
                 <transient id="11" transient_standard_name="unstruct_2_patch_field_out" />
                 <transient id="12" transient_standard_name="cube_patch_field_out" />
+                <transient id="13" transient_standard_name="reg2d_hcsbb_field_out" />
+                <transient id="14" transient_standard_name="unstruct_hcsbb_field_out" />
+                <transient id="15" transient_standard_name="unstruct_2_hcsbb_field_out" />
+                <transient id="16" transient_standard_name="cube_hcsbb_field_out" />
         </transients>
-        
+
         <grids>
                 <grid id="1" alias_name="icon_grid" />
                 <grid id="2" alias_name="echam_grid" />
                 <grid id="3" alias_name="mpiom_grid" />
                 <grid id="4" alias_name="cube_grid" />
         </grids>
-        
+
         <dates>
                 <start_date>2008-03-09T16:05:07</start_date>
                 <end_date>2008-03-10T16:05:07</end_date>
                 <calendar>proleptic-gregorian</calendar>
         </dates>
         <timestep_unit>second</timestep_unit>
-        
+
         <couples>
                 <couple>
-                
+
                         <component1 component_id="1" />
                         <component2 component_id="2" />
-                        
+
                         <transient_couple transient_id="2">
                                 <source component_ref="1" transient_grid_ref="2" />
                                 <target                   transient_grid_ref="2" />
@@ -147,7 +167,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="1">
                                 <source component_ref="2" transient_grid_ref="1" />
                                 <target                   transient_grid_ref="1" />
@@ -173,7 +193,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="6">
                                 <source component_ref="1" transient_grid_ref="6" />
                                 <target                   transient_grid_ref="6" />
@@ -198,7 +218,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="5">
                                 <source component_ref="2" transient_grid_ref="5" />
                                 <target                   transient_grid_ref="5" />
@@ -223,7 +243,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="10">
                                 <source component_ref="1" transient_grid_ref="10" />
                                 <target                   transient_grid_ref="10" />
@@ -279,14 +299,62 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
+                        <transient_couple transient_id="14">
+                                <source component_ref="1" transient_grid_ref="14" />
+                                <target                   transient_grid_ref="14" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="13">
+                                <source component_ref="2" transient_grid_ref="13" />
+                                <target                   transient_grid_ref="13" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
-                
+
                 <couple>
-                
+
                         <component1 component_id="1" />
                         <component2 component_id="3" />
-                        
+
                         <transient_couple transient_id="2">
                                 <source component_ref="1" transient_grid_ref="2" />
                                 <target                   transient_grid_ref="2" />
@@ -312,7 +380,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="3">
                                 <source component_ref="2" transient_grid_ref="3" />
                                 <target                   transient_grid_ref="3" />
@@ -338,7 +406,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="6">
                                 <source component_ref="1" transient_grid_ref="6" />
                                 <target                   transient_grid_ref="6" />
@@ -363,7 +431,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="7">
                                 <source component_ref="2" transient_grid_ref="7" />
                                 <target                   transient_grid_ref="7" />
@@ -388,7 +456,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="10">
                                 <source component_ref="1" transient_grid_ref="10" />
                                 <target                   transient_grid_ref="10" />
@@ -445,13 +513,61 @@
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
+                        <transient_couple transient_id="14">
+                                <source component_ref="1" transient_grid_ref="14" />
+                                <target                   transient_grid_ref="14" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="15">
+                                <source component_ref="2" transient_grid_ref="15" />
+                                <target                   transient_grid_ref="15" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
-                
+
                 <couple>
-                
+
                         <component1 component_id="1" />
                         <component2 component_id="4" />
-                        
+
                         <transient_couple transient_id="2">
                                 <source component_ref="1" transient_grid_ref="2" />
                                 <target                   transient_grid_ref="2" />
@@ -477,7 +593,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="4">
                                 <source component_ref="2" transient_grid_ref="4" />
                                 <target                   transient_grid_ref="4" />
@@ -503,7 +619,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="6">
                                 <source component_ref="1" transient_grid_ref="6" />
                                 <target                   transient_grid_ref="6" />
@@ -528,7 +644,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="8">
                                 <source component_ref="2" transient_grid_ref="8" />
                                 <target                   transient_grid_ref="8" />
@@ -553,7 +669,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="10">
                                 <source component_ref="1" transient_grid_ref="10" />
                                 <target                   transient_grid_ref="10" />
@@ -610,13 +726,61 @@
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
 
+                        <transient_couple transient_id="14">
+                                <source component_ref="1" transient_grid_ref="14" />
+                                <target                   transient_grid_ref="14" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="16">
+                                <source component_ref="2" transient_grid_ref="16" />
+                                <target                   transient_grid_ref="16" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
-                
+
                 <couple>
-                
+
                         <component1 component_id="2" />
                         <component2 component_id="3" />
-                        
+
                         <transient_couple transient_id="1">
                                 <source component_ref="1" transient_grid_ref="1" />
                                 <target                   transient_grid_ref="1" />
@@ -642,7 +806,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="3">
                                 <source component_ref="2" transient_grid_ref="3" />
                                 <target                   transient_grid_ref="3" />
@@ -668,7 +832,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="5">
                                 <source component_ref="1" transient_grid_ref="5" />
                                 <target                   transient_grid_ref="5" />
@@ -693,7 +857,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="7">
                                 <source component_ref="2" transient_grid_ref="7" />
                                 <target                   transient_grid_ref="7" />
@@ -718,7 +882,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="9">
                                 <source component_ref="1" transient_grid_ref="9" />
                                 <target                   transient_grid_ref="9" />
@@ -774,14 +938,62 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
+                        <transient_couple transient_id="13">
+                                <source component_ref="1" transient_grid_ref="13" />
+                                <target                   transient_grid_ref="13" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="15">
+                                <source component_ref="2" transient_grid_ref="15" />
+                                <target                   transient_grid_ref="15" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
-                
+
                 <couple>
-                
+
                         <component1 component_id="2" />
                         <component2 component_id="4" />
-                        
+
                         <transient_couple transient_id="1">
                                 <source component_ref="1" transient_grid_ref="1" />
                                 <target                   transient_grid_ref="1" />
@@ -807,7 +1019,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="4">
                                 <source component_ref="2" transient_grid_ref="4" />
                                 <target                   transient_grid_ref="4" />
@@ -833,7 +1045,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="5">
                                 <source component_ref="1" transient_grid_ref="5" />
                                 <target                   transient_grid_ref="5" />
@@ -858,7 +1070,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="8">
                                 <source component_ref="2" transient_grid_ref="8" />
                                 <target                   transient_grid_ref="8" />
@@ -883,7 +1095,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="9">
                                 <source component_ref="1" transient_grid_ref="9" />
                                 <target                   transient_grid_ref="9" />
@@ -939,14 +1151,62 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
+                        <transient_couple transient_id="13">
+                                <source component_ref="1" transient_grid_ref="13" />
+                                <target                   transient_grid_ref="13" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="16">
+                                <source component_ref="2" transient_grid_ref="16" />
+                                <target                   transient_grid_ref="16" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
-                
+
                 <couple>
-                
+
                         <component1 component_id="3" />
                         <component2 component_id="4" />
-                        
+
                         <transient_couple transient_id="3">
                                 <source component_ref="1" transient_grid_ref="3" />
                                 <target                   transient_grid_ref="3" />
@@ -972,7 +1232,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="4">
                                 <source component_ref="2" transient_grid_ref="4" />
                                 <target                   transient_grid_ref="4" />
@@ -998,7 +1258,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="7">
                                 <source component_ref="1" transient_grid_ref="7" />
                                 <target                   transient_grid_ref="7" />
@@ -1023,7 +1283,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="8">
                                 <source component_ref="2" transient_grid_ref="8" />
                                 <target                   transient_grid_ref="8" />
@@ -1048,7 +1308,7 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
                         <transient_couple transient_id="11">
                                 <source component_ref="1" transient_grid_ref="11" />
                                 <target                   transient_grid_ref="11" />
@@ -1104,7 +1364,55 @@
                                 <enforce_write_restart>false</enforce_write_restart>
                                 <enforce_write_weight_file filename="">false</enforce_write_weight_file>
                         </transient_couple>
-                        
+
+                        <transient_couple transient_id="15">
+                                <source component_ref="1" transient_grid_ref="15" />
+                                <target                   transient_grid_ref="15" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
+                        <transient_couple transient_id="16">
+                                <source component_ref="2" transient_grid_ref="16" />
+                                <target                   transient_grid_ref="16" />
+                                <timestep>
+                                        <source>2</source>
+                                        <target>2</target>
+                                        <coupling_period operation="accumulate">2</coupling_period>
+                                        <source_timelag>0</source_timelag>
+                                        <target_timelag>0</target_timelag>
+                                </timestep>
+                                <mapping_on_source>true</mapping_on_source>
+                                <interpolation_requirements
+                                        use_source_mask="true"
+                                        use_target_mask="true">
+                                        <interpolation method="bernstein_bezier" />
+                                        <interpolation method="fixed_value" user_value="-5.0"/>
+                                </interpolation_requirements>
+                                <debug_mode at_source_before_interpolation="true"
+                                        at_source_after_interpolation="true"
+                                        at_target="false" />
+                                <enforce_write_restart>false</enforce_write_restart>
+                                <enforce_write_weight_file filename="">false</enforce_write_weight_file>
+                        </transient_couple>
+
                 </couple>
         </couples>
 </coupling>

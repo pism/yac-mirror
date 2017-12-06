@@ -56,6 +56,7 @@
 #include "interpolation_method_spmap.h"
 #include "interpolation_method_file.h"
 #include "interpolation_method_check.h"
+#include "interpolation_method_hcsbb.h"
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
@@ -140,6 +141,10 @@ struct transient {
           enum yac_interpolation_list type;
           unsigned points_idx;
         } spmap;
+        struct {
+          enum yac_interpolation_list type;
+          unsigned points_idx;
+        } hcsbb;
         struct {
           enum yac_interpolation_list type;
           char filename[MAX_FILE_NAME_LENGHT];
@@ -428,6 +433,14 @@ generate_interpolation_method_stack(
           constructor_callback, constructor_user_data, do_search_callback,
           do_search_user_data, search);
         break;
+      }
+      case (BERNSTEIN_BEZIER):
+      {
+        interp_method = yac_new_interpolation_method_hcsbb_mask(
+          search, yac_get_coupling_field_domain(transient->field),
+          method_stack_name, points, masks, num_pointsets,
+          transient->data.src.interpolation_methods[i].hcsbb.points_idx,
+          transient->data.src.use_source_mask);
       }
       default:
         break;
@@ -798,10 +811,14 @@ void generate_transient_src(struct transient * transient) {
           .smooth_patch_recovery.extension = extension;
         transient->data.src.interpolation_methods[i]
           .smooth_patch_recovery.extrapolation = extrapolation;
+        transient->data.src.interpolation_methods[i].
+          smooth_patch_recovery.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       case (SOURCE_TO_TARGET_MAP):
       {
+        transient->data.src.interpolation_methods[i].
+          spmap.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       case (FIXED_VALUE):
@@ -890,6 +907,12 @@ void generate_transient_src(struct transient * transient) {
           yac_xml_free_xml_string(do_search_key);
         }
 
+        break;
+      }
+      case (BERNSTEIN_BEZIER):
+      {
+        transient->data.src.interpolation_methods[i].
+          hcsbb.points_idx = 0; //! \todo read points_idx from XML
         break;
       }
       default:

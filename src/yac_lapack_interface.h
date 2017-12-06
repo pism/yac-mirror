@@ -118,7 +118,8 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
 
 
 #if 0
-/* FIXME: doesn't work for ATLAS, work-around needed */
+/* FIXME: doesn't work for ATLAS, work-around needed (if this is fixed, please
+          adjust routine inverse in interpolation_method_hcsbb.c accordingly)*/
 static int
 LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
                      double* A, int LDA, int* IPIV,
@@ -132,7 +133,8 @@ LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
 #endif
 
 #if 0
-/* FIXME: doesn't work for ATLAS, work-around needed */
+/* FIXME: doesn't work for ATLAS, work-around needed (if this is fixed, please
+          adjust routine inverse in interpolation_method_hcsbb.c accordingly)*/
 static int
 LAPACKE_dsytri( int matrix_order, char uplo, int N,
                 double* A, int LDA, int* IPIV)

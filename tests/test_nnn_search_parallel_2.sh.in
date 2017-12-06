@@ -1,0 +1,3 @@
+#! @SHELL@
+
+@MPI_LAUNCH@ -n 2 ./test_nnn_search_parallel_2.x

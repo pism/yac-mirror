@@ -66,7 +66,11 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "reg2d_patch_field_out",
                             "unstruct_patch_field_out",
                             "unstruct_2_patch_field_out",
-                            "cube_patch_field_out"};
+                            "cube_patch_field_out",
+                            "reg2d_hcsbb_field_out",
+                            "unstruct_hcsbb_field_out",
+                            "unstruct_2_hcsbb_field_out",
+                            "cube_hcsbb_field_out"};
 
 void compute_reg2d_decomp(int num_points[2], int total_num_procs, int * num_procs);
 
@@ -120,7 +124,7 @@ int main () {
   int global_comp_id;
   int cell_point_id, corner_point_id;
   
-  int field_ids[12];
+  int field_ids[16];
   int domain_id;
   int subdomain_id;
 
@@ -193,11 +197,18 @@ int main () {
     y_corner_points -= 1;
   }
 
+  double * x_cell_points = malloc(nbr_cells[0] * sizeof(*x_cell_points));
+  double * y_cell_points = malloc(nbr_cells[1] * sizeof(*y_cell_points));
+
+  for (int i = 0; i < nbr_cells[0]; ++i)
+    x_cell_points[i] = (x_corner_points[i] + x_corner_points[i + 1]) * 0.5;
+  for (int i = 0; i < nbr_cells[1]; ++i)
+    y_cell_points[i] = (y_corner_points[i] + y_corner_points[i + 1]) * 0.5;
+
   yac_cdef_subdomain ( comp_id, "echam_grid", &subdomain_id );
   yac_cdef_elements_reg2d ( subdomain_id, nbr_points, cyclic, x_vertices, y_vertices);
 
-  //MoHa: I use the corner points as cell points...that is not nice, but should work ^_^
-  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_corner_points, y_corner_points, &cell_point_id );
+  yac_cdef_points_reg2d ( subdomain_id, nbr_cells, CELL, x_cell_points, y_cell_points, &cell_point_id );
   yac_cdef_points_reg2d ( subdomain_id, nbr_points, CORNER, x_corner_points, y_corner_points, &corner_point_id );
 
   int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
@@ -317,6 +328,8 @@ int main () {
     yac_cdef_field(fieldName[i+4], comp_id, domain_id, &corner_point_id, NULL, 1, &field_ids[i+4]);
   for (unsigned i = 0; i < 4; ++i)
     yac_cdef_field(fieldName[i+8], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+8]);
+  for (unsigned i = 0; i < 4; ++i)
+    yac_cdef_field(fieldName[i+12], comp_id, domain_id, &cell_point_id, NULL, 1, &field_ids[i+12]);
 
   toc=MPI_Wtime();
   time = toc-tic;
@@ -353,6 +366,10 @@ int main () {
   double * patch_in_unstruct_2_point_data = malloc(num_cells * sizeof(*patch_in_unstruct_2_point_data));
   double * patch_in_cube_point_data = malloc(num_cells * sizeof(*patch_in_cube_point_data));
 
+  double * hcsbb_in_unstruct_point_data = malloc(num_cells * sizeof(*hcsbb_in_unstruct_point_data));
+  double * hcsbb_in_unstruct_2_point_data = malloc(num_cells * sizeof(*hcsbb_in_unstruct_2_point_data));
+  double * hcsbb_in_cube_point_data = malloc(num_cells * sizeof(*hcsbb_in_cube_point_data));
+
   for (unsigned i = 0; i < num_cells; ++i) {
     conserv_in_unstruct_point_data[i] = -10;
     conserv_in_unstruct_2_point_data[i] = -10;
@@ -361,6 +378,10 @@ int main () {
     patch_in_unstruct_point_data[i] = -10;
     patch_in_unstruct_2_point_data[i] = -10;
     patch_in_cube_point_data[i] = -10;
+
+    hcsbb_in_unstruct_point_data[i] = -10;
+    hcsbb_in_unstruct_2_point_data[i] = -10;
+    hcsbb_in_cube_point_data[i] = -10;
   }
 
   for (unsigned i = 0; i < num_corners; ++i) {
@@ -442,6 +463,8 @@ int main () {
     yac_cput(field_ids[4], 1, collection_data, &info, &err);
     point_set_data[0] = cell_out_point_data;
     yac_cput(field_ids[8], 1, collection_data, &info, &err);
+    point_set_data[0] = cell_out_point_data;
+    yac_cput(field_ids[12], 1, collection_data, &info, &err);
   }
 
   {
@@ -468,6 +491,13 @@ int main () {
     yac_cget(field_ids[10], 1, collection_data, &info, &err);
     domain_data[0] = patch_in_cube_point_data;
     yac_cget(field_ids[11], 1, collection_data, &info, &err);
+
+    domain_data[0] = hcsbb_in_unstruct_point_data;
+    yac_cget(field_ids[13], 1, collection_data, &info, &err);
+    domain_data[0] = hcsbb_in_unstruct_2_point_data;
+    yac_cget(field_ids[14], 1, collection_data, &info, &err);
+    domain_data[0] = hcsbb_in_cube_point_data;
+    yac_cget(field_ids[15], 1, collection_data, &info, &err);
   }
 
   toc=MPI_Wtime();
@@ -523,6 +553,13 @@ int main () {
   vtk_write_cell_scalars_double(vtk_file, patch_in_cube_point_data, num_cells,
                                 "patch_in_cube");
 
+  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_unstruct_point_data, num_cells,
+                                "hcsbb_in_unstruct");
+  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_unstruct_2_point_data, num_cells,
+                                "hcsbb_in_unstruct_2");
+  vtk_write_cell_scalars_double(vtk_file, hcsbb_in_cube_point_data, num_cells,
+                                "hcsbb_in_cube");
+
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, num_cells, "cell_out");
   vtk_write_point_scalars_double(vtk_file, corner_out_point_data, num_corners, "corner_out");
 
@@ -546,10 +583,15 @@ int main () {
   free(patch_in_unstruct_point_data);
   free(patch_in_unstruct_2_point_data);
   free(patch_in_cube_point_data);
+  free(hcsbb_in_unstruct_point_data);
+  free(hcsbb_in_unstruct_2_point_data);
+  free(hcsbb_in_cube_point_data);
   free(local_global_corner_id_rank);
   free(local_global_corner_id);
   free(local_global_cell_id_rank);
   free(local_global_cell_id);
+  free(x_cell_points);
+  free(y_cell_points);
   free(global_x_vertices);
   free(global_y_vertices);
 

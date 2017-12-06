@@ -42,6 +42,7 @@ static char smooth_patch_recovery[] = "smooth_patch_recovery";
 static char fixed_value[]           = "fixed_value";
 static char user_file[]             = "user_file";
 static char check[]                 = "check";
+static char bernstein_bezier[]      = "bernstein_bezier";
 
 char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interpolation) {
    switch (interpolation) {
@@ -63,6 +64,8 @@ char * yac_interpolation_enum_to_string(const enum yac_interpolation_list interp
          return user_file;
    case (CHECK):
          return check;
+   case (BERNSTEIN_BEZIER):
+         return bernstein_bezier;
    default:
       return NULL;
    }
@@ -94,6 +97,8 @@ char * yac_interpolation_int_to_string(const int interpolation) {
          return user_file;
    case (9):
          return check;
+   case (10):
+         return bernstein_bezier;
    default:
       return NULL;
    }
@@ -120,6 +125,8 @@ enum yac_interpolation_list yac_interpolation_enum_from_string(const char * inte
       return USER_FILE;
    } else if (strcmp(interpolation, check) == 0) {
       return CHECK;
+   } else if (strcmp(interpolation, bernstein_bezier) == 0) {
+     return BERNSTEIN_BEZIER;
    } else {
       return UNDEFINED;
    }
@@ -144,6 +151,8 @@ char * yac_verified_interpolation(const char * interpolation) {
       return user_file;
    } else if (strcmp(interpolation, check) == 0) {
       return check;
+   } else if (strcmp(interpolation, bernstein_bezier) == 0) {
+      return bernstein_bezier;
    } else {
       return NULL;
    }
