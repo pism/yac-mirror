@@ -169,7 +169,7 @@ struct search_data {
    unsigned num_tgt_points_to_interpolate; //!< number of tgt_point_data entries
                                            //!< that are marked as LOCAL
 
-   unsigned num_open_remote_requests; //!< number for forwarded search requests that
+   unsigned num_open_remote_requests; //!< number for forwarded search requests
                                       //!< that have not yet been answered
 };
 
@@ -390,8 +390,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    for (unsigned i = 0; i < 10; ++i) free(tag_strings[i]);
 }
 
-static int
-compare_int(const void * a, const void * b) {
+static int compare_int(const void * a, const void * b) {
 
   return ((*(int*)a) - (*(int*)b));
 }
@@ -1662,7 +1661,6 @@ nnn_search_remote(struct intermediate_method_data * data,
                   struct search_data * search_data,
                   struct request_record * request_records,
                   unsigned orig_rank);
-
 
 static void
 recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
