@@ -650,17 +650,17 @@ nnn_search_local(struct search_data * search_data,
                  struct communicator * comm) {
 
 
-  unsigned buffer_size = MIN(search_data->num_tgt_points_to_interpolate, 1024);
-  double * tgt_coordinates_x = malloc(buffer_size * sizeof(*tgt_coordinates_x));
-  double * tgt_coordinates_y = malloc(buffer_size * sizeof(*tgt_coordinates_y));
+  size_t buffer_size = MIN(search_data->num_tgt_points_to_interpolate, 1024);
+  double * tgt_coordinates_xyz =
+    malloc(3 * buffer_size * sizeof(*tgt_coordinates_xyz));
 
   unsigned num_subdomains = yac_get_num_subdomains(method->domain);
 
   double * cos_angles = NULL;
-  unsigned cos_angles_array_size = 0;
+  size_t cos_angles_array_size = 0;
   unsigned * local_point_ids = NULL;
-  unsigned local_point_ids_array_size = 0;
-  unsigned * num_local_point_ids =
+  size_t local_point_ids_array_size = 0;
+  size_t * num_local_point_ids =
     malloc(MIN(search_data->num_tgt_points_to_interpolate, 1024) *
            sizeof(*num_local_point_ids));
 
@@ -678,11 +678,11 @@ nnn_search_local(struct search_data * search_data,
       global_ids.n_sub[i] = yac_get_global_ids(method->domain, i, location);
   }
 
-  unsigned num_interations =
+  size_t num_interations =
     (search_data->num_tgt_points_to_interpolate + 1023) / 1024;
-  for (unsigned i = 0; i < num_interations; ++i) {
+  for (size_t i = 0; i < num_interations; ++i) {
 
-    unsigned num_tgt_points =
+    size_t num_tgt_points =
       MIN(1024, search_data->num_tgt_points_to_interpolate - i * 1024);
 
     struct tgt_point_search_data * curr_tgt_point_data =
@@ -690,17 +690,18 @@ nnn_search_local(struct search_data * search_data,
 
     yac_comm_check(comm);
 
-    for (unsigned j = 0; j < num_tgt_points; ++j) {
-      tgt_coordinates_x[j] = curr_tgt_point_data[j].coordinate_x;
-      tgt_coordinates_y[j] = curr_tgt_point_data[j].coordinate_y;
+    for (size_t j = 0; j < num_tgt_points; ++j) {
+      LLtoXYZ(curr_tgt_point_data[j].coordinate_x,
+              curr_tgt_point_data[j].coordinate_y,
+              tgt_coordinates_xyz + 3 * j);
     }
 
     yac_point_sphere_part_search_NNN(
-      method->non_halo_point_search, num_tgt_points, tgt_coordinates_x,
-      tgt_coordinates_y, method->n, &cos_angles, &cos_angles_array_size,
-      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+      method->non_halo_point_search, num_tgt_points, tgt_coordinates_xyz,
+      method->n, &cos_angles, &cos_angles_array_size, &local_point_ids,
+      &local_point_ids_array_size, num_local_point_ids);
 
-    for (unsigned j = 0, result_offset = 0; j < num_tgt_points; ++j) {
+    for (size_t j = 0, result_offset = 0; j < num_tgt_points; ++j) {
 
       struct tgt_point_results * results =
         malloc(MAX(num_local_point_ids[j], method->n) * sizeof(*results));
@@ -708,7 +709,7 @@ nnn_search_local(struct search_data * search_data,
       // if there is only one subdomain
       if (num_subdomains == 1) {
 
-        for (unsigned k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
+        for (size_t k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
           unsigned local_id =
             method->non_halo_local_ids[local_point_ids[result_offset]];
           results[k].cos_angle = cos_angles[result_offset];
@@ -719,7 +720,7 @@ nnn_search_local(struct search_data * search_data,
         }
       } else {
 
-        for (unsigned k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
+        for (size_t k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
           unsigned local_id = local_point_ids[result_offset];
           unsigned subdomain_id;
           for (
@@ -752,8 +753,7 @@ nnn_search_local(struct search_data * search_data,
   free(cos_angles);
   free(num_local_point_ids);
   if (num_subdomains > 1) free(global_ids.n_sub);
-  free(tgt_coordinates_y);
-  free(tgt_coordinates_x);
+  free(tgt_coordinates_xyz);
 }
 
 static void
@@ -1906,9 +1906,9 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
   struct points *** points = method->points;
   enum yac_location location = points[0][points_idx]->location;
 
-  // allocate local_ids, coordinates_x, and coordinates_y
+  // allocate local_ids, coordinates_xyz
   unsigned * local_ids;
-  double * coordinates_x, * coordinates_y;
+  double * coordinates_xyz;
   unsigned total_num_local_ids = 0;
   {
     unsigned max_num_local_ids = 0;
@@ -1920,8 +1920,7 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
       total_num_local_ids += data_size;
     }
     local_ids = malloc(max_num_local_ids * sizeof(*local_ids));
-    coordinates_x = malloc(total_num_local_ids * sizeof(*coordinates_x));
-    coordinates_y = malloc(total_num_local_ids * sizeof(*coordinates_y));
+    coordinates_xyz = malloc(3*total_num_local_ids * sizeof(*coordinates_xyz));
   }
 
   // generate sphere part point search for all non halo points
@@ -1934,7 +1933,7 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
   } else {
     method->num_non_halo_local_ids_per_subdomain_prefix = NULL;
   }
-  unsigned num_non_masked_points = 0;
+  size_t num_non_masked_points = 0;
   for (unsigned subdomain_id = 0; subdomain_id < num_subdomains;
        ++subdomain_id) {
 
@@ -1958,8 +1957,7 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
       double lonlat[2];
       yac_get_point_coordinates(
         points[subdomain_id][points_idx], local_ids[i], lonlat);
-      coordinates_x[num_non_masked_points] = lonlat[0];
-      coordinates_y[num_non_masked_points] = lonlat[1];
+      LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz + 3 *num_non_masked_points);
       method->non_halo_local_ids[num_non_masked_points] = local_ids[i];
       num_non_masked_points++;
       curr_num_non_masked_points++;
@@ -1974,7 +1972,7 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
   }
   method->non_halo_point_search =
     yac_point_sphere_part_search_new(
-      num_non_masked_points, coordinates_x, coordinates_y);
+      num_non_masked_points, coordinates_xyz);
   if (num_non_masked_points)
     method->non_halo_local_ids =
       realloc(method->non_halo_local_ids, num_non_masked_points *
@@ -1986,7 +1984,7 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
   for (unsigned neigh_idx = 0; neigh_idx < num_neighbours; ++neigh_idx) {
 
     unsigned rank = method->domain_neighbour_ranks[neigh_idx];
-    unsigned num_halo_points = 0;
+    size_t num_halo_points = 0;
 
     for (unsigned subdomain_id = 0;
         subdomain_id < num_subdomains; ++subdomain_id) {
@@ -2002,17 +2000,14 @@ generate_point_sphere_part_searches(struct interpolation_method_nnn * method) {
         double lonlat[2];
         yac_get_point_coordinates(
           points[subdomain_id][points_idx], local_ids[i], lonlat);
-        coordinates_x[num_halo_points] = lonlat[0];
-        coordinates_y[num_halo_points] = lonlat[1];
+        LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz + 3 * num_halo_points);
       }
     }
     method->halo_point_search[neigh_idx] =
-      yac_point_sphere_part_search_new(
-        num_halo_points, coordinates_x, coordinates_y);
+      yac_point_sphere_part_search_new(num_halo_points, coordinates_xyz);
   }
 
-  free(coordinates_y);
-  free(coordinates_x);
+  free(coordinates_xyz);
   free(local_ids);
 }
 

@@ -533,24 +533,29 @@ static void search_local(struct search_data * search_data,
                          unsigned rank) {
 
   struct src_point_search_data * src_point_data = search_data->src_point_data;
-  unsigned num_src_points = search_data->num_src_points;
+  size_t num_src_points = search_data->num_src_points;
 
   unsigned * local_point_ids = NULL;
-  unsigned local_point_ids_array_size = 0;
-  unsigned * num_local_point_ids =
-    malloc(search_data->num_src_points * sizeof(*num_local_point_ids));
+  size_t local_point_ids_array_size = 0;
+  size_t * num_local_point_ids =
+    malloc(num_src_points * sizeof(*num_local_point_ids));
 
-  yac_point_sphere_part_search_NN(tgt_points.point_sphere_part,
-                                  search_data->num_src_points,
-                                  search_data->x_coordinates,
-                                  search_data->y_coordinates, NULL,
-                                  &local_point_ids, &local_point_ids_array_size,
-                                  num_local_point_ids);
+  {
+    double * src_coordinates_xyz =
+      malloc(3 * num_src_points * sizeof(*src_coordinates_xyz));
+    for (size_t i = 0; i < num_src_points; ++i)
+      LLtoXYZ(search_data->x_coordinates[i], search_data->y_coordinates[i],
+              src_coordinates_xyz + 3 * i);
+    yac_point_sphere_part_search_NN(
+      tgt_points.point_sphere_part, num_src_points, src_coordinates_xyz, NULL,
+      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+    free(src_coordinates_xyz);
+  }
 
   // if more than on local point, use highest; because tgt point are sorted by
   // global_id, it will also be the highest one
-  unsigned offset = 0;
-  for (unsigned src_idx = 0; src_idx < search_data->num_src_points; ++src_idx) {
+  size_t offset = 0;
+  for (size_t src_idx = 0; src_idx < num_src_points; ++src_idx) {
 
     if (num_local_point_ids[src_idx] == 0) continue;
 
@@ -2020,8 +2025,14 @@ do_search_interpolation_method_spmap(
   sort_target_points(global_ids, x_coordinates, y_coordinates, num_points);
 
   // generate search tree for the target points
-  data->tgt_points.point_sphere_part =
-    yac_point_sphere_part_search_new(num_points, x_coordinates, y_coordinates);
+  {
+    double * coordinates_xyz = malloc(3*num_points * sizeof(*coordinates_xyz));
+    for (size_t i = 0; i < (size_t)num_points; ++i)
+      LLtoXYZ(x_coordinates[i], y_coordinates[i], coordinates_xyz + 3 * i);
+    data->tgt_points.point_sphere_part =
+      yac_point_sphere_part_search_new((size_t)num_points, coordinates_xyz);
+    free(coordinates_xyz);
+  }
 
   // get all non-masked local source core points and sort them by their
   // global ids
