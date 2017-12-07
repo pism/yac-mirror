@@ -832,19 +832,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
   free(overlap_leaf_points);
 }
 
-static unsigned
-get_max_free_depth_mask(struct point_sphere_part_node * node, unsigned mask) {
-
-  unsigned ret = mask;
-
-  if (!(node->flags & U_IS_LEAF))
-    ret |= get_max_free_depth_mask(node->U, mask << 1);
-  if (!(node->flags & T_IS_LEAF))
-    ret |= get_max_free_depth_mask(node->T, mask << 1);
-
-  return ret;
-}
-
 // this insertion sort is slightly adjusted to the usage in
 // yac_point_sphere_part_search_NNN
 static void
