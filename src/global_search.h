@@ -129,7 +129,7 @@ void yac_enddef_global_search(struct global_search * search);
 
 /**
  * returns the grid search object for a given %subdomain (only available on domains
- * that are targets)
+ * that are sources)
  * @param[in] search
  * @param[in] subdomain_idx index of the respective %subdomain
  * @return grid search objext for the grid of the specified %subdomain
