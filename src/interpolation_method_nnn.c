@@ -414,7 +414,7 @@ init_tgt_search_data(struct tgt_point_search_data * data,
 static void
 unpack_tgt_search_request(void * buffer, unsigned buffer_size,
                           int * position, unsigned num_tgt_points,
-                          struct domain * domain, unsigned num_src_per_tgt,
+                          unsigned num_src_per_tgt,
                           struct search_data * search_data,
                           struct communicator * comm) {
 
@@ -1811,7 +1811,7 @@ receive_search_request_cont_callback(struct communicator * comm,
    struct search_data search_data;
 
    unpack_tgt_search_request(msg.buffer, msg.count, &position, num_tgt_points,
-                             method->domain, method->n, &search_data, comm);
+                             method->n, &search_data, comm);
 
    // local search
    nnn_search_local(&search_data, method, comm);
