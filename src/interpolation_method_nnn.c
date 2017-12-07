@@ -2023,9 +2023,20 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
                                       unsigned n, unsigned points_idx,
                                       unsigned use_source_mask) {
 
-   struct interpolation_method_nnn * method;
+   // ensure that the right point data is available
+   if (num_pointsets == 0)
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): missing "
+                                  "data points.", __FILE__, __LINE__);
 
-   method = malloc(1 * sizeof(*method));
+   if (points_idx >= num_pointsets)
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): invalid "
+                                  "points_idx.", __FILE__, __LINE__);
+
+   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
+      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): no point set "
+                                  "data available", __FILE__, __LINE__);
+
+   struct interpolation_method_nnn * method = malloc(1 * sizeof(*method));
 
    method->vtable = &interpolation_method_nnn_vtable;
    method->search = search;
@@ -2049,20 +2060,6 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    yac_init_interpolation_method((struct interpolation_method *)method, search);
 
    generate_interpolation_method_nnn_tag(method, stack_name);
-
-   // ensure that the right point data is available
-
-   if (num_pointsets == 0)
-      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): missing "
-                                  "data points.", __FILE__, __LINE__);
-
-   if (points_idx >= num_pointsets)
-      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): invalid "
-                                  "points_idx.", __FILE__, __LINE__);
-
-   if (points == NULL || points[0] == NULL || points[0][points_idx] == NULL)
-      yac_internal_abort_message ("ERROR(new_interpolation_method_nnn): no point set "
-                                  "data available", __FILE__, __LINE__);
 
    return (struct interpolation_method *)method;
 }
@@ -2327,7 +2324,6 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
          yac_comm_wait(domain_comm, method_nnn->tags.results) ||
          yac_comm_wait(domain_comm, method_nnn->tags.finished));
 
-   unsigned num_subdomains = yac_get_num_subdomains(method_nnn->domain);
    unsigned num_neighbours = method_nnn->num_domain_neighbours;
 
    yac_delete_point_sphere_part_search(method_nnn->non_halo_point_search);
