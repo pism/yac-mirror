@@ -236,6 +236,7 @@
               <xs:enumeration value="average"/>
               <xs:enumeration value="n-nearest_neighbor"/>
               <xs:enumeration value="conservative"/>
+              <xs:enumeration value="bernstein_bezier"/>
               <xs:enumeration value="patch_recovery"/>
               <xs:enumeration value="source_to_target_map"/>
               <xs:enumeration value="smooth_patch_recovery"/>

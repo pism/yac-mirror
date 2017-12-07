@@ -28,6 +28,7 @@ import de.mpg.mpimet.yacgui.utils.Utils;
 import de.mpg.mpimet.yacgui.xml.interpolation.AverageInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.ConservativeInterpolation.Normalisation;
+import de.mpg.mpimet.yacgui.xml.interpolation.BernsteinBezierInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.FixedValueInterpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.Interpolation;
 import de.mpg.mpimet.yacgui.xml.interpolation.InterpolationMethod;
@@ -321,6 +322,10 @@ public class InterpolationPanel extends JPanel {
 			parameterComponents.put(LABEL_NORMALISATION, normalisationComboBox);
 			parametersPanel.add(normalisationPanel);
 			break;
+		case BERNSTEIN_BEZIER:
+			parametersPanel = new JPanel();
+			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));			
+			break;
 		case PATCH_RECOVERY:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
@@ -495,8 +500,6 @@ public class InterpolationPanel extends JPanel {
 			JComboBox<String> averageWeightedComboBox = (JComboBox<String>) parameterComponents.get(LABEL_WEIGHTED);
 			averageWeightedComboBox.setSelectedItem(average.getWeighted().toString());
 			break;
-			
-			
 		case N_NEAREST_NEIGHBOR:
 			NNearestNeighborInterpolation nnearestNeighbor = (NNearestNeighborInterpolation) interpolation;
 			
@@ -519,6 +522,9 @@ public class InterpolationPanel extends JPanel {
 			@SuppressWarnings("unchecked")
 			JComboBox<String> normalisationComboBox = (JComboBox<String>) parameterComponents.get(LABEL_NORMALISATION);
 			normalisationComboBox.setSelectedItem(conservative.getNormalisation().toString());
+			break;
+		case BERNSTEIN_BEZIER:
+			BernsteinBezierInterpolation bernsteinBezier = (BernsteinBezierInterpolation) interpolation;
 			break;
 		case PATCH_RECOVERY:
 			PatchRecoveryInterpolation patchRecovery = (PatchRecoveryInterpolation) interpolation;
@@ -637,6 +643,9 @@ public class InterpolationPanel extends JPanel {
 			Normalisation normalisation = Normalisation.objectFromString(normalisationValue);
 			interpolation = new ConservativeInterpolation(enforcedConservation, 
 					partialCoverage, normalisation);
+			break;
+		case BERNSTEIN_BEZIER:
+//          no parameter 
 			break;
 		case PATCH_RECOVERY:
 			JCheckBox allowExtrapolationCheckBox = (JCheckBox) parameterComponents.get(LABEL_ALLOW_EXTRAPOLATION);

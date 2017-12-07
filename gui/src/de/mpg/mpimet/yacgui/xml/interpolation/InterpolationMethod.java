@@ -10,6 +10,7 @@ public enum InterpolationMethod {
 	AVERAGE("average"),
 	N_NEAREST_NEIGHBOR("n-nearest_neighbor"),
 	CONSERVATIVE("conservative"),
+	BERNSTEIN_BEZIER("bernstein_bezier"),
 	PATCH_RECOVERY("patch_recovery"),
 	FIXED_VALUE("fixed_value"),
 	USER_FILE("user_file"),
@@ -40,6 +41,7 @@ public enum InterpolationMethod {
 		if (AVERAGE.equalsName(name)
 				|| N_NEAREST_NEIGHBOR.equalsName(name)
 				|| CONSERVATIVE.equalsName(name)
+				|| BERNSTEIN_BEZIER.equalsName(name)
 				|| PATCH_RECOVERY.equalsName(name)
 				|| FIXED_VALUE.equalsName(name)
 				|| USER_FILE.equalsName(name)
@@ -60,6 +62,7 @@ public enum InterpolationMethod {
 		if (AVERAGE.equalsName(name)) return AVERAGE;
 		else if (N_NEAREST_NEIGHBOR.equalsName(name)) return N_NEAREST_NEIGHBOR;
 		else if (CONSERVATIVE.equalsName(name)) return CONSERVATIVE;
+		else if (BERNSTEIN_BEZIER.equalsName(name)) return BERNSTEIN_BEZIER;
 		else if (PATCH_RECOVERY.equalsName(name)) return PATCH_RECOVERY;
 		else if (FIXED_VALUE.equalsName(name)) return FIXED_VALUE;
 		else if (USER_FILE.equalsName(name)) return USER_FILE;

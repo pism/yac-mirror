@@ -35,6 +35,8 @@ public class InterpolationFactory {
 			return createNNearestNeighbor(attributes);
 		case CONSERVATIVE:
 			return createConservative(attributes);
+        case BERNSTEIN_BEZIER:
+            return createBernsteinBezier(attributes);
 		case PATCH_RECOVERY:
 			return createPatchRecovery(attributes);
 		case FIXED_VALUE:
@@ -152,7 +154,23 @@ public class InterpolationFactory {
 			return null;
 		}
 	}
-	
+
+	/**
+	 * Creates an implementation createInterpolation of {@link BernsteinBezierInterpolation} 
+	 * @param attributes  List of parameters of BernsteinBezierInterpolation: none
+ 	 * the order of element attributes follows Alphabetical order when they are read from xml
+	 * @return a object of {@link BernsteinBezierInterpolation}.
+	 */
+	private static BernsteinBezierInterpolation createBernsteinBezier(List<String[]> attributes) {
+		try {
+			checkAttributesSize(attributes, 0);
+			return new BernsteinBezierInterpolation();
+		} catch (IllegalArgumentException e) {
+			Logger.logError(e.getMessage());
+			return null;
+		}
+	}
+
 	/**
 	 * Creates an implementation createInterpolation of {@link PatchRecoveryInterpolation} 
 	 * @param attributes  List of parameters of PatchRecoveryInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
@@ -197,7 +215,7 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link FixedValueInterpolation} 
-	 * @param attributes  List of parameters of FixedValueInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of FixedValueInterpolation: user value
 	 * @return a object of {@link FixedValueInterpolation}.
 	 */
 	private static FixedValueInterpolation createFixedValue(List<String[]> attributes) {
@@ -216,9 +234,9 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link UserFileInterpolation} 
-	 * @param attributes  List of parameters of UserFileInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of UserFileInterpolation: file name
  	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] &rarr; allow extrapolation, attributes[1] &rarr; extend source patch, attributes[2] &rarr; gauss order, attributes[3] &rarr; polynomial order 
+ 	 * meaning attributes[0] &rarr; file name
 	 * @return a object of {@link UserFileInterpolation}.
 	 */
 	private static UserFileInterpolation createUserFile(List<String[]> attributes) {
@@ -238,9 +256,8 @@ public class InterpolationFactory {
 	
 	/**
 	 * Creates an implementation createInterpolation of {@link Source2TargetMapInterpolation} 
-	 * @param attributes  List of parameters of Source2TargetMapInterpolation: allow extrapolation, extend source patch, polynomial order, gauss order
+	 * @param attributes  List of parameters of Source2TargetMapInterpolation: none
  	 * the order of element attributes follows Alphabetical order when they are read from xml
- 	 * meaning attributes[0] &rarr; allow extrapolation, attributes[1] &rarr; extend source patch, attributes[2] &rarr; gauss order, attributes[3] &rarr; polynomial order 
 	 * @return a object of {@link Source2TargetMapInterpolation}.
 	 */
 	private static Source2TargetMapInterpolation createSource2TargetMap(List<String[]> attributes) {

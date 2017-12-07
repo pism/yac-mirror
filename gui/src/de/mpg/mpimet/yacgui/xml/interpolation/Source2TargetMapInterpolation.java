@@ -15,21 +15,4 @@ public class Source2TargetMapInterpolation extends Interpolation {
 		attributesNumber = 0;
 		method = InterpolationMethod.SOURCE2TARGET_MAP;
 	}
-
-//	public String getAttributeName(int index) {
-//		if (index == 0) {
-//			
-//		} else if (index == 1) {
-//			
-//		} 
-//		return null;
-//	}
-//	public String getAttributeValue(int index) {
-//		if (index == 0) {
-//			
-//		} else if (index == 1) {
-//			
-//		}
-//		return null;
-//	}
 }

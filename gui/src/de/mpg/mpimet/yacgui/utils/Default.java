@@ -96,6 +96,9 @@ public class Default {
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});
 			break;
+        case BERNSTEIN_BEZIER:
+            attributes = new ArrayList<String[]>();
+			break;
 		case PATCH_RECOVERY:
 			attributes = new ArrayList<String[]>();
 			attributes.add(new String[] {Dom.Attribute.ALLOW_EXTRAPOLATION, INTERPOLATION_ATTR_ALLOW_EXTRAPOLATION});
