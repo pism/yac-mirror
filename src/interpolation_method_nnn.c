@@ -892,13 +892,10 @@ unpack_results(void * buffer, unsigned buffer_size,
 
         if ((l == data->request_records[j].num_global_ids) ||
             (data->request_records[j].global_ids[l] != record.global_ids[k])) {
-          data->request_records[j].global_ids[l++] = record.global_ids[k];
+          data->request_records[j].global_ids[
+            data->request_records[j].num_global_ids] = record.global_ids[k];
           data->request_records[j].num_global_ids++;
           sort_flag = 1;
-          if (m != k) record.global_ids[m] = record.global_ids[k];
-          m++;
-        } else if (data->request_records[j].global_ids[l] !=
-                   record.global_ids[k]) {
           if (m != k) record.global_ids[m] = record.global_ids[k];
           m++;
         }
