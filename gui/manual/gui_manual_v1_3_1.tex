@@ -211,7 +211,7 @@ all members in the collection.
 
 Time settings of coupling can be specified in the Basic settings panel
 of the main window. The parameter \texttt{Calender} has 3 options:
-\texttt{Proleptic-gregorian}, \texttt{360d} and \texttt{365d} which
+\texttt{Proleptic-Gregorian}, \texttt{360d} and \texttt{365d} which
 activates either the Proleptic-Gregorian
 calendar\footnote{\url{http://en.wikipedia.org/wiki/Proleptic_Gregorian_calendar}},
 a calendar with an equal length of all months (30 days), or a calendar
@@ -221,7 +221,7 @@ user input or other interactions with values of these fields the user
 will be notified by the colour of the strings whether the provided
 date is correct or not according to the specified calendar. A green
 colour of values means that the date is correct for the selected
-calendar while red means it is not. For the Proleptic-gregorian
+calendar while red means it is not. For the Proleptic-Gregorian
 calendar also a quick date picker is available as an alternative. It
 helps to select any date with a few clicks. This widget will disappear
 after selecting the day of the chosen year and month or with the
@@ -279,7 +279,7 @@ by checking \texttt{Enforce write weight file} and specifying
 the filename with the extension .nc
 (Network Common Data Form\footnote{\url{https://en.wikipedia.org/wiki/NetCDF}}).
 
-During the exchange the interpolation stecils are filled on the source
+During the exchange the interpolation stencils are filled on the source
 and interpolated values are sent to the target processes. When
 deselecting \texttt{Mapping on source} the raw source data are sent to
 the target where the interpolated values are calculated. With the
@@ -381,6 +381,14 @@ the YAC library.
 
 \subsubsection{Average interpolation}
 
+The values at the vertices or other locations of an element can be
+combined to a simple arithmetic average or can contribute to the
+source points weighted by their distances. In the latter case
+distances between sources and target location are calculated on the
+sphere. These distances are then normalised to 1. Using the vertices
+of a quadrilateral element the distance-weighted average is equivalent
+to a bi-linear interpolation.
+
 \begin{itemize}
 
 \item[]\textit{Partial coverage} (Boolean)
@@ -389,19 +397,20 @@ the YAC library.
   receive an interpolated value.
 
 \item[]\textit{Weighted} (Enumeration: Distance weighted or Arithmetic
-  average, default Arithmetic average,)
+  average, default Arithmetic average)
 
-  The values at the vertices or other locations of an element can be
-  combined to a simple arithmetic average or can contribute weighted
-  by their distances to the source points. In the latter case
-  distances between sources and target location are calculated on the
-  sphere. These distances are then normalised to 1. Using the vertices
-  of a quadrilateral element the distance-weighted average is
-  equivalent to a bi-linear interpolation.
+  Choice for weighting
 
 \end{itemize}
 
 \subsubsection{N-nearest Neighbour interpolation}
+
+The interpolation finds a number n of nearest neighbours to the target
+location. The n nearest neighbours can be combined to a simple
+arithmetic average or can contribute weighted by their distances to
+the source points. In the latter case distances between sources and
+target location are calculated on the sphere. These distances are then
+normalised to 1.
 
 \begin{itemize}
 
@@ -413,15 +422,17 @@ the YAC library.
 \item[]\textit{Weighted} (Enumeration: Distance weighted or Arithmetic
   average, default Arithmetic average)
 
-  The n nearest neighbours can be combined to a simple arithmetic
-  average or can contribute weighted by their distances to the source
-  points. In the latter case distances between sources and target
-  location are calculated on the sphere. These distances are then
-  normalised to 1.
+   Choice for weighting
 
 \end{itemize}
 
 \subsubsection{Conservative interpolation}
+
+The classical first-order conservative remapping identifies for each
+target cell all overlapping source cells. Interpolation weights are
+calculated based on the fractional overlap. Special care is taken
+about the nature of the grid and peculiarities close to the poles. The
+YAC algorithm works seamlessly across poles.
 
 \begin{itemize}
 
@@ -449,14 +460,67 @@ the YAC library.
 \subsubsection{Bernstein-B\'ezier interpolation}
 \label{subsub:BernsteinBezier}
 
-Peter Alfeld, Marian Neamtu, Larry L. Schumaker, Bernstein-B\'ezier
-polynomials on spheres and sphere-like surfaces, In Computer Aided
-Geometric Design, Volume 13, Issue 4, 1996, Pages 333-349,
-ISSN 0167-8396, https://doi.org/10.1016/0167-8396(95)00030-5.
-(http://www.sciencedirect.com/science/article/pii/0167839695000305)
+As one option for a higher-order interpolation YAC provides an
+interpolation based on hybrid cubic spherical Bernstein-B\'ezier
+(HCSBB) polynomials or patches. This interpolation can be considered
+as an alternative for a bicubic interpolation which is frequently used
+for interpolations on block-structured grids with quadrilateral
+elements. The HCSBB patches do not conserve properties, but in
+contrast to the first-order conservative remapping it does deliver
+results which are not piecewise constant especially when interpolating
+from coarse to fine grids.
+
+For further information see
+
+\begin{itemize}
+
+\item Peter Alfeld, Marian Neamtu, Larry L. Schumaker, 1996:
+  Bernstein-B\'ezier polynomials on spheres and sphere-like surfaces,
+  Computer Aided Geometric Design, Volume 13, Issue 4, Pages 333-349,
+   {\url{https://doi.org/10.1016/0167-8396(95)00030-5}}.
+
+\item Xiaoyu Liu and Larry L Schumaker, 1996: Hybrid B\'ezier patches
+  on sphere-like surfaces, Journal of Computational and Applied
+  Mathematics, Volume 73, Issues 1-2, Pages 157-172
+   {\url{https://doi.org/10.1016/0377-0427(96)00041-6}}
+
+\item {\url{https://en.wikipedia.org/wiki/Bernstein_polynomial}}
+
+\item {\url{https://en.wikipedia.org/wiki/Bernstein-Bezier_curve}}
+
+\end{itemize}
 
 \subsubsection{Patch recovery interpolation}
 \label{subsub:PatchRecovery}
+
+In addition to the above YAC provides another interpolation similar to
+the one implemented in the Earth System Modeling Framework (ESMF) which
+is based on ordinary polynomials which are defined over a patch of
+source cells. In our implementation, this technique can produce
+overshoots near or along the edges of source cells, in particular if
+the mismatch between cell size of source and target grids is large.
+Note that ESMF follows a sightly different approach here that does not show
+the problems we observe with YAC for some grid configurations.
+
+For further information see
+
+\begin{itemize}
+
+\item H. Gu, Z. Zong, K.C. Hung, 2003: A modified superconvergent
+  patch recovery method and its application to large deformation
+  problems, Finite Elements in Analysis and Design, Volume 40, Issues
+  5-6, Pages 665-687
+  {\url{https://doi.org/10.1016/S0168-874X(03)00109-4}}
+
+\item A.R. Khoei and S.R. Gharehbaghi, 2007: The superconvergent patch
+  recovery technique and data transfer operators in 3d plasticity
+  problems. Finite Elements in Analysis and Design, Volume 43, Issue
+  8, Pages 630-648.
+  {\url{https://doi.org/10.1016/j.finel.2007.01.002}}
+
+\item  {\url{https://www.earthsystemcog.org/projects/esmf/regridding}}
+
+\end{itemize}
 
 \begin{itemize}
 
@@ -500,7 +564,6 @@ ISSN 0167-8396, https://doi.org/10.1016/0167-8396(95)00030-5.
   \begin{table*}[h]
     \begin{center}
       \begin{tabular}{c c c}
-      
 
 Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \parbox{35mm}{\raggedright Number of fix points in polygons} \\[2mm]
       \hline
@@ -526,9 +589,11 @@ Gauss Order & \parbox{3cm}{\raggedright Number of fix points in triangle} & \par
 \subsubsection{Smoothed Patch recovery interpolation}
 \label{subsub:smoothedPatchRecovery}
 
-In addition to the set of parameters that have already been described
+In an attempt to overcome the problems we sometimes observe with the
+implementation of the patch recovery technique in YAC, 
+in addition to the set of parameters that have already been described
 in Sec. \ref{subsub:PatchRecovery} for the Patch recovery
-interpolation an additional parameter \textit{corner\_weight} can be
+interpolation a fifth parameter \textit{corner\_weight} can be
 provided to give more weight to values at the target corners (closer
 to 1) or give more weight the target point location (closer to 0). With 
 \textit{corner\_weight} set to 0 the Smoothed Patch recovery
@@ -536,20 +601,21 @@ interpolation is equivalent to the Patch recovery.
 
 \subsubsection{Fixed value}
 
+A fixed value can be specified by the user which is assigned to target
+cells or points. If it is selected as first method in the stack all
+target cells or points will be assigned to this value and all
+remaining interpolation methods in the stack will have no effect. If
+selected as 2nd option or later the user value will only be assigned
+to those target points which could not be considered (interpolated) by
+any of the previous methods in the stack. The Fixed value
+interpolation shall thus be set as the final interpolation in the
+stack.  \underline{No warning is thrown if this is not the case.}
+
 \begin{itemize}
 
 \item[]\textit{User value} (Float/Real value)
 
-  A fixed value can be specified by the user which is assigned to
-  target cells or points. If it is selected as first method in the
-  stack all target cells or points will be assigned to this value and
-  all remaining interpolation methods in the stack will have no
-  effect. If selected as 2nd option or later the user value will only
-  be assigned to those target points which could not be considered
-  (interpolated) by any of the previous methods in the stack. The
-  Fixed value interpolation shall thus be set as the final
-  interpolation in the stack. \underline{No warning is thrown if this
-  is not the case.}
+  The fixed value assigned to all (remaining) target points
 
 \end{itemize}
 
@@ -574,7 +640,7 @@ be used in subsequent settings for the user file interpolation.
 
   For the user file interpolation it is still required to specify whether
   the data are located on cell edges, cell corners (vertices) or somewhere
-  in the cell centre. 
+  in the cell center. 
 
 \end{itemize}
 
@@ -603,7 +669,7 @@ file name of the newly created coupling XML file. Subsequent plain
 save operations will overwrite the existing file. The GUI does not
 provide any automated versioning of XML files. This is left to the
 user with the \texttt{Save as \dots} option. If user exits the
-programme without saving the newly created file, a warning window will
+program without saving the newly created file, a warning window will
 pop up to ask if the user want to save it before exiting.
 
 \section{Modification of an existing coupling configuration}
