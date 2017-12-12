@@ -469,6 +469,18 @@ struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x,
    return NULL;
 }
 
+struct grid * yac_generate_edge_grid(struct grid * grid, double * coordinates_x, 
+                                     double * coordinates_y) {
+
+   if (grid->vtable->generate_edge_grid != NULL)
+      return grid->vtable->generate_edge_grid(grid, coordinates_x, coordinates_y);
+   else
+      yac_internal_abort_message ( "ERROR: missing implementation for generate_edge_grid",
+                                   __FILE__, __LINE__ );
+
+   return NULL;
+}
+
 void yac_pack_grid(struct grid * grid, double ** dble_buf,
                    unsigned dble_buf_offset, unsigned * dble_buf_data_size,
                    unsigned * dble_buf_size, unsigned ** uint_buf,

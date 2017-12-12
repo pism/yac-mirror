@@ -92,6 +92,9 @@ static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corn
 static struct grid * generate_cell_grid_curve2d(struct grid * grid,
                                                 double * coordinates_x, 
                                                 double * coordinates_y);
+static struct grid * generate_edge_grid_curve2d(struct grid * grid,
+                                                double * coordinates_x, 
+                                                double * coordinates_y);
 static struct grid * generate_subgrid_curve2d(struct grid * grid,
                                               unsigned * selected_local_cell_ids,
                                               unsigned num_local_cells,
@@ -142,6 +145,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .get_cell_neigh_dep_list     = get_cell_neigh_dep_list_curve2d,
    .get_boundary_corners        = get_boundary_corners_curve2d,
    .generate_cell_grid          = generate_cell_grid_curve2d,
+   .generate_edge_grid          = generate_edge_grid_curve2d,
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
    .get_grid_search             = get_grid_search_curve2d,
@@ -710,6 +714,18 @@ static struct grid * generate_cell_grid_curve2d(struct grid * grid,
 
    return yac_curve2d_grid_new(coordinates_x, coordinates_y, num_cells,
                                curve2d_grid->cyclic);
+}
+
+static struct grid * generate_edge_grid_curve2d(struct grid * grid,
+                                                double * coordinates_x, 
+                                                double * coordinates_y) {
+
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
+
+  return
+    yac_generate_edge_grid_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic,
+      coordinates_x, coordinates_y);
 }
 
 static struct grid * copy_grid_curve2d(struct grid * grid) {

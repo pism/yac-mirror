@@ -104,6 +104,7 @@ struct grid_vtable {
    struct dep_list (*get_cell_neigh_dep_list)(struct grid *);
    void (*get_boundary_corners) (struct grid *, unsigned *, unsigned *);
    struct grid * (*generate_cell_grid)(struct grid *, double *, double *);
+   struct grid * (*generate_edge_grid)(struct grid *, double *, double *);
    struct grid * (*generate_subgrid)(struct grid *, unsigned *, unsigned,
                                      unsigned **, unsigned **, unsigned **);
    void (*pack_grid)(struct grid *, double **, unsigned, unsigned *, unsigned *,
@@ -302,7 +303,6 @@ unsigned const * yac_get_cell_corner_indices (struct grid * grid, unsigned cell_
  */
 unsigned const * yac_get_corner_cell_indices (struct grid * grid, unsigned corner_index);
 
-
 /**
  * gets indices to access x coordinate array for all corners of a cell for a given %grid
  * @param[in] grid
@@ -417,7 +417,18 @@ void yac_get_boundary_corners (struct grid * grid, unsigned * bnd_corners,
  * @param[in] coordinates_y latitude data for the corners of the cell %grid (the layout of this array depends on the %grid type)
  * @returns the generated cell grid
  */
-struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x, 
+struct grid * yac_generate_cell_grid(struct grid * grid, double * coordinates_x,
+                                     double * coordinates_y);
+
+/**
+ * generates a grid that has the corner for each edge of the input %grid
+ * (the corners of the new %grid are in the same order as the edges of the input %grid)
+ * @param[in] grid input %grid
+ * @param[in] coordinates_x longitude data for the corners of the edge %grid (the layout of this array is that of an unstructed grid)
+ * @param[in] coordinates_y latitude data for the corners of the edge %grid (the layout of this array is that of an unstructed grid)
+ * @returns the generated edge grid
+ */
+struct grid * yac_generate_edge_grid(struct grid * grid, double * coordinates_x,
                                      double * coordinates_y);
 
 /**

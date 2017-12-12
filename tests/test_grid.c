@@ -35,12 +35,18 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
+
 #include "tests.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_curve2d.h"
 #include "grid_unstruct.h"
 #include "geometry.h"
+#include "ensure_array_size.h"
+
+#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+  
 
 enum grid_type {
 
@@ -50,6 +56,13 @@ enum grid_type {
 };
 
 static double const tol = 1.0e-12;
+
+void * to_pointer(void * data, size_t size_data) {
+
+  void * ret_value = malloc(size_data);
+  memcpy(ret_value, data, size_data);
+  return ret_value;
+}
 
 int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                           struct grid_cell cell_b, unsigned corner_index_b) {
@@ -1413,6 +1426,227 @@ void test_grid_cell_neigh_dep_1x4_0x0 (struct grid * grid, char * grid_name) {
    test_grid_cell_neigh_dep_4x1_0x0(grid, grid_name);
 }
 
+int compare_cells(struct grid_cell a, struct grid_cell b) {
+
+  double const tol = 1e-8;
+
+  if (a.num_corners != b.num_corners) return 1;
+
+  if (a.num_corners == 0) return 0;
+
+  for (int order = -1; order <= 1; order += 2) {
+    for (int start = 0; start < a.num_corners; ++start) {
+
+      int differences = 0;
+
+      for (int i = 0; i < a.num_corners; ++i) {
+
+        int j = (a.num_corners + start + order * i) % a.num_corners;
+
+        if (get_vector_angle(a.coordinates_xyz + i * 3,
+                             b.coordinates_xyz + j * 3) > tol)
+          ++differences;
+
+        if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
+          ++differences;
+        else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*rad) > tol) &&
+                 (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
+          ++differences;
+        else if (a.edge_type[i] !=
+            b.edge_type[(a.num_corners+j-(order<0))%a.num_corners])
+          ++differences;
+      }
+
+      if (!differences) return 0;
+    }
+  }
+
+  return 1;
+}
+
+void compare_grid(struct grid * grid_a, struct grid * grid_b) {
+
+  if (yac_get_num_grid_cells(grid_a) != yac_get_num_grid_cells(grid_b)) {
+    PUT_ERR("ERROR(compare_grid): yac_get_num_grid_cells\n");
+  } else if (yac_get_num_grid_corners(grid_a) != yac_get_num_grid_corners(grid_b)) {
+    PUT_ERR("ERROR(compare_grid): yac_get_num_grid_corners\n");
+  } else if (yac_get_num_grid_edges(grid_a) != yac_get_num_grid_edges(grid_b)) {
+    PUT_ERR("ERROR(compare_grid): yac_get_num_grid_edges\n");
+  } else {
+    unsigned num_cells = yac_get_num_grid_cells(grid_a);
+
+    struct grid_cell * grid_cells_a = malloc(num_cells * sizeof(*grid_cells_a));
+    struct grid_cell * grid_cells_b = malloc(num_cells * sizeof(*grid_cells_b));
+
+    unsigned * flag_a = calloc(num_cells, sizeof(*flag_a));
+    unsigned * flag_b = calloc(num_cells, sizeof(*flag_b));
+
+    for (unsigned i = 0; i < num_cells; ++i) {
+
+      yac_init_grid_cell(grid_cells_a + i);
+      yac_get_grid_cell(grid_a, i, grid_cells_a + i);
+      yac_init_grid_cell(grid_cells_b + i);
+      yac_get_grid_cell(grid_b, i, grid_cells_b + i);
+    }
+
+    for (unsigned i = 0; i < num_cells; ++i) {
+      for (unsigned j = 0; j < num_cells; ++j) {
+        if (!compare_cells(grid_cells_a[i], grid_cells_b[j])) {
+          flag_a[i] += 1;
+          flag_b[j] += 1;
+        }
+      }
+    }
+
+    for (unsigned i = 0; i < num_cells; ++i)
+      if ((flag_a[i] != 1) || (flag_b[i] != 1))
+        PUT_ERR("ERROR(compare_grid): cells do not match\n");
+
+    free(flag_a);
+    free(flag_b);
+
+    for (unsigned i = 0; i < num_cells; ++i) {
+
+      yac_free_grid_cell(grid_cells_a + i);
+      yac_free_grid_cell(grid_cells_b + i);
+    }
+    free(grid_cells_a);
+    free(grid_cells_b);
+  }
+}
+
+void test_edge_grid(struct grid * edge_grid, struct grid * orig_grid,
+                    double * edge_point_coord_x, double * edge_point_coord_y) {
+
+  // generate reference grid
+  struct grid * ref_edge_grid;
+  struct dep_list edge_grid_cell_to_vertex;
+  {
+    unsigned num_edge_grid_cells = 0;
+    unsigned * num_corners_per_edge_grid_cell =
+      malloc((yac_get_num_grid_cells(orig_grid) +
+              yac_get_num_grid_corners(orig_grid)) *
+              sizeof(*num_corners_per_edge_grid_cell));
+    unsigned * corners_of_edge_grid_cells = NULL;
+    size_t corners_of_edge_grid_cells_array_size = 0;
+    size_t total_num_corners_per_edge_grid_cell = 0;
+
+    unsigned num_orig_grid_cells = yac_get_num_grid_cells(orig_grid);
+
+    // for each orig_grid cell
+    for (unsigned i = 0; i < num_orig_grid_cells; ++i) {
+
+      // the edges of the current cell build a cell of the edge_grid
+      unsigned const * cell_edges =
+        yac_get_cell_edge_indices(orig_grid, i);
+      unsigned num_cell_edges = yac_get_num_cell_edges(orig_grid, i);
+
+      ENSURE_ARRAY_SIZE(
+        corners_of_edge_grid_cells, corners_of_edge_grid_cells_array_size,
+        total_num_corners_per_edge_grid_cell + num_cell_edges);
+      num_corners_per_edge_grid_cell[num_edge_grid_cells++] = num_cell_edges;
+
+      for (unsigned j = 0; j < num_cell_edges; ++j)
+        corners_of_edge_grid_cells[total_num_corners_per_edge_grid_cell++] =
+          cell_edges[j];
+    }
+
+    unsigned num_orig_grid_corners = yac_get_num_grid_corners(orig_grid);
+
+    // for each orig_grid corner
+    for (unsigned i = 0; i < num_orig_grid_corners; ++i) {
+
+      // get number of neighbour corners
+      unsigned num_neigh_corners = yac_get_num_corner_edges(orig_grid, i);
+
+      // get number of neighbour cells
+      unsigned num_neigh_cells = yac_get_num_corner_cells(orig_grid, i);
+
+      // if number of neighbour corners equals the number of neighbour cells,
+      // the current corner is an inner corner
+      // -> edges around this corner build a cell of the edge_grid
+      if (num_neigh_corners == num_neigh_cells) {
+
+        // get neighbour cells
+        unsigned const * cell_indices =
+          yac_get_corner_cell_indices(orig_grid, i);
+
+        unsigned num_cell_edges[num_neigh_cells];
+        unsigned max_num_edges_per_cell = 0;
+        for (unsigned j = 0; j < num_neigh_cells; ++j)
+          max_num_edges_per_cell =
+            MAX(max_num_edges_per_cell,
+                num_cell_edges[j] =
+                  yac_get_num_cell_edges(orig_grid, cell_indices[j]));
+
+        unsigned cell_edges[num_neigh_cells][max_num_edges_per_cell];
+
+        for (unsigned j = 0; j < num_neigh_cells; ++j) {
+
+          unsigned const * curr_cell_edges =
+            yac_get_cell_edge_indices(orig_grid, cell_indices[j]);
+          for (unsigned k = 0; k < num_cell_edges[j]; ++k)
+            cell_edges[j][k] = curr_cell_edges[k];
+        }
+
+        ENSURE_ARRAY_SIZE(
+          corners_of_edge_grid_cells, corners_of_edge_grid_cells_array_size,
+          total_num_corners_per_edge_grid_cell + num_neigh_cells);
+        num_corners_per_edge_grid_cell[num_edge_grid_cells++] =
+          num_neigh_cells;
+
+        unsigned curr_edge = -1;
+        unsigned curr_cell = 0;
+        for (unsigned j = 0; j < num_neigh_cells; ++j) {
+
+          unsigned flag = 0;
+          for (unsigned k = 0; k < num_cell_edges[curr_cell]; ++k) {
+
+            if (cell_edges[curr_cell][k] == curr_edge) continue;
+
+            for (unsigned l = 0; l < num_neigh_cells; ++l) {
+
+              if (l == curr_cell) continue;
+
+              for (unsigned m = 0; m < num_cell_edges[l]; ++m) {
+
+                if (cell_edges[curr_cell][k] == cell_edges[l][m]) {
+
+                  curr_edge = cell_edges[curr_cell][k];
+                  curr_cell = l;
+                  flag = 1;
+                  break;
+                }
+              }
+              if (flag) break;
+            }
+            if (flag) break;
+          }
+
+          corners_of_edge_grid_cells[total_num_corners_per_edge_grid_cell++] =
+            curr_edge;
+        }
+      }
+    }
+
+    yac_set_dependencies(
+      &edge_grid_cell_to_vertex, num_edge_grid_cells,
+      num_corners_per_edge_grid_cell, corners_of_edge_grid_cells);
+
+    unsigned num_edge_grid_vertices = yac_get_num_grid_edges(orig_grid);
+    ref_edge_grid =
+      yac_unstruct_grid_new(
+        edge_point_coord_x, edge_point_coord_y, num_edge_grid_vertices,
+        edge_grid_cell_to_vertex);
+
+  }
+
+  compare_grid(edge_grid, ref_edge_grid);
+
+  yac_delete_grid(ref_edge_grid);
+  yac_free_dep_list(&edge_grid_cell_to_vertex);
+}
+
 int main (void) {
 
    struct grid * grid_copy;
@@ -1471,9 +1705,9 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1490,6 +1724,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -1565,9 +1800,9 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1584,6 +1819,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test setting up of curvilinear 2x2 grids
@@ -1663,8 +1899,9 @@ int main (void) {
       struct grid * unstruct_grid;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1676,6 +1913,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1742,9 +1980,9 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1756,6 +1994,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1821,9 +2060,9 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
-      yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1835,6 +2074,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1901,8 +2141,9 @@ int main (void) {
       struct grid * unstruct_grid;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1914,6 +2155,7 @@ int main (void) {
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(grid_copy);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test neighbour dependencies of curvilinear grids
@@ -1952,27 +2194,43 @@ int main (void) {
          coord_y[i] *= rad;
       }
 
-      double point_coord_x[] = {0,1,2};
-      double point_coord_y[] = {0,1,2};
+      double cell_point_coord_x[] = {0,1,2};
+      double cell_point_coord_y[] = {0,1,2};
 
       for ( unsigned i = 0; i < 3; ++i ) {
-         point_coord_x[i] *= rad;
-         point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,1.5,2.5};
+      double edge_point_coord_y[] = {0,0.5,0,0.5,0,0.5,0.5,
+                                     1,1.5,1,1.5,1,1.5,1.5,
+                                     2,2.5,2,2.5,2,2.5,2.5,
+                                     3,3,3};
+      for ( unsigned i = 0;
+            i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
+            ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
       }
 
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {0,0};
-      struct grid * reg_grid;
-      struct grid * cell_grid;
+      struct grid * reg_grid, * cell_grid, * edge_grid;
 
       reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
-
-      cell_grid = yac_generate_cell_grid(reg_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(reg_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(reg_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_2x2(cell_grid, "regular 2d grid", REG2D);
+      test_edge_grid(edge_grid, reg_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(reg_grid);
       yac_delete_grid(cell_grid);
+      yac_delete_grid(edge_grid);
    }
 
    { // test cell grid generation for unstructured grids
@@ -1985,12 +2243,28 @@ int main (void) {
          coord_y[i] *= rad;
       }
 
-      double point_coord_x[] = {0,1,2,0,1,2,0,1,2};
-      double point_coord_y[] = {0,0,0,1,1,1,2,2,2};
+      double cell_point_coord_x[] = {0,1,2,0,1,2,0,1,2};
+      double cell_point_coord_y[] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         point_coord_x[i] *= rad;
-         point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,1.5,2.5};
+      double edge_point_coord_y[] = {0,0.5,0,0.5,0,0.5,0.5,
+                                     1,1.5,1,1.5,1,1.5,1.5,
+                                     2,2.5,2,2.5,2,2.5,2.5,
+                                     3,3,3};
+
+      for ( unsigned i = 0;
+            i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
+            ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
       }
 
       unsigned num_corners = 16;
@@ -2000,21 +2274,24 @@ int main (void) {
                                          4,5,9,8, 5,6,10,9, 6,7,11,10,
                                          8,9,13,12, 9,10,14,13, 10,11,15,14};
       struct dep_list cell_to_vertex;
-      struct grid * unstruct_grid;
-      struct grid * cell_grid;
+      struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
-
-      cell_grid = yac_generate_cell_grid(unstruct_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_2x2(cell_grid, "unstructured grid", UNSTRUCT);
+      test_edge_grid(edge_grid, unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(cell_grid);
+      yac_delete_grid(edge_grid);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test cell grid generation for curvilinear grids
@@ -2027,46 +2304,71 @@ int main (void) {
          coord_y[i] *= rad;
       }
 
-      double point_coord_x[] = {0,1,2,0,1,2,0,1,2};
-      double point_coord_y[] = {0,0,0,1,1,1,2,2,2};
+      double cell_point_coord_x[] = {0,1,2,0,1,2,0,1,2};
+      double cell_point_coord_y[] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         point_coord_x[i] *= rad;
-         point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,0,1.5,1,2.5,2,3,
+                                     0.5,1.5,2.5};
+      double edge_point_coord_y[] = {0,0.5,0,0.5,0,0.5,0.5,
+                                     1,1.5,1,1.5,1,1.5,1.5,
+                                     2,2.5,2,2.5,2,2.5,2.5,
+                                     3,3,3};
+
+      for ( unsigned i = 0;
+            i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
+            ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
       }
 
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {0,0};
-      struct grid * curvi_grid;
-      struct grid * cell_grid;
+      struct grid * curvi_grid, * cell_grid, * edge_grid;
 
       curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
-
-      cell_grid = yac_generate_cell_grid(curvi_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(curvi_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(curvi_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_2x2(cell_grid, "curvilinear grid", CURVE2D);
+      test_edge_grid(edge_grid, curvi_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(curvi_grid);
       yac_delete_grid(cell_grid);
+      yac_delete_grid(edge_grid);
    }
 
    { // test a cyclic behaviour for 2d regular grids and packing feature
 
       double coord_x[] = {0,120*rad,240*rad};
       double coord_y[] = {-90*rad,-30*rad,30*rad,90*rad};
-      double point_coord_x[] = {60*rad,180*rad,300*rad};
-      double point_coord_y[] = {-60*rad,0,60*rad};
+      double cell_point_coord_x[] = {60*rad,180*rad,300*rad};
+      double cell_point_coord_y[] = {-60*rad,0,60*rad};
+      double edge_point_coord_x[] = {60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
+                                     60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
+                                     60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
+                                     60*rad,300*rad,180*rad};
+      double edge_point_coord_y[] = {  0*rad,  0*rad,-60*rad,  0*rad,-60*rad,-60*rad,
+                                     -30*rad,-30*rad,  0*rad,-30*rad,  0*rad,  0*rad,
+                                      30*rad, 30*rad, 60*rad, 30*rad, 60*rad, 60*rad,
+                                      90*rad, 90*rad, 90*rad};
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {1,0};
-      struct grid * reg_grid;
-      struct grid * cell_grid;
+      struct grid * reg_grid, * cell_grid, * edge_grid;
 
       reg_grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
       test_grid_3x3_1x0(reg_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x3_1x0(reg_grid, "regular 2d grid");
 
-      cell_grid = yac_generate_cell_grid(reg_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(reg_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(reg_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_3x2_1x0(cell_grid, "regular 2d grid", REG2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "regular 2d grid");
@@ -2088,11 +2390,13 @@ int main (void) {
 
       test_grid_3x3_1x0(grid_unpacked[0], "regular 2d grid", REG2D);
       test_grid_3x2_1x0(grid_unpacked[1], "regular 2d grid", REG2D);
+      test_edge_grid(edge_grid, reg_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
       free(pack_dble_buf);
       free(pack_uint_buf);
+      yac_delete_grid(edge_grid);
       yac_delete_grid(cell_grid);
       yac_delete_grid(reg_grid);
    }
@@ -2107,12 +2411,26 @@ int main (void) {
          coord_y[i] *= rad;
       }
 
-      double point_coord_x[] = {60,180,300,60,180,300,60,180,300};
-      double point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
+      double cell_point_coord_x[] = {60,180,300,60,180,300,60,180,300};
+      double cell_point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         point_coord_x[i] *= rad;
-         point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] = {60,300,0,180,120,240,
+                                     60,300,0,180,120,240,
+                                     60,300,0,180,120,240,
+                                     60,300,180};
+      double edge_point_coord_y[] = {  0,  0,-60,  0,-60,-60,
+                                     -30,-30,  0,-30,  0,  0,
+                                      30, 30, 60, 30, 60, 60,
+                                      90, 90, 90};
+
+      for ( unsigned i = 0; i < 21; ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
       }
 
       unsigned num_corners = 12;
@@ -2122,19 +2440,20 @@ int main (void) {
                                          3,4,7,6, 4,5,8,7, 5,3,6,8,
                                          6,7,10,9, 7,8,11,10, 8,6,9,11};
       struct dep_list cell_to_vertex;
-      struct grid * unstruct_grid;
-      struct grid * cell_grid;
+      struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                       cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
       test_grid_3x3_1x0(unstruct_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x3_1x0(unstruct_grid, "unstructured grid");
 
-      cell_grid = yac_generate_cell_grid(unstruct_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_3x2_1x0(cell_grid, "unstructured grid", UNSTRUCT);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "unstructured grid");
@@ -2156,6 +2475,7 @@ int main (void) {
 
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
+      test_edge_grid(edge_grid, unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
@@ -2163,6 +2483,8 @@ int main (void) {
       free(pack_uint_buf);
       yac_delete_grid(unstruct_grid);
       yac_delete_grid(cell_grid);
+      yac_free_dep_list(&cell_to_vertex);
+      yac_delete_grid(edge_grid);
    }
 
    { // test a cyclic behaviour for curvilinear grids and packing feature
@@ -2175,18 +2497,31 @@ int main (void) {
          coord_y[i] *= rad;
       }
 
-      double point_coord_x[] = {60,180,300,60,180,300,60,180,300};
-      double point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
+      double cell_point_coord_x[] = {60,180,300,60,180,300,60,180,300};
+      double cell_point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         point_coord_x[i] *= rad;
-         point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] = {60,300,0,180,120,240,
+                                     60,300,0,180,120,240,
+                                     60,300,0,180,120,240,
+                                     60,300,180};
+      double edge_point_coord_y[] = {  0,  0,-60,  0,-60,-60,
+                                     -30,-30,  0,-30,  0,  0,
+                                      30, 30, 60, 30, 60, 60,
+                                      90, 90, 90};
+
+      for ( unsigned i = 0; i < 21; ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
       }
 
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {1,0};
-      struct grid * curvi_grid;
-      struct grid * cell_grid;
+      struct grid * curvi_grid, * cell_grid, * edge_grid;
 
       curvi_grid = yac_curve2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
@@ -2194,7 +2529,8 @@ int main (void) {
       test_grid_cell_neigh_dep_3x3_1x0(curvi_grid, "curvilinear grid");
 
 
-      cell_grid = yac_generate_cell_grid(curvi_grid, point_coord_x, point_coord_y);
+      cell_grid = yac_generate_cell_grid(curvi_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(curvi_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_3x2_1x0(cell_grid, "curvilinear grid", CURVE2D);
       test_grid_cell_neigh_dep_3x2_1x0(cell_grid, "curvilinear grid");
@@ -2216,6 +2552,7 @@ int main (void) {
 
       test_grid_3x3_1x0(grid_unpacked[0], "unstructured grid", UNSTRUCT);
       test_grid_3x2_1x0(grid_unpacked[1], "unstructured grid", UNSTRUCT);
+      test_edge_grid(edge_grid, curvi_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(grid_unpacked[0]);
       yac_delete_grid(grid_unpacked[1]);
@@ -2223,6 +2560,7 @@ int main (void) {
       free(pack_uint_buf);
       yac_delete_grid(curvi_grid);
       yac_delete_grid(cell_grid);
+      yac_delete_grid(edge_grid);
    }
 
    { // test get_2d_grid_extent on some mean cases
@@ -2237,8 +2575,9 @@ int main (void) {
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
-         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                          cell_to_corner_dep);
+         yac_set_dependencies(
+            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+            TO_POINTER(cell_to_corner_dep));
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2252,6 +2591,7 @@ int main (void) {
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
+         yac_free_dep_list(&cell_to_vertex);
       }
 
       {
@@ -2270,8 +2610,9 @@ int main (void) {
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
-         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                          cell_to_corner_dep);
+         yac_set_dependencies(
+            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+            TO_POINTER(cell_to_corner_dep));
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2285,6 +2626,7 @@ int main (void) {
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
+         yac_free_dep_list(&cell_to_vertex);
       }
    }
 
@@ -2354,9 +2696,9 @@ int main (void) {
          struct grid * unstruct_grid;
          struct grid * subgrid;
 
-         yac_init_dep_list(&cell_to_vertex);
-         yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                          cell_to_corner_dep);
+         yac_set_dependencies(
+            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+            TO_POINTER(cell_to_corner_dep));
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2382,6 +2724,7 @@ int main (void) {
          free(included_edges);
          yac_delete_grid(subgrid);
          yac_delete_grid(unstruct_grid);
+         yac_free_dep_list(&cell_to_vertex);
       }
 
       { // curve2d grids

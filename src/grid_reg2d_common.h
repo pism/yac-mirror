@@ -71,4 +71,8 @@ unsigned const * yac_get_cell_corner_indices_reg2d_common(
 unsigned const * yac_get_corner_cell_indices_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index);
 
+struct grid * yac_generate_edge_grid_reg2d_common(
+  unsigned num_cells[2], unsigned cyclic[2],
+  double * coordinates_x, double * coordinates_y);
+
 #endif // GRID_REG2D_COMMON_H

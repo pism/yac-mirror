@@ -31,8 +31,11 @@
  */
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "dep_list.h"
+#include "grid_unstruct.h"
+#include "utils.h"
 
 int yac_get_aux_grid_cell_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index,
@@ -373,31 +376,33 @@ unsigned const * yac_get_corner_edge_indices_reg2d_common_cyclic(
 
   static unsigned edges[4];
 
+  unsigned temp = 2 * (num_cells[0] * row + column);
+
   // upper edge
   if (row == num_cells[1]) edges[0] = -1;
   else {
-    edges[0] = 2 * num_cells[0] * row + 2 * column + 2;
+    edges[0] = temp + 2;
     if (column + 1 == num_cells[0]) edges[0] -= 1;
   }
 
   // left edge
   if (column == 0) edges[1] = 1 + 2 * num_cells[0] * row;
   else {
-    edges[1] = 2 * (num_cells[0] * row + column) - 1;
+    edges[1] = temp - 1;
     if (column == 1) edges[1] -= 1;
   }
 
   // lower edge
   if (row == 0) edges[2] = -1;
   else {
-    edges[2] = 2 * (num_cells[0] * (row - 1) + 1 + column);
-    if (column == num_cells[0]) edges[1] -= 1;
+    edges[2] = temp + 2 - 2 * num_cells[0];
+    if (column + 1 == num_cells[0]) edges[2] -= 1;
   }
 
   // right edge
-  if (column == num_cells[0]) edges[3] = 1 + 2 * num_cells[0] * row;
+  if (column + 1 == num_cells[0]) edges[3] = 1 + 2 * num_cells[0] * row;
   else {
-    edges[3] = 2 * (num_cells[0] * row + column) + 1;
+    edges[3] = temp + 1;
     if (column == 0) edges[3] -= 1;
   }
 
@@ -581,4 +586,86 @@ unsigned const * yac_get_cell_corner_indices_reg2d_common(
    }
 
    return cell_corners;
+}
+
+struct grid * yac_generate_edge_grid_reg2d_common(
+  unsigned num_cells[2], unsigned cyclic[2],
+  double * coordinates_x, double * coordinates_y) {
+
+  if (cyclic[1])
+    yac_internal_abort_message(
+      "ERROR(generate_edge_grid_reg2d): internal error\n", __FILE__, __LINE__);
+
+  unsigned num_edge_grid_cells =
+    // edge cells within reg2d cells
+    num_cells[0] * num_cells[1] +
+    // edge cell around every inner vertex
+    (num_cells[0] - ((cyclic[0])?(0):(1))) * (num_cells[1] - 1);
+
+  unsigned total_num_corners_per_edge_grid_cell =
+    num_edge_grid_cells * 4;
+
+  unsigned * num_corners_per_edge_grid_cell =
+    malloc(num_edge_grid_cells * sizeof(*num_corners_per_edge_grid_cell));
+  unsigned * corners_of_edge_grid_cells =
+    malloc(total_num_corners_per_edge_grid_cell *
+           sizeof(*corners_of_edge_grid_cells));
+
+  total_num_corners_per_edge_grid_cell = 0;
+
+  for (unsigned i = 0; i < num_edge_grid_cells; ++i)
+    num_corners_per_edge_grid_cell[i] = 4;
+
+  if (cyclic[0]) {
+    // edge cells in each reg2d cell
+    for (unsigned j = 0; j < num_cells[1]; ++j)
+      for (unsigned i = 0; i < num_cells[0];
+           ++i, total_num_corners_per_edge_grid_cell += 4)
+        memcpy(
+          corners_of_edge_grid_cells + total_num_corners_per_edge_grid_cell,
+          yac_get_cell_edge_indices_reg2d_common_cyclic(num_cells, j, i),
+          4 * sizeof(*corners_of_edge_grid_cells));
+    // edge cells around each inner vertex
+    for (unsigned j = 1; j < num_cells[1]; ++j)
+      for (unsigned i = 0; i < num_cells[0];
+           ++i, total_num_corners_per_edge_grid_cell += 4)
+        memcpy(
+          corners_of_edge_grid_cells + total_num_corners_per_edge_grid_cell,
+          yac_get_corner_edge_indices_reg2d_common_cyclic(num_cells, j, i),
+          4 * sizeof(*corners_of_edge_grid_cells));
+  } else {
+    // edge cells in each reg2d cell
+    for (unsigned j = 0; j < num_cells[1]; ++j)
+      for (unsigned i = 0; i < num_cells[0];
+           ++i, total_num_corners_per_edge_grid_cell += 4)
+        memcpy(
+          corners_of_edge_grid_cells + total_num_corners_per_edge_grid_cell,
+          yac_get_cell_edge_indices_reg2d_common_non_cyclic(num_cells, j, i),
+          4 * sizeof(*corners_of_edge_grid_cells));
+    // edge cells around each inner vertex
+    for (unsigned j = 1; j < num_cells[1]; ++j)
+      for (unsigned i = 1; i < num_cells[0];
+           ++i, total_num_corners_per_edge_grid_cell += 4)
+        memcpy(
+          corners_of_edge_grid_cells + total_num_corners_per_edge_grid_cell,
+          yac_get_corner_edge_indices_reg2d_common_non_cyclic(num_cells, j, i),
+          4 * sizeof(*corners_of_edge_grid_cells));
+  }
+
+  struct dep_list edge_grid_cell_to_vertex;
+  yac_set_dependencies(
+    &edge_grid_cell_to_vertex, num_edge_grid_cells,
+    num_corners_per_edge_grid_cell, corners_of_edge_grid_cells);
+
+  unsigned num_edge_grid_edges =
+    (num_cells[0] + ((cyclic[0])?0:1)) * num_cells[1] +
+    num_cells[0] * (num_cells[1] + 1);
+
+  struct grid * grid =
+    yac_unstruct_grid_new(
+      coordinates_x, coordinates_y, num_edge_grid_edges,
+      edge_grid_cell_to_vertex);
+  yac_unstruct_grid_set_cell_to_vertex_by_user(grid, 0);
+
+  return grid;
 }
