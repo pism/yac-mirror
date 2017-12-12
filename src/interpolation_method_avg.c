@@ -1000,7 +1000,7 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
 
 /**
  * compresses the search results into a single dependency list and an array containing
- * a matching between found target     points and an associated local subdomain
+ * a matching between found target points and an associated local subdomain
  * @param[out] compact_tgt_to_src      dependency list containing for each target point,
  *                                     which can be interpolated by this domain, the
  *                                     associated source points

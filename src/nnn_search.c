@@ -43,6 +43,11 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
+/** \example test_nnn_search_parallel.c
+ * This contains a parallel example for the n-nearest-neighbour search.
+ * The example uses four source processes and one target process.
+ */
+
 enum nnn_search_state {
   INITIALISED,
   ACTIVE,
