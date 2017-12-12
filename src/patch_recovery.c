@@ -486,8 +486,9 @@ void yac_triangle_gauss_legendre ( unsigned gauss_order, double * abscissa ) {
     abscissa[65] = 0.116251915907597;
   }
   else {
-    printf ( "Quadrature of order %i not supported.\n", order );
-    yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
+    printf ( "Quadrature of order %i not supported.\n", gauss_order );
+    yac_internal_abort_message (
+      "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
 
 }
