@@ -34,7 +34,6 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <assert.h>
 
 #include "interpolation_method.h"
 #include "interpolation_method_nnn.h"
@@ -78,7 +77,6 @@ static struct interpolation_method_vtable
       .delete                   = delete_interpolation_method_nnn,
       .get_global_search        = get_global_search,
       .set_finish_callback      = set_finish_callback};
-
 
 struct interpolation_method_nnn_tags {
 
@@ -209,7 +207,7 @@ generate_interpolation_method_nnn_tag(struct interpolation_method_nnn * method,
    unsigned max_str_buf_size =
     max_tag_strlen + strlen(str_base_str) + strlen(source_comp_name) +
     strlen(target_comp_name) + strlen(source_domain_name) +
-    strlen(target_domain_name) + strlen(stack_name) + 10 + 10 + 2 + 10 + 1;
+    strlen(target_domain_name) + strlen(stack_name) + 10 + 10 + 10 + 2 + 10 + 1;
     // (+ 10) for points_idx
     // (+ 10) for distance_weighted
     // (+ 10) for n
@@ -298,8 +296,7 @@ static int compare_int(const void * a, const void * b) {
 }
 
 static void
-init_tgt_search_data(struct tgt_point_search_data * data,
-                     unsigned num_src_per_tgt, double coordinate_x,
+init_tgt_search_data(struct tgt_point_search_data * data, double coordinate_x,
                      double coordinate_y, int global_id, double min_cos_angle) {
 
    data->global_id = global_id;
@@ -315,7 +312,6 @@ init_tgt_search_data(struct tgt_point_search_data * data,
 
 static struct tgt_point_search_data *
 tgt_point_search_data_new(unsigned num_points,
-                          unsigned num_src_per_tgt,
                           double * coordinates_x,
                           double * coordinates_y,
                           int * global_ids) {
@@ -323,8 +319,8 @@ tgt_point_search_data_new(unsigned num_points,
    struct tgt_point_search_data * data = malloc(num_points * sizeof(*data));
 
    for (unsigned i = 0; i < num_points; ++i)
-      init_tgt_search_data(data+i, num_src_per_tgt, coordinates_x[i],
-                           coordinates_y[i], global_ids[i], -1.0);
+      init_tgt_search_data(
+        data+i, coordinates_x[i], coordinates_y[i], global_ids[i], -1.0);
 
    return data;
 }
@@ -992,12 +988,13 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
          strlen(str_nnn_search) + strlen(str_base_str) +
          strlen(source_comp_name) + strlen(target_comp_name) +
          strlen(source_domain_name) + strlen(target_domain_name) +
-         strlen(stack_name) + 10 + 10 + 2 + 10 + 1; // (+ 10) for points_idx
-                                                    // (+ 10) for distance_weighted
-                                                    // (+ 10) for n
-                                                    // (+ 2)  for mask handling
-                                                    // (+ 10) for unique_method_id
-                                                    // (+ 1)  for '\0'
+         strlen(stack_name) + 10 + 10 + 10 + 2 + 10 + 1;
+         // (+ 10) for points_idx
+         // (+ 10) for distance_weighted
+         // (+ 10) for n
+         // (+ 2)  for mask handling
+         // (+ 10) for unique_method_id
+         // (+ 1)  for '\0'
 
       unique_nnn_string = malloc(str_buf_size);
       generate_tag_string(
@@ -1206,8 +1203,9 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
   data->global_ids = global_ids;
   data->tgt_location = tgt_location;
   search_data = &(data->search_data);
-  search_data->tgt_point_data = tgt_point_search_data_new(
-     num_points, method_nnn->n, coordinates_x, coordinates_y, global_ids);
+  search_data->tgt_point_data =
+    tgt_point_search_data_new(
+      num_points, coordinates_x, coordinates_y, global_ids);
   search_data->num_tgt_points = (size_t)num_points;
   search_data->num_tgt_points_to_interpolate = (size_t)num_points;
 
