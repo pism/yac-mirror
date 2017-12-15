@@ -281,10 +281,10 @@ static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
          cell_indices[3] = corner_index - 1;
    } // if (!curve2d_grid->cyclic[0])
 
-   edge_type[0] = LAT_CIRCLE;
-   edge_type[1] = LON_CIRCLE;
-   edge_type[2] = LAT_CIRCLE;
-   edge_type[3] = LON_CIRCLE;
+   edge_type[0] = GREAT_CIRCLE;
+   edge_type[1] = GREAT_CIRCLE;
+   edge_type[2] = GREAT_CIRCLE;
+   edge_type[3] = GREAT_CIRCLE;
 
    return 1 == 1;
 }
