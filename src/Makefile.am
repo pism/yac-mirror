@@ -93,6 +93,8 @@ libyac_a_SOURCES =                              \
         grid_curve2d.h                          \
         grid_reg2d.c                            \
         grid_reg2d.h                            \
+        grid_reg2d_common.c                     \
+        grid_reg2d_common.h                     \
         grid_unpack.c                           \
         grid_unstruct.c                         \
         grid_unstruct.h                         \

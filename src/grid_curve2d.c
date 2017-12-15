@@ -36,6 +36,7 @@
 
 #include "grid.h"
 #include "grid_curve2d.h"
+#include "grid_reg2d_common.h"
 #include "utils.h"
 #include "dep_list.h"
 #include "geometry.h"
@@ -238,55 +239,21 @@ static unsigned get_corner_y_coord_index_curve2d(struct grid * grid, unsigned co
    return corner_index;
 }
 
-static int get_aux_grid_cell_curve2d(struct grid * grid, unsigned corner_index,
-                                     unsigned * cell_indices, enum yac_edge_type * edge_type) {
+static int get_aux_grid_cell_curve2d(
+  struct grid * grid, unsigned corner_index, unsigned * cell_indices,
+  enum yac_edge_type * edge_type) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
+  edge_type[0] = GREAT_CIRCLE;
+  edge_type[1] = GREAT_CIRCLE;
+  edge_type[2] = GREAT_CIRCLE;
+  edge_type[3] = GREAT_CIRCLE;
 
-   unsigned row, column;
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      row = corner_index / (curve2d_grid->num_cells[0] + 1);
-      column = corner_index - (curve2d_grid->num_cells[0] + 1) * row;
-
-      if (row == 0 || row == curve2d_grid->num_cells[1] ||
-          column == 0 || column == curve2d_grid->num_cells[0])
-         return 1 == 0;
-
-      cell_indices[0] = (row - 1) * curve2d_grid->num_cells[0] + column - 1;
-      cell_indices[1] = (row - 1) * curve2d_grid->num_cells[0] + column;
-      cell_indices[2] = row * curve2d_grid->num_cells[0] + column;
-      cell_indices[3] = row * curve2d_grid->num_cells[0] + column - 1;
-
-   } else {
-
-      row = corner_index / curve2d_grid->num_cells[0];
-      column = corner_index - curve2d_grid->num_cells[0] * row;
-
-      if (row == 0 || row == curve2d_grid->num_cells[1])
-         return 1 == 0;
-
-      if (column == 0)
-         cell_indices[0] = corner_index - 1;
-      else
-         cell_indices[0] = corner_index - curve2d_grid->num_cells[0] - 1;
-      cell_indices[1] = corner_index - curve2d_grid->num_cells[0];
-      cell_indices[2] = corner_index;
-      if (column == 0)
-         cell_indices[3] = corner_index + curve2d_grid->num_cells[0] - 1;
-      else
-         cell_indices[3] = corner_index - 1;
-   } // if (!curve2d_grid->cyclic[0])
-
-   edge_type[0] = GREAT_CIRCLE;
-   edge_type[1] = GREAT_CIRCLE;
-   edge_type[2] = GREAT_CIRCLE;
-   edge_type[3] = GREAT_CIRCLE;
-
-   return 1 == 1;
+  return
+    yac_get_aux_grid_cell_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic[0], corner_index,
+      cell_indices);
 }
 
 static unsigned get_size_x_coords_curve2d(struct grid * grid) {
@@ -417,33 +384,14 @@ static unsigned get_num_grid_edges_curve2d(struct grid * grid) {
           (curve2d_grid->num_cells[1] + 1);
 }
 
-static unsigned get_num_corner_edges_curve2d(struct grid * grid, unsigned corner_index) {
+static unsigned get_num_corner_edges_curve2d(
+  struct grid * grid, unsigned corner_index) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   unsigned num_edges = 4;
-
-   unsigned temp;
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      temp = corner_index / (curve2d_grid->num_cells[0] + 1);
-      if (temp == 0 || temp == curve2d_grid->num_cells[1])
-         --num_edges;
-
-      temp = corner_index - (curve2d_grid->num_cells[0] + 1) * temp;
-      if (temp == 0 || temp == curve2d_grid->num_cells[0])
-         --num_edges;
-   } else {
-
-      temp = corner_index / curve2d_grid->num_cells[0];
-      if (temp == 0 || temp == curve2d_grid->num_cells[1])
-         --num_edges;
-   }
-
-   return num_edges;
+  return
+    yac_get_num_corner_edges_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic[0], corner_index);
 }
 
 static unsigned get_num_corner_cells_curve2d(struct grid * grid, unsigned corner_index) {
@@ -453,227 +401,21 @@ static unsigned get_num_corner_cells_curve2d(struct grid * grid, unsigned corner
 
 static void generate_cell_neigh_dep_curve2d(struct grid * grid) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   unsigned total_num_neighs;
-   unsigned num_cells;
-   unsigned * num_neigh_per_cell;
-   unsigned * cell_neigh_dependencies;
-   unsigned * curr_cell_neigh_dep;
-   unsigned curr_cell_index;
-
-   unsigned i, j, k;
-
-   total_num_neighs = 0;
-
-   num_cells = get_num_grid_cells_curve2d(grid);
-   num_neigh_per_cell = calloc (num_cells, sizeof (num_neigh_per_cell[0]));
-
-   // compute the number of total neighbours
-   total_num_neighs = 0;
-   // if there are inner cells (which always have 8 neighbours)
-   if (curve2d_grid->num_cells[0] > 2 &&
-       curve2d_grid->num_cells[1] > 2)
-      total_num_neighs = (curve2d_grid->num_cells[0]-2) *
-                         (curve2d_grid->num_cells[1]-2) * 8;
-   // if the right and left boundary contains cells
-   if (curve2d_grid->num_cells[1] > 2) {
-
-      if (curve2d_grid->num_cells[0] > 1) {
-         // if this boundary is cyclic
-         if (curve2d_grid->cyclic[0])
-            total_num_neighs += 2 * 8 * (curve2d_grid->num_cells[1]-2);
-         else
-            total_num_neighs += 2 * 5 * (curve2d_grid->num_cells[1]-2);
-      } else
-         total_num_neighs += 2 * (curve2d_grid->num_cells[1]-2);
-   }
-   // if the upper and lower boundary contains cells
-   if (curve2d_grid->num_cells[0] > 2) {
-
-      if (curve2d_grid->num_cells[1] > 1) {
-         // if this boundary is cyclic
-         if (curve2d_grid->cyclic[1])
-            total_num_neighs += 2 * 8 * (curve2d_grid->num_cells[0]-2);
-         else
-            total_num_neighs += 2 * 5 * (curve2d_grid->num_cells[0]-2);
-      } else
-         total_num_neighs += 2 * (curve2d_grid->num_cells[0]-2);
-   }
-   // add the number of neighbours for the four corners
-   if ((curve2d_grid->num_cells[0] > 1) && (curve2d_grid->num_cells[0] > 1)) {
-      total_num_neighs += 4 * 3;
-      if (curve2d_grid->cyclic[0]) total_num_neighs += 4 * 2;
-      if (curve2d_grid->cyclic[1]) total_num_neighs += 4 * 2;
-      if (curve2d_grid->cyclic[0] && curve2d_grid->cyclic[1])
-         total_num_neighs += 4 * 1;
-   } else if (!((curve2d_grid->num_cells[0] == 1) && (curve2d_grid->num_cells[1] == 1))) {
-      total_num_neighs += 2;
-      if ((curve2d_grid->num_cells[0] == 1) && curve2d_grid->cyclic[1])
-         total_num_neighs += 2;
-      if ((curve2d_grid->num_cells[1] == 1) && curve2d_grid->cyclic[0])
-         total_num_neighs += 2;
-   }
-
-   //as an upper estimate we assume that there are 4 neighbours per cell
-   cell_neigh_dependencies = malloc (total_num_neighs * sizeof(cell_neigh_dependencies[0]));
-
-   enum position {
-      LOW   = 1 << 0,
-      LORI  = 1 << 1, // lower right
-      RIGHT = 1 << 2,
-      UPRI  = 1 << 3, // upper right
-      UP    = 1 << 4,
-      UPLE  = 1 << 5, // upper left
-      LEFT  = 1 << 6, 
-      LOLE  = 1 << 7, // lower left
-      FULL  = 255
-   };
-
-   unsigned valid_neigh, temp_vaid_neigh;
-   unsigned neigh_offset[8];
-
-   // set the neighbours
-   curr_cell_neigh_dep = cell_neigh_dependencies;
-   for (i = 0; i < curve2d_grid->num_cells[1]; ++i) {
-
-      neigh_offset[0] =     - curve2d_grid->num_cells[0];
-      neigh_offset[1] =   1 - curve2d_grid->num_cells[0];
-      neigh_offset[2] =   1;
-      neigh_offset[3] =   1 + curve2d_grid->num_cells[0];
-      neigh_offset[4] =       curve2d_grid->num_cells[0];
-      neigh_offset[5] = - 1 + curve2d_grid->num_cells[0];
-      neigh_offset[6] = - 1;
-      neigh_offset[7] = - 1 - curve2d_grid->num_cells[0];
-
-      temp_vaid_neigh = FULL;
-
-      // if the grid is not cyclic in vertical direction
-      if (!curve2d_grid->cyclic[1]) {
-         // if we are at the lower boundary of the grid
-         if (i == 0) temp_vaid_neigh &= ~(LOW + LOLE + LORI); // deactivates the 3 lower neighs
-         // if we are at the upper boundary of the grid
-         else if (i == curve2d_grid->num_cells[1]-1)
-            temp_vaid_neigh &= ~(UP + UPRI + UPLE); // deactivates the 3 upper neighs
-      } else {
-         // if we are at the lower boundary of the grid
-         if (i == 0) {
-            neigh_offset[0] += num_cells;
-            neigh_offset[1] += num_cells;
-            neigh_offset[7] += num_cells;
-                // if we are at the upper boundary of the grid
-         } else if (i == curve2d_grid->num_cells[0]-1) {
-            neigh_offset[1] -= num_cells;
-            neigh_offset[2] -= num_cells;
-            neigh_offset[3] -= num_cells;
-         }
-      }
-
-      // if we only have one column of cells
-      if (curve2d_grid->num_cells[0] == 1)
-         temp_vaid_neigh &= ~(LORI + RIGHT + UPRI + LOLE + LEFT + UPLE);
-            // deactivates left and right neighbours
-
-      // if we only have one row of cells
-      if (curve2d_grid->num_cells[1] == 1)
-         temp_vaid_neigh &= ~(UPLE + UP + UPRI + LOLE + LOW + LORI);
-            // deactivates lower and upper neighbours
-
-      for (j = 0; j < curve2d_grid->num_cells[0]; ++j) {
-
-         valid_neigh = temp_vaid_neigh;
-         // if the grid is not cyclic in horizontal direction
-         if (!curve2d_grid->cyclic[0]) {
-            // if we are at the left boundary of the grid
-            if (j == 0) valid_neigh &= ~(LEFT + LOLE + UPLE); // deactivates the 3 left neighs
-            // if we are at the right boundary of the grid
-            else if (j == curve2d_grid->num_cells[0]-1)
-               valid_neigh &= ~(RIGHT + UPRI + LORI); // deactivates the 3 right neighs
-         } else {
-            // if we are at the left boundary of the grid
-            if (j == 0) {
-               neigh_offset[5] += curve2d_grid->num_cells[0];
-               neigh_offset[6] += curve2d_grid->num_cells[0];
-               neigh_offset[7] += curve2d_grid->num_cells[0];
-             // if we are at the right boundary of the grid
-            } else if (j == curve2d_grid->num_cells[0]-1) {
-               neigh_offset[1] -= curve2d_grid->num_cells[0];
-               neigh_offset[2] -= curve2d_grid->num_cells[0];
-               neigh_offset[3] -= curve2d_grid->num_cells[0];
-            }
-         }
-
-         curr_cell_index = j + i * curve2d_grid->num_cells[0];
-
-         // for all neighbours
-         for (k = 0; k < 8; ++k) {
-
-            if (valid_neigh & (1 << k)) {
-
-               ++num_neigh_per_cell[curr_cell_index];
-               *(curr_cell_neigh_dep++) = curr_cell_index + neigh_offset[k];
-            }
-         }
-
-         // reset neigh_offset array if necessary
-         if (curve2d_grid->cyclic[0]) {
-            if (j == 0) {
-               neigh_offset[5] -= curve2d_grid->num_cells[0];
-               neigh_offset[6] -= curve2d_grid->num_cells[0];
-               neigh_offset[7] -= curve2d_grid->num_cells[0];
-            } else if (j == curve2d_grid->num_cells[0]-1) {
-               neigh_offset[5] += curve2d_grid->num_cells[0];
-               neigh_offset[6] += curve2d_grid->num_cells[0];
-               neigh_offset[7] += curve2d_grid->num_cells[0];
-            }
-         }
-      }
-   }
-
-   yac_set_dependencies (&(curve2d_grid->cell_to_neigh), num_cells, num_neigh_per_cell,
-                         cell_neigh_dependencies);
+  yac_generate_cell_neigh_dep_reg2d_common(
+    &(curve2d_grid->cell_to_neigh), curve2d_grid->num_cells,
+    curve2d_grid->cyclic);
 }
 
 static void get_boundary_corners_curve2d(struct grid * grid, unsigned * bnd_corners,
                                          unsigned * num_bnd_corners) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   unsigned i;
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      *num_bnd_corners = 2 * curve2d_grid->num_cells[0] +
-                         2 * curve2d_grid->num_cells[1];
-
-      for (i = 0; i <= curve2d_grid->num_cells[0]; ++i) {
-
-         bnd_corners[2*i]   = i;
-         bnd_corners[2*i+1] = i + (curve2d_grid->num_cells[0]+1) *
-                              curve2d_grid->num_cells[1];
-      }
-
-      for (i = 1; i < curve2d_grid->num_cells[1]; ++i) {
-
-         bnd_corners[2*(i+curve2d_grid->num_cells[0])]   = i * (curve2d_grid->num_cells[0]+1);
-         bnd_corners[2*(i+curve2d_grid->num_cells[0])+1] =
-            i * (curve2d_grid->num_cells[0]+1) + curve2d_grid->num_cells[0];
-      }
-   } else {
-
-      *num_bnd_corners = 2 * curve2d_grid->num_cells[0];
-
-      for (i = 0; i < curve2d_grid->num_cells[0]; ++i) {
-
-         bnd_corners[i] = i;
-         bnd_corners[curve2d_grid->num_cells[0]+i] =
-            i + curve2d_grid->num_cells[0] * curve2d_grid->num_cells[1];
-      }
-   }
+  yac_get_boundary_corners_reg2d_common(
+    curve2d_grid->num_cells, curve2d_grid->cyclic[0], bnd_corners,
+    num_bnd_corners);
 }
 
 static struct dep_list get_cell_neigh_dep_list_curve2d(struct grid * grid) {
@@ -767,124 +509,37 @@ static void get_grid_cell2_curve2d(struct grid * grid, unsigned cell_index,
 
 static unsigned const * get_corner_edges_curve2d(struct grid * grid, unsigned corner_index) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   static unsigned corners[4];
-   unsigned row, column;
-   unsigned edge_idx;
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      row = corner_index / (curve2d_grid->num_cells[0] + 1);
-      column = corner_index - (curve2d_grid->num_cells[0] + 1) * row;
-
-      edge_idx = 0;
-
-      if (row != 0)
-         corners[edge_idx++] = corner_index - curve2d_grid->num_cells[0] - 1;
-
-      if (column != 0)
-         corners[edge_idx++] = corner_index - 1;
-
-      if (column != curve2d_grid->num_cells[0])
-         corners[edge_idx++] = corner_index + 1;
-
-      if (row != curve2d_grid->num_cells[1])
-         corners[edge_idx] = corner_index + curve2d_grid->num_cells[0] + 1;
-   } else {
-
-      row = corner_index / curve2d_grid->num_cells[0];
-      column = corner_index - curve2d_grid->num_cells[0] * row;
-
-      edge_idx = 0;
-
-      if (row != 0)
-         corners[edge_idx++] = corner_index - curve2d_grid->num_cells[0];
-
-      if (column == 0)
-         corners[edge_idx++] = corner_index - 1 + curve2d_grid->num_cells[0];
-      else
-         corners[edge_idx++] = corner_index - 1;
-
-      if (column+1 == curve2d_grid->num_cells[0])
-         corners[edge_idx++] = corner_index + 1 - curve2d_grid->num_cells[0];
-      else
-         corners[edge_idx++] = corner_index + 1;
-
-      if (row != curve2d_grid->num_cells[1])
-         corners[edge_idx] = corner_index + curve2d_grid->num_cells[0];
-   } // if (!curve2d_grid->cyclic[0])
-
-   return corners;
+  return
+    yac_get_corner_edges_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic[0], corner_index);
 }
 
 static unsigned const * get_cell_edge_indices_curve2d(struct grid * grid,
                                                       unsigned cell_index) {
 
-   struct curve2d_grid * curve2d_grid;
-
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   static unsigned edges[4];
-   unsigned row, column;
+   struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
    if (!curve2d_grid->cyclic[0]) {
 
-      row = cell_index / curve2d_grid->num_cells[0];
-      column = cell_index - curve2d_grid->num_cells[0] * row;
+      unsigned row = cell_index / curve2d_grid->num_cells[0];
+      unsigned column = cell_index - curve2d_grid->num_cells[0] * row;
 
-      edges[0] = (2 * curve2d_grid->num_cells[0] + 1) * row + 2 * column;
-      if (column+1 == curve2d_grid->num_cells[0])
-         edges[1] = edges[0] + 2;
-      else
-         edges[1] = edges[0] + 3;
-      if (row+1 == curve2d_grid->num_cells[1])
-         edges[2] = (2 * curve2d_grid->num_cells[0] + 1) * (row + 1) + column;
-      else
-         edges[2] = edges[0] + 2 * curve2d_grid->num_cells[0] + 1;
-      edges[3] = edges[0] + 1;
+      return
+        yac_get_cell_edge_indices_reg2d_common_non_cyclic(
+          curve2d_grid->num_cells, row, column);
+
    } else {
 
-      row = cell_index / curve2d_grid->num_cells[0];
-      column = cell_index - curve2d_grid->num_cells[0] * row;
+      unsigned row = cell_index / curve2d_grid->num_cells[0];
+      unsigned column = cell_index - curve2d_grid->num_cells[0] * row;
 
-      // left edge
-      if (column+1 == curve2d_grid->num_cells[0])
-         edges[0] = 1 + 2 * curve2d_grid->num_cells[0] * row + 2 * column;
-      else
-         edges[0] = 2 + 2 * curve2d_grid->num_cells[0] * row + 2 * column;
-
-      // lower edge
-      if (column+1 == curve2d_grid->num_cells[0])
-         edges[1] = 1 + 2 * curve2d_grid->num_cells[0] * row;
-      else if (column == 0)
-         edges[1] = edges[0] - 2;
-      else
-         edges[1] = edges[0] - 1;
-
-      // right edge
-      if (column+1 == curve2d_grid->num_cells[0])
-         edges[2] = 2 + 2 * curve2d_grid->num_cells[0] * row;
-      else if (column+2 == curve2d_grid->num_cells[0])
-         edges[2] = edges[0] + 1;
-      else
-         edges[2] = edges[0] + 2;
-
-      // upper edge
-      if (row+1 == curve2d_grid->num_cells[1]) {
-         if (column == 0 || column+1 == curve2d_grid->num_cells[0])
-            edges[3] = edges[1] + 2 * curve2d_grid->num_cells[0];
-         else
-            edges[3] = 2 * curve2d_grid->num_cells[0] * curve2d_grid->num_cells[1] +
-                       1 + column;
-      } else
-         edges[3] = edges[1] + 2 * curve2d_grid->num_cells[0];
+      return
+        yac_get_cell_edge_indices_reg2d_common_cyclic(
+          curve2d_grid->num_cells, row, column);
 
    } // if (!curve2d_grid->cyclic[0])
-
-   return edges;
 }
 
 static enum yac_edge_type get_edge_type_curve2d(struct grid * grid, unsigned edge_index) {
@@ -892,103 +547,24 @@ static enum yac_edge_type get_edge_type_curve2d(struct grid * grid, unsigned edg
    return GREAT_CIRCLE;
 }
 
-static unsigned const * get_cell_corner_indices_curve2d(struct grid * grid,
-                                                        unsigned cell_index) {
+static unsigned const * get_cell_corner_indices_curve2d(
+  struct grid * grid, unsigned cell_index) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   static unsigned cell_corners[4];
-   unsigned x_index, y_index;
-
-   y_index = cell_index / curve2d_grid->num_cells[0];
-   x_index = cell_index - y_index * curve2d_grid->num_cells[0];
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      cell_corners[0] =  y_index      * (curve2d_grid->num_cells[0] + 1) + x_index;
-      cell_corners[1] =  y_index      * (curve2d_grid->num_cells[0] + 1) + x_index + 1;
-      cell_corners[2] = (y_index + 1) * (curve2d_grid->num_cells[0] + 1) + x_index + 1;
-      cell_corners[3] = (y_index + 1) * (curve2d_grid->num_cells[0] + 1) + x_index;
-   } else {
-
-      cell_corners[0] =  y_index      * curve2d_grid->num_cells[0] + x_index;
-      if (x_index + 1 != curve2d_grid->num_cells[0]) {
-         cell_corners[1] =  y_index      * curve2d_grid->num_cells[0] + x_index + 1;
-         cell_corners[2] = (y_index + 1) * curve2d_grid->num_cells[0] + x_index + 1;
-      } else {
-         cell_corners[1] =  y_index      * curve2d_grid->num_cells[0];
-         cell_corners[2] = (y_index + 1) * curve2d_grid->num_cells[0];
-      }
-      cell_corners[3] = (y_index + 1) * curve2d_grid->num_cells[0] + x_index;
-   }
-
-   return cell_corners;
+  return
+    yac_get_cell_corner_indices_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic[0], cell_index);
 }
 
 static unsigned const * get_corner_cell_indices_curve2d(struct grid * grid,
                                                         unsigned corner_index) {
 
-   struct curve2d_grid * curve2d_grid;
+  struct curve2d_grid * curve2d_grid = (struct curve2d_grid *)grid;
 
-   curve2d_grid = (struct curve2d_grid *)grid;
-
-   static unsigned corner_cells[4];
-
-   unsigned row, column;
-   unsigned cell_idx = 0;
-
-   if (!curve2d_grid->cyclic[0]) {
-
-      row = corner_index / (curve2d_grid->num_cells[0] + 1);
-      column = corner_index - (curve2d_grid->num_cells[0] + 1) * row;
-
-      if (row != 0) {
-
-         if (column != 0)
-            corner_cells[cell_idx++] = (row - 1) * curve2d_grid->num_cells[0] + column - 1;
-
-         if (column != curve2d_grid->num_cells[0])
-            corner_cells[cell_idx++] = (row - 1) * curve2d_grid->num_cells[0] + column;
-      }
-
-      if (row != curve2d_grid->num_cells[1]) {
-
-         if (column != 0)
-            corner_cells[cell_idx++] = row * curve2d_grid->num_cells[0] + column - 1;
-
-         if (column != curve2d_grid->num_cells[0])
-            corner_cells[cell_idx] = row * curve2d_grid->num_cells[0] + column;
-      }
-   } else {
-
-      row = corner_index / curve2d_grid->num_cells[0];
-      column = corner_index - curve2d_grid->num_cells[0] * row;
-
-      if (row != 0) {
-
-         if (column == 0)
-            corner_cells[cell_idx++] = corner_index - 1;
-         else
-            corner_cells[cell_idx++] = corner_index - curve2d_grid->num_cells[0] - 1;
-
-         corner_cells[cell_idx++] = corner_index - curve2d_grid->num_cells[0];
-      }
-
-      if (row != curve2d_grid->num_cells[1]) {
-
-         if (column == 0)
-            corner_cells[cell_idx++] = corner_index + curve2d_grid->num_cells[0] - 1;
-         else
-            corner_cells[cell_idx++] = corner_index - 1;
-
-         corner_cells[cell_idx] = corner_index;
-      }
-
-   } // if (!curve2d_grid->cyclic[0])
-
-   return corner_cells;
+  return
+    yac_get_corner_cell_indices_reg2d_common(
+      curve2d_grid->num_cells, curve2d_grid->cyclic[0], corner_index);
 }
 
 static void get_2d_grid_extent_curve2d(struct grid * grid, double (* extent)[2]) {
