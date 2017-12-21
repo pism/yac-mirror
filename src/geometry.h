@@ -746,4 +746,20 @@ double yac_get_point_angle(struct point * a, struct point * b);
 int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
                       struct edge edge_b, double c[3], double d[3]);
 
+/**
+ * splits given cell into triangles
+ * @param[in] cell cell to be triangulated
+ * @param[in] start_corner start algorithm at corner with this index
+ *                         (0 <= start_corner < n; with n being number of cell
+ *                          corners)
+ * @param[out] triangles triangles that are the result of the triangulation
+ * @remark the user needs to provide (n-2) initialised grid_cells for the
+ *         argument triangles (n being the number of cell corners of the cell)
+ * @remark this routine currently only works for convex grid cells
+ * @remark the algorithm ignores that actual edge types for cells with more than
+ *         3 corners and assumes them to be great circle edges
+ */
+void yac_triangulate_cell(
+  struct grid_cell cell, unsigned start_corner, struct grid_cell * triangles);
+
 #endif // GEOMETRY_H

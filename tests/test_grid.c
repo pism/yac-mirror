@@ -44,6 +44,7 @@
 #include "grid_unstruct.h"
 #include "geometry.h"
 #include "ensure_array_size.h"
+#include "area.h"
 
 #define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
   
@@ -89,7 +90,7 @@ int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
 
    if (cell_a.num_corners != cell_b.num_corners) return 0;
 
-   // find the first matching corner (order can be reveresed or start at different corners)
+   // find the first matching corner (order can be reversed or start at different corners)
    // this assumes that all corners are different
    for (i = 0; i < cell_a.num_corners; ++i) {
 
@@ -1647,6 +1648,87 @@ void test_edge_grid(struct grid * edge_grid, struct grid * orig_grid,
   yac_free_dep_list(&edge_grid_cell_to_vertex);
 }
 
+void check_cell_triangulation(
+  double * coordinates_x, double * coordinates_y, unsigned num_corners) {
+
+  double tmp_coordinates_x[2][num_corners];
+  double tmp_coordinates_y[2][num_corners];
+  double tmp_coordinates_xyz[2][3*num_corners];
+  enum yac_edge_type tmp_edge_type[num_corners];
+  for (size_t i = 0; i < num_corners; ++i) {
+    tmp_coordinates_x[0][i] = rad * coordinates_x[i];
+    tmp_coordinates_y[0][i] = rad * coordinates_y[i];
+    LLtoXYZ(tmp_coordinates_x[0][i], tmp_coordinates_y[0][i],
+            &(tmp_coordinates_xyz[0][3*i]));
+    tmp_edge_type[i] = GREAT_CIRCLE;
+  }
+
+  double cell_area;
+  {
+    struct grid_cell cell = {.coordinates_x = tmp_coordinates_x[0],
+                             .coordinates_y = tmp_coordinates_y[0],
+                             .coordinates_xyz = tmp_coordinates_xyz[0],
+                             .edge_type = tmp_edge_type,
+                             .num_corners = num_corners,
+                             .array_size = num_corners};
+
+    cell_area = yac_huiliers_area(cell);
+  }
+
+  struct grid_cell triangles[num_corners-2];
+  for (unsigned j = 0; j < num_corners-2; ++j)
+    yac_init_grid_cell(&(triangles[j]));
+
+  struct grid_cell tmp_cell =
+    {.coordinates_x = tmp_coordinates_x[1],
+     .coordinates_y = tmp_coordinates_y[1],
+     .coordinates_xyz = tmp_coordinates_xyz[1],
+     .edge_type = tmp_edge_type,
+     .num_corners = num_corners,
+     .array_size = num_corners};
+
+  // check both directions
+  for (int order = -1; order < 2; order += 2) {
+
+    // for all start corners
+    for (int j = 0; j < num_corners; ++j) {
+
+      for (int k = 0; k < num_corners; ++k) {
+        unsigned idx = (order*k+j+num_corners)%num_corners;
+        tmp_cell.coordinates_x[k] = tmp_coordinates_x[0][idx];
+        tmp_cell.coordinates_y[k] = tmp_coordinates_y[0][idx];
+        tmp_cell.coordinates_xyz[3*k+0] = tmp_coordinates_xyz[0][3*idx+0];
+        tmp_cell.coordinates_xyz[3*k+1] = tmp_coordinates_xyz[0][3*idx+1];
+        tmp_cell.coordinates_xyz[3*k+2] = tmp_coordinates_xyz[0][3*idx+2];
+      }
+
+      // for all start corners of the triangulation
+      for (unsigned k = 0; k < num_corners; ++k) {
+
+        // compute triangulation
+        yac_triangulate_cell(tmp_cell, k, triangles);
+
+        double total_area = 0.0;
+
+        // for all triangles
+        for (unsigned l = 0; l < num_corners - 2; ++l) {
+
+          if (triangles[l].num_corners != 3)
+            PUT_ERR("wrong number of corners in triangle\n");
+
+          total_area += yac_huiliers_area(triangles[l]);
+        }
+
+        if (fabs(total_area - cell_area) > 1e-9)
+          PUT_ERR("error in cell triangulation\n");
+      }
+    }
+  }
+
+  for (unsigned j = 0; j < num_corners-2; ++j)
+    yac_free_grid_cell(&(triangles[j]));
+}
+
 int main (void) {
 
    struct grid * grid_copy;
@@ -2767,6 +2849,22 @@ int main (void) {
          yac_delete_grid(subgrid);
          yac_delete_grid(curve2d_grid);
       }
+   }
+
+   { // test triangulation of cells
+
+      check_cell_triangulation((double[]){0,1,0}, (double[]){0,0,1}, 3);
+      check_cell_triangulation((double[]){0,1,1,0}, (double[]){0,0,1,1}, 4);
+      check_cell_triangulation(
+        (double[]){0,1,1,0.5,0}, (double[]){0,0,1,1.5,1}, 5);
+      check_cell_triangulation(
+        (double[]){0,0.5,1,1,0.5,0}, (double[]){0,-0.5,0,1,1.5,1}, 6);
+      check_cell_triangulation(
+        (double[]){-0.25,0, 0.5,1,1.25,1,0},
+        (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1}, 7);
+      check_cell_triangulation(
+        (double[]){-0.25,0, 0.5,1,1.25,1,0.5,0},
+        (double[]){ 0.5 ,0,-0.5,0,0.5 ,1,1.5,1}, 8);
    }
 
    return TEST_EXIT_CODE;
