@@ -83,7 +83,9 @@ struct grid * yac_get_point_grid(struct points * points) {
          }
          case (EDGE):
          {
-            yac_internal_abort_message ( "ERROR: get_point_grid: cannot generate point grid for location EDGE.", __FILE__, __LINE__ );
+            points->point_grid = yac_generate_edge_grid(points->base_grid,
+                                                        points->coordinates_x,
+                                                        points->coordinates_y);
             break;
          }
          default:
