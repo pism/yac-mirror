@@ -60,6 +60,14 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
                                        double * x_coordinates,
                                        double * y_coordinates, unsigned num_points,
                                        struct dep_list * tgt_to_src_cells);
+
+static void bucket_search_do_point_search_c3(struct grid_search * search,
+                                             double * x_coordinates,
+                                             double * y_coordinates,
+                                             unsigned num_points,
+                                             struct dep_list * tgt_to_src_cells,
+                                             struct points * points);
+
 static
 void bucket_search_do_point_search_p (struct grid_search * search,
                                       struct grid * grid_data,
@@ -99,6 +107,7 @@ static struct grid_search_vtable bucket_search_vtable =
    .do_cell_search_single = bucket_search_do_cell_search_single,
    .do_point_search_c     = bucket_search_do_point_search_c,
    .do_point_search_c2    = bucket_search_do_point_search_c2,
+   .do_point_search_c3    = bucket_search_do_point_search_c3,
    .do_point_search_p     = bucket_search_do_point_search_p,
    .do_point_search_p2    = bucket_search_do_point_search_p2,
    .do_point_search_p3    = bucket_search_do_point_search_p3,
@@ -958,6 +967,17 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 
    yac_free_grid_cell(&src_cell);
    free(found_x); free(found_y); free(position_x); free(position_y);
+}
+
+static void bucket_search_do_point_search_c3(struct grid_search * search,
+                                             double * x_coordinates,
+                                             double * y_coordinates,
+                                             unsigned num_points,
+                                             struct dep_list * tgt_to_src_cells,
+                                             struct points * points) {
+
+  yac_grid_search_utils_do_point_search_c3(
+    search, x_coordinates, y_coordinates, num_points, tgt_to_src_cells, points);
 }
 
 static

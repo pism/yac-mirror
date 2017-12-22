@@ -76,6 +76,19 @@ void yac_do_point_search_c2 (struct grid_search * search, double * x_coordinates
                                      num_points, tgt_to_src_cells);
 }
 
+void yac_do_point_search_c3 (struct grid_search * search, double * x_coordinates,
+                             double * y_coordinates, unsigned num_points,
+                             struct dep_list * tgt_to_src_cells,
+                             struct points * points) {
+
+   if (search->vtable->do_point_search_c3 == NULL)
+      yac_internal_abort_message("ERROR: routine not implemented: do_point_search_c3",
+                                 __FILE__, __LINE__);
+
+   search->vtable->do_point_search_c3(search, x_coordinates, y_coordinates,
+                                     num_points, tgt_to_src_cells, points);
+}
+
 void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data,
                             struct dep_list * target_to_src_points) {
 

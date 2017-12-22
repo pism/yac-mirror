@@ -194,7 +194,7 @@ int main (void) {
    yac_free_dep_list(&cell_to_vertex_a);
    yac_free_dep_list(&cell_to_vertex_b);
 
-   { // test do_point_search_p3 for YAC_LOCATION_CELL
+   { // test do_point_search_p3 and do_point_search_c3 for YAC_LOCATION_CELL
 
       //-------------------
       // set up
@@ -248,30 +248,32 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results;
+         struct dep_list search_results[2];
 
          // do search
          yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &search_results, &points);
+                                 num_search_points, &(search_results[0]), &points);
+         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
+                                 num_search_points, &(search_results[1]), &points);
 
-         {
+         { // test p3 data
             unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
             unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
                                        {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
             unsigned i, j, k;
 
-            if (yac_get_total_num_dependencies(search_results) != 20)
+            if (yac_get_total_num_dependencies(search_results[0]) != 20)
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
 
             for (i = 0; i < 8; ++i)
-               if (search_results.num_deps_per_element[i] != ref_num_deps[i])
-                  PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             unsigned const * curr_src_corners;
             unsigned num_matches;
             for (i = 0; i < 8; ++i) {
 
-               curr_src_corners = yac_get_dependencies_of_element(search_results,i);
+               curr_src_corners = yac_get_dependencies_of_element(search_results[0],i);
 
                num_matches = 0;
 
@@ -285,7 +287,39 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&search_results);
+         { // test c3 data
+            unsigned ref_num_deps[8] = {0,1,4,0,1,1,1,0};
+            unsigned ref_deps[8][4] = {{-1}, {0}, {2,3,6,7},{-1},
+                                       {9}, {12},{14},{-1}};
+            unsigned i, j, k;
+
+            if (yac_get_total_num_dependencies(search_results[1]) != 8)
+               PUT_ERR("error in do_point_search_c3(get_total_num_dependencies(search_results))\n");
+
+            for (i = 0; i < 8; ++i)
+               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_c3(search_results[1].num_deps_per_element[i])\n");
+
+            unsigned const * curr_src_cells;
+            unsigned num_matches;
+            for (i = 0; i < 8; ++i) {
+
+               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+
+               num_matches = 0;
+
+               for (j = 0; j < ref_num_deps[i]; ++j)
+                  for (k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == curr_src_cells[k])
+                        ++num_matches;
+
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_c3(get_dependencies_of_element)\n");
+            }
+         }
+
+         yac_free_dep_list(&(search_results[0]));
+         yac_free_dep_list(&(search_results[1]));
          yac_delete_grid_search(search);
       }
 
@@ -293,7 +327,7 @@ int main (void) {
       yac_free_points(&points);
    }
 
-   { // test do_point_search_p3 for YAC_LOCATION_CORNER
+   { // test do_point_search_p3 and do_point_search_c3 for YAC_LOCATION_CORNER
 
       //-------------------
       // set up
@@ -326,10 +360,10 @@ int main (void) {
 
       // define points that are to be seached for
 
-      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25};
-      double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25};
+      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25,5,2};
+      double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25,1,3};
 
-      for ( unsigned i = 0; i < 8; ++i ) {
+      for ( unsigned i = 0; i < 10; ++i ) {
          search_points_coord_x[i] *= rad;
          search_points_coord_y[i] *= rad;
       }
@@ -347,30 +381,33 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results;
+         struct dep_list search_results[2];
 
          // do search
          yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &search_results, &points);
+                                 num_search_points, &(search_results[0]), &points);
+         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
+                                 num_search_points, &(search_results[1]), &points);
 
-         {
-            unsigned ref_num_deps[8] = {4,4,4,4,4,4,4,0};
-            unsigned ref_deps[8][4] = {{4,5,11,10}, {7,8,14,13}, {9,10,16,15},{12,13,19,18},
-                                       {14,15,21,20}, {24,25,31,30},{27,28,34,33},{-1}};
+         { // test p3 data
+            unsigned ref_num_deps[10] = {4,4,4,4,4,4,4,0,4,4};
+            unsigned ref_deps[10][4] = {{4,5,11,10}, {7,8,14,13}, {9,10,16,15},{12,13,19,18},
+                                        {14,15,21,20}, {24,25,31,30},{27,28,34,33},{-1},
+                                        {4,5,11,10}, {13,14,20,19}};
             unsigned i, j, k;
 
-            if (yac_get_total_num_dependencies(search_results) != 28)
-               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
+            if (yac_get_total_num_dependencies(search_results[0]) != 36)
+               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[0]))\n");
 
-            for (i = 0; i < 8; ++i)
-               if (search_results.num_deps_per_element[i] != ref_num_deps[i])
-                  PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+            for (i = 0; i < 10; ++i)
+               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             unsigned const * curr_src_corners;
             unsigned num_matches;
-            for (i = 0; i < 8; ++i) {
+            for (i = 0; i < 10; ++i) {
 
-               curr_src_corners = yac_get_dependencies_of_element(search_results,i);
+               curr_src_corners = yac_get_dependencies_of_element(search_results[0],i);
 
                num_matches = 0;
 
@@ -384,7 +421,40 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&search_results);
+         { // test c3 data
+            unsigned ref_num_deps[10] = {1,1,1,1,1,1,1,0,2,4};
+            unsigned ref_deps[10][4] = {{4}, {6}, {8},{10},
+                                        {12}, {20},{23},{-1},{4,9},
+                                        {11,12,16,17}};
+            unsigned i, j, k;
+
+            if (yac_get_total_num_dependencies(search_results[1]) != 13)
+               PUT_ERR("error in do_point_search_c3(get_total_num_dependencies(search_results[1]))\n");
+
+            for (i = 0; i < 10; ++i)
+               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_c3(search_results[1].num_deps_per_element[i])\n");
+
+            unsigned const * curr_src_cells;
+            unsigned num_matches;
+            for (i = 0; i < 10; ++i) {
+
+               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+
+               num_matches = 0;
+
+               for (j = 0; j < ref_num_deps[i]; ++j)
+                  for (k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == curr_src_cells[k])
+                        ++num_matches;
+
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_c3(get_dependencies_of_element)\n");
+            }
+         }
+
+         yac_free_dep_list(&(search_results[0]));
+         yac_free_dep_list(&(search_results[1]));
          yac_delete_grid_search(search);
       }
 
@@ -392,7 +462,7 @@ int main (void) {
       yac_free_points(&points);
    }
 
-   { // test do_point_search_p3 for YAC_LOCATION_EDGE
+   { // test do_point_search_p3 and do_point_search_c3 for YAC_LOCATION_EDGE
 
       //-------------------
       // set up
@@ -434,10 +504,10 @@ int main (void) {
 
       // define points that are to be seached for
 
-      double search_points_coord_x[] = {0.5,2,0.5,4,3,2.5,4.5};
-      double search_points_coord_y[] = {0.5,2,3.5,3,1,3.5,3.5};
+      double search_points_coord_x[] = {0.5,2,0.5,4,3,2.5,4.5,3.5};
+      double search_points_coord_y[] = {0.5,2,3.5,3,1,3.5,3.5,3};
 
-      for ( unsigned i = 0; i < 7; ++i ) {
+      for ( unsigned i = 0; i < 8; ++i ) {
          search_points_coord_x[i] *= rad;
          search_points_coord_y[i] *= rad;
       }
@@ -455,30 +525,32 @@ int main (void) {
          // testing
          //--------------
 
-         struct dep_list search_results;
+         struct dep_list search_results[2];
 
          // do search
          yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &search_results, &points);
+                                 num_search_points, &(search_results[0]), &points);
+         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
+                                 num_search_points, &(search_results[1]), &points);
 
-         {
-            unsigned ref_num_deps[7] = {4,4,4,0,4,4,0};
-            unsigned ref_deps[7][4] = {{0,3,9,1}, {14,22,23,20}, {27,30,36,28}, {-1},
-                                       {7,15,16,13}, {31,34,38,32},{-1}};
+         { // test p3 data
+            unsigned ref_num_deps[8] = {4,4,4,0,4,4,0,4};
+            unsigned ref_deps[8][4] = {{0,3,9,1}, {14,22,23,20}, {27,30,36,28}, {-1},
+                                       {7,15,16,13}, {31,34,38,32},{-1},{24,26,33,25}};
             unsigned i, j, k;
 
-            if (yac_get_total_num_dependencies(search_results) != 20)
-               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results))\n");
+            if (yac_get_total_num_dependencies(search_results[0]) != 24)
+               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[0]))\n");
 
-            for (i = 0; i < 7; ++i)
-               if (search_results.num_deps_per_element[i] != ref_num_deps[i])
-                  PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
+            for (i = 0; i < 8; ++i)
+               if (search_results[0].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results[0].num_deps_per_element[i])\n");
 
             unsigned const * curr_src_corners;
             unsigned num_matches;
-            for (i = 0; i < 7; ++i) {
+            for (i = 0; i < 8; ++i) {
 
-               curr_src_corners = yac_get_dependencies_of_element(search_results,i);
+               curr_src_corners = yac_get_dependencies_of_element(search_results[0],i);
 
                num_matches = 0;
 
@@ -492,7 +564,39 @@ int main (void) {
             }
          }
 
-         yac_free_dep_list(&search_results);
+         { // test c3 data
+            unsigned ref_num_deps[8] = {1,1,1,0,1,1,0,3};
+            unsigned ref_deps[8][3] = {{0}, {20}, {12}, {-1},
+                                       {18}, {14},{-1},{11,15,24}};
+            unsigned i, j, k;
+
+            if (yac_get_total_num_dependencies(search_results[1]) != 8)
+               PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[1]))\n");
+
+            for (i = 0; i < 8; ++i)
+               if (search_results[1].num_deps_per_element[i] != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(search_results[1].num_deps_per_element[i])\n");
+
+            unsigned const * curr_src_cells;
+            unsigned num_matches;
+            for (i = 0; i < 8; ++i) {
+
+               curr_src_cells = yac_get_dependencies_of_element(search_results[1],i);
+
+               num_matches = 0;
+
+               for (j = 0; j < ref_num_deps[i]; ++j)
+                  for (k = 0; k < ref_num_deps[i]; ++k)
+                     if (ref_deps[i][j] == curr_src_cells[k])
+                        ++num_matches;
+
+               if (num_matches != ref_num_deps[i])
+                  PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
+            }
+         }
+
+         yac_free_dep_list(&(search_results[0]));
+         yac_free_dep_list(&(search_results[1]));
          yac_delete_grid_search(search);
       }
 

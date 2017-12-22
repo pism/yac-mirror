@@ -50,6 +50,10 @@ struct grid_search_vtable {
    void (*do_point_search_c2) (struct grid_search * search, double * x_coordinates,
                                double * y_coordinates, unsigned num_points,
                                struct dep_list * tgt_to_src_cells);
+   void (*do_point_search_c3) (struct grid_search * search, double * x_coordinates,
+                               double * y_coordinates, unsigned num_points,
+                               struct dep_list * tgt_to_src_cells,
+                               struct points * points);
    void (*do_point_search_p) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * target_to_src_points);
    void (*do_point_search_p2) (struct grid_search * search, double * x_coordinates,
@@ -133,6 +137,23 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
 void yac_do_point_search_c2 (struct grid_search * search, double * x_coordinates,
                              double * y_coordinates, unsigned num_points,
                              struct dep_list * tgt_to_src_cells);
+
+/**
+ * does a point search \n searches for every target point the source cell into
+ * which the point falls\n returns a dependency list that contains for every
+ * target point the respective source cell index
+ * @param[in]  search           grid search object
+ * @param[in]  x_coordinates    x coordinates of the target points
+ * @param[in]  y_coordinates    y coordinates of the target points
+ * @param[in]  num_points       number of target points
+ * @param[out] tgt_to_src_cells dependency list that contains for every target
+ *                              point the respective source cell index
+ * @param[in]  points               point set to be used for the search
+ */
+void yac_do_point_search_c3 (struct grid_search * search, double * x_coordinates,
+                             double * y_coordinates, unsigned num_points,
+                             struct dep_list * tgt_to_src_cells,
+                             struct points * points);
 /**
  * does a point search \n searches for source cells that matches the target corners
  * @param[in]  search               grid search object

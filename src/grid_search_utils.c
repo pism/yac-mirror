@@ -32,6 +32,7 @@
 #include "grid_search_utils.h"
 #include "ensure_array_size.h"
 #include "utils.h"
+#include "string.h"
 
 void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
                                              struct grid * search_grid_data,
@@ -420,4 +421,271 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
    }
 
    yac_free_dep_list(&tgt_point_to_src_cell);
+}
+
+static unsigned get_num_point_grid_cells_CELL(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices) {
+
+  unsigned num_point_grid_cells = 0;
+
+  // the base cell index is a corner of the point grid
+  for (size_t i = 0; i < (size_t)num_cells; ++i)
+    num_point_grid_cells +=
+      yac_get_num_corner_cells(point_grid, base_grid_cell_indices[i]);
+
+  return num_point_grid_cells;
+}
+
+static unsigned get_num_point_grid_cells_CORNER(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices) {
+
+  unsigned num_point_grid_cells = num_cells;
+
+  // the neighbour cells
+  struct dep_list cell_neigh_deps = yac_get_cell_neigh_dep_list(base_grid);
+  for (size_t i = 0; i < (size_t)num_cells; ++i)
+    num_point_grid_cells +=
+      cell_neigh_deps.num_deps_per_element[base_grid_cell_indices[i]];
+
+  return num_point_grid_cells;
+}
+
+static unsigned get_num_point_grid_cells_EDGE(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices) {
+
+  unsigned num_point_grid_cells = 0;
+
+  for (size_t i = 0; i < (size_t)num_cells; ++i) {
+
+    unsigned const * base_cell_edges =
+      yac_get_cell_edge_indices(base_grid, base_grid_cell_indices[i]);
+    size_t num_base_cell_edges =
+      (size_t)yac_get_num_cell_edges(base_grid, base_grid_cell_indices[i]);
+
+    // with this algorithm many cell are checked twice...
+
+    for (size_t j = 0; j < num_base_cell_edges; ++j)
+      num_point_grid_cells +=
+        yac_get_num_corner_cells(point_grid, base_cell_edges[j]);
+  }
+
+  return num_point_grid_cells;
+}
+
+void get_point_grid_cell_indices_CELL(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
+
+  size_t num_point_grid_cells = 0;
+
+  // the base cell index is a corner of the point grid
+  for (size_t i = 0; i < (size_t)num_cells; ++i) {
+
+    // the base cell index is a corner of the point grid
+    size_t curr_num_point_cells =
+      (size_t)yac_get_num_corner_cells(point_grid, base_grid_cell_indices[i]);
+    unsigned const * point_cell_indices =
+      yac_get_corner_cell_indices(point_grid, base_grid_cell_indices[i]);
+
+    memcpy(
+      point_grid_cell_indices + num_point_grid_cells,
+      yac_get_corner_cell_indices(point_grid, base_grid_cell_indices[i]),
+      curr_num_point_cells * sizeof(*point_grid_cell_indices));
+
+    num_point_grid_cells += curr_num_point_cells;
+  }
+}
+
+void get_point_grid_cell_indices_CORNER(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
+
+  size_t num_point_grid_cells;
+
+  for (num_point_grid_cells = 0; num_point_grid_cells < (size_t)num_cells;
+       ++num_point_grid_cells)
+    point_grid_cell_indices[num_point_grid_cells] =
+      base_grid_cell_indices[num_point_grid_cells];
+
+  // the neighbour cells
+  struct dep_list cell_neigh_deps = yac_get_cell_neigh_dep_list(base_grid);
+  for (size_t i = 0; i < (size_t)num_cells; ++i) {
+
+    size_t curr_num_point_cells =
+      (size_t)(cell_neigh_deps.num_deps_per_element[base_grid_cell_indices[i]]);
+
+    memcpy(
+      point_grid_cell_indices + num_point_grid_cells,
+      yac_get_dependencies_of_element(
+        cell_neigh_deps, base_grid_cell_indices[i]),
+      curr_num_point_cells * sizeof(*point_grid_cell_indices));
+
+    num_point_grid_cells += curr_num_point_cells;
+  }
+}
+
+void get_point_grid_cell_indices_EDGE(
+  struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+  unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
+
+  size_t num_point_grid_cells = 0;
+
+  for (size_t i = 0; i < (size_t)num_cells; ++i) {
+
+    unsigned const * base_cell_edges =
+      yac_get_cell_edge_indices(base_grid, base_grid_cell_indices[i]);
+    size_t num_base_cell_edges =
+      (size_t)yac_get_num_cell_edges(base_grid, base_grid_cell_indices[i]);
+
+    // with this algorithm many cell are checked twice...
+
+    for (size_t j = 0; j < num_base_cell_edges; ++j) {
+
+      size_t curr_num_point_cells =
+        (size_t)yac_get_num_corner_cells(point_grid, base_cell_edges[j]);
+
+      memcpy(
+        point_grid_cell_indices + num_point_grid_cells,
+        yac_get_corner_cell_indices(point_grid, base_cell_edges[j]),
+        curr_num_point_cells * sizeof(*point_grid_cell_indices));
+
+      num_point_grid_cells += curr_num_point_cells;
+    }
+  }
+}
+
+static int compare_uint (const void * a, const void * b) {
+  return ( *(unsigned*)a - *(unsigned*)b );
+}
+
+void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
+                                               double * x_coordinates,
+                                               double * y_coordinates,
+                                               unsigned num_points,
+                                               struct dep_list * tgt_to_src_cells,
+                                               struct points * points) {
+
+  struct dep_list tgt_point_to_src_cell;
+
+  // start with a cell search
+  yac_do_point_search_c2(
+    search, x_coordinates, y_coordinates, num_points, &tgt_point_to_src_cell);
+
+  unsigned (*get_num_point_grid_cells)(
+    struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+    unsigned const * base_grid_cell_indices);
+  void (*get_point_grid_cell_indices)(
+    struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
+    unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices);
+  struct grid * point_grid = yac_get_point_grid(points);
+  struct grid * base_grid = yac_get_base_grid(points);
+
+  switch (points->location) {
+    case (CORNER):
+      get_num_point_grid_cells = get_num_point_grid_cells_CORNER;
+      get_point_grid_cell_indices = get_point_grid_cell_indices_CORNER;
+      break;
+    case (CELL):
+      get_num_point_grid_cells = get_num_point_grid_cells_CELL;
+      get_point_grid_cell_indices = get_point_grid_cell_indices_CELL;
+      break;
+    case (EDGE):
+      get_num_point_grid_cells = get_num_point_grid_cells_EDGE;
+      get_point_grid_cell_indices = get_point_grid_cell_indices_EDGE;
+      break;
+    default:
+      yac_internal_abort_message(
+        "ERROR: unknown point location type in do_point_search_p3",
+        __FILE__, __LINE__);
+  }
+
+  unsigned * tgt_point_to_src_cell_dep = NULL;
+  size_t tgt_point_to_src_points_dep_array_size = 0;
+  unsigned * num_dep_per_tgt_point =
+    malloc(num_points * sizeof(*num_dep_per_tgt_point));
+  unsigned total_num_deps = 0;
+
+  unsigned max_num_point_grid_cells = 0;
+  {
+    // for all points to be search
+    for (unsigned i = 0; i < num_points; ++i) {
+
+      // get number of potentially matching point grid cells
+      unsigned num_point_grid_cells =
+        get_num_point_grid_cells(
+          point_grid, base_grid, tgt_point_to_src_cell.num_deps_per_element[i],
+          yac_get_dependencies_of_element(tgt_point_to_src_cell,i));
+
+      if (num_point_grid_cells > max_num_point_grid_cells)
+        max_num_point_grid_cells = num_point_grid_cells;
+
+      num_dep_per_tgt_point[i] = num_point_grid_cells;
+    }
+  }
+
+  unsigned * tmp_point_grid_cell_indices =
+    malloc(max_num_point_grid_cells * sizeof(*tmp_point_grid_cell_indices));
+  struct grid_cell tmp_cell;
+  yac_init_grid_cell(&tmp_cell);
+
+  // for all points to be search
+  for (unsigned i = 0; i < num_points; ++i) {
+
+    // get point grid cell indices
+    get_point_grid_cell_indices(
+      point_grid, base_grid, tgt_point_to_src_cell.num_deps_per_element[i],
+      yac_get_dependencies_of_element(tgt_point_to_src_cell,i),
+      tmp_point_grid_cell_indices);
+
+    unsigned num_point_grid_cells = num_dep_per_tgt_point[i];
+
+    // sort point grid cell indices and remove duplicates
+    qsort(tmp_point_grid_cell_indices, num_point_grid_cells,
+          sizeof(*tmp_point_grid_cell_indices), compare_uint);
+    yac_remove_duplicates_uint(
+      tmp_point_grid_cell_indices, &num_point_grid_cells);
+
+    struct point point = {.lon = x_coordinates[i], .lat = y_coordinates[i]};
+    double point_coords[3];
+    LLtoXYZ(x_coordinates[i], y_coordinates[i], &(point_coords[0]));
+
+    ENSURE_ARRAY_SIZE(
+      tgt_point_to_src_cell_dep, tgt_point_to_src_points_dep_array_size,
+      total_num_deps + num_point_grid_cells);
+
+    unsigned matching_point_grid_cells = 0;
+
+    // check point grid cells
+    for (unsigned j = 0; j < num_point_grid_cells; ++j) {
+
+      struct bounding_circle bnd_circle;
+      yac_get_grid_cell2(
+        point_grid, tmp_point_grid_cell_indices[j], &tmp_cell, &bnd_circle);
+
+      if (yac_point_in_cell2(point, &(point_coords[0]), tmp_cell, bnd_circle)) {
+
+        tgt_point_to_src_cell_dep[total_num_deps++] =
+          tmp_point_grid_cell_indices[j];
+        ++matching_point_grid_cells;
+      }
+    }
+
+    num_dep_per_tgt_point[i] = matching_point_grid_cells;
+  }
+
+  yac_free_grid_cell(&tmp_cell);
+  free(tmp_point_grid_cell_indices);
+
+  tgt_point_to_src_cell_dep =
+    realloc(tgt_point_to_src_cell_dep,
+            total_num_deps * sizeof(*tgt_point_to_src_cell_dep));
+
+  yac_set_dependencies(
+    tgt_to_src_cells, num_points, num_dep_per_tgt_point,
+    tgt_point_to_src_cell_dep);
+
+  yac_free_dep_list(&tgt_point_to_src_cell);
 }
