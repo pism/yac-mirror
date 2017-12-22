@@ -160,10 +160,10 @@ void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates
                              double * y_coordinates, unsigned num_points,
                              struct dep_list * target_to_src_points);
 /**
- * does a point search\n searches for every source cell that matches the target corners\n
- * (source cells are built from the provided point set) \n
- * the results are returned in form of a dependency list that contains for every target
- * point the indices of the corners of the respective source cell
+ * does a point search\n searches for every target point the source cell into
+ * which the point falls\n (source cells are built from the provided point set)\n
+ * the results are returned in form of a dependency list that contains for every
+ * target point the indices of the corners of the respective source cell
  * @param[in]  search               grid search object
  * @param[in]  x_coordinates        x coordinates of the target points
  * @param[in]  y_coordinates        y coordinates of the target points
@@ -172,9 +172,6 @@ void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates
  *                                  the source points, that build the source cell into
  *                                  which the respective target point falls
  * @param[in]  points               point set to be used for the search
- *                                  (points can have location type
- *                                   \ref YAC_LOCATION_CELL or
- *                                   \ref YAC_LOCATION_CORNER)
  * @see global_search_new
  */
 void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates,
