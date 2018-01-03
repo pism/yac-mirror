@@ -1258,7 +1258,7 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
                                           __FILE__, __LINE__);
 
             if (global_messages[msg_index].message.tag == tag) {
-               waitany_open_request((struct mpi_communicator *)comm);
+               waitany_open_request(mpi_comm);
                tag_flag = 1;
                msg_flag = 1;
                break;
@@ -1268,7 +1268,7 @@ static unsigned comm_wait_mpi(struct communicator * comm, unsigned tag) {
 
    } while (tag_flag);
 
-   msg_flag |= check_open_requests((struct mpi_communicator *)comm);
+   msg_flag |= check_open_requests(mpi_comm);
 
    comm_wait_is_active = comm_wait_is_active_buffer;
 
