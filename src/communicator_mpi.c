@@ -2647,37 +2647,24 @@ void merge_buffers(void * in_buffer_a, unsigned * in_size_per_package_a,
   char * in_buffer[2];
   unsigned * in_size_per_package[2];
 
-  if (a_first) {
-    in_buffer[0] = in_buffer_a;
-    in_buffer[1] = in_buffer_b;
-    in_size_per_package[0] = in_size_per_package_a;
-    in_size_per_package[1] = in_size_per_package_b;
-  } else {
-    in_buffer[0] = in_buffer_b;
-    in_buffer[1] = in_buffer_a;
-    in_size_per_package[0] = in_size_per_package_b;
-    in_size_per_package[1] = in_size_per_package_a;
-  }
+  size_t slot_a = a_first == 0, slot_b = a_first != 0;
+  in_buffer[slot_a] = in_buffer_a;
+  in_buffer[slot_b] = in_buffer_b;
+  in_size_per_package[slot_a] = in_size_per_package_a;
+  in_size_per_package[slot_b] = in_size_per_package_b;
 
   char * out_buffer[2];
   unsigned * out_size_per_package[2];
   unsigned * max_out_buffer_size[2];
 
-  if (even_in_out_a) {
-    out_buffer[0] = *out_buffer_a;
-    out_buffer[1] = *out_buffer_b;
-    out_size_per_package[0] = out_size_per_package_a;
-    out_size_per_package[1] = out_size_per_package_b;
-    max_out_buffer_size[0] = max_out_buffer_size_a;
-    max_out_buffer_size[1] = max_out_buffer_size_b;
-  } else {
-    out_buffer[0] = *out_buffer_b;
-    out_buffer[1] = *out_buffer_a;
-    out_size_per_package[0] = out_size_per_package_b;
-    out_size_per_package[1] = out_size_per_package_a;
-    max_out_buffer_size[0] = max_out_buffer_size_b;
-    max_out_buffer_size[1] = max_out_buffer_size_a;
-  }
+  slot_a = even_in_out_a == 0;
+  slot_b = even_in_out_a != 0;
+  out_buffer[slot_a] = *out_buffer_a;
+  out_buffer[slot_b] = *out_buffer_b;
+  out_size_per_package[slot_a] = out_size_per_package_a;
+  out_size_per_package[slot_b] = out_size_per_package_b;
+  max_out_buffer_size[slot_a] = max_out_buffer_size_a;
+  max_out_buffer_size[slot_b] = max_out_buffer_size_b;
 
   { // compute out buffer sizes and ensure that the out_buffers are big enough
     unsigned out_buffer_sizes[2] = {0,0};
@@ -2696,18 +2683,13 @@ void merge_buffers(void * in_buffer_a, unsigned * in_size_per_package_a,
     }
   }
 
-  if (even_in_out_a) {
-    *out_buffer_a = out_buffer[0];
-    *out_buffer_b = out_buffer[1];
-  } else {
-    *out_buffer_b = out_buffer[0];
-    *out_buffer_a = out_buffer[1];
-  }
+  *out_buffer_a = out_buffer[slot_a];
+  *out_buffer_b = out_buffer[slot_b];
 
   // merge in buffers into out buffers
   for (unsigned i = 0; i < num_packages; ++i) {
 
-    unsigned flag = i & 1;
+    size_t flag = i & 1;
 
     out_size_per_package[flag][i/2] = 0;
 
