@@ -2768,9 +2768,9 @@ static void recv_data_size_alltoallv_callback(struct communicator * comm,
   for (unsigned i = 0; i < msg.count; ++i)
     total_count += temp_data->msg_data_size_per_rank[i] / data_size;
 
-  yac_comm_recv_callback(total_count, temp_data->data_type, msg.src_rank,
-                         msg.tag, comm, temp_data, recv_data_alltoallv_callback,
-                         NULL, temp_data->priority);
+  recv_internal(
+    total_count, temp_data->data_type, msg.src_rank, msg.tag, comm, temp_data,
+    recv_data_alltoallv_callback, NULL, temp_data->priority, 1);
 }
 
 unsigned compute_orig_rank(unsigned logical_rank, unsigned comm_size,
@@ -2903,9 +2903,9 @@ static void recv_data_alltoallv_callback(struct communicator * comm,
                     send_data_alltoallv_callback, temp_data->priority, 1);
 
       // set up receive for 
-      yac_comm_recv_callback(temp_data->num_ranks, COMM_UINT, dst_rank, msg.tag,
-                             comm, temp_data, recv_data_size_alltoallv_callback,
-                             NULL, temp_data->priority);
+      recv_internal(
+        temp_data->num_ranks, COMM_UINT, dst_rank, msg.tag, comm, temp_data,
+        recv_data_size_alltoallv_callback, NULL, temp_data->priority, 1);
     }
   }
 }
@@ -3119,9 +3119,9 @@ static void recv_data_allreduce_callback(struct communicator * comm,
 
       yac_comm_bsend(temp_data->buffer, msg.count, msg.type, exchange_rank,
                      msg.tag, comm);
-      yac_comm_recv_callback(msg.count, msg.type, exchange_rank, msg.tag, comm,
-                             temp_data, recv_data_allreduce_callback, NULL,
-                             temp_data->priority);
+      recv_internal(
+        msg.count, msg.type, exchange_rank, msg.tag, comm, temp_data,
+        recv_data_allreduce_callback, NULL, temp_data->priority, 1);
     }
   }
 }
@@ -3196,8 +3196,8 @@ static void recv_data_barrier_callback(struct communicator * comm,
 
   send_internal(NULL, 0, COMM_BYTE, dst_rank, msg.tag, comm, user_data,
                 send_data_barrier_callback, temp_data->priority, 0);
-  yac_comm_recv_callback(0, COMM_BYTE, src_rank, msg.tag, comm, temp_data,
-                         recv_data_barrier_callback, NULL, temp_data->priority);
+  recv_internal(0, COMM_BYTE, src_rank, msg.tag, comm, temp_data,
+                recv_data_barrier_callback, NULL, temp_data->priority, 1);
 }
 
 static void comm_barrier_callback_mpi(unsigned tag, struct communicator * comm,
