@@ -1889,6 +1889,8 @@ void reduce_callback(struct communicator * comm,
       type = ((char*)(orig_data))[2];
       root = ((char*)(orig_data))[3];
       break;
+    default:
+      exit(EXIT_FAILURE);
   };
 
   if (message.src_rank != comm_rank)
