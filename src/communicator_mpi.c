@@ -2066,9 +2066,9 @@ static void recv_gatherv_callback(struct communicator * comm,
       recv_gatherv_callback(comm, msg, user_data);
 
     } else {
-      comm_recv_callback_mpi(recv_count, msg.type, recv_rank, msg.tag, comm,
-                             user_data, recv_gatherv_callback, NULL,
-                             temp_data->priority);
+      recv_internal(
+        recv_count, msg.type, recv_rank, msg.tag, comm, user_data,
+        recv_gatherv_callback, NULL, temp_data->priority, 1);
     }
 
     return;
@@ -2195,9 +2195,9 @@ static void ring_allgather_callback(struct communicator * comm,
 
     // receive remote data
     unsigned src_rank = (comm_rank + step) % comm_size;
-    comm_recv_callback_mpi(exchange_count, msg.type, src_rank, msg.tag, comm,
-                           user_data, ring_allgather_callback, NULL,
-                           temp_data->priority);
+    recv_internal(
+      exchange_count, msg.type, src_rank, msg.tag, comm, user_data,
+      ring_allgather_callback, NULL, temp_data->priority, 1);
   }
 }
 
@@ -2302,9 +2302,9 @@ static void ring_allgatherv_callback(struct communicator * comm,
 
     // receive remote data
     unsigned src_rank = (comm_rank + step) % comm_size;
-    comm_recv_callback_mpi(recv_count, msg.type, src_rank, msg.tag, comm,
-                           user_data, ring_allgatherv_callback, NULL,
-                           temp_data->priority);
+    recv_internal(
+      recv_count, msg.type, src_rank, msg.tag, comm, user_data,
+      ring_allgatherv_callback, NULL, temp_data->priority, 1);
   }
 }
 
@@ -2453,9 +2453,9 @@ static void comm_scatter_callback_mpi(void * send_buffer, unsigned count,
     unsigned step = MIN(rel_rank - rel_recv_rank, mpi_comm->size - rel_rank);
     unsigned recv_count = count * step;
 
-    comm_recv_callback_mpi(recv_count, data_type, recv_rank, tag, comm,
-                           temp_data, recv_scatter_callback, NULL,
-                           convert_msg_prio(priority));
+    recv_internal(
+      recv_count, data_type, recv_rank, tag, comm, temp_data,
+      recv_scatter_callback, NULL, convert_msg_prio(priority), 1);
   }
 }
 
@@ -2581,9 +2581,9 @@ static void comm_scatterv_callback_mpi(void * send_buffer, unsigned * counts,
     for (unsigned i = 0; i < step; ++i)
       recv_count += counts[(mpi_comm->rank + i)%mpi_comm->size];
 
-    comm_recv_callback_mpi(recv_count, data_type, recv_rank, tag, comm,
-                           temp_data, recv_scatterv_callback, NULL,
-                           convert_msg_prio(priority));
+    recv_internal(
+      recv_count, data_type, recv_rank, tag, comm, temp_data,
+      recv_scatterv_callback, NULL, convert_msg_prio(priority), 1);
   }
 }
 
@@ -2995,9 +2995,9 @@ static void recv_data_reduce_callback(struct communicator * comm,
       recv_data_reduce_callback(comm, msg, user_data);
 
     } else {
-      comm_recv_callback_mpi(msg.count, msg.type, recv_rank, msg.tag, comm,
-                             user_data, recv_data_reduce_callback, NULL,
-                             temp_data->priority);
+      recv_internal(
+        msg.count, msg.type, recv_rank, msg.tag, comm, user_data,
+        recv_data_reduce_callback, NULL, temp_data->priority, 1);
     }
 
     return;
