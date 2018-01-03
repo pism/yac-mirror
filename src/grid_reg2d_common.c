@@ -424,7 +424,7 @@ unsigned const * yac_get_corner_edge_indices_reg2d_common_non_cyclic(
   }
 
   // left edge
-  if (column == 0) edges[1] == -1;
+  if (column == 0) edges[1] = -1;
   else edges[1] = temp * row + 2 * column - 2;
 
   // lower edge
