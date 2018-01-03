@@ -71,9 +71,9 @@ struct comm_request_mpi {
 };
 
 static struct comm_request_mpi ** restrict free_comm_requests_stack = NULL;
-unsigned free_comm_requests_stack_pos = (unsigned)-1;
-MPI_Request * restrict mpi_requests_buffer = NULL;
-unsigned max_num_comm_request_mpi = 0;
+static unsigned free_comm_requests_stack_pos = (unsigned)-1;
+static MPI_Request * restrict mpi_requests_buffer = NULL;
+static unsigned max_num_comm_request_mpi = 0;
 
 struct indexed_strings {
   char const * str;
