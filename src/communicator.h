@@ -79,7 +79,7 @@ struct comm_request {
   void (*free_request)(struct comm_request ** request);
 };
 
-extern struct comm_request * COMM_REQUEST_NULL;
+extern const struct comm_request * const COMM_REQUEST_NULL;
 
 //! arguments: %communicator, user_data
 typedef void (*func_send_callback) (struct communicator *, struct comm_message, void *);

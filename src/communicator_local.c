@@ -617,7 +617,7 @@ static void free_comm_request_local(struct comm_request ** request) {
   request_local->buffer = NULL;
   request_local->next = *(request_local->p_free_requests);
   *(request_local->p_free_requests) = request_local;
-  *request = COMM_REQUEST_NULL;
+  *request = (struct comm_request *)COMM_REQUEST_NULL;
 }
 
 static struct comm_request_local *
@@ -837,7 +837,7 @@ static void comm_waitall_local(unsigned count,
           "ERROR(comm_waitall_local): There should not be any open send/recv "
           "message.", __FILE__, __LINE__);
       free_comm_request_local(requests + i);
-      requests[i] = COMM_REQUEST_NULL;
+      requests[i] = (struct comm_request *)COMM_REQUEST_NULL;
     }
   }
 }

@@ -42,10 +42,10 @@
 // #define YAC_DEBUG_COMMUNICATION
 // #define YAC_DEBUG_COMMUNICATION_TAGS
 
-static struct comm_request comm_request_null_ = {.waitall = NULL,
+static const struct comm_request comm_request_null_ = {.waitall = NULL,
                                                  .testsome = NULL,
                                                  .free_request = NULL};
-struct comm_request * COMM_REQUEST_NULL = &comm_request_null_;
+const struct comm_request * const COMM_REQUEST_NULL = &comm_request_null_;
 
 static void (**finalize_callback)(void) = NULL;
 static int num_finalize_callback = 0;
@@ -217,7 +217,7 @@ void yac_comm_free_request(struct comm_request ** request) {
                                __FILE__, __LINE__);
 
    (*request)->free_request(request);
-   *request = COMM_REQUEST_NULL;
+   *request = (struct comm_request *)COMM_REQUEST_NULL;
 }
 
 void yac_comm_cancel_recv(struct communicator * comm, unsigned tag) {

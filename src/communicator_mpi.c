@@ -1068,7 +1068,7 @@ static void free_comm_request_mpi(struct comm_request ** request) {
 
   struct comm_request_mpi * request_mpi = (struct comm_request_mpi *)*request;
 
-  *request = COMM_REQUEST_NULL;
+  *request = (struct comm_request *)COMM_REQUEST_NULL;
 
   if (request_mpi->request != MPI_REQUEST_NULL)
     mpi_err_handler(MPI_Request_free(&(request_mpi->request)), MPI_COMM_WORLD);
@@ -1281,14 +1281,13 @@ static void comm_waitall_mpi(unsigned count, struct comm_request ** requests) {
     (struct comm_request_mpi **)requests;
 
   unsigned valid_count = 0;
-  for (unsigned i = 0; i < count; ++i) {
-    if (requests[i] == COMM_REQUEST_NULL) continue;
-
-    mpi_requests_buffer[valid_count++] = requests_mpi[i]->request;
-    free_comm_requests_stack[free_comm_requests_stack_pos + valid_count] =
-      requests_mpi[i];
-    requests[i] = COMM_REQUEST_NULL;
-  }
+  for (size_t i = 0; i < count; ++i)
+    if (requests[i] != COMM_REQUEST_NULL) {
+      mpi_requests_buffer[valid_count++] = requests_mpi[i]->request;
+      free_comm_requests_stack[free_comm_requests_stack_pos + valid_count] =
+        requests_mpi[i];
+      requests[i] = (struct comm_request *)COMM_REQUEST_NULL;
+    }
 
   free_comm_requests_stack_pos += valid_count;
 
