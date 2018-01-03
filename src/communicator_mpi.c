@@ -49,7 +49,7 @@
 
 #ifdef USE_MPI
 
-char datarep[10] = "external32";
+static const char datarep[] = "external32";
 
 /**
  * communicator_mpi internally uses its own priority to allow for an addition
@@ -1789,7 +1789,8 @@ static int comm_pack_size_mpi(int count, enum yac_comm_data_type type,
 #ifndef WITHOUT_PACK_EXTERNAL
    MPI_Aint asize;
 
-   mpi_err_handler(MPI_Pack_external_size(datarep, count, get_mpi_datatype(type),
+   mpi_err_handler(MPI_Pack_external_size((char *)datarep, count,
+                                          get_mpi_datatype(type),
                                           &asize), mpi_comm->comm);
    int size = (int) asize;
 
