@@ -2623,7 +2623,7 @@ new_temp_alltoallv_data(unsigned num_ranks, unsigned local_rank,
   return temp_data;
 }
 
-void delete_temp_alltoallv_data(struct temp_alltoallv_data * temp_data) {
+static void delete_temp_alltoallv_data(struct temp_alltoallv_data * temp_data) {
 
   free(temp_data->buffer);
   free(temp_data->data_size_per_rank);
