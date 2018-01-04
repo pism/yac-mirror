@@ -1323,12 +1323,9 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
    size_t total_num_dependencies = 0;
 
    for (size_t i = 0; i < num_corners; ++i) {
-
-      struct point point = {.lon = yac_get_corner_x_coord(grid_data, i),
-                            .lat = yac_get_corner_y_coord(grid_data, i)};
       double point_3d[3];
-
-      LLtoXYZ(point.lon, point.lat, point_3d);
+      LLtoXYZ(yac_get_corner_x_coord(grid_data, i),
+              yac_get_corner_y_coord(grid_data, i), point_3d);
 
       num_temp_search_results = 0;
 
@@ -1346,7 +1343,7 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
          yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                             &cell, &bnd_circle);
 
-         if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
+         if (yac_point_in_cell2(point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies++] =
                temp_search_results[j];
@@ -1397,12 +1394,9 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
    size_t total_num_dependencies = 0;
 
    for (size_t i = 0; i < num_points; ++i) {
-
-      struct point point = {.lon = x_coordinates[i],
-                            .lat = y_coordinates[i]};
       double point_3d[3];
 
-      LLtoXYZ(point.lon, point.lat, point_3d);
+      LLtoXYZ(x_coordinates[i], y_coordinates[i], point_3d);
 
       num_temp_search_results = 0;
 
@@ -1422,7 +1416,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
          yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j],
                             &cell, &bnd_circle);
 
-         if (yac_point_in_cell2(point, point_3d, cell, bnd_circle)) {
+         if (yac_point_in_cell2(point_3d, cell, bnd_circle)) {
 
             tgt_src_dependencies[total_num_dependencies + num_matches] =
                temp_search_results[j];

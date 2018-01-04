@@ -838,16 +838,12 @@ void bucket_search_do_point_search_c (struct grid_search * search,
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
-         struct point tgt_point;
          double tgt_coords[3];
-
-         tgt_point.lon = x_coords[curr_corner_index_x];
-         tgt_point.lat = y_coords[curr_corner_index_y];
-
-         LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+         LLtoXYZ(x_coords[curr_corner_index_x], y_coords[curr_corner_index_y],
+                 tgt_coords);
 
          // if the target point is within the current source cell
-         if (yac_point_in_cell(tgt_point, tgt_coords, src_cell)) {
+         if (yac_point_in_cell(tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];
@@ -939,16 +935,11 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
          yac_get_grid_cell(bucket_search->grid_data, curr_src_cells[j],
                        &src_cell);
 
-         struct point tgt_point;
          double tgt_coords[3];
-
-         tgt_point.lon = x_coordinates[i];
-         tgt_point.lat = y_coordinates[i];
-
-         LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+         LLtoXYZ(x_coordinates[i], y_coordinates[i], tgt_coords);
 
          // if the target point is within the current source cell
-         if (yac_point_in_cell(tgt_point, tgt_coords, src_cell)) {
+         if (yac_point_in_cell(tgt_coords, src_cell)) {
 
             num_src_per_tgt[i] = 1;
             tgt_to_src_cell[num_total_dependencies++] = curr_src_cells[j];

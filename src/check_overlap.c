@@ -78,18 +78,17 @@ static inline void get_edge(struct grid_cell const cell, unsigned edge_index,
 }
 
 // checks whether a point is within a cell
-int yac_point_in_cell (struct point point, double point_coords[3],
-                       struct grid_cell cell) {
+int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
 
    struct bounding_circle bnd_circle;
    yac_get_cell_bounding_circle(cell, &bnd_circle);
 
-   return yac_point_in_cell2(point, point_coords, cell, bnd_circle);
+   return yac_point_in_cell2(point_coords, cell, bnd_circle);
 }
 
 // checks whether a point is within a cell
-int yac_point_in_cell2 (struct point point, double point_coords[3],
-                        struct grid_cell cell, struct bounding_circle bnd_circle) {
+int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
+                        struct bounding_circle bnd_circle) {
 
    // check whether the point is within the bounding circle of the cell;
 
@@ -188,16 +187,11 @@ static inline int inside (struct grid_cell const cell_a,
                           struct bounding_circle circle_b) {
 
    unsigned i;
-   struct point point;
 
    // for all points in cell b
    for (i = 0; i < cell_b.num_corners; ++i) {
-
-      point.lon = cell_b.coordinates_x[i];
-      point.lat = cell_b.coordinates_y[i];
    
-      if (yac_point_in_cell2(point, cell_b.coordinates_xyz + i * 3,
-                             cell_a, circle_a))
+      if (yac_point_in_cell2(cell_b.coordinates_xyz + i * 3, cell_a, circle_a))
          return 1;
    }
 

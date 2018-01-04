@@ -1448,21 +1448,18 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
      if ( weight_provenance[n].master_rank == comm_rank ) {
 
-        struct point tgt_point;
-        tgt_point.lon = user_data->x_coordinates[n];
-        tgt_point.lat = user_data->y_coordinates[n];
-
         if ( allow_extrapolation )
            i = 0;
         else {
 
            double tgt_coords[3];
 
-           LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+           LLtoXYZ(user_data->x_coordinates[n], user_data->y_coordinates[n],
+                   tgt_coords);
 
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
-              if ( yac_point_in_cell(tgt_point, tgt_coords,
-                                     weight_provenance[n].overlaps[i].SourceCell) )
+              if (yac_point_in_cell(
+                    tgt_coords, weight_provenance[n].overlaps[i].SourceCell) )
                  break;
         }
 
@@ -1470,7 +1467,8 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
         if (weight_provenance[n].target_cell_id == 17418) {
           printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
           double tgt_coords[3];
-          LLtoXYZ(tgt_point.lon, tgt_point.lat, tgt_coords);
+           LLtoXYZ(user_data->x_coordinates[n], user_data->y_coordinates[n],
+                   tgt_coords);
           struct source_search_results const * source_target_relation =
             yac_get_search_results_for_tgt_cell(
               method_patch->search, weight_provenance[n].target_cell_id);
@@ -1482,12 +1480,13 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
             source_target_relation->local_tgt_cell_id, &tgt_cell);
           print_grid_cell(stderr, tgt_cell, "target cell");
           yac_free_grid_cell(&tgt_cell);
-          printf("MoHa: point %.16f %.16f\n", tgt_point.lon, tgt_point.lat);
+          printf("MoHa: point %.16f %.16f\n", user_data->x_coordinates[n],
+                 user_data->y_coordinates[n]);
           for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
             print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
             printf("MoHa: %d: %d %d\n", i,
                    weight_provenance[n].overlaps[i].global_cell_id,
-                   yac_point_in_cell(tgt_point, tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
+                   yac_point_in_cell(tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
           }
         }
 #endif
