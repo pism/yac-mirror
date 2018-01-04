@@ -1632,17 +1632,18 @@ void global_search_bcast_extents_cont_callback(
   struct global_search * search = search_data->search;
   struct communicator * comm = search->comm;
 
+  unsigned remote_domain_size = search->remote_domain_size;
   unsigned * extent_buffer_sizes =
-    malloc(search->remote_domain_size * sizeof(*(extent_buffer_sizes)));
+    malloc(remote_domain_size * sizeof(*(extent_buffer_sizes)));
 
   int position = 0;
 
   yac_comm_unpack(msg.buffer, msg.count, &position, extent_buffer_sizes,
-                  search->remote_domain_size, COMM_UINT, domain_comm);
+                  remote_domain_size, COMM_UINT, domain_comm);
 
   unsigned total_extent_buffer_sizes = 0;
 
-  for (unsigned i = 0; i < search->remote_domain_size; ++i)
+  for (size_t i = 0; i < remote_domain_size; ++i)
     total_extent_buffer_sizes += extent_buffer_sizes[i];
 
   double * extent_buffer =
@@ -1654,11 +1655,11 @@ void global_search_bcast_extents_cont_callback(
   double * extent_buffer_p = extent_buffer;
 
   unsigned * tgt_rank_indices =
-    malloc(search->remote_domain_size * sizeof(*tgt_rank_indices));
+    malloc(remote_domain_size * sizeof(*tgt_rank_indices));
 
   unsigned num_target_requests = 0;
 
-  for (unsigned i = 0; i < search->remote_domain_size; ++i) {
+  for (size_t i = 0; i < remote_domain_size; ++i) {
 
     unsigned num_remote_extents = extent_buffer_sizes[i] / 4;
 
