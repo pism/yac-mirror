@@ -72,13 +72,19 @@ AS_IF([test x"$enable_MPI" = xyes],
    AC_ARG_WITH([mpi-pack-external],
      [AS_HELP_STRING([--without-mpi-pack-external],
         [use MPI_Pack (not guaranteed to work) instead of MPI_Pack_external @<:@default: yes, use MPI_Pack_external@:>@])],,[with_mpi_pack_external=yes])
-   AS_IF([test x"$with_mpi_pack_external" = xyes],,
+   AS_IF([test x"$with_mpi_pack_external" != xyes],
      [CPPFLAGS="${CPPFLAGS+$CPPFLAGS }-DWITHOUT_PACK_EXTERNAL"])
    ACX_MPI_DEFECTS(,,
-     [ACX_MPI_DEFECTS_DOCUMENT
-      AS_CASE(["$acx_subtestname"],[test_mpi_pack_external_*],[AC_MSG_FAILURE])
-      AS_IF([test "$with_regard_for_quality" != no],
-        [AC_MSG_FAILURE([test for known defect $subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])])])
+     [AS_CASE(["$CPPFLAGS$acx_subtestname"],
+        [*-DWITHOUT_PACK_EXTERNAL*test_mpi_pack_external_*],
+        [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+           [acx_mpi_defects_result='error (work-around active)'])],
+        [AS_IF([test "$with_regard_for_quality" != no],
+           [AC_MSG_RESULT([$acx_mpi_defects_result])
+            ACX_MPI_DEFECTS_DOCUMENT
+            AC_MSG_FAILURE([test for known defect $acx_subtestname failed, re-configure with --without-regard-for-quality in case you must use the given MPI implementation, but some tests might fail])],
+           [AS_IF([test x"$acx_mpi_defects_result" = xerror],
+              [acx_mpi_defects_result='error (suppressed)'])])])])
 AS_IF([test "x$MPI_LAUNCH" = xtrue],
   [AC_MSG_WARN([MPI launch command unavailable])])
 FCFLAGS=$saved_FCFLAGS

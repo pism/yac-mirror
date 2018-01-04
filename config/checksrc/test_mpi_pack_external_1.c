@@ -40,7 +40,6 @@ int main(int argc, char **argv) {
   }
   MPI_Aint position = 0;
 
-#ifndef WITHOUT_PACK_EXTERNAL
 #define BUG
 #ifdef BUG
   mpi_err_handler(MPI_Pack_external(datarep, uint_data, UINT_COUNT,
@@ -57,7 +56,6 @@ int main(int argc, char **argv) {
                                     MPI_UNSIGNED, pack_buffer, pack_size,
                                     &position), MPI_COMM_WORLD);
 #endif // NO_BUG
-#endif // WITHOUT_PACK_EXTERNAL
 
   free(pack_buffer);
   free(dble_data);

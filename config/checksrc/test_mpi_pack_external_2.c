@@ -12,8 +12,6 @@ int main(void) {
 
   MPI_Init(NULL, NULL);
 
-#ifndef WITHOUT_PACK_EXTERNAL
-
   int send_data[2] = {93184, -9023};
   int recv_data[2];
 
@@ -34,8 +32,6 @@ int main(void) {
 
   if ((send_data[0] != recv_data[0]) || (send_data[1] != recv_data[1]))
     exit_code = EXIT_FAILURE;
-
-#endif // WITHOUT_PACK_EXTERNAL
 
   MPI_Finalize();
 
