@@ -4,7 +4,7 @@
 
 static void mpi_err_handler(int error_code, MPI_Comm comm);
 
-char const * datarep = "external32";
+static const char datarep[] = "external32";
 
 int main(void) {
 
