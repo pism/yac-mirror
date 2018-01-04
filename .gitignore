@@ -11,7 +11,7 @@ doxygen_sqlite3.db
 /aclocal.m4
 /build
 /configure
-/config
+/config/*
 !/config/checksrc
 !/config/checkdoc
 config.h
