@@ -166,3 +166,5 @@ yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
 EXTRA_DIST = \
 	xml/interpolation.xml
 
+clean-local:
+	-rm -f *.$(FCMODEXT) i.*.L

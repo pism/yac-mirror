@@ -402,3 +402,6 @@ test_dummy_coupling.$(OBJEXT): utest.$(OBJEXT)
 test_dummy_coupling_x_LDADD = $(FCLDADD)
 
 AUTOMAKE_OPTIONS = color-tests
+
+clean-local:
+	-rm -f *.$(FCMODEXT) i.*.L
