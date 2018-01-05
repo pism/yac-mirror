@@ -69,6 +69,8 @@ LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
                        M, N, NRHS, A, LDA, B, LDB);
 }
 
+#if 0
+/* FIXME: doesn't work for ATLAS, work-around needed */
 static int
 LAPACKE_dgelsd_work(int matrix_order, int M, int N,
                    int NRHS, double *A, int LDA, double *B, int LDB,
@@ -78,6 +80,7 @@ LAPACKE_dgelsd_work(int matrix_order, int M, int N,
   return clapack_dgelsd((enum CBLAS_LAYOUT)matrix_order,
                        M, N, NRHS, A, LDA, B, LDB);
 }
+#endif
 
 static int
 LAPACKE_dgesv(int matrix_order, int N, int NRHS,
@@ -108,6 +111,9 @@ LAPACKE_dgetri_work(int matrix_order, int N, double *A,
                         N, A, LDA, IPIV);
 }
 
+
+#if 0
+/* FIXME: doesn't work for ATLAS, work-around needed */
 static int
 LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
                      double* A, int LDA, int* IPIV,
@@ -118,7 +124,10 @@ LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
                         (enum CBLAS_UPLO)uplo,
                          N, A, LDA, IPIV);
 }
+#endif
 
+#if 0
+/* FIXME: doesn't work for ATLAS, work-around needed */
 static int
 LAPACKE_dsytri( int matrix_order, char uplo, int N,
                 double* A, int LDA, int* IPIV)
@@ -128,7 +137,7 @@ LAPACKE_dsytri( int matrix_order, char uplo, int N,
                         (enum CBLAS_UPLO)uplo,
                         N, A, LDA, IPIV);
 }
-
+#endif
 
 #  else
 #    include "cfortran.h"
