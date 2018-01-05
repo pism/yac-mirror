@@ -205,7 +205,7 @@ AC_ARG_WITH([lapacke],
   [with_lapacke=auto])
 AS_IF([test $with_lapacke = yes -o $with_lapacke = auto],
   [ACX_C_PACKAGE([lapack],[lapacke.h],,,,[LAPACKE_dgels_work],[lapacke lapack essl],
-     [[-llapack],[-lessl]],,
+     [[-llapack],[-lessl],[-pgf90libs]],,
      [AC_MSG_NOTICE([cannot link LAPACK library with C interface])])])
 
 AC_ARG_WITH([mkl-lapacke],
