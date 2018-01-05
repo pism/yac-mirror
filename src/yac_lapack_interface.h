@@ -64,8 +64,8 @@ LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
                    double *work, int lwork)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgels((enum CBLAS_LAYOUT)matrix_order,
-                       (enum CBLAS_TRANSPOSE)trans,
+  enum CBLAS_TRANSPOSE transpose = trans == 'N' ? CblasNoTrans : CblasTrans;
+  return clapack_dgels((enum CBLAS_LAYOUT)matrix_order, transpose,
                        M, N, NRHS, A, LDA, B, LDB);
 }
 
