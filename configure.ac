@@ -236,7 +236,11 @@ AS_IF([test x"$have_mkl_c_bindings" = xyes],
   [test x"$have_clapack_c_bindings" = xyes],
   [LAPACK_C_LIB=$CLAPACK_C_LIB
    LAPACK_C_INCLUDE=$CLAPACK_C_INCLUDE
-   AC_DEFINE([HAVE_CLAPACK],[1],[Make use of ATLAS CLAPACK interface])],
+   AC_DEFINE([HAVE_CLAPACK],[1],[Make use of ATLAS CLAPACK interface])
+   AC_CHECK_DECL([CBLAS_LAYOUT],,[AC_DEFINE([YAC_CBLAS_ENUM_TYPEDEF_MISSING],[1],
+     [use older enum declaration for CBLAS_LAYOUT, CBLAS_TRANSPOSE and CBLAS_UPLO])],[AC_INCLUDES_DEFAULT
+[@%:@include <clapack.h>]])
+  ],
   [ACX_FORTRAN_PACKAGE([lapack],,,,,
      [dgels],[lapack essl],,,
      [AC_MSG_FAILURE([LAPACK function dgels is required but dnl
