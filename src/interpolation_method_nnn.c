@@ -1100,12 +1100,14 @@ do_search_continue_nnn_2(void * user_data,
    data->search_data.num_tgt_points_to_interpolate =
       num_tgt_points_to_interpolate;
 
-   double * tgt_coordinates_x = data->coordinates_x;
-   double * tgt_coordinates_y = data->coordinates_y;
+   double * tgt_coordinates_xyz =
+      malloc(3 * num_tgt_points_to_interpolate * sizeof(*tgt_coordinates_xyz));
    int * global_tgt_ids = data->global_ids;
+   struct tgt_point_search_data * tgt_point_data =
+      data->search_data.tgt_point_data;
    for (size_t i = 0; i < num_tgt_points_to_interpolate; ++i) {
-      tgt_coordinates_x[i] = data->search_data.tgt_point_data[i].coordinate_x;
-      tgt_coordinates_y[i] = data->search_data.tgt_point_data[i].coordinate_y;
+      LLtoXYZ(tgt_point_data[i].coordinate_x, tgt_point_data[i].coordinate_y,
+              tgt_coordinates_xyz + 3 * i);
       global_tgt_ids[i] = data->search_data.tgt_point_data[i].global_id;
    }
 
@@ -1114,8 +1116,9 @@ do_search_continue_nnn_2(void * user_data,
    //-------------------------------------------------------------
    yac_nnn_search_do_search(
       method_nnn->nnn_search, method_nnn->n, num_tgt_points_to_interpolate,
-      tgt_coordinates_x, tgt_coordinates_y, global_tgt_ids, data,
-      finish_nnn_callback);
+      tgt_coordinates_xyz, global_tgt_ids, data, finish_nnn_callback);
+
+   free(tgt_coordinates_xyz);
 }
 
 /**

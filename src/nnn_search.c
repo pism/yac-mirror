@@ -367,18 +367,15 @@ compare_request_points(const void * a, const void * b) {
 }
 
 static struct request_point * generate_request_points(
-  unsigned nnn, size_t num_points, double * coordinates_x,
-  double * coordinates_y, int * global_ids, int ** reorder_idx) {
+  unsigned nnn, size_t num_points, double * coordinates_xyz, int * global_ids,
+  int ** reorder_idx) {
 
   struct request_point * request_points =
     malloc(num_points * sizeof(*request_points));
 
-  for (size_t i = 0; i < (size_t)num_points; ++i) {
-    double coordinate_xyz[3];
-    LLtoXYZ(coordinates_x[i], coordinates_y[i], &(coordinate_xyz[0]));
+  for (size_t i = 0; i < num_points; ++i)
     init_request_point(
-      request_points+i, nnn, &(coordinate_xyz[0]), global_ids[i], -1.0);
-  }
+      request_points+i, nnn, coordinates_xyz + 3 * i, global_ids[i], -1.0);
 
   int sort_flag = 0;
   for (size_t i = 1; i < num_points; ++i)
@@ -1238,11 +1235,10 @@ static void set_up_recv_results_or_search_request_callback(
 }
 
 void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
-  size_t num_points, double * coordinates_x, double * coordinates_y,
-  int * global_ids, void * user_data,
-  void (*callback)(void * user_data, struct request_point*)) {
+  size_t num_points, double * coordinates_xyz, int * global_ids,
+  void * user_data, void (*callback)(void * user_data, struct request_point*)) {
 
-  if ((coordinates_x == NULL || coordinates_y == NULL) && (num_points > 0))
+  if ((coordinates_xyz == NULL) && (num_points > 0))
     yac_internal_abort_message(
       "ERROR(yac_nnn_search_do_search): missing point coordinates",
       __FILE__, __LINE__);
@@ -1253,7 +1249,7 @@ void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
   search_data->search = search;
   search_data->request_points =
     generate_request_points(
-      n, (size_t)num_points, coordinates_x, coordinates_y, global_ids,
+      n, (size_t)num_points, coordinates_xyz, global_ids,
       &(search_data->reorder_idx));
   search_data->n = (size_t)n;
   search_data->num_points = (size_t)num_points;

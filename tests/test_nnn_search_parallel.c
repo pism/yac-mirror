@@ -234,8 +234,8 @@ struct nnn_test_user_data {
 };
 
 struct request_point * generate_ref_request_points(
-  int * global_ids, double * coordinates_x, double * coordinates_y,
-  size_t num_points, unsigned n, unsigned my_rank);
+  int * global_ids, double * coordinates_xyz, size_t num_points, unsigned n,
+  unsigned my_rank);
 
 int main (void) {
 
@@ -398,26 +398,24 @@ int main (void) {
         4.75,4.75,4.75,4.75,4.75,4.75,4.75,
         5.75,5.75,5.75,5.75,5.75,5.75,5.75,
         6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
+    double coordinates_xyz[NUM_PROCS][49][3];
 
     size_t num_points = sizeof(global_ids[0]) / sizeof(global_ids[0][0]);
-    for (size_t rank = 0; rank < NUM_PROCS; ++rank) {
-      for (size_t i = 0; i < num_points; ++i) {
-        coordinates_x[rank][i] *= rad;
-        coordinates_y[rank][i] *= rad;
-      }
-    }
+    for (size_t rank = 0; rank < NUM_PROCS; ++rank)
+      for (size_t i = 0; i < num_points; ++i)
+        LLtoXYZ(coordinates_x[rank][i]*rad, coordinates_y[rank][i]*rad,
+                &(coordinates_xyz[rank][i][0]));
     unsigned n = 1;
     struct nnn_test_user_data data =
       {.num_points = num_points,
        .ref_request_points =
          generate_ref_request_points(
-           &(global_ids[my_rank][0]), &(coordinates_x[my_rank][0]),
-           &(coordinates_y[my_rank][0]), num_points, n, my_rank)};
+           &(global_ids[my_rank][0]), &(coordinates_xyz[my_rank][0][0]),
+           num_points, n, my_rank)};
 
     yac_nnn_search_do_search(
-      search, n, data.num_points, &(coordinates_x[my_rank][0]),
-      &(coordinates_y[my_rank][0]), &(global_ids[my_rank][0]),
-      (void*)(&data), nnn_finish_callback);
+      search, n, data.num_points, &(coordinates_xyz[my_rank][0][0]),
+      &(global_ids[my_rank][0]), (void*)(&data), nnn_finish_callback);
 
     yac_nnn_search_wait(search);
 
@@ -531,8 +529,8 @@ compare_results(const void * a, const void * b) {
 }
 
 struct request_point * generate_ref_request_points (
-  int * global_ids, double * point_coordinates_x, double * point_coordinates_y,
-  size_t num_points, unsigned n, unsigned my_rank) {
+  int * global_ids, double * point_coordinates_xyz, size_t num_points,
+  unsigned n, unsigned my_rank) {
 
   struct grid_vertex * vertices;
   {
@@ -584,23 +582,13 @@ struct request_point * generate_ref_request_points (
   unsigned * local_point_ids = NULL;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
-  {
-    double * point_coordinates_xyz =
-      malloc(3 * num_points * sizeof(*point_coordinates_xyz));
 
-    for (size_t i = 0; i < num_points; ++i)
-      LLtoXYZ(point_coordinates_x[i], point_coordinates_y[i],
-              point_coordinates_xyz + 3 * i);
-
-    size_t cos_angles_array_size = 0;
-    size_t local_point_ids_array_size = 0;
-    yac_point_sphere_part_search_NNN(
-      search, num_points, point_coordinates_xyz, n, &cos_angles,
-      &cos_angles_array_size, &local_point_ids, &local_point_ids_array_size,
-      num_local_point_ids);
-
-    free(point_coordinates_xyz);
-  }
+  size_t cos_angles_array_size = 0;
+  size_t local_point_ids_array_size = 0;
+  yac_point_sphere_part_search_NNN(
+    search, num_points, point_coordinates_xyz, n, &cos_angles,
+    &cos_angles_array_size, &local_point_ids, &local_point_ids_array_size,
+    num_local_point_ids);
 
   struct request_point * request_points =
     malloc(num_points * sizeof(*request_points));
@@ -609,8 +597,9 @@ struct request_point * generate_ref_request_points (
     unsigned num_found_points = MIN(n, num_local_point_ids[i]);
 
     request_points[i].global_id = global_ids[i];
-    LLtoXYZ(point_coordinates_x[i], point_coordinates_y[i],
-            &(request_points[i].coordinate_xyz[0]));
+    request_points[i].coordinate_xyz[0] = point_coordinates_xyz[3*i+0];
+    request_points[i].coordinate_xyz[1] = point_coordinates_xyz[3*i+1];
+    request_points[i].coordinate_xyz[2] = point_coordinates_xyz[3*i+2];
     request_points[i].results =
       malloc(num_local_point_ids[i] * sizeof(*(request_points[i].results)));
     for (size_t j = 0; j < num_local_point_ids[i]; ++j, ++k) {
