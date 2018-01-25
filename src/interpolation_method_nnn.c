@@ -530,7 +530,6 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
-
    unsigned points_idx =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->points_idx;
    unsigned num_interpolated_points = data->num_interpolated_points[0];
@@ -538,7 +537,7 @@ generate_interpolation_plan_1nn(struct intermediate_method_data * data) {
       data->search_data.tgt_point_data;
    struct interpolation_method_data_request * data_request =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->
-         data_request[0];
+         data_request[0] + points_idx;
    unsigned num_pointsets =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->
          num_pointsets;
@@ -605,7 +604,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
       data->search_data.tgt_point_data;
    struct interpolation_method_data_request * data_request =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->
-         data_request[0];
+         data_request[0] + points_idx;
    unsigned num_pointsets =
       ((struct interpolation_method_nnn*)(data->method_stack[0]))->
          num_pointsets;
