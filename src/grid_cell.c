@@ -179,6 +179,64 @@ void yac_triangulate_cell(
   }
 }
 
+void yac_triangulate_cell_indices(
+  unsigned const * cell_indices, unsigned num_corners, unsigned start_corner,
+  unsigned * triangle_indices) {
+
+  switch (num_corners) {
+    case(0):
+    case(1):
+    case(2):
+      yac_internal_abort_message(
+        "ERROR(yac_triangulate_cell_indices): number < 3", __FILE__, __LINE__ );
+      break;
+    case(3):
+
+      if (start_corner == 0) {
+        memcpy(triangle_indices, cell_indices, 3 * sizeof(*cell_indices));
+        return;
+      }
+
+      triangle_indices[0] = cell_indices[(start_corner + 0)%3];
+      triangle_indices[1] = cell_indices[(start_corner + 1)%3];
+      triangle_indices[2] = cell_indices[(start_corner + 2)%3];
+      return;
+    case(4): {
+      triangle_indices[0] = cell_indices[start_corner];
+      triangle_indices[1] = cell_indices[(start_corner + 1)%4];
+      triangle_indices[2] = cell_indices[(start_corner + 2)%4];
+      triangle_indices[3] = cell_indices[(start_corner + 2)%4];
+      triangle_indices[4] = cell_indices[(start_corner + 3)%4];
+      triangle_indices[5] = cell_indices[start_corner];
+      return;
+    }
+    case(6): {
+      triangle_indices[ 0] = cell_indices[start_corner];
+      triangle_indices[ 1] = cell_indices[(start_corner + 1)%6];
+      triangle_indices[ 2] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[ 3] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[ 4] = cell_indices[(start_corner + 3)%6];
+      triangle_indices[ 5] = cell_indices[(start_corner + 4)%6];
+      triangle_indices[ 6] = cell_indices[(start_corner + 4)%6];
+      triangle_indices[ 7] = cell_indices[(start_corner + 5)%6];
+      triangle_indices[ 8] = cell_indices[start_corner];
+      triangle_indices[ 9] = cell_indices[start_corner];
+      triangle_indices[10] = cell_indices[(start_corner + 2)%6];
+      triangle_indices[11] = cell_indices[(start_corner + 4)%6];
+      return;
+    }
+    case(5):
+    default:
+
+      for (size_t i = 0; i < num_corners-2; ++i) {
+        triangle_indices[3*i+0] = cell_indices[start_corner];
+        triangle_indices[3*i+1] = cell_indices[(start_corner + i + 1)%num_corners];
+        triangle_indices[3*i+2] = cell_indices[(start_corner + i + 2)%num_corners];
+      }
+      return;
+  }
+}
+
 #ifdef YAC_DEBUG_GRID_CELL
 void print_grid_cell(FILE * stream, struct grid_cell cell, char * name) {
 

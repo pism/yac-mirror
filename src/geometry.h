@@ -759,4 +759,20 @@ int yac_do_intersect (struct edge edge_a, double a[3], double b[3],
 void yac_triangulate_cell(
   struct grid_cell cell, unsigned start_corner, struct grid_cell * triangles);
 
+/**
+ * splits given indices of a cell into triangles
+ * @param[in] cell_indices cell indices to be triangulated
+ * @param[in] num_corners  number of corners of the cell
+ * @param[in] start_corner start algorithm at corner with this index
+ *                         (0 <= start_corner < n; with n being number of cell
+ *                          corners)
+ * @param[out] triangle_indices triangle indices that are the result of the
+ *                              triangulation
+ * @remark the user needs to provide provide an array of size 3*(num_corners-2)
+ *         for the argument triangle_indices
+ */
+void yac_triangulate_cell_indices(
+  unsigned const * cell_indices, unsigned num_corners, unsigned start_corner,
+  unsigned * triangle_indices);
+
 #endif // GEOMETRY_H
