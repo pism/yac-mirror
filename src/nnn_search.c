@@ -96,7 +96,7 @@ struct nnn_search_data {
 
   struct nnn_search * search;
 
-  struct request_point * request_points;;
+  struct request_point * request_points;
 
   void (*finish_callback)(void *, struct request_point*);
   void * finish_user_data;
