@@ -101,8 +101,6 @@ struct interpolation_method_nnn {
    struct interpolation_method_data_request ** data_request;
    struct interpolation_method_nnn_tags tags;
    unsigned use_source_mask;
-   unsigned num_domain_neighbours;            //!< number of neighbour processes
-   unsigned * domain_neighbour_ranks;         //!< ranks of all neighbour processes
    struct nnn_search * nnn_search;
 };
 
@@ -923,10 +921,6 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
                         comm, finish_nnn_interpolation_cont, data);
 }
 
-static int compare_uint (const void * a, const void * b) {
-  return ( *(unsigned*)a - *(unsigned*)b );
-}
-
 //! constructor for a nearest neighbour interpolation method
 struct interpolation_method *
 yac_new_interpolation_method_nnn_mask(struct global_search * search,
@@ -966,10 +960,6 @@ yac_new_interpolation_method_nnn_mask(struct global_search * search,
    method->n = n;
    method->points_idx = points_idx;
    method->use_source_mask = use_source_mask;
-   yac_get_domain_neighbours(*domain, CELL, &(method->domain_neighbour_ranks),
-                             &(method->num_domain_neighbours));
-   qsort(method->domain_neighbour_ranks, method->num_domain_neighbours,
-         sizeof(*(method->domain_neighbour_ranks)), compare_uint);
 
    yac_init_interpolation_method((struct interpolation_method *)method, search);
 
@@ -1283,8 +1273,6 @@ enddef_interpolation_method_nnn(struct interpolation_method ** method) {
          yac_comm_wait(domain_comm, method_nnn->tags.exchange_results[0]) ||
          yac_comm_wait(domain_comm, method_nnn->tags.exchange_results[1]) ||
          yac_nnn_search_wait(method_nnn->nnn_search));
-
-   free(method_nnn->domain_neighbour_ranks);
 
    if (method[1] != NULL) method[1]->vtable->enddef(method + 1);
 }
