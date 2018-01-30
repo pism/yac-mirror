@@ -110,6 +110,7 @@ struct grid_vtable {
    void (*pack_grid)(struct grid *, double **, unsigned, unsigned *, unsigned *,
                      unsigned **, unsigned, unsigned *, unsigned *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
+   int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
    void (*delete)(struct grid *);
 };
 
@@ -485,6 +486,16 @@ struct grid * yac_unpack_grid(double * dble_buf, unsigned * dble_buf_data_size,
  *         \ref yac_delete_grid
  */
 struct grid_search * yac_get_grid_search(struct grid * grid);
+
+/**
+ * checks whether a given cell of a grid contains at least one edge that is not
+ * a great circle
+ * @param[in] grid
+ * @param[in] local_cell_id local id of the cell that is to be checked
+ * @return 0 if the edges of cell are all great circles
+ */
+int yac_grid_cell_contains_non_gc_edge(
+  struct grid * grid, unsigned local_cell_id);
 
 /**
  * frees all memory associated with the given %grid (memory objects provided

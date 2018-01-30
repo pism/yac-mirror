@@ -104,6 +104,7 @@ static void pack_grid_unstruct(struct grid * grid, double ** dble_buf,
                                unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                                unsigned * uint_buf_size);
 static struct grid_search * get_grid_search_unstruct(struct grid * grid);
+static int cell_contains_non_gc_edge_unstruct(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_unstruct(struct grid * grid);
 
 static struct grid_vtable unstruct_grid_vtable = {
@@ -146,6 +147,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .generate_subgrid            = generate_subgrid_unstruct,
    .pack_grid                   = pack_grid_unstruct,
    .get_grid_search             = get_grid_search_unstruct,
+   .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_unstruct,
    .delete                      = delete_grid_unstruct
 };
 
@@ -1835,6 +1837,11 @@ static struct grid_search * get_grid_search_unstruct(struct grid * grid) {
       unstruct_grid->grid_search = yac_sphere_part_search_new(grid);
 
    return unstruct_grid->grid_search;
+}
+
+static int cell_contains_non_gc_edge_unstruct(
+  struct grid * grid, unsigned local_cell_id) {
+  return 0;
 }
 
 void yac_unstruct_grid_set_cell_to_vertex_by_user(

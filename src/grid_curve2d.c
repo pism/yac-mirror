@@ -107,6 +107,7 @@ static void pack_grid_curve2d(struct grid * grid, double ** dble_buf,
                               unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                               unsigned * uint_buf_size);
 static struct grid_search * get_grid_search_curve2d(struct grid * grid);
+static int cell_contains_non_gc_edge_curve2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_curve2d(struct grid * grid);
 
 static struct grid_vtable curve2d_grid_vtable = {
@@ -149,6 +150,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .generate_subgrid            = generate_subgrid_curve2d,
    .pack_grid                   = pack_grid_curve2d,
    .get_grid_search             = get_grid_search_curve2d,
+   .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_curve2d,
    .delete                      = delete_grid_curve2d
 };
 
@@ -1024,4 +1026,9 @@ static struct grid_search * get_grid_search_curve2d(struct grid * grid) {
       curve2d_grid->grid_search = yac_sphere_part_search_new(grid);
 
    return curve2d_grid->grid_search;
+}
+
+static int cell_contains_non_gc_edge_curve2d(
+  struct grid * grid, unsigned local_cell_id) {
+  return 0;
 }

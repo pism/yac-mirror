@@ -106,6 +106,7 @@ static void pack_grid_reg2d(struct grid * grid, double ** dble_buf,
                             unsigned uint_buf_offset, unsigned * uint_buf_data_size,
                             unsigned * uint_buf_size);
 static struct grid_search * get_grid_search_reg2d(struct grid * grid);
+static int cell_contains_non_gc_edge_reg2d(struct grid * grid, unsigned local_cell_id);
 static void delete_grid_reg2d(struct grid * grid);
 
 static struct grid_vtable reg2d_grid_vtable = {
@@ -148,6 +149,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .generate_subgrid            = generate_subgrid_reg2d,
    .pack_grid                   = pack_grid_reg2d,
    .get_grid_search             = get_grid_search_reg2d,
+   .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_reg2d,
    .delete                      = delete_grid_reg2d
 };
 
@@ -1139,6 +1141,12 @@ struct grid * yac_reg2d_grid_new(double * coordinates_x, double * coordinates_y,
    }
 
    return (struct grid *) reg2d_grid;
+}
+
+static int cell_contains_non_gc_edge_reg2d(
+  struct grid * grid, unsigned local_cell_id) {
+
+  return 1;
 }
 
 static struct grid_search * get_grid_search_reg2d(struct grid * grid) {

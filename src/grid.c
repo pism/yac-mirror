@@ -522,6 +522,19 @@ struct grid_search * yac_get_grid_search(struct grid * grid) {
    return NULL;
 }
 
+int yac_grid_cell_contains_non_gc_edge(
+  struct grid * grid, unsigned local_cell_id) {
+
+   if (grid->vtable->cell_contains_non_gc_edge != NULL)
+      return grid->vtable->cell_contains_non_gc_edge(grid, local_cell_id);
+   else
+      yac_internal_abort_message(
+        "ERROR: missing implementation for cell_contains_non_gc_edge",
+        __FILE__, __LINE__ );
+
+   return 0;
+}
+
 void yac_delete_grid(struct grid * grid) {
 
    if (grid == NULL)
