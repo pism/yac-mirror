@@ -182,14 +182,14 @@ int main (void) {
       struct interpolation_method * method_1nn, * method_3nn, * method_4nn;
 
       method_1nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 0, 1, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 0, 1, 0);
       method_3nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 0, 3, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 0, 3, 0);
       method_4nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 0, 4, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 0, 4, 0);
 
       //----------
       // do search
@@ -421,14 +421,14 @@ int main (void) {
       struct interpolation_method * method_1nn, * method_3nn, * method_4nn;
 
       method_1nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 1, 1, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 1, 1, 0);
       method_3nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 1, 2, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 1, 2, 0);
       method_4nn =
-        yac_new_interpolation_method_nnn(search[0], &l_domain_p1, "nnn stack",
-                                     points_set, NULL, 1, 1, 4, 0);
+        yac_new_interpolation_method_nnn(
+          search[0], &l_domain_p1, "nnn stack", points_set, 1, 1, 4, 0);
 
       //----------
       // do search
@@ -669,8 +669,9 @@ int main (void) {
       struct interpolation_method * method_1nn;
 
       method_1nn =
-        yac_new_interpolation_method_nnn_mask(search[0], &l_domain_src, "nnn stack",
-                                          points_set, mask_set, 1, 0, 1, 0, 1);
+        yac_new_interpolation_method_nnn_mask(
+          search[0], &l_domain_src, "nnn stack", points_set, mask_set,
+          1, 0, 1, 0, 1);
 
       //----------
       // do search
@@ -933,14 +934,14 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 1, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
          method_3nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 3, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 3, 0);
          method_4nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 4, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 4, 0);
       }
 
       //----------
@@ -1349,14 +1350,14 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 1, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
          method_3nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 3, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 3, 0);
          method_4nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 4, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 4, 0);
       }
 
       //----------
@@ -1744,14 +1745,14 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 1, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
          method_3nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 3, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 3, 0);
          method_21nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 0, 21, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 21, 0);
       }
 
       //----------
@@ -2156,14 +2157,14 @@ int main (void) {
 
       for (i = 0; i < 2; ++i) {
          method_1nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 1, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 1, 1, 0);
          method_3nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 3, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 1, 3, 0);
          method_4nn[i] =
-          yac_new_interpolation_method_nnn(search[i], domain_src+i, "nnn stack",
-                                       points_set[i], NULL, 1, 1, 4, 0);
+          yac_new_interpolation_method_nnn(
+            search[i], domain_src+i, "nnn stack", points_set[i], 1, 1, 4, 0);
       }
 
       //----------
@@ -2539,8 +2540,8 @@ int main (void) {
       struct interpolation_method * method_1nn;
 
       method_1nn =
-         yac_new_interpolation_method_nnn(search[0], &domain_src, "nnn stack",
-                                          &points_set, NULL, 1, 1, 1, 0);
+         yac_new_interpolation_method_nnn(
+          search[0], &domain_src, "nnn stack", &points_set, 1, 1, 1, 0);
 
       //----------
       // do search

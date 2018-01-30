@@ -53,7 +53,6 @@
  * @param[in] domain             %domain of the local process
  * @param[in] stack_name         name of the interpolation stack
  * @param[in] points             points to be used for the weight generation
- * @param[in] masks              mask to be used for the weight generation
  * @param[in] num_pointsets      number of point sets
  * @param[in] distance_weighted  flag to switch on and off weighting by distance
  * @param[in] n                  number of nearest neighbours per target point
@@ -68,7 +67,6 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  struct domain * domain,
                                  char const * stack_name,
                                  struct points *** points,
-                                 struct mask *** masks,
                                  unsigned num_pointsets,
                                  unsigned distance_weighted, unsigned n,
                                  unsigned points_idx);

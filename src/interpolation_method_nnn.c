@@ -1007,15 +1007,14 @@ yac_new_interpolation_method_nnn(struct global_search * search,
                                  struct domain * domain,
                                  char const * stack_name,
                                  struct points *** points,
-                                 struct mask *** masks,
                                  unsigned num_pointsets,
                                  unsigned distance_weighted,
                                  unsigned n, unsigned points_idx) {
 
-   unsigned use_source_mask = 1;
+   unsigned use_source_mask = 0;
 
    return (struct interpolation_method *)yac_new_interpolation_method_nnn_mask(
-      search, domain, stack_name, points, masks, num_pointsets, distance_weighted,
+      search, domain, stack_name, points, NULL, num_pointsets, distance_weighted,
       n, points_idx, use_source_mask);
 }
 

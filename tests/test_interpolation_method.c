@@ -1839,11 +1839,11 @@ int main (void) {
                                                    NULL, 1, 0, 0, 0);
       method_nnn[0] =
         yac_new_interpolation_method_nnn(search[0], &l_domain_p1_src,
-                                         "avg/nnn stack", point_sets[0], NULL,
+                                         "avg/nnn stack", point_sets[0],
                                          1, 0, 4, 0);
       method_nnn[1] =
         yac_new_interpolation_method_nnn(search[1], &l_domain_p2_src,
-                                         "avg/nnn stack", point_sets[1], NULL,
+                                         "avg/nnn stack", point_sets[1],
                                          1, 0, 4, 0);
 
       //----------
