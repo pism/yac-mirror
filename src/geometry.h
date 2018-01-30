@@ -721,6 +721,16 @@ static inline int points_are_identically(double * a, double * b) {
    }
 }
 
+/** normalises a vector */
+static inline void normalise_vector(double v[]) {
+
+   double norm = 1.0 / sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+
+   v[0] *= norm;
+   v[1] *= norm;
+   v[2] *= norm;
+}
+
 /** rotate vector v_in around the given axis by a given angle
  * @param[in] axis axis around which v_in is to rotated
  * @param[in] angle rotation angle

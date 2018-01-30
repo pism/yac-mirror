@@ -126,15 +126,6 @@ struct point_sphere_part_search {
    double * coordinates_xyz;
 };
 
-static void normalise_vector(double v[]) {
-
-   double norm = 1.0 / sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
-
-   v[0] *= norm;
-   v[1] *= norm;
-   v[2] *= norm;
-}
-
 static void init_sphere_part_node(struct sphere_part_node * node) {
 
    node->flags = 0;

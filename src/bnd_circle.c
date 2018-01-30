@@ -105,19 +105,6 @@ double yac_get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
    return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
 }
 
-static void normalise_vector(double v[]) {
-
-   double norm;
-
-   norm = 1.0 / sqrt(v[0]*v[0] +
-                     v[1]*v[1] +
-                     v[2]*v[2]);
-
-   v[0] *= norm;
-   v[1] *= norm;
-   v[2] *= norm;
-}
-
 // computes the circumscribe circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void yac_get_cell_circumscribe_circle_reg_quad(
