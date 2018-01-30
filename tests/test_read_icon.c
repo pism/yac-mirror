@@ -112,29 +112,6 @@ get_grid_cell_data(struct grid * grid, unsigned * cell_data) {
 }
 
 static void
-rotate_vector(double * v, double * axis, double angle, double * out) {
-
-  double t = 1 - cos(angle);
-
-  double R[3][3] = {{axis[0] * axis[0] * t + cos(angle),
-                     axis[0] * axis[1] * t - axis[2] * sin(angle),
-                     axis[0] * axis[2] * t + axis[1] * sin(angle)},
-                    {axis[1] * axis[0] * t + axis[2] * sin(angle),
-                     axis[1] * axis[1] * t + cos(angle),
-                     axis[1] * axis[2] * t - axis[0] * sin(angle)},
-                    {axis[2] * axis[0] * t - axis[1] * sin(angle),
-                     axis[2] * axis[1] * t + axis[0] * sin(angle),
-                     axis[2] * axis[2] * t + cos(angle)}};
-
-  for (unsigned i = 0; i < 3; ++i) {
-    out[i] = 0;
-    for (unsigned j = 0; j < 3; ++j) {
-      out[i] += R[i][j] * v[j];
-    }
-  }
-}
-
-static void
 get_bounding_circle_point_data(struct bounding_circle bnd_circle,
                                unsigned num_points, double * points) {
 
@@ -149,14 +126,14 @@ get_bounding_circle_point_data(struct bounding_circle bnd_circle,
   double start_vector[3];
 
   crossproduct_d(bnd_circle.base_vector, n, temp_vector);
-  rotate_vector(bnd_circle.base_vector, temp_vector, bnd_circle.inc_angle,
-                start_vector);
+  rotate_vector(
+    temp_vector, bnd_circle.inc_angle, bnd_circle.base_vector, start_vector);
 
   double angle = 2.0 * M_PI / (num_points + 1);
 
   for (unsigned i = 0; i < num_points; ++i)
-    rotate_vector(start_vector, bnd_circle.base_vector, angle * (double)i,
-                  points + 3 * i);
+    rotate_vector(
+      bnd_circle.base_vector, angle * (double)i, start_vector, points + 3 * i);
 }
 
 static void

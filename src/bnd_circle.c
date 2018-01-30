@@ -319,38 +319,6 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    bnd_circle->inc_angle = max_angle;
 }
 
-// based on http://inside.mines.edu/~gmurray/ArbitraryAxisRotation/
-static void rotate_vector(double rotated_vector[], double rotation_axis[],
-                          double vector[], double angle) {
-
-   double sin_angle, cos_angle;
-
-   sin_angle = sin(angle);
-   cos_angle = cos(angle);
-
-   double u, v, w;
-
-   u = rotation_axis[0];
-   v = rotation_axis[1];
-   w = rotation_axis[2];
-
-   double x, y, z;
-
-   x = vector[0];
-   y = vector[1];
-   z = vector[2];
-
-   double temp;
-
-   temp = (u*x+v*y+w*z)*(1-cos_angle);
-
-   rotated_vector[0] = u*temp+x*cos_angle+(-w*y+v*z)*sin_angle;
-   rotated_vector[1] = v*temp+y*cos_angle+( w*x-u*z)*sin_angle;
-   rotated_vector[2] = w*temp+z*cos_angle+(-v*x+u*y)*sin_angle;
-
-   normalise_vector(rotated_vector);
-}
-
 static void compute_norm_vector(double norm_vector[], double a[],
                                 double b[]) {
 
@@ -390,8 +358,8 @@ static void merge_bounding_circles(struct bounding_circle * dest_circle,
       angle = (base_vector_angle + circle->inc_angle - dest_circle->inc_angle) * 0.5;
 
       double rotated_vector[3];
-
-      rotate_vector(rotated_vector, norm_vector, dest_circle->base_vector, angle);
+      rotate_vector(norm_vector, angle, dest_circle->base_vector, rotated_vector);
+      normalise_vector(rotated_vector);
 
       dest_circle->inc_angle = MIN((base_vector_angle +
                                     circle->inc_angle +
