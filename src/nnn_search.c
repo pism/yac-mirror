@@ -416,8 +416,7 @@ compare_results(const void * a, const void * b) {
 #define ITERATION_LENGTH (1024)
 
 //! searches in the local data for request points
-static void
-nnn_search_local(struct nnn_search_data * search_data) {
+static void nnn_search_local(struct nnn_search_data * search_data) {
 
   struct nnn_search * search = search_data->search;
   size_t num_points = search_data->num_points;
@@ -431,6 +430,8 @@ nnn_search_local(struct nnn_search_data * search_data) {
 
   double * cos_angles = NULL;
   size_t cos_angles_array_size = 0;
+  double * result_coordinate_xyz = NULL;
+  size_t result_coordinate_xyz_array_size = 0;
   unsigned * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
@@ -478,7 +479,8 @@ nnn_search_local(struct nnn_search_data * search_data) {
     unsigned n = search_data->n;
     yac_point_sphere_part_search_NNN(
       search->non_halo_point_search, curr_num_points, curr_coordinates_xyz,
-      n, &cos_angles, &cos_angles_array_size, &local_point_ids,
+      n, &cos_angles, &cos_angles_array_size, &result_coordinate_xyz,
+      &result_coordinate_xyz_array_size, &local_point_ids,
       &local_point_ids_array_size, num_local_point_ids);
 
     for (size_t j = 0, result_offset = 0; j < curr_num_points; ++j) {
@@ -493,6 +495,12 @@ nnn_search_local(struct nnn_search_data * search_data) {
           unsigned local_id =
             search->non_halo_local_ids[local_point_ids[result_offset]];
           results[k].cos_angle = cos_angles[result_offset];
+          results[k].coordinate_xyz[0] =
+            result_coordinate_xyz[3*result_offset+0];
+          results[k].coordinate_xyz[1] =
+            result_coordinate_xyz[3*result_offset+1];
+          results[k].coordinate_xyz[2] =
+            result_coordinate_xyz[3*result_offset+2];
           results[k].global_id = global_ids.one_sub[local_id];
           results[k].is_local = 1;
           results[k].data.local.local_id = local_id;
@@ -509,6 +517,12 @@ nnn_search_local(struct nnn_search_data * search_data) {
             ++subdomain_id);
           local_id = search->non_halo_local_ids[local_id];
           results[k].cos_angle = cos_angles[result_offset];
+          results[k].coordinate_xyz[0] =
+            result_coordinate_xyz[3*result_offset+0];
+          results[k].coordinate_xyz[1] =
+            result_coordinate_xyz[3*result_offset+1];
+          results[k].coordinate_xyz[2] =
+            result_coordinate_xyz[3*result_offset+2];
           results[k].global_id = global_ids.n_sub[subdomain_id][local_id];
           results[k].is_local = 1;
           results[k].data.local.local_id = local_id;
@@ -531,6 +545,7 @@ nnn_search_local(struct nnn_search_data * search_data) {
 #undef ITERATION_LENGTH
 
   free(local_point_ids);
+  free(result_coordinate_xyz);
   free(cos_angles);
   free(num_local_point_ids);
   if (num_subdomains > 1) free(global_ids.n_sub);
@@ -800,6 +815,9 @@ static void unpack_results(
         buffer, buffer_size, &position, &(result_point.cos_angle), 1, COMM_DBLE,
         comm);
       yac_comm_unpack(
+        buffer, buffer_size, &position, &(result_point.coordinate_xyz[0]), 3,
+        COMM_DBLE, comm);
+      yac_comm_unpack(
         buffer, buffer_size, &position, &(result_point.global_id), 1, COMM_INT,
         comm);
 
@@ -1036,6 +1054,8 @@ pack_and_send_results(struct request_record * records,
   yac_comm_pack(
     &num_remote_ranks, 1, COMM_UINT, buffer, buffer_size, &position, comm);
 
+  buffer_size = position;
+
   // pack the global ids of the request points that may have to be sent to the
   // respective remote process
   for (size_t i = 0; i < num_domain_neighbours; ++i) {
@@ -1056,6 +1076,7 @@ pack_and_send_results(struct request_record * records,
       yac_comm_pack(
         records[i].global_ids, records[i].num_global_ids, COMM_INT, buffer,
         buffer_size, &position, comm);
+    buffer_size = position;
   }
 
   // pack locally found result points
@@ -1071,6 +1092,7 @@ pack_and_send_results(struct request_record * records,
     buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // num_found_points
     buffer_size += yac_comm_pack_size(num_found_points, COMM_INT, comm); // global id
     buffer_size += yac_comm_pack_size(num_found_points, COMM_DBLE, comm); // cos_angle
+    buffer_size += yac_comm_pack_size(3 * num_found_points, COMM_DBLE, comm); // coordinate_xyz
     ENSURE_ARRAY_SIZE(buffer, buffer_array_size, buffer_size);
 
     yac_comm_pack(
@@ -1084,9 +1106,13 @@ pack_and_send_results(struct request_record * records,
         &(curr_request_point->results[j].cos_angle), 1, COMM_DBLE, buffer,
         buffer_size, &position, comm);
       yac_comm_pack(
+        &(curr_request_point->results[j].coordinate_xyz[0]), 3, COMM_DBLE,
+        buffer, buffer_size, &position, comm);
+      yac_comm_pack(
         &(curr_request_point->results[j].global_id), 1, COMM_INT, buffer,
         buffer_size, &position, comm);
     }
+    buffer_size = position;
   }
 
   unsigned header[2] = {RESULTS_MSG_TYPE, buffer_size};
@@ -1173,9 +1199,9 @@ static void receive_search_request_cont_callback(
  * callback routine that receives and processes a forwarded search requests
  */
 static void
-receive_search_request_callback(struct communicator * comm,
-                                struct comm_message msg,
-                                void * user_data) {
+recv_search_request_callback(struct communicator * comm,
+                             struct comm_message msg,
+                             void * user_data) {
 
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
   struct nnn_search * search = search_data->search;
@@ -1211,7 +1237,7 @@ static void recv_results_or_search_request_callback(
       recv_results_callback(comm, temp_msg, user_data);
       break;
     case (1) :
-      receive_search_request_callback(comm, temp_msg, user_data);
+      recv_search_request_callback(comm, temp_msg, user_data);
       break;
     default:
       yac_internal_abort_message(

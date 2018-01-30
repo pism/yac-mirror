@@ -54,6 +54,7 @@
  */
 struct result_point {
   double cos_angle; //!< cosine of angle between the request and result point
+  double coordinate_xyz[3];
   int global_id;    //!< global id of the point
 
   int is_local;    //!< true if the point is available in the local domain

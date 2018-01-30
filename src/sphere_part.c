@@ -710,6 +710,8 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      size_t num_points,
                                      double * coordinates_xyz,
                                      double * cos_angles,
+                                     double ** result_coordinates_xyz,
+                                     size_t * result_coordinates_xyz_array_size,
                                      unsigned ** local_point_ids,
                                      size_t * local_point_ids_array_size,
                                      size_t * num_local_point_ids) {
@@ -825,11 +827,24 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
     ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
                       total_num_local_point_ids + num_overlap_leaf_points);
+    if (result_coordinates_xyz != NULL)
+      ENSURE_ARRAY_SIZE(
+        *result_coordinates_xyz, *result_coordinates_xyz_array_size,
+        3*(total_num_local_point_ids + num_overlap_leaf_points));
 
     for (size_t j = 0; j < num_overlap_leaf_points; ++j) {
       if (cos_distances[j] == max_cos_distance) {
-        (*local_point_ids)[total_num_local_point_ids++] =
+        (*local_point_ids)[total_num_local_point_ids] =
           overlap_leaf_points[j];
+        if (result_coordinates_xyz != NULL) {
+          (*result_coordinates_xyz)[0+total_num_local_point_ids*3] =
+            search->coordinates_xyz[0+overlap_leaf_points[j]*3];
+          (*result_coordinates_xyz)[1+total_num_local_point_ids*3] =
+            search->coordinates_xyz[1+overlap_leaf_points[j]*3];
+          (*result_coordinates_xyz)[2+total_num_local_point_ids*3] =
+            search->coordinates_xyz[2+overlap_leaf_points[j]*3];
+        }
+        total_num_local_point_ids++;
         num_local_point_ids[i]++;
       }
     }
@@ -882,6 +897,8 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       double * coordinates_xyz, unsigned n,
                                       double ** cos_angles,
                                       size_t * cos_angles_array_size,
+                                      double ** result_coordinates_xyz,
+                                      size_t * result_coordinates_xyz_array_size,
                                       unsigned ** local_point_ids,
                                       size_t * local_point_ids_array_size,
                                       size_t * num_local_point_ids) {
@@ -889,10 +906,10 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
   if (n == 1) {
     if (cos_angles != NULL)
       ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size, num_points);
-    yac_point_sphere_part_search_NN(search, num_points, coordinates_xyz,
-                                    (cos_angles!=NULL)?*cos_angles:NULL,
-                                    local_point_ids, local_point_ids_array_size,
-                                    num_local_point_ids);
+    yac_point_sphere_part_search_NN(
+      search, num_points, coordinates_xyz, (cos_angles!=NULL)?*cos_angles:NULL,
+      result_coordinates_xyz, result_coordinates_xyz_array_size,
+      local_point_ids, local_point_ids_array_size, num_local_point_ids);
 
     size_t total_num_local_points = 0;
     for (size_t i = 0; i < num_points; ++i)
@@ -1050,13 +1067,26 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     if (cos_angles != NULL)
       ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size,
                         total_num_local_point_ids + num_overlap_leaf_points);
+    if (result_coordinates_xyz != NULL)
+      ENSURE_ARRAY_SIZE(
+        *result_coordinates_xyz, *result_coordinates_xyz_array_size,
+        3*(total_num_local_point_ids + num_overlap_leaf_points));
 
     for (size_t j = 0; j < num_overlap_leaf_points; ++j) {
       if (cos_distances[j] >= max_cos_distance) {
         if (cos_angles != NULL)
           (*cos_angles)[total_num_local_point_ids] = cos_distances[j];
-        (*local_point_ids)[total_num_local_point_ids++] =
+        (*local_point_ids)[total_num_local_point_ids] =
           overlap_leaf_points[j];
+        if (result_coordinates_xyz != NULL) {
+          (*result_coordinates_xyz)[0+total_num_local_point_ids*3] =
+            search->coordinates_xyz[0+overlap_leaf_points[j]*3];
+          (*result_coordinates_xyz)[1+total_num_local_point_ids*3] =
+            search->coordinates_xyz[1+overlap_leaf_points[j]*3];
+          (*result_coordinates_xyz)[2+total_num_local_point_ids*3] =
+            search->coordinates_xyz[2+overlap_leaf_points[j]*3];
+        }
+        total_num_local_point_ids++;
         num_local_point_ids[i]++;
       }
     }

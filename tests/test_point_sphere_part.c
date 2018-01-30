@@ -91,8 +91,8 @@ void point_sphere_test_NNN(
   size_t * num_local_point_ids, struct distance_index * distances) {
 
   yac_point_sphere_part_search_NNN(
-    search, num_points, xyz_coordinates, n, NULL, NULL, local_point_ids,
-    local_point_ids_array_size, num_local_point_ids);
+    search, num_points, xyz_coordinates, n, NULL, NULL, NULL, NULL,
+    local_point_ids, local_point_ids_array_size, num_local_point_ids);
 
   // check results
   for (size_t j = 0, offset = 0; j < num_points; ++j) {
@@ -202,8 +202,8 @@ void single_point_test() {
     malloc(num_points * sizeof(*num_local_point_ids));
 
   yac_point_sphere_part_search_NN(
-    search, num_points, &(xyz_coordinates[0][0]), NULL, &local_point_ids,
-    &local_point_ids_array_size, num_local_point_ids);
+    search, num_points, &(xyz_coordinates[0][0]), NULL, NULL, NULL,
+    &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
   for (size_t i = 0; i < num_points; ++i)
     if ((num_local_point_ids[i] != 1) || (local_point_ids[i] != 0))
@@ -257,8 +257,8 @@ void empty_branch_test() {
   }
 
   yac_point_sphere_part_search_NN(
-    search, num_points_b, &(xyz_coordinates_b[0][0]), NULL, &local_point_ids,
-    &local_point_ids_array_size, num_local_point_ids);
+    search, num_points_b, &(xyz_coordinates_b[0][0]), NULL, NULL, NULL,
+    &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
     // check results
   for (size_t j = 0, offset = 0; j < num_points_b; ++j) {

@@ -548,7 +548,8 @@ static void search_local(struct search_data * search_data,
               src_coordinates_xyz + 3 * i);
     yac_point_sphere_part_search_NN(
       tgt_points.point_sphere_part, num_src_points, src_coordinates_xyz, NULL,
-      &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+      NULL, NULL, &local_point_ids, &local_point_ids_array_size,
+      num_local_point_ids);
     free(src_coordinates_xyz);
   }
 
