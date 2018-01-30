@@ -816,4 +816,17 @@ void yac_triangulate_cell_indices(
   unsigned const * cell_indices, unsigned num_corners, unsigned start_corner,
   unsigned * triangle_indices);
 
+/**
+ * computes a spherical triangle that contains all given vertices,
+ * the algorithm tries to minimise the size of the triangle
+ * @param[in] vertices vertices that are supposed to be within the triangle
+ * @param[in] num_vertices number of vertices in vertices
+ * @param[out] triangle bounding triangle
+ * @param[in] num_tests with increasing number of tests computation time and
+ *                      chance of smaller bounding triangle increases
+ * @remark num_tests has to be > 0
+ */
+void yac_compute_bnd_triangle(
+  double * vertices, size_t num_vertices, double * triangle, size_t num_tests);
+
 #endif // GEOMETRY_H
