@@ -1093,6 +1093,8 @@ int yac_point_sphere_part_search_bnd_circle_contains_points(
   struct point_sphere_part_search * search,
   struct reduced_bounding_circle circle) {
 
+  if (search == NULL) return 0;
+
   // cos(acos(cos_angle)+PI/2) = sin(acos(cos_angle))
   //                           = sqrt(1-cos_angle*cos_angle)
   return
