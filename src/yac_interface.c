@@ -139,6 +139,8 @@ void yac_cfinalize () {
   current_field_id_size = 0;
   list_of_field_ids = NULL;
 
+  yac_free_couple_config();
+
   for (int i = 0; i < nbr_defined_domains; ++ i) {
     yac_free_domain(list_of_domains[i]);
     free(list_of_domains[i]);
@@ -147,8 +149,6 @@ void yac_cfinalize () {
   nbr_defined_domains = 0;
   current_domains_size = 0;
   list_of_domains = NULL;
-
-  yac_free_couple_config();
 
   for (int i = 0; i < nbr_defined_components; ++i)
     yac_component_delete(list_of_components[i]);
