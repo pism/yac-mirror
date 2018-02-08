@@ -851,7 +851,7 @@ void yac_patch_P0weights ( unsigned num_points, unsigned num_coeff,
      }
   }
 
-#define YAC_VERBOSE_INT_PATCH
+// #define YAC_VERBOSE_INT_PATCH
 #ifdef YAC_VERBOSE_INT_PATCH
   //
   // print out matrix in Matlab format.
