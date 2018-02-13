@@ -2660,6 +2660,7 @@ double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
     LLtoXYZ(src_coord_2d[0], src_coord_2d[1], src_coord_3d);
 
     distances[i] = 1.0 / get_vector_angle(tgt_coord_3d, src_coord_3d);
+    distances[i] *= distances[i];
     distances_sum += distances[i];
   }
 

@@ -656,6 +656,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
             for (unsigned j = 0; j < num_src_per_tgt; ++j) {
                distances[j] = acos(tgt_results[i].results[j].cos_angle);
+               distances[j] *= distances[j];
                distance_sum += 1.0 / distances[j];
             }
 
