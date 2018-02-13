@@ -647,35 +647,41 @@ static void add_point_to_results(
   struct result_point result_point, struct request_point * request_point,
   unsigned n) {
 
-  // if the point is too far
-  if (result_point.cos_angle < request_point->cos_angle) return;
-
-  // if there are no results for the current target points yet
-  if (request_point->num_found_points == 0) {
-    request_point->results[0] = result_point;
-    request_point->num_found_points = 1;
-    if (n == 1) request_point->cos_angle = result_point.cos_angle;
-    return;
-  }
+  unsigned num_found_points = request_point->num_found_points;
+  struct result_point * results = request_point->results;
 
   // check whether point is already in the list
-  for (unsigned i = 0; i < request_point->num_found_points; ++i)
-    if (request_point->results[i].global_id == result_point.global_id) return;
+  for (unsigned i = 0; i < num_found_points; ++i)
+    if (results[i].global_id == result_point.global_id) return;
 
   unsigned i;
-  for (i = MIN(n-1, request_point->num_found_points); i > 0; --i) {
 
-    if (compare_results(request_point->results+i-1, &result_point) > 0)
-      request_point->results[i] = request_point->results[i-1];
+  // if we have not yet enought points
+  if (num_found_points < n) {
+
+    i = num_found_points;
+    num_found_points++;
+    request_point->num_found_points = num_found_points;
+
+  // if the new point is not better than the currently worst
+  } else if (compare_results(results+n-1, &result_point) < 0) {
+    return;
+
+  // we already have enough points and at least the currently worst is to be
+  // replaced
+  } else {
+    i = n - 1;
+  }
+
+  for (; i > 0; --i) {
+    if (compare_results(results+i-1, &result_point) > 0)
+      results[i] = results[i-1];
     else
       break;
   }
 
-  request_point->results[i] = result_point;
-  request_point->num_found_points =
-    MIN(request_point->num_found_points + 1, n);
-  request_point->cos_angle =
-    request_point->results[request_point->num_found_points-1].cos_angle;
+  results[i] = result_point;
+  request_point->cos_angle = results[num_found_points-1].cos_angle;
 }
 
 static int compare_int(const void * a, const void * b) {
