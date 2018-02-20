@@ -1033,34 +1033,19 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
    if (unstruct_grid->cell_to_neigh.num_elements == 0) generate_cell_neigh_dep_unstruct(grid);
    // cell_to_neigh = &(unstruct_grid->cell_to_neigh);
 
-   unsigned i, j, k;
-
-   unsigned * num_corners_per_cell;
-   unsigned num_total_cells;
-   unsigned * cell_corner_dependencies;
-   unsigned size_cell_corner_dependencies;
-   unsigned num_total_cell_corner_dependencies;
-   unsigned const * curr_adjacent_cells;
-   unsigned num_curr_adjacent_cells;
-   unsigned const * adjacent_corners;
-   unsigned num_adjacent_corners;
-   unsigned * edge_to_cell;
-   unsigned * num_cell_per_edge;
-   unsigned size_num_cell_per_edge;
-
-   size_num_cell_per_edge = 0;
-   edge_to_cell = NULL;
-   num_cell_per_edge = NULL;
-
-   num_corners_per_cell = malloc (yac_get_num_grid_corners(grid) *
-                                  sizeof (num_corners_per_cell[0]));
-   num_total_cells = 0;
-   cell_corner_dependencies = NULL;
-   size_cell_corner_dependencies = 0;
-   num_total_cell_corner_dependencies = 0;
+   size_t num_total_cells = 0;
+   unsigned * num_corners_per_cell =
+      calloc (yac_get_num_grid_corners(grid), sizeof (num_corners_per_cell[0]));
+   unsigned * cell_corner_dependencies = NULL;
+   size_t size_cell_corner_dependencies = 0;
+   size_t num_total_cell_corner_dependencies = 0;
+   unsigned * edge_to_cell = NULL;
+   unsigned * num_cell_per_edge = NULL;
+   size_t size_num_cell_per_edge = 0;
+   unsigned num_grid_corners = get_num_grid_corners_unstruct(grid);
 
    // for all corners of the original grid (possible centres of cells of the cell grid)
-   for (i = 0; i < get_num_grid_corners_unstruct(grid); ++i) {
+   for (unsigned i = 0; i < num_grid_corners; ++i) {
 
       // check whether the current corner is the centre of a cell of the cell grid
 
@@ -1071,41 +1056,47 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 
       // gets the corners that are directly connected to the current corner (i) by
       // an edge
-      num_adjacent_corners = get_num_corner_edges_unstruct(grid, i);
-      adjacent_corners = get_corner_edges_unstruct(grid, i);
+      size_t num_adjacent_corners =
+        (size_t)get_num_corner_edges_unstruct(grid, i);
+      unsigned const * adjacent_corners = get_corner_edges_unstruct(grid, i);
 
       // check whether num_cell_per_edge is big enough
       if (size_num_cell_per_edge < num_adjacent_corners) {
 
          size_num_cell_per_edge = num_adjacent_corners;
-         free(num_cell_per_edge);
-         free(edge_to_cell);
-         num_cell_per_edge = malloc (size_num_cell_per_edge * sizeof (num_cell_per_edge[0]));
-         edge_to_cell = malloc (2 * size_num_cell_per_edge * sizeof (edge_to_cell[0]));
+         num_cell_per_edge =
+            realloc(num_cell_per_edge, size_num_cell_per_edge *
+                    sizeof (*num_cell_per_edge));
+         edge_to_cell =
+            realloc(edge_to_cell, 2 * size_num_cell_per_edge *
+                    sizeof(*edge_to_cell));
       }
 
       // initialise num_cell_per_edge
-      for (j = 0; j < num_adjacent_corners; ++j)
+      for (size_t j = 0; j < num_adjacent_corners; ++j)
          num_cell_per_edge[j] = 0;
 
       // gets all cells that have the current corner (i) on their boundary definition
-      num_curr_adjacent_cells = corner_to_cell.num_deps_per_element[i];
-      curr_adjacent_cells = yac_get_dependencies_of_element(corner_to_cell, i);
+      size_t num_curr_adjacent_cells =
+         (size_t)corner_to_cell.num_deps_per_element[i];
+      unsigned const * curr_adjacent_cells =
+         yac_get_dependencies_of_element(corner_to_cell, i);
          
       // for all cell adjacent to the current corner
-      for (j = 0; j < num_curr_adjacent_cells; ++j) {
-
-         unsigned const * curr_corners_of_cell;
-         unsigned num_curr_corners_of_cell;
+      for (size_t j = 0; j < num_curr_adjacent_cells; ++j) {
 
          // gets the corners of the current cell (curr_adjacent_cells[j])
-         num_curr_corners_of_cell = unstruct_grid->cell_to_vertex.num_deps_per_element[curr_adjacent_cells[j]];
-         curr_corners_of_cell = yac_get_dependencies_of_element (
-            unstruct_grid->cell_to_vertex, curr_adjacent_cells[j]);
+         size_t num_curr_corners_of_cell =
+            (size_t)(unstruct_grid->
+               cell_to_vertex.num_deps_per_element[curr_adjacent_cells[j]]);
+         unsigned const * curr_corners_of_cell =
+            yac_get_dependencies_of_element(
+               unstruct_grid->cell_to_vertex, curr_adjacent_cells[j]);
 
          // for all corners of the current cell
          // find the current corner (i) in the boundary definition of the
          // current cell (curr_adjacent_cells[j])
+         size_t k;
          for (k = 0; k < num_curr_corners_of_cell; ++k)
             if (curr_corners_of_cell[k] == i) break;
 
@@ -1124,7 +1115,7 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
          }
 
          // for all adjacent corners of the current corner (i)
-         for (k = 0; k < num_adjacent_corners; ++k) {
+         for (size_t k = 0; k < num_adjacent_corners; ++k) {
 
             if (adjacent_corners[k] == curr_adjacent_corners[0]) {
 
@@ -1142,59 +1133,49 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
       } // (j = 0; j < num_curr_adjacent_cells; ++j)
 
       // check whether we found two cells for each edge
+      size_t j;
       for (j = 0; j < num_adjacent_corners; ++j)
          if (num_cell_per_edge[j] != 2) break;
+      if (j != num_adjacent_corners) continue;
 
-      // if the current corner is the centre of a cell grid cell
-      if (j == num_adjacent_corners) {
+      // check whether we have enough space to store the new cell
+      ENSURE_ARRAY_SIZE(
+        cell_corner_dependencies, size_cell_corner_dependencies,
+        num_total_cell_corner_dependencies + num_adjacent_corners);
 
-         // check whether we have not enough space to store the new cell
-         if (size_cell_corner_dependencies < num_total_cell_corner_dependencies +
-             num_adjacent_corners) {
+      unsigned curr_corner = adjacent_corners[0];
+      unsigned curr_cell = edge_to_cell[0];
 
-            size_cell_corner_dependencies = num_total_cell_corner_dependencies +
-                                            50 * num_adjacent_corners;
-            cell_corner_dependencies = realloc (cell_corner_dependencies,
-                                                size_cell_corner_dependencies *
-                                                sizeof (cell_corner_dependencies[0]));
-         }
+      cell_corner_dependencies[num_total_cell_corner_dependencies] = curr_cell;
 
-         unsigned curr_corner;
-         unsigned curr_cell;
+      unsigned * edge_cell_a = edge_to_cell;
+      unsigned * edge_cell_b = edge_to_cell + num_adjacent_corners;
 
-         curr_corner = adjacent_corners[0];
-         curr_cell = edge_to_cell[0];
+      // bring the corners into the correct order to form a cell
+      for (size_t j = 1; j < num_adjacent_corners; ++ j) {
 
-         cell_corner_dependencies[num_total_cell_corner_dependencies] = curr_cell;
+         for (size_t k = 0; k < num_adjacent_corners; ++k) {
 
-         // bring the corners into the correct order to form a cell
-         for (j = 1; j < num_adjacent_corners; ++ j) {
+            unsigned curr_adjacent_corner = adjacent_corners[k];
+            if (curr_adjacent_corner == curr_corner) continue;
 
-            for (k = 0; k < num_adjacent_corners; ++k)
-               if ((edge_to_cell[k] == curr_cell) && (adjacent_corners[k] != curr_corner)) {
-
-                  curr_corner = adjacent_corners[k];
-                  curr_cell = edge_to_cell[k + num_adjacent_corners];
-                  break;
-               }
-
-            if (k == num_adjacent_corners) {
-               for (; k < 2*num_adjacent_corners; ++k)
-                  if ((edge_to_cell[k] == curr_cell) && (k != curr_corner +
-                                                         num_adjacent_corners)) {
-                        k -= num_adjacent_corners;
-                        curr_corner = adjacent_corners[k];
-                        curr_cell = edge_to_cell[k];
-                        break;
-                     }
+            if (edge_cell_a[k] == curr_cell) {
+               curr_corner = curr_adjacent_corner;
+               curr_cell = edge_cell_b[k];
+               break;
+            } else if (edge_cell_b[k] == curr_cell) {
+               curr_corner = curr_adjacent_corner;
+               curr_cell = edge_cell_a[k];
+               break;
             }
-
-            cell_corner_dependencies[num_total_cell_corner_dependencies + j] = curr_cell;
          }
 
-         num_corners_per_cell[num_total_cells++] = num_adjacent_corners;
-         num_total_cell_corner_dependencies += num_adjacent_corners;
+         cell_corner_dependencies[num_total_cell_corner_dependencies + j] =
+           curr_cell;
       }
+
+      num_corners_per_cell[num_total_cells++] = num_adjacent_corners;
+      num_total_cell_corner_dependencies += num_adjacent_corners;
    } // (i = 0; i < get_num_grid_corners(*grid); ++i)
 
    free(num_cell_per_edge);
@@ -1202,15 +1183,16 @@ static struct grid * generate_cell_grid_unstruct(struct grid * grid,
 
    struct dep_list cell_to_vertex;
 
-   num_corners_per_cell = realloc(num_corners_per_cell, num_total_cells *
-                                  sizeof (num_corners_per_cell[0]));
-   cell_corner_dependencies = realloc(cell_corner_dependencies,
-                                      num_total_cell_corner_dependencies *
-                                      sizeof (cell_corner_dependencies[0]));
+   num_corners_per_cell =
+      realloc(num_corners_per_cell,
+              num_total_cells * sizeof(*num_corners_per_cell));
+   cell_corner_dependencies =
+      realloc(cell_corner_dependencies, num_total_cell_corner_dependencies *
+              sizeof (cell_corner_dependencies[0]));
 
    yac_init_dep_list(&cell_to_vertex);
-   yac_set_dependencies(&cell_to_vertex, num_total_cells, num_corners_per_cell,
-                        cell_corner_dependencies);
+   yac_set_dependencies(&cell_to_vertex, (unsigned)num_total_cells,
+                        num_corners_per_cell, cell_corner_dependencies);
 
    struct unstruct_grid * cell_grid = (struct unstruct_grid *)yac_unstruct_grid_new(
       coordinates_x, coordinates_y, get_num_grid_cells_unstruct(grid), cell_to_vertex);

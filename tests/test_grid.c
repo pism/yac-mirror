@@ -176,6 +176,45 @@ int test_indices(unsigned const * indices_a, unsigned const * indices_b,
    return count == num_indices;
 }
 
+void test_grid_1x1 (struct grid * grid, char * grid_name) {
+
+  struct grid_cell cell, ref_cell;
+
+  double ref_cell_coords_x[4] = {0.5,0.5,1.5,1.5};
+  double ref_cell_coords_y[4] = {0.5,1.5,1.5,0.5};
+  double ref_cell_coords_xyz[4*3];
+
+  for (unsigned i = 0; i < 4; ++i) {
+    ref_cell_coords_x[i] *= rad;
+    ref_cell_coords_y[i] *= rad;
+    LLtoXYZ(ref_cell_coords_x[i], ref_cell_coords_y[i],
+            &(ref_cell_coords_xyz[i*3]));
+  }
+
+  ref_cell.num_corners = 4;
+  ref_cell.coordinates_x = &(ref_cell_coords_x[0]);
+  ref_cell.coordinates_y = &(ref_cell_coords_y[0]);
+  ref_cell.coordinates_xyz = &(ref_cell_coords_xyz[0]);
+
+#ifdef VERBOSE
+  printf("testing grid: %s\n", grid_name);
+#endif
+
+  if (yac_get_num_grid_corners(grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
+  if (yac_get_num_grid_cells(grid) != 1) PUT_ERR("error in get_num_grid_cells\n")
+  if (yac_get_num_grid_edges(grid) != 4) PUT_ERR("error in get_num_grid_edges\n")
+
+  yac_init_grid_cell(&cell);
+  yac_get_grid_cell(grid, 0, &cell);
+  if (!test_grid_cell(ref_cell, cell))
+    PUT_ERR("error in get_grid_cell \n")
+  yac_free_grid_cell(&cell);
+
+  for (unsigned i = 0; i < 4; ++i)
+    if (yac_get_edge_type(grid, i) != GREAT_CIRCLE)
+      PUT_ERR("error in get_edge_type\n")
+}
+
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,1,2} and y coord == {0,1,2}
 void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
@@ -2368,6 +2407,74 @@ int main (void) {
       edge_grid = yac_generate_edge_grid(unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       test_grid_2x2(cell_grid, "unstructured grid", UNSTRUCT);
+      test_edge_grid(edge_grid, unstruct_grid, edge_point_coord_x, edge_point_coord_y);
+
+      yac_delete_grid(unstruct_grid);
+      yac_delete_grid(cell_grid);
+      yac_delete_grid(edge_grid);
+      yac_free_dep_list(&cell_to_vertex);
+   }
+
+   { // test cell grid generation for unstruct_grid grids
+     // 6--10--7--11--8
+     // |      |      |
+     // 9   2  8   1  6
+     // |      |      |
+     // 5-- 7--4-- 5--3
+     // |      |      |
+     // 1   0  3   3  4
+     // |      |      |
+     // 0-- 0--1-- 2--2
+
+      double coord_x[] = {0,1,2,2,1,0,0,1,2};
+      double coord_y[] = {0,0,0,1,1,1,2,2,2};
+
+      for ( unsigned i = 0;
+            i < sizeof(coord_x)/sizeof(coord_x[0]);
+            ++i ) {
+         coord_x[i] *= rad;
+         coord_y[i] *= rad;
+      }
+
+      double cell_point_coord_x[] = {0.5,1.5,0.5,1.5};
+      double cell_point_coord_y[] = {0.5,1.5,1.5,0.5};
+
+      for ( unsigned i = 0;
+            i < sizeof(cell_point_coord_x)/sizeof(cell_point_coord_x[0]);
+            ++i ) {
+         cell_point_coord_x[i] *= rad;
+         cell_point_coord_y[i] *= rad;
+      }
+
+      double edge_point_coord_x[] =
+        {0.5,0,1.5,1,2, 1.5,2,0.5,1,0, 0.5,1.5};
+      double edge_point_coord_y[] =
+        {0,0.5,0,0.5,0.5, 1,1.5,1,1.5,1.5, 3,3};
+
+      for ( unsigned i = 0;
+            i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
+            ++i ) {
+         edge_point_coord_x[i] *= rad;
+         edge_point_coord_y[i] *= rad;
+      }
+
+      unsigned num_corners = 9;
+      unsigned num_cells = 4;
+      unsigned num_corners_per_cell[4] = {4,4,4,4};
+      unsigned cell_to_corner_dep[16] = {0,1,4,5, 4,3,8,7, 4,5,6,7, 1,4,3,2};
+      struct dep_list cell_to_vertex;
+      struct grid * unstruct_grid, * cell_grid, * edge_grid;
+
+      yac_init_dep_list(&cell_to_vertex);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+        TO_POINTER(cell_to_corner_dep));
+
+      unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
+      cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
+      edge_grid = yac_generate_edge_grid(unstruct_grid, edge_point_coord_x, edge_point_coord_y);
+
+      test_grid_1x1(cell_grid, "unstructured grid");
       test_edge_grid(edge_grid, unstruct_grid, edge_point_coord_x, edge_point_coord_y);
 
       yac_delete_grid(unstruct_grid);
