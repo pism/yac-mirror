@@ -368,6 +368,16 @@ receive_interpolation_results_callback(struct communicator * comm,
    // local subdomain and generate the receive list
    for (unsigned i = 0; i < num_subdomains; ++i) {
 
+      if (i > 0) {
+
+        matching_ids_idx =
+          realloc(matching_ids_idx,
+                  (offset + msg.count) * sizeof(*matching_ids_idx));
+        recv_points =
+          realloc(recv_points,
+                  (offset + msg.count) * sizeof(*recv_points));
+      }
+
       // the global ids ((int*)(msg.buffer)) have to be sorted
       yac_match_global_ids(
         search_data->local_domain, i, search_data->point_location,
@@ -377,10 +387,11 @@ receive_interpolation_results_callback(struct communicator * comm,
       offset += num_recv_points_per_subdomain[i];
    }
 
-   if (offset != msg.count)
-      yac_internal_abort_message(
-        "ERROR: could not find all received global ids in local data "
-        "(receive_interpolation_results_callback)\n", __FILE__, __LINE__);
+   if (offset != msg.count) {
+      matching_ids_idx =
+        realloc(matching_ids_idx, offset * sizeof(*matching_ids_idx));
+      recv_points = realloc(recv_points, offset * sizeof(*recv_points));
+   }
 
    yac_set_dependencies(&(curr_recv_msg->list_from), num_subdomains,
                         num_recv_points_per_subdomain, matching_ids_idx);
@@ -1090,7 +1101,7 @@ finalise_interp_data(struct temp_interp_data * temp_interp_data) {
 }
 
 static void
-receive_intep_data_callback(struct communicator * comm,
+receive_interp_data_callback(struct communicator * comm,
                             struct comm_message msg,
                             void * user_data);
 
@@ -1108,7 +1119,7 @@ receive_interp_data_header_callback(struct communicator * comm,
   // set up receive for link data
   yac_comm_recv_callback(*(unsigned*)(msg.buffer), COMM_PACKED, msg.src_rank,
                          temp_interp_data->interp_tgt->tags.interp_data, comm,
-                         temp_interp_data, receive_intep_data_callback, NULL,
+                         temp_interp_data, receive_interp_data_callback, NULL,
                          MSG_PRIO_MIDDLE);
 }
 
@@ -1117,59 +1128,52 @@ static void unpack_link_data(
   struct temp_interp_data * temp_interp_data) {
 
   unsigned num_weights_per_link;
-  yac_comm_unpack(msg.buffer, msg.count, pos, &num_weights_per_link, 1,
-                  COMM_UINT, comm);
+  yac_comm_unpack(
+    msg.buffer, msg.count, pos, &num_weights_per_link, 1, COMM_UINT, comm);
 
   if (temp_interp_data->num_weights_per_link == -1)
     temp_interp_data->num_weights_per_link = num_weights_per_link;
   else if (temp_interp_data->num_weights_per_link != num_weights_per_link)
     yac_internal_abort_message(
-      "ERROR(receive_intep_data_callback): num_weights_per_link do not match",
+      "ERROR(receive_interp_data_callback): num_weights_per_link do not match",
       __FILE__, __LINE__);
 
-  unsigned num_packed_links;
-  yac_comm_unpack(msg.buffer, msg.count, pos, &num_packed_links, 1, COMM_UINT,
-                  comm);
+  size_t num_packed_links;
+  {
+    unsigned num_packed_links_;
+    yac_comm_unpack(
+      msg.buffer, msg.count, pos, &num_packed_links_, 1, COMM_UINT, comm);
+    num_packed_links = (size_t)num_packed_links_;
+  }
 
-  temp_interp_data->links =
-    realloc(temp_interp_data->links,
-            (temp_interp_data->num_links + num_packed_links) *
-            sizeof(*(temp_interp_data->links)));
-  temp_interp_data->weights =
-    realloc(temp_interp_data->weights,
-            (temp_interp_data->num_links + num_packed_links) *
-            num_weights_per_link * sizeof(*(temp_interp_data->weights)));
-
+  int * src_indices = malloc(num_packed_links * sizeof(*src_indices));
   int * global_target_ids =
     malloc(num_packed_links * sizeof(*global_target_ids));
+  unsigned * pointset_indices =
+    malloc(num_packed_links * sizeof(*pointset_indices));
+  double * weights =
+    malloc(num_packed_links * num_weights_per_link * sizeof(*weights));
   int * orig_pos = malloc(num_packed_links * sizeof(*orig_pos));
 
-  struct link * links = temp_interp_data->links + temp_interp_data->num_links;
-  double * weights = temp_interp_data->weights +
-                     temp_interp_data->num_links * num_weights_per_link;
-  temp_interp_data->num_links += num_packed_links;
-
-  for (unsigned i = 0; i < num_packed_links; ++i) {
-
-    yac_comm_unpack(msg.buffer, msg.count, pos, &(links[i].src_index), 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, pos, global_target_ids + i, 1,
-                    COMM_INT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, pos, &(links[i].pointset_index), 1,
-                    COMM_UINT, comm);
-    yac_comm_unpack(msg.buffer, msg.count, pos, i * num_weights_per_link +
-                    weights, num_weights_per_link, COMM_DBLE, comm);
-    links[i].src_rank = msg.src_rank;
-    links[i].tgt_index = -1;
-    links[i].subdomain_id = -1;
-    orig_pos[i] = i;
+  // unpack link data
+  for (size_t i = 0; i < num_packed_links; ++i) {
+    yac_comm_unpack(
+      msg.buffer, msg.count, pos, src_indices + i, 1, COMM_INT, comm);
+    yac_comm_unpack(
+      msg.buffer, msg.count, pos, global_target_ids + i, 1, COMM_INT, comm);
+    yac_comm_unpack(
+      msg.buffer, msg.count, pos, pointset_indices + i, 1, COMM_UINT, comm);
+    yac_comm_unpack(
+      msg.buffer, msg.count, pos, weights + i * num_weights_per_link,
+      num_weights_per_link, COMM_DBLE, comm);
+    orig_pos[i] = (int)i;
   }
 
   unsigned * local_ids = malloc(num_packed_links * sizeof(*local_ids));
   unsigned * matching_ids_idx =
     malloc(num_packed_links * sizeof(*matching_ids_idx));
 
-  yac_quicksort_index(global_target_ids, num_packed_links, orig_pos);
+  yac_quicksort_index(global_target_ids, (int)num_packed_links, orig_pos);
 
   struct domain * local_domain = temp_interp_data->local_domain;
   unsigned num_subdomains =
@@ -1179,20 +1183,45 @@ static void unpack_link_data(
 
     unsigned num_matching_ids;
     yac_match_global_ids(local_domain, i, temp_interp_data->point_location,
-                         global_target_ids, num_packed_links, NULL,
+                         global_target_ids, (unsigned)num_packed_links, NULL,
                          matching_ids_idx, &num_matching_ids, local_ids,0);
+
+    unsigned num_links = temp_interp_data->num_links;
+    unsigned new_num_links = num_links + num_matching_ids;
+    temp_interp_data->num_links = new_num_links;
+    struct link * links =
+      realloc(temp_interp_data->links, new_num_links * sizeof(*links));
+    temp_interp_data->links = links;
+    links += num_links;
+    double * link_weights =
+      realloc(temp_interp_data->weights,
+              new_num_links * num_weights_per_link * sizeof(*link_weights));
+    temp_interp_data->weights = link_weights;
+    link_weights += num_links * num_weights_per_link;
 
     for (unsigned j = 0; j < num_matching_ids; ++j) {
 
-      links[orig_pos[matching_ids_idx[j]]].tgt_index = local_ids[j];
-      links[orig_pos[matching_ids_idx[j]]].subdomain_id = i;
+      unsigned link_idx = orig_pos[matching_ids_idx[j]];
+      struct link * curr_link = links + j;
+      curr_link->src_index = src_indices[link_idx];
+      curr_link->tgt_index = local_ids[j];
+      curr_link->pointset_index = pointset_indices[link_idx];
+      curr_link->subdomain_id = i;
+      curr_link->src_rank = msg.src_rank;
+
+      memcpy(link_weights + j * num_weights_per_link,
+             weights + link_idx * num_weights_per_link,
+             num_weights_per_link * sizeof(*link_weights));
     }
   }
 
   free(matching_ids_idx);
   free(local_ids);
   free(orig_pos);
+  free(weights);
+  free(pointset_indices);
   free(global_target_ids);
+  free(src_indices);
 }
 
 static void unpack_fixed_data(
@@ -1242,9 +1271,9 @@ static void unpack_fixed_data(
  * receives interpolation data from source processes
  */
 static void
-receive_intep_data_callback(struct communicator * comm,
-                            struct comm_message msg,
-                            void * user_data) {
+receive_interp_data_callback(struct communicator * comm,
+                             struct comm_message msg,
+                             void * user_data) {
 
   struct temp_interp_data * temp_interp_data =
     (struct temp_interp_data *)user_data;

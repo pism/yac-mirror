@@ -61,7 +61,6 @@ int main(void) {
 #ifndef HAVE_C_NETCDF
    return EXIT_SKIP_TEST;
 #endif
-
    unsigned i;
 
    int component_id = yac_pointer_to_unique_id(NULL);
@@ -81,7 +80,7 @@ int main(void) {
 
          comm_p1 = yac_local_comm_new();
          comm_p2 = yac_local_comm_new();
-         
+
          // named comms for the domains on both processes
          struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -305,7 +304,7 @@ int main(void) {
 
          comm_p1 = yac_local_comm_new();
          comm_p2 = yac_local_comm_new();
-         
+
          // named comms for the domains on both processes
          struct communicator * comm_named_p1, * comm_named_p2;
 
@@ -520,6 +519,253 @@ int main(void) {
       yac_reset_interpolation_method();
    }
 
+   // interpolation using a single source process that has two subdomains which
+   // share some points
+   for (unsigned mapping_on_source = 0; mapping_on_source < 2;
+        ++mapping_on_source) {
+
+      //--------------------
+      // set up global search
+      //--------------------
+
+         // one directional global search with two domains on two processes with one subdomain each
+
+         // comm worlds on both processes
+         struct communicator * comm_p1, * comm_p2;
+
+         comm_p1 = yac_local_comm_new();
+         comm_p2 = yac_local_comm_new();
+
+         // named comms for the domains on both processes
+         struct communicator * comm_named_p1, * comm_named_p2;
+
+         comm_named_p1 = yac_named_local_comm_new(comm_p1, "P1");
+         comm_named_p2 = yac_named_local_comm_new(comm_p2, "P2");
+
+         // define a domain on P1
+
+         struct grid * grid_p1[2];
+         unsigned num_cells_p1[2] = {2,2};
+         unsigned cyclic[2] = {0,0};
+         double coordinates_x_p1[2][3] = {{0,1,2}, {0,1,2}};
+         double coordinates_y_p1[2][3] = {{0,1,2}, {2,3,4}};
+
+         for ( unsigned i = 0; i < 2; ++i ) {
+            for ( unsigned j = 0; j < 3; ++j ) {
+               coordinates_x_p1[i][j] *= rad;
+               coordinates_y_p1[i][j] *= rad;
+            }
+         }
+
+         for (unsigned i = 0; i < 2; ++i)
+            grid_p1[i] =
+               yac_reg2d_grid_new(
+                  coordinates_x_p1[i], coordinates_y_p1[i], num_cells_p1, cyclic);
+
+         struct subdomain subdomain_p1[2];
+
+         int global_corner_ids_p1[2][9] =
+            {{0,1,2,3,4,5,6,7,8}, {6,7,8,9,10,11,12,13,14}};
+         unsigned corner_is_on_rank_p1[2][9] =
+            {{-1,-1,-1,-1,-1,-1,-1,-1,0},{0,-1,-1,-1,-1,-1,-1,-1,-1}};
+         int global_cell_ids_p1[2][4] =
+            {{0,1,2,3}, {4,5,6,7}};
+         unsigned cell_is_on_rank_p1[2][4] =
+            {{-1,-1,-1,-1}, {-1,-1,-1,-1}};
+
+         for (unsigned i = 0; i < 2; ++i)
+            yac_init_subdomain_unstruct(
+               &(subdomain_p1[i]), grid_p1[i], comm_named_p1,
+               global_corner_ids_p1[i], corner_is_on_rank_p1[i],
+               global_cell_ids_p1[i], cell_is_on_rank_p1[i], NULL, NULL);
+
+         struct domain l_domain_p1;
+
+         struct subdomain * blocks_p1[2] =
+            {&(subdomain_p1[0]), &(subdomain_p1[1])};
+
+         yac_init_domain(&l_domain_p1, comm_named_p1, blocks_p1, 2, "domain_p1");
+
+         // define a domain on P2, which matches the one on P1
+
+         struct grid * grid_p2;
+         unsigned num_cells_p2[2] = {2,4};
+         double coordinates_x_p2[3] = {0,1,2};
+         double coordinates_y_p2[5] = {0,1,2,3,4};
+
+         for (unsigned i = 0; i < 3; ++i) coordinates_x_p2[i] *= rad;
+         for (unsigned i = 0; i < 5; ++i) coordinates_y_p2[i] *= rad;
+
+         grid_p2 = yac_reg2d_grid_new(coordinates_x_p2, coordinates_y_p2,
+                                      num_cells_p2, cyclic);
+
+         struct subdomain subdomain_p2;
+
+         int global_corner_ids_p2[15] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14};
+         unsigned corner_is_on_rank_p2[15] =
+            {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};
+         int global_cell_ids_p2[8] = {0,1,2,3,4,5,6,7};
+         unsigned cell_is_on_rank_p2[8] = {-1,-1,-1,-1,-1,-1,-1,-1};
+
+         yac_init_subdomain_unstruct(&subdomain_p2, grid_p2, comm_named_p2,
+                                     global_corner_ids_p2, corner_is_on_rank_p2,
+                                     global_cell_ids_p2, cell_is_on_rank_p2,
+                                     NULL, NULL);
+
+         struct domain l_domain_p2;
+
+         struct subdomain * blocks_p2[1] = {&subdomain_p2};
+
+         yac_init_domain(&l_domain_p2, comm_named_p2, blocks_p2, 1, "domain_p2");
+
+         // finish domain definition
+         yac_enddef_domain(&l_domain_p1);
+         yac_enddef_domain(&l_domain_p2);
+
+         // init global search on both processes
+
+         struct global_search * search[2];
+
+         search[0] = yac_global_search_new(&l_domain_p1, "domain_p2", comm_p1,
+                                           0,1, "component_p1", "component_p2");
+         search[1] = yac_global_search_new(&l_domain_p2, "domain_p1", comm_p2,
+                                           1,0, "component_p2", "component_p1");
+
+         // finish initialisation of global search
+
+         yac_enddef_global_search(search[0]);
+         yac_enddef_global_search(search[1]);
+
+         // define points
+
+         struct points points[3];
+
+         for (unsigned i = 0; i < 2; ++i)
+            yac_init_points(&(points[i]), grid_p1[i], CORNER,
+                            coordinates_x_p1[i], coordinates_y_p1[i]);
+         yac_init_points(&(points[2]), grid_p2, CORNER,
+                         coordinates_x_p2, coordinates_y_p2);
+
+         // set up coupling field
+
+         struct coupling_field * field[2];
+         struct points * points_per_subdomain[3][1] = {{points+0}, {points+1}, {points+2}};
+         struct points ** points_set[3] = {points_per_subdomain[0],
+                                           points_per_subdomain[1],
+                                           points_per_subdomain[2]};
+
+         field[0] = yac_coupling_field_new("target field", component_id, &l_domain_p1, points_set + 0, NULL, 1);
+         field[1] = yac_coupling_field_new("source field", component_id, &l_domain_p2, points_set + 2, NULL, 1);
+
+         // set up fixed interpolation method
+
+         struct interpolation_method * method_nnn;
+         unsigned num_pointsets = 1;
+         unsigned distance_weighted = 1;
+         unsigned n = 1;
+         unsigned points_idx = 0;
+
+         method_nnn =
+          yac_new_interpolation_method_nnn(
+            search[1], &l_domain_p2, "nnn stack", points_set + 2, NULL,
+            num_pointsets, distance_weighted, n, points_idx);
+
+      //---------------------------
+      // set up field interpolation
+      //---------------------------
+
+      struct field_interpolation_gen * interpolation_gen[2];
+      struct interpolation_method * interpolation_method_stack[] = {method_nnn, NULL};
+
+      interpolation_gen[0] =
+        yac_new_field_interpolation_gen(points_set + 0, 1, "target field", search[0],
+                                        "source field", 0, 1,
+                                        NULL, 0, NULL, 1, mapping_on_source);
+      interpolation_gen[1] =
+        yac_new_field_interpolation_gen(points_set + 2, 1, "source field", search[1],
+                                        "target field", 1, 0,
+                                        interpolation_method_stack, 0, NULL, 1,
+                                        mapping_on_source);
+      yac_enddef_field_interpolation_gen(interpolation_gen[0]);
+      yac_enddef_field_interpolation_gen(interpolation_gen[1]);
+
+      struct field_interpolation * interpolation[2];
+
+      interpolation[0] =
+        yac_get_field_interpolation(interpolation_gen[0], "target field",
+                                    "source field");
+      interpolation[1] =
+        yac_get_field_interpolation(interpolation_gen[1], "source field",
+                                    "target field");
+
+      //---------------------
+      // do the interpolation
+      //---------------------
+
+      double source_field[15] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14};
+      double * source_field_[1] = {source_field};
+      double ** source_field__[1] = {source_field_};
+      double target_field[2][9] =
+         {{-1,-1,-1, -1,-1,-1, -1,-1,-1}, {-1,-1,-1, -1,-1,-1, -1,-1,-1}};
+      double * target_field_[2] =
+         {&(target_field[0][0]), &(target_field[1][0])};
+
+      double *** source_data[1] = {source_field__};
+      double ** target_data[1] = {target_field_};
+
+      yac_put_field(interpolation[1], source_data, 1);
+      yac_get_field(interpolation[0], target_data, 1);
+
+      //---------------------------------
+      // testing results of interpolation
+      //---------------------------------
+
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 9; ++j)
+            if (((corner_is_on_rank_p1[i][j] == -1) &&
+                 (target_field[i][j] != global_corner_ids_p1[i][j])) ||
+                ((corner_is_on_rank_p1[i][j] != -1) &&
+                 (target_field[i][j] != -1)))
+               PUT_ERR("error in results\n");
+
+      //---------------
+      // cleanup
+      //---------------
+
+      yac_delete_field_interpolation_gen(interpolation_gen[0]);
+      yac_delete_field_interpolation_gen(interpolation_gen[1]);
+
+      yac_delete_field_interpolation(interpolation[0]);
+      yac_delete_field_interpolation(interpolation[1]);
+
+      yac_coupling_field_delete(field[0]);
+      yac_coupling_field_delete(field[1]);
+
+      yac_delete_interpolation_method(method_nnn);
+
+      yac_free_points(points+0);
+      yac_free_points(points+1);
+      yac_free_points(points+2);
+
+      yac_global_search_delete(search[0]);
+      yac_global_search_delete(search[1]);
+
+      yac_free_domain(&l_domain_p1);
+      yac_free_domain(&l_domain_p2);
+
+      yac_delete_grid(grid_p1[0]);
+      yac_delete_grid(grid_p1[1]);
+      yac_delete_grid(grid_p2);
+
+      yac_free_communicator(comm_p1);
+      yac_free_communicator(comm_p2);
+
+      yac_free_communicator(comm_named_p1);
+      yac_free_communicator(comm_named_p2);
+
+      yac_reset_interpolation_method();
+   }
+
    // simple fixed value "interpolation" on a single process
    // for two domains that do not overlap -> points are not interpolated
    for (unsigned mapping_on_source = 0; mapping_on_source < 2;
@@ -536,7 +782,7 @@ int main(void) {
 
          comm_p1 = yac_local_comm_new();
          comm_p2 = yac_local_comm_new();
-         
+
          // named comms for the domains on both processes
          struct communicator * comm_named_p1, * comm_named_p2;
 

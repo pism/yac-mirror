@@ -40,6 +40,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
 
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src.h"
@@ -704,12 +705,6 @@ collect_target_requests_barrier_callback(struct communicator * comm,
          malloc(total_num_points * sizeof(*collected_y_coordinates));
    }
 
-   search_data->total_num_points = total_num_points;
-   search_data->collected_global_ids = collected_global_ids;
-   search_data->interp_src->collected_global_ids = collected_global_ids;
-   search_data->collected_x_coordinates = collected_x_coordinates;
-   search_data->collected_y_coordinates = collected_y_coordinates;
-
    enum yac_location tgt_point_location =
       target_requests[0].point_location;
 
@@ -748,6 +743,65 @@ collect_target_requests_barrier_callback(struct communicator * comm,
                                    __FILE__, __LINE__);
    }
 
+   //remove duplicated target points (occurs when a point is required by more
+   // than one process)
+   if (point_coordinates_are_available) {
+
+      int * collected_global_ids_idx =
+         malloc(total_num_points * sizeof(*collected_global_ids_idx));
+      for (unsigned i = 0; i < total_num_points; ++i)
+         collected_global_ids_idx[i] = (int)i;
+
+      yac_quicksort_index(
+         collected_global_ids, total_num_points, collected_global_ids_idx);
+      unsigned new_total_num_points = total_num_points;
+
+      for (unsigned i = 1; i < total_num_points; ++i) {
+         if (collected_global_ids[i-1] == collected_global_ids[i]) {
+            collected_global_ids_idx[i] = INT_MAX;
+            new_total_num_points--;
+         }
+      }
+      yac_quicksort_index(
+         collected_global_ids_idx, total_num_points, collected_global_ids);
+
+      // if there are duplicated global ids
+      if (new_total_num_points != total_num_points) {
+
+         total_num_points = new_total_num_points;
+         collected_global_ids =
+            realloc(collected_global_ids,
+                    new_total_num_points * sizeof(*collected_global_ids));
+
+         if (point_coordinates_are_available) {
+
+            unsigned i = 0;
+            while (collected_global_ids_idx[i] == (int)i) ++i;
+
+            int idx;
+            while ((idx = collected_global_ids_idx[i]) != INT_MAX) {
+
+               collected_x_coordinates[i] = collected_x_coordinates[idx];
+               collected_y_coordinates[i] = collected_y_coordinates[idx];
+               ++i;
+            }
+
+            collected_x_coordinates =
+               realloc(collected_x_coordinates, new_total_num_points *
+                       sizeof(*collected_x_coordinates));
+            collected_y_coordinates =
+               realloc(collected_y_coordinates, new_total_num_points *
+                       sizeof(*collected_y_coordinates));
+         }
+      }
+      free(collected_global_ids_idx);
+   }
+
+   search_data->total_num_points = total_num_points;
+   search_data->collected_global_ids = collected_global_ids;
+   search_data->interp_src->collected_global_ids = collected_global_ids;
+   search_data->collected_x_coordinates = collected_x_coordinates;
+   search_data->collected_y_coordinates = collected_y_coordinates;
 
    struct field_interpolation_gen_src * interp_src = search_data->interp_src;
    interp_src->tgt_location = tgt_point_location;

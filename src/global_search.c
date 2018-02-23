@@ -2461,7 +2461,7 @@ struct grid_search * yac_get_subdomain_grid_search(struct global_search * search
                                                    unsigned subdomain_idx) {
 
    if (!search->local_domain_is_source)
-      yac_internal_abort_message ( "ERROR: local domain is not registered as a souce.", __FILE__, __LINE__ );
+      yac_internal_abort_message ( "ERROR: local domain is not registered as a source.", __FILE__, __LINE__ );
 
    if (subdomain_idx >= search->local_domain->num_subdomains)
       yac_internal_abort_message ( "ERROR: subdomain index out of range.", __FILE__, __LINE__ );
