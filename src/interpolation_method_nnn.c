@@ -615,7 +615,7 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
    for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
-      for (unsigned j = 0; j < tgt_results[i].num_found_points; ++j) {
+      for (unsigned j = 0; j < num_src_per_tgt; ++j) {
 
          if (tgt_results[i].results[j].is_local) {
 
@@ -650,40 +650,35 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
       for (unsigned i = 0; i < num_interpolated_points; ++i) {
 
-         if (tgt_results[i].num_found_points > 0) {
+         double distance_sum = 0.0;
+         unsigned j;
 
-            double distance_sum = 0.0;
-
-            for (unsigned j = 0; j < num_src_per_tgt; ++j) {
-               distances[j] = acos(tgt_results[i].results[j].cos_angle);
-               distances[j] *= distances[j];
-               distance_sum += 1.0 / distances[j];
-            }
-
-            distance_sum = 1.0 / distance_sum;
-
-            for (unsigned j = 0; j < num_src_per_tgt; ++j) {
-               if ( distances[j] > 0.0 ) {
-                  weights[i*num_src_per_tgt+j] =
-                     1.0 / distances[j] * distance_sum;
-               } else {
-                  // special case: source and target at same location
-                  for ( int jj = 0; jj < num_src_per_tgt; ++jj )
-                     weights[i*num_src_per_tgt+jj] = 0.0;
-                  weights[i*num_src_per_tgt+j] = 1.0;
-                  break;
-               }
-            }
+         for (j = 0; j < num_src_per_tgt; ++j) {
+            distances[j] = acos(tgt_results[i].results[j].cos_angle);
+            if (distances[j] <= yac_angle_tol) break;
+            distances[j] *= distances[j];
+            distance_sum += 1.0 / distances[j];
          }
 
-         for (unsigned j = num_src_per_tgt; j < num_src_per_tgt; ++j)
-           weights[i*num_src_per_tgt+j] = 0.0;
+         // if no source point directly overlaps with the target point
+         if (j == num_src_per_tgt) {
+
+           distance_sum = 1.0 / distance_sum;
+           for (unsigned j = 0; j < num_src_per_tgt; ++j)
+              weights[i*num_src_per_tgt+j] = 1.0 / distances[j] * distance_sum;
+
+         } else {
+
+           // special case: source and target at same location
+           for ( int jj = 0; jj < num_src_per_tgt; ++jj )
+              weights[i*num_src_per_tgt+jj] = 0.0;
+           weights[i*num_src_per_tgt+j] = 1.0;
+         }
       }
 
    } else {
 
       // arithmetic average
-
       for (unsigned i = 0; i < num_interpolated_points * num_src_per_tgt; ++i)
          weights[i] = 1.0 / (double)num_src_per_tgt;
    }
