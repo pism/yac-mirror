@@ -361,7 +361,7 @@ void source_main(struct communicator * global_comm,
 
      // in this test results should be identical, however on some systems it differs
      // in the last bits
-     double epsilon = 1.0e-10;
+     double epsilon = 1.0e-9;
      if ( (fabs ( send_buffer[i] - ref_out_data[my_source_rank][i] ) /
            fabs ( send_buffer[i] )) > epsilon ) {
        PUT_ERR("wrong result buffer\n");

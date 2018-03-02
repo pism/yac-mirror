@@ -121,7 +121,6 @@ void yac_get_cell_bounding_circle_reg_quad(
    struct bounding_circle * bnd_circle) {
 
    yac_get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
-   bnd_circle->inc_angle += tol;
 }
 
 // computes the circumscribe circle of a triangle on the sphere
@@ -154,7 +153,7 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
       bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
    }
 
-   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a);;
+   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a) + tol;
 }
 
 // computes the bounding circle of a triangle on the sphere
@@ -245,7 +244,6 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
    // else compute circumscribe circle for all three points
    }  else {
       yac_get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
-      bnd_circle->inc_angle += tol;
    }
 }
 
@@ -303,7 +301,7 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    bnd_circle->base_vector[1] = middle_point[1];
    bnd_circle->base_vector[2] = middle_point[2];
 
-   bnd_circle->inc_angle = max_angle;
+   bnd_circle->inc_angle = max_angle + tol;
 }
 
 static void compute_norm_vector(double norm_vector[], double a[],

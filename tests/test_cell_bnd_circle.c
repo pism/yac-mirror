@@ -40,7 +40,7 @@
 #include "grid_cell.h"
 #include "utils.h"
 
-double const tol = 1.0e-12;
+double const tol = 1.0e-10;
 
 void check_latlon_cell(double * coordinates_x, double * coordinates_y);
 void check_gc_triangle(double * coordinates_x, double * coordinates_y);

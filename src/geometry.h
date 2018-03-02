@@ -590,6 +590,9 @@ unsigned yac_point_in_bounding_circle_vec(double point_vector[3],
  */
 static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
 
+   while (lon < -M_PI) lon += 2.0 * M_PI;
+   while (lon >= M_PI) lon -= 2.0 * M_PI;
+
    double cos_lat = cos(lat);
    p_out[0] = cos_lat * cos(lon);
    p_out[1] = cos_lat * sin(lon);

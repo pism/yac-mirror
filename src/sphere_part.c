@@ -697,6 +697,25 @@ static int point_check_bnd_circle(struct point_sphere_part_node * node,
    return ret;
 }
 
+static inline double get_min_cos_distance(
+  double cos_distance, unsigned * leaf_points, size_t num_leaf_points,
+  double * point_coordinate_xyz, double * search_coordinates_xyz) {
+
+  // since the angle is in the interval [-Pi;Pi], we can use the dot product
+  // instead of computing the exact angle (the higher the dot product the
+  // smaller the angle)
+  for (size_t i = 0; i < num_leaf_points; ++i) {
+
+    double tmp_cos_distance =
+      search_coordinates_xyz[0+leaf_points[i]*3]*point_coordinate_xyz[0] +
+      search_coordinates_xyz[1+leaf_points[i]*3]*point_coordinate_xyz[1] +
+      search_coordinates_xyz[2+leaf_points[i]*3]*point_coordinate_xyz[2];
+    if (tmp_cos_distance > cos_distance) cos_distance = tmp_cos_distance;
+  }
+
+  return cos_distance;
+}
+
 void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      size_t num_points,
                                      double * coordinates_xyz,
@@ -731,71 +750,71 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
     double * curr_coordinates_xyz = coordinates_xyz + 3 * i;
 
-    unsigned * leaf_points = NULL;
-    size_t num_leaf_points = -1;
+    double cos_distance = -2.0;
 
     // get the matching leaf for the current point
     do {
-
       double dot = curr_node->gc_norm_vector[0]*curr_coordinates_xyz[0] +
                    curr_node->gc_norm_vector[1]*curr_coordinates_xyz[1] +
                    curr_node->gc_norm_vector[2]*curr_coordinates_xyz[2];
 
-      // angle >= M_PI_2
-      if (dot <= 0.0) {
+      // angle > M_PI_2
+      if (dot < 1e-9) {
 
         if (curr_node->flags & U_IS_LEAF) {
           if (curr_node->U_size > 0) {
-            leaf_points = (unsigned*)(curr_node->U);
-            num_leaf_points = curr_node->U_size;
+            cos_distance =
+              get_min_cos_distance(
+                cos_distance, (unsigned*)(curr_node->U),
+                (size_t)(curr_node->U_size), curr_coordinates_xyz,
+                search->coordinates_xyz);
+            break;
           } else if (curr_node->flags & T_IS_LEAF) {
-            leaf_points = (unsigned*)(curr_node->T);
-            num_leaf_points = curr_node->T_size;
+            cos_distance =
+              get_min_cos_distance(
+                cos_distance, (unsigned*)(curr_node->T),
+                (size_t)(curr_node->T_size), curr_coordinates_xyz,
+                search->coordinates_xyz);
+            break;
           } else curr_node = curr_node->T;
         } else curr_node = curr_node->U;
+      }
 
-      } else {
+      // angle < M_PI_2
+      if (dot > -1e-9) {
 
         if (curr_node->flags & T_IS_LEAF) {
           if (curr_node->T_size > 0) {
-            leaf_points = (unsigned*)(curr_node->T);
-            num_leaf_points = curr_node->T_size;
+            cos_distance =
+              get_min_cos_distance(
+                cos_distance, (unsigned*)(curr_node->T),
+                (size_t)(curr_node->T_size), curr_coordinates_xyz,
+                search->coordinates_xyz);
+            break;
           } else if (curr_node->flags & U_IS_LEAF) {
-            leaf_points = (unsigned*)(curr_node->U);
-            num_leaf_points = curr_node->U_size;
+            cos_distance =
+              get_min_cos_distance(
+                cos_distance, (unsigned*)(curr_node->U),
+                (size_t)(curr_node->U_size), curr_coordinates_xyz,
+                search->coordinates_xyz);
+            break;
           } else curr_node = curr_node->U;
         } else curr_node = curr_node->T;
       }
-    } while (num_leaf_points == -1);
+    } while (1);
 
-    assert(num_leaf_points > 0);
-
-    // compute the best point of the found leaf
-    // since the angle is in the interval [-Pi;Pi], we can use the dot product
-    // instead of computing the exact angle (the higher the dot product the
-    // smaller the angle)
-    double cos_distance =
-      search->coordinates_xyz[0+leaf_points[0]*3]*curr_coordinates_xyz[0] +
-      search->coordinates_xyz[1+leaf_points[0]*3]*curr_coordinates_xyz[1] +
-      search->coordinates_xyz[2+leaf_points[0]*3]*curr_coordinates_xyz[2];
-    for (size_t j = 1; j < num_leaf_points; ++j) {
-      double tmp_cos_distance =
-        search->coordinates_xyz[0+leaf_points[j]*3]*curr_coordinates_xyz[0] +
-        search->coordinates_xyz[1+leaf_points[j]*3]*curr_coordinates_xyz[1] +
-        search->coordinates_xyz[2+leaf_points[j]*3]*curr_coordinates_xyz[2];
-      if (tmp_cos_distance > cos_distance) cos_distance = tmp_cos_distance;
-    }
+    assert(cos_distance >= -1.0);
 
     num_overlap_leaf_points = 0;
 
     // get all leaf points that match the bounding circle of the current point
     // cos(acos(cos_distance)+PI/2) = sin(acos(cos_distance))
     //                              = sqrt(1-cos_distance*cos_distance)
-    point_search_bnd_circle(base_node, curr_coordinates_xyz,
-                            sqrt(1.0 - MIN(cos_distance * cos_distance, 1.0)),
-                            &overlap_leaf_points,
-                            &overlap_leaf_points_array_size,
-                            &num_overlap_leaf_points);
+    point_search_bnd_circle(
+      base_node, curr_coordinates_xyz,
+      sqrt(1.0 - MIN(cos_distance * cos_distance, 1.0)) + 1e-9,
+      &overlap_leaf_points, &overlap_leaf_points_array_size,
+      &num_overlap_leaf_points);
 
     assert(num_overlap_leaf_points > 0);
 
@@ -1117,7 +1136,7 @@ static void search_point(struct sphere_part_node * node,
                 point[2] * node->gc_norm_vector[2];
 
    // angle < M_PI_2
-   if (dot > 0.0) {
+   if (dot > -1e-9) {
 
       if (node->flags & T_IS_LEAF) {
 
@@ -1135,7 +1154,7 @@ static void search_point(struct sphere_part_node * node,
    }
 
    // angle > M_PI_2
-   if (dot < 0.0) {
+   if (dot < 1e-9) {
 
       if (node->flags & U_IS_LEAF) {
 
