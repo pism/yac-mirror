@@ -1589,6 +1589,8 @@ static void comm_allgatherv_mpi(void * send_buffer, unsigned send_count,
                                   get_mpi_datatype(data_type), mpi_comm->comm),
                    mpi_comm->comm);
 
+   free(displs);
+
    check_open_requests((struct mpi_communicator *)comm);
 }
 
