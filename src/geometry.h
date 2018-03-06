@@ -662,11 +662,7 @@ static inline double get_vector_angle(double a[3], double b[3]) {
    double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 
    // the acos most accurate in the range [-0.5;0.5]
-   if (fabs(dot_product) <= 0.5) // the range in which the acos is most accurate
-
-      return acos(dot_product);
-
-   else {
+   if ((fabs(dot_product) > 0.707106) // the range in which the acos is most accurate
 
       double cross_ab[3];
 
@@ -676,10 +672,14 @@ static inline double get_vector_angle(double a[3], double b[3]) {
                                   cross_ab[1]*cross_ab[1]+
                                   cross_ab[2]*cross_ab[2]));
 
-      if (dot_product < 0.0) // if the angle is bigger than (PI / 2)
-         return MIN(M_PI - asin_tmp, M_PI);
-      else
+      if (dot_product > 0.0) // if the angle is smaller than (PI / 2)
          return MAX(asin_tmp,0.0);
+      else
+         return MIN(M_PI - asin_tmp, M_PI);
+
+   else {
+
+      return M_PI_2 - asin(dot_product);
    }
 
    /*
