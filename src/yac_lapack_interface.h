@@ -248,14 +248,14 @@ LAPACKE_dsytrf_work(int matrix_order, char uplo, int N,
 }
 
 static int
-LAPACKE_dsytri(int matrix_order, char uplo, int N,
-               double* A, int LDA, int* IPIV)
+LAPACKE_dsytri_work(int matrix_order, char uplo, int N,
+               double* A, int LDA, double * WORK, int* IPIV)
 {
   int info;
   char uplo_farg[2] = { uplo, '\0' };
   assert(matrix_order == LAPACK_COL_MAJOR);
-  CCALLSFSUB6(DSYTRI,dsytri,STRING,INT,DOUBLEV,INT,INTV,PINT,
-              uplo_farg,N,A,LDA,(int *)IPIV,info);
+  CCALLSFSUB7(DSYTRI,dsytri,STRING,INT,DOUBLEV,INT,INTV,DOUBLEV,PINT,
+              uplo_farg,N,A,LDA,(int *)IPIV,WORK,info);
   return info;
 }
 #  endif

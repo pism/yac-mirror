@@ -3040,9 +3040,9 @@ static void inverse(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
         HCSBB_NUM_SBB_COEFFS, &ipiv[0], work, HCSBB_NUM_SBB_COEFFS) != 0)
     yac_internal_abort_message("internal ERROR: dsytrf", __FILE__, __LINE__);
 
-  if (LAPACKE_dsytri(
+  if (LAPACKE_dsytri_work(
         LAPACK_COL_MAJOR, 'L', HCSBB_NUM_SBB_COEFFS , &(A[0][0]),
-        HCSBB_NUM_SBB_COEFFS, &ipiv[0]) != 0)
+        HCSBB_NUM_SBB_COEFFS, work, &ipiv[0]) != 0)
     yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
 
   for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i)
@@ -3218,12 +3218,12 @@ static void nnn_finish_callback_2(
   // (the ones that can be interpolated at the front)
   int * global_ids = data->global_ids;
   size_t i = 0;
-  while ((i < num_tgt_points) && (tgt_point_data[i].status_flag == LOCAL)) {
-    global_ids[i++] = tgt_point_data[i].global_id;
+  for (; (i < num_tgt_points) && (tgt_point_data[i].status_flag == LOCAL); ++i) {
+    global_ids[i] = tgt_point_data[i].global_id;
   }
   size_t num_local_points = i;
-  while ((i < num_tgt_points) && (tgt_point_data[i].status_flag == REMOTE)) {
-    global_ids[i++] = tgt_point_data[i].global_id;
+  for (; (i < num_tgt_points) && (tgt_point_data[i].status_flag == REMOTE); ++i) {
+    global_ids[i] = tgt_point_data[i].global_id;
   }
   size_t num_remote_points = i - num_local_points;
 
