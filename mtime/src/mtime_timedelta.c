@@ -1070,18 +1070,30 @@ julianDeltaToTimeDelta(struct _juliandelta* jd, struct _datetime* base_dt, struc
               ndiny = NO_OF_DAYS_IN_A_YEAR_FOR_CAL_TYPE365;
             }
 
+          /* for (i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--) */
+          /*   { */
+          /*     if (delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1])) */
+          /*       { */
+          /*         // Month */
+          /*         td_return->month = NO_OF_MONTHS_IN_A_YEAR - i; */
+          /*         // Day */
+          /*         td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]); */
+          /*         break; */
+          /*       } */
+          /*   } */
+
+          td_return->month = 0;
+          td_return->day = (int) delta_final_year;
           for (i = NO_OF_MONTHS_IN_A_YEAR; i > 0; i--)
             {
-              if (delta_final_year < (ndiny - msdinm[base_dt->date.month - 1][i - 1]))
+              if (delta_final_year >= msdinm[base_dt->date.month - 1][i])
                 {
-                  /* Month */
-                  td_return->month = NO_OF_MONTHS_IN_A_YEAR - i;
-                  /* Day.  */
-                  td_return->day = (int) delta_final_year - (ndiny - msdinm[base_dt->date.month - 1][i]);
+                  td_return->month = i;
+                  td_return->day = (int) delta_final_year - msdinm[base_dt->date.month - 1][i];
                   break;
                 }
             }
-
+          
           /* Time */
           td_return->hour       =  (int) jd->ms / NO_OF_MS_IN_A_HOUR;
           td_return->minute     = ((int) jd->ms - td_return->hour * NO_OF_MS_IN_A_HOUR) / NO_OF_MS_IN_A_MINUTE;
@@ -1433,7 +1445,7 @@ getTimeDeltaFromDateTime(struct _datetime* dt1, struct _datetime* dt2, struct _t
   jd = substractJulianDay(jd1, jd2, jd);
 
   /* Convert Julian-delta to TimeDelta. */
-  td_return = julianDeltaToTimeDelta(jd, dt1, td_return);
+  td_return = julianDeltaToTimeDelta(jd, dt2, td_return);
 
   /* Cleanup. */
   deallocateJulianDay(jd1);
