@@ -136,8 +136,8 @@ LAPACKE_dsytrf_work( int matrix_order, char uplo, int N,
 /* FIXME: doesn't work for ATLAS, work-around needed (if this is fixed, please
           adjust routine inverse in interpolation_method_hcsbb.c accordingly)*/
 static int
-LAPACKE_dsytri( int matrix_order, char uplo, int N,
-                double* A, int LDA, int* IPIV)
+LAPACKE_dsytri_work(int matrix_order, char uplo, int N,
+               double* A, int LDA, int* IPIV, double * WORK)
 {
   assert(matrix_order == LAPACK_COL_MAJOR);
   return clapack_dsytri((CBLAS_LAYOUT)matrix_order,
@@ -249,7 +249,7 @@ LAPACKE_dsytrf_work(int matrix_order, char uplo, int N,
 
 static int
 LAPACKE_dsytri_work(int matrix_order, char uplo, int N,
-               double* A, int LDA, double * WORK, int* IPIV)
+               double* A, int LDA, int* IPIV, double * WORK)
 {
   int info;
   char uplo_farg[2] = { uplo, '\0' };

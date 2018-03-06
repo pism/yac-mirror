@@ -3042,7 +3042,7 @@ static void inverse(double A[HCSBB_NUM_SBB_COEFFS][HCSBB_NUM_SBB_COEFFS]) {
 
   if (LAPACKE_dsytri_work(
         LAPACK_COL_MAJOR, 'L', HCSBB_NUM_SBB_COEFFS , &(A[0][0]),
-        HCSBB_NUM_SBB_COEFFS, work, &ipiv[0]) != 0)
+        HCSBB_NUM_SBB_COEFFS, &ipiv[0], work) != 0)
     yac_internal_abort_message("internal ERROR: dsytri", __FILE__, __LINE__);
 
   for (size_t i = 0; i < HCSBB_NUM_SBB_COEFFS; ++i)
