@@ -1,5 +1,6 @@
 test_PROGRAMS_ =                                    \
         test_area.x                                 \
+        test_angle.x                                \
         test_bisection.x                            \
         test_cell_bnd_circle.x                      \
         test_cell_search.x                          \
@@ -93,6 +94,7 @@ xfail_test_SCRIPTS_ =                                   \
 
 noinst_PROGRAMS =                                      \
         test_area.x                                    \
+        test_angle.x                                   \
         test_bisection.x                               \
         test_cell_bnd_circle.x                         \
         test_cell_search.x                             \
@@ -192,6 +194,8 @@ EXTRA_DIST = \
     test_dummy_coupling_c.c
 
 test_area_x_SOURCES = test_area.c tests.c tests.h
+
+test_angle_x_SOURCES = test_angle.c tests.c tests.h
 
 test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c tests.h
 

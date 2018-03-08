@@ -51,7 +51,18 @@
 #include "grid.h"
 #include "utils.h"
 
+#ifndef M_SQRT1_2
+#define M_SQRT1_2 (0.707106781186547524401) /* sqrt(0.5) */
+#endif
+
+#define SIN_COS_M_PI_2 ((struct sin_cos_angle){.sin = 1.0, .cos = 0.0}) /* PI/2 */
+#define SIN_COS_M_PI ((struct sin_cos_angle){.sin = 0.0, .cos = -1.0}) /* PI */
+#define SIN_COS_ZERO ((struct sin_cos_angle){.sin = 0.0, .cos = 1.0}) /* 0.0 */
+#define SIN_COS_TOL \
+  ((struct sin_cos_angle){.sin = yac_angle_tol, .cos = yac_cos_angle_tol}) /* yac_angle_tol */
+
 extern const double yac_angle_tol;
+extern const double yac_cos_angle_tol;
 
 struct line {
    struct {
@@ -67,6 +78,10 @@ struct point {
 struct edge {
    struct point points[2];
    enum yac_edge_type edge_type;
+};
+
+struct sin_cos_angle {
+  double sin, cos;
 };
 
 /**
@@ -661,8 +676,8 @@ static inline double get_vector_angle(double a[3], double b[3]) {
 
    double dot_product = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 
-   // the acos most accurate in the range [-0.5;0.5]
-   if ((fabs(dot_product) > 0.707106) // the range in which the acos is most accurate
+   // the acos most accurate in the range [-M_SQRT1_2;M_SQRT1_2]
+   if (fabs(dot_product) > M_SQRT1_2) {
 
       double cross_ab[3];
 
@@ -677,9 +692,9 @@ static inline double get_vector_angle(double a[3], double b[3]) {
       else
          return MIN(M_PI - asin_tmp, M_PI);
 
-   else {
+   } else {
 
-      return M_PI_2 - asin(dot_product);
+      return acos(dot_product);
    }
 
    /*
@@ -692,6 +707,131 @@ static inline double get_vector_angle(double a[3], double b[3]) {
 
    return fabs(atan2(cross_abs, dot));
    */
+}
+
+static inline struct sin_cos_angle get_vector_angle_2(
+  double a[3], double b[3]) {
+
+  double cross_ab[3];
+  crossproduct_ld(a, b, cross_ab);
+
+  struct sin_cos_angle angle = {
+    .sin = sqrt(cross_ab[0]*cross_ab[0] +
+                cross_ab[1]*cross_ab[1] +
+                cross_ab[2]*cross_ab[2]),
+    .cos = a[0]*b[0] + a[1]*b[1] + a[2]*b[2]
+  };
+
+  return angle;
+}
+
+// works for angles in the range [0;2*PI[
+static inline int compare_angles(
+  struct sin_cos_angle a, struct sin_cos_angle b) {
+
+  int a_below_pi = (a.sin > 0.0) || ((a.sin == 0.0) && (a.cos > 0));
+  int b_below_pi = (b.sin > 0.0) || ((b.sin == 0.0) && (b.cos > 0));
+
+  if (a_below_pi == b_below_pi) {
+    int ret = ((a.cos < b.cos) - (a.cos > b.cos));
+    if (a_below_pi) return ret;
+    else return -ret;
+  } else
+    return b_below_pi - a_below_pi;
+}
+
+//! computes (a+b), if (a+b) >= 2*PI, the result is (a+b-2*PI)
+//! a and be have to be in the range [0;2*PI[
+//! \returns 1 if (a+b) is >= 2*PI
+static inline int sum_angles(
+  struct sin_cos_angle a, struct sin_cos_angle b,
+  struct sin_cos_angle * restrict sum) {
+
+  struct sin_cos_angle sum_;
+
+  sum_.sin = a.sin * b.cos + a.cos * b.sin;
+  sum_.cos = a.cos * b.cos - a.sin * b.sin;
+
+  *sum = sum_;
+
+  // if a or b is smaller than the result
+  return (compare_angles(sum_, a) < 0) || (compare_angles(sum_, b) < 0);
+}
+
+//! computes (a+b), if (a+b) >= 2*PI, the result is (a+b-2*PI)
+//! a and be have to be in the range [0;2*PI[
+static inline struct sin_cos_angle sum_angles_no_check(
+  struct sin_cos_angle a, struct sin_cos_angle b) {
+
+  return (struct sin_cos_angle){.sin = a.sin * b.cos + a.cos * b.sin,
+                                .cos = a.cos * b.cos - a.sin * b.sin};
+}
+
+//! computes (a-b), if (a-b) < 0, the result is (a+b+2*PI)
+//! a and be have to be in the range [0;2*PI[
+//! \returns 1 if (a-b) < 0
+static inline int sub_angles(
+  struct sin_cos_angle a, struct sin_cos_angle b,
+  struct sin_cos_angle * restrict sub) {
+
+  sub->sin = a.sin * b.cos - a.cos * b.sin;
+  sub->cos = a.cos * b.cos + a.sin * b.sin;
+
+  return compare_angles(a, b) < 0;
+}
+
+//! computes (a-b), if (a-b) < 0, the result is (a+b+2*PI)
+//! a and be have to be in the range [0;2*PI[
+static inline struct sin_cos_angle sub_angles_no_check(
+  struct sin_cos_angle a, struct sin_cos_angle b) {
+
+  return (struct sin_cos_angle){.sin = a.sin * b.cos - a.cos * b.sin,
+                                .cos = a.cos * b.cos + a.sin * b.sin};
+}
+
+//! return angles in the range of [0;2PI[
+static inline double compute_angle(struct sin_cos_angle angle) {
+
+  // the acos and asin are most accurate in the range [-M_SQRT1_2;M_SQRT1_2]
+  if (angle.cos > M_SQRT1_2) {
+
+    double angle_ = asin(angle.sin);
+
+    if (angle_ < 0.0) angle_ += 2.0 * M_PI;
+    return angle_;
+
+  } else if (angle.cos > - M_SQRT1_2) {
+
+    double angle_ = acos(angle.cos);
+
+    if (angle.sin > 0.0) return angle_;
+    else return 2.0 * M_PI - angle_;
+
+  } else {
+    return M_PI - asin(angle.sin);
+  }
+}
+
+//! computes angle / 2
+static inline struct sin_cos_angle half_angle(struct sin_cos_angle angle) {
+
+  {
+    double x = angle.sin;
+    double y = (1.0 + fabs(angle.cos));
+
+    double scale = 1.0 / sqrt(x * x + y * y);
+
+    x *= scale;
+    y *= scale;
+
+    if (angle.cos >= 0) {
+      // first quadrant
+      if (angle.sin >= 0) return (struct sin_cos_angle){.sin = x, .cos = y};
+      // fourth quadrant
+      else return (struct sin_cos_angle){.sin = -x, .cos = -y};
+      // second and third quadrant
+    } else return (struct sin_cos_angle){.sin = y, .cos = x};
+  }
 }
 
 /**
