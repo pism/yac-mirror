@@ -483,22 +483,130 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
   return search;
 }
 
-static void search_bnd_circle(struct sphere_part_node * node,
-                              double * bnd_circle_base_vector, double inc_angle,
-                              double sin_inc_angle, double cos_inc_angle,
-                              unsigned ** restrict overlap_cells,
-                              size_t * overlap_cells_array_size,
-                              size_t * restrict num_overlap_cells,
-                              struct overlaps * search_interval_tree_buffer,
-                              double prev_gc_norm_vector[]) {
+static void search_bnd_circle_I_node(
+  struct sphere_part_node * node, double * bnd_circle_base_vector,
+  struct sin_cos_angle inc_angle, unsigned ** restrict overlap_cells,
+  size_t * overlap_cells_array_size, size_t * restrict num_overlap_cells,
+  struct overlaps * search_interval_tree_buffer, double prev_gc_norm_vector[]) {
 
+  if (node->flags & I_IS_INTERVAL_TREE) {
+
+     struct sin_cos_angle base_angle, t_angle, corrected_inc_angle;
+     int big_sum, neg;
+     double GCp[3], bVp[3];
+     crossproduct_ld(node->gc_norm_vector,
+                     bnd_circle_base_vector, GCp);
+     crossproduct_ld(GCp, node->gc_norm_vector, bVp);
+     normalise_vector(bVp);
+     base_angle = get_vector_angle_2(bVp, prev_gc_norm_vector);
+     t_angle = get_vector_angle_2(bVp, bnd_circle_base_vector);
+     big_sum = sum_angles(inc_angle, t_angle, &corrected_inc_angle);
+
+     // if the angle is bigger then PI
+     if ((big_sum) || (corrected_inc_angle.sin < 0.0)) {
+       corrected_inc_angle.sin = 0.0;
+       corrected_inc_angle.cos = -1.0;
+     }
+
+     struct sin_cos_angle left, right;
+     // base_angle - corrected_inc_angle
+     neg = sub_angles(base_angle, corrected_inc_angle, &left);
+     // base_angle + corrected_inc_angle
+     big_sum = sum_angles(base_angle, corrected_inc_angle, &right);
+
+     search_interval_tree_buffer->num_overlaps = 0;
+
+     yac_search_interval_tree(
+        node->I.ivt.head_node, node->I.ivt.num_nodes,
+        (struct interval){
+           .left = compute_angle(left) - (neg?2.0*M_PI:0.0),
+           .right = compute_angle(right) + (big_sum?2.0*M_PI:0.0)},
+        search_interval_tree_buffer);
+
+     ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                       *num_overlap_cells +
+                       search_interval_tree_buffer->num_overlaps);
+
+     for (size_t i = 0; i < search_interval_tree_buffer->num_overlaps;
+          ++i) {
+        (*overlap_cells)[(*num_overlap_cells)+i] =
+           node->I.ivt.head_node[
+              search_interval_tree_buffer->overlap_iv[i]].value;
+     }
+
+     *num_overlap_cells += search_interval_tree_buffer->num_overlaps;
+
+  } else {
+
+     ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                       *num_overlap_cells + node->I_size);
+     memcpy((*overlap_cells) + (*num_overlap_cells),
+            node->I.list, node->I_size * sizeof(**overlap_cells));
+     *num_overlap_cells += node->I_size;
+  }
+}
+
+//! TODO change to iterative implementation and allocate overlap_cells first
+static void search_big_bnd_circle(
+  struct sphere_part_node * node, double * bnd_circle_base_vector,
+  double inc_angle, double sin_inc_angle, double cos_inc_angle,
+  unsigned ** restrict overlap_cells, size_t * overlap_cells_array_size,
+  size_t * restrict num_overlap_cells,
+  struct overlaps * search_interval_tree_buffer, double prev_gc_norm_vector[]) {
+
+  if (node->flags & T_IS_LEAF) {
+
+    ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                      *num_overlap_cells + node->T_size);
+    for (size_t i = 0; i < node->T_size; ++i)
+      (*overlap_cells)[(*num_overlap_cells) + i] =
+         ((unsigned*)(node->T))[i];
+    *num_overlap_cells += node->T_size;
+
+  } else {
+    search_big_bnd_circle(
+       node->T, bnd_circle_base_vector, inc_angle, sin_inc_angle,
+       cos_inc_angle, overlap_cells, overlap_cells_array_size,
+       num_overlap_cells, search_interval_tree_buffer,
+       node->gc_norm_vector);
+  }
+
+  if (node->flags & U_IS_LEAF) {
+
+    ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
+                      *num_overlap_cells + node->U_size);
+    for (size_t i = 0; i < node->U_size; ++i)
+      (*overlap_cells)[(*num_overlap_cells) + i] =
+         ((unsigned*)(node->U))[i];
+    *num_overlap_cells += node->U_size;
+
+  } else {
+    search_big_bnd_circle(
+       node->U, bnd_circle_base_vector, inc_angle, sin_inc_angle,
+       cos_inc_angle, overlap_cells, overlap_cells_array_size,
+       num_overlap_cells, search_interval_tree_buffer,
+       node->gc_norm_vector);
+  }
+
+  search_bnd_circle_I_node(
+     node, bnd_circle_base_vector,
+     (struct sin_cos_angle){.sin = sin_inc_angle, .cos = cos_inc_angle},
+     overlap_cells, overlap_cells_array_size, num_overlap_cells,
+     search_interval_tree_buffer, prev_gc_norm_vector);
+}
+
+static void search_small_bnd_circle(
+  struct sphere_part_node * node, double * bnd_circle_base_vector,
+  struct sin_cos_angle inc_angle, unsigned ** restrict overlap_cells,
+  size_t * overlap_cells_array_size, size_t * restrict num_overlap_cells,
+  struct overlaps * search_interval_tree_buffer, double prev_gc_norm_vector[]) {
 
    double dot = bnd_circle_base_vector[0] * node->gc_norm_vector[0] +
                 bnd_circle_base_vector[1] * node->gc_norm_vector[1] +
                 bnd_circle_base_vector[2] * node->gc_norm_vector[2];
 
    // angle < M_PI_2 + bnd_circle.inc_angle
-   if (dot > - sin_inc_angle) {
+   if (dot > - inc_angle.sin) {
 
       if (node->flags & T_IS_LEAF) {
 
@@ -510,15 +618,15 @@ static void search_bnd_circle(struct sphere_part_node * node,
          *num_overlap_cells += node->T_size;
 
       } else {
-         search_bnd_circle(node->T, bnd_circle_base_vector, inc_angle,
-                           sin_inc_angle, cos_inc_angle, overlap_cells,
-                           overlap_cells_array_size, num_overlap_cells,
-                           search_interval_tree_buffer, node->gc_norm_vector);
+         search_small_bnd_circle(
+            node->T, bnd_circle_base_vector, inc_angle, overlap_cells,
+            overlap_cells_array_size, num_overlap_cells,
+            search_interval_tree_buffer, node->gc_norm_vector);
       }
    }
 
    // angle > M_PI_2 - bnd_circle.inc_angle
-   if (dot < sin_inc_angle) {
+   if (dot < inc_angle.sin) {
 
       if (node->flags & U_IS_LEAF) {
 
@@ -530,59 +638,66 @@ static void search_bnd_circle(struct sphere_part_node * node,
          *num_overlap_cells += node->U_size;
 
       } else {
-         search_bnd_circle(node->U, bnd_circle_base_vector, inc_angle,
-                           sin_inc_angle, cos_inc_angle, overlap_cells,
-                           overlap_cells_array_size, num_overlap_cells,
-                           search_interval_tree_buffer, node->gc_norm_vector);
+         search_small_bnd_circle(
+            node->U, bnd_circle_base_vector, inc_angle, overlap_cells,
+            overlap_cells_array_size, num_overlap_cells,
+            search_interval_tree_buffer, node->gc_norm_vector);
       }
    }
 
-   // fabs(angle - M_PI_2) <= (bnd_circle.inc_angle + node->I_angle)
-   // sin(x+y) = sin(x)*cos(y)+cos(x)*sin(y)
-   if ((node->I_angle + inc_angle >= M_PI_2) ||
-       (fabs(dot) <= sin_inc_angle*node->cos_I_angle +
-                     cos_inc_angle*node->sin_I_angle)) {
-
-      if (node->flags & I_IS_INTERVAL_TREE) {
-
-         double GCp[3], bVp[3], base_angle, corrected_inc_angle;
-         crossproduct_ld(node->gc_norm_vector,
-                         bnd_circle_base_vector, GCp);
-         crossproduct_ld(GCp, node->gc_norm_vector, bVp);
-         normalise_vector(bVp);
-         base_angle = get_vector_angle(bVp, prev_gc_norm_vector);
-         corrected_inc_angle =
-            inc_angle + get_vector_angle(bVp, bnd_circle_base_vector);
-
-         search_interval_tree_buffer->num_overlaps = 0;
-
-         yac_search_interval_tree(
-            node->I.ivt.head_node, node->I.ivt.num_nodes,
-            (struct interval){.left = base_angle - corrected_inc_angle,
-                              .right = base_angle + corrected_inc_angle},
-            search_interval_tree_buffer);
-
-         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
-                           *num_overlap_cells +
-                           search_interval_tree_buffer->num_overlaps);
-
-         for (size_t i = 0; i < search_interval_tree_buffer->num_overlaps;
-              ++i) {
-            (*overlap_cells)[(*num_overlap_cells)+i] =
-               node->I.ivt.head_node[search_interval_tree_buffer->overlap_iv[i]].value;
-         }
-
-         *num_overlap_cells += search_interval_tree_buffer->num_overlaps;
-
-      } else {
-
-         ENSURE_ARRAY_SIZE(*overlap_cells, *overlap_cells_array_size,
-                           *num_overlap_cells + node->I_size);
-         memcpy((*overlap_cells) + (*num_overlap_cells),
-                node->I.list, node->I_size * sizeof(**overlap_cells));
-         *num_overlap_cells += node->I_size;
-      }
+   // if (I_angle + inc_angle > PI/2) ||
+   //    (fabs(angle - M_PI_2) <= (I_angle + inc_angle))
+   //
+   // assumtion:
+   //   I_angle >= 0 && I_angle <= PI/2
+   //   inc_angle >= 0 && inc_angle <= PI/2
+   //   angle >= 0 && angle <= PI
+   //
+   //   => I_angle + inc_angle >= 0 && I_angle + inc_angle <= PI
+   //
+   // I_angle + inc_angle >= PI/2
+   // => cos(I_angle + inc_angle) <= cos(PI/2)
+   // => cos(I_angle)*cos(inc_angle)-sin(I_angle)*sin(inc_angle) <= 0
+   // => cos(I_angle)*cos(inc_angle) <= sin(I_angle)*sin(inc_angle)
+   //
+   // fabs(angle - M_PI_2) <= (I_angle + inc_angle)
+   // => sin(fabs(angle - M_PI_2)) <= sin(I_angle + inc_angle)
+   //    this is wrong for (I_angle + inc_angle) > PI/2, however that case is
+   //    already covered by the first condition
+   // => fabs(cos(angle)) <= sin(I_angle)*cos(inc_angle) +
+   //                        cos(I_angle)*sin(inc_angle)
+   if ((node->cos_I_angle * inc_angle.cos <=
+        node->sin_I_angle * inc_angle.sin) ||
+       (fabs(dot) <= inc_angle.sin * node->cos_I_angle +
+                     inc_angle.cos * node->sin_I_angle)) {
+      search_bnd_circle_I_node(
+         node, bnd_circle_base_vector, inc_angle, overlap_cells,
+         overlap_cells_array_size, num_overlap_cells,
+         search_interval_tree_buffer, prev_gc_norm_vector);
    }
+}
+
+static void search_bnd_circle(struct sphere_part_node * node,
+                              double * bnd_circle_base_vector, double inc_angle,
+                              double sin_inc_angle, double cos_inc_angle,
+                              unsigned ** restrict overlap_cells,
+                              size_t * overlap_cells_array_size,
+                              size_t * restrict num_overlap_cells,
+                              struct overlaps * search_interval_tree_buffer,
+                              double prev_gc_norm_vector[]) {
+
+  // if the bounding circle has an angle of < PI/2
+  if (cos_inc_angle > 0.0)
+    search_small_bnd_circle(
+      node, bnd_circle_base_vector,
+      (struct sin_cos_angle){.sin = sin_inc_angle, .cos = cos_inc_angle},
+      overlap_cells, overlap_cells_array_size, num_overlap_cells,
+      search_interval_tree_buffer, prev_gc_norm_vector);
+  else
+    search_big_bnd_circle(
+      node, bnd_circle_base_vector, inc_angle, sin_inc_angle, cos_inc_angle,
+      overlap_cells, overlap_cells_array_size, num_overlap_cells,
+      search_interval_tree_buffer, prev_gc_norm_vector);
 }
 
 static void point_search_bnd_circle(struct point_sphere_part_node * node,
@@ -1249,11 +1364,8 @@ static void sphere_part_do_cell_search(struct grid_search * search,
 
       double gc_norm_vector[3] = {0.0,0.0,1.0};
 
-      double sin_inc_angle =
-        (circle_a.inc_angle >= M_PI_2)?1.0:sin(circle_a.inc_angle);
-
       search_bnd_circle(base_node, circle_a.base_vector, circle_a.inc_angle,
-                        sin_inc_angle, cos(circle_a.inc_angle),
+                        sin(circle_a.inc_angle), cos(circle_a.inc_angle),
                         &temp_search_results, &temp_search_results_array_size,
                         &num_temp_search_results, &search_interval_tree_buffer,
                         gc_norm_vector);
@@ -1304,14 +1416,11 @@ static void sphere_part_do_cell_search_single(struct grid_search * search,
 
    double gc_norm_vector[3] = {0.0,0.0,1.0};
 
-   double sin_inc_angle =
-      (circle_a.inc_angle >= M_PI_2)?1.0:sin(circle_a.inc_angle);
-
    size_t cells_size_ = *cells_size;
    size_t n_cells_ = 0;
 
    search_bnd_circle(base_node, circle_a.base_vector, circle_a.inc_angle,
-                     sin_inc_angle, cos(circle_a.inc_angle), cells,
+                     sin(circle_a.inc_angle), cos(circle_a.inc_angle), cells,
                      &cells_size_, &n_cells_, &search_interval_tree_buffer,
                      gc_norm_vector);
 
@@ -1574,11 +1683,8 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
 
       double gc_norm_vector[3] = {0.0,0.0,1.0};
 
-      double sin_inc_angle =
-        (bnd_circles[i].inc_angle >= M_PI_2)?1.0:sin(bnd_circles[i].inc_angle);
-
       search_bnd_circle(base_node, bnd_circles[i].base_vector,
-                        bnd_circles[i].inc_angle, sin_inc_angle,
+                        bnd_circles[i].inc_angle, sin(bnd_circles[i].inc_angle),
                         cos(bnd_circles[i].inc_angle), &temp_search_results,
                         &temp_search_results_array_size,
                         &num_temp_search_results, &search_interval_tree_buffer,
