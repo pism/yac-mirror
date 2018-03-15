@@ -776,7 +776,7 @@ static void get_grid_cell2_unstruct(struct grid * grid, unsigned cell_index,
 
    get_grid_cell_unstruct(grid, cell_index, cell);
    if (cell->num_corners == 3) {
-      yac_get_cell_bounding_circle_unstruct_triangle(cell->coordinates_xyz + 0*3,
+      yac_get_cell_circumscribe_circle_unstruct_triangle(cell->coordinates_xyz + 0*3,
                                                      cell->coordinates_xyz + 1*3,
                                                      cell->coordinates_xyz + 2*3,
                                                      bnd_circle);
