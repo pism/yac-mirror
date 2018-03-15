@@ -137,16 +137,6 @@ static void init_sphere_part_node(struct sphere_part_node * node) {
    node->gc_norm_vector[2] = 1;
 }
 
-static void init_point_sphere_part_node(struct point_sphere_part_node * node) {
-
-   node->flags = 0;
-   node->U_size = 0;
-   node->T_size = 0;
-   node->gc_norm_vector[0] = 0;
-   node->gc_norm_vector[1] = 0;
-   node->gc_norm_vector[2] = 1;
-}
-
 static struct sphere_part_node * get_sphere_part_node() {
 
    struct sphere_part_node * node = malloc(1 * sizeof(*node));
@@ -344,10 +334,11 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    }
 }
 
-static void partition_point_data (
+static struct point_sphere_part_node * partition_point_data (
   double * coordinates_xyz, unsigned * local_point_ids, size_t num_points,
-  size_t threshold, struct point_sphere_part_node * parent_node,
-  double prev_gc_norm_vector[]) {
+  size_t threshold, double prev_gc_norm_vector[]) {
+
+  struct point_sphere_part_node * node = malloc(1 * sizeof(*node));
 
   double balance_point[3] = {0.0,0.0,0.0};
 
@@ -364,9 +355,9 @@ static void partition_point_data (
 
   // compute the great circle that partitions the data in half (more or less)
 
-  crossproduct_ld(balance_point, prev_gc_norm_vector,
-                  parent_node->gc_norm_vector);
-  normalise_vector(parent_node->gc_norm_vector);
+  double * gc_norm_vector = &(node->gc_norm_vector[0]);
+  crossproduct_ld(balance_point, prev_gc_norm_vector, gc_norm_vector);
+  normalise_vector(gc_norm_vector);
 
   // partition data into points that are on the great circle and points that
   // are on side of the circle
@@ -390,12 +381,9 @@ static void partition_point_data (
     //   angle(gc_plane, point_xyz)
     // since we just want to know whether (angle >= 0.0), we can test
     // (dot <= 0.0) instead
-    double dot = coordinates_xyz[0+local_point_ids[i]*3]*
-                 parent_node->gc_norm_vector[0] +
-                 coordinates_xyz[1+local_point_ids[i]*3]*
-                 parent_node->gc_norm_vector[1] +
-                 coordinates_xyz[2+local_point_ids[i]*3]*
-                 parent_node->gc_norm_vector[2];
+    double dot = coordinates_xyz[0+local_point_ids[i]*3] * gc_norm_vector[0] +
+                 coordinates_xyz[1+local_point_ids[i]*3] * gc_norm_vector[1] +
+                 coordinates_xyz[2+local_point_ids[i]*3] * gc_norm_vector[2];
 
     // (angle >= M_PI_2)
     if (dot <= 0.0) {
@@ -412,35 +400,38 @@ static void partition_point_data (
     }
   }
 
-  parent_node->U_size = U_size;
-  parent_node->T_size = T_size;
+  node->U_size = U_size;
+  node->T_size = T_size;
+  node->flags = 0;
 
   // check whether the lists are small enough (if not -> partition again)
   if (U_size <= threshold) {
 
-    parent_node->U = realloc(U, U_size * sizeof(unsigned));
-    parent_node->flags |= U_IS_LEAF;
+    node->U = realloc(U, U_size * sizeof(unsigned));
+    node->flags |= U_IS_LEAF;
 
   } else {
 
-    parent_node->U = get_sphere_part_node();
-    partition_point_data(coordinates_xyz, U, U_size, threshold,
-                         parent_node->U, parent_node->gc_norm_vector);
+    node->U =
+      partition_point_data(
+        coordinates_xyz, U, U_size, threshold, gc_norm_vector);
     free(U);
   }
 
   if (T_size <= threshold) {
 
-    parent_node->T = realloc(T, T_size * sizeof(unsigned));
-    parent_node->flags |= T_IS_LEAF;
+    node->T = realloc(T, T_size * sizeof(unsigned));
+    node->flags |= T_IS_LEAF;
 
   } else {
 
-    parent_node->T = get_sphere_part_node();
-    partition_point_data(coordinates_xyz, T, T_size, threshold,
-                         parent_node->T, parent_node->gc_norm_vector);
+    node->T =
+      partition_point_data(
+        coordinates_xyz, T, T_size, threshold, gc_norm_vector);
     free(T);
   }
+
+  return node;
 }
 
 struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
@@ -485,12 +476,12 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
 
   for (size_t i = 0; i < num_points; ++i) local_point_ids[i] = i;
 
-  init_point_sphere_part_node(&(search->base_node));
+  struct point_sphere_part_node * tmp_node =
+     partition_point_data(coordinates_xyz_, local_point_ids, num_points,
+                          I_list_tree_min_size, gc_norm_vector);
 
-  partition_point_data(coordinates_xyz_, local_point_ids, num_points,
-                       I_list_tree_min_size, &(search->base_node),
-                       gc_norm_vector);
-
+  search->base_node = *tmp_node;
+  free(tmp_node);
 
   free(local_point_ids);
 
@@ -870,7 +861,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                    curr_node->gc_norm_vector[2]*curr_coordinates_xyz[2];
 
       // angle > M_PI_2
-      if (dot < 1e-9) {
+      if (dot < yac_angle_tol) {
 
         if (curr_node->flags & U_IS_LEAF) {
           if (curr_node->U_size > 0) {
@@ -892,7 +883,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
       }
 
       // angle < M_PI_2
-      if (dot > -1e-9) {
+      if (dot > -yac_angle_tol) {
 
         if (curr_node->flags & T_IS_LEAF) {
           if (curr_node->T_size > 0) {
