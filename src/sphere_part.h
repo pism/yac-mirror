@@ -41,45 +41,13 @@
 #include "interval_tree.h"
 #include "grid_search.h"
 
-enum yac_node_flags {
-   U_IS_LEAF = 1,
-   T_IS_LEAF = 2,
-   I_IS_INTERVAL_TREE = 4,
-};
-
-union I_list {
-  struct {
-    struct interval_node * head_node;
-    size_t num_nodes;
-  } ivt;
-  unsigned *list;
-};
-
-struct sphere_part_node {
-
-   unsigned flags;
-
-   union I_list I;
-   void * U, * T;
-
-   size_t I_size, U_size, T_size;
-
-   struct sin_cos_angle I_angle;
-
-   double gc_norm_vector[3];
-};
-
-#define YAC_DEBUG_SPHERE_PART
-#ifdef YAC_DEBUG_SPHERE_PART
-struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
-#endif
-
 /**
  * \file sphere_part.h
  * \brief algorithm for searching cells and points on a grid
  *
- * \ref init_sphere_part_node generates a tree structure, which makes it easy to look for cells and points.
- * A documentation of the respective algorithm can be found at \ref sphere_part_docu.
+ * \ref yac_sphere_part_search_new generates a tree structure, which makes it
+ * easy to look for cells and points. A documentation of the respective
+ * algorithm can be found at \ref sphere_part_docu.
  */
  
 /**

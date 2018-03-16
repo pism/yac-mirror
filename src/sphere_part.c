@@ -44,9 +44,37 @@
 #include "grid_search.h"
 #include "grid_search_utils.h"
 
+union I_list {
+  struct {
+    struct interval_node * head_node;
+    size_t num_nodes;
+  } ivt;
+  unsigned *list;
+};
+
 enum {
    I_list_tree_min_size = 2, //!< make I list into tree when list is
                              //!<  larger than this
+};
+
+enum yac_node_flags {
+   U_IS_LEAF = 1,
+   T_IS_LEAF = 2,
+   I_IS_INTERVAL_TREE = 4,
+};
+
+struct sphere_part_node {
+
+   unsigned flags;
+
+   union I_list I;
+   void * U, * T;
+
+   size_t I_size, U_size, T_size;
+
+   struct sin_cos_angle I_angle;
+
+   double gc_norm_vector[3];
 };
 
 struct sphere_part_search {
@@ -1785,10 +1813,3 @@ void yac_delete_point_sphere_part_search(
    free(search->points);
    free(search);
 }
-
-#ifdef YAC_DEBUG_SPHERE_PART
-struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search) {
-
-   return &(((struct sphere_part_search *)search)->base_node);
-}
-#endif
