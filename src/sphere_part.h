@@ -69,18 +69,6 @@ struct sphere_part_node {
    double gc_norm_vector[3];
 };
 
-struct point_sphere_part_node {
-
-   unsigned flags;
-
-   void * U, * T;
-
-   size_t U_size, T_size;
-
-   double gc_norm_vector[3];
-};
-
-
 #define YAC_DEBUG_SPHERE_PART
 #ifdef YAC_DEBUG_SPHERE_PART
 struct sphere_part_node * yac_get_sphere_part_tree(struct grid_search * search);
