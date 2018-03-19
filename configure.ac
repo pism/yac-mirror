@@ -304,12 +304,12 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_toy.xml                               \
         input/coupling_toy_runoff.xml                        \
         input/check_smooth_patch_recovery.xml                \
-        input/coupling_aquaplanet.xml                        \
-        input/coupling_dummy.xml                             \
+        input/dummy_coupling_c.xml                           \
+        input/dummy_coupling_f90.xml                         \
+        input/coupling_test.xml                              \
         input/coupling_woa_step1.xml                         \
         input/coupling_woa_step2.xml                         \
         input/coupling_woa_step3.xml                         \
-        input/dummyicon.xml                                  \
         input/coupling_grid.xml                              \
         input/coupling_icon.xml                              \
         input/perf_toy.xml                                   \

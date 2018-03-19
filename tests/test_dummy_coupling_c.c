@@ -60,7 +60,7 @@ const char * fieldName[] = { "TAUX",    // bundled field containing two componen
                              "OCEANV",
                              "ICEOCE" }; // bundled field containing four components
 
-char * xml_filename = "coupling_dummy.xml";
+char * xml_filename = "coupling_test.xml";
 char * xsd_filename = "coupling.xsd";
 
 const int no_of_fields = 10;

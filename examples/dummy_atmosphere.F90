@@ -73,7 +73,7 @@ PROGRAM dummy_atmosphere
 #endif
 
   ! Initialise the coupler
-  xml_filename = "dummyicon.xml"
+  xml_filename = "dummy_coupling_f90.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 

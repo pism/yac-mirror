@@ -164,7 +164,7 @@ SUBROUTINE dummy_atmosphere ( )
   INTEGER :: local_comm, npes, rank
 
   ! Initialise the coupler
-  xml_filename = "coupling_dummy.xml"
+  xml_filename = "coupling_test.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 
@@ -510,7 +510,7 @@ SUBROUTINE dummy_ocean ( )
   INTEGER :: local_comm, npes, rank
 
   ! Initialise the coupler
-  xml_filename = "coupling_dummy.xml"
+  xml_filename = "coupling_test.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 
@@ -747,7 +747,7 @@ SUBROUTINE dummy_io ( )
   INTEGER :: local_comm, npes, rank
 
   ! Initialise the coupler
-  xml_filename = "coupling_dummy.xml"
+  xml_filename = "coupling_test.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 

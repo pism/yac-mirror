@@ -14,7 +14,7 @@
 
 int main () {
 
-  char * xml_filename = "coupling_aquaplanet.xml";
+  char * xml_filename = "dummy_coupling_c.xml";
   char * xsd_filename = "coupling.xsd";
 
   char * comp_name = "dummy_io";
@@ -56,6 +56,7 @@ int main () {
 
   // An empty search call to mark the end of the definition phase
 
+  // no_fields = 0;
   yac_csearch ( 1, &comp_id, no_fields, field_id, &ierror );
 
   yac_cfinalize ();
