@@ -62,6 +62,7 @@ struct nnn_search_tags {
   unsigned results_or_search_request_header;
   unsigned search_request;
   unsigned finished;
+  unsigned finished_cont;
   unsigned results;
 };
 
@@ -140,6 +141,7 @@ static void generate_nnn_search_tags(
   char const * str_results_or_search_request_header = "results or search request header";
   char const * str_search_request                   = "search request";
   char const * str_finished                         = "finished";
+  char const * str_finished_cont                    = "finished continue";
   char const * str_results                          = "results";
 
   unsigned max_tag_strlen = strlen(str_results_or_search_request_header);
@@ -151,7 +153,7 @@ static void generate_nnn_search_tags(
   generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
                       unique_string, str_generator_string);
 
-  char * tag_strings[4];
+  char * tag_strings[5];
   size_t num_tags = 0;
   tag_strings[num_tags] = malloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
@@ -164,6 +166,10 @@ static void generate_nnn_search_tags(
   tag_strings[num_tags] = malloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
                       unique_string, str_finished);
+
+  tag_strings[num_tags] = malloc(max_str_buf_size);
+  generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
+                      unique_string, str_finished_cont);
 
   tag_strings[num_tags] = malloc(max_str_buf_size);
   generate_tag_string(tag_strings[num_tags++], max_str_buf_size, str_base_str,
@@ -180,7 +186,8 @@ static void generate_nnn_search_tags(
   tags->results_or_search_request_header = tag_indices[0];
   tags->search_request = tag_indices[1];
   tags->finished = tag_indices[2];
-  tags->results = tag_indices[3];
+  tags->finished_cont = tag_indices[3];
+  tags->results = tag_indices[4];
 
   for (size_t i = 0; i < num_tags; ++i) free(tag_strings[i]);
 }
@@ -846,6 +853,10 @@ static void pack_and_send_search_request(
   char * send_buffer = NULL;
   size_t send_buffer_array_size = 0;
 
+  for (size_t i = 0; i < num_request_records; ++i)
+    if (request_records[i].num_global_ids != 0)
+      search_data->num_open_remote_requests++;
+
   // for all entries in request_records
   for (size_t i = 0; i < num_request_records; ++i) {
 
@@ -874,8 +885,6 @@ static void pack_and_send_search_request(
       yac_comm_pack(&(request_points[k].cos_angle), 1, COMM_DBLE,
                     send_buffer, send_buffer_size, &position, comm);
     }
-
-    search_data->num_open_remote_requests++;
 
     unsigned header[3] =
       {SEARCH_REQUEST_MSG_TYPE, position, (unsigned)num_points};
@@ -908,15 +917,13 @@ static void free_nnn_search_data(struct nnn_search_data * search_data) {
   free(search_data);
 }
 
-static void finish_barrier_callback(
+static void finish_barrier_cont_callback(
   struct communicator * comm, struct comm_message msg, void * user_data) {
 
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
   struct nnn_search * search = search_data->search;
 
   search->state = INITIALISED;
-
-  yac_comm_cancel_recv(comm, search->tags.results_or_search_request_header);
 
   if (search_data->reorder_idx != NULL) {
 
@@ -935,11 +942,35 @@ static void finish_barrier_callback(
     free(global_ids);
   }
 
-  if (search_data->finish_callback != NULL)
-    search_data->finish_callback(
-      search_data->finish_user_data, search_data->request_points);
+  void (*finish_callback)(void *, struct request_point*) =
+    search_data->finish_callback;
+  void * finish_user_data = search_data->finish_user_data;
+  struct request_point * request_points = search_data->request_points;
 
   free_nnn_search_data(search_data);
+
+  if (finish_callback != NULL)
+    finish_callback(finish_user_data, request_points);
+}
+
+static void finish_barrier_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
+  struct nnn_search * search = search_data->search;
+
+  yac_comm_cancel_recv(comm, search->tags.results_or_search_request_header);
+
+  // at this point we set up another barrier to ensure that all processes have
+  // canceled their requests for header messages
+  // otherwise a process might return control to the user prematurely, who in
+  // turn could start another search, using this nnn_search object, which then
+  // could generate requests that could be served by a receive by this
+  // nnn_search object, which is about to be deleted and could therefore create
+  // a invalid memory access
+  yac_comm_barrier_callback(
+    search->tags.finished_cont, search->comm, search_data,
+    finish_barrier_cont_callback, MSG_PRIO_LOW);
 }
 
 static void
@@ -974,17 +1005,14 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
   pack_and_send_search_request(search_data, records, num_records);
   request_records_delete(records, num_records);
 
-  // if all results have been received
-  if (search_data->num_open_remote_requests-- == 1)
-    finish_nnn_interpolation(search_data);
+  // set up receive, because other processes still might need information from
+  // this process
+  set_up_recv_results_or_search_request_callback(search_data);
 
-  // if the search is still active
-  // (the search could have been completed in the call to
-  // finish_nnn_interpolation, in that case search_data would be an invalid
-  // points)
-  if (search->state == ACTIVE)
-    // set up new request
-    set_up_recv_results_or_search_request_callback(search_data);
+  // if all results have been received
+  search_data->num_open_remote_requests--;
+  if (search_data->num_open_remote_requests == 0)
+    finish_nnn_interpolation(search_data);
 }
 
 /**
@@ -1164,6 +1192,7 @@ static void receive_search_request_cont_callback(
   struct nnn_search_data * search_data = temp_data->search_data;
   struct nnn_search * search = search_data->search;
   unsigned num_points = temp_data->num_points;
+  unsigned num_domain_neighbours = search->num_domain_neighbours;
 
   free(temp_data);
 
@@ -1187,20 +1216,19 @@ static void receive_search_request_cont_callback(
   nnn_search_local(&temp_search_data);
 
   struct request_record * records =
-     request_records_new(search->num_domain_neighbours,
-                         search->domain_neighbour_ranks);
+     request_records_new(num_domain_neighbours, search->domain_neighbour_ranks);
 
   // check whether there may be better source points on neighbouring processes
   nnn_search_remote(&temp_search_data, records, msg.src_rank);
+
+  // set up new request
+  set_up_recv_results_or_search_request_callback(search_data);
 
   // pack and send the results of the local and remote search
   pack_and_send_results(records, &temp_search_data, msg.src_rank, comm);
   free_search_data(&temp_search_data);
 
-  request_records_delete(records, search->num_domain_neighbours);
-
-  // set up new request
-  set_up_recv_results_or_search_request_callback(search_data);
+  request_records_delete(records, num_domain_neighbours);
 }
 
 /**
@@ -1330,7 +1358,8 @@ unsigned yac_nnn_search_wait(struct nnn_search * search) {
           yac_comm_wait(comm, tags.results_or_search_request_header) ||
           yac_comm_wait(comm, tags.search_request) ||
           yac_comm_wait(comm, tags.results) ||
-          yac_comm_wait(comm, tags.finished);
+          yac_comm_wait(comm, tags.finished) ||
+          yac_comm_wait(comm, tags.finished_cont);
         ret_val |= tmp_ret_val;
       } while (tmp_ret_val);
     }
