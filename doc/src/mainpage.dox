@@ -4,7 +4,11 @@
 
 <h2>Autors</h2>
 
-Moritz Hanke, Rene Redler
+Moritz Hanke, Ren&eacute; Redler
+
+<h2>Reference</h2>
+
+Moritz Hanke, Ren&eacute; Redler, Teresa Holfeld und Maxim Yastremsky, 2016: YAC 1.2.0: new aspects for coupling software in Earth system modelling. Geoscientific Model Development, 9, 2755-2769. <a href="https://doi.org/10.5194/gmd-9-2755-2016">DOI:10.5194/gmd-9-2755-201</a>.
 
 <h2>Copyright</h2>
 
@@ -30,7 +34,7 @@ along with YAC. If not, see <http://www.gnu.org/licenses/gpl.txt>.
 Tagged versions of the software are available upon request. Please contact
 
 Moritz Hanke ( hanke at dkrz.de ) or
-Rene Redler ( rene.redler at mpimet.mpg.de )
+Ren&eacute; Redler ( rene.redler at mpimet.mpg.de )
 
 and provide your name, institution and a few lines describing your intention with yac.
 
