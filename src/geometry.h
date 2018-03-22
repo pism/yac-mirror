@@ -880,29 +880,40 @@ static inline void normalise_vector(double v[]) {
  * @param[in] v_in vector to be rotated
  * @param[out] v_out rotated vector
  */
-static inline void rotate_vector(
-  double axis[], double angle, double v_in[], double v_out[]) {
+static inline void rotate_vector2(
+  double axis[], struct sin_cos_angle angle, double v_in[], double v_out[]) {
 
   // using Rodrigues' rotation formula
   // v_out = v_in * cos(angle) +
   //         (axis x v_in) * sin(angle) +
   //         axis * (axis * v_in) * (1 - cos(angle))
 
-  double cos_angle = cos(angle);
-  double sin_angle = sin(angle);
-
   double cross_axis_v_in[3];
   crossproduct_d(axis, v_in, cross_axis_v_in);
 
   double dot_axis_v_in = axis[0]*v_in[0] + axis[1]*v_in[1] + axis[2]*v_in[2];
-  double temp = dot_axis_v_in * (1.0 - cos_angle);
+  double temp = dot_axis_v_in * (1.0 - angle.cos);
 
   v_out[0] =
-    v_in[0] * cos_angle + cross_axis_v_in[0] * sin_angle + axis[0] * temp;
+    v_in[0] * angle.cos + cross_axis_v_in[0] * angle.sin + axis[0] * temp;
   v_out[1] =
-    v_in[1] * cos_angle + cross_axis_v_in[1] * sin_angle + axis[1] * temp;
+    v_in[1] * angle.cos + cross_axis_v_in[1] * angle.sin + axis[1] * temp;
   v_out[2] =
-    v_in[2] * cos_angle + cross_axis_v_in[2] * sin_angle + axis[2] * temp;
+    v_in[2] * angle.cos + cross_axis_v_in[2] * angle.sin + axis[2] * temp;
+}
+
+/** rotate vector v_in around the given axis by a given angle
+ * @param[in] axis axis around which v_in is to rotated
+ * @param[in] angle rotation angle
+ * @param[in] v_in vector to be rotated
+ * @param[out] v_out rotated vector
+ */
+static inline void rotate_vector(
+  double axis[], double angle, double v_in[], double v_out[]) {
+
+  rotate_vector2(
+    axis, (struct sin_cos_angle){.sin = sin(angle), .cos = cos(angle)},
+    v_in, v_out);
 }
 
 /**
