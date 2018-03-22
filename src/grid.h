@@ -74,6 +74,7 @@ struct grid_vtable {
    void (*get_grid_cell) (struct grid *, unsigned, struct grid_cell *);
    void (*get_grid_cell2) (struct grid *, unsigned, struct grid_cell *,
                            struct bounding_circle * bnd_circle);
+
    unsigned (*get_size_x_coords)(struct grid *);
    unsigned (*get_size_y_coords)(struct grid *);
    double const * (*get_x_coords)(struct grid *);

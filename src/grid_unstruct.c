@@ -977,11 +977,13 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
 
    double const tol = 1.0e-12;
    struct bounding_circle circle;
+   double circle_inc_angle;
 
    yac_get_grid_bounding_circle(grid, &circle);
+   circle_inc_angle = compute_angle(circle.inc_angle);
 
    // check if the grid covers the whole sphere
-   if (circle.inc_angle - tol >= M_PI) {
+   if (circle_inc_angle - tol >= M_PI) {
 
       extent[0][0] =  -M_PI_2;
       extent[0][1] =   M_PI_2;
@@ -994,7 +996,7 @@ static void get_2d_grid_extent_unstruct(struct grid * grid, double (* extent)[2]
    double rad_inc_angle;
    double base_point[2];
 
-   rad_inc_angle = circle.inc_angle + tol;
+   rad_inc_angle = circle_inc_angle + tol;
    XYZtoLL(circle.base_vector, &(base_point[0]), &(base_point[1]));
    base_point[0] += tol;
    base_point[1] += tol;

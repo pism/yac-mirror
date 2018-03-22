@@ -603,11 +603,13 @@ nnn_search_remote(struct nnn_search_data * search_data,
     } else {
 
       // get maximum search distance
-      struct reduced_bounding_circle circle;
+      struct bounding_circle circle;
       circle.base_vector[0] = request_points[i].coordinate_xyz[0];
       circle.base_vector[1] = request_points[i].coordinate_xyz[1];
       circle.base_vector[2] = request_points[i].coordinate_xyz[2];
-      circle.cos_inc_angle = request_points[i].cos_angle;
+      circle.inc_angle.sin =
+        sqrt(1.0 - request_points[i].cos_angle * request_points[i].cos_angle);
+      circle.inc_angle.cos = request_points[i].cos_angle;
 
       // determine which neighbours have to receive a search request
       for (size_t j = 0; j < num_domain_neighbours; ++j) {

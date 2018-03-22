@@ -1415,10 +1415,11 @@ void pack_extents(double * buf, struct domain * domain,
 
   for (unsigned i = 0; i < num_subdomains; ++i) {
 
-    buf[0 + i * 4] = extents[i].base_vector[0];
-    buf[1 + i * 4] = extents[i].base_vector[1];
-    buf[2 + i * 4] = extents[i].base_vector[2];
-    buf[3 + i * 4] = extents[i].inc_angle;
+    buf[0 + i * 5] = extents[i].base_vector[0];
+    buf[1 + i * 5] = extents[i].base_vector[1];
+    buf[2 + i * 5] = extents[i].base_vector[2];
+    buf[3 + i * 5] = extents[i].inc_angle.sin;
+    buf[4 + i * 5] = extents[i].inc_angle.cos;
   }
   free(extents);
 }
@@ -1431,10 +1432,11 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
 
    for (i = 0; i < num_extents; ++i) {
 
-      extents[i].base_vector[0] = buf[0 + i * 4];
-      extents[i].base_vector[1] = buf[1 + i * 4];
-      extents[i].base_vector[2] = buf[2 + i * 4];
-      extents[i].inc_angle      = buf[3 + i * 4];
+      extents[i].base_vector[0] = buf[0 + i * 5];
+      extents[i].base_vector[1] = buf[1 + i * 5];
+      extents[i].base_vector[2] = buf[2 + i * 5];
+      extents[i].inc_angle.sin  = buf[3 + i * 5];
+      extents[i].inc_angle.cos  = buf[4 + i * 5];
    }
 }
 
@@ -1661,7 +1663,7 @@ void global_search_bcast_extents_cont_callback(
 
   for (size_t i = 0; i < remote_domain_size; ++i) {
 
-    unsigned num_remote_extents = extent_buffer_sizes[i] / 4;
+    unsigned num_remote_extents = extent_buffer_sizes[i] / 5;
 
     struct bounding_circle * extents =
        malloc(num_remote_extents * sizeof(*extents));
@@ -1905,9 +1907,9 @@ void global_search_allgather_num_subdomains
   unsigned num_subdomains  = yac_get_num_subdomains(search->local_domain);
 
   for (unsigned i = 0; i < search->local_domain_size; ++i)
-    extent_buffer_sizes[i] *= 4;
+    extent_buffer_sizes[i] *= 5;
 
-  double * extents = malloc(num_subdomains * 4 * sizeof(*extents));
+  double * extents = malloc(num_subdomains * 5 * sizeof(*extents));
   pack_extents(extents, search->local_domain, num_subdomains);
 
   unsigned is_root = yac_get_comm_rank(domain_comm) ==

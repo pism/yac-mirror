@@ -493,7 +493,7 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
         LLtoXYZ(src_point_data[num_src_points].base_point[0],
                 src_point_data[num_src_points].base_point[1],
                 src_point_data[num_src_points].circle.base_vector);
-        src_point_data[num_src_points].circle.inc_angle = M_PI;
+        src_point_data[num_src_points].circle.inc_angle = SIN_COS_M_PI;
         src_point_data[num_src_points].tgt_point.global_id = -1;
         src_point_data[num_src_points].tgt_point.rank = -2;
         src_point_data[num_src_points].checked_ranks = NULL;
@@ -565,12 +565,13 @@ static void search_local(struct search_data * search_data,
     double tgt_coords_xyz[3];
     LLtoXYZ(tgt_points.x_coordinates[tgt_idx],
             tgt_points.y_coordinates[tgt_idx], tgt_coords_xyz);
-    double distance =
-      get_vector_angle(tgt_coords_xyz,
+    struct sin_cos_angle distance =
+      get_vector_angle_2(tgt_coords_xyz,
                        src_point_data[src_idx].circle.base_vector);
 
     // if the result is not better than the one already found
-    if (distance > src_point_data[src_idx].circle.inc_angle) continue;
+    if (compare_angles(distance, src_point_data[src_idx].circle.inc_angle) > 0)
+      continue;
 
     int tgt_global_id = tgt_points.global_ids[tgt_idx];
     // find the target point with the highest global id
@@ -1467,7 +1468,8 @@ check_search_results(struct search_data search_data) {
   for (unsigned src_idx = 0; src_idx < search_data.num_src_points; ++src_idx) {
 
     // if no target point was found for a local source point
-    if (search_data.src_point_data[src_idx].circle.inc_angle == M_PI) {
+    if ((search_data.src_point_data[src_idx].circle.inc_angle.sin == 0.0) &&
+        (search_data.src_point_data[src_idx].circle.inc_angle.cos == -1.0)){
 
       char str_err[1024];
       sprintf(str_err, "ERROR(interpolation_method_spmap) for source point %d "
@@ -1555,22 +1557,28 @@ unpack_search_request_answer(struct search_data search_data, void * buffer,
     if (rank != -1) {
 
       int tgt_global_id;
-      double inc_angle;
+      struct sin_cos_angle inc_angle;
 
       yac_comm_unpack(buffer, buffer_size, &position, &tgt_global_id, 1,
                       COMM_INT, comm);
-      yac_comm_unpack(buffer, buffer_size, &position, &inc_angle, 1,
+      yac_comm_unpack(buffer, buffer_size, &position, &(inc_angle.sin), 1,
+                      COMM_DBLE, comm);
+      yac_comm_unpack(buffer, buffer_size, &position, &(inc_angle.cos), 1,
                       COMM_DBLE, comm);
 
       int is_better;
 
       // if the new target point has the same distance than the current one
-      if (search_data.src_point_data[src_idx].circle.inc_angle == inc_angle)
+      if ((search_data.src_point_data[src_idx].circle.inc_angle.sin ==
+           inc_angle.sin) &&
+          (search_data.src_point_data[src_idx].circle.inc_angle.cos ==
+           inc_angle.cos))
         is_better = tgt_global_id <
                     search_data.src_point_data[src_idx].tgt_point.global_id;
       else
         is_better =
-          search_data.src_point_data[src_idx].circle.inc_angle > inc_angle;
+          compare_angles(search_data.src_point_data[src_idx].circle.inc_angle,
+                         inc_angle) > 0;
 
       if (is_better) {
 
@@ -1697,7 +1705,7 @@ pack_and_send_requests(struct intermediate_method_data * data) {
   // number of bytes required to pack each source point
   int src_point_pack_size =
     yac_comm_pack_size(2, COMM_INT, domain_comm) + // global_id (src + tgt)
-    yac_comm_pack_size(3, COMM_DBLE, domain_comm); // bnd_circle
+    yac_comm_pack_size(4, COMM_DBLE, domain_comm); // bnd_circle
 
   int send_buffer_size = src_point_pack_size * total_num_points_to_send;
   char * send_buffer = malloc(send_buffer_size);
@@ -1719,7 +1727,7 @@ pack_and_send_requests(struct intermediate_method_data * data) {
     int src_global_id = src_point_data[src_idx].global_id;
     int tgt_global_id = src_point_data[src_idx].tgt_point.global_id;
     double * base_point = &(src_point_data[src_idx].base_point[0]);
-    double inc_angle = src_point_data[src_idx].circle.inc_angle;
+    struct sin_cos_angle inc_angle = src_point_data[src_idx].circle.inc_angle;
 
     for (unsigned i = 0; i < num_to_be_checked_ranks; ++i) {
 
@@ -1729,8 +1737,12 @@ pack_and_send_requests(struct intermediate_method_data * data) {
                     position + to_be_checked_ranks[i], domain_comm);
       yac_comm_pack(base_point, 2, COMM_DBLE, send_buffer, send_buffer_size,
                     position + to_be_checked_ranks[i], domain_comm);
-      yac_comm_pack(&inc_angle, 1, COMM_DBLE, send_buffer, send_buffer_size,
-                    position + to_be_checked_ranks[i], domain_comm);
+      yac_comm_pack(&(inc_angle.sin), 1, COMM_DBLE, send_buffer,
+                    send_buffer_size, position + to_be_checked_ranks[i],
+                    domain_comm);
+      yac_comm_pack(&(inc_angle.cos), 1, COMM_DBLE, send_buffer,
+                    send_buffer_size, position + to_be_checked_ranks[i],
+                    domain_comm);
     }
 
     src_point_data[src_idx].num_to_be_checked_ranks = 0;
@@ -1792,7 +1804,7 @@ pack_and_send_search_request_answer(
     else
       buffer_size += yac_comm_pack_size(1, COMM_UINT, comm) + // rank
                      yac_comm_pack_size(1, COMM_INT, comm) +  // tgt_global_id
-                     yac_comm_pack_size(1, COMM_DBLE, comm);  // inc_angle
+                     yac_comm_pack_size(2, COMM_DBLE, comm);  // inc_angle
 
     if (curr_src_point_data->num_to_be_checked_ranks == 0)
       buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // -1
@@ -1827,7 +1839,9 @@ pack_and_send_search_request_answer(
                     buffer, buffer_size, &position, comm);
       yac_comm_pack(&(curr_src_point_data->tgt_point.global_id), 1, COMM_INT,
                     buffer, buffer_size, &position, comm);
-      yac_comm_pack(&(curr_src_point_data->circle.inc_angle), 1, COMM_DBLE,
+      yac_comm_pack(&(curr_src_point_data->circle.inc_angle.sin), 1, COMM_DBLE,
+                    buffer, buffer_size, &position, comm);
+      yac_comm_pack(&(curr_src_point_data->circle.inc_angle.cos), 1, COMM_DBLE,
                     buffer, buffer_size, &position, comm);
     }
 
@@ -1875,7 +1889,7 @@ recv_search_request_cont_callback(struct communicator * comm,
   // number of bytes required to pack each source point
   int src_point_pack_size =
     yac_comm_pack_size(2, COMM_INT, comm) + // global_id (src + tgt)
-    yac_comm_pack_size(3, COMM_DBLE, comm); // bnd_circle
+    yac_comm_pack_size(4, COMM_DBLE, comm); // bnd_circle
 
   struct search_data search_data;
 
@@ -1907,7 +1921,10 @@ recv_search_request_cont_callback(struct communicator * comm,
     search_data.y_coordinates[i] =
       search_data.src_point_data[i].base_point[1];
     yac_comm_unpack(msg.buffer, msg.count, &position,
-                    &(search_data.src_point_data[i].circle.inc_angle), 1,
+                    &(search_data.src_point_data[i].circle.inc_angle.sin), 1,
+                    COMM_DBLE, comm);
+    yac_comm_unpack(msg.buffer, msg.count, &position,
+                    &(search_data.src_point_data[i].circle.inc_angle.cos), 1,
                     COMM_DBLE, comm);
     LLtoXYZ(search_data.src_point_data[i].base_point[0],
             search_data.src_point_data[i].base_point[1],

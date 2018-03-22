@@ -64,9 +64,7 @@ struct sphere_part_node {
 
    size_t I_size, U_size, T_size;
 
-   double I_angle;
-   double sin_I_angle;
-   double cos_I_angle;
+   struct sin_cos_angle I_angle;
 
    double gc_norm_vector[3];
 };
@@ -188,7 +186,6 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
  * a point that is within the provided bounding circle.
  */
 int yac_point_sphere_part_search_bnd_circle_contains_points(
-  struct point_sphere_part_search * search,
-  struct reduced_bounding_circle circle);
+  struct point_sphere_part_search * search, struct bounding_circle circle);
 
 #endif // SPHERE_PART_H

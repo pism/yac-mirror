@@ -626,7 +626,7 @@ int main (void) {
 
           struct bounding_circle global_circle;
           LLtoXYZ(0.0, M_PI_2, global_circle.base_vector);
-          global_circle.inc_angle = M_PI;
+          global_circle.inc_angle = SIN_COS_M_PI;
 
           unsigned num_ranks[NPROC];
 
@@ -652,7 +652,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = 3.0 * rad;
+          circle.inc_angle.sin = sin(3.0 * rad);
+          circle.inc_angle.cos = cos(3.0 * rad);
 
           unsigned num_ranks;
 
@@ -673,7 +674,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.0 * rad, 0.0 * rad, circle.base_vector);
-          circle.inc_angle = 4.0 * rad;
+          circle.inc_angle.sin = sin(4.0 * rad);
+          circle.inc_angle.cos = cos(4.0 * rad);
 
           unsigned num_ranks;
 
@@ -694,7 +696,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -715,7 +718,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(1.5 * rad, 3.5 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -736,7 +740,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(1.5 * rad, 2.5 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -757,7 +762,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.0 * rad, 2.0 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -778,7 +784,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(2.5 * rad, 4.5 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -799,7 +806,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.5 * rad, 4.5 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -820,7 +828,8 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(5.5 * rad, 5.5 * rad, circle.base_vector);
-          circle.inc_angle = 1.0 * rad;
+          circle.inc_angle.sin = sin(1.0 * rad);
+          circle.inc_angle.cos = cos(1.0 * rad);
 
           unsigned num_ranks;
 
@@ -1025,7 +1034,7 @@ int main (void) {
             // the extent is supposed to contain cells with global ids {0,1,4,5}
             LLtoXYZ(1.0 * rad, 1.0 * rad, extent.base_vector);
             LLtoXYZ(0.5 * rad, 0.5 * rad, tmp_vec);
-            extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
+            extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
                             &int_buf, &int_buf_size, &num_packed_cells);
@@ -1059,7 +1068,7 @@ int main (void) {
             // the extent is supposed to contain cells with global ids {0,1,4,5}
             LLtoXYZ(2.0 * rad, 1.0 * rad, extent.base_vector);
             LLtoXYZ(1.5 * rad, 0.5 * rad, tmp_vec);
-            extent.inc_angle = get_vector_angle(extent.base_vector, tmp_vec);
+            extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
                             &int_buf, &int_buf_size, &num_packed_cells);

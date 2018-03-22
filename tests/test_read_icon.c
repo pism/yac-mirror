@@ -126,7 +126,7 @@ get_bounding_circle_point_data(struct bounding_circle bnd_circle,
   double start_vector[3];
 
   crossproduct_d(bnd_circle.base_vector, n, temp_vector);
-  rotate_vector(
+  rotate_vector2(
     temp_vector, bnd_circle.inc_angle, bnd_circle.base_vector, start_vector);
 
   double angle = 2.0 * M_PI / (num_points + 1);
@@ -145,7 +145,7 @@ get_equator_point_data(unsigned num_points, double * points) {
    equator.base_vector[0] = 0;
    equator.base_vector[1] = 0;
    equator.base_vector[2] = 1;
-   equator.inc_angle = M_PI_2;
+   equator.inc_angle = SIN_COS_M_PI_2;
 
    get_bounding_circle_point_data(equator, num_points, points);
 }

@@ -250,7 +250,9 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
          yac_get_cell_circumscribe_circle_unstruct_triangle(
             coords[0], coords[1], coords[2], bnd_circle+2);
 
-         if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
+         // if (bnd_circle[1].inc_angle > bnd_circle[0].inc_angle)
+         if (compare_angles(
+              bnd_circle[1].inc_angle, bnd_circle[0].inc_angle) > 0)
             PUT_ERR("get_cell_bounding_circle_unstruct_triangle did not "
                     "compute smallest bounding circle\n");
 
@@ -346,7 +348,10 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
                                                    coords[2], coords[3],
                                                    bnd_circle+2);
 
-         if (bnd_circle[1].inc_angle - tol > bnd_circle[0].inc_angle)
+         // if (bnd_circle[1].inc_angle > bnd_circle[0].inc_angle + tol)
+         if (compare_angles(
+               bnd_circle[1].inc_angle,
+               sum_angles_no_check(bnd_circle[0].inc_angle, SIN_COS_TOL)) > 0)
             PUT_ERR("get_cell_bounding_circle_reg_quad did not "
                     "compute smallest bounding circle\n");
 
@@ -370,11 +375,14 @@ void test_cirumscribe_circle(struct grid_cell cell,
 
    for (unsigned i = 0; i < cell.num_corners; ++i) {
 
-      double angle = get_vector_angle(circle.base_vector,
-                                      cell.coordinates_xyz + i * 3);
+      struct sin_cos_angle inc_angle =
+        sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);
+      struct sin_cos_angle angle =
+        get_vector_angle_2(circle.base_vector, cell.coordinates_xyz + i * 3);
+      struct sin_cos_angle diff_angle;
+      int neg = sub_angles(inc_angle, angle, &diff_angle);
 
-      if (fabs(circle.inc_angle - angle) > tol)
-         PUT_ERR("not all points are on the circumscribe circle\n");
+      if (neg) PUT_ERR("not all points are on the circumscribe circle\n");
    }
 }
 
@@ -383,8 +391,13 @@ unsigned point_in_circle(double point[3], struct bounding_circle circle) {
    double const tol = 1.0e-12;
    double const pi = 3.14159265358979323846;
 
-   if (circle.inc_angle + tol >= pi) return 1 == 1;
+   struct sin_cos_angle inc_angle =
+      sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);
 
-   return get_vector_angle(circle.base_vector, point) <=
-          circle.inc_angle + tol;
+   // if (circle.inc_angle + tol >= pi) return 1 == 1;
+   if (compare_angles(inc_angle, SIN_COS_M_PI) >= 0) return 1 == 1;
+
+   return
+      compare_angles(
+         get_vector_angle_2(circle.base_vector, point), inc_angle) <= 0;
 }

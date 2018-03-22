@@ -153,104 +153,78 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
       bnd_circle->base_vector[2] = -bnd_circle->base_vector[2];
    }
 
-   bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector, a) + tol;
+   bnd_circle->inc_angle =
+      sum_angles_no_check(
+         get_vector_angle_2(
+            bnd_circle->base_vector, a), SIN_COS_TOL);
+}
+
+static double inline get_sin_vector_angle(
+  double a[3], double b[3]) {
+
+  double cross_ab[3];
+  crossproduct_ld(a, b, cross_ab);
+
+  return sqrt(cross_ab[0]*cross_ab[0] +
+              cross_ab[1]*cross_ab[1] +
+              cross_ab[2]*cross_ab[2]);
 }
 
 // computes the bounding circle of a triangle on the sphere
 // it is assumed that all edges are great circles
 void yac_get_cell_bounding_circle_unstruct_triangle(
-   double a[3], double b[3], double c[3],
-   struct bounding_circle * bnd_circle) {
+  double a[3], double b[3], double c[3],
+  struct bounding_circle * bnd_circle) {
 
-   double ab[3] = {a[0]-b[0], a[1]-b[1], a[2]-b[2]},
-          bc[3] = {b[0]-c[0], b[1]-c[1], b[2]-c[2]},
-          ca[3] = {c[0]-a[0], c[1]-a[1], c[2]-a[2]};
+  double middle_point[3];
 
-   double length_ab = ab[0]*ab[0] + ab[1]*ab[1] + ab[2]*ab[2],
-          length_bc = bc[0]*bc[0] + bc[1]*bc[1] + bc[2]*bc[2],
-          length_ca = ca[0]*ca[0] + ca[1]*ca[1] + ca[2]*ca[2];
+  middle_point[0] = a[0] + b[0] + c[0];
+  middle_point[1] = a[1] + b[1] + c[1];
+  middle_point[2] = a[2] + b[2] + c[2];
 
-   int flag = 0;
+  normalise_vector(middle_point);
 
-   if (length_ab > length_bc) flag |= 1;
-   if (length_ab > length_ca) flag |= 2;
-   if (length_bc > length_ca) flag |= 4;
+  double cos_angles[3] = {middle_point[0] * a[0] +
+                          middle_point[1] * a[1] +
+                          middle_point[2] * a[2],
+                          middle_point[0] * b[0] +
+                          middle_point[1] * b[1] +
+                          middle_point[2] * b[2],
+                          middle_point[0] * c[0] +
+                          middle_point[1] * c[1] +
+                          middle_point[2] * c[2]};
 
-   double * longest_edge_start;
-   double * longest_edge;
-   double longest_edge_length;
-   double * other_point;
+  struct sin_cos_angle inc_angle;
 
-   // find longest edge
-   switch (flag) {
-      case (7): // edge AB is the longest one
-      case (3):
+  // find the biggest angle
 
-         longest_edge_start = b;
-         longest_edge = ab;
-         longest_edge_length = length_ab;
-         other_point = c;
-         break;
+  if (cos_angles[0] < cos_angles[1]) {
+    if (cos_angles[0] < cos_angles[2]) {
+      inc_angle.sin = get_sin_vector_angle(middle_point, a);
+      inc_angle.cos = cos_angles[0];
+    } else {
+      inc_angle.sin = get_sin_vector_angle(middle_point, c);
+      inc_angle.cos = cos_angles[2];
+    }
+  } else {
+    if (cos_angles[1] < cos_angles[2]) {
+      inc_angle.sin = get_sin_vector_angle(middle_point, b);
+      inc_angle.cos = cos_angles[1];
+    } else {
+      inc_angle.sin = get_sin_vector_angle(middle_point, c);
+      inc_angle.cos = cos_angles[2];
+    }
+  }
 
-      case (6): // edge BC is the longest one
-      case (4):
-
-         longest_edge_start = c;
-         longest_edge = bc;
-         longest_edge_length = length_bc;
-         other_point = a;
-         break;
-
-      case (1): // edge CA is the longest one
-      case (0):
-
-         longest_edge_start = a;
-         longest_edge = ca;
-         longest_edge_length = length_ca;
-         other_point = b;
-         break;
-
-      default:
-         longest_edge_start = NULL;
-         longest_edge = NULL;
-         longest_edge_length = 0.0;
-         other_point = NULL;
-         yac_internal_abort_message("internal error", __FILE__, __LINE__);
-         // this function should never reach this point...
-   };
-
-   // compute middle point
-   double longest_edge_middle_point[3] = {longest_edge_start[0] + longest_edge[0]*0.5,
-                                          longest_edge_start[1] + longest_edge[1]*0.5,
-                                          longest_edge_start[2] + longest_edge[2]*0.5};
-
-   double other_point_distance = (longest_edge_middle_point[0] - other_point[0]) *
-                                 (longest_edge_middle_point[0] - other_point[0]) +
-                                 (longest_edge_middle_point[1] - other_point[1]) *
-                                 (longest_edge_middle_point[1] - other_point[1]) +
-                                 (longest_edge_middle_point[2] - other_point[2]) *
-                                 (longest_edge_middle_point[2] - other_point[2]);
-
-   // if the other point would be included
-   if (longest_edge_length >= 4.0*other_point_distance) {
-
-      bnd_circle->base_vector[0] = longest_edge_middle_point[0];
-      bnd_circle->base_vector[1] = longest_edge_middle_point[1];
-      bnd_circle->base_vector[2] = longest_edge_middle_point[2];
-      bnd_circle->inc_angle = get_vector_angle(bnd_circle->base_vector,
-                                               longest_edge_start);
-      bnd_circle->inc_angle += tol;
-
-   // else compute circumscribe circle for all three points
-   }  else {
-      yac_get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
-   }
+  bnd_circle->base_vector[0] = middle_point[0];
+  bnd_circle->base_vector[1] = middle_point[1];
+  bnd_circle->base_vector[2] = middle_point[2];
+  bnd_circle->inc_angle = sum_angles_no_check(inc_angle, SIN_COS_TOL);
 }
 
 void yac_get_cell_bounding_circle(struct grid_cell cell,
                                   struct bounding_circle * bnd_circle) {
 
-   unsigned i;
    double middle_point[3];
 
    middle_point[0] = 0;
@@ -258,7 +232,7 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    middle_point[2] = 0;
 
    // compute the coordinates in rad and 3d
-   for (i = 0; i < cell.num_corners; ++i) {
+   for (unsigned i = 0; i < cell.num_corners; ++i) {
 
       middle_point[0] += (cell.coordinates_xyz + 3 * i)[0];
       middle_point[1] += (cell.coordinates_xyz + 3 * i)[1];
@@ -267,41 +241,41 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
 
    normalise_vector(middle_point);
 
-   double max_angle;
-
-   max_angle = 0;
-
    // compute the angle required for the bounding circle
-   for (i = 0; i < cell.num_corners-1; ++i) {
+   double edge_middle_point[3] = {
+      (cell.coordinates_xyz)[0] + (cell.coordinates_xyz + 3)[0],
+      (cell.coordinates_xyz)[1] + (cell.coordinates_xyz + 3)[1],
+      (cell.coordinates_xyz)[2] + (cell.coordinates_xyz + 3)[2]};
 
-      double edge_middle_point[3];
+   normalise_vector(edge_middle_point);
 
-      edge_middle_point[0] = (cell.coordinates_xyz + 3 * i)[0] +
-                             (cell.coordinates_xyz + 3 * i + 3)[0];
-      edge_middle_point[1] = (cell.coordinates_xyz + 3 * i)[1] +
-                             (cell.coordinates_xyz + 3 * i + 3)[1];
-      edge_middle_point[2] = (cell.coordinates_xyz + 3 * i)[2] +
-                             (cell.coordinates_xyz + 3 * i + 3)[2];
+   struct sin_cos_angle max_angle =
+      sum_angles_no_check(
+        get_vector_angle_2(edge_middle_point, cell.coordinates_xyz),
+        get_vector_angle_2(edge_middle_point, middle_point));
+
+   for (unsigned i = 1; i < cell.num_corners-1; ++i) {
+
+      double edge_middle_point[3] = {
+         (cell.coordinates_xyz + 3*i)[0] + (cell.coordinates_xyz + 3*i + 3)[0],
+         (cell.coordinates_xyz + 3*i)[1] + (cell.coordinates_xyz + 3*i + 3)[1],
+         (cell.coordinates_xyz + 3*i)[2] + (cell.coordinates_xyz + 3*i + 3)[2]};
 
       normalise_vector(edge_middle_point);
 
-      double corner_corner_angle;
+      struct sin_cos_angle angle =
+        sum_angles_no_check(
+          get_vector_angle_2(edge_middle_point, cell.coordinates_xyz + 3 * i),
+          get_vector_angle_2(edge_middle_point, middle_point));
 
-      corner_corner_angle = get_vector_angle((cell.coordinates_xyz + 3 * i),
-                                             (cell.coordinates_xyz + 3 * i + 3));
-
-      double edge_middle_angle;
-
-      edge_middle_angle = get_vector_angle(edge_middle_point, middle_point);
-
-      max_angle = MAX(max_angle, edge_middle_angle + corner_corner_angle * 0.5);
+      if (compare_angles(max_angle, angle) < 0) max_angle = angle;
    }
 
    bnd_circle->base_vector[0] = middle_point[0];
    bnd_circle->base_vector[1] = middle_point[1];
    bnd_circle->base_vector[2] = middle_point[2];
 
-   bnd_circle->inc_angle = max_angle + tol;
+   bnd_circle->inc_angle = sum_angles_no_check(max_angle, SIN_COS_TOL);
 }
 
 static void compute_norm_vector(double norm_vector[], double a[],
@@ -317,56 +291,70 @@ static void compute_norm_vector(double norm_vector[], double a[],
 static void merge_bounding_circles(struct bounding_circle * dest_circle,
                                    struct bounding_circle * circle) {
 
-   double base_vector_angle;
+  // compute the angle between the two base vectors
+  struct sin_cos_angle base_vector_angle =
+    get_vector_angle_2(circle->base_vector, dest_circle->base_vector);
 
-   // check whether one circle is within the other
-   base_vector_angle = get_vector_angle(circle->base_vector,
-                                            dest_circle->base_vector);
+  int big_sum;
+  struct sin_cos_angle tmp_angle;
 
-   if (dest_circle->inc_angle >= base_vector_angle + circle->inc_angle) {
+  // if circle is already covered by dest_circle
+  big_sum = sum_angles(base_vector_angle, circle->inc_angle, &tmp_angle);
+  if (big_sum || (compare_angles(dest_circle->inc_angle, tmp_angle) >= 0))
+    return;
 
-      return;
+  // if dest->inc_angle already covers the whole sphere
+  if (compare_angles(dest_circle->inc_angle, SIN_COS_M_PI) >= 0)
+    return;
 
-   } else if (circle->inc_angle >= base_vector_angle + dest_circle->inc_angle) {
+  // if circle->inc_angle already covers the whole sphere
+  if (compare_angles(circle->inc_angle, SIN_COS_M_PI) >= 0) {
+    *dest_circle = *circle;
+    return;
+  }
 
-      *dest_circle = *circle;
-      return;
+  struct sin_cos_angle new_inc_angle;
 
-   } else {
+  big_sum = sum_angles(tmp_angle, dest_circle->inc_angle, &new_inc_angle);
+  new_inc_angle = half_angle(new_inc_angle);
 
-      double norm_vector[3];
+  // if the new inc angle is >= PI
+  if (big_sum || (compare_angles(new_inc_angle, SIN_COS_M_PI) >= 0)) {
+    dest_circle->inc_angle = SIN_COS_M_PI;
+    return;
+  }
 
-      compute_norm_vector(norm_vector, dest_circle->base_vector, circle->base_vector);
+  // compute the middle point of the merged bounding circle
 
-      double angle;
+  double rotation_axis[3];
+  compute_norm_vector(
+    rotation_axis, dest_circle->base_vector, circle->base_vector);
+  struct sin_cos_angle rotation_angle;
+  // we already know:
+  // (base_vector_angle + circle->inc_angle) > dest_circle->inc_angle
+  // therefore the following should work without problems
+  sub_angles(tmp_angle, dest_circle->inc_angle, &rotation_angle);
+  rotation_angle = half_angle(rotation_angle);
 
-      angle = (base_vector_angle + circle->inc_angle - dest_circle->inc_angle) * 0.5;
+  double rotated_vector[3];
+  rotate_vector2(
+    rotation_axis, rotation_angle, dest_circle->base_vector, rotated_vector);
+  normalise_vector(rotated_vector);
 
-      double rotated_vector[3];
-      rotate_vector(norm_vector, angle, dest_circle->base_vector, rotated_vector);
-      normalise_vector(rotated_vector);
-
-      dest_circle->inc_angle = MIN((base_vector_angle +
-                                    circle->inc_angle +
-                                    dest_circle->inc_angle) * 0.5,
-                                    M_PI);
-
-      dest_circle->base_vector[0] = rotated_vector[0];
-      dest_circle->base_vector[1] = rotated_vector[1];
-      dest_circle->base_vector[2] = rotated_vector[2];
-   }
+  dest_circle->base_vector[0] = rotated_vector[0];
+  dest_circle->base_vector[1] = rotated_vector[1];
+  dest_circle->base_vector[2] = rotated_vector[2];
+  dest_circle->inc_angle = new_inc_angle;
 }
 
 void yac_get_grid_bounding_circle(struct grid * grid,
                                   struct bounding_circle * bnd_circle) {
 
-   unsigned num_grid_cells;
-
-   num_grid_cells = yac_get_num_grid_cells(grid);
+   size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
 
    if (num_grid_cells == 0) {
 
-      bnd_circle->inc_angle = 0;
+      bnd_circle->inc_angle = SIN_COS_ZERO;
       return;
    }
 
@@ -374,29 +362,16 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 
    yac_init_grid_cell(&cell);
 
-   yac_get_grid_cell(grid, 0, &cell);
+   yac_get_grid_cell2(grid, 0, &cell, bnd_circle);
 
-   yac_get_cell_bounding_circle(cell, bnd_circle);
-
-   unsigned i;
    struct bounding_circle curr_bnd_circle;
    double base_vector_angle;
 
-   for (i = 1; i < num_grid_cells; ++i) {
+   for (size_t i = 1; i < num_grid_cells; ++i) {
 
-      yac_get_grid_cell(grid, i, &cell);
-      yac_get_cell_bounding_circle(cell, &curr_bnd_circle);
+      yac_get_grid_cell2(grid, (unsigned)i, &cell, &curr_bnd_circle);
 
-      // check whether the bounding circle of the cell is within the current
-      // global bounding circle
-      base_vector_angle = get_vector_angle(bnd_circle->base_vector,
-                                           curr_bnd_circle.base_vector);
-
-      if (bnd_circle->inc_angle <
-          base_vector_angle + curr_bnd_circle.inc_angle) {
-
-          merge_bounding_circles(bnd_circle, &curr_bnd_circle);
-      }
+      merge_bounding_circles(bnd_circle, &curr_bnd_circle);
    }
 
    yac_free_grid_cell(&cell);
@@ -405,29 +380,37 @@ void yac_get_grid_bounding_circle(struct grid * grid,
 unsigned yac_extents_overlap(struct bounding_circle * extent_a,
                              struct bounding_circle * extent_b) {
 
-   double angle;
+  struct sin_cos_angle base_vector_angle =
+    get_vector_angle_2(extent_a->base_vector, extent_b->base_vector);
 
-   angle = get_vector_angle(extent_a->base_vector, extent_b->base_vector);
+  struct sin_cos_angle tmp_angle, inc_angle_sum;
+  int big_sum =
+    sum_angles(extent_a->inc_angle, extent_b->inc_angle, &tmp_angle);
 
-   return angle - tol <= extent_a->inc_angle + extent_b->inc_angle;
+  if (big_sum ||
+      sum_angles(tmp_angle, SIN_COS_TOL, &inc_angle_sum))
+    return 1;
+
+  return compare_angles(base_vector_angle, inc_angle_sum) <= 0;
 }
 
-unsigned yac_point_in_bounding_circle(struct point point,
-                                      struct bounding_circle * bnd_circle) {
+unsigned yac_point_in_bounding_circle(
+  struct point point, struct bounding_circle * bnd_circle) {
 
-   double point_vector[3];
+  double point_vector[3];
 
-   LLtoXYZ(point.lon, point.lat, point_vector);
+  LLtoXYZ(point.lon, point.lat, point_vector);
 
-   return bnd_circle->inc_angle + tol >=
-          get_vector_angle(bnd_circle->base_vector, point_vector);
+  return yac_point_in_bounding_circle_vec(point_vector, bnd_circle);
 }
 
-unsigned yac_point_in_bounding_circle_vec(double point_vector[3],
-                                          struct bounding_circle * bnd_circle) {
+unsigned yac_point_in_bounding_circle_vec(
+  double point_vector[3], struct bounding_circle * bnd_circle) {
 
-   return bnd_circle->inc_angle + tol >=
-          get_vector_angle(bnd_circle->base_vector, point_vector);
+  return
+    compare_angles(
+      get_vector_angle_2(bnd_circle->base_vector, point_vector),
+      bnd_circle->inc_angle) <= 0;
 }
 
 void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
