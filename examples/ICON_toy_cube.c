@@ -453,14 +453,17 @@ int main () {
 #ifndef HCSBB_D_NNN
 #define HCSBB_D_NNN (-1)
 #endif
+#ifndef HCSBB_GAUSS_ORDER
+#define HCSBB_GAUSS_ORDER (-1)
+#endif
 
     if (rank == 0)
-      printf("HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d reg2d %e %e\n"
-             "HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d unstruct %e %e\n"
-             "HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d unstruct_2 %e %e\n",
-             HCSBB_D_NNN, HCSBB_GAUSS_NNN, min_hcsbb_reg2d_err, max_hcsbb_reg2d_err,
-             HCSBB_D_NNN, HCSBB_GAUSS_NNN, min_hcsbb_unstruct_err, max_hcsbb_unstruct_err,
-             HCSBB_D_NNN, HCSBB_GAUSS_NNN, min_hcsbb_unstruct_2_err, max_hcsbb_unstruct_2_err);
+      printf("HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d HCSBB_GAUSS_ORDER %d reg2d %e %e\n"
+             "HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d HCSBB_GAUSS_ORDER %d unstruct %e %e\n"
+             "HCSBB_D_NNN %d HCSBB_GAUSS_NNN %d HCSBB_GAUSS_ORDER %d unstruct_2 %e %e\n",
+             HCSBB_D_NNN, HCSBB_GAUSS_NNN, HCSBB_GAUSS_ORDER, min_hcsbb_reg2d_err, max_hcsbb_reg2d_err,
+             HCSBB_D_NNN, HCSBB_GAUSS_NNN, HCSBB_GAUSS_ORDER, min_hcsbb_unstruct_err, max_hcsbb_unstruct_err,
+             HCSBB_D_NNN, HCSBB_GAUSS_NNN, HCSBB_GAUSS_ORDER, min_hcsbb_unstruct_2_err, max_hcsbb_unstruct_2_err);
   }
 
   toc=MPI_Wtime();
