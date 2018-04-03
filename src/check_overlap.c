@@ -59,41 +59,36 @@ static inline int edge_direction(double * a, double * b) {
    return (cross_ab_2 > - tol) - (cross_ab_2 < tol);
 }
 
-static inline void get_edge(struct grid_cell const cell, unsigned edge_index,
-                            struct edge * edge, double ** a, double ** b) {
+static inline void get_edge(struct grid_cell const cell, size_t edge_index,
+                            size_t num_corners, struct edge * edge,
+                            double ** a, double ** b,
+                            struct bounding_circle * bnd_circle) {
 
    edge->points[0].lon = cell.coordinates_x[edge_index];
    edge->points[0].lat = cell.coordinates_y[edge_index];
-   *a = cell.coordinates_xyz + edge_index * 3;
-   if (edge_index < cell.num_corners - 1) {
+   double * a_ = cell.coordinates_xyz + edge_index * 3, * b_;
+   if (edge_index < num_corners - 1) {
       edge->points[1].lon = cell.coordinates_x[edge_index+1];
       edge->points[1].lat = cell.coordinates_y[edge_index+1];
-      *b = cell.coordinates_xyz + edge_index * 3 + 3;
+      b_ = cell.coordinates_xyz + edge_index * 3 + 3;
    } else {
       edge->points[1].lon = cell.coordinates_x[0];
       edge->points[1].lat = cell.coordinates_y[0];
-      *b = cell.coordinates_xyz;
+      b_ = cell.coordinates_xyz;
    }
+   *a = a_;
+   *b = b_;
    edge->edge_type = cell.edge_type[edge_index];
+
+   bnd_circle->base_vector[0] = a_[0] + b_[0];
+   bnd_circle->base_vector[1] = a_[1] + b_[1];
+   bnd_circle->base_vector[2] = a_[2] + b_[2];
+   normalise_vector(bnd_circle->base_vector);
+   bnd_circle->inc_angle = half_angle(get_vector_angle_2(a_, b_));
 }
 
-// checks whether a point is within a cell
-int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
-
-   struct bounding_circle bnd_circle;
-   yac_get_cell_bounding_circle(cell, &bnd_circle);
-
-   return yac_point_in_cell2(point_coords, cell, bnd_circle);
-}
-
-// checks whether a point is within a cell
-int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
-                        struct bounding_circle bnd_circle) {
-
-   // check whether the point is within the bounding circle of the cell;
-
-   if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
-      return 1 == 0;
+static int point_in_cell_generic(
+  double point_coords[3], struct grid_cell cell) {
 
    double second_point[3];
 
@@ -178,6 +173,192 @@ int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
    // if we have an odd number of edge crossings -> point was inside cell
    // or the point was directly on an longitude edge
    return ( (edge_crossings & 1) || (through_cell_corner & 1) );
+}
+
+static int point_in_cell_unstruct_triangle(
+  double point_coords[3], struct grid_cell cell) {
+
+  double * a = cell.coordinates_xyz + 0;
+  double * b = cell.coordinates_xyz + 3;
+  double * c = cell.coordinates_xyz + 6;
+
+  double cross_edges[3][3];
+
+  crossproduct_ld(a, b, &(cross_edges[0][0]));
+  crossproduct_ld(b, c, &(cross_edges[1][0]));
+  crossproduct_ld(c, a, &(cross_edges[2][0]));
+
+  double sq_sin_edge[3] = {
+    cross_edges[0][0] * cross_edges[0][0] +
+    cross_edges[0][1] * cross_edges[0][1] +
+    cross_edges[0][2] * cross_edges[0][2],
+    cross_edges[1][0] * cross_edges[1][0] +
+    cross_edges[1][1] * cross_edges[1][1] +
+    cross_edges[1][2] * cross_edges[1][2],
+    cross_edges[2][0] * cross_edges[2][0] +
+    cross_edges[2][1] * cross_edges[2][1] +
+    cross_edges[2][2] * cross_edges[2][2]};
+
+  normalise_vector(&(cross_edges[0][0]));
+  normalise_vector(&(cross_edges[1][0]));
+  normalise_vector(&(cross_edges[2][0]));
+
+  double sin_point_edge[3] = {
+    cross_edges[0][0] * point_coords[0] +
+    cross_edges[0][1] * point_coords[1] +
+    cross_edges[0][2] * point_coords[2],
+    cross_edges[1][0] * point_coords[0] +
+    cross_edges[1][1] * point_coords[1] +
+    cross_edges[1][2] * point_coords[2],
+    cross_edges[2][0] * point_coords[0] +
+    cross_edges[2][1] * point_coords[1] +
+    cross_edges[2][2] * point_coords[2]};
+
+  // if all edges of the triangle have a length of at least yac_angle_tol
+  if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
+      (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
+      (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol))) {
+
+    int cell_corner_order =
+      cross_edges[0][0] * c[0] + cross_edges[0][1] * c[1] + cross_edges[0][2] * c[2] >= 0;
+
+    if (cell_corner_order)
+      return (sin_point_edge[0] > - yac_angle_tol) &&
+             (sin_point_edge[1] > - yac_angle_tol) &&
+             (sin_point_edge[2] > - yac_angle_tol);
+    else
+      return (sin_point_edge[0] < yac_angle_tol) &&
+             (sin_point_edge[1] < yac_angle_tol) &&
+             (sin_point_edge[2] < yac_angle_tol);
+
+  // if the length of the first edge is shorter than yac_angle_tol
+  } else if (sq_sin_edge[0] <= (yac_angle_tol * yac_angle_tol)) {
+
+    // if the length of the second edge is also shorter than yac_angle_tol
+    // -> triangle is a point
+    if (sq_sin_edge[1] <= (yac_angle_tol * yac_angle_tol))
+      return
+        compare_angles(get_vector_angle_2(a, point_coords), SIN_COS_TOL) <= 0;
+    // -> triangle is an edge
+    else {
+      struct sin_cos_angle edge_angle =
+        sum_angles_no_check(get_vector_angle_2(a, c), SIN_COS_TOL);
+      struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords);
+      struct sin_cos_angle cp_angle = get_vector_angle_2(c, point_coords);
+      // point is on the plane of the edge and between b and c
+      return (fabs(sin_point_edge[1]) <= yac_angle_tol) &&
+             (compare_angles(ap_angle, edge_angle) <= 0) &&
+             (compare_angles(cp_angle, edge_angle) <= 0);
+    }
+
+  // -> triangle is an edge
+  } else {
+    struct sin_cos_angle edge_angle =
+      sum_angles_no_check(get_vector_angle_2(a, b), SIN_COS_TOL);
+    struct sin_cos_angle ap_angle = get_vector_angle_2(a, point_coords);
+    struct sin_cos_angle bp_angle = get_vector_angle_2(b, point_coords);
+    // point is on the plane of the edge and between b and c
+    return (fabs(sin_point_edge[0]) <= yac_angle_tol) &&
+           (compare_angles(ap_angle, edge_angle) <= 0) &&
+           (compare_angles(bp_angle, edge_angle) <= 0);
+  }
+}
+
+static inline double dotproduct(double a[], double b[]) {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static int point_in_cell_unstruct_quad(
+  double point_coords[3], struct grid_cell cell) {
+
+  double * a = cell.coordinates_xyz + 0;
+  double * b = cell.coordinates_xyz + 3;
+  double * c = cell.coordinates_xyz + 6;
+  double * d = cell.coordinates_xyz + 9;
+
+  double cross[4][3];
+
+  crossproduct_ld(a, b, &(cross[0][0]));
+  crossproduct_ld(b, c, &(cross[1][0]));
+  crossproduct_ld(c, d, &(cross[2][0]));
+  crossproduct_ld(d, a, &(cross[3][0]));
+
+  double sq_sin_edge[4] = {
+    cross[0][0]*cross[0][0]+cross[0][1]*cross[0][1]+cross[0][2]*cross[0][2],
+    cross[1][0]*cross[1][0]+cross[1][1]*cross[1][1]+cross[1][2]*cross[1][2],
+    cross[2][0]*cross[2][0]+cross[2][1]*cross[2][1]+cross[2][2]*cross[2][2],
+    cross[3][0]*cross[3][0]+cross[3][1]*cross[3][1]+cross[3][2]*cross[3][2]};
+
+  normalise_vector(&(cross[0][0]));
+  normalise_vector(&(cross[1][0]));
+  normalise_vector(&(cross[2][0]));
+  normalise_vector(&(cross[3][0]));
+
+  // if all edges of the quad have a length of at least yac_angle_tol
+  if ((sq_sin_edge[0] > (yac_angle_tol * yac_angle_tol)) &&
+      (sq_sin_edge[1] > (yac_angle_tol * yac_angle_tol)) &&
+      (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
+      (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
+
+    double tmp = copysign(1.0, dotproduct(c, cross[0])) +
+                 copysign(1.0, dotproduct(d, cross[0])) +
+                 copysign(1.0, dotproduct(a, cross[1])) +
+                 copysign(1.0, dotproduct(d, cross[1])) +
+                 copysign(1.0, dotproduct(a, cross[2])) +
+                 copysign(1.0, dotproduct(b, cross[2])) +
+                 copysign(1.0, dotproduct(b, cross[3])) +
+                 copysign(1.0, dotproduct(c, cross[3]));
+    // check whether the quad is convex
+    if (tmp == 8.0)
+      return
+        copysign(1.0, dotproduct(point_coords, cross[0]) + yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[1]) + yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[2]) + yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[3]) + yac_angle_tol) ==
+        4.0;
+    else if (tmp == -8.0)
+      return
+        copysign(1.0, dotproduct(point_coords, cross[0]) - yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[1]) - yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[2]) - yac_angle_tol) +
+        copysign(1.0, dotproduct(point_coords, cross[3]) - yac_angle_tol) ==
+        -4.0;
+  }
+
+  return point_in_cell_generic(point_coords, cell);
+}
+
+// checks whether a point is within a cell
+int yac_point_in_cell (double point_coords[3], struct grid_cell cell) {
+
+   struct bounding_circle bnd_circle;
+   yac_get_cell_bounding_circle(cell, &bnd_circle);
+
+   return yac_point_in_cell2(point_coords, cell, bnd_circle);
+}
+
+// checks whether a point is within a cell
+int yac_point_in_cell2 (double point_coords[3], struct grid_cell cell,
+                        struct bounding_circle bnd_circle) {
+
+   // check whether the point is within the bounding circle of the cell;
+
+   if (!yac_point_in_bounding_circle_vec(point_coords, &bnd_circle))
+      return 1 == 0;
+
+   if ((cell.num_corners == 3) &&
+       (cell.edge_type[0] == GREAT_CIRCLE) &&
+       (cell.edge_type[1] == GREAT_CIRCLE) &&
+       (cell.edge_type[2] == GREAT_CIRCLE))
+      return point_in_cell_unstruct_triangle(point_coords, cell);
+   else if ((cell.num_corners == 4) &&
+       (cell.edge_type[0] == GREAT_CIRCLE) &&
+       (cell.edge_type[1] == GREAT_CIRCLE) &&
+       (cell.edge_type[2] == GREAT_CIRCLE) &&
+       (cell.edge_type[3] == GREAT_CIRCLE))
+      return point_in_cell_unstruct_quad(point_coords, cell);
+   else
+      return point_in_cell_generic(point_coords, cell);
 }
 
 // checks whether any point of cell b is inside of cell a
@@ -307,8 +488,6 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
                               struct grid_cell const cell_b,
                               struct bounding_circle circle_b) {
 
-   unsigned i, j;
-
    // check whether the cells have the potential to overlap
    if (!yac_extents_overlap(&circle_a, &circle_b)) return 0;
 
@@ -328,15 +507,24 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
 
       struct edge edge_a, edge_b;
       double * a, * b, * c, * d;
+      struct bounding_circle edge_bnd_circle_ab;
+      struct bounding_circle edge_bnd_circle_cd;
+      size_t num_corners_a = (size_t)cell_a.num_corners;
+      size_t num_corners_b = (size_t)cell_b.num_corners;
 
       // Test intersection of two edges
-      for (i = 0; i < cell_a.num_corners; ++i) {
-         for (j = 0; j < cell_b.num_corners; ++j) {
+      for (size_t i = 0; i < num_corners_a; ++i) {
 
-            get_edge(cell_a, i, &edge_a, &a, &b);
-            get_edge(cell_b, j, &edge_b, &c, &d);
+         get_edge(
+            cell_a, i, num_corners_a, &edge_a, &a, &b, &edge_bnd_circle_ab);
 
-            if (yac_do_intersect (edge_a, a, b, edge_b, c, d)) return 1;
+         for (size_t j = 0; j < num_corners_b; ++j) {
+
+            get_edge(
+               cell_b, j, num_corners_b, &edge_b, &c, &d, &edge_bnd_circle_cd);
+
+            if (yac_extents_overlap(&edge_bnd_circle_ab, &edge_bnd_circle_cd) &&
+                yac_do_intersect (edge_a, a, b, edge_b, c, d)) return 1;
          }
       }
    }

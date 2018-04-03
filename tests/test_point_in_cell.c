@@ -490,6 +490,37 @@ int main (void) {
       }
    }
 
+   { // test point outside of concave cell
+
+      double x_coords[] = {0, 0, -5, 5};
+      double y_coords[] = {0, 5, 10, 10};
+
+      for ( unsigned i = 0; i < 4; ++i ) {
+         x_coords[i] *= rad;
+         y_coords[i] *= rad;
+      }
+
+      for (int i = 0; i < 2; ++i) {
+         enum yac_edge_type edge_type[2][4] =
+            {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
+             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
+
+         LLtoXYZ(-2.5*rad, 6.0*rad, point_3d);
+         cell.coordinates_x = x_coords;
+         cell.coordinates_y = y_coords;
+         cell.coordinates_xyz = (double[4*3]){-1};
+         cell.edge_type = edge_type[i];
+         cell.num_corners = 4;
+
+         for (int i = 0; i < cell.num_corners; ++i)
+           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
+                   cell.coordinates_xyz + 3 * i);
+
+         if (yac_point_in_cell(point_3d, cell))
+            PUT_ERR("error in point_in_cell\n")
+      }
+   }
+
    { // from Renes clipping tests
 
       double x_coords[] = { 0.0, 0.5, 0.0,-0.5};
