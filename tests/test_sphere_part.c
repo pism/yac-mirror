@@ -95,8 +95,8 @@ int main(void) {
       if (result_list.num_deps_per_element[0] != 20*20)
         PUT_ERR("wrong number of dependencies in result list");
 
+      yac_free_dep_list(&result_list);
       yac_delete_grid_search(search);
-
       yac_delete_grid(reg_grid);
    }
 
