@@ -200,19 +200,19 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
 
   if (cos_angles[0] < cos_angles[1]) {
     if (cos_angles[0] < cos_angles[2]) {
-      inc_angle.sin = get_sin_vector_angle(middle_point, a);
-      inc_angle.cos = cos_angles[0];
+      inc_angle =
+        sin_cos_angle_new(get_sin_vector_angle(middle_point, a), cos_angles[0]);
     } else {
-      inc_angle.sin = get_sin_vector_angle(middle_point, c);
-      inc_angle.cos = cos_angles[2];
+      inc_angle =
+        sin_cos_angle_new(get_sin_vector_angle(middle_point, c), cos_angles[2]);
     }
   } else {
     if (cos_angles[1] < cos_angles[2]) {
-      inc_angle.sin = get_sin_vector_angle(middle_point, b);
-      inc_angle.cos = cos_angles[1];
+      inc_angle =
+        sin_cos_angle_new(get_sin_vector_angle(middle_point, b), cos_angles[1]);
     } else {
-      inc_angle.sin = get_sin_vector_angle(middle_point, c);
-      inc_angle.cos = cos_angles[2];
+      inc_angle =
+        sin_cos_angle_new(get_sin_vector_angle(middle_point, c), cos_angles[2]);
     }
   }
 

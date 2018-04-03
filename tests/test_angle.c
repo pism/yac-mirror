@@ -142,7 +142,7 @@ static void generate_rand_angle(
 
 static struct sin_cos_angle compute_sin_cos_angle(double angle) {
 
-  return (struct sin_cos_angle){.sin = sin(angle), .cos = cos(angle)};
+  return sin_cos_angle_new(sin(angle), cos(angle));
 }
 
 static int compare_double(double a, double b) {
