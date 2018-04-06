@@ -1,8 +1,8 @@
 /**
  * @file interpolation_method_hcsbb.h
- * @brief Hybrid cubic spherical Bernstern-Bezier patch interpolation method
+ * @brief Hybrid cubic spherical Bernstein-Bezier patch interpolation method
  *
- * Point interpolation method that uses hybrid cubic spherical Bernstern-Bezier
+ * Point interpolation method that uses hybrid cubic spherical Bernstein-Bezier
  * patches [1].
  *
  * [1]: Xiaoyu Liu, Larry L. Schumaker, Hybrid Béer patches on sphere-like

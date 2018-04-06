@@ -1,6 +1,6 @@
 /**
  * @file interpolation_method_hcsbb.c
- * @brief implementation of the hybrid cubic spherical Bernstern-Bezier
+ * @brief implementation of the hybrid cubic spherical Bernstein-Bezier
  * patche interpolation method
  * (see: Xiaoyu Liu, Larry L. Schumaker, Hybrid Bézier patches on sphere-like
  *      surfaces, Journal of Computational and Applied Mathematics, Volume 73,
@@ -669,7 +669,7 @@ static struct grid_search ** get_grid_search(
   return grid_searches;
 }
 
-//! constructor for a hybrid cubic spherical Bernstern-Bezier patch
+//! constructor for a hybrid cubic spherical Bernstein-Bezier patch
 //! interpolation method
 struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
   struct global_search * search, struct domain * domain,
@@ -767,7 +767,7 @@ struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
   return (struct interpolation_method *)method_hcsbb;
 }
 
-//! constructor for a hybrid cubic spherical Bernstern-Bezier patch
+//! constructor for a hybrid cubic spherical Bernstein-Bezier patch
 //! interpolation method
 struct interpolation_method * yac_new_interpolation_method_hcsbb(
   struct global_search * search, struct domain * domain,
@@ -2344,7 +2344,7 @@ static void compute_triangle_coefficients(
                         {g[2][0], g[2][1], g[2][2]}};
     compute_sb_coords(&(b_g[0][0]), 3, corner_coordinate_xyz);
 
-    // computing quadratic spherical Bernstern-Bezier polynomials for the edge
+    // computing quadratic spherical Bernstein-Bezier polynomials for the edge
     // middle points (e.g. B_020(w0)) using w0 as an example
     //   I. w0 is in the middle of the edge opposing corner 0
     //  II. for the barycentric coordinates if w0 we can say the following
@@ -3769,7 +3769,7 @@ static void do_search_interpolation_method_hcsbb(
   struct communicator * domain_comm = yac_get_domain_comm(domain);
 
   // initialise data that is required for the hybrid cubic spherical
-  // Bernstern-Bezier patch interpolation
+  // Bernstein-Bezier patch interpolation
   struct intermediate_method_data * data = malloc(1 * sizeof(*data));
   data->method_stack = method;
   data->plan_stack = plan_stack;
