@@ -60,9 +60,13 @@
 #define SIN_COS_ZERO ((struct sin_cos_angle){.sin = 0.0, .cos = 1.0}) /* 0.0 */
 #define SIN_COS_TOL \
   ((struct sin_cos_angle){.sin = yac_angle_tol, .cos = yac_cos_angle_tol}) /* yac_angle_tol */
+#define SIN_COS_LOW_TOL \
+  ((struct sin_cos_angle){.sin = yac_angle_low_tol, .cos = yac_cos_angle_low_tol}) /* yac_angle_low_tol */
 
 extern const double yac_angle_tol;
 extern const double yac_cos_angle_tol;
+extern const double yac_angle_low_tol;
+extern const double yac_cos_angle_low_tol;
 
 struct line {
    struct {
@@ -233,8 +237,6 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
  *          3rd bit will be set if p is on edge b \n
  *          4th bit will be set if q is on edge b
   *         5th bit will be set if both great circles are identically
- *
- * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
  */
 int yac_gcxgc (struct edge edge_a, struct edge edge_b,
                struct point * p, struct point * q);
@@ -255,8 +257,6 @@ int yac_gcxgc (struct edge edge_a, struct edge edge_b,
  *          3rd bit will be set if p is on edge b \n
  *          4th bit will be set if q is on edge b
   *         5th bit will be set if both great circles are identically
- *
- * \remark the user can provide NULL for p and/or q in that case the intersection points will not be returned
  */
  int yac_gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                     double p[3], double q[3]);

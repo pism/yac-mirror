@@ -4974,9 +4974,14 @@ int main (void) {
                                                                 GREAT_CIRCLE,
                                                                 GREAT_CIRCLE,
                                                                 LON_CIRCLE},
-                            .num_corners = 4}},
+                            .num_corners = 4},
+                           {.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
       // number of reference cells
-      1);
+      2);
   }
 
 #ifdef VERBOSE
@@ -5571,9 +5576,15 @@ int main (void) {
                                                         intersection.lat},
                             .coordinates_xyz = (double[3*3]){-1},
                             .edge_type = gc_edges,
-                            .num_corners = 3}},
+                            .num_corners = 3},
+                           {.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0},
+                            },
       // number of reference cells
-      1);
+      2);
   }
 
 #ifdef VERBOSE
@@ -5721,6 +5732,9 @@ int main (void) {
 int compare_cells(struct grid_cell a, struct grid_cell b) {
 
   double const tol = 1e-8;
+
+  if ((yac_huiliers_area(a) < yac_angle_tol * yac_angle_tol) &&
+      (yac_huiliers_area(b) < yac_angle_tol * yac_angle_tol)) return 0;
 
   if (a.num_corners != b.num_corners) return 1;
 

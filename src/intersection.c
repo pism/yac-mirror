@@ -45,6 +45,8 @@
 const double yac_angle_tol = 1e-9;
 const double yac_cos_angle_tol = 0.9999999999999999995; // cos(yac_angle_tol)
                                                         // this is actually 1.0
+const double yac_angle_low_tol = 1e-11;
+const double yac_cos_angle_low_tol = 1.0;
 static double const tol = 1.0e-10;
 
 //! computes square of the lenght of the vector ab
@@ -78,7 +80,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
 
 /*  I. a_0 * alpha + b_0 * beta = p_0
    II. a_1 * alpha + b_1 * beta = p_1
-   
+
    if alpha > 0 and beta > 0 -> p is between a and b */
 
    if (fabs(fabs(a[2]) - 1.0) < tol) return 1;
@@ -138,26 +140,10 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
    return ret_val;
 }
 
-/** \brief compute the intersection points of two great circles
-  *
-  * if p and q are != NULL they contain the intersection points
-  *
-  * the return value is :
-  *    -  0 if the intersection points are neither between (a and b) or (c and d)
-  *    - -1 if an error occurred
-  *    - 1st bit will be set if p is between a and b
-  *    - 2nd bit will be set if q is between a and b
-  *    - 3rd bit will be set if p is between c and d
-  *    - 4th bit will be set if q is between c and d
-  *    - 5th bit will be set if both great circles are identically
-  *
-  * based on
-  * - http://www.geoclub.de/viewtopic.php?f=54&t=29689
-  **/
  int yac_gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                     double p[3], double q[3]) {
 
-   double length_cross_ab, length_cross_cd, length_cross_abxcd;
+   double sq_sin_ab, sq_sin_cd, sq_sin_abxcd;
    long double cross_ab[3], cross_cd[3], cross_abxcd[3];
 
    // p' = (a X b) X (c X d)
@@ -167,6 +153,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
       long double b_[3] = {b[0], b[1], b[2]};
       long double c_[3] = {c[0], c[1], c[2]};
       long double d_[3] = {d[0], d[1], d[2]};
+      long double sq_sin_ab_, sq_sin_cd_, sq_sin_abxcd_;
 
       cross_ab[0] = a_[1] * b_[2] - a_[2] * b_[1];
       cross_ab[1] = a_[2] * b_[0] - a_[0] * b_[2];
@@ -177,204 +164,177 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
       cross_abxcd[0] = cross_ab[1] * cross_cd[2] - cross_ab[2] * cross_cd[1];
       cross_abxcd[1] = cross_ab[2] * cross_cd[0] - cross_ab[0] * cross_cd[2];
       cross_abxcd[2] = cross_ab[0] * cross_cd[1] - cross_ab[1] * cross_cd[0];
-   }
-
-   length_cross_ab = sqrtl(cross_ab[0] * cross_ab[0] +
-                           cross_ab[1] * cross_ab[1] +
-                           cross_ab[2] * cross_ab[2]);
-   length_cross_cd = sqrtl(cross_cd[0] * cross_cd[0] +
-                           cross_cd[1] * cross_cd[1] +
-                           cross_cd[2] * cross_cd[2]);
-   length_cross_abxcd = sqrtl(cross_abxcd[0] * cross_abxcd[0] +
-                              cross_abxcd[1] * cross_abxcd[1] +
-                              cross_abxcd[2] * cross_abxcd[2]);
-
-   if (length_cross_ab < tol) {
-
-      if (p != NULL) p[0] = a[0], p[1] = a[1], p[2] = a[2];
-      if (q != NULL) q[0] = -a[0], q[1] = -a[1], q[2] = -a[2];
-
-      if (length_cross_cd < tol) {
-
-         double cross_ac[3], angle_ac;
-
-         // we only care about accuracy of the angle in case the angle is very
-         // small or nearly 180°, therefore we use directly the cross product
-         // instead of the routine get_vector_angle
-         crossproduct_ld(a, c, cross_ac);
-         angle_ac = asin(cross_ac[0] * cross_ac[0] +
-                         cross_ac[1] * cross_ac[1] +
-                         cross_ac[2] * cross_ac[2]);
-
-         // if points are identically or have an angle of 180°
-         if (fabs(angle_ac) < tol) {
-
-            double dot_ac = a[0]*c[0] + a[1]*c[1] + a[2]*c[2];
-
-            return (1 + ((dot_ac > 0)?4:8));
-
-         } else
-
-            return -1;
-
-      } else {
-
-         // dot product is most accurate for angles around half PI
-         // (for angles very close to half PI: alpha = fabs(acos(alpha))
-         double angle = fabs((double)(cross_cd[0] * a[0] +
-                             cross_cd[1] * a[1] +
-                             cross_cd[2] * a[2])) / length_cross_cd ;
-
-         // if ab is on the plane of cd
-         if (fabs(angle) < tol) {
-
-            int result = 1;
-            double sq_len_diff_cd = sq_len_diff_vec(c, d);
-
-            if (vector_is_between(c, d, a, sq_len_diff_cd))
-               result |= 1 << 2;
-            double tvec[] = {-a[0], -a[1], -a[2]};
-            if (vector_is_between(c, d, tvec, sq_len_diff_cd))
-               result |= 1 << 3;
-
-            return result;
+      sq_sin_ab_ = cross_ab[0] * cross_ab[0] +
+                   cross_ab[1] * cross_ab[1] +
+                   cross_ab[2] * cross_ab[2];
+      sq_sin_cd_ = cross_cd[0] * cross_cd[0] +
+                   cross_cd[1] * cross_cd[1] +
+                   cross_cd[2] * cross_cd[2];
+      sq_sin_ab = (double)sq_sin_ab_;
+      sq_sin_cd = (double)sq_sin_cd_;
+      if ((sq_sin_ab != 0.0) && (sq_sin_cd != 0.0)) {
+         long double sq_length_abxcd = cross_abxcd[0] * cross_abxcd[0] +
+                                       cross_abxcd[1] * cross_abxcd[1] +
+                                       cross_abxcd[2] * cross_abxcd[2];
+         sq_sin_abxcd = (double)(sq_length_abxcd / (sq_sin_ab_ * sq_sin_cd_));
+         if (sq_length_abxcd != 0.0l) {
+            long double scale = 1.0l / sqrtl(sq_length_abxcd);
+            p[0] = (double)(cross_abxcd[0] * scale);
+            p[1] = (double)(cross_abxcd[1] * scale);
+            p[2] = (double)(cross_abxcd[2] * scale);
+            q[0] = -p[0], q[1] = -p[1], q[2] = -p[2];
          }
-
-         return -1;
-      }
-
-   } else {
-
-      if (length_cross_cd < tol) {
-
-         if (p != NULL) p[0] = c[0], p[1] = c[1], p[2] = c[2];
-         if (q != NULL) q[0] = -c[0], q[1] = -c[1], q[2] = -c[2];
-
-         // dot product is most accurate for angles around half PI
-         // (for angles very close to half PI: alpha = fabs(acos(alpha))
-         double angle = (double)fabsl(cross_ab[0] * c[0] +
-                             cross_ab[1] * c[1] +
-                             cross_ab[2] * c[2]) / length_cross_ab;
-
-         // if cd is on the plane of ab
-         if (fabs(angle) < tol) {
-
-            int result = 4;
-
-            double angle_ab = -1;
-            double dot_ab = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
-            double sq_len_diff_ab = sq_len_diff_vec(a, b);
-
-            if (vector_is_between(a, b, c, sq_len_diff_ab))
-               result |= 1 << 0;
-            double tvec[] = {-c[0], -c[1], -c[2]};
-            if (vector_is_between(a, b, tvec, sq_len_diff_ab))
-               result |= 1 << 1;
-
-            return result;
-         }
-
-         return -1;
       }
    }
 
-   // if both great circles are nearly identically
-   if (length_cross_abxcd / (length_cross_ab * length_cross_cd) < tol) {
+  // if edge ab and edge cd have at least a length of yac_angle_tol
+  if ((sq_sin_ab > yac_angle_tol * yac_angle_tol) &&
+      (sq_sin_cd > yac_angle_tol * yac_angle_tol)) {
 
-      int ret_value = 1 << 4;
+    // if both edges are on different great circles
+    if (sq_sin_abxcd > yac_angle_tol * yac_angle_tol) {
 
-      int a_between_cd, b_between_cd, c_between_ab, d_between_ab;
       double sq_len_diff_ab = sq_len_diff_vec(a, b);
       double sq_len_diff_cd = sq_len_diff_vec(c, d);
 
-      a_between_cd = vector_is_between(c, d, a, sq_len_diff_cd) << 0;
-      b_between_cd = vector_is_between(c, d, b, sq_len_diff_cd) << 1;
-      c_between_ab = vector_is_between(a, b, c, sq_len_diff_ab) << 2;
-      d_between_ab = vector_is_between(a, b, d, sq_len_diff_ab) << 3;
+      return (vector_is_between(a, b, p, sq_len_diff_ab) << 0) |
+             (vector_is_between(a, b, q, sq_len_diff_ab) << 1) |
+             (vector_is_between(c, d, p, sq_len_diff_cd) << 2) |
+             (vector_is_between(c, d, q, sq_len_diff_cd) << 3);
+
+    // both edges are on the same great circle
+    } else {
+
+      double sq_len_diff_ab = sq_len_diff_vec(a, b);
+      double sq_len_diff_cd = sq_len_diff_vec(c, d);
+
+      int a_between_cd = vector_is_between(c, d, a, sq_len_diff_cd) << 0;
+      int b_between_cd = vector_is_between(c, d, b, sq_len_diff_cd) << 1;
+      int c_between_ab = vector_is_between(a, b, c, sq_len_diff_ab) << 2;
+      int d_between_ab = vector_is_between(a, b, d, sq_len_diff_ab) << 3;
 
       switch (a_between_cd + b_between_cd + c_between_ab + d_between_ab) {
 
-         case (0):
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-            q[0] = b[0], q[1] = b[1], q[2] = b[2];
-            ret_value |= 1 + 2;
-            return ret_value;
-         case (1+2):
-         case (1+2+4):
-         case (1+2+8):
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-            q[0] = b[0], q[1] = b[1], q[2] = b[2];
-            break;
-         case (1+4):
-         case (1+4+8):
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-            q[0] = c[0], q[1] = c[1], q[2] = c[2];
-            break;
-         case (1+8):
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-            q[0] = d[0], q[1] = d[1], q[2] = d[2];
-            break;
-         case (2+4):
-         case (2+4+8):
-            p[0] = b[0], p[1] = b[1], p[2] = b[2];
-            q[0] = c[0], q[1] = c[1], q[2] = c[2];
-            break;
-         case (2+8):
-            p[0] = b[0], p[1] = b[1], p[2] = b[2];
-            q[0] = d[0], q[1] = d[1], q[2] = d[2];
-            break;
-         case (4+8):
-            p[0] = c[0], p[1] = c[1], p[2] = c[2];
-            q[0] = d[0], q[1] = d[1], q[2] = d[2];
-            break;
-         case (1+2+4+8):
-            p[0] = a[0], p[1] = a[1], p[2] = a[2];
-            q[0] = a[0], q[1] = a[1], q[2] = a[2];
-            break;
-         default:
-            yac_internal_abort_message("internal error", __FILE__, __LINE__);
+        case (0):
+          p[0] = a[0], p[1] = a[1], p[2] = a[2];
+          q[0] = b[0], q[1] = b[1], q[2] = b[2];
+          return (1 << 0) + (1 << 1) + (1 << 4);
+        case (1+2):
+        case (1+2+4):
+        case (1+2+8):
+          p[0] = a[0], p[1] = a[1], p[2] = a[2];
+          q[0] = b[0], q[1] = b[1], q[2] = b[2];
+          break;
+        case (1+4):
+        case (1+4+8):
+          p[0] = a[0], p[1] = a[1], p[2] = a[2];
+          q[0] = c[0], q[1] = c[1], q[2] = c[2];
+          break;
+        case (1+8):
+          p[0] = a[0], p[1] = a[1], p[2] = a[2];
+          q[0] = d[0], q[1] = d[1], q[2] = d[2];
+          break;
+        case (2+4):
+        case (2+4+8):
+          p[0] = b[0], p[1] = b[1], p[2] = b[2];
+          q[0] = c[0], q[1] = c[1], q[2] = c[2];
+          break;
+        case (2+8):
+          p[0] = b[0], p[1] = b[1], p[2] = b[2];
+          q[0] = d[0], q[1] = d[1], q[2] = d[2];
+          break;
+        case (4+8):
+          p[0] = c[0], p[1] = c[1], p[2] = c[2];
+          q[0] = d[0], q[1] = d[1], q[2] = d[2];
+          break;
+        case (1+2+4+8):
+          p[0] = a[0], p[1] = a[1], p[2] = a[2];
+          q[0] = a[0], q[1] = a[1], q[2] = a[2];
+          break;
+        default:
+          yac_internal_abort_message("internal error", __FILE__, __LINE__);
+      }
+      return (1 << 0) + (1 << 1) + (1 << 2) + (1 << 3) + (1 << 4);
+    }
+
+  // if points a and b are nearly in the same location
+  } if (sq_sin_ab <= yac_angle_tol * yac_angle_tol) {
+
+    p[0] = a[0], p[1] = a[1], p[2] = a[2];
+    q[0] = -a[0], q[1] = -a[1], q[2] = -a[2];
+
+    // if points c and d are nearly in the same location
+    if (sq_sin_cd <= yac_angle_tol * yac_angle_tol) {
+
+      double cross_ac[3];
+      crossproduct_ld(a, c, cross_ac);
+      double sq_sin_ac = cross_ac[0] * cross_ac[0] +
+                         cross_ac[1] * cross_ac[1] +
+                         cross_ac[2] * cross_ac[2];
+
+      // if points are identically or have an angle of 180°
+      if (sq_sin_ac <= yac_angle_tol * yac_angle_tol) {
+
+         double cos_ac = a[0]*c[0] + a[1]*c[1] + a[2]*c[2];
+         return (1 + ((cos_ac > 0)?(1 << 2):(1 << 3)));
+
+      } else return -1;
+
+      // edge cd has at least a length of yac_angle_tol
+    } else {
+
+      double sin_a_cd = fabs((double)(cross_cd[0]) * a[0] +
+                             (double)(cross_cd[1]) * a[1] +
+                             (double)(cross_cd[2]) * a[2]) / sqrt(sq_sin_cd) ;
+
+      // if ab is on the plane of cd
+      if (sin_a_cd <= yac_angle_tol) {
+
+        int result = 1;
+        double sq_len_diff_cd = sq_len_diff_vec(c, d);
+
+        if (vector_is_between(c, d, a, sq_len_diff_cd))
+           result |= 1 << 2;
+        double tvec[] = {-a[0], -a[1], -a[2]};
+        if (vector_is_between(c, d, tvec, sq_len_diff_cd))
+           result |= 1 << 3;
+
+        return result;
       }
 
-      ret_value |= 1 + 2 + 4 + 8;
-
-      return ret_value;
-   }
-
-    long double scale = 1.0l / length_cross_abxcd;
-    // determine p and q
-    double p_[3], q_[3];
-
-    p_[0]= cross_abxcd[0] * scale;
-    p_[1]= cross_abxcd[1] * scale;
-    p_[2]= cross_abxcd[2] * scale;
-
-    q_[0]=-p_[0];
-    q_[1]=-p_[1];
-    q_[2]=-p_[2];
-
-    // set p and q
-    if (p != 0) {
-       p[0] = p_[0];
-       p[1] = p_[1];
-       p[2] = p_[2];
-    }
-    if (q != 0) {
-       q[0] = q_[0];
-       q[1] = q_[1];
-       q[2] = q_[2];
+      return -1;
     }
 
-    int result;
-    double sq_len_diff_ab = sq_len_diff_vec(a, b);
-    double sq_len_diff_cd = sq_len_diff_vec(c, d);
+  // edge ab has at least a length of yac_angle_tol and points c and d are in
+  // the same location
+  } else {
 
-    result = 0;
-    if (vector_is_between(a, b, p_, sq_len_diff_ab)) result |= 1 << 0;
-    if (vector_is_between(a, b, q_, sq_len_diff_ab)) result |= 1 << 1;
-    if (vector_is_between(c, d, p_, sq_len_diff_cd)) result |= 1 << 2;
-    if (vector_is_between(c, d, q_, sq_len_diff_cd)) result |= 1 << 3;
+    p[0] = c[0], p[1] = c[1], p[2] = c[2];
+    q[0] = -c[0], q[1] = -c[1], q[2] = -c[2];
 
-    return result;
+    // dot product is most accurate for angles around half PI
+    // (for angles very close to half PI: alpha = fabs(acos(alpha))
+    double sin_c_ad = fabs((double)(cross_ab[0]) * c[0] +
+                           (double)(cross_ab[1]) * c[1] +
+                           (double)(cross_ab[2]) * c[2]) / sqrt(sq_sin_ab);
+
+    // if cd is on the plane of ab
+    if (sin_c_ad <= yac_angle_tol) {
+
+      int result = 4;
+      double sq_len_diff_ab = sq_len_diff_vec(a, b);
+
+      if (vector_is_between(a, b, c, sq_len_diff_ab))
+        result |= 1 << 0;
+      double tvec[] = {-c[0], -c[1], -c[2]};
+      if (vector_is_between(a, b, tvec, sq_len_diff_ab))
+        result |= 1 << 1;
+
+      return result;
+    }
+
+    return -1;
+  }
 }
 
 static
@@ -520,7 +480,7 @@ int yac_latcxlatc (struct edge edge_a, struct edge edge_b,
    }
 
    // check whether the two circles overlap
-   
+
    double angle_ab;
    double angle_ac;
    double angle_ad;
@@ -1295,7 +1255,7 @@ int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
          }
       }
 
-      
+
 
       if (cd_is_point) {
 
@@ -1460,7 +1420,7 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
    unsigned result = 0;
 
    double cross_ab[3], scale;
-   
+
    crossproduct_ld(a, b, cross_ab);
    scale = sqrt(cross_ab[0]*cross_ab[0]+
                 cross_ab[1]*cross_ab[1]+
@@ -1487,7 +1447,7 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
 
       t[0] = scale * a[0];
       t[1] = scale * a[1];
-      
+
    } else {
 
       double scale = c[2] / b[2];
@@ -1605,7 +1565,7 @@ int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
 
       t[0] = scale * a[0];
       t[1] = scale * a[1];
-      
+
    } else {
 
       double scale = c[2] / b[2];
