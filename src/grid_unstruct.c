@@ -147,7 +147,7 @@ static struct grid_vtable unstruct_grid_vtable = {
    .pack_grid                   = pack_grid_unstruct,
    .get_grid_search             = get_grid_search_unstruct,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_unstruct,
-   .delete                      = delete_grid_unstruct
+   .grid_delete                 = delete_grid_unstruct
 };
 
 struct unstruct_grid {

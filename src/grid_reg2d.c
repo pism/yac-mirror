@@ -149,7 +149,7 @@ static struct grid_vtable reg2d_grid_vtable = {
    .pack_grid                   = pack_grid_reg2d,
    .get_grid_search             = get_grid_search_reg2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_reg2d,
-   .delete                      = delete_grid_reg2d
+   .grid_delete                 = delete_grid_reg2d
 };
 
 struct reg2d_grid {

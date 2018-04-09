@@ -112,7 +112,7 @@ struct grid_vtable {
                      unsigned **, unsigned, unsigned *, unsigned *);
    struct grid_search * (*get_grid_search)(struct grid * grid);
    int (*cell_contains_non_gc_edge)(struct grid *, unsigned);
-   void (*delete)(struct grid *);
+   void (*grid_delete)(struct grid *);
 };
 
 struct grid {

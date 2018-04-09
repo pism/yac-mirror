@@ -540,8 +540,8 @@ void yac_delete_grid(struct grid * grid) {
    if (grid == NULL)
       return;
 
-   if (grid->vtable->delete != NULL)
-      grid->vtable->delete(grid);
+   if (grid->vtable->grid_delete != NULL)
+      grid->vtable->grid_delete(grid);
    else
       yac_internal_abort_message("ERROR: missing implementation for delete_grid", __FILE__, __LINE__);
 }

@@ -150,7 +150,7 @@ static struct grid_vtable curve2d_grid_vtable = {
    .pack_grid                   = pack_grid_curve2d,
    .get_grid_search             = get_grid_search_curve2d,
    .cell_contains_non_gc_edge   = cell_contains_non_gc_edge_curve2d,
-   .delete                      = delete_grid_curve2d
+   .grid_delete                 = delete_grid_curve2d
 };
 
 struct curve2d_grid {
