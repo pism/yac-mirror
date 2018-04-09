@@ -42,7 +42,6 @@
 #include "geometry.h"
 #include "ensure_array_size.h"
 #include "sphere_part.h"
-#include "bucket_search.h"
 
 // routine declarations
 
