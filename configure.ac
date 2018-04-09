@@ -325,5 +325,7 @@ AC_CONFIG_FILES([Makefile src/Makefile mtime/Makefile contrib/Makefile tests/Mak
 AC_CONFIG_LINKS([examples/GR30_lsm.nc:grids/GR30_lsm.nc  \
     examples/iconR2B03-grid.nc:grids/iconR2B03-grid.nc   \
     tests/iconR2B00-grid.nc:grids/iconR2B00-grid.nc      \
+    tests/iconR2B02-grid.nc:grids/iconR2B02-grid.nc      \
+    tests/iconR2B03-grid.nc:grids/iconR2B03-grid.nc      \
     tests/GR30_lsm.nc:grids/GR30_lsm.nc])
 AC_OUTPUT

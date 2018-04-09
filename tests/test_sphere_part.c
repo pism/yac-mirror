@@ -65,6 +65,33 @@ int main(void) {
       yac_delete_grid(icon_grid);
    }
 
+  {
+      if ((!file_exists("iconR2B02-grid.nc")) ||
+          (!file_exists("iconR2B03-grid.nc")))
+         return EXIT_SKIP_TEST;
+
+      struct grid * grid[2] = {read_icon_grid("iconR2B02-grid.nc"),
+                               read_icon_grid("iconR2B03-grid.nc")};
+
+      for (size_t i = 0; i < 2; ++i) {
+
+        struct grid_search * search = yac_sphere_part_search_new(grid[i]);
+        struct dep_list tgt_to_src_cells;
+
+        yac_do_cell_search (search, grid[i^1], &tgt_to_src_cells);
+
+        for (unsigned j = 0; j < tgt_to_src_cells.num_elements; ++j)
+          if (tgt_to_src_cells.num_deps_per_element[j] == 0)
+            PUT_ERR("ERROR in yac_do_cell_search\n");
+
+        yac_free_dep_list(&tgt_to_src_cells);
+        yac_delete_grid_search(search);
+      }
+
+      yac_delete_grid(grid[0]);
+      yac_delete_grid(grid[1]);
+   }
+
    {
       struct grid * reg_grid;
       unsigned num_cells[2] = {20,20};
