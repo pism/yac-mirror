@@ -153,7 +153,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
       long double b_[3] = {b[0], b[1], b[2]};
       long double c_[3] = {c[0], c[1], c[2]};
       long double d_[3] = {d[0], d[1], d[2]};
-      long double sq_sin_ab_, sq_sin_cd_, sq_sin_abxcd_;
+      long double sq_sin_ab_, sq_sin_cd_;
 
       cross_ab[0] = a_[1] * b_[2] - a_[2] * b_[1];
       cross_ab[1] = a_[2] * b_[0] - a_[0] * b_[2];
@@ -876,9 +876,6 @@ int yac_loncxlonc_vec (double a[3], double b[3], double c[3], double d[3],
       }
    }
 
-   double angle_ab = -1;
-   double angle_cd = -1;
-
    // if both edges are on the same circle of longitude
    if (fabs(abs_norm_cross_ab[0] - abs_norm_cross_cd[0]) < tol &&
        fabs(abs_norm_cross_ab[1] - abs_norm_cross_cd[1]) < tol) {
@@ -1550,8 +1547,6 @@ int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
       cross_ab[0] *= n;
       cross_ab[1] *= n;
       cross_ab[2] *= n;
-
-      double dot_ab = a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 
       return (fabs(get_vector_angle(cross_ab, c) - M_PI_2) < tol) &&
              vector_is_between(a, b, c, sq_len_diff_vec(a, b));
