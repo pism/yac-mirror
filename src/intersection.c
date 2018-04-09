@@ -143,7 +143,7 @@ static int vector_is_between_lat (double a[], double b[], double p[]) {
  int yac_gcxgc_vec (double a[3], double b[3], double c[3], double d[3],
                     double p[3], double q[3]) {
 
-   double sq_sin_ab, sq_sin_cd, sq_sin_abxcd;
+   double sq_sin_ab, sq_sin_cd, sq_sin_abxcd = 0;
    long double cross_ab[3], cross_cd[3], cross_abxcd[3];
 
    // p' = (a X b) X (c X d)
