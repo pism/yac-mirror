@@ -42,7 +42,6 @@
 
 #include <stdlib.h>
 #include <math.h>
-#include "search.h"
 #include "utils.h"
 #include "geometry.h"
 
