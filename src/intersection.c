@@ -1524,32 +1524,30 @@ int yac_gcxlatc_vec(double a[3], double b[3], double c[3], double d[3],
    return result;
 }
 
-static
-int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
-
-   double angle_ab = get_vector_angle(a, b);
-   double angle_cd = get_vector_angle(c, d);
+static int gcxlatc_vec_(double a[3], double b[3], double c[3], double d[3]) {
 
    // if ab is a point
-   if (angle_ab < tol) {
+   if (compare_angles(get_vector_angle_2(a, b), SIN_COS_TOL) <= 0) {
 
       return (fabs(a[2] - c[2]) < tol) && vector_is_between_lat(c, d, a);
 
-   } else if (angle_cd < tol) {
+   // if cd is a point
+   } else if (compare_angles(get_vector_angle_2(c, d), SIN_COS_TOL) <= 0) {
 
       double cross_ab[3];
-
       crossproduct_ld(a, b, cross_ab);
 
-      double n = 1.0 / sqrt(cross_ab[0] * cross_ab[0] +
-                            cross_ab[1] * cross_ab[1] +
-                            cross_ab[2] * cross_ab[2]);
-      cross_ab[0] *= n;
-      cross_ab[1] *= n;
-      cross_ab[2] *= n;
+      double sq_sin_ab = cross_ab[0] * cross_ab[0] +
+                         cross_ab[1] * cross_ab[1] +
+                         cross_ab[2] * cross_ab[2];
 
-      return (fabs(get_vector_angle(cross_ab, c) - M_PI_2) < tol) &&
-             vector_is_between(a, b, c, sq_len_diff_vec(a, b));
+      double temp = (cross_ab[0]*c[0] + cross_ab[1]*c[1] + cross_ab[2]*c[2]);
+      double sq_sin_c_ab = (temp * temp) / sq_sin_ab;
+
+      // if c is in the plane defined by a and b
+      // and if c is betwenn a and b
+      return ((sq_sin_c_ab < yac_angle_tol * yac_angle_tol) &&
+              vector_is_between(a, b, c, sq_len_diff_vec(a, b)));
    }
 
    double t[3], s[3];
