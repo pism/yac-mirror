@@ -81,7 +81,20 @@ struct sphere_part_search {
 
    struct grid_search_vtable * vtable;
    struct sphere_part_node base_node;
+   unsigned * local_cell_ids;
    struct grid * grid_data;
+};
+
+enum node_type {
+  I_NODE = 0,
+  U_NODE = 1,
+  T_NODE = 2,
+};
+
+struct temp_partition_data {
+  unsigned local_id;
+  struct bounding_circle bnd_circle;
+  int node_type;
 };
 
 static void sphere_part_do_cell_search(struct grid_search * search,
@@ -190,30 +203,26 @@ static struct sphere_part_node * get_sphere_part_node() {
    return node;
 }
 
-static void partition_data (struct grid * grid, unsigned * local_cell_ids,
-                            size_t num_cell_ids, size_t threshold,
-                            struct sphere_part_node * parent_node,
-                            double prev_gc_norm_vector[]) {
+static int compare_temp_partition_data(const void * a, const void * b) {
+
+  return ((const struct temp_partition_data *)a)->node_type -
+         ((const struct temp_partition_data *)b)->node_type;
+}
+
+static void partition_data (
+   struct grid * grid, unsigned * local_cell_ids,
+   struct temp_partition_data * part_data, size_t num_cell_ids,
+   size_t threshold, struct sphere_part_node * parent_node,
+   double prev_gc_norm_vector[]) {
 
    double balance_point[3] = {0.0,0.0,0.0};
 
    // compute balance point
-
-   struct grid_cell cell;
-   struct bounding_circle bnd_circle;
-
-   yac_init_grid_cell(&cell);
-
    for (size_t i = 0; i < num_cell_ids; ++i) {
 
-      yac_get_grid_cell(grid, local_cell_ids[i], &cell);
-
-      for (unsigned j = 0; j < cell.num_corners; ++j) {
-
-        balance_point[0] += cell.coordinates_xyz[0+j*3];
-        balance_point[1] += cell.coordinates_xyz[1+j*3];
-        balance_point[2] += cell.coordinates_xyz[2+j*3];
-      }
+     balance_point[0] += part_data[i].bnd_circle.base_vector[0];
+     balance_point[1] += part_data[i].bnd_circle.base_vector[1];
+     balance_point[2] += part_data[i].bnd_circle.base_vector[2];
    }
 
    normalise_vector(balance_point);
@@ -227,24 +236,21 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
    // partition data into cells that overlap with the great circle and cells
    // that are on side of the circle
 
-   unsigned * I = NULL; // list of cells on the great circle
-   unsigned * U = NULL; // list of cells on one side of the great circle
-   unsigned * T = NULL; // list of cells on that other side of the great circle
-
-   size_t I_size = 0, I_array_size = 0;
-   size_t U_size = 0, U_array_size = 0;
-   size_t T_size = 0, T_array_size = 0;
+   size_t I_size = 0;
+   size_t U_size = 0;
+   size_t T_size = 0;
 
    struct sin_cos_angle max_inc_angle = SIN_COS_ZERO;
 
    for (size_t i = 0; i < num_cell_ids; ++i) {
 
-      yac_get_grid_cell2(grid, local_cell_ids[i], &cell, &bnd_circle);
+      struct bounding_circle curr_bnd_circle = part_data[i].bnd_circle;
 
       // get angle between the norm vector of the great circle and the base
       // point of the bounding circle
       struct sin_cos_angle angle =
-        get_vector_angle_2(bnd_circle.base_vector, parent_node->gc_norm_vector);
+        get_vector_angle_2(
+          curr_bnd_circle.base_vector, parent_node->gc_norm_vector);
 
       // get the angle between between the plane of the great circle and base
       // point of the bounding circle
@@ -252,14 +258,14 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
         sin_cos_angle_new(fabs(angle.cos), angle.sin);
 
       // if the point intersects with the great circle
-      if (compare_angles(diff_angle_gc, bnd_circle.inc_angle) <= 0) {
+      if (compare_angles(diff_angle_gc, curr_bnd_circle.inc_angle) <= 0) {
 
-         // add to list I
-         ENSURE_ARRAY_SIZE(I, I_array_size, I_size + 1);
-         I[I_size++] = local_cell_ids[i];
+         // set node type for current cell
+         part_data[i].node_type = I_NODE;
+         I_size++;
 
          struct sin_cos_angle inc_angle =
-            sum_angles_no_check(diff_angle_gc, bnd_circle.inc_angle);
+            sum_angles_no_check(diff_angle_gc, curr_bnd_circle.inc_angle);
 
          if (compare_angles(max_inc_angle, inc_angle) < 0)
             max_inc_angle = inc_angle;
@@ -267,17 +273,20 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
       // angle > M_PI_2
       } else if (angle.cos < 0.0) {
 
-         // add to list U
-         ENSURE_ARRAY_SIZE(U, U_array_size, U_size + 1);
-         U[U_size++] = local_cell_ids[i];
+         // set node type for current cell
+         part_data[i].node_type = U_NODE;
+         U_size++;
 
       } else {
 
-         // add to list T
-         ENSURE_ARRAY_SIZE(T, T_array_size, T_size + 1);
-         T[T_size++] = local_cell_ids[i];
+         // set node type for current cell
+         part_data[i].node_type = T_NODE;
+         T_size++;
       }
    }
+
+   qsort(
+      part_data, num_cell_ids, sizeof(*part_data), compare_temp_partition_data);
 
    parent_node->I_size = I_size;
    parent_node->U_size = U_size;
@@ -295,26 +304,25 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
       if (I_size > I_list_tree_min_size) {
 
          assert(sizeof(struct interval_node) > sizeof(unsigned));
-         parent_node->I.ivt.head_node
-            = (void *)(I = realloc(I, I_size * sizeof(struct interval_node)));
+         struct interval_node * head_node = malloc(I_size * sizeof(*head_node));
+         parent_node->I.ivt.head_node = head_node;
          parent_node->I.ivt.num_nodes = I_size;
 
-         for (size_t i = I_size - 1 ; i < I_size; --i) {
+         for (size_t i = 0; i < I_size; ++i) {
 
             struct sin_cos_angle base_angle, corrected_inc_angle;
             int big_sum, neg;
             double GCp[3], bVp[3];
-            unsigned cell_idx = I[i];
+            struct bounding_circle curr_bnd_circle = part_data[i].bnd_circle;
 
-            yac_get_grid_cell2(grid, I[i], &cell, &bnd_circle);
             crossproduct_ld(parent_node->gc_norm_vector,
-                            bnd_circle.base_vector, GCp);
+                            curr_bnd_circle.base_vector, GCp);
             crossproduct_ld(GCp, parent_node->gc_norm_vector, bVp);
             normalise_vector(bVp);
             base_angle = get_vector_angle_2(bVp, prev_gc_norm_vector);
             big_sum =
-              sum_angles(bnd_circle.inc_angle,
-                         get_vector_angle_2(bVp, bnd_circle.base_vector),
+              sum_angles(curr_bnd_circle.inc_angle,
+                         get_vector_angle_2(bVp, curr_bnd_circle.base_vector),
                          &corrected_inc_angle);
 
             // if the angle is bigger then PI
@@ -327,52 +335,55 @@ static void partition_data (struct grid * grid, unsigned * local_cell_ids,
             // base_angle + corrected_inc_angle
             big_sum = sum_angles(base_angle, corrected_inc_angle, &right);
 
-            parent_node->I.ivt.head_node[i].range.left  =
-              compute_angle(left) - (neg?2.0*M_PI:0.0);
-            parent_node->I.ivt.head_node[i].range.right =
-              compute_angle(right) + (big_sum?2.0*M_PI:0.0);
-            parent_node->I.ivt.head_node[i].value = cell_idx;
+            head_node[i].range.left = compute_angle(left) - (neg?2.0*M_PI:0.0);
+            head_node[i].range.right = compute_angle(right) +
+                                       (big_sum?2.0*M_PI:0.0);
+            head_node[i].value = part_data[i].local_id;
          }
 
-         parent_node->I.ivt.num_nodes = I_size;
-         parent_node->I.ivt.head_node = realloc(parent_node->I.ivt.head_node,
-            I_size * sizeof(*(parent_node->I.ivt.head_node)));
-
-         yac_generate_interval_tree(parent_node->I.ivt.head_node,
-                                    parent_node->I.ivt.num_nodes);
+         yac_generate_interval_tree(head_node, I_size);
          parent_node->flags |= I_IS_INTERVAL_TREE;
-      } else
-         parent_node->I.list = realloc(I, I_size * sizeof(unsigned));
+      } else {
+         for (size_t i = 0; i < I_size; ++i)
+            local_cell_ids[i] = part_data[i].local_id;
+         parent_node->I.list = (void*)local_cell_ids;
+      }
    } else
       parent_node->I.list = NULL;
 
-   yac_free_grid_cell(&cell);
+   part_data += I_size;
+   local_cell_ids += I_size;
 
    // check whether the lists are small enough (if not -> partition again)
    if (U_size <= threshold) {
 
-      parent_node->U = realloc(U, U_size * sizeof(unsigned));
+      for (size_t i = 0; i < U_size; ++i)
+         local_cell_ids[i] = part_data[i].local_id;
+      parent_node->U = (void*)local_cell_ids;
       parent_node->flags |= U_IS_LEAF;
 
    } else {
 
       parent_node->U = get_sphere_part_node();
-      partition_data(grid, U, U_size, threshold, parent_node->U,
-                     parent_node->gc_norm_vector);
-      free(U);
+      partition_data(grid, local_cell_ids, part_data, U_size, threshold,
+                     parent_node->U, parent_node->gc_norm_vector);
    }
+   local_cell_ids += U_size;
+   part_data += U_size;
 
    if (T_size <= threshold) {
 
-      parent_node->T = realloc(T, T_size * sizeof(unsigned));
+      for (size_t i = 0; i < T_size; ++i)
+         local_cell_ids[i] = part_data[i].local_id;
+      parent_node->T = (void*)local_cell_ids;
       parent_node->flags |= T_IS_LEAF;
+      local_cell_ids += T_size;
 
    } else {
 
       parent_node->T = get_sphere_part_node();
-      partition_data(grid, T, T_size, threshold, parent_node->T,
-                     parent_node->gc_norm_vector);
-      free(T);
+      partition_data(grid, local_cell_ids, part_data, T_size, threshold,
+                     parent_node->T, parent_node->gc_norm_vector);
    }
 }
 
@@ -500,13 +511,22 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
 
    size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
    unsigned * local_cell_ids = malloc(num_grid_cells * sizeof(*local_cell_ids));
+   search->local_cell_ids = local_cell_ids;
 
-   for (size_t i = 0; i < num_grid_cells; ++i) local_cell_ids[i] = i;
+   struct grid_cell dummy_cell;
+   struct temp_partition_data * part_data =
+      malloc(num_grid_cells * sizeof(*part_data));
+   yac_init_grid_cell(&dummy_cell);
+   for (size_t i = 0; i < num_grid_cells; ++i) {
+      yac_get_grid_cell2(grid, i, &dummy_cell, &(part_data[i].bnd_circle));
+      part_data[i].local_id = i;
+   }
+   yac_free_grid_cell(&dummy_cell);
 
-   partition_data(grid, local_cell_ids, num_grid_cells, I_list_tree_min_size,
-                  &(search->base_node), gc_norm_vector);
+   partition_data(grid, local_cell_ids, part_data, num_grid_cells,
+                  I_list_tree_min_size, &(search->base_node), gc_norm_vector);
 
-   free(local_cell_ids);
+   free(part_data);
 
    return (struct grid_search *)search;
 }
@@ -1757,22 +1777,21 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
                         bnd_to_cells_dependencies);
 }
 
-static void free_sphere_part_tree (struct sphere_part_node * tree) {
-
+static void free_sphere_part_tree (struct sphere_part_node tree) {
 
    // free I_list
-   if (tree->flags & I_IS_INTERVAL_TREE)
-      free(tree->I.ivt.head_node);
-   else
-      free(tree->I.list);
+   if (tree.flags & I_IS_INTERVAL_TREE)
+      free(tree.I.ivt.head_node);
 
-   if ((tree->flags & U_IS_LEAF) == 0)
-      free_sphere_part_tree(tree->U);
-   free(tree->U);
+   if ((tree.flags & U_IS_LEAF) == 0) {
+      free_sphere_part_tree(*(struct sphere_part_node*)(tree.U));
+      free(tree.U);
+   }
 
-   if ((tree->flags & T_IS_LEAF) == 0)
-      free_sphere_part_tree(tree->T);
-   free(tree->T);
+   if ((tree.flags & T_IS_LEAF) == 0) {
+      free_sphere_part_tree(*(struct sphere_part_node*)(tree.T));
+      free(tree.T);
+   }
 }
 
 static void free_point_sphere_part_tree (struct point_sphere_part_node * tree) {
@@ -1792,8 +1811,9 @@ static void delete_sphere_part_search(struct grid_search * search) {
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
 
-   free_sphere_part_tree(&(sp_search->base_node));
+   free_sphere_part_tree(sp_search->base_node);
 
+   free(sp_search->local_cell_ids);
    free(sp_search);
 }
 
