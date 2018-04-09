@@ -1731,15 +1731,13 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
 
       for (size_t j = 0; j < num_temp_search_results; ++j) {
 
-         yac_get_grid_cell(sp_search->grid_data, temp_search_results[j], &cell);
+         struct bounding_circle cell_bnd_circle;
+         yac_get_grid_cell2(sp_search->grid_data, temp_search_results[j], &cell,
+                            &cell_bnd_circle);
 
-         unsigned k;
-         // for all corners of the cell
-         for (k = 0; k < cell.num_corners; ++k)
-           // if the current corner is inside the bounding circle
-           if (yac_point_in_bounding_circle_vec(cell.coordinates_xyz+k*3,
-                                                bnd_circles + i)) break;
-         if (k != cell.num_corners) {
+         // if the bounding circle of the current cell overlaps with the current
+         // bounding circle
+         if (yac_extents_overlap(&cell_bnd_circle, bnd_circles + i)) {
             bnd_to_cells_dependencies[total_num_dependencies++] =
                temp_search_results[j];
             num_cells_per_bnd[i]++;

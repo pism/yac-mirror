@@ -85,6 +85,25 @@ int main(void) {
             PUT_ERR("ERROR in yac_do_cell_search\n");
 
         yac_free_dep_list(&tgt_to_src_cells);
+
+        unsigned num_cells = yac_get_num_grid_cells(grid[i^1]);
+        struct grid_cell cell;
+        yac_init_grid_cell(&cell);
+
+        for (unsigned j = 0; j < num_cells; ++j) {
+
+          struct bounding_circle bnd_circle;
+
+          yac_get_grid_cell2(grid[i^1], i, &cell, &bnd_circle);
+
+          struct dep_list result_list;
+          yac_do_bnd_circle_search(search, &bnd_circle, 1, &result_list);
+          if (result_list.num_deps_per_element[0] == 0)
+            PUT_ERR("ERROR in yac_do_bnd_circle_search\n");
+          yac_free_dep_list(&result_list);
+        }
+        yac_free_grid_cell(&cell);
+
         yac_delete_grid_search(search);
       }
 
