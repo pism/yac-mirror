@@ -1164,22 +1164,16 @@ int yac_loncxlatc_vec (double a[3], double b[3], double c[3], double d[3],
       yac_internal_abort_message("edge is not a circle of longitude", __FILE__, __LINE__);
    }
 
-   unsigned ab_goes_across_pole;
-   unsigned cd_is_on_pole;
-   unsigned ab_is_point;
-   unsigned cd_is_point;
-   double angle_ab = get_vector_angle(a, b);
-   double angle_cd = get_vector_angle(c, d);
-
-   ab_goes_across_pole =
-      ((fabs(1.0 - fabs(a[2])) < tol || fabs(1.0 - fabs(b[2])) < tol) ||
-       (((a[0] > 0.0) ^ (b[0] > 0.0)) && ((a[1] > 0.0) ^ (b[1] > 0.0))));
-
-   cd_is_on_pole = fabs(1.0 - fabs(c[2])) < tol;
-
-   ab_is_point = angle_ab < tol;
-
-   cd_is_point = angle_cd < tol;
+   unsigned ab_goes_across_pole =
+      ((fabs(a[0]) < yac_angle_tol) && (fabs(a[1]) < yac_angle_tol)) ||
+      ((fabs(b[0]) < yac_angle_tol) && (fabs(b[1]) < yac_angle_tol)) ||
+      (((a[0] > 0.0) ^ (b[0] > 0.0)) && ((a[1] > 0.0) ^ (b[1] > 0.0)));
+   unsigned cd_is_on_pole =
+      (fabs(c[0]) < yac_angle_tol) && (fabs(c[1]) < yac_angle_tol);
+   unsigned ab_is_point =
+      compare_angles(get_vector_angle_2(a, b), SIN_COS_TOL) <= 0;
+   unsigned cd_is_point =
+      compare_angles(get_vector_angle_2(c, d), SIN_COS_TOL) <= 0;
 
    if (cd_is_on_pole) {
 
