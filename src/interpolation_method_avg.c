@@ -745,7 +745,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
              // get the source vertex coordinates
              double source_xyz[3];
              LLtoXYZ(yac_get_corner_x_coord(src_grid, src_points[k]),
-                     yac_get_corner_x_coord(src_grid, src_points[k]),
+                     yac_get_corner_y_coord(src_grid, src_points[k]),
                      source_xyz);
 
              // get the distance and use it as an equivalent for weight

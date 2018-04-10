@@ -47,6 +47,7 @@
 #include "interpolation_method_fixed.h"
 #include "interpolation_method_avg.h"
 #include "utils.h"
+#include "geometry.h"
 
 void check_data_request(struct interpolation_method_data_request * request,
                         struct interpolation_method_data_request* ref_request,
@@ -56,6 +57,12 @@ void
 delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
+
+
+static double compute_distance_weighted_ref_value(
+  double tgt_coord_x, double tgt_coord_y,
+  double * src_coords_x, double * src_coords_y,
+  double * src_data_values, unsigned num_src_points);
 
 int main (void) {
 
@@ -1246,7 +1253,17 @@ int main (void) {
       check_data_request(data_request[1][0], &ref_data_request, 1);
 
       unsigned ref_num_interpolated_points[2] = {2,0};
-      double ref_out_data[2][2] = {{2.500010,6.691006},{-1}};
+      double ref_out_data[2][2] =
+         {{compute_distance_weighted_ref_value(
+              0.5*rad, 0.5*rad,
+              (double[]){0.0*rad, 1.0*rad, 1.0*rad, 0.0*rad},
+              (double[]){0.0*rad, 0.0*rad, 1.0*rad, 1.0*rad},
+              (double[]){0.0, 1.0, 5.0, 4.0}, 4),
+           compute_distance_weighted_ref_value(
+              0.5*rad, 1.5*rad,
+              (double[]){0.0*rad, 1.0*rad, 1.0*rad, 0.0*rad},
+              (double[]){1.0*rad, 1.0*rad, 2.0*rad, 2.0*rad},
+              (double[]){4.0, 5.0, 9.0, 8.0}, 4)},{-1}};
 
       int ref_global_ids[2][2] = {{0,3},{-1}};
 
@@ -1348,4 +1365,30 @@ delete_interpolation_method_data_request_stack(
          free(request[i].ranks);
       }
    }
+}
+
+static double compute_distance_weighted_ref_value(
+  double tgt_coord_x, double tgt_coord_y,
+  double * src_coords_x, double * src_coords_y,
+  double * src_data_values, unsigned num_src_points) {
+
+  double ref_value = 0.0;
+
+  double tgt_coord_xyz[3];
+  LLtoXYZ(tgt_coord_x, tgt_coord_y, tgt_coord_xyz);
+
+  double inv_dist_sum = 0.0;
+
+  for (unsigned i = 0; i < num_src_points; ++i) {
+
+    double src_coord_xyz[3];
+    LLtoXYZ(src_coords_x[i], src_coords_y[i], src_coord_xyz);
+
+    double inv_dist = 1.0 / get_vector_angle(tgt_coord_xyz, src_coord_xyz);
+
+    ref_value += src_data_values[i] * inv_dist;
+    inv_dist_sum += inv_dist;
+  }
+
+  return ref_value / inv_dist_sum;
 }
