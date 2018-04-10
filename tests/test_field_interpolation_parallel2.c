@@ -632,10 +632,10 @@ void submain_2(struct communicator * global_comm,
    //--------
 
    yac_coupling_field_delete(field);
+   for (i = 0; i < 2; ++i) yac_free_points(&(points[i]));
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   for (i = 0; i < 2; ++i)
-      yac_delete_grid(grid[i]);
+   for (i = 0; i < 2; ++i) yac_delete_grid(grid[i]);
 }
 
 /*
@@ -1141,10 +1141,10 @@ void submain_1(struct communicator * global_comm,
    //---------
 
    yac_coupling_field_delete(field);
+   for (i = 0; i < 2; ++i) yac_free_points(&(points[i]));
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   for (i = 0; i < 2; ++i)
-      yac_delete_grid(grid[i]);
+   for (i = 0; i < 2; ++i) yac_delete_grid(grid[i]);
 }
 
 void check_data_request(struct interpolation_method_data_request * request,

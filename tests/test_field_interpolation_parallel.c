@@ -367,6 +367,8 @@ void source_main(struct communicator * global_comm,
    yac_delete_interpolation_method(method_avg);
    yac_delete_interpolation_method(method_fixed);
    yac_coupling_field_delete(field);
+   yac_free_points(&(points[0]));
+   if (my_rank == 0) yac_free_points(&(points[1]));
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    for (i = 0; i < num_subdomains; ++i)
@@ -545,6 +547,7 @@ void target_main(struct communicator * global_comm,
    yac_delete_field_interpolation_gen(interpolation_gen);
    yac_delete_field_interpolation(interpolation);
    yac_coupling_field_delete(field);
+   yac_free_points(&points);
    yac_global_search_delete(search);
    yac_free_domain(&domain);
    yac_delete_grid(grid);

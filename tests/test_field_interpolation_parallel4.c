@@ -536,6 +536,16 @@ void submain_tgt(struct communicator * global_comm,
    // cleanup
    //--------
 
+   for (i = 0; i < 2; ++i) {
+      yac_free_mask(mask_corner+i);
+      yac_free_mask(mask_cell+i);
+      yac_free_mask(mask_edge+i);
+   }
+   for (i = 0; i < 2; ++i) {
+      yac_free_points(points_corner+i);
+      yac_free_points(points_cells+i);
+      yac_free_points(points_edge+i);
+   }
    yac_coupling_field_delete(field);
    yac_global_search_delete(search);
    yac_free_domain(&domain);
@@ -980,6 +990,14 @@ void submain_src(struct communicator * global_comm,
    // clean up
    //---------
 
+   for (i = 0; i < 2; ++i) {
+      yac_free_mask(mask_corner+i);
+      yac_free_mask(mask_edge+i);
+   }
+   for (i = 0; i < 2; ++i) {
+      yac_free_points(points_corner+i);
+      yac_free_points(points_edge+i);
+   }
    yac_coupling_field_delete(field);
    yac_global_search_delete(search);
    yac_free_domain(&domain);

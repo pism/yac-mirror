@@ -509,6 +509,8 @@ int main(int argc, char *argv[]) {
       yac_delete_interpolation_method(method_fixed);
       yac_global_search_delete(search_src);
       yac_coupling_field_delete(field_src);
+      for (unsigned i = 0; i < num_subdomains_src; ++i)
+         yac_free_points(&(points_src[i]));
       yac_free_domain(&domain_src);
       for (unsigned i = 0; i < num_subdomains_src; ++i)
          yac_delete_grid(grid_src[i]);
@@ -518,6 +520,7 @@ int main(int argc, char *argv[]) {
       yac_delete_field_interpolation(interpolation_tgt);
       yac_global_search_delete(search_tgt);
       yac_coupling_field_delete(field_tgt);
+      yac_free_points(&points_tgt);
       yac_free_domain(&domain_tgt);
       yac_delete_grid(grid_tgt);
    }
