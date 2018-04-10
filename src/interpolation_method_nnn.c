@@ -148,6 +148,11 @@ struct intermediate_method_data {
    enum yac_location tgt_location;
 };
 
+struct data_request_point {
+  int global_id;
+  unsigned rank;
+};
+
 static void
 generate_tag_string(char * buf,  size_t buffer_size,
                     char const * tag_base_str,
@@ -434,6 +439,47 @@ static void detect_local_points(struct intermediate_method_data * data) {
    free(global_ids);
 }
 
+static void insertion_sort_data_request_point(
+  struct data_request_point * a, size_t * curr_a_length,
+  struct data_request_point * b, size_t b_length) {
+
+  size_t tmp_a_length = *curr_a_length;
+  size_t num_elements_to_copy = 0;
+
+  // count the number of unique elements that need to be copied from b to a
+  for (size_t i = 0, j = 0; i < b_length;) {
+
+    struct data_request_point curr_b = b[i++];
+
+    // try to find curr_b in a
+    while ((j < tmp_a_length) && (a[j].global_id < curr_b.global_id)) ++j;
+    // skip all b that are equal to curr_b
+    while ((i < b_length) && (b[i].global_id == curr_b.global_id)) ++i;
+
+    if ((j >= tmp_a_length) || (a[j].global_id != curr_b.global_id)) {
+      b[num_elements_to_copy++] = curr_b;
+    }
+  }
+
+  *curr_a_length += num_elements_to_copy;
+
+  // copy elements from back to front
+  size_t i = num_elements_to_copy - 1,
+         j = tmp_a_length - 1,
+         k = tmp_a_length + num_elements_to_copy - 1;
+
+  while ((i < num_elements_to_copy) && (j < tmp_a_length))
+    a[k--] = (a[j].global_id > b[i].global_id)?a[j--]:b[i--];
+
+  if (i < num_elements_to_copy) memcpy(a, b, (i+1)*sizeof(*a));
+}
+
+static int compare_data_request_points(const void * a, const void * b) {
+
+  return ((struct data_request_point const *)a)->global_id -
+         ((struct data_request_point const *)b)->global_id;
+}
+
 /**
  * analyses the results of the search and generates a data_request object, which
  * is required by the field_interpolation in order to be able to provide the
@@ -442,18 +488,15 @@ static void detect_local_points(struct intermediate_method_data * data) {
 static void generate_data_request(struct intermediate_method_data * data) {
 
    struct search_data * search_data = &(data->search_data);
+   struct tgt_point_search_data * tgt_point_data = search_data->tgt_point_data;
    struct interpolation_method_nnn * method =
       (struct interpolation_method_nnn *)(data->method_stack[0]);
-   unsigned points_idx = method->points_idx;
    unsigned num_pointsets = method->num_pointsets;
    method->data_request[0] = malloc(num_pointsets *
                                     sizeof(*(method->data_request[0])));
    struct interpolation_method_data_request * data_request =
       method->data_request[0];
-
-   unsigned global_ids_array_size = 0;
-   unsigned ranks_array_size = 0;
-   unsigned num_requested_points = 0;
+   size_t num_interpolated_points = (size_t)(data->num_interpolated_points[0]);
 
    for (unsigned i = 0; i < num_pointsets; ++i) {
       data_request[i].num_values = 0;
@@ -461,47 +504,72 @@ static void generate_data_request(struct intermediate_method_data * data) {
       data_request[i].ranks = NULL;
    }
 
-   data_request += points_idx;
+   // select the data request that is actually required
+   data_request += method->points_idx;
 
-   for (unsigned i = 0; i < data->num_interpolated_points[0]; ++i) {
+   struct data_request_point * data_request_points = NULL;
+   size_t data_request_points_array_size = 0;
+   size_t num_requested_points = 0;
 
-      struct tgt_point_search_data * curr_tgt_point_data;
+   struct data_request_point * tmp_data_request_points =
+      malloc(MAX(1024, 256 * method->n) * sizeof(*tmp_data_request_points));
 
-      curr_tgt_point_data = search_data->tgt_point_data + i;
+   for (size_t i = 0; i < (num_interpolated_points + 255)/256; ++i) {
 
-      for (unsigned j = 0; j < curr_tgt_point_data->num_found_points; ++j) {
+      size_t curr_num_tgt_points = MIN(256, num_interpolated_points - i * 256);
+      size_t tmp_num_requested_points = 0;
 
-         if (!curr_tgt_point_data->results[j].is_local) {
+      for (size_t j = 0; j < curr_num_tgt_points; ++j) {
 
-            ENSURE_ARRAY_SIZE(data_request->global_ids, global_ids_array_size,
-                              num_requested_points + 1);
-            ENSURE_ARRAY_SIZE(data_request->ranks, ranks_array_size,
-                              num_requested_points + 1);
+         struct tgt_point_search_data * curr_tgt_point_data =
+            tgt_point_data + j;
+         size_t num_found_points =
+            (size_t)(curr_tgt_point_data->num_found_points);
 
-            unsigned k; 
-            for (k = 0; k < num_requested_points; ++k)
-               if (curr_tgt_point_data->results[j].global_id ==
-                   data_request->global_ids[k]) break;
+         for (size_t k = 0; k < num_found_points; ++k) {
 
-            if (k == num_requested_points) {
+            if (!curr_tgt_point_data->results[k].is_local) {
 
-               data_request->global_ids[num_requested_points] =
-                  curr_tgt_point_data->results[j].global_id;
-               data_request->ranks[num_requested_points] =
-                  curr_tgt_point_data->results[j].data.remote.rank;
-               num_requested_points++;
+               tmp_data_request_points[tmp_num_requested_points].global_id =
+                  curr_tgt_point_data->results[k].global_id;
+               tmp_data_request_points[tmp_num_requested_points].rank =
+                  curr_tgt_point_data->results[k].data.remote.rank;
+               tmp_num_requested_points++;
             }
          }
       }
+      tgt_point_data += 256;
+
+      if (tmp_num_requested_points > 0) {
+         ENSURE_ARRAY_SIZE(
+            data_request_points, data_request_points_array_size,
+            num_requested_points + tmp_num_requested_points);
+
+         qsort(tmp_data_request_points, tmp_num_requested_points,
+               sizeof(*tmp_data_request_points), compare_data_request_points);
+         insertion_sort_data_request_point(
+            data_request_points, &num_requested_points,
+            &(tmp_data_request_points[0]), tmp_num_requested_points);
+      }
    }
 
-   data_request->num_values = num_requested_points;
-   data_request->global_ids =
-      realloc(data_request->global_ids, num_requested_points *
-              sizeof(*(data_request->global_ids)));
-   data_request->ranks =
-      realloc(data_request->ranks,
-              num_requested_points * sizeof(*(data_request->ranks)));
+   free(tmp_data_request_points);
+
+   data_request->num_values = (unsigned)num_requested_points;
+   int * global_ids =
+      malloc(num_requested_points * sizeof(*(data_request->global_ids)));
+  int * ranks =
+      malloc(num_requested_points * sizeof(*(data_request->ranks)));
+   data_request->global_ids = global_ids;
+   data_request->ranks = ranks;
+
+   for (size_t i = 0; i < num_requested_points; ++i) {
+
+      global_ids[i] = data_request_points[i].global_id;
+      ranks[i] = (int)(data_request_points[i].rank);
+   }
+
+   free(data_request_points);
 }
 
 static void free_search_data(struct search_data * search_data) {
