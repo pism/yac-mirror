@@ -4090,20 +4090,33 @@ field_interpolation_src_put_mapping_on_src(
    if (collection_size == 1) extended_data = &extended_data_single;
    else extended_data = malloc(collection_size * sizeof(*extended_data));
 
-   for (int i = 0; i < collection_size; ++i) {
-      extended_data[i] = malloc((interp_src->interp_data->num_subdomains + 1) *
-                                sizeof(**extended_data));
-      extended_data[i][0] = malloc(interp_src->interp_data->num_pointsets *
-                                   sizeof(***extended_data));
+   extended_data[0] = malloc((interp_src->interp_data->num_subdomains + 1) *
+                             collection_size * sizeof(**extended_data));
+   extended_data[0][0] = malloc(interp_src->interp_data->num_pointsets *
+                                collection_size * sizeof(***extended_data));
+   extended_data[0][0][0] =
+      malloc(interp_src->interp_data->total_num_halo_recv_points *
+             collection_size * sizeof(****extended_data));
+   {
+      size_t offset = 0;
+      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j) {
+         extended_data[0][0][j] = extended_data[0][0][0] + offset;
+         offset +=
+            interp_src->interp_data->num_halo_recv_points_per_points_set[j];
+      }
+   }
 
-      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
-         if (interp_src->interp_data->num_halo_recv_points_per_points_set[j])
-            extended_data[i][0][j] =
-               malloc(interp_src->interp_data->
-                         num_halo_recv_points_per_points_set[j] *
-                      sizeof(****extended_data));
-         else
-            extended_data[i][0][j] = NULL;
+   for (int i = 1; i < collection_size; ++i) {
+      extended_data[i] =
+         extended_data[0] + i * (interp_src->interp_data->num_subdomains + 1);
+      extended_data[i][0] =
+         extended_data[0][0] + i * interp_src->interp_data->num_pointsets;
+      size_t offset = i * interp_src->interp_data->total_num_halo_recv_points;
+      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j) {
+         extended_data[i][0][j] = extended_data[0][0][0] + offset;
+         offset +=
+            interp_src->interp_data->num_halo_recv_points_per_points_set[j];
+      }
    }
 
    for (int h = 0; h < collection_size; ++h)
@@ -4184,12 +4197,9 @@ field_interpolation_src_put_mapping_on_src(
 
    put_buffers->num_open_requests = num_open_requests;
 
-   for (int i = 0; i < collection_size; ++i) {
-      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
-         free(extended_data[i][0][j]);
-      free(extended_data[i][0]);
-      free(extended_data[i]);
-   }
+   free(extended_data[0][0][0]);
+   free(extended_data[0][0]);
+   free(extended_data[0]);
    if (collection_size > 1) free(extended_data);
 }
 
