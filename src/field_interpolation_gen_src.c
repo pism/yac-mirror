@@ -4079,59 +4079,65 @@ field_interpolation_src_put_mapping_on_src(
    struct field_interpolation_src * interp_src =
       (struct field_interpolation_src *)interpolation;
 
-   double * interpolated_data;
+   double **** extended_data; // data array extended by additional data from
+                              // other source processes
+                              // dimensions: [collection_idx]
+                              //             [subdomain_idx]
+                              //             [pointset_idx]
+                              //             [local_idx]
+   double *** extended_data_single;
 
-   interpolated_data =
-    malloc(interp_src->interp_data->total_num_interpolated_points *
-           sizeof(*interpolated_data));
+   if (collection_size == 1) extended_data = &extended_data_single;
+   else extended_data = malloc(collection_size * sizeof(*extended_data));
 
-   unsigned h, i, j;
-   double *** extended_data; // data array extended by additional data from
-                             // other source processes
+   for (int i = 0; i < collection_size; ++i) {
+      extended_data[i] = malloc((interp_src->interp_data->num_subdomains + 1) *
+                                sizeof(**extended_data));
+      extended_data[i][0] = malloc(interp_src->interp_data->num_pointsets *
+                                   sizeof(***extended_data));
 
-   extended_data = malloc((interp_src->interp_data->num_subdomains + 1) *
-                          sizeof(*extended_data));
-   extended_data[0] = malloc(interp_src->interp_data->num_pointsets *
-                             sizeof(**extended_data));
+      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
+         if (interp_src->interp_data->num_halo_recv_points_per_points_set[j])
+            extended_data[i][0][j] =
+               malloc(interp_src->interp_data->
+                         num_halo_recv_points_per_points_set[j] *
+                      sizeof(****extended_data));
+         else
+            extended_data[i][0][j] = NULL;
+   }
 
-   for (i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-      if (interp_src->interp_data->num_halo_recv_points_per_points_set[i])
-         extended_data[0][i] =
-           malloc(
-            interp_src->interp_data->num_halo_recv_points_per_points_set[i] *
-            sizeof(***extended_data));
-      else
-         extended_data[0][i] = NULL;
+   for (int h = 0; h < collection_size; ++h)
+       for (unsigned i = 0; i < interp_src->interp_data->num_subdomains; ++i)
+           extended_data[h][i+1] = data[h][i];
+
+   // do pre interpolation communication
+   if ((interp_src->interp_data->num_halo_send_msgs > 0) ||
+       (interp_src->interp_data->num_halo_recv_msgs > 0))
+      exchange_halo_data(interp_src->interp_data,
+                         interp_src->tags.halo_exchange_send,
+                         interp_src->tags.halo_exchange_recv,
+                         (void****)extended_data, collection_size,
+                         COMM_DBLE);
 
    struct put_buffers * put_buffers =
       get_put_buffers(interp_src, collection_size);
-
    double ** restrict send_buffers = put_buffers->buffer;
 
-   for (h = 0; h < collection_size; ++h) {
+   double * interpolated_data =
+    malloc(interp_src->interp_data->total_num_interpolated_points *
+           sizeof(*interpolated_data));
 
-       for (i = 0; i < interp_src->interp_data->num_subdomains; ++i)
-           extended_data[i+1] = data[h][i];
-
-       // do pre interpolation communication
-       if ((interp_src->interp_data->num_halo_send_msgs > 0) ||
-           (interp_src->interp_data->num_halo_recv_msgs > 0))
-          exchange_halo_data(interp_src->interp_data,
-                             interp_src->tags.halo_exchange_send,
-                             interp_src->tags.halo_exchange_recv,
-                             (void****)&extended_data, 1,
-                             COMM_DBLE);
+   for (int h = 0; h < collection_size; ++h) {
 
        // execute interpolation plan
-       yac_execute_interpolation_plan_element(interp_src->interp_data->plans,
-                                              extended_data, interpolated_data);
+       yac_execute_interpolation_plan_element(
+          interp_src->interp_data->plans, extended_data[h], interpolated_data);
 
        //----------------
        // collect results
        //----------------
-
-       for (i = 0; i < interp_src->interp_data->mapping_on.src.num_send_msgs;
-            ++i) {
+       for (unsigned i = 0;
+            i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i) {
 
           if (interp_src->interp_data->mapping_on.src.send_msgs[i].
               num_send_points == 0)
@@ -4142,11 +4148,12 @@ field_interpolation_src_put_mapping_on_src(
           unsigned num_points_to_send =
              interp_src->interp_data->mapping_on.src.send_msgs[i].num_send_points;
 
-          for (j = 0; j < num_points_to_send; ++j)
+          for (unsigned j = 0; j < num_points_to_send; ++j)
              send_buffers[i][h*num_points_to_send+j] =
                 interpolated_data[send_points[j]];
        }
    }
+   free(interpolated_data);
 
    //-------------------
    // distribute results
@@ -4155,7 +4162,8 @@ field_interpolation_src_put_mapping_on_src(
    unsigned num_open_requests = put_buffers->num_open_requests;
    struct comm_request ** requests = put_buffers->requests;
 
-   for (i = 0; i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i) {
+   for (unsigned i = 0;
+        i < interp_src->interp_data->mapping_on.src.num_send_msgs; ++i) {
 
        if (interp_src->interp_data->mapping_on.src.send_msgs[i].
              num_send_points > 0) {
@@ -4176,11 +4184,13 @@ field_interpolation_src_put_mapping_on_src(
 
    put_buffers->num_open_requests = num_open_requests;
 
-   for (i = 0; i < interp_src->interp_data->num_pointsets; ++i)
-      free(extended_data[0][i]);
-   free(extended_data[0]);
-   free(extended_data);
-   free(interpolated_data);
+   for (int i = 0; i < collection_size; ++i) {
+      for (unsigned j = 0; j < interp_src->interp_data->num_pointsets; ++j)
+         free(extended_data[i][0][j]);
+      free(extended_data[i][0]);
+      free(extended_data[i]);
+   }
+   if (collection_size > 1) free(extended_data);
 }
 
 static void
