@@ -57,9 +57,9 @@
 
 void check_constructor(void * user_data);
 
-void check_do_search(int const * global_ids, double const * x_coordinates,
-                     double const * y_coordinates, unsigned num_points,
-                     void * user_data);
+void check_do_search(
+  int const * global_ids, double const (*coordinates_xyz)[3],
+  unsigned num_points, void * user_data);
 
 int get_num_unique_configurations(unsigned tgt_config[3][4][2],
                                   unsigned src_config[3][4][2]);
@@ -395,9 +395,9 @@ void check_constructor(void * user_data) {
   return;
 }
 
-void check_do_search(int const * global_ids, double const * x_coordinates,
-                     double const * y_coordinates, unsigned num_points,
-                     void * user_data) {
+void check_do_search(
+  int const * global_ids, double const (*coordinates_xyz)[3],
+  unsigned num_points, void * user_data) {
 
   ++*(int*)user_data;
 

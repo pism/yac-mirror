@@ -52,8 +52,7 @@ enum masked {
 static void
 do_search_interpolation_method_avg(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * x_coordinates,
-                                   double * y_coordinates,
+                                   int * global_ids, double (*coordinates_xyz)[3],
                                    enum yac_location tgt_location,
                                    unsigned num_points,
                                    unsigned * num_interpolated_points,
@@ -307,13 +306,13 @@ insertion_sort_int(int element, int * a, unsigned * curr_length) {
    }
 }
 
-/** reorders the arrays global_ids, x_coordinates and y_coordinates such
+/** reorders the arrays global_ids and coordinates_xyz such
   * that the points specified in the put_to_front array are at the
   * beginning of the three arrays
   */
 static void
-reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
-               int * put_to_front, unsigned num_points, unsigned num_points_to_front) {
+reorder_points(int * global_ids, double (*coordinates_xyz)[3], int * put_to_front,
+               unsigned num_points, unsigned num_points_to_front) {
 
    unsigned i, j;
 
@@ -324,13 +323,19 @@ reorder_points(int * global_ids, double * x_coordinates, double * y_coordinates,
          // find a point to replace the current one
          for (j = i + 1;!put_to_front[j];++j);
 
-         double temp_x, temp_y;
          int temp_id, temp_put_to_front;
 
-         if (x_coordinates != NULL)
-            temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         if (y_coordinates != NULL)
-            temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         if (coordinates_xyz != NULL) {
+            double temp_coord[3] = {coordinates_xyz[i][0],
+                                    coordinates_xyz[i][1],
+                                    coordinates_xyz[i][2]};
+            coordinates_xyz[i][0] = coordinates_xyz[j][0];
+            coordinates_xyz[i][1] = coordinates_xyz[j][1];
+            coordinates_xyz[i][2] = coordinates_xyz[j][2];
+            coordinates_xyz[j][0] = temp_coord[0];
+            coordinates_xyz[j][1] = temp_coord[1];
+            coordinates_xyz[j][2] = temp_coord[2];
+         }
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_put_to_front = put_to_front[i], put_to_front[i] = put_to_front[j], put_to_front[j] = temp_put_to_front;
       }
@@ -350,8 +355,7 @@ struct search_data_avg {
 
    int * global_ids;                     //!< global ids of target points that are to be
                                          //!< interpolated by the local process
-   double * x_coordinates;               //!< x coordinates of the target points
-   double * y_coordinates;               //!< y coordinates of the target points
+   double (*coordinates_xyz)[3];         //!< cartesian coordinates of the target points
    enum yac_location tgt_location;       //!< location of the target points
    unsigned num_points;                  //!< number of target points
    unsigned * num_interpolated_points;   //!< number of points that are interpolated by
@@ -406,8 +410,11 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 
         if (i != idx) {
 
-           data->x_coordinates[i] = data->x_coordinates[idx];
-           data->y_coordinates[i] = data->y_coordinates[idx];
+           if (data->coordinates_xyz != NULL) {
+              data->coordinates_xyz[i][0] = data->coordinates_xyz[idx][0];
+              data->coordinates_xyz[i][1] = data->coordinates_xyz[idx][1];
+              data->coordinates_xyz[i][2] = data->coordinates_xyz[idx][2];
+           }
 
            // only for points that can be interpolated the target to subdomain
            // information is available
@@ -687,14 +694,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
       src_points = yac_get_dependencies_of_element(*(data->compact_tgt_to_src), i);
       global_src_ids = yac_get_global_ids(domain, subdomain_idx, CORNER);
 
-      double target_xyz[3];
       struct grid * src_grid = NULL;
 
       if (method_avg->distance_weighted) {
-
-         // determine coordinates of the target point
-         LLtoXYZ(data->x_coordinates[i], data->y_coordinates[i], target_xyz);
-
 
         if (method_avg->points != NULL &&
             method_avg->points[subdomain_idx] != NULL &&
@@ -750,7 +752,8 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
              // get the distance and use it as an equivalent for weight
 
-             weights[num_src_indices] = get_vector_angle(target_xyz, source_xyz );
+             weights[num_src_indices] =
+                get_vector_angle(data->coordinates_xyz[i], source_xyz );
 
          } else {
 
@@ -933,18 +936,15 @@ do_search_continue_avg(void * user_data,
 
    data->num_points -= *(data->num_interpolated_points);
 
-   if (data->x_coordinates != NULL)
-      data->x_coordinates += *(data->num_interpolated_points);
-   if (data->y_coordinates != NULL)
-      data->y_coordinates += *(data->num_interpolated_points);
+   if (data->coordinates_xyz != NULL)
+      data->coordinates_xyz += *(data->num_interpolated_points);
 
    // call the do search interpolation_method for the next method
    if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search(
          data->method_stack+1, data->plan_stack,
          data->global_ids+*(data->num_interpolated_points),
-         data->x_coordinates, data->y_coordinates,
-         data->tgt_location, data->num_points,
+         data->coordinates_xyz, data->tgt_location, data->num_points,
          data->num_interpolated_points+1,
          method_avg->data_request+1);
 
@@ -1119,15 +1119,12 @@ check_mask(enum masked * is_masked, struct dep_list tgt_to_src,
                         num_src_per_tgt, compact_tgt_to_src_deps);
 }
 
-static void
-do_search_interpolation_method_avg(struct interpolation_method ** method,
-                                   struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * x_coordinates,
-                                   double * y_coordinates,
-                                   enum yac_location tgt_location,
-                                   unsigned num_points,
-                                   unsigned * num_interpolated_points,
-                                   struct interpolation_method_data_request ** data_request) {
+static void do_search_interpolation_method_avg(
+   struct interpolation_method ** method,
+   struct interpolation_plan_element ** plan_stack, int * global_ids,
+   double (*coordinates_xyz)[3], enum yac_location tgt_location,
+   unsigned num_points, unsigned * num_interpolated_points,
+   struct interpolation_method_data_request ** data_request) {
 
    unsigned i, j;
 
@@ -1140,7 +1137,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
    user_data = malloc(1 * sizeof(*user_data));
 
-   if (x_coordinates != NULL && y_coordinates != NULL) {
+   if (coordinates_xyz != NULL) {
 
       unsigned points_idx;
 
@@ -1158,9 +1155,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
 
       // search for the received points in the local data
       for (i = 0; i < num_subdomains; ++i)
-         yac_do_point_search_p3(yac_get_subdomain_grid_search(method_avg->search, i), x_coordinates,
-                                y_coordinates, num_points, tgt_to_src+i,
-                                points[i][points_idx]);
+         yac_do_point_search_p3(
+            yac_get_subdomain_grid_search(
+               method_avg->search, i), coordinates_xyz, num_points,
+               tgt_to_src+i, points[i][points_idx]);
 
       // check for masked source points
       enum masked * is_masked;
@@ -1204,10 +1202,10 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
                      (method_avg->partial_coverage))))
                   { point_can_be_interpolated[i] = 1 == 1; break; }
 
-         // reorder global_ids, x_coordinates and y_coordinates such that the interpolated
+         // reorder global_ids and coordinates_xyz such that the interpolated
          // points are at the beginning of the array, while keeping the order of the
          // points that can be interpolated intact
-         reorder_points(global_ids, x_coordinates, y_coordinates,
+         reorder_points(global_ids, coordinates_xyz,
                         point_can_be_interpolated, num_points, *num_interpolated_points);
 
          free(point_can_be_interpolated);
@@ -1228,8 +1226,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       user_data->method_stack = method;
       user_data->plan_stack = plan_stack;
       user_data->global_ids = global_ids;
-      user_data->x_coordinates = x_coordinates;
-      user_data->y_coordinates = y_coordinates;
+      user_data->coordinates_xyz = coordinates_xyz;
       user_data->tgt_location = tgt_location;
       user_data->num_points = num_points;
       user_data->num_interpolated_points = num_interpolated_points;
@@ -1241,8 +1238,7 @@ do_search_interpolation_method_avg(struct interpolation_method ** method,
       user_data->method_stack = method;
       user_data->plan_stack = plan_stack;
       user_data->global_ids = global_ids;
-      user_data->x_coordinates = x_coordinates;
-      user_data->y_coordinates = y_coordinates;
+      user_data->coordinates_xyz = coordinates_xyz;
       user_data->tgt_location = tgt_location;
       user_data->num_points = num_points;
       *num_interpolated_points = 0;

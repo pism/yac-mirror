@@ -234,7 +234,7 @@ struct nnn_test_user_data {
 };
 
 struct request_point * generate_ref_request_points(
-  int * global_ids, double * coordinates_xyz, size_t num_points, unsigned n,
+  int * global_ids, double (*coordinates_xyz)[3], size_t num_points, unsigned n,
   unsigned my_rank);
 
 int main (void) {
@@ -410,11 +410,11 @@ int main (void) {
       {.num_points = num_points,
        .ref_request_points =
          generate_ref_request_points(
-           &(global_ids[my_rank][0]), &(coordinates_xyz[my_rank][0][0]),
+           &(global_ids[my_rank][0]), coordinates_xyz[my_rank],
            num_points, n, my_rank)};
 
     yac_nnn_search_do_search(
-      search, n, data.num_points, &(coordinates_xyz[my_rank][0][0]),
+      search, n, data.num_points, coordinates_xyz[my_rank],
       &(global_ids[my_rank][0]), (void*)(&data), nnn_finish_callback);
 
     yac_nnn_search_wait(search);
@@ -541,7 +541,7 @@ static int compare_results(const void * a, const void * b) {
 }
 
 struct request_point * generate_ref_request_points (
-  int * global_ids, double * point_coordinates_xyz, size_t num_points,
+  int * global_ids, double (*point_coordinates_xyz)[3], size_t num_points,
   unsigned n, unsigned my_rank) {
 
   struct grid_vertex * vertices;
@@ -577,13 +577,13 @@ struct request_point * generate_ref_request_points (
 
   struct point_sphere_part_search * search;
   {
-    double * coordinates_xyz =
-      malloc(3 * num_vertices * sizeof(*coordinates_xyz));
+    double (*coordinates_xyz)[3] =
+      malloc(num_vertices * sizeof(*coordinates_xyz));
 
     for (size_t i = 0; i < num_vertices; ++i) {
-      coordinates_xyz[3*i+0] = vertices[i].coordinate_xyz[0];
-      coordinates_xyz[3*i+1] = vertices[i].coordinate_xyz[1];
-      coordinates_xyz[3*i+2] = vertices[i].coordinate_xyz[2];
+      coordinates_xyz[i][0] = vertices[i].coordinate_xyz[0];
+      coordinates_xyz[i][1] = vertices[i].coordinate_xyz[1];
+      coordinates_xyz[i][2] = vertices[i].coordinate_xyz[2];
     }
     search =
       yac_point_sphere_part_search_new(num_vertices, coordinates_xyz);
@@ -591,7 +591,7 @@ struct request_point * generate_ref_request_points (
   }
 
   double * cos_angles = NULL;
-  double * result_coordinates_xyz = NULL;
+  double (*result_coordinates_xyz)[3] = NULL;
   unsigned * local_point_ids = NULL;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
@@ -612,20 +612,20 @@ struct request_point * generate_ref_request_points (
     unsigned num_found_points = MIN(n, num_local_point_ids[i]);
 
     request_points[i].global_id = global_ids[i];
-    request_points[i].coordinate_xyz[0] = point_coordinates_xyz[3*i+0];
-    request_points[i].coordinate_xyz[1] = point_coordinates_xyz[3*i+1];
-    request_points[i].coordinate_xyz[2] = point_coordinates_xyz[3*i+2];
+    request_points[i].coordinate_xyz[0] = point_coordinates_xyz[i][0];
+    request_points[i].coordinate_xyz[1] = point_coordinates_xyz[i][1];
+    request_points[i].coordinate_xyz[2] = point_coordinates_xyz[i][2];
     request_points[i].results =
       malloc(num_local_point_ids[i] * sizeof(*(request_points[i].results)));
     for (size_t j = 0; j < num_local_point_ids[i]; ++j, ++k) {
       unsigned local_id = local_point_ids[k];
       request_points[i].results[j].cos_angle = cos_angles[k];
       request_points[i].results[j].coordinate_xyz[0] =
-        result_coordinates_xyz[3*k+0];
+        result_coordinates_xyz[k][0];
       request_points[i].results[j].coordinate_xyz[1] =
-        result_coordinates_xyz[3*k+1];
+        result_coordinates_xyz[k][1];
       request_points[i].results[j].coordinate_xyz[2] =
-        result_coordinates_xyz[3*k+2];
+        result_coordinates_xyz[k][2];
       request_points[i].results[j].global_id = vertices[local_id].global_id;
       request_points[i].results[j].is_local =
         my_rank == vertices[local_id].owner;

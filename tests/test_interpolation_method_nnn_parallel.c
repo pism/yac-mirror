@@ -413,18 +413,18 @@ void source_main(struct communicator * global_comm,
                                        4.75,4.75,4.75,4.75,4.75,4.75,4.75,
                                        5.75,5.75,5.75,5.75,5.75,5.75,5.75,
                                        6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
+   double coordinates_xyz_tgt[2][49][3];
 
-   for ( i = 0; i < 2; ++i ) {
-      for ( j = 0; j < 49; ++j ) {
-         coordinates_x_tgt[i][j] *= rad;
-         coordinates_y_tgt[i][j] *= rad;
-      }
-   }
+   for ( i = 0; i < 2; ++i )
+      for ( j = 0; j < 49; ++j )
+         LLtoXYZ_deg(coordinates_x_tgt[i][j],
+                     coordinates_y_tgt[i][j],
+                     coordinates_xyz_tgt[i][j]);
 
    for (i = 0; i < 2; ++i)
       yac_do_search_interpolation_method(interpolation_method_stack[i],
-         interpolation_plan_element_stack[i], global_ids[i], coordinates_x_tgt[i],
-         coordinates_y_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
+         interpolation_plan_element_stack[i], global_ids[i],
+         coordinates_xyz_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
    for (i = 0; i < 2; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 

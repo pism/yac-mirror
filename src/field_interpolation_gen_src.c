@@ -140,8 +140,7 @@ struct fixed_data_tags {
  */
 struct field_interpolation_gen_request {
 
-   double * x_coordinates;
-   double * y_coordinates;
+   double (*coordinates_xyz)[3];
    int * global_ids;
    unsigned num_points;
 
@@ -289,14 +288,13 @@ struct temp_point_search_data {
    unsigned num_target_requests;
    unsigned num_open_target_requests;
 
-   int * collected_global_ids;       //!< global ids of all target points that are to be
-                                     //!< interpolated
-   double * collected_x_coordinates; //!< x coordinates of all target points that are to
-                                     //!< be interpolated
-   double * collected_y_coordinates; //!< y coordinates of all target points that are to
-                                     //!< be interpolated
-   unsigned total_num_points;        //!< total number of target points that are to be
-                                     //!< interpolated
+   int * collected_global_ids;             //!< global ids of all target points
+                                           //!< that are to be interpolated
+   double (*collected_coordinates_xyz)[3]; //!< cartesian coordinates of all
+                                           //!< target points that are to be
+                                           //!< interpolated
+   unsigned total_num_points;              //!< total number of target points
+                                           //!< that are to be interpolated
 };
 
 struct temp_recv_init_head_data {
@@ -690,19 +688,16 @@ collect_target_requests_barrier_callback(struct communicator * comm,
       total_num_points += target_requests[i].num_points;
       if (target_requests[i].num_points > 0)
       point_coordinates_are_available &=
-         target_requests[i].x_coordinates != NULL;
+         target_requests[i].coordinates_xyz != NULL;
    }
 
    int * collected_global_ids =
       malloc(total_num_points * sizeof(*collected_global_ids));
-   double * collected_x_coordinates = NULL;
-   double * collected_y_coordinates = NULL;
+   double (*collected_coordinates_xyz)[3] = NULL;
 
    if (point_coordinates_are_available) {
-      collected_x_coordinates =
-         malloc(total_num_points * sizeof(*collected_x_coordinates));
-      collected_y_coordinates =
-         malloc(total_num_points * sizeof(*collected_y_coordinates));
+      collected_coordinates_xyz =
+         malloc(total_num_points * sizeof(*collected_coordinates_xyz));
    }
 
    enum yac_location tgt_point_location =
@@ -711,24 +706,17 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    // merge information of all target requests
    for (unsigned i = 0, offset = 0; i < num_target_requests; ++i) {
 
-      memcpy(collected_global_ids+offset, target_requests[i].global_ids,
+      memcpy(collected_global_ids + offset, target_requests[i].global_ids,
              target_requests[i].num_points * sizeof(*collected_global_ids));
-      if (point_coordinates_are_available) {
-         memcpy(collected_x_coordinates + offset,
-                target_requests[i].x_coordinates,
+      if (point_coordinates_are_available)
+         memcpy(collected_coordinates_xyz + offset,
+                target_requests[i].coordinates_xyz,
                 target_requests[i].num_points *
-                sizeof(*collected_x_coordinates));
-         memcpy(collected_y_coordinates + offset,
-                target_requests[i].y_coordinates,
-                target_requests[i].num_points *
-                sizeof(*collected_y_coordinates));
-      }
+                sizeof(*collected_coordinates_xyz));
 
       // we do not need the coordinates from the request anymore
-      free(target_requests[i].x_coordinates);
-      target_requests[i].x_coordinates = NULL;
-      free(target_requests[i].y_coordinates);
-      target_requests[i].y_coordinates = NULL;
+      free(target_requests[i].coordinates_xyz);
+      target_requests[i].coordinates_xyz = NULL;
 
       // sort the global ids, makes some lookups easier later on
       yac_mergesort(target_requests[i].global_ids,
@@ -781,17 +769,18 @@ collect_target_requests_barrier_callback(struct communicator * comm,
             int idx;
             while ((idx = collected_global_ids_idx[i]) != INT_MAX) {
 
-               collected_x_coordinates[i] = collected_x_coordinates[idx];
-               collected_y_coordinates[i] = collected_y_coordinates[idx];
+               collected_coordinates_xyz[i][0] =
+                  collected_coordinates_xyz[idx][0];
+               collected_coordinates_xyz[i][1] =
+                  collected_coordinates_xyz[idx][1];
+               collected_coordinates_xyz[i][2] =
+                  collected_coordinates_xyz[idx][2];
                ++i;
             }
 
-            collected_x_coordinates =
-               realloc(collected_x_coordinates, new_total_num_points *
-                       sizeof(*collected_x_coordinates));
-            collected_y_coordinates =
-               realloc(collected_y_coordinates, new_total_num_points *
-                       sizeof(*collected_y_coordinates));
+            collected_coordinates_xyz =
+               realloc(collected_coordinates_xyz, new_total_num_points *
+                       sizeof(*collected_coordinates_xyz));
          }
       }
       free(collected_global_ids_idx);
@@ -800,8 +789,7 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    search_data->total_num_points = total_num_points;
    search_data->collected_global_ids = collected_global_ids;
    search_data->interp_src->collected_global_ids = collected_global_ids;
-   search_data->collected_x_coordinates = collected_x_coordinates;
-   search_data->collected_y_coordinates = collected_y_coordinates;
+   search_data->collected_coordinates_xyz = collected_coordinates_xyz;
 
    struct field_interpolation_gen_src * interp_src = search_data->interp_src;
    interp_src->tgt_location = tgt_point_location;
@@ -809,9 +797,8 @@ collect_target_requests_barrier_callback(struct communicator * comm,
    // apply method stack to collected target information
    yac_do_search_interpolation_method(
       search_data->methods, interp_src->interp_data->plans,
-      collected_global_ids, collected_x_coordinates, collected_y_coordinates,
-      tgt_point_location, total_num_points,
-      search_data->num_interpolated_points_per_method,
+      collected_global_ids, collected_coordinates_xyz, tgt_point_location,
+      total_num_points, search_data->num_interpolated_points_per_method,
       interp_src->interp_data->num_pointsets);
 }
 
@@ -834,7 +821,7 @@ receive_interpolation_point_data_callback(struct communicator * comm,
      (struct temp_recv_init_head_data *)user_data;
 
    int * global_ids = malloc(temp_data->num_points * sizeof(*global_ids));
-   double * x_coordinates = NULL, * y_coordinates = NULL;
+   double (*coordinates_xyz)[3] = NULL;
 
    // receive point coordinates and global ids and unpack them
    if (temp_data-> num_points > 0 ) {
@@ -843,17 +830,14 @@ receive_interpolation_point_data_callback(struct communicator * comm,
 
       if (temp_data->contains_point_data_coords) {
 
-         x_coordinates = malloc(temp_data->num_points * sizeof(*x_coordinates));
-         y_coordinates = malloc(temp_data->num_points * sizeof(*y_coordinates));
+         coordinates_xyz = malloc(temp_data->num_points * sizeof(*coordinates_xyz));
 
          for (unsigned i = 0; i < temp_data->num_points; ++i) {
 
             yac_comm_unpack(msg.buffer, msg.count, &position, global_ids + i,
                             1, COMM_INT, comm);
             yac_comm_unpack(msg.buffer, msg.count, &position,
-                            x_coordinates + i, 1, COMM_DBLE, comm);
-            yac_comm_unpack(msg.buffer, msg.count, &position,
-                            y_coordinates + i, 1, COMM_DBLE, comm);
+                            coordinates_xyz[i], 3, COMM_DBLE, comm);
          }
 
       } else
@@ -865,8 +849,7 @@ receive_interpolation_point_data_callback(struct communicator * comm,
    struct field_interpolation_gen_request * request;
    request = temp_data->search_data->target_requests +
       temp_data->search_data->num_target_requests++;
-   request->x_coordinates = x_coordinates;
-   request->y_coordinates = y_coordinates;
+   request->coordinates_xyz = coordinates_xyz;
    request->global_ids = global_ids;
    request->num_points = temp_data->num_points;
    request->point_location = temp_data->point_location;
@@ -2054,8 +2037,7 @@ cleanup_search_data(struct temp_point_search_data * search_data) {
    for (unsigned i = 0; i < search_data->num_target_requests; ++i)
       free(search_data->target_requests[i].global_ids);
    free(search_data->target_requests);
-   free(search_data->collected_x_coordinates);
-   free(search_data->collected_y_coordinates);
+   free(search_data->collected_coordinates_xyz);
    free(search_data);
 }
 
@@ -3686,7 +3668,7 @@ static void tgt_point_location_bcast_callback(struct communicator * comm,
    // call interpolation method stack
    yac_do_search_interpolation_method(
      search_data->methods, search_data->interp_src->interp_data->plans,
-     NULL, NULL, NULL, target_point_location, 0,
+     NULL, NULL, target_point_location, 0,
      search_data->num_interpolated_points_per_method,
      search_data->interp_src->interp_data->num_pointsets);
 }
@@ -3801,8 +3783,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
    search_data->target_requests = malloc(search_data->num_open_target_requests *
                                          sizeof(*(search_data->target_requests)));
    search_data->collected_global_ids = NULL;
-   search_data->collected_x_coordinates = NULL;
-   search_data->collected_y_coordinates = NULL;
+   search_data->collected_coordinates_xyz = NULL;
 
    unsigned halo_comm_size =
       yac_get_comm_size(interp_src->interp_data->halo_comm);

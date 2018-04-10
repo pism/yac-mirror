@@ -41,8 +41,7 @@
 static void
 do_search_interpolation_method_check(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
-                                     int * global_ids, double * x_coordinates,
-                                     double * y_coordinates,
+                                     int * global_ids, double (*coordinates_xyz)[3],
                                      enum yac_location tgt_location,
                                      unsigned num_points,
                                      unsigned * num_interpolated_points,
@@ -110,8 +109,7 @@ yac_new_interpolation_method_check(func_constructor constructor_callback,
 static void
 do_search_interpolation_method_check(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
-                                     int * global_ids, double * x_coordinates,
-                                     double * y_coordinates, 
+                                     int * global_ids, double (*coordinates_xyz)[3],
                                      enum yac_location tgt_location,
                                      unsigned num_points,
                                      unsigned * num_interpolated_points,
@@ -123,18 +121,17 @@ do_search_interpolation_method_check(struct interpolation_method ** method,
    method_check->data_request = data_request;
 
    if (method_check->do_search_callback != NULL)
-      method_check->do_search_callback(global_ids, x_coordinates, y_coordinates,
-                                       num_points,
-                                       method_check->do_search_user_data);
+      method_check->do_search_callback(
+         global_ids, (const double (*)[3])coordinates_xyz, num_points,
+         method_check->do_search_user_data);
 
    // we can process all points
    *num_interpolated_points = 0;
 
    if (method[1] != NULL)
       method[1]->vtable->do_search(method+1, plan_stack, global_ids,
-                                   x_coordinates, y_coordinates, tgt_location,
-                                   num_points, num_interpolated_points+1,
-                                   data_request+1);
+                                   coordinates_xyz, tgt_location, num_points,
+                                   num_interpolated_points+1, data_request+1);
 
    if (method_check->finish_callback != NULL)
       method_check->finish_callback(method_check->finish_user_data);

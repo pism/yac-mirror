@@ -37,8 +37,7 @@
 
 typedef void (*func_constructor)(void * user_data);
 typedef void (*func_do_search)(int const * global_ids,
-  double const * x_coordinates, double const * y_coordinates,
-  unsigned num_points, void * user_data);
+  double const (*coordinates_xyz)[3], unsigned num_points, void * user_data);
 
 /**
  * constructor for a interpolation method of type interpolation_method_check

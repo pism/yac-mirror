@@ -258,17 +258,19 @@ void source_main(struct communicator * global_comm,
                                    0.5,1.5,2.5,3.5,4.5,5.5, 0.5,1.5,2.5,3.5,4.5,5.5};
    double tgt_coordinates_y[24] = {0.5,0.5,0.5,0.5,0.5,0.5, 1.5,1.5,1.5,1.5,1.5,1.5,
                                    2.5,2.5,2.5,2.5,2.5,2.5, 3.5,3.5,3.5,3.5,3.5,3.5};
-   for ( i = 0; i < 24; ++i ) {
-      tgt_coordinates_x[i] *= rad;
-      tgt_coordinates_y[i] *= rad;
-   }
+   double tgt_coordinates_xyz[24][3];
+   for ( i = 0; i < 24; ++i )
+      LLtoXYZ_deg(tgt_coordinates_x[i],
+                  tgt_coordinates_y[i],
+                  tgt_coordinates_xyz[i]);
+
    unsigned num_points = sizeof(global_ids) / sizeof(global_ids[0]);
    unsigned num_interpolated_points[2];
 
    // do the interpolation search
 
    yac_do_search_interpolation_method(method_stack, plan_stack, global_ids,
-                                  tgt_coordinates_x, tgt_coordinates_y, CELL, num_points,
+                                  tgt_coordinates_xyz, CELL, num_points,
                                   num_interpolated_points, 1);
    yac_enddef_interpolation_method(method_stack);
 

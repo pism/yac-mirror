@@ -53,8 +53,7 @@
 static void
 do_search_interpolation_method_file(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
-                                    int * global_ids, double * x_coordinates,
-                                    double * y_coordinates,
+                                    int * global_ids, double (*coordinates_xyz)[3],
                                     enum yac_location tgt_location,
                                     unsigned num_points,
                                     unsigned * num_interpolated_points,
@@ -180,8 +179,7 @@ struct interpolation_method_file {
   struct interpolation_method ** method_stack;
   struct interpolation_plan_element ** plan_stack;
   int * global_tgt_ids;
-  double * x_coordinates;
-  double * y_coordinates;
+  double (*coordinates_xyz)[3];
   unsigned num_global_tgt_ids;
   unsigned * num_interpolated_points;
   struct interpolation_method_data_request ** data_request;
@@ -196,7 +194,7 @@ struct interpolation_method_file {
 struct tgt_reorder_data {
   unsigned rank;
   int index;
-  double x, y;
+  double coord[3];
 };
 
 static void generate_tag_string(char * buf, size_t buffer_size,
@@ -780,14 +778,10 @@ reorder_target_points(struct interpolation_method_file * method_file,
     tmp_num_remaining_points + total_num_interpolated_points;
   int * new_global_tgt_ids =
     malloc(new_num_global_tgt_ids * sizeof(*new_global_tgt_ids));
-  unsigned have_coordinates = (method_file->x_coordinates != NULL) &&
-                              (method_file->y_coordinates != NULL);
-  double * new_x_coordinates =
+  unsigned have_coordinates = (method_file->coordinates_xyz != NULL);
+  double (*new_coordinates_xyz)[3] =
     (have_coordinates)?
-    (malloc(new_num_global_tgt_ids * sizeof(*new_x_coordinates))):(NULL);
-  double * new_y_coordinates =
-    (have_coordinates)?
-    (malloc(new_num_global_tgt_ids * sizeof(*new_y_coordinates))):(NULL);
+    (malloc(new_num_global_tgt_ids * sizeof(*new_coordinates_xyz))):(NULL);
 
   for (unsigned i = 0; i < method_file->num_global_tgt_ids; ++i) {
 
@@ -799,8 +793,12 @@ reorder_target_points(struct interpolation_method_file * method_file,
       default:
         new_global_tgt_ids[offsets[curr_flag]] = method_file->global_tgt_ids[i];
         if (have_coordinates) {
-          new_x_coordinates[offsets[curr_flag]] = method_file->x_coordinates[i];
-          new_y_coordinates[offsets[curr_flag]] = method_file->y_coordinates[i];
+          new_coordinates_xyz[offsets[curr_flag]][0] =
+            method_file->coordinates_xyz[i][0];
+          new_coordinates_xyz[offsets[curr_flag]][1] =
+            method_file->coordinates_xyz[i][1];
+          new_coordinates_xyz[offsets[curr_flag]][2] =
+            method_file->coordinates_xyz[i][2];
         }
         ++offsets[curr_flag];
     };
@@ -811,15 +809,12 @@ reorder_target_points(struct interpolation_method_file * method_file,
   memcpy(method_file->global_tgt_ids, new_global_tgt_ids,
          new_num_global_tgt_ids * sizeof(*method_file->global_tgt_ids));
   if (have_coordinates) {
-    memcpy(method_file->x_coordinates, new_x_coordinates,
-           new_num_global_tgt_ids * sizeof(*method_file->x_coordinates));
-    memcpy(method_file->y_coordinates, new_y_coordinates,
-           new_num_global_tgt_ids * sizeof(*method_file->y_coordinates));
+    memcpy(method_file->coordinates_xyz, new_coordinates_xyz,
+           new_num_global_tgt_ids * sizeof(*method_file->coordinates_xyz));
   }
 
   free(new_global_tgt_ids);
-  free(new_x_coordinates);
-  free(new_y_coordinates);
+  free(new_coordinates_xyz);
 }
 
 static int compare_link_data_reorder (const void* a, const void* b) {
@@ -1269,20 +1264,17 @@ finalise_results(struct intermediate_results * results,
   struct interpolation_method ** method_stack = method_file->method_stack+1;
   struct interpolation_plan_element ** plan_stack = method_file->plan_stack;
   unsigned * num_interpolated_points = method_file->num_interpolated_points+1;
-  double * x_coordinates = method_file->x_coordinates;
-  double * y_coordinates = method_file->y_coordinates;
+  double (*coordinates_xyz)[3] = method_file->coordinates_xyz;
   int * global_ids = method_file->global_tgt_ids +
                      *(method_file->num_interpolated_points);
 
-  if (x_coordinates != NULL)
-     x_coordinates += *(method_file->num_interpolated_points);
-  if (y_coordinates != NULL)
-     y_coordinates += *(method_file->num_interpolated_points);
+  if (coordinates_xyz != NULL)
+     coordinates_xyz += *(method_file->num_interpolated_points);
 
   // call next interpolation method on stack
   if (*method_stack != NULL)
      (*method_stack)->vtable->do_search(
-        method_stack, plan_stack, global_ids, x_coordinates, y_coordinates,
+        method_stack, plan_stack, global_ids, coordinates_xyz,
         method_file->dist_tgt_indices.location, num_remaining_points,
         num_interpolated_points, method_file->data_request+1);
 
@@ -2713,8 +2705,7 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
   unsigned * num_points_per_rank =
     calloc(comm_size, sizeof(*num_points_per_rank));
 
-  unsigned have_coordinates = (method_file->x_coordinates != NULL) &&
-                              (method_file->y_coordinates != NULL);
+  unsigned have_coordinates = (method_file->coordinates_xyz != NULL);
 
   for (unsigned i = 0; i < num_global_tgt_ids; ++i) {
 
@@ -2722,8 +2713,9 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
       compute_bucket(method_file->global_tgt_ids[i], comm_size);
     tgt_data[i].index = method_file->global_tgt_ids[i];
     if (have_coordinates) {
-      tgt_data[i].x = method_file->x_coordinates[i];
-      tgt_data[i].y = method_file->y_coordinates[i];
+      tgt_data[i].coord[0] = method_file->coordinates_xyz[i][0];
+      tgt_data[i].coord[1] = method_file->coordinates_xyz[i][1];
+      tgt_data[i].coord[2] = method_file->coordinates_xyz[i][2];
     }
     num_points_per_rank[tgt_data[i].rank] += 2;
   }
@@ -2738,8 +2730,9 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
 
     method_file->global_tgt_ids[i] = tgt_data[i].index;
     if (have_coordinates) {
-      method_file->x_coordinates[i] = tgt_data[i].x;
-      method_file->y_coordinates[i] = tgt_data[i].y;
+      method_file->coordinates_xyz[i][0] = tgt_data[i].coord[0];
+      method_file->coordinates_xyz[i][1] = tgt_data[i].coord[1];
+      method_file->coordinates_xyz[i][2] = tgt_data[i].coord[2];
     }
     send_buffer[2 * i + 0] = tgt_data[i].index;
     send_buffer[2 * i + 1] = comm_rank;
@@ -2760,8 +2753,7 @@ distribute_tgt_indices(struct interpolation_method_file * method_file,
 static void
 do_search_interpolation_method_file(struct interpolation_method ** method,
                                     struct interpolation_plan_element ** plan_stack,
-                                    int * global_ids, double * x_coordinates,
-                                    double * y_coordinates,
+                                    int * global_ids, double (*coordinates_xyz)[3],
                                     enum yac_location tgt_location,
                                     unsigned num_points,
                                     unsigned * num_interpolated_points,
@@ -2773,8 +2765,7 @@ do_search_interpolation_method_file(struct interpolation_method ** method,
   method_file->method_stack = method;
   method_file->plan_stack = plan_stack;
   method_file->global_tgt_ids = global_ids;
-  method_file->x_coordinates = x_coordinates;
-  method_file->y_coordinates = y_coordinates;
+  method_file->coordinates_xyz = coordinates_xyz;
   method_file->num_global_tgt_ids = num_points;
   method_file->num_interpolated_points = num_interpolated_points;
   method_file->data_request = data_request;

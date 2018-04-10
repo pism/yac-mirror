@@ -59,8 +59,8 @@ int main (void) {
                                .edge_type = edge_types,
                                .num_corners = 3};
 
-  double Pentagon_node_x, Pentagon_node_y;
-  double Triangle_node_x, Triangle_node_y;
+  double Pentagon_node_xyz[3];
+  double Triangle_node_xyz[3];
 
   double ref_area, area;
 
@@ -110,8 +110,7 @@ int main (void) {
                 Pentagon.coordinates_xyz+i*3);
     }
 
-    Pentagon_node_x = 10.5*rad;
-    Pentagon_node_y = 31.5*rad;
+    LLtoXYZ(10.5*rad, 31.5*rad, Pentagon_node_xyz);
 
     {
       double coordinates_x[3] = {10.5*rad, 11.0*rad, 10.0*rad};
@@ -125,8 +124,7 @@ int main (void) {
                 Triangle.coordinates_xyz+i*3);
     }
 
-    Triangle_node_x = 10.5*rad;
-    Triangle_node_y = 30.0*rad;
+    LLtoXYZ(10.5*rad, 30.0*rad, Triangle_node_xyz);
 
     unsigned N = 1;
 
@@ -134,12 +132,12 @@ int main (void) {
     yac_compute_overlap_areas( N, &Pentagon, Triangle, &ref_area );
 
     // this should give a bit identical results as we do not perform any triangulation
-    yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, &Triangle_node_x, &Triangle_node_y, &area );
+    yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, Triangle_node_xyz, &area );
     if ( ref_area != area )
       PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the pentagon the result should not differ that much
-    yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, &Pentagon_node_x, &Pentagon_node_y, &area );
+    yac_compute_concave_overlap_areas ( N, &Triangle, Pentagon, Pentagon_node_xyz, &area );
     if ( fabs(ref_area-area) > area_tolerance )
       PUT_ERR("error compute_concave_overlap_areas, area difference is too large.\n");
 

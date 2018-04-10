@@ -203,7 +203,7 @@ static void generate_point_sphere_part_searches(
 
   // allocate local_ids, coordinates_xyz
   unsigned * local_ids;
-  double * coordinates_xyz;
+  double (*coordinates_xyz)[3];
   size_t total_num_local_ids = 0;
   {
     size_t max_num_local_ids = 0;
@@ -216,7 +216,7 @@ static void generate_point_sphere_part_searches(
       total_num_local_ids += data_size;
     }
     local_ids = malloc(max_num_local_ids * sizeof(*local_ids));
-    coordinates_xyz = malloc(3*total_num_local_ids * sizeof(*coordinates_xyz));
+    coordinates_xyz = malloc(total_num_local_ids * sizeof(*coordinates_xyz));
   }
 
   // generate sphere part point search for all non halo points
@@ -252,7 +252,7 @@ static void generate_point_sphere_part_searches(
       double lonlat[2];
       yac_get_point_coordinates(
         points[subdomain_id][points_idx], local_ids[i], lonlat);
-      LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz + 3 *num_non_masked_points);
+      LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz[num_non_masked_points]);
       non_halo_local_ids[num_non_masked_points] = local_ids[i];
       num_non_masked_points++;
       curr_num_non_masked_points++;
@@ -295,7 +295,7 @@ static void generate_point_sphere_part_searches(
         double lonlat[2];
         yac_get_point_coordinates(
           points[subdomain_id][points_idx], local_ids[i], lonlat);
-        LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz + 3 * num_halo_points);
+        LLtoXYZ(lonlat[0], lonlat[1], coordinates_xyz[num_halo_points]);
       }
     }
     halo_point_search[neigh_idx] =
@@ -356,7 +356,7 @@ struct nnn_search * yac_nnn_search_new(
 }
 
 static void init_request_point(
-  struct request_point * request_point, unsigned nnn, double * coordinate_xyz,
+  struct request_point * request_point, unsigned nnn, double coordinate_xyz[3],
   int global_id, double cos_angle) {
 
   request_point->global_id = global_id;
@@ -374,15 +374,15 @@ compare_request_points(const void * a, const void * b) {
 }
 
 static struct request_point * generate_request_points(
-  unsigned nnn, size_t num_points, double * coordinates_xyz, int * global_ids,
-  int ** reorder_idx) {
+  unsigned nnn, size_t num_points, double (*coordinates_xyz)[3],
+  int * global_ids, int ** reorder_idx) {
 
   struct request_point * request_points =
     malloc(num_points * sizeof(*request_points));
 
   for (size_t i = 0; i < num_points; ++i)
     init_request_point(
-      request_points+i, nnn, coordinates_xyz + 3 * i, global_ids[i], -1.0);
+      request_points+i, nnn, coordinates_xyz[i], global_ids[i], -1.0);
 
   int sort_flag = 0;
   for (size_t i = 1; i < num_points; ++i)
@@ -428,16 +428,15 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
   struct nnn_search * search = search_data->search;
   size_t num_points = search_data->num_points;
 
-  double * curr_coordinates_xyz =
-    malloc(3 * MIN(ITERATION_LENGTH, num_points) *
-           sizeof(*curr_coordinates_xyz));
+  double (*curr_coordinates_xyz)[3] =
+    malloc(MIN(ITERATION_LENGTH, num_points) * sizeof(*curr_coordinates_xyz));
 
   struct domain * domain = search->domain;
   size_t num_subdomains = (size_t)(yac_get_num_subdomains(domain));
 
   double * cos_angles = NULL;
   size_t cos_angles_array_size = 0;
-  double * result_coordinate_xyz = NULL;
+  double (*result_coordinate_xyz)[3] = NULL;
   size_t result_coordinate_xyz_array_size = 0;
   unsigned * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
@@ -478,9 +477,9 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
     yac_comm_check(search->comm);
 
     for (size_t j = 0; j < curr_num_points; ++j) {
-      curr_coordinates_xyz[3*j+0] = curr_request_points[j].coordinate_xyz[0];
-      curr_coordinates_xyz[3*j+1] = curr_request_points[j].coordinate_xyz[1];
-      curr_coordinates_xyz[3*j+2] = curr_request_points[j].coordinate_xyz[2];
+      curr_coordinates_xyz[j][0] = curr_request_points[j].coordinate_xyz[0];
+      curr_coordinates_xyz[j][1] = curr_request_points[j].coordinate_xyz[1];
+      curr_coordinates_xyz[j][2] = curr_request_points[j].coordinate_xyz[2];
     }
 
     unsigned n = search_data->n;
@@ -503,11 +502,11 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
             search->non_halo_local_ids[local_point_ids[result_offset]];
           results[k].cos_angle = cos_angles[result_offset];
           results[k].coordinate_xyz[0] =
-            result_coordinate_xyz[3*result_offset+0];
+            result_coordinate_xyz[result_offset][0];
           results[k].coordinate_xyz[1] =
-            result_coordinate_xyz[3*result_offset+1];
+            result_coordinate_xyz[result_offset][1];
           results[k].coordinate_xyz[2] =
-            result_coordinate_xyz[3*result_offset+2];
+            result_coordinate_xyz[result_offset][2];
           results[k].global_id = global_ids.one_sub[local_id];
           results[k].is_local = 1;
           results[k].data.local.local_id = local_id;
@@ -525,11 +524,11 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
           local_id = search->non_halo_local_ids[local_id];
           results[k].cos_angle = cos_angles[result_offset];
           results[k].coordinate_xyz[0] =
-            result_coordinate_xyz[3*result_offset+0];
+            result_coordinate_xyz[result_offset][0];
           results[k].coordinate_xyz[1] =
-            result_coordinate_xyz[3*result_offset+1];
+            result_coordinate_xyz[result_offset][1];
           results[k].coordinate_xyz[2] =
-            result_coordinate_xyz[3*result_offset+2];
+            result_coordinate_xyz[result_offset][2];
           results[k].global_id = global_ids.n_sub[subdomain_id][local_id];
           results[k].is_local = 1;
           results[k].data.local.local_id = local_id;
@@ -1298,7 +1297,7 @@ static void set_up_recv_results_or_search_request_callback(
 }
 
 void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
-  size_t num_points, double * coordinates_xyz, int * global_ids,
+  size_t num_points, double (*coordinates_xyz)[3], int * global_ids,
   void * user_data, void (*callback)(void * user_data, struct request_point*)) {
 
   if ((coordinates_xyz == NULL) && (num_points > 0))

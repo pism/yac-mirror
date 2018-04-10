@@ -311,14 +311,14 @@ int main () {
     int cell_pos[2] = {global_ids[i]%NUM_CELLS_X, global_ids[i]/NUM_CELLS_X};
     coordinates_x[i] = ((dx * 0.5) + ((double)(cell_pos[0])) * dx) * rad;
     coordinates_y[i] = ((dy * 0.5 - 90.0) + ((double)(cell_pos[1])) * dy) * rad;
-    LLtoXYZ(coordinates_x[i], coordinates_y[i], &(coordinates_xyz[i][0]));
+    LLtoXYZ(coordinates_x[i], coordinates_y[i], coordinates_xyz[i]);
   }
 
   unsigned n = 12;
   unsigned num_points = NUM_POINTS;
 
   yac_nnn_search_do_search(
-    search, n, num_points, &(coordinates_xyz[0][0]),
+    search, n, num_points, coordinates_xyz,
     &(global_ids[0]), (void*)(&num_points), nnn_finish_callback);
 
   yac_nnn_search_wait(search);

@@ -64,20 +64,20 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
    search->vtable->do_point_search_c(search, grid_data, tgt_to_src_cells);
 }
 
-void yac_do_point_search_c2 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_c2 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * tgt_to_src_cells) {
 
    if (search->vtable->do_point_search_c2 == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_c2",
                                  __FILE__, __LINE__);
 
-   search->vtable->do_point_search_c2(search, x_coordinates, y_coordinates,
-                                     num_points, tgt_to_src_cells);
+   search->vtable->do_point_search_c2(
+      search, coordinates_xyz, num_points, tgt_to_src_cells);
 }
 
-void yac_do_point_search_c3 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_c3 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * tgt_to_src_cells,
                              struct points * points) {
 
@@ -85,8 +85,8 @@ void yac_do_point_search_c3 (struct grid_search * search, double * x_coordinates
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_c3",
                                  __FILE__, __LINE__);
 
-   search->vtable->do_point_search_c3(search, x_coordinates, y_coordinates,
-                                     num_points, tgt_to_src_cells, points);
+   search->vtable->do_point_search_c3(
+      search, coordinates_xyz, num_points, tgt_to_src_cells, points);
 }
 
 void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data,
@@ -99,20 +99,20 @@ void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data
    search->vtable->do_point_search_p(search, grid_data, target_to_src_points);
 }
 
-void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_p2 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * target_to_src_points) {
 
    if (search->vtable->do_point_search_p2 == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_p2",
                                  __FILE__, __LINE__);
 
-   search->vtable->do_point_search_p2(search, x_coordinates, y_coordinates, 
-                                     num_points, target_to_src_points);
+   search->vtable->do_point_search_p2(
+      search, coordinates_xyz, num_points, target_to_src_points);
 }
 
-void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_p3 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * target_to_src_points,
                              struct points * points) {
 
@@ -120,20 +120,20 @@ void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_p3",
                                  __FILE__, __LINE__);
 
-   search->vtable->do_point_search_p3(search, x_coordinates, y_coordinates, 
-                                      num_points, target_to_src_points, points);
+   search->vtable->do_point_search_p3(
+      search, coordinates_xyz, num_points, target_to_src_points, points);
 }
 
-void yac_do_point_search_p4 (struct grid_search * search, double x_coordinate,
-                             double y_coordinate, unsigned * n_points,
+void yac_do_point_search_p4 (struct grid_search * search,
+                             double coordinate_xyz[3], unsigned * n_points,
                              unsigned * points_size, unsigned ** points) {
 
    if (search->vtable->do_point_search_p4 == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_p4",
                                  __FILE__, __LINE__);
 
-   search->vtable->do_point_search_p4(search, x_coordinate, y_coordinate,
-                                      n_points, points_size, points);
+   search->vtable->do_point_search_p4(
+      search, coordinate_xyz, n_points, points_size, points);
 }
 
 void yac_do_bnd_circle_search (struct grid_search * search,

@@ -86,7 +86,7 @@ static int compare_distance_index(const void * a, const void * b) {
 
 void point_sphere_test_NNN(
   struct point_sphere_part_search * search, unsigned n,
-  double * xyz_coordinates, size_t num_points, unsigned ** local_point_ids,
+  double (*xyz_coordinates)[3], size_t num_points, unsigned ** local_point_ids,
   size_t * local_point_ids_array_size,
   size_t * num_local_point_ids, struct distance_index * distances) {
 
@@ -125,10 +125,13 @@ void point_sphere_test_NNN(
 
 void random_test(size_t const num_points) {
 
-  double * xyz_coordinates[2];
+  double (*coordinates_xyz)[3];
+  double (*coordinates_xyz_a)[3];
+  double (*coordinates_xyz_b)[3];
 
-  xyz_coordinates[0] = malloc(2 * 3 * num_points * sizeof(*xyz_coordinates[0]));
-  xyz_coordinates[1] = xyz_coordinates[0] + 3 * num_points;
+  coordinates_xyz = malloc(2 * num_points * sizeof(*coordinates_xyz));
+  coordinates_xyz_a = coordinates_xyz;
+  coordinates_xyz_b = coordinates_xyz + num_points;
 
   unsigned * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
@@ -137,24 +140,21 @@ void random_test(size_t const num_points) {
   struct distance_index * distances =
     malloc(num_points * num_points * sizeof(*distances));
 
-  for (size_t j = 0; j < 2; ++j) {
-    for (size_t k = 0; k < num_points; ++k) {
+  for (size_t k = 0; k < 2 * num_points; ++k) {
 
-      double x_coordinate =
-        2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
-      double y_coordinate =
-        M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
+    double x_coordinate =
+      2.0 * M_PI * (((double)rand()) / ((double)RAND_MAX));
+    double y_coordinate =
+      M_PI * (((double)rand()) / ((double)RAND_MAX)) - M_PI_2;
 
-      LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinates[j] + 3 * k);
-    }
+    LLtoXYZ(x_coordinate, y_coordinate, coordinates_xyz[k]);
   }
 
   for (size_t j = 0; j < num_points; ++j) {
     for (size_t k = 0; k < num_points; ++k) {
 
       distances[j * num_points + k].distance =
-      get_vector_angle(xyz_coordinates[1] + j * 3,
-                       xyz_coordinates[0] + k * 3);
+      get_vector_angle(coordinates_xyz_a[k], coordinates_xyz_b[j]);
       distances[j * num_points + k].index = k;
     }
     qsort(distances + j * num_points, num_points, sizeof(*distances),
@@ -162,11 +162,11 @@ void random_test(size_t const num_points) {
   }
 
   struct point_sphere_part_search * search =
-    yac_point_sphere_part_search_new(num_points, xyz_coordinates[0]);
+    yac_point_sphere_part_search_new(num_points, coordinates_xyz_a);
 
   for (size_t n = 1; n < 16; ++n)
     point_sphere_test_NNN(
-      search, n, xyz_coordinates[1], num_points, &local_point_ids,
+      search, n, coordinates_xyz_b, num_points, &local_point_ids,
       &local_point_ids_array_size, num_local_point_ids,  distances);
 
   yac_delete_point_sphere_part_search(search);
@@ -174,7 +174,7 @@ void random_test(size_t const num_points) {
   free(distances);
   free(local_point_ids);
   free(num_local_point_ids);
-  free(xyz_coordinates[0]);
+  free(coordinates_xyz);
 }
 
 void single_point_test() {
@@ -182,19 +182,17 @@ void single_point_test() {
   struct point_sphere_part_search * search;
   {
     double x_coordinate = 0, y_coordinate = 0;
-    double xyz_coordinate[3];
-    LLtoXYZ(x_coordinate, y_coordinate, &(xyz_coordinate[0]));
-    search = yac_point_sphere_part_search_new(1, &(xyz_coordinate[0]));
+    double xyz_coordinate[1][3];
+    LLtoXYZ(x_coordinate, y_coordinate, xyz_coordinate[0]);
+    search = yac_point_sphere_part_search_new(1, xyz_coordinate);
   }
 
-  double x_coordinates[] =
-    {0.0*rad, 90.0*rad, 180.0*rad, -90.0 * rad,  0.0*rad,   0.0*rad};
-  double y_coordinates[] =
-    {0.0*rad,  0.0*rad,   0.0*rad,   0.0 * rad, 90.0*rad, -90.0*rad};
+  double x_coordinates[] = {0.0,90.0,180.0,-90.0, 0.0,  0.0};
+  double y_coordinates[] = {0.0, 0.0,  0.0,  0.0,90.0,-90.0};
   size_t num_points = sizeof(x_coordinates) / sizeof(x_coordinates[0]);
   double xyz_coordinates[num_points][3];
   for (size_t i = 0; i < num_points; ++i)
-    LLtoXYZ(x_coordinates[i], y_coordinates[i], &(xyz_coordinates[i][0]));
+    LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
 
   unsigned * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
@@ -202,8 +200,8 @@ void single_point_test() {
     malloc(num_points * sizeof(*num_local_point_ids));
 
   yac_point_sphere_part_search_NN(
-    search, num_points, &(xyz_coordinates[0][0]), NULL, NULL, NULL,
-    &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
+    search, num_points, xyz_coordinates, NULL, NULL, NULL, &local_point_ids,
+    &local_point_ids_array_size, num_local_point_ids);
 
   for (size_t i = 0; i < num_points; ++i)
     if ((num_local_point_ids[i] != 1) || (local_point_ids[i] != 0))
@@ -216,25 +214,22 @@ void single_point_test() {
 
 void empty_branch_test() {
 
-  double x_coordinates_a[] = {0,0,0,0};
-  double y_coordinates_a[] = {1.0*rad, 2.0*rad, 3.0*rad, 4.0*rad};
+  double x_coordinates_a[] = {0.0,0.0,0.0,0.0};
+  double y_coordinates_a[] = {1.0,2.0,3.0,4.0};
   size_t num_points_a = sizeof(x_coordinates_a) / sizeof(x_coordinates_a[0]);
   double xyz_coordinates_a[num_points_a][3];
   for (size_t i = 0; i < num_points_a; ++i)
-    LLtoXYZ(x_coordinates_a[i], y_coordinates_a[i], &(xyz_coordinates_a[i][0]));
+    LLtoXYZ_deg(x_coordinates_a[i], y_coordinates_a[i], xyz_coordinates_a[i]);
 
   struct point_sphere_part_search * search =
-    yac_point_sphere_part_search_new(num_points_a, &(xyz_coordinates_a[0][0]));
+    yac_point_sphere_part_search_new(num_points_a, xyz_coordinates_a);
 
-
-  double x_coordinates_b[] =
-    {-1.0*rad, -1.0*rad,  1.0*rad, 1.0*rad};
-  double y_coordinates_b[] =
-    {-1.0*rad,  1.0*rad, -1.0*rad, 1.0*rad};
+  double x_coordinates_b[] = {-1.0,-1.0, 1.0,1.0};
+  double y_coordinates_b[] = {-1.0, 1.0,-1.0,1.0};
   size_t num_points_b = sizeof(x_coordinates_a) / sizeof(x_coordinates_a[0]);
   double xyz_coordinates_b[num_points_b][3];
   for (size_t i = 0; i < num_points_b; ++i)
-    LLtoXYZ(x_coordinates_b[i], y_coordinates_b[i], &(xyz_coordinates_b[i][0]));
+    LLtoXYZ_deg(x_coordinates_b[i], y_coordinates_b[i], xyz_coordinates_b[i]);
 
   unsigned * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
@@ -248,8 +243,7 @@ void empty_branch_test() {
     for (size_t j = 0; j < num_points_a; ++j) {
 
       distances[i * num_points_a + j].distance =
-        get_vector_angle(
-          &(xyz_coordinates_a[j][0]), &(xyz_coordinates_b[i][0]));
+        get_vector_angle(xyz_coordinates_a[j], xyz_coordinates_b[i]);
       distances[i * num_points_a + j].index = j;
     }
     qsort(distances + i * num_points_a, num_points_a, sizeof(*distances),
@@ -257,7 +251,7 @@ void empty_branch_test() {
   }
 
   yac_point_sphere_part_search_NN(
-    search, num_points_b, &(xyz_coordinates_b[0][0]), NULL, NULL, NULL,
+    search, num_points_b, xyz_coordinates_b, NULL, NULL, NULL,
     &local_point_ids, &local_point_ids_array_size, num_local_point_ids);
 
     // check results

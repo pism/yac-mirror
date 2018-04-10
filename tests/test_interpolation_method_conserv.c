@@ -219,7 +219,7 @@ int main (void) {
       unsigned num_interpolated_points[1];
 
       yac_do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
-                                     global_ids, NULL, NULL, CELL, num_points,
+                                     global_ids, NULL, CELL, num_points,
                                      num_interpolated_points, 1);
       yac_enddef_interpolation_method(method_stack);
 
@@ -474,11 +474,11 @@ int main (void) {
       unsigned num_interpolated_points[2][1];
 
       yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-                                     global_ids[0], NULL, NULL, CELL, num_points,
+                                     global_ids[0], NULL, CELL, num_points,
                                      num_interpolated_points[0], 1);
 
       yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-                                     global_ids[1], NULL, NULL, CELL, num_points,
+                                     global_ids[1], NULL, CELL, num_points,
                                      num_interpolated_points[1], 1);
 
       yac_enddef_interpolation_method(method_stack[0]);
@@ -796,7 +796,7 @@ int main (void) {
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
-                                        global_ids[i], NULL, NULL, CELL, num_points,
+                                        global_ids[i], NULL, CELL, num_points,
                                         num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
@@ -1190,8 +1190,8 @@ int main (void) {
          for (int j = 0; j < 4; ++j)
             yac_do_search_interpolation_method(method_stack[i][j],
                                            interpolation_plan_element_stack[i][j],
-                                           global_ids[i][j], NULL, NULL,
-                                           CELL, num_points[i],
+                                           global_ids[i][j], NULL, CELL,
+                                           num_points[i],
                                            num_interpolated_points[i][j], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
@@ -1641,8 +1641,8 @@ int main (void) {
          for (int j = 0; j < 4; ++j)
             yac_do_search_interpolation_method(method_stack[i][j],
                                            interpolation_plan_element_stack[i][j],
-                                           global_ids[i][j], NULL, NULL,
-                                           CELL, num_points[i],
+                                           global_ids[i][j], NULL, CELL,
+                                           num_points[i],
                                            num_interpolated_points[i][j], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)

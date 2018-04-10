@@ -259,7 +259,7 @@ void source_main(struct communicator * global_comm,
    unsigned num_interpolated_points[1];
 
    yac_do_search_interpolation_method(method_stack, interpolation_plan_element_stack,
-                                  global_ids[my_source_rank], NULL, NULL, CELL,
+                                  global_ids[my_source_rank], NULL, CELL,
                                   num_points[my_source_rank], num_interpolated_points, 1);
 
    yac_enddef_interpolation_method(method_stack);

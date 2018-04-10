@@ -58,15 +58,13 @@ delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
 
-void do_search_callback(int const * global_ids,
-  double const * x_coordinates, double const * y_coordinates,
+void do_search_callback(
+  int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data);
 
 int main (void) {
 
-   unsigned i, j;
-
-   { // linear point interpolation (fixed is backup) with two source processes and a
+   unsigned i, j;{ // linear point interpolation (fixed is backup) with two source processes and a
      // single target process the source fields have two struct points per subdomain
      // (the test check how the interpolation methods handle NULL target coordinates )
 
@@ -280,12 +278,12 @@ int main (void) {
       unsigned num_points = 9;
       unsigned num_interpolated_points[2][4];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[0], 2);
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[1], 2);
+      yac_do_search_interpolation_method(
+         method_stack[0], interpolation_plan_element_stack[0], global_ids[0],
+         NULL, CORNER, num_points, num_interpolated_points[0], 2);
+      yac_do_search_interpolation_method(
+         method_stack[1], interpolation_plan_element_stack[1], global_ids[1],
+         NULL, CORNER, num_points, num_interpolated_points[1], 2);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -442,8 +440,8 @@ delete_interpolation_method_data_request_stack(
    }
 }
 
-void do_search_callback(int const * global_ids,
-  double const * x_coordinates, double const * y_coordinates,
+void do_search_callback(
+  int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data) {
 
   ((unsigned*)user_data)[0] = num_points;

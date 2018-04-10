@@ -47,25 +47,21 @@ struct grid_search_vtable {
                                  unsigned ** cells);
    void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_c2) (struct grid_search * search, double * x_coordinates,
-                               double * y_coordinates, unsigned num_points,
-                               struct dep_list * tgt_to_src_cells);
-   void (*do_point_search_c3) (struct grid_search * search, double * x_coordinates,
-                               double * y_coordinates, unsigned num_points,
-                               struct dep_list * tgt_to_src_cells,
+   void (*do_point_search_c2) (struct grid_search * search, double (*coordinates_xyz)[3],
+                               unsigned num_points, struct dep_list * tgt_to_src_cells);
+   void (*do_point_search_c3) (struct grid_search * search, double (*coordinates_xyz)[3],
+                               unsigned num_points, struct dep_list * tgt_to_src_cells,
                                struct points * points);
    void (*do_point_search_p) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * target_to_src_points);
-   void (*do_point_search_p2) (struct grid_search * search, double * x_coordinates,
-                               double * y_coordinates, unsigned num_points,
-                               struct dep_list * target_to_src_points);
-   void (*do_point_search_p3) (struct grid_search * search, double * x_coordinates,
-                               double * y_coordinates, unsigned num_points,
-                               struct dep_list * target_to_src_points,
+   void (*do_point_search_p2) (struct grid_search * search, double (*coordinates_xyz)[3],
+                               unsigned num_points, struct dep_list * target_to_src_points);
+   void (*do_point_search_p3) (struct grid_search * search, double (*coordinates)[3],
+                               unsigned num_points, struct dep_list * target_to_src_points,
                                struct points * points);
-   void (*do_point_search_p4) (struct grid_search * search, double x_coordinate,
-                               double y_coordinate, unsigned * n_points,
-                               unsigned * points_size, unsigned ** points);
+   void (*do_point_search_p4) (struct grid_search * search, double coordinate_xyz[3],
+                               unsigned * n_points, unsigned * points_size,
+                               unsigned ** points);
    void (*do_bnd_circle_search) (struct grid_search * search,
                                  struct bounding_circle * bnd_circles,
                                  unsigned n, struct dep_list * bnd_to_cells);
@@ -128,14 +124,13 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
  * which the point falls\n returns a dependency list that contains for every
  * target point the respective source cell index
  * @param[in]  search           grid search object
- * @param[in]  x_coordinates    x coordinates of the target points
- * @param[in]  y_coordinates    y coordinates of the target points
+ * @param[in]  coordinates_xyz  cartesian coordinates of the target points
  * @param[in]  num_points       number of target points
  * @param[out] tgt_to_src_cells dependency list that contains for every target
  *                              point the respective source cell index
  */
-void yac_do_point_search_c2 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_c2 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * tgt_to_src_cells);
 
 /**
@@ -143,15 +138,14 @@ void yac_do_point_search_c2 (struct grid_search * search, double * x_coordinates
  * which the point falls\n returns a dependency list that contains for every
  * target point the respective source cell index
  * @param[in]  search           grid search object
- * @param[in]  x_coordinates    x coordinates of the target points
- * @param[in]  y_coordinates    y coordinates of the target points
+ * @param[in]  coordinates_xyz  cartesian coordinates of the target points
  * @param[in]  num_points       number of target points
  * @param[out] tgt_to_src_cells dependency list that contains for every target
  *                              point the respective source cell index
  * @param[in]  points               point set to be used for the search
  */
-void yac_do_point_search_c3 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_c3 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * tgt_to_src_cells,
                              struct points * points);
 /**
@@ -170,15 +164,14 @@ void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data
  * which the point falls\n  returns a dependency list that contains for every
  * target point the indices of the corners of the respective source cell
  * @param[in]  search               grid search object
- * @param[in]  x_coordinates        x coordinates of the target points
- * @param[in]  y_coordinates        y coordinates of the target points
+ * @param[in]  coordinates_xyz      cartesian coordinates of the target points
  * @param[in]  num_points           number of target points
  * @param[out] target_to_src_points dependency list that contains for every target point
  *                                  the source points, that build the source cell into
  *                                  which the respective target point falls
  */
-void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_p2 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * target_to_src_points);
 /**
  * does a point search\n searches for every target point the source cell into
@@ -186,8 +179,7 @@ void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates
  * the results are returned in form of a dependency list that contains for every
  * target point the indices of the corners of the respective source cell
  * @param[in]  search               grid search object
- * @param[in]  x_coordinates        x coordinates of the target points
- * @param[in]  y_coordinates        y coordinates of the target points
+ * @param[in]  coordinates_xyz      cartesian coordinates of the target points
  * @param[in]  num_points           number of target points
  * @param[out] target_to_src_points dependency list that contains for every target point
  *                                  the source points, that build the source cell into
@@ -195,8 +187,8 @@ void yac_do_point_search_p2 (struct grid_search * search, double * x_coordinates
  * @param[in]  points               point set to be used for the search
  * @see global_search_new
  */
-void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates,
-                             double * y_coordinates, unsigned num_points,
+void yac_do_point_search_p3 (struct grid_search * search,
+                             double (*coordinates_xyz)[3], unsigned num_points,
                              struct dep_list * target_to_src_points,
                              struct points * points);
 
@@ -204,19 +196,18 @@ void yac_do_point_search_p3 (struct grid_search * search, double * x_coordinates
  * does a point search\n searches for the target point the matching source cell\n
  * returns a list that contains for the target point the indices of the corners
  * of the respective source cell
- * @param[in]        search       grid search object
- * @param[in]        x_coordinate x coordinate of the target point
- * @param[in]        y_coordinate y coordinate of the target point
- * @param[out]       n_points     number of source points
- * @param[in,out]    points_size  number of elements that can be stored in *points
- * @param[in,out]    points       indices of corners of source cell into which the
+ * @param[in]        search         grid search object
+ * @param[in]        coordinate_xyz cartesian coordinate of the target point
+ * @param[out]       n_points       number of source points
+ * @param[in,out]    points_size    number of elements that can be stored in *points
+ * @param[in,out]    points         indices of corners of source cell into which the
  * @remarks the user is responsible to free the memory associated to *cells
  * @remarks *cells has to be either NULL or a pointer that was returned by
  *          C-standard memory allocation routine \n in case *cells is not NULL
  *          cells_size must contain the number of elements that fit into *cells
  */
-void yac_do_point_search_p4 (struct grid_search * search, double x_coordinate,
-                             double y_coordinate, unsigned * n_points,
+void yac_do_point_search_p4 (struct grid_search * search,
+                             double coordinate_xyz[3], unsigned * n_points,
                              unsigned * points_size, unsigned ** points);
 
 /**

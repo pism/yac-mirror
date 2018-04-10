@@ -48,8 +48,7 @@
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * coordinates_x,
-                                   double * coordinates_y,
+                                   int * global_ids, double (*coordinates_xyz)[3],
                                    enum yac_location tgt_location,
                                    unsigned num_points,
                                    unsigned * num_interpolated_points,
@@ -117,7 +116,7 @@ struct tgt_point_search_data {
 
    int global_id;                 //!< global id of the target point
    enum interp_flag flag;
-   double coordinate_x, coordinate_y;
+   double coordinate_xyz[3];
 
    double min_cos_angle; //!< minimum cosine angle of the results
 
@@ -142,8 +141,7 @@ struct intermediate_method_data {
    struct interpolation_method ** method_stack;
    struct interpolation_plan_element ** plan_stack;
    unsigned * num_interpolated_points;
-   double * coordinates_x;
-   double * coordinates_y;
+   double (*coordinates_xyz)[3];
    int * global_ids;
    enum yac_location tgt_location;
 };
@@ -299,13 +297,14 @@ static int compare_int(const void * a, const void * b) {
 }
 
 static void
-init_tgt_search_data(struct tgt_point_search_data * data, double coordinate_x,
-                     double coordinate_y, int global_id, double min_cos_angle) {
+init_tgt_search_data(struct tgt_point_search_data * data, double coordinate_xyz[3],
+                     int global_id, double min_cos_angle) {
 
    data->global_id = global_id;
    data->flag = NOT;
-   data->coordinate_x = coordinate_x;
-   data->coordinate_y = coordinate_y;
+   data->coordinate_xyz[0] = coordinate_xyz[0];
+   data->coordinate_xyz[1] = coordinate_xyz[1];
+   data->coordinate_xyz[2] = coordinate_xyz[2];
 
    data->min_cos_angle = min_cos_angle;
 
@@ -315,15 +314,14 @@ init_tgt_search_data(struct tgt_point_search_data * data, double coordinate_x,
 
 static struct tgt_point_search_data *
 tgt_point_search_data_new(unsigned num_points,
-                          double * coordinates_x,
-                          double * coordinates_y,
+                          double (*coordinates_xyz)[3],
                           int * global_ids) {
 
    struct tgt_point_search_data * data = malloc(num_points * sizeof(*data));
 
    for (unsigned i = 0; i < num_points; ++i)
       init_tgt_search_data(
-        data+i, coordinates_x[i], coordinates_y[i], global_ids[i], -1.0);
+        data+i, coordinates_xyz[i], global_ids[i], -1.0);
 
    return data;
 }
@@ -774,13 +772,14 @@ generate_interpolation_plan_nnn(struct intermediate_method_data * data) {
 
 static void
 retrieve_tgt_point_data(struct tgt_point_search_data * tgt_point_data,
-                        size_t num_tgt_points, double * coordinates_x,
-                        double * coordinates_y, int * global_ids) {
+                        size_t num_tgt_points, double (*coordinates_xyz)[3],
+                        int * global_ids) {
 
   for (size_t i = 0; i < num_tgt_points; ++i) {
     global_ids[i] = tgt_point_data[i].global_id;
-    coordinates_x[i] = tgt_point_data[i].coordinate_x;
-    coordinates_y[i] = tgt_point_data[i].coordinate_y;
+    coordinates_xyz[i][0] = tgt_point_data[i].coordinate_xyz[0];
+    coordinates_xyz[i][1] = tgt_point_data[i].coordinate_xyz[1];
+    coordinates_xyz[i][2] = tgt_point_data[i].coordinate_xyz[2];
   }
 }
 
@@ -908,31 +907,29 @@ finish_nnn_interpolation_cont(void * user_data, int * global_ids_to_mark,
       data->plan_stack[0] = generate_interpolation_plan_nnn(data);
    if (data->plan_stack[0] != NULL) data->plan_stack++;
 
-   // retrieve coordinates_x, coordinates_y and global_ids from tgt_point_data
+   // retrieve coordinates_xyz and global_ids from tgt_point_data
    retrieve_tgt_point_data(data->search_data.tgt_point_data,
                            num_interpolated_points +
                            num_not_interpolated_points,
-                           data->coordinates_x, data->coordinates_y,
+                           data->coordinates_xyz,
                            data->global_ids);
 
    struct interpolation_method ** method_stack     = data->method_stack+1;
    struct interpolation_plan_element ** plan_stack = data->plan_stack;
    unsigned * p_num_interpolated_points            = data->num_interpolated_points+1;
-   double * coordinates_x                          = data->coordinates_x;
-   double * coordinates_y                          = data->coordinates_y;
+   double (*coordinates_xyz)[3]                    = data->coordinates_xyz;
    int * global_ids                                = data->global_ids+*(data->num_interpolated_points);
    enum yac_location tgt_location                  = data->tgt_location;
 
-   coordinates_x += *(data->num_interpolated_points);
-   coordinates_y += *(data->num_interpolated_points);
+   coordinates_xyz += *(data->num_interpolated_points);
 
    free_intermediate_method_data(data);
 
    // call next interpolation method on stack
    if (*method_stack != NULL)
       (*method_stack)->vtable->do_search(
-         method_stack, plan_stack, global_ids, coordinates_x, coordinates_y,
-         tgt_location, num_not_interpolated_points, p_num_interpolated_points,
+         method_stack, plan_stack, global_ids, coordinates_xyz, tgt_location,
+         num_not_interpolated_points, p_num_interpolated_points,
          method->data_request+1);
 
    if (method->finish_callback != NULL)
@@ -1152,14 +1149,15 @@ do_search_continue_nnn_2(void * user_data,
    data->search_data.num_tgt_points_to_interpolate =
       num_tgt_points_to_interpolate;
 
-   double * tgt_coordinates_xyz =
-      malloc(3 * num_tgt_points_to_interpolate * sizeof(*tgt_coordinates_xyz));
+   double (*tgt_coordinates_xyz)[3] =
+      malloc(num_tgt_points_to_interpolate * sizeof(*tgt_coordinates_xyz));
    int * global_tgt_ids = data->global_ids;
    struct tgt_point_search_data * tgt_point_data =
       data->search_data.tgt_point_data;
    for (size_t i = 0; i < num_tgt_points_to_interpolate; ++i) {
-      LLtoXYZ(tgt_point_data[i].coordinate_x, tgt_point_data[i].coordinate_y,
-              tgt_coordinates_xyz + 3 * i);
+      tgt_coordinates_xyz[i][0] = tgt_point_data[i].coordinate_xyz[0];
+      tgt_coordinates_xyz[i][1] = tgt_point_data[i].coordinate_xyz[1];
+      tgt_coordinates_xyz[i][2] = tgt_point_data[i].coordinate_xyz[2];
       global_tgt_ids[i] = data->search_data.tgt_point_data[i].global_id;
    }
 
@@ -1222,17 +1220,15 @@ contains_local_cell(struct domain * domain, unsigned subdomain_id,
 static void
 do_search_interpolation_method_nnn(struct interpolation_method ** method,
                                    struct interpolation_plan_element ** plan_stack,
-                                   int * global_ids, double * coordinates_x,
-                                   double * coordinates_y,
+                                   int * global_ids, double (*coordinates_xyz)[3],
                                    enum yac_location tgt_location,
                                    unsigned num_points,
                                    unsigned * num_interpolated_points,
                                    struct interpolation_method_data_request ** data_request) {
 
-  if ( ( coordinates_x == NULL || coordinates_y == NULL ) && num_points > 0 )
+  if ( ( coordinates_xyz == NULL ) && num_points > 0 )
     yac_internal_abort_message("ERROR: missing target point coordinates "
-                  "(coordinates_x == NULL || coordinates_y == NULL)",
-                  __FILE__, __LINE__);
+                  "(coordinates_xyz == NULL)", __FILE__, __LINE__);
 
   struct interpolation_method_nnn * method_nnn;
   method_nnn = (struct interpolation_method_nnn*)(method[0]);
@@ -1253,14 +1249,13 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
   data->plan_stack = plan_stack;
   data->num_interpolated_points = num_interpolated_points;
   *num_interpolated_points = 0;
-  data->coordinates_x = coordinates_x;
-  data->coordinates_y = coordinates_y;
+  data->coordinates_xyz = coordinates_xyz;
   data->global_ids = global_ids;
   data->tgt_location = tgt_location;
   search_data = &(data->search_data);
   search_data->tgt_point_data =
     tgt_point_search_data_new(
-      num_points, coordinates_x, coordinates_y, global_ids);
+      num_points, coordinates_xyz, global_ids);
   search_data->num_tgt_points = (size_t)num_points;
   search_data->num_tgt_points_to_interpolate = (size_t)num_points;
 
@@ -1275,8 +1270,8 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
        ++subdomain_id) {
 
     yac_do_point_search_c2(
-      yac_get_subdomain_grid_search(method_nnn->search, subdomain_id), coordinates_x,
-      coordinates_y, num_points, &tgt_to_src_cell);
+      yac_get_subdomain_grid_search(method_nnn->search, subdomain_id),
+      coordinates_xyz, num_points, &tgt_to_src_cell);
 
     for (unsigned i = 0; i < num_points; ++i)
       if (contains_local_cell(

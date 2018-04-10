@@ -71,7 +71,7 @@ void * to_pointer(void * data, size_t size_data) {
 }
 
 void compute_field_data_XYZ(
-  double * vertices, size_t num_vertices, double * f_v);
+  double (*vertices)[3], size_t num_vertices, double * f_v);
 
 void compute_field_data(
   double * coordinates_x, double * coordinates_y,
@@ -200,15 +200,16 @@ int main(void) {
     unsigned num_interpolated_points;
     double coordinates_x_tgt[9] = {-1,0,1,-1,0,1,-1,0,1};
     double coordinates_y_tgt[9] = {-1,-1,-1,0,0,0,1,1,1};
+    double coordinates_xyz_tgt[9][3];
 
-    for (size_t i = 0; i < 9; ++i) {
-       coordinates_x_tgt[i] *= rad;
-       coordinates_y_tgt[i] *= rad;
-    }
+    for (size_t i = 0; i < 9; ++i)
+       LLtoXYZ_deg(coordinates_x_tgt[i],
+                   coordinates_y_tgt[i],
+                   coordinates_xyz_tgt[i]);
 
     yac_do_search_interpolation_method(interpolation_method_stack,
-       interpolation_plan_element_stack, global_ids, coordinates_x_tgt,
-       coordinates_y_tgt, CORNER, num_points, &num_interpolated_points, 0);
+       interpolation_plan_element_stack, global_ids, coordinates_xyz_tgt,
+       CORNER, num_points, &num_interpolated_points, 0);
     yac_enddef_interpolation_method(interpolation_method_stack);
 
     //---------------------
@@ -488,6 +489,7 @@ int main(void) {
     double coordinates_y_tgt[NUM_SRC][16] =
       {{0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3},
        {0,0,0,0, 1,1,1,1, 2,2,2,2, 3,3,3,3}};
+    double coordinates_xyz_tgt[NUM_SRC][16][3];
 
     for (size_t i = 0; i < NUM_SRC; ++i) {
       interpolation_method_stack[i][0] = method_hcsbb[i];
@@ -497,17 +499,17 @@ int main(void) {
         interpolation_plan_element_stack[i][j] = NULL;
     }
 
-    for (size_t i = 0;
-      i < sizeof(coordinates_x_tgt) / sizeof(coordinates_x_tgt[0][0]); ++i) {
-       ((double*)&(coordinates_x_tgt[0][0]))[i] *= rad;
-       ((double*)&(coordinates_y_tgt[0][0]))[i] *= rad;
-    }
+    for (size_t i = 0; i < NUM_SRC; ++i)
+      for (size_t j = 0; j < 16; ++j)
+        LLtoXYZ_deg(coordinates_x_tgt[i][j],
+                    coordinates_y_tgt[i][j],
+                    coordinates_xyz_tgt[i][j]);
 
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i],
-         coordinates_x_tgt[i], coordinates_y_tgt[i], CORNER,
-         num_points, &num_interpolated_points[i], 0);
+         coordinates_xyz_tgt[i], CORNER, num_points,
+         &num_interpolated_points[i], 0);
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -810,8 +812,10 @@ int main(void) {
     int global_ids[NUM_SRC][1] = {{0}};
     unsigned num_points = 1;
     unsigned num_interpolated_points[NUM_SRC][2] = {{0,0}};
-    double coordinates_x_tgt[NUM_SRC+1][1] = {{0.0},{0.0}};
-    double coordinates_y_tgt[NUM_SRC+1][1] = {{0.0},{0.0}};
+    double coordinates_xyz_tgt[NUM_SRC+1][1][3];
+
+    for (size_t i = 0; i < NUM_SRC + 1; ++i)
+      LLtoXYZ_deg(0.0, 0.0, coordinates_xyz_tgt[i][0]);
 
     for (size_t i = 0; i < NUM_SRC; ++i) {
       interpolation_method_stack[i][0] = method_hcsbb[i];
@@ -824,8 +828,8 @@ int main(void) {
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i],
-         coordinates_x_tgt[i], coordinates_y_tgt[i], CORNER,
-         num_points, &(num_interpolated_points[i][0]), 0);
+         coordinates_xyz_tgt[i], CORNER, num_points,
+         &(num_interpolated_points[i][0]), 0);
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -892,9 +896,7 @@ int main(void) {
     int interp_flag[1];
     double ref_output[1];
 
-    compute_field_data(
-      &(coordinates_x_tgt[NUM_SRC][0]), &(coordinates_x_tgt[NUM_SRC][0]),
-      1, &(ref_output[0]));
+    compute_field_data_XYZ(coordinates_xyz_tgt[NUM_SRC], 1, &(ref_output[0]));
 
     for (size_t i = 0; i < sizeof(interp_flag)/sizeof(interp_flag[0]); ++i)
       interp_flag[i] = 0;
@@ -1208,19 +1210,16 @@ int main(void) {
     int global_ids[NUM_SRC][100];
     unsigned num_points = 100;
     unsigned num_interpolated_points[NUM_SRC][2];
-    double coordinates_x_tgt[NUM_SRC+1][100];
-    double coordinates_y_tgt[NUM_SRC+1][100];
+    double coordinates_xyz_tgt[NUM_SRC+1][100][3];
 
     for (size_t i = 0; i < NUM_SRC; ++i)
       for (size_t j = 0; j < 100; ++j) global_ids[i][j] = j;
-    for (size_t i = 0; i < NUM_SRC+1; ++i) {
-      for (size_t j = 0; j < 10; ++j) {
-        for (size_t k = 0; k < 10; ++k) {
-          coordinates_x_tgt[i][j * 10 + k] = coordinates_tgt_x[k];
-          coordinates_y_tgt[i][j * 10 + k] = coordinates_tgt_y[j];
-        }
-      }
-    }
+    for (size_t i = 0; i < NUM_SRC+1; ++i)
+      for (size_t j = 0; j < 10; ++j)
+        for (size_t k = 0; k < 10; ++k)
+          LLtoXYZ(coordinates_tgt_x[k],
+                  coordinates_tgt_y[j],
+                  coordinates_xyz_tgt[i][j * 10 + k]);
 
     for (size_t i = 0; i < NUM_SRC; ++i) {
       interpolation_method_stack[i][0] = method_hcsbb[i];
@@ -1233,8 +1232,8 @@ int main(void) {
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i],
-         coordinates_x_tgt[i], coordinates_y_tgt[i], CORNER,
-         num_points, &(num_interpolated_points[i][0]), 0);
+         coordinates_xyz_tgt[i], CORNER, num_points,
+         &(num_interpolated_points[i][0]), 0);
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -1309,9 +1308,7 @@ int main(void) {
     int interp_flag[100];
     double ref_output[100];
 
-    compute_field_data(
-      &(coordinates_x_tgt[NUM_SRC][0]), &(coordinates_x_tgt[NUM_SRC][0]),
-      100, &(ref_output[0]));
+    compute_field_data_XYZ(coordinates_xyz_tgt[NUM_SRC], 100, &(ref_output[0]));
 
     for (size_t i = 0; i < sizeof(interp_flag)/sizeof(interp_flag[0]); ++i)
       interp_flag[i] = 0;
@@ -1412,13 +1409,13 @@ void delete_interpolation_method_data_request_stack(
 }
 
 void compute_field_data_XYZ(
-  double * vertices, size_t num_vertices, double * f_v) {
+  double (*vertices)[3], size_t num_vertices, double * f_v) {
 
   for (size_t i = 0; i < num_vertices; ++i) {
 
-    double x = vertices[0 + 3*i];
-    double y = vertices[1 + 3*i];
-    double z = vertices[2 + 3*i];
+    double x = vertices[i][0];
+    double y = vertices[i][1];
+    double z = vertices[i][2];
 
     // f = 1 + x^8 + e^(2y^3) + e^(2x^2) + 10xyz
     f_v[i] = 1.0 + pow(x, 8.0) + exp(2.0*y*y*y) + exp(2.0*x*x) + 10.0*x*y*z;
@@ -1434,10 +1431,10 @@ void compute_field_data(
   double * coordinates_x, double * coordinates_y,
   size_t num_vertices, double * f_v) {
 
-  double * vertices = malloc(3 * num_vertices * sizeof(*vertices));
+  double (*vertices)[3] = malloc(num_vertices * sizeof(*vertices));
 
   for (size_t i = 0; i < num_vertices; ++i)
-    LLtoXYZ(coordinates_x[i], coordinates_y[i], vertices + 3 * i);
+    LLtoXYZ(coordinates_x[i], coordinates_y[i], vertices[i]);
 
   compute_field_data_XYZ(vertices, num_vertices, f_v);
 

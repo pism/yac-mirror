@@ -66,8 +66,7 @@ struct interpolation_method_vtable {
    void (*do_search)(struct interpolation_method ** method,
                      struct interpolation_plan_element ** plan_stack,
                      int * global_ids,
-                     double * x_coordinates,
-                     double * y_coordinates,
+                     double (*coordinates_xyz)[3],
                      enum yac_location tgt_location,
                      unsigned num_points,
                      unsigned * num_interpolated_points,
@@ -122,8 +121,7 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
  *                                         that are not interpolated (because they are by
  *                                         another process or because they cannot be interpolated)
  *                                         are moved to the end of this array.
- * @param[in,out] x_coordinates            x coordinates of the points to be interpolated.
- * @param[in,out] y_coordinates            y coordinates of the points to be interpolated.
+ * @param[in,out] coordinates_xyz          cartesian coordinates of the points to be interpolated.
  * @param[in]     tgt_location             location(CELL, CORNER, EDGE) of the target points
  * @param[in]     num_points               number of points in global_ids, x_coordinates and
  *                                         y_coordinates.
@@ -138,14 +136,12 @@ yac_free_interpolation_method_data_request(struct interpolation_method_data_requ
  *          some interpolations might not be able to handle this case and just all points
  *          to the next interpolation on the method stack.
  */
-void yac_do_search_interpolation_method(struct interpolation_method ** method,
-                                        struct interpolation_plan_element ** plan_stack,
-                                        int * global_ids, double * x_coordinates,
-                                        double * y_coordinates,
-                                        enum yac_location tgt_location,
-                                        unsigned num_points,
-                                        unsigned * num_interpolated_points,
-                                        unsigned num_pointsets);
+void yac_do_search_interpolation_method(
+  struct interpolation_method ** method,
+  struct interpolation_plan_element ** plan_stack, int * global_ids,
+  double (*coordinates_xyz)[3], enum yac_location tgt_location,
+  unsigned num_points, unsigned * num_interpolated_points,
+  unsigned num_pointsets);
 
 /**
  * waits until the interpolation plan is successfully generated

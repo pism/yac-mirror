@@ -329,8 +329,7 @@ void yac_reset_interpolation_method(void) {
 void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         struct interpolation_plan_element ** plan_stack,
                                         int * global_ids,
-                                        double * x_coordinates,
-                                        double * y_coordinates,
+                                        double (*coordinates_xyz)[3],
                                         enum yac_location tgt_location,
                                         unsigned num_values,
                                         unsigned * num_interpolated_values,
@@ -345,9 +344,9 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
    data_request = calloc(num_interpolation_methods, sizeof(*data_request));
 
    // execute method stack
-   method[0]->vtable->do_search( method, plan_stack, global_ids, x_coordinates,
-                                 y_coordinates, tgt_location, num_values,
-                                 num_interpolated_values, data_request);
+   method[0]->vtable->do_search(
+      method, plan_stack, global_ids, coordinates_xyz, tgt_location, num_values,
+      num_interpolated_values, data_request);
 }
 
 void yac_enddef_interpolation_method(struct interpolation_method ** method) {

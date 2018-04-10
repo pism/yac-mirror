@@ -57,13 +57,12 @@ void bucket_search_do_point_search_c (struct grid_search * search,
                                       struct dep_list * tgt_to_src_cells);
 static
 void bucket_search_do_point_search_c2 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * tgt_to_src_cells);
 
 static void bucket_search_do_point_search_c3(struct grid_search * search,
-                                             double * x_coordinates,
-                                             double * y_coordinates,
+                                             double (*coordinates_xyz)[3],
                                              unsigned num_points,
                                              struct dep_list * tgt_to_src_cells,
                                              struct points * points);
@@ -74,18 +73,18 @@ void bucket_search_do_point_search_p (struct grid_search * search,
                                       struct dep_list * target_to_src_points);
 static
 void bucket_search_do_point_search_p2 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * target_to_src_points);
 static
 void bucket_search_do_point_search_p3 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * target_to_src_points,
                                        struct points * points);
 static
 void bucket_search_do_point_search_p4 (struct grid_search * search,
-                                       double x_coordinate, double y_coordinate,
+                                       double coordinate_xyz[3],
                                        unsigned * n_points, unsigned * points_size,
                                        unsigned ** points);
 
@@ -868,11 +867,16 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 // handle and returns a dependency list containing the source cell for each point
 static
 void bucket_search_do_point_search_c2 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * tgt_to_src_cells) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
+
+   double * x_coordinates = malloc(num_points * sizeof(*x_coordinates));
+   double * y_coordinates = malloc(num_points * sizeof(*y_coordinates));
+   for (unsigned i = 0; i < num_points; ++i)
+     XYZtoLL(coordinates_xyz[i], x_coordinates + i, y_coordinates + i);
 
    //--------------------------------
    // find grid cells on bucket grid
@@ -948,6 +952,9 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
       } // for j
    } // for i
 
+   free(x_coordinates);
+   free(y_coordinates);
+
    tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
                               sizeof(tgt_to_src_cell[0]));
 
@@ -961,14 +968,13 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 }
 
 static void bucket_search_do_point_search_c3(struct grid_search * search,
-                                             double * x_coordinates,
-                                             double * y_coordinates,
+                                             double (*coordinates_xyz)[3],
                                              unsigned num_points,
                                              struct dep_list * tgt_to_src_cells,
                                              struct points * points) {
 
   yac_grid_search_utils_do_point_search_c3(
-    search, x_coordinates, y_coordinates, num_points, tgt_to_src_cells, points);
+    search, coordinates_xyz, num_points, tgt_to_src_cells, points);
 }
 
 static
@@ -985,38 +991,37 @@ void bucket_search_do_point_search_p (struct grid_search * search,
 
 static
 void bucket_search_do_point_search_p2 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * target_to_src_points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
    yac_grid_search_utils_do_point_search_p2(search, bucket_search->grid_data,
-                                            x_coordinates, y_coordinates,
-                                            num_points, target_to_src_points);
+                                            coordinates_xyz, num_points,
+                                            target_to_src_points);
 }
 
 static
 void bucket_search_do_point_search_p3 (struct grid_search * search,
-                                       double * x_coordinates,
-                                       double * y_coordinates, unsigned num_points,
+                                       double (*coordinates_xyz)[3],
+                                       unsigned num_points,
                                        struct dep_list * target_to_src_points,
                                        struct points * points) {
 
-   yac_grid_search_utils_do_point_search_p3(search, x_coordinates, y_coordinates,
-                                            num_points, target_to_src_points,
-                                            points);
+   yac_grid_search_utils_do_point_search_p3(
+      search, coordinates_xyz, num_points, target_to_src_points, points);
 }
 
 static
 void bucket_search_do_point_search_p4 (struct grid_search * search,
-                                       double x_coordinate, double y_coordinate,
+                                       double coordinate_xyz[3],
                                        unsigned * n_points, unsigned * points_size,
                                        unsigned ** points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
    yac_grid_search_utils_do_point_search_p4(search, bucket_search->grid_data,
-                                            x_coordinate, y_coordinate, n_points,
+                                            coordinate_xyz, n_points,
                                             points_size, points);
 }

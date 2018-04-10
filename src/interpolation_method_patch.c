@@ -71,8 +71,7 @@
 static void
 do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        struct interpolation_plan_element ** plan_stack,
-                                       int * global_ids, double * x_coordinates,
-                                       double * y_coordinates,
+                                       int * global_ids, double (*coordinates_xyz)[3],
                                        enum yac_location tgt_location,
                                        unsigned num_cells,
                                        unsigned * num_interpolated_cells,
@@ -549,13 +548,12 @@ remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
 
 // -----------------------------------------------------------------------------
 
-/** reorders the arrays global_ids, x_coordinates and y_coordinates such
- * that the cells specified in the put_to_front array are at the
- * beginning of the three arrays
+/** reorders the arrays global_ids and coordinates_xyz such that the cells
+ * specified in the put_to_front array are at the beginning of the three arrays
  */
 
 static void
-reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates,
+reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
       struct weight_provenance * weight_provenance,
       unsigned num_cells, unsigned num_cells_to_front ) {
 
@@ -572,8 +570,15 @@ reorder_cells ( int * global_ids, double * x_coordinates, double * y_coordinates
          int temp_id;
          struct weight_provenance temp_weight_provenance;
 
-         temp_x = x_coordinates[i], x_coordinates[i] = x_coordinates[j], x_coordinates[j] = temp_x;
-         temp_y = y_coordinates[i], y_coordinates[i] = y_coordinates[j], y_coordinates[j] = temp_y;
+         double temp_coord[3] = {coordinates_xyz[i][0],
+                                 coordinates_xyz[i][1],
+                                 coordinates_xyz[i][2]};
+         coordinates_xyz[i][0] = coordinates_xyz[j][0];
+         coordinates_xyz[i][1] = coordinates_xyz[j][1];
+         coordinates_xyz[i][2] = coordinates_xyz[j][2];
+         coordinates_xyz[j][0] = temp_coord[0];
+         coordinates_xyz[j][1] = temp_coord[1];
+         coordinates_xyz[j][2] = temp_coord[2];
 
          temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
          temp_weight_provenance = weight_provenance[i];
@@ -592,8 +597,7 @@ struct search_data_patch {
 
   int * global_ids;                               //!< global ids of target cells that are to be
                                                   //!< interpolated by the local process
-  double * x_coordinates;                         //!< x (centre) coordinates of the target cells
-  double * y_coordinates;                         //!< y (centre) coordinates of the target cells
+  double (*coordinates_xyz)[3];                   //!< cartesian (centre) coordinates of the target cells
   enum yac_location tgt_location;                 //!< target point location
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
@@ -671,12 +675,13 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
          if (i == idx) {
 
             // if no cells have been removed yet -> the order in the arrays global_ids
-            // x_coordinates and y_coordinates is still correct to this point
+            // coordinates_xyz is still correct to this point
             if (i != j) {
 
                data->weight_provenance[j] = data->weight_provenance[i];
-               data->x_coordinates[j] = data->x_coordinates[i];
-               data->y_coordinates[j] = data->y_coordinates[i];
+               data->coordinates_xyz[j][0] = data->coordinates_xyz[i][0];
+               data->coordinates_xyz[j][1] = data->coordinates_xyz[i][1];
+               data->coordinates_xyz[j][2] = data->coordinates_xyz[i][2];
             }
 
             if (j < new_num_cells - 1) idx = remaining_cells[++j];
@@ -1046,8 +1051,9 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
      // move cells to the end for further treatment that cannot be interpolated
 
-     reorder_cells ( data->global_ids, data->x_coordinates, data->y_coordinates,
-                     data->weight_provenance, data->num_cells, num_interpolated_cells );
+     reorder_cells ( data->global_ids, data->coordinates_xyz,
+                     data->weight_provenance, data->num_cells,
+                     num_interpolated_cells );
   }
 
   // detect local points for which the local_id and the subdomain_id is not known
@@ -1073,8 +1079,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
     if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
-                                               data->x_coordinates, data->y_coordinates,
-                                               data->tgt_location, data->num_cells,
+                                               data->coordinates_xyz, data->tgt_location,
+                                               data->num_cells,
                                                data->num_interpolated_cells+1,
                                                method_patch->data_request+1);
     free(data);
@@ -1221,8 +1227,8 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
               for ( nc = 0; nc < num_corners; ++nc ) {
                  polygon[ipoly].x[nc] = src_cell->coordinates_xyz[0+nc*3];
-                 polygon[ipoly].y[nc] = src_cell->coordinates_xyz[1+nc*3];;
-                 polygon[ipoly].z[nc] = src_cell->coordinates_xyz[2+nc*3];;
+                 polygon[ipoly].y[nc] = src_cell->coordinates_xyz[1+nc*3];
+                 polygon[ipoly].z[nc] = src_cell->coordinates_xyz[2+nc*3];
               }
 
               num_total_gausspoints[i] = num_corners * num_gauss_points;
@@ -1262,18 +1268,16 @@ do_search_final_patch ( struct search_data_patch * data ) {
         // if there are no search results for a requested cell, we do not know how the
         // other source processes handle this cell -> we cannot deal with it
 
-        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
-        // for getting PT.
-
-        double target_xyz[3];
-        LLtoXYZ( data->x_coordinates[n], data->y_coordinates[n], target_xyz );
-
         /* 1st) Determine Polynomial terms PT for each integration point */
 
         PT_size = num_sampling_points*num_coeff;
         ENSURE_ARRAY_SIZE ( PT, PT_maxsize, PT_size);
 
-        yac_set_polynomial_terms ( polynom_order, num_sampling_points, sampling_points, target_xyz, PT );
+        // use target location as reference point (x0, y0, z0) in set_polynomial_terms
+        // for getting PT.
+        yac_set_polynomial_terms (
+           polynom_order, num_sampling_points, sampling_points,
+           data->coordinates_xyz[n], PT );
 
         /* 2nd) Get the weights for the target point */
 
@@ -1347,15 +1351,14 @@ do_search_final_patch ( struct search_data_patch * data ) {
 
   data->num_cells -= num_interpolated_cells;
 
-  data->x_coordinates += num_interpolated_cells;
-  data->y_coordinates += num_interpolated_cells;
+  data->coordinates_xyz += num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
 
   if (data->method_stack[1] != NULL)
     data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
                                                data->global_ids+num_interpolated_cells,
-                                               data->x_coordinates, data->y_coordinates,
+                                               data->coordinates_xyz,
                                                data->tgt_location, data->num_cells,
                                                data->num_interpolated_cells+1,
                                                method_patch->data_request+1);
@@ -1452,23 +1455,16 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
            i = 0;
         else {
 
-           double tgt_coords[3];
-
-           LLtoXYZ(user_data->x_coordinates[n], user_data->y_coordinates[n],
-                   tgt_coords);
-
            for ( i = 0; i < weight_provenance[n].num_overlaps; ++ i )
               if (yac_point_in_cell(
-                    tgt_coords, weight_provenance[n].overlaps[i].SourceCell) )
+                    user_data->coordinates_xyz[n],
+                    weight_provenance[n].overlaps[i].SourceCell) )
                  break;
         }
 
 #ifdef YAC_DEBUG_PATCH
         if (weight_provenance[n].target_cell_id == 17418) {
           printf("MoHa: id %d nbr %d i %d\n", weight_provenance[n].target_cell_id, weight_provenance[n].num_overlaps, i);
-          double tgt_coords[3];
-           LLtoXYZ(user_data->x_coordinates[n], user_data->y_coordinates[n],
-                   tgt_coords);
           struct source_search_results const * source_target_relation =
             yac_get_search_results_for_tgt_cell(
               method_patch->search, weight_provenance[n].target_cell_id);
@@ -1480,13 +1476,16 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
             source_target_relation->local_tgt_cell_id, &tgt_cell);
           print_grid_cell(stderr, tgt_cell, "target cell");
           yac_free_grid_cell(&tgt_cell);
-          printf("MoHa: point %.16f %.16f\n", user_data->x_coordinates[n],
-                 user_data->y_coordinates[n]);
+          printf("MoHa: point %.16f %.16f %.16f\n", user_data->coordinates_xyz[n][0],
+                 user_data->coordinates_xyz[n][1],
+                 user_data->coordinates_xyz[n][2]);
           for (int i = 0; i < weight_provenance[n].num_overlaps; ++i) {
             print_grid_cell(stdout, weight_provenance[n].overlaps[i].SourceCell, "source cell");
             printf("MoHa: %d: %d %d\n", i,
                    weight_provenance[n].overlaps[i].global_cell_id,
-                   yac_point_in_cell(tgt_coords, weight_provenance[n].overlaps[i].SourceCell));
+                   yac_point_in_cell(
+                      user_data->coordinates_xyz[n],
+                      weight_provenance[n].overlaps[i].SourceCell));
           }
         }
 #endif
@@ -1599,17 +1598,15 @@ compare_int(const void * a, const void * b) {
 static void
 do_search_interpolation_method_patch ( struct interpolation_method ** method,
                                        struct interpolation_plan_element ** plan_stack,
-                                       int * global_ids, double * x_coordinates,
-                                       double * y_coordinates,
+                                       int * global_ids, double (*coordinates_xyz)[3],
                                        enum yac_location tgt_location,
                                        unsigned num_cells,
                                        unsigned * num_interpolated_cells,
                                        struct interpolation_method_data_request ** data_request ) {
 
-  if ( ( x_coordinates == NULL || y_coordinates == NULL ) && num_cells > 0 )
+  if ( ( coordinates_xyz == NULL ) && num_cells > 0 )
     yac_internal_abort_message("ERROR: missing target point coordinates "
-                  "(x_coordinates == NULL || y_coordinates == NULL)",
-                  __FILE__, __LINE__);
+                  "(coordinates_xyz == NULL)", __FILE__, __LINE__);
 
   num_interpolated_cells[0] = 0;
 
@@ -1914,8 +1911,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   user_data->method_stack                        = method;
   user_data->plan_stack                          = plan_stack;
   user_data->global_ids                          = global_ids;
-  user_data->x_coordinates                       = x_coordinates;
-  user_data->y_coordinates                       = y_coordinates;
+  user_data->coordinates_xyz                     = coordinates_xyz;
   user_data->tgt_location                        = tgt_location;
   user_data->num_cells                           = num_cells;
   user_data->num_interpolated_cells              = num_interpolated_cells;

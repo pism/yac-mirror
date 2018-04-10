@@ -104,7 +104,7 @@
 static void do_search_interpolation_method_hcsbb(
   struct interpolation_method ** method,
   struct interpolation_plan_element ** plan_stack,
-  int * global_ids, double * coordinates_x, double * coordinates_y,
+  int * global_ids, double (*coordinates_xyz)[3],
   enum yac_location tgt_location, unsigned num_points,
   unsigned * num_interpolated_points,
   struct interpolation_method_data_request ** data_request);
@@ -310,7 +310,6 @@ struct tgt_point_search_data {
 
   int global_id; //!< global id of the target point
   enum interp_status_flag status_flag;
-  double coordinate_x, coordinate_y;
   double coordinate_xyz[3];
 
   enum interp_type_flag type_flag;
@@ -349,8 +348,7 @@ struct intermediate_method_data {
   struct interpolation_method ** method_stack;
   struct interpolation_plan_element ** plan_stack;
   unsigned * num_interpolated_points;
-  double * coordinates_x;
-  double * coordinates_y;
+  double (*coordinates_xyz)[3];
   int * global_ids;
   enum yac_location tgt_location;
 };
@@ -475,27 +473,23 @@ static void generate_interpolation_method_hcsbb_tag(
 }
 
 static void init_tgt_search_data(
-  struct tgt_point_search_data * data, double coordinate_x, double coordinate_y,
+  struct tgt_point_search_data * data, double coordinate_xyz[3],
   int global_id) {
 
-   data->global_id = global_id;
-   data->status_flag = NOT;
-   // we store the lon lat coordinates because we have to later extract them
-   // again
-   data->coordinate_x = coordinate_x;
-   data->coordinate_y = coordinate_y;
-   LLtoXYZ(coordinate_x, coordinate_y, &(data->coordinate_xyz[0]));
+  data->global_id = global_id;
+  data->status_flag = NOT;
+  data->coordinate_xyz[0] = coordinate_xyz[0];
+  data->coordinate_xyz[1] = coordinate_xyz[1];
+  data->coordinate_xyz[2] = coordinate_xyz[2];
 }
 
 static struct tgt_point_search_data * tgt_point_search_data_new(
-  size_t num_points, double * coordinates_x, double * coordinates_y,
-  int * global_ids) {
+  size_t num_points, double (*coordinates_xyz)[3], int * global_ids) {
 
   struct tgt_point_search_data * data = malloc(num_points * sizeof(*data));
   
   for (size_t i = 0; i < num_points; ++i)
-    init_tgt_search_data(
-      data+i, coordinates_x[i], coordinates_y[i], global_ids[i]);
+    init_tgt_search_data(data+i, coordinates_xyz[i], global_ids[i]);
   
   return data;
 }
@@ -542,12 +536,13 @@ static void free_intermediate_method_data(
 
 static void retrieve_tgt_point_data(
   struct tgt_point_search_data * tgt_point_data, size_t num_tgt_points,
-  double * coordinates_x, double * coordinates_y, int * global_ids) {
+  double (*coordinates_xyz)[3], int * global_ids) {
 
   for (size_t i = 0; i < num_tgt_points; ++i) {
     global_ids[i] = tgt_point_data[i].global_id;
-    coordinates_x[i] = tgt_point_data[i].coordinate_x;
-    coordinates_y[i] = tgt_point_data[i].coordinate_y;
+    coordinates_xyz[i][0] = tgt_point_data[i].coordinate_xyz[0];
+    coordinates_xyz[i][1] = tgt_point_data[i].coordinate_xyz[1];
+    coordinates_xyz[i][2] = tgt_point_data[i].coordinate_xyz[2];
   }
 }
 
@@ -1095,7 +1090,7 @@ static int compare_edge_pos_pos(void const * a, void const * b) {
 static void init_basic_patch_data(
   struct basic_patch_data * patch_data,
   struct tgt_point_search_data * tgt_point_data, size_t num_tgt_points,
-  double ** required_points_xyz, size_t * num_required_points,
+  double (**required_points_xyz)[3], size_t * num_required_points,
   struct grid ** point_grids, unsigned num_subdomains) {
 
   // skip all target points that are directly on a source point
@@ -1127,7 +1122,7 @@ static void init_basic_patch_data(
   double * required_points_xyz_ =
     malloc(3 * (num_unique_edge_vertices + num_unique_edges) *
            sizeof(*required_points_xyz_));
-  *required_points_xyz = required_points_xyz_;
+  *required_points_xyz = (double(*)[3])required_points_xyz_;
   *num_required_points = num_unique_edge_vertices + num_unique_edges;
   double * required_vertices_xyz = required_points_xyz_;
 
@@ -2776,15 +2771,14 @@ static void finish_hcsbb_interpolation(
   *plan_stack = generate_interpolation_plan(data, num_interpolated_points);
   if (*plan_stack != NULL) plan_stack++;
 
-  // retrieve coordinates_x, coordinates_y and global_ids from tgt_point_data
+  // retrieve coordinates_xyz and global_ids from tgt_point_data
   retrieve_tgt_point_data(
     tgt_point_data, num_interpolated_points + num_remaining_points,
-    data->coordinates_x, data->coordinates_y, data->global_ids);
+    data->coordinates_xyz, data->global_ids);
 
   struct interpolation_method ** method_stack = data->method_stack+1;
   unsigned * p_num_interpolated_points = data->num_interpolated_points;
-  double * coordinates_x = data->coordinates_x;
-  double * coordinates_y = data->coordinates_y;
+  double (*coordinates_xyz)[3] = data->coordinates_xyz;
   int * global_ids = data->global_ids;
   enum yac_location tgt_location = data->tgt_location;
 
@@ -2792,16 +2786,15 @@ static void finish_hcsbb_interpolation(
   p_num_interpolated_points++;
 
   global_ids += num_interpolated_points;
-  coordinates_x += num_interpolated_points;
-  coordinates_y += num_interpolated_points;
+  coordinates_xyz += num_interpolated_points;
 
   free_intermediate_method_data(data);
 
   // call next interpolation method on stack
   if (*method_stack != NULL)
      (*method_stack)->vtable->do_search(
-        method_stack, plan_stack, global_ids, coordinates_x, coordinates_y,
-        tgt_location, num_remaining_points, p_num_interpolated_points,
+        method_stack, plan_stack, global_ids, coordinates_xyz, tgt_location,
+        num_remaining_points, p_num_interpolated_points,
         method_hcsbb->data_request+1);
 
   if (method_hcsbb->finish_callback != NULL)
@@ -3495,8 +3488,8 @@ static void nnn_finish_callback(
     malloc(num_gauss_nnn_patches * sizeof(*gauss_nnn_patches));
   patch_data->gauss_nnn_patches = gauss_nnn_patches;
   patch_data->num_gauss_nnn_patches = num_gauss_nnn_patches;
-  double * gauss_vertices_xyz =
-    malloc(3 * num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
+  double (*gauss_vertices_xyz)[3] =
+    malloc(num_gauss_nnn_patches * HCSBB_NUM_GAUSS_POINTS *
            sizeof(*gauss_vertices_xyz));
 
   // initialise a gauss integration point patch for each unique bounding triangle
@@ -3508,7 +3501,7 @@ static void nnn_finish_callback(
     for (size_t i = 0; i < num_gauss_nnn_patches; ++i)
       init_gauss_nnn_patch(
         gauss_nnn_patches + i, bnd_triangle_gid[i].bnd_triangle,
-        gauss_vertices_xyz + i * 3 * HCSBB_NUM_GAUSS_POINTS,
+        gauss_vertices_xyz[i * HCSBB_NUM_GAUSS_POINTS],
         gauss_sbb_polynomials_buffer, work_buffer);
     free(work_buffer);
     free(gauss_sbb_polynomials_buffer);
@@ -3603,7 +3596,7 @@ static void do_search_continue_hcsbb(
   for (size_t i = 0; i < num_subdomains; ++i)
     point_grids[i] = yac_get_point_grid(points[i][points_idx]);
 
-  double * required_points_xyz;
+  double (*required_points_xyz)[3];
   size_t num_required_points;
 
   init_basic_patch_data(
@@ -3750,15 +3743,13 @@ static void check_src_point_cell(
 static void do_search_interpolation_method_hcsbb(
   struct interpolation_method ** method,
   struct interpolation_plan_element ** plan_stack, int * global_ids,
-  double * coordinates_x, double * coordinates_y,
-  enum yac_location tgt_location, unsigned num_points,
-  unsigned * num_interpolated_points,
+  double (*coordinates_xyz)[3], enum yac_location tgt_location,
+  unsigned num_points, unsigned * num_interpolated_points,
   struct interpolation_method_data_request ** data_request) {
 
-  if ( ( coordinates_x == NULL || coordinates_y == NULL ) && num_points > 0 )
+  if ( ( coordinates_xyz == NULL ) && num_points > 0 )
     yac_internal_abort_message("ERROR: missing target point coordinates "
-                  "(coordinates_x == NULL || coordinates_y == NULL)",
-                  __FILE__, __LINE__);
+                  "(coordinates_xyz == NULL)", __FILE__, __LINE__);
 
   struct interpolation_method_hcsbb * method_hcsbb =
     (struct interpolation_method_hcsbb*)(method[0]);
@@ -3775,13 +3766,12 @@ static void do_search_interpolation_method_hcsbb(
   data->plan_stack = plan_stack;
   data->num_interpolated_points = num_interpolated_points;
   *num_interpolated_points = 0;
-  data->coordinates_x = coordinates_x;
-  data->coordinates_y = coordinates_y;
+  data->coordinates_xyz = coordinates_xyz;
   data->global_ids = global_ids;
   data->tgt_location = tgt_location;
   struct tgt_point_search_data * tgt_point_data =
     tgt_point_search_data_new(
-      num_points, coordinates_x, coordinates_y, global_ids);
+      num_points, coordinates_xyz, global_ids);
   size_t num_tgt_points = (size_t)num_points;
   data->search_data.tgt_point_data = tgt_point_data;
   data->search_data.num_tgt_points = num_tgt_points;
@@ -3813,8 +3803,8 @@ static void do_search_interpolation_method_hcsbb(
     struct dep_list tgt_to_src_point_cell;
     yac_do_point_search_c3(
       yac_get_subdomain_grid_search(
-        method_hcsbb->search, (unsigned)subdomain_idx), coordinates_x,
-      coordinates_y, num_points, &tgt_to_src_point_cell, points);
+        method_hcsbb->search, (unsigned)subdomain_idx), coordinates_xyz,
+        num_points, &tgt_to_src_point_cell, points);
 
 
     // for each target point

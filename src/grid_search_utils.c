@@ -98,16 +98,15 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
 
 void yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
                                                struct grid * search_grid_data,
-                                               double * x_coordinates,
-                                               double * y_coordinates,
+                                               double (*coordinates_xyz)[3],
                                                unsigned num_points,
                                                struct dep_list * target_to_src_points) {
 
    struct dep_list tgt_point_to_src_cell;
 
    // do the actual point search
-   yac_do_point_search_c2(search, x_coordinates, y_coordinates, num_points,
-                          &tgt_point_to_src_cell);
+   yac_do_point_search_c2(
+      search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
 
    unsigned i;
    unsigned * num_src_per_tgt;
@@ -261,7 +260,7 @@ static unsigned check_point_grid_cells_EDGE_(
 }
 
 static int check_point_grid_cells(
-  double x_coordinate, double y_coordinate, unsigned base_cell_index,
+  double coordinate_xyz[3], unsigned base_cell_index,
   struct grid * base_grid, struct grid * point_grid,
   unsigned (*check_point_grid_cells_)(
     double point_coords[3], unsigned base_cell_index,
@@ -270,12 +269,9 @@ static int check_point_grid_cells(
   unsigned * num_matching_cell_corners, unsigned ** matching_cell_corners,
   unsigned * matching_cell_corners_array_size, size_t offset) {
 
-  double point_coords[3];
-  LLtoXYZ(x_coordinate, y_coordinate, point_coords);
-
   unsigned point_cell_index =
     check_point_grid_cells_(
-      point_coords, base_cell_index, base_grid, point_grid, tmp_cell);
+      coordinate_xyz, base_cell_index, base_grid, point_grid, tmp_cell);
 
   // if a matching point cell was found
   if (point_cell_index != -1) {
@@ -298,8 +294,7 @@ static int check_point_grid_cells(
 }
 
 void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
-                                              double * x_coordinates,
-                                              double * y_coordinates,
+                                              double (*coordinates_xyz)[3],
                                               unsigned num_points,
                                               struct dep_list * target_to_src_points,
                                               struct points * points) {
@@ -308,7 +303,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
 
   // start with a cell search
   yac_do_point_search_c2(
-    search, x_coordinates, y_coordinates, num_points, &tgt_point_to_src_cell);
+    search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
 
   unsigned * tgt_point_to_src_points_dep = NULL;
   unsigned tgt_point_to_src_points_dep_array_size = 0;
@@ -353,9 +348,9 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
 
       // check method point cells of current cell
       if (check_point_grid_cells(
-            x_coordinates[i], y_coordinates[i], matching_cells[j],
-            base_grid, point_grid, check_point_grid_cells_, &tmp_cell,
-            num_dep_per_tgt_point+i, &tgt_point_to_src_points_dep,
+            coordinates_xyz[i], matching_cells[j], base_grid, point_grid,
+            check_point_grid_cells_, &tmp_cell, num_dep_per_tgt_point+i,
+            &tgt_point_to_src_points_dep,
             &tgt_point_to_src_points_dep_array_size, total_num_deps)) {
 
         total_num_deps += num_dep_per_tgt_point[i];
@@ -379,8 +374,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
 
 void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                struct grid * search_grid_data,
-                                               double x_coordinate,
-                                               double y_coordinate,
+                                               double coordinate_xyz[3],
                                                unsigned * n_points,
                                                unsigned * points_size,
                                                unsigned ** points) {
@@ -388,8 +382,7 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
    struct dep_list tgt_point_to_src_cell;
 
    // do the actual point search
-   yac_do_point_search_c2(search, &x_coordinate, &y_coordinate, 1,
-                          &tgt_point_to_src_cell);
+   yac_do_point_search_c2(search, (double(*)[3])&(coordinate_xyz[0]), 1, &tgt_point_to_src_cell);
 
    unsigned num_cells = tgt_point_to_src_cell.num_deps_per_element[0];
 
@@ -557,8 +550,7 @@ static int compare_uint (const void * a, const void * b) {
 }
 
 void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
-                                               double * x_coordinates,
-                                               double * y_coordinates,
+                                               double (*coordinates_xyz)[3],
                                                unsigned num_points,
                                                struct dep_list * tgt_to_src_cells,
                                                struct points * points) {
@@ -567,7 +559,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
 
   // start with a cell search
   yac_do_point_search_c2(
-    search, x_coordinates, y_coordinates, num_points, &tgt_point_to_src_cell);
+    search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
 
   unsigned (*get_num_point_grid_cells)(
     struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
@@ -643,9 +635,6 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
     yac_remove_duplicates_uint(
       tmp_point_grid_cell_indices, &num_point_grid_cells);
 
-    double point_coords[3];
-    LLtoXYZ(x_coordinates[i], y_coordinates[i], &(point_coords[0]));
-
     ENSURE_ARRAY_SIZE(
       tgt_point_to_src_cell_dep, tgt_point_to_src_points_dep_array_size,
       total_num_deps + num_point_grid_cells);
@@ -659,7 +648,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
       yac_get_grid_cell2(
         point_grid, tmp_point_grid_cell_indices[j], &tmp_cell, &bnd_circle);
 
-      if (yac_point_in_cell2(&(point_coords[0]), tmp_cell, bnd_circle)) {
+      if (yac_point_in_cell2(coordinates_xyz[i], tmp_cell, bnd_circle)) {
 
         tgt_point_to_src_cell_dep[total_num_deps++] =
           tmp_point_grid_cell_indices[j];

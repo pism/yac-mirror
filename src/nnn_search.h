@@ -116,7 +116,7 @@ struct nnn_search * yac_nnn_search_new(
  * @param[in] search
  * @param[in] n               number of nearest neighbours
  * @param[in] num_points      number of points
- * @param[in] coordinates_xyz xyz coordinates of all points
+ * @param[in] coordinates_xyz cartesian coordinates of all points
  * @param[in] global_ids      global_ids for each point
  * @param[in] user_data       a pointer that is passed to callback
  * @param[in] callback        pointer to a routine that is called once the
@@ -130,7 +130,7 @@ struct nnn_search * yac_nnn_search_new(
  *         callback routine (see \ref yac_nnn_search_free_request_points)
  */
 void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
-  size_t num_points, double * coordinates_xyz, int * global_ids,
+  size_t num_points, double (*coordinates_xyz)[3], int * global_ids,
   void * user_data, void (*callback)(void * user_data, struct request_point*));
 
 /**

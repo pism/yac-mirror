@@ -42,29 +42,25 @@ void yac_grid_search_utils_do_point_search_p(struct grid_search * search,
 
 void yac_grid_search_utils_do_point_search_p2(struct grid_search * search,
                                               struct grid * search_grid_data,
-                                              double * x_coordinates,
-                                              double * y_coordinates,
+                                              double (*coordinates_xyz)[3],
                                               unsigned num_points,
                                               struct dep_list * target_to_src_points);
 
 void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
-                                              double * x_coordinates,
-                                              double * y_coordinates,
+                                              double (*coordinates_xyz)[3],
                                               unsigned num_points,
                                               struct dep_list * target_to_src_points,
                                               struct points * points);
 
 void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                struct grid * search_grid_data,
-                                               double x_coordinate,
-                                               double y_coordinate,
+                                               double coordinate_xyz[3],
                                                unsigned * n_points,
                                                unsigned * points_size,
                                                unsigned ** points);
 
 void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
-                                               double * x_coordinates,
-                                               double * y_coordinates,
+                                               double (*coordinates_xyz)[3],
                                                unsigned num_points,
                                                struct dep_list * tgt_to_src_cells,
                                                struct points * points);

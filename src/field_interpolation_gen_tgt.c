@@ -443,7 +443,7 @@ static void pack_points_data_cell(
    unsigned max_buffer_size =
       yac_comm_pack_size(*num_points_to_send, COMM_INT, comm) +
       ((*has_coordinates)?
-        (yac_comm_pack_size(2 * *num_points_to_send, COMM_DBLE, comm)):(0));
+        (yac_comm_pack_size(3 * *num_points_to_send, COMM_DBLE, comm)):(0));
    *buffer = malloc(max_buffer_size);
    *buffer_size = 0;
 
@@ -469,8 +469,6 @@ static void pack_points_data_cell(
       if (*has_coordinates)
          point_grid = yac_get_point_grid(points[i][points_idx]);
 
-      double temp_coord_buffer[2];
-
       for (unsigned j = 0; j < num_matching_local_cell_ids; ++j) {
 
          unsigned local_id;
@@ -487,9 +485,12 @@ static void pack_points_data_cell(
          yac_comm_pack((void*)(subdomain_global_ids + local_id), 1, COMM_INT,
                        *buffer, max_buffer_size, (int*)buffer_size, comm);
          if (*has_coordinates) {
-            temp_coord_buffer[0] = yac_get_corner_x_coord(point_grid, local_id);
-            temp_coord_buffer[1] = yac_get_corner_y_coord(point_grid, local_id);
-            yac_comm_pack(temp_coord_buffer, 2, COMM_DBLE, *buffer,
+
+            double temp_coord_buffer[3];
+            LLtoXYZ(yac_get_corner_x_coord(point_grid, local_id),
+                    yac_get_corner_y_coord(point_grid, local_id),
+                    temp_coord_buffer);
+            yac_comm_pack(temp_coord_buffer, 3, COMM_DBLE, *buffer,
                           max_buffer_size, (int*)buffer_size, comm);
          }
       }
@@ -637,7 +638,7 @@ static void pack_points_data_corner_edge(
 
       max_buffer_size =
         *buffer_size + yac_comm_pack_size(num_local_ids, COMM_INT, comm) +
-        (has_coordinates_?(yac_comm_pack_size(2 * num_local_ids, COMM_DBLE,
+        (has_coordinates_?(yac_comm_pack_size(3 * num_local_ids, COMM_DBLE,
                                               comm)):(0));
 
       *buffer = realloc(*buffer, max_buffer_size);
@@ -650,8 +651,6 @@ static void pack_points_data_corner_edge(
          yac_internal_abort_message(
             "ERROR(field_interpolation_gen_tgt):global corner or edge ids "
             "are undefined\n", __FILE__, __LINE__);
-
-      double temp_coord_buffer[2];
 
       // pack the corners into the buffers
       for (unsigned j = 0; j < num_local_ids; ++j) {
@@ -666,9 +665,13 @@ static void pack_points_data_corner_edge(
             max_buffer_size, (int*)buffer_size, comm);
 
          if (has_coordinates_) {
+            double temp_coord_buffer[2];
             yac_get_point_coordinates(points[i][points_idx], local_ids[j],
                                       temp_coord_buffer);
-            yac_comm_pack((void*)temp_coord_buffer, 2, COMM_DBLE, *buffer,
+            double temp_coord_buffer_xyz[3];
+            LLtoXYZ(temp_coord_buffer[0], temp_coord_buffer[1],
+                    temp_coord_buffer_xyz);
+            yac_comm_pack((void*)temp_coord_buffer_xyz, 3, COMM_DBLE, *buffer,
                           max_buffer_size, (int*)buffer_size, comm);
          }
 

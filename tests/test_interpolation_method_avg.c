@@ -270,12 +270,12 @@ int main (void) {
       unsigned num_points = 9;
       unsigned num_interpolated_points[2][2];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[0], 2);
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[1], 2);
+      yac_do_search_interpolation_method(
+         method_stack[0], interpolation_plan_element_stack[0], global_ids[0],
+         NULL, CORNER, num_points, num_interpolated_points[0], 2);
+      yac_do_search_interpolation_method(
+         method_stack[1], interpolation_plan_element_stack[1], global_ids[1],
+         NULL, CORNER, num_points, num_interpolated_points[1], 2);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -583,12 +583,12 @@ int main (void) {
       unsigned num_points = 9;
       unsigned num_interpolated_points[2][2];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids[0], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[0], 2);
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         global_ids[1], NULL, NULL, CORNER,
-         num_points, num_interpolated_points[1], 2);
+      yac_do_search_interpolation_method(
+         method_stack[0], interpolation_plan_element_stack[0], global_ids[0],
+         NULL, CORNER, num_points, num_interpolated_points[0], 2);
+      yac_do_search_interpolation_method(
+         method_stack[1], interpolation_plan_element_stack[1], global_ids[1],
+         NULL, CORNER, num_points, num_interpolated_points[1], 2);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -900,12 +900,20 @@ int main (void) {
       unsigned num_interpolated_points[2];
       double coordinates_x_tgt_cells[9] = {0.5*rad, 0.5*rad, 0.5*rad};
       double coordinates_y_tgt_cells[9] = {0.5*rad, 1.5*rad, 2.5*rad};
+      double coordinates_xyz_tgt_cells[9][3];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids, coordinates_x_tgt_cells, coordinates_y_tgt_cells, CORNER,
-         3, num_interpolated_points+0, 1);
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         NULL, NULL, NULL, CORNER, 0, num_interpolated_points+1, 1);
+      for (size_t i = 0; i < 9; ++i)
+        LLtoXYZ(coordinates_x_tgt_cells[i],
+                coordinates_y_tgt_cells[i],
+                coordinates_xyz_tgt_cells[i]);
+
+      yac_do_search_interpolation_method(
+         method_stack[0], interpolation_plan_element_stack[0],
+         global_ids, coordinates_xyz_tgt_cells, CORNER, 3,
+         num_interpolated_points+0, 1);
+      yac_do_search_interpolation_method(
+         method_stack[1], interpolation_plan_element_stack[1], NULL, NULL,
+         CORNER, 0, num_interpolated_points+1, 1);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 
@@ -1210,12 +1218,19 @@ int main (void) {
       unsigned num_interpolated_points[2];
       double coordinates_x_tgt_cells[9] = {0.5*rad, 0.5*rad, 0.5*rad};
       double coordinates_y_tgt_cells[9] = {0.5*rad, 1.5*rad, 2.5*rad};
+      double coordinates_xyz_tgt_cells[9][3];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-         global_ids, coordinates_x_tgt_cells, coordinates_y_tgt_cells, CORNER,
-         3, num_interpolated_points+0, 1);
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-         NULL, NULL, NULL, CORNER, 0, num_interpolated_points+1, 1);
+      for (size_t i = 0; i < 9; ++i)
+        LLtoXYZ(coordinates_x_tgt_cells[i],
+                coordinates_y_tgt_cells[i],
+                coordinates_xyz_tgt_cells[i]);
+
+      yac_do_search_interpolation_method(
+         method_stack[0], interpolation_plan_element_stack[0], global_ids,
+         coordinates_xyz_tgt_cells, CORNER, 3, num_interpolated_points+0, 1);
+      yac_do_search_interpolation_method(
+         method_stack[1], interpolation_plan_element_stack[1], NULL, NULL,
+         CORNER, 0, num_interpolated_points+1, 1);
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
 

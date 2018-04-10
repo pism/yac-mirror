@@ -229,14 +229,15 @@ int main (void) {
 
       double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25};
       double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25};
-
-      for ( unsigned i = 0; i < 8; ++i ) {
-         search_points_coord_x[i] *= rad;
-         search_points_coord_y[i] *= rad;
-      }
-
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
+      double search_points_coord_xyz[num_search_points][3];
+
+      for ( unsigned i = 0; i < num_search_points; ++i )
+         LLtoXYZ_deg(search_points_coord_x[i],
+                     search_points_coord_y[i],
+                     search_points_coord_xyz[i]);
+
 
       // init search data structure
 
@@ -251,10 +252,12 @@ int main (void) {
          struct dep_list search_results[2];
 
          // do search
-         yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[0]), &points);
-         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[1]), &points);
+         yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[0]), &points);
+         yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[1]), &points);
 
          { // test p3 data
             unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
@@ -360,16 +363,17 @@ int main (void) {
 
       // define points that are to be seached for
 
-      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25,5,2};
-      double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25,1,3};
-
-      for ( unsigned i = 0; i < 10; ++i ) {
-         search_points_coord_x[i] *= rad;
-         search_points_coord_y[i] *= rad;
-      }
-
+      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25,4.0,2};
+      double search_points_coord_y[] = {0.75,1.25,1.5, 2.5,2.75,4.25,4.25,4.25,0.0,3};
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
+      double search_points_coord_xyz[num_search_points][3];
+
+      for ( unsigned i = 0; i < num_search_points; ++i )
+         LLtoXYZ_deg(search_points_coord_x[i],
+                     search_points_coord_y[i],
+                     search_points_coord_xyz[i]);
+
 
       // init search data structure
 
@@ -384,17 +388,26 @@ int main (void) {
          struct dep_list search_results[2];
 
          // do search
-         yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[0]), &points);
-         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[1]), &points);
+         yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[0]), &points);
+         yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[1]), &points);
 
          { // test p3 data
             unsigned ref_num_deps[10] = {4,4,4,4,4,4,4,0,4,4};
-            unsigned ref_deps[10][4] = {{4,5,11,10}, {7,8,14,13}, {9,10,16,15},{12,13,19,18},
-                                        {14,15,21,20}, {24,25,31,30},{27,28,34,33},{-1},
-                                        {4,5,11,10}, {13,14,20,19}};
-            unsigned i, j, k;
+            unsigned ref_deps[4][10][4] = {{{4,5,11,10}, {7,8,14,13}, {9,10,16,15},
+                                            {12,13,19,18},{14,15,21,20},
+                                            {24,25,31,30},{27,28,34,33},{-1},
+                                            {3,4,10,9}, {13,14,20,19}},
+                                           {{-1}, {-1}, {-1},{-1},{-1},{-1},{-1},{-1},
+                                            {4,5,11,10},{14,15,21,20}},
+                                           {{-1}, {-1}, {-1},{-1},{-1},{-1},{-1},{-1},
+                                            {-1},{19,20,26,25}},
+                                           {{-1}, {-1}, {-1},{-1},{-1},{-1},{-1},{-1},
+                                            {-1},{20,21,27,26}}};
+            unsigned i, j, k, l;
 
             if (yac_get_total_num_dependencies(search_results[0]) != 36)
                PUT_ERR("error in do_point_search_p3(get_total_num_dependencies(search_results[0]))\n");
@@ -409,14 +422,21 @@ int main (void) {
 
                curr_src_corners = yac_get_dependencies_of_element(search_results[0],i);
 
-               num_matches = 0;
+               int match_flag = 0;
+               // for all possible solutions
+               for (l = 0; l < 4; ++l) {
+                  num_matches = 0;
+                  for (j = 0; j < ref_num_deps[i]; ++j)
+                     for (k = 0; k < ref_num_deps[i]; ++k)
+                        if (ref_deps[l][i][j] == curr_src_corners[k])
+                           ++num_matches;
+                  if (num_matches == ref_num_deps[i]) {
+                    match_flag = 1;
+                    break;
+                  }
+               }
 
-               for (j = 0; j < ref_num_deps[i]; ++j)
-                  for (k = 0; k < ref_num_deps[i]; ++k)
-                     if (ref_deps[i][j] == curr_src_corners[k])
-                        ++num_matches;
-
-               if (num_matches != ref_num_deps[i])
+               if (!match_flag)
                   PUT_ERR("error in do_point_search_p3(get_dependencies_of_element)\n");
             }
          }
@@ -424,7 +444,7 @@ int main (void) {
          { // test c3 data
             unsigned ref_num_deps[10] = {1,1,1,1,1,1,1,0,2,4};
             unsigned ref_deps[10][4] = {{4}, {6}, {8},{10},
-                                        {12}, {20},{23},{-1},{4,9},
+                                        {12}, {20},{23},{-1},{3,4},
                                         {11,12,16,17}};
             unsigned i, j, k;
 
@@ -506,14 +526,14 @@ int main (void) {
 
       double search_points_coord_x[] = {0.5,2,0.5,4,3,2.5,4.5,3.5};
       double search_points_coord_y[] = {0.5,2,3.5,3,1,3.5,3.5,3};
-
-      for ( unsigned i = 0; i < 8; ++i ) {
-         search_points_coord_x[i] *= rad;
-         search_points_coord_y[i] *= rad;
-      }
-
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
+      double search_points_coord_xyz[num_search_points][3];
+
+      for ( unsigned i = 0; i < num_search_points; ++i )
+         LLtoXYZ_deg(search_points_coord_x[i],
+                     search_points_coord_y[i],
+                     search_points_coord_xyz[i]);
 
       // init search data structure
 
@@ -528,10 +548,12 @@ int main (void) {
          struct dep_list search_results[2];
 
          // do search
-         yac_do_point_search_p3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[0]), &points);
-         yac_do_point_search_c3 (search, search_points_coord_x, search_points_coord_y,
-                                 num_search_points, &(search_results[1]), &points);
+         yac_do_point_search_p3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[0]), &points);
+         yac_do_point_search_c3(
+            search, search_points_coord_xyz, num_search_points,
+            &(search_results[1]), &points);
 
          { // test p3 data
             unsigned ref_num_deps[8] = {4,4,4,0,4,4,0,4};
@@ -623,13 +645,16 @@ int main (void) {
 
       // define points that are to be seached for
 
-      double search_points_coord_x[] = {4.75*rad,1.25*rad,3.5*rad,0.25*rad,
-                                        2.25*rad,0.75*rad,3.25*rad,5.25*rad};
-      double search_points_coord_y[] = {0.75*rad,1.25*rad,1.5*rad, 2.5*rad,
-                                        2.75*rad,4.25*rad,4.25*rad,4.25*rad};
-
+      double search_points_coord_x[] = {4.75,1.25,3.5,0.25,2.25,0.75,3.25,5.25};
+      double search_points_coord_y[] = {0.75,1.25,1.5,2.5,2.75,4.25,4.25,4.25};
       unsigned num_search_points = sizeof(search_points_coord_x) /
                                    sizeof(search_points_coord_x[0]);
+      double search_points_coord_xyz[num_search_points][3];
+
+      for ( unsigned i = 0; i < num_search_points; ++i )
+         LLtoXYZ_deg(search_points_coord_x[i],
+                     search_points_coord_y[i],
+                     search_points_coord_xyz[i]);
 
       for (int i = 0; i < num_grid_search_construct; ++i) {
 
@@ -643,14 +668,13 @@ int main (void) {
          unsigned * deps = NULL;
          unsigned deps_size = 0;
 
-         for (int i = 0; i < num_search_points; ++i) {
+         for (unsigned i = 0; i < num_search_points; ++i) {
 
             unsigned num_deps;
 
             // do search
-            yac_do_point_search_p4 (search, search_points_coord_x[i],
-                                    search_points_coord_y[i], &num_deps, &deps_size,
-                                    &deps);
+            yac_do_point_search_p4(
+               search, search_points_coord_xyz[i], &num_deps, &deps_size, &deps);
 
             {
                unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};

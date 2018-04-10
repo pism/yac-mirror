@@ -40,8 +40,7 @@
 static void
 do_search_interpolation_method_fixed(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
-                                     int * global_ids, double * x_coordinates,
-                                     double * y_coordinates,
+                                     int * global_ids, double (*coordinates_xyz)[3],
                                      enum yac_location tgt_location,
                                      unsigned num_points,
                                      unsigned * num_interpolated_points,
@@ -202,8 +201,7 @@ struct search_data_fixed {
    struct interpolation_plan_element ** plan_stack;
 
    int * global_ids;
-   double * x_coordinates;
-   double * y_coordinates;
+   double (*coordinates_xyz)[3];
    enum yac_location tgt_location;
    unsigned num_points;
    unsigned * num_interpolated_points;
@@ -223,18 +221,13 @@ do_search_continue_fixed(void * user_data,
       yac_remove_points(data->global_ids, &new_num_points, global_ids_to_remove,
                         num_global_ids_to_remove, &remaining_points);
 
-      if ((data->x_coordinates != NULL) && (data->y_coordinates != NULL)) {
+      if (data->coordinates_xyz != NULL) {
         for (unsigned i = 0; i < new_num_points; ++i) {
           int idx = remaining_points[i];
-          data->x_coordinates[i] = data->x_coordinates[idx];
-          data->y_coordinates[i] = data->y_coordinates[idx];
+          data->coordinates_xyz[i][0] = data->coordinates_xyz[idx][0];
+          data->coordinates_xyz[i][1] = data->coordinates_xyz[idx][1];
+          data->coordinates_xyz[i][2] = data->coordinates_xyz[idx][2];
         }
-      } else if (data->x_coordinates != NULL) {
-        for (unsigned i = 0; i < new_num_points; ++i)
-          data->x_coordinates[i] = data->x_coordinates[remaining_points[i]];
-      } else if (data->y_coordinates != NULL) {
-        for (unsigned i = 0; i < new_num_points; ++i)
-          data->y_coordinates[i] = data->y_coordinates[remaining_points[i]];
       }
 
       *(data->num_interpolated_points) -= data->num_points - new_num_points;
@@ -266,7 +259,7 @@ do_search_continue_fixed(void * user_data,
    // however, there are no points left
    if (data->method_stack[1] != NULL)
       data->method_stack[1]->vtable->do_search(
-         data->method_stack+1, data->plan_stack, NULL, NULL, NULL,
+         data->method_stack+1, data->plan_stack, NULL, NULL,
          data->tgt_location, 0, data->num_interpolated_points+1,
          method_fixed->data_request+1);
 
@@ -279,8 +272,7 @@ do_search_continue_fixed(void * user_data,
 static void
 do_search_interpolation_method_fixed(struct interpolation_method ** method,
                                      struct interpolation_plan_element ** plan_stack,
-                                     int * global_ids, double * x_coordinates,
-                                     double * y_coordinates,
+                                     int * global_ids, double (*coordinates_xyz)[3],
                                      enum yac_location tgt_location,
                                      unsigned num_points,
                                      unsigned * num_interpolated_points,
@@ -301,8 +293,7 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    data->method_stack = method;
    data->plan_stack = plan_stack;
    data->global_ids = global_ids;
-   data->x_coordinates = x_coordinates;
-   data->y_coordinates = y_coordinates;
+   data->coordinates_xyz = coordinates_xyz;
    data->tgt_location = tgt_location;
    data->num_points = num_points;
    data->num_interpolated_points = num_interpolated_points;

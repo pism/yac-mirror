@@ -61,7 +61,7 @@ delete_interpolation_method_data_request_stack(
 
 double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
                         double * src_values, unsigned num_src_idx,
-                        double tgt_coord_x, double tgt_coord_y);
+                        double tgt_coord_xyz[3]);
 
 int main (void) {
 
@@ -208,18 +208,18 @@ int main (void) {
       double coordinates_y_tgt[3][4] = {{-0.75,  0.75, -0.75, 0.75},
                                         {-0.75,  0.75, -0.75, 0.75},
                                         {-0.75,  0.75, -0.75, 0.75}};
+      double coordinates_xyz_tgt[3][4][3];
 
-      for ( i = 0; i < 3; ++i ) {
-         for ( j = 0; j < 4; ++j ) {
-            coordinates_x_tgt[i][j] *= rad;
-            coordinates_y_tgt[i][j] *= rad;
-         }
-      }
+      for ( i = 0; i < 3; ++i )
+         for ( j = 0; j < 4; ++j )
+            LLtoXYZ_deg(coordinates_x_tgt[i][j],
+                        coordinates_y_tgt[i][j],
+                        coordinates_xyz_tgt[i][j]);
 
       for (i = 0; i < 3; ++i)
          yac_do_search_interpolation_method(interpolation_method_stack[i],
-            interpolation_plan_element_stack[i], global_ids[i], coordinates_x_tgt[i],
-            coordinates_y_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
+            interpolation_plan_element_stack[i], global_ids[i],
+            coordinates_xyz_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
       for (i = 0; i < 3; ++i)
          yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -447,18 +447,18 @@ int main (void) {
       double coordinates_y_tgt[3][4] = {{-0.5, -0.5,  0.5, 0.5},
                                         {-0.5, -0.5,  0.5, 0.5},
                                         {-0.5, -0.5,  0.5, 0.5}};
+      double coordinates_xyz_tgt[3][4][3];
 
-      for ( i = 0; i < 3; ++i ) {
-         for ( j = 0; j < 4; ++j ) {
-            coordinates_x_tgt[i][j] *= rad;
-            coordinates_y_tgt[i][j] *= rad;
-         }
-      }
+      for ( i = 0; i < 3; ++i )
+         for ( j = 0; j < 4; ++j )
+            LLtoXYZ_deg(coordinates_x_tgt[i][j],
+                        coordinates_y_tgt[i][j],
+                        coordinates_xyz_tgt[i][j]);
 
       for (i = 0; i < 3; ++i)
          yac_do_search_interpolation_method(interpolation_method_stack[i],
-            interpolation_plan_element_stack[i], global_ids[i], coordinates_x_tgt[i],
-            coordinates_y_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
+            interpolation_plan_element_stack[i], global_ids[i],
+            coordinates_xyz_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
       for (i = 0; i < 3; ++i)
          yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -684,12 +684,12 @@ int main (void) {
       int global_ids[1] = {0};
       unsigned num_points = 1;
       unsigned num_interpolated_points[1];
-      double cell_coordinates_x_tgt[1] = {0.0};
-      double cell_coordinates_y_tgt[1] = {0.0};
+      double cell_coordinates_xyz_tgt[1][3];
+      LLtoXYZ_deg(0.0, 0.0, cell_coordinates_xyz_tgt[0]);
 
       yac_do_search_interpolation_method(interpolation_method_stack,
-        interpolation_plan_element_stack, global_ids, cell_coordinates_x_tgt,
-        cell_coordinates_y_tgt, CELL, num_points, num_interpolated_points, 0);
+        interpolation_plan_element_stack, global_ids, cell_coordinates_xyz_tgt,
+        CELL, num_points, num_interpolated_points, 0);
       yac_enddef_interpolation_method(interpolation_method_stack);
 
       //---------------------
@@ -998,21 +998,20 @@ int main (void) {
                                              {0.25, 0.25, 0.25, 0.25,
                                               1.25, 1.25, 1.25, 1.25,
                                               2.25, 2.25, 2.25, 2.25}}};
+      double coordinates_xyz_tgt[2][3][12][3];
 
-      for ( i = 0; i < 2; ++i ) {
-         for ( j = 0; j < 3; ++j ) {
-            for ( k = 0; k < 12; ++k ) {
-               coordinates_x_tgt[i][j][k] *= rad;
-               coordinates_y_tgt[i][j][k] *= rad;
-            }
-         }
-      }
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 3; ++j )
+            for ( k = 0; k < 12; ++k )
+               LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
+                           coordinates_y_tgt[i][j][k],
+                           coordinates_xyz_tgt[i][j][k]);
       
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordinates_x_tgt[i][j], coordinates_y_tgt[i][j], CELL, num_points,
+               coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
@@ -1382,22 +1381,20 @@ int main (void) {
                                             {0.25, 1.25, 2.25},
                                             {0.25, 1.25, 2.25}},
                                            {{-1}, {-1}, {-1}}};
+      double coordinates_xyz_tgt[2][3][3][3];
 
-      for ( i = 0; i < 2; ++i ) {
-         for ( j = 0; j < 3; ++j ) {
-            for ( k = 0; k < 3; ++k ) {
-               coordinates_x_tgt[i][j][k] *= rad;
-               coordinates_y_tgt[i][j][k] *= rad;
-            }
-         }
-      }
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 3; ++j )
+            for ( k = 0; k < 3; ++k )
+               LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
+                           coordinates_y_tgt[i][j][k],
+                           coordinates_xyz_tgt[i][j][k]);
       
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               (num_points[i]>0)?coordinates_x_tgt[i][j]:NULL,
-               (num_points[i]>0)?coordinates_y_tgt[i][j]:NULL, CELL,
+               (num_points[i]>0)?coordinates_xyz_tgt[i][j]:NULL, CELL,
                num_points[i], num_interpolated_points[i]+j, 0);
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
@@ -1801,21 +1798,20 @@ int main (void) {
                                               1.75, 2.25, 3.25, 3.25, 3.25},
                                              {-0.25, -0.25, 1.25, 1.25, 1.75, 1.75,
                                               1.75, 2.25, 3.25, 3.25, 3.25}}};
+      double coordinates_xyz_tgt[2][3][11][3];
 
-      for ( i = 0; i < 2; ++i ) {
-         for ( j = 0; j < 3; ++j ) {
-            for ( k = 0; k < 11; ++k ) {
-               coordinates_x_tgt[i][j][k] *= rad;
-               coordinates_y_tgt[i][j][k] *= rad;
-            }
-         }
-      }
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 3; ++j )
+            for ( k = 0; k < 11; ++k )
+               LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
+                           coordinates_y_tgt[i][j][k],
+                           coordinates_xyz_tgt[i][j][k]);
       
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordinates_x_tgt[i][j], coordinates_y_tgt[i][j], CELL, num_points,
+               coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i][j], 0);
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
@@ -2221,21 +2217,20 @@ int main (void) {
                                              {0.25, 0.25, 0.25, 0.25,
                                               1.25, 1.25, 1.25, 1.25,
                                               2.25, 2.25, 2.25, 2.25}}};
+      double coordinates_xyz_tgt[2][3][12][3];
 
-      for ( i = 0; i < 2; ++i ) {
-         for ( j = 0; j < 3; ++j ) {
-            for ( k = 0; k < 12; ++k ) {
-               coordinates_x_tgt[i][j][k] *= rad;
-               coordinates_y_tgt[i][j][k] *= rad;
-            }
-         }
-      }
+      for ( i = 0; i < 2; ++i )
+         for ( j = 0; j < 3; ++j )
+            for ( k = 0; k < 12; ++k )
+               LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
+                           coordinates_y_tgt[i][j][k],
+                           coordinates_xyz_tgt[i][j][k]);
       
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
-               coordinates_x_tgt[i][j], coordinates_y_tgt[i][j], CELL, num_points,
+               coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
       for (j = 0; j < 3; ++j)
          for (i = 0; i < 2; ++i)
@@ -2303,54 +2298,54 @@ int main (void) {
       double ref_output[2][3][6] =
         {{{1,2,5,6,11,12},
           {get_weighted_nnn(points_src+0, (unsigned[]){0,1,5}, (double[]){0,1,6}, 3,
-                            coordinates_x_tgt[0][1][0], coordinates_y_tgt[0][1][0]),
+                            coordinates_xyz_tgt[0][1][0]),
            get_weighted_nnn(points_src+0, (unsigned[]){1,2,6}, (double[]){1,2,7}, 3,
-                            coordinates_x_tgt[0][1][1], coordinates_y_tgt[0][1][1]),
+                            coordinates_xyz_tgt[0][1][1]),
            get_weighted_nnn(points_src+0, (unsigned[]){8,4,5}, (double[]){10,5,6}, 3,
-                            coordinates_x_tgt[0][1][2], coordinates_y_tgt[0][1][2]),
+                            coordinates_xyz_tgt[0][1][2]),
            get_weighted_nnn(points_src+0, (unsigned[]){9,5,6}, (double[]){11,6,7}, 3,
-                            coordinates_x_tgt[0][1][3], coordinates_y_tgt[0][1][3]),
+                            coordinates_xyz_tgt[0][1][3]),
            get_weighted_nnn(points_src+0, (unsigned[]){8,9,13}, (double[]){10,11,16}, 3,
-                            coordinates_x_tgt[0][1][4], coordinates_y_tgt[0][1][4]),
+                            coordinates_xyz_tgt[0][1][4]),
            get_weighted_nnn(points_src+0, (unsigned[]){9,10,14}, (double[]){11,12,17}, 3,
-                            coordinates_x_tgt[0][1][5], coordinates_y_tgt[0][1][5])},
+                            coordinates_xyz_tgt[0][1][5])},
           {get_weighted_nnn(points_src+0, (unsigned[]){0,1,4,5}, (double[]){0,1,5,6}, 4,
-                            coordinates_x_tgt[0][2][0], coordinates_y_tgt[0][2][0]),
+                            coordinates_xyz_tgt[0][2][0]),
            get_weighted_nnn(points_src+0, (unsigned[]){1,2,5,6}, (double[]){1,2,6,7}, 4,
-                            coordinates_x_tgt[0][2][1], coordinates_y_tgt[0][2][1]),
+                            coordinates_xyz_tgt[0][2][1]),
            get_weighted_nnn(points_src+0, (unsigned[]){4,5,8,9}, (double[]){5,6,10,11}, 4,
-                            coordinates_x_tgt[0][2][2], coordinates_y_tgt[0][2][2]),
+                            coordinates_xyz_tgt[0][2][2]),
            get_weighted_nnn(points_src+0, (unsigned[]){5,6,9,10}, (double[]){6,7,11,12}, 4,
-                            coordinates_x_tgt[0][2][3], coordinates_y_tgt[0][2][3]),
+                            coordinates_xyz_tgt[0][2][3]),
            get_weighted_nnn(points_src+0, (unsigned[]){8,9,12,13}, (double[]){10,11,15,16}, 4,
-                            coordinates_x_tgt[0][2][4], coordinates_y_tgt[0][2][4]),
+                            coordinates_xyz_tgt[0][2][4]),
            get_weighted_nnn(points_src+0, (unsigned[]){9,10,13,14}, (double[]){11,12,16,17}, 4,
-                            coordinates_x_tgt[0][2][5], coordinates_y_tgt[0][2][5])}},
+                            coordinates_xyz_tgt[0][2][5])}},
          {{3,4,7,8,13,14},
           {get_weighted_nnn(points_src+1, (unsigned[]){1,2,6}, (double[]){2,3,8}, 3,
-                            coordinates_x_tgt[1][1][0], coordinates_y_tgt[1][1][0]),
+                            coordinates_xyz_tgt[1][1][0]),
            get_weighted_nnn(points_src+1, (unsigned[]){2,3,7}, (double[]){3,4,9}, 3,
-                            coordinates_x_tgt[1][1][1], coordinates_y_tgt[1][1][1]),
+                            coordinates_xyz_tgt[1][1][1]),
            get_weighted_nnn(points_src+1, (unsigned[]){9,5,6}, (double[]){12,7,8}, 3,
-                            coordinates_x_tgt[1][1][2], coordinates_y_tgt[1][1][2]),
+                            coordinates_xyz_tgt[1][1][2]),
            get_weighted_nnn(points_src+1, (unsigned[]){10,6,7}, (double[]){13,8,9}, 3,
-                            coordinates_x_tgt[1][1][3], coordinates_y_tgt[1][1][3]),
+                            coordinates_xyz_tgt[1][1][3]),
            get_weighted_nnn(points_src+1, (unsigned[]){9,10,14}, (double[]){12,13,18}, 3,
-                            coordinates_x_tgt[1][1][4], coordinates_y_tgt[1][1][4]),
+                            coordinates_xyz_tgt[1][1][4]),
            get_weighted_nnn(points_src+1, (unsigned[]){10,11,15}, (double[]){13,14,19}, 3,
-                            coordinates_x_tgt[1][1][5], coordinates_y_tgt[1][1][5])},
+                            coordinates_xyz_tgt[1][1][5])},
           {get_weighted_nnn(points_src+1, (unsigned[]){1,2,5,6}, (double[]){2,3,7,8}, 4,
-                            coordinates_x_tgt[1][2][0], coordinates_y_tgt[1][2][0]),
+                            coordinates_xyz_tgt[1][2][0]),
            get_weighted_nnn(points_src+1, (unsigned[]){2,3,6,7}, (double[]){3,4,8,9}, 4,
-                            coordinates_x_tgt[1][2][1], coordinates_y_tgt[1][2][1]),
+                            coordinates_xyz_tgt[1][2][1]),
            get_weighted_nnn(points_src+1, (unsigned[]){5,6,9,10}, (double[]){7,8,12,13}, 4,
-                            coordinates_x_tgt[1][2][2], coordinates_y_tgt[1][2][2]),
+                            coordinates_xyz_tgt[1][2][2]),
            get_weighted_nnn(points_src+1, (unsigned[]){6,7,10,11}, (double[]){8,9,13,14}, 4,
-                            coordinates_x_tgt[1][2][3], coordinates_y_tgt[1][2][3]),
+                            coordinates_xyz_tgt[1][2][3]),
            get_weighted_nnn(points_src+1, (unsigned[]){9,10,13,14}, (double[]){12,13,17,18}, 4,
-                            coordinates_x_tgt[1][2][4], coordinates_y_tgt[1][2][4]),
+                            coordinates_xyz_tgt[1][2][4]),
            get_weighted_nnn(points_src+1, (unsigned[]){10,11,14,15}, (double[]){13,14,18,19}, 4,
-                            coordinates_x_tgt[1][2][5], coordinates_y_tgt[1][2][5])}}};
+                            coordinates_xyz_tgt[1][2][5])}}};
 
       for (i = 0; i < 2; ++i)
          for (j = 0; j < 3; ++j)
@@ -2552,21 +2547,20 @@ int main (void) {
       struct interpolation_plan_element * interpolation_plan_element_stack[2] =
          {NULL, NULL};
       int global_ids[20*20];
-      double coordinates_cell_x_tgt[20*20];
-      double coordinates_cell_y_tgt[20*20];
+      double coordinates_cell_xyz_tgt[20*20][3];
       unsigned num_points = 20*20;
       unsigned num_interpolated_points;
 
       for (unsigned i = 0; i < 20*20; ++i) {
          global_ids[i] = i;
-         coordinates_cell_x_tgt[i] = coordinates_cell_x[i%20];
-         coordinates_cell_y_tgt[i] = coordinates_cell_y[i/20];
+         LLtoXYZ(coordinates_cell_x[i%20],
+                 coordinates_cell_y[i/20],
+                 coordinates_cell_xyz_tgt[i]);
       }
 
       yac_do_search_interpolation_method(interpolation_method_stack,
          interpolation_plan_element_stack, global_ids,
-         coordinates_cell_x_tgt, coordinates_cell_y_tgt, CELL, num_points,
-         &num_interpolated_points, 0);
+         coordinates_cell_xyz_tgt, CELL, num_points, &num_interpolated_points, 0);
       yac_enddef_interpolation_method(interpolation_method_stack);
 
       //------------------------------------
@@ -2643,11 +2637,7 @@ int main (void) {
 
 double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
                         double * src_values, unsigned num_src_idx,
-                        double tgt_coord_x, double tgt_coord_y) {
-
-  double tgt_coord_3d[3];
-
-  LLtoXYZ(tgt_coord_x, tgt_coord_y, tgt_coord_3d);
+                        double tgt_coord_xyz[3]) {
 
   double distances[num_src_idx];
   double distances_sum = 0;
@@ -2659,7 +2649,7 @@ double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
     yac_get_point_coordinates(src_points, src_idx[i], src_coord_2d);
     LLtoXYZ(src_coord_2d[0], src_coord_2d[1], src_coord_3d);
 
-    distances[i] = 1.0 / get_vector_angle(tgt_coord_3d, src_coord_3d);
+    distances[i] = 1.0 / get_vector_angle(tgt_coord_xyz, src_coord_3d);
     distances[i] *= distances[i];
     distances_sum += distances[i];
   }

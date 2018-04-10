@@ -140,8 +140,8 @@ int main (void) {
       double coordinates_y_tgt[2]       = {-0.5*rad,0.5*rad};
 
       /* cell centers */
-      double coordinates_x_tgt_point[1] = {0.0*rad};
-      double coordinates_y_tgt_point[1] = {0.0*rad};
+      double coordinates_xyz_tgt_point[1][3];
+      LLtoXYZ_deg(0.0, 0.0, coordinates_xyz_tgt_point[0]);
 
       grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt, num_cells_tgt, cyclic_tgt);
 
@@ -228,9 +228,10 @@ int main (void) {
           unsigned num_points = 1;
           unsigned num_interpolated_points[1];
 
-          yac_do_search_interpolation_method ( method_stack, interpolation_plan_element_stack, global_ids,
-                                           coordinates_x_tgt_point, coordinates_y_tgt_point,
-                                           CELL, num_points, num_interpolated_points, 1 );
+          yac_do_search_interpolation_method(
+            method_stack, interpolation_plan_element_stack, global_ids,
+            coordinates_xyz_tgt_point, CELL, num_points,
+            num_interpolated_points, 1 );
 
           yac_enddef_interpolation_method(method_stack);
 
@@ -398,8 +399,8 @@ int main (void) {
       double coordinates_x_tgt[5] = {-0.5,0.5};
       double coordinates_y_tgt[3] = {-0.5,0.5};
 
-      double coordinates_x_tgt_point[1] = {0.0*rad};
-      double coordinates_y_tgt_point[1] = {0.0*rad};
+      double coordinates_xyz_tgt_point[1][3];
+      LLtoXYZ_deg(0.0, 0.0, coordinates_xyz_tgt_point[0]);
 
       for ( unsigned i = 0; i < 2; ++i ) {
          coordinates_x_tgt[i] *= rad;
@@ -498,13 +499,15 @@ int main (void) {
       unsigned num_points = 1;
       unsigned num_interpolated_points[2][1];
 
-      yac_do_search_interpolation_method(method_stack[0], interpolation_plan_element_stack[0],
-                                     global_ids[0], coordinates_x_tgt_point, coordinates_y_tgt_point,
-                                     CELL, num_points, num_interpolated_points[0], 1);
+      yac_do_search_interpolation_method(
+        method_stack[0], interpolation_plan_element_stack[0], global_ids[0],
+        coordinates_xyz_tgt_point, CELL, num_points,
+        num_interpolated_points[0], 1);
 
-      yac_do_search_interpolation_method(method_stack[1], interpolation_plan_element_stack[1],
-                                     global_ids[1], coordinates_x_tgt_point, coordinates_y_tgt_point,
-                                     CELL, num_points, num_interpolated_points[1], 1);
+      yac_do_search_interpolation_method(
+        method_stack[1], interpolation_plan_element_stack[1], global_ids[1],
+        coordinates_xyz_tgt_point, CELL, num_points,
+        num_interpolated_points[1], 1);
 
       yac_enddef_interpolation_method(method_stack[0]);
       yac_enddef_interpolation_method(method_stack[1]);
@@ -842,22 +845,20 @@ int main (void) {
       struct interpolation_plan_element * interpolation_plan_element_stack[NUM_SRC][2] =
          {{NULL, NULL},{NULL, NULL},{NULL, NULL}};
       int global_ids[NUM_SRC][4] = {{0,1,2,3},{0,1,2,3},{0,1,2,3}};
-      double x_coordinates[NUM_SRC][4];
-      double y_coordinates[NUM_SRC][4];
+      double coordinates_xyz[NUM_SRC][4][3];
       unsigned num_points = 4;
       unsigned num_interpolated_points[NUM_SRC][1];
 
-      for (int i = 0; i < NUM_SRC; ++i) {
-        for (int j = 0; j < num_points; ++j) {
-          x_coordinates[i][j] = coordinates_x_tgt_point[j&1];
-          y_coordinates[i][j] = coordinates_y_tgt_point[j>>1];
-        }
-      }
+      for (int i = 0; i < NUM_SRC; ++i)
+        for (int j = 0; j < num_points; ++j)
+          LLtoXYZ(coordinates_x_tgt_point[j&1],
+                  coordinates_y_tgt_point[j>>1],
+                  coordinates_xyz[i][j]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
-                                        global_ids[i], x_coordinates[i], y_coordinates[i],
-                                        CELL, num_points, num_interpolated_points[i], 1);
+         yac_do_search_interpolation_method(
+            method_stack[i], interpolation_plan_element_stack[i], global_ids[i],
+            coordinates_xyz[i], CELL, num_points, num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_enddef_interpolation_method(method_stack[i]);
@@ -1220,23 +1221,21 @@ int main (void) {
       }
 
       int global_ids[NUM_SRC][4] = {{0,2},{-1}};
-      double x_coordinates[NUM_SRC][4];
-      double y_coordinates[NUM_SRC][4];
+      double coordinates_xyz[NUM_SRC][4][3];
       unsigned num_points[NUM_SRC] = {2,0};
       unsigned num_interpolated_points[NUM_SRC][1];
 
-      for (int i = 0; i < NUM_SRC; ++i) {
-        for (int j = 0; j < num_points[i]; ++j) {
-          x_coordinates[i][j] = coordinates_x_tgt_point[global_ids[i][j]&1];
-          y_coordinates[i][j] = coordinates_y_tgt_point[global_ids[i][j]>>1];
-        }
-      }
+      for (int i = 0; i < NUM_SRC; ++i)
+        for (int j = 0; j < num_points[i]; ++j)
+          LLtoXYZ(coordinates_x_tgt_point[global_ids[i][j]&1],
+                  coordinates_y_tgt_point[global_ids[i][j]>>1],
+                  coordinates_xyz[i][j]);
 
       for (int i = 0; i < NUM_SRC; ++i)
-         yac_do_search_interpolation_method(method_stack[i], interpolation_plan_element_stack[i],
-                                        global_ids[i], (num_points[i]>0)?x_coordinates[i]:NULL,
-                                        (num_points[i]>0)?y_coordinates[i]:NULL, CELL,
-                                        num_points[i], num_interpolated_points[i], 1);
+         yac_do_search_interpolation_method(
+            method_stack[i], interpolation_plan_element_stack[i], global_ids[i],
+            (num_points[i]>0)?coordinates_xyz[i]:NULL, CELL, num_points[i],
+            num_interpolated_points[i], 1);
 
       for (int i = 0; i < NUM_SRC; ++i)
          yac_enddef_interpolation_method(method_stack[i]);
