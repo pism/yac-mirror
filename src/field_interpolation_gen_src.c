@@ -2408,7 +2408,7 @@ create_weight_file(struct temp_weight_file_data * weight_file_data) {
 static void
 exchange_halo_data(struct field_interpolation_data_src * interp_data,
                    unsigned halo_send_tag, unsigned halo_recv_tag,
-                   void *** restrict extended_data,
+                   void **** restrict extended_data, int collection_size,
                    enum yac_comm_data_type data_type) {
 
    if ((data_type != COMM_DBLE) && (data_type != COMM_INT))
@@ -2425,29 +2425,31 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
    void * recv_buffer = NULL;
    if (data_type == COMM_DBLE) {
       double * restrict recv_buffer_dble =
-         malloc(interp_data->total_num_halo_recv_points *
+         malloc(interp_data->total_num_halo_recv_points * collection_size *
                 sizeof(*recv_buffer_dble));
       recv_buffer = (void*)recv_buffer_dble;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
 
-         yac_comm_irecv(recv_buffer_dble, curr_halo_recv_msg->num_recv_points,
-                        COMM_DBLE, curr_halo_recv_msg->rank, halo_recv_tag,
-                        interp_data->halo_comm, &(requests[i]));
-         recv_buffer_dble += curr_halo_recv_msg->num_recv_points;
+         yac_comm_irecv(recv_buffer_dble, curr_halo_recv_msg->num_recv_points *
+                        collection_size, COMM_DBLE, curr_halo_recv_msg->rank,
+                        halo_recv_tag, interp_data->halo_comm, &(requests[i]));
+         recv_buffer_dble +=
+            curr_halo_recv_msg->num_recv_points * collection_size;
       }
    } else {
       int * restrict recv_buffer_int =
-         malloc(interp_data->total_num_halo_recv_points *
+         malloc(interp_data->total_num_halo_recv_points * collection_size *
                 sizeof(*recv_buffer_int));
       recv_buffer = (void*)recv_buffer_int;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
 
-         yac_comm_irecv(recv_buffer_int, curr_halo_recv_msg->num_recv_points,
-                        COMM_INT, curr_halo_recv_msg->rank, halo_recv_tag,
-                        interp_data->halo_comm, &(requests[i]));
-         recv_buffer_int += curr_halo_recv_msg->num_recv_points;
+         yac_comm_irecv(recv_buffer_int, curr_halo_recv_msg->num_recv_points *
+                        collection_size, COMM_INT, curr_halo_recv_msg->rank,
+                        halo_recv_tag, interp_data->halo_comm, &(requests[i]));
+         recv_buffer_int +=
+            curr_halo_recv_msg->num_recv_points * collection_size;
       }
    }
 
@@ -2457,43 +2459,55 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
    void * send_buffer = NULL;
    if (data_type == COMM_DBLE) {
       double * restrict send_buffer_dble =
-         malloc(interp_data->total_num_halo_send_points *
-               sizeof(*send_buffer_dble));
+         malloc(interp_data->total_num_halo_send_points * collection_size *
+                sizeof(*send_buffer_dble));
       send_buffer = (void*)send_buffer_dble;
-      for(unsigned i = 0; i < interp_data->num_halo_send_msgs;
+      for (unsigned i = 0; i < interp_data->num_halo_send_msgs;
           ++i, ++curr_halo_send_msg) {
-         for (unsigned j = 0; j < curr_halo_send_msg->num_points; ++j)
-            send_buffer_dble[j] =
-              ((double***)extended_data)
-                [1 + curr_halo_send_msg->send_points[j].subdomain_idx]
-                [curr_halo_send_msg->send_points[j].pointset_idx]
-                [curr_halo_send_msg->send_points[j].local_id];
 
-         yac_comm_isend(send_buffer_dble, curr_halo_send_msg->num_points,
-                        COMM_DBLE, curr_halo_send_msg->rank, halo_send_tag,
-                        interp_data->halo_comm,
+         for (int h = 0; h < collection_size; ++h) {
+            double * curr_send_buffer_dble =
+               send_buffer_dble + h * curr_halo_send_msg->num_points;
+            double *** curr_extended_data = (double***)(extended_data[h]);
+            for (unsigned j = 0; j < curr_halo_send_msg->num_points; ++j)
+               curr_send_buffer_dble[j] =
+                 curr_extended_data
+                   [1 + curr_halo_send_msg->send_points[j].subdomain_idx]
+                   [curr_halo_send_msg->send_points[j].pointset_idx]
+                   [curr_halo_send_msg->send_points[j].local_id];
+         }
+
+         yac_comm_isend(send_buffer_dble, curr_halo_send_msg->num_points *
+                        collection_size, COMM_DBLE, curr_halo_send_msg->rank,
+                        halo_send_tag, interp_data->halo_comm,
                         &(requests[i+interp_data->num_halo_recv_msgs]));
-         send_buffer_dble += curr_halo_send_msg->num_points;
+         send_buffer_dble += curr_halo_send_msg->num_points * collection_size;
       }
    } else {
       int * restrict send_buffer_int =
-         malloc(interp_data->total_num_halo_send_points *
-                               sizeof(*send_buffer_int));
+         malloc(interp_data->total_num_halo_send_points * collection_size *
+                sizeof(*send_buffer_int));
       send_buffer = (void*)send_buffer_int;
       for(unsigned i = 0; i < interp_data->num_halo_send_msgs;
           ++i, ++curr_halo_send_msg) {
-         for (unsigned j = 0; j < curr_halo_send_msg->num_points; ++j)
-            send_buffer_int[j] =
-              ((int***)extended_data)
-                [1 + curr_halo_send_msg->send_points[j].subdomain_idx]
-                [curr_halo_send_msg->send_points[j].pointset_idx]
-                [curr_halo_send_msg->send_points[j].local_id];
 
-         yac_comm_isend(send_buffer_int, curr_halo_send_msg->num_points,
-                        COMM_INT, curr_halo_send_msg->rank, halo_send_tag,
-                        interp_data->halo_comm,
+         for (int h = 0; h < collection_size; ++h) {
+            int * curr_send_buffer_int =
+               send_buffer_int + h * curr_halo_send_msg->num_points;
+            int *** curr_extended_data = (int***)(extended_data[h]);
+            for (unsigned j = 0; j < curr_halo_send_msg->num_points; ++j)
+               curr_send_buffer_int[j] =
+                 curr_extended_data
+                   [1 + curr_halo_send_msg->send_points[j].subdomain_idx]
+                   [curr_halo_send_msg->send_points[j].pointset_idx]
+                   [curr_halo_send_msg->send_points[j].local_id];
+         }
+
+         yac_comm_isend(send_buffer_int, curr_halo_send_msg->num_points *
+                        collection_size, COMM_INT, curr_halo_send_msg->rank,
+                        halo_send_tag, interp_data->halo_comm,
                         &(requests[i+interp_data->num_halo_recv_msgs]));
-         send_buffer_int += curr_halo_send_msg->num_points;
+         send_buffer_int += curr_halo_send_msg->num_points * collection_size;
       }
    }
 
@@ -2505,23 +2519,35 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       double * restrict recv_buffer_dble = (double*)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
-         for (unsigned j = 0; j < curr_halo_recv_msg->num_recv_points; ++j)
-            ((double***)extended_data)
-               [0][curr_halo_recv_msg->recv_points[j].pointset_idx]
-               [curr_halo_recv_msg->recv_points[j].position] =
-                  recv_buffer_dble[j];
-         recv_buffer_dble += curr_halo_recv_msg->num_recv_points;
+         for (int h = 0; h < collection_size; ++h) {
+            double * curr_recv_buffer_dble =
+               recv_buffer_dble + h * curr_halo_recv_msg->num_recv_points;
+            double ** curr_extended_data = (double**)(extended_data[h][0]);
+            for (unsigned j = 0; j < curr_halo_recv_msg->num_recv_points; ++j)
+               curr_extended_data
+                  [curr_halo_recv_msg->recv_points[j].pointset_idx]
+                  [curr_halo_recv_msg->recv_points[j].position] =
+                     curr_recv_buffer_dble[j];
+         }
+         recv_buffer_dble +=
+            curr_halo_recv_msg->num_recv_points * collection_size;
       }
    } else {
       int * restrict recv_buffer_int = (int*)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
-         for (unsigned j = 0; j < curr_halo_recv_msg->num_recv_points; ++j)
-            ((int***)extended_data)
-               [0][curr_halo_recv_msg->recv_points[j].pointset_idx]
-               [curr_halo_recv_msg->recv_points[j].position] =
-                  recv_buffer_int[j];
-         recv_buffer_int += curr_halo_recv_msg->num_recv_points;
+         for (int h = 0; h < collection_size; ++h) {
+            int * curr_recv_buffer_int =
+               recv_buffer_int + h * curr_halo_recv_msg->num_recv_points;
+            int ** curr_extended_data = (int**)(extended_data[h][0]);
+            for (unsigned j = 0; j < curr_halo_recv_msg->num_recv_points; ++j)
+               curr_extended_data
+                  [curr_halo_recv_msg->recv_points[j].pointset_idx]
+                  [curr_halo_recv_msg->recv_points[j].position] =
+                     curr_recv_buffer_int[j];
+         }
+         recv_buffer_int +=
+            curr_halo_recv_msg->num_recv_points * collection_size;
       }
    }
 
@@ -4093,7 +4119,7 @@ field_interpolation_src_put_mapping_on_src(
           exchange_halo_data(interp_src->interp_data,
                              interp_src->tags.halo_exchange_send,
                              interp_src->tags.halo_exchange_recv,
-                             (void***)extended_data,
+                             (void****)&extended_data, 1,
                              COMM_DBLE);
 
        // execute interpolation plan
