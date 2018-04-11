@@ -511,19 +511,21 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   *
   */
 
-  double area = 0.0;
   double norm[3] = {0,0,0};
+  size_t M = (size_t)(cell.num_corners);
 
-  if (cell.num_corners < 3) return area;
+  if (M < 3) 0.0;
 
-  for ( unsigned i0=cell.num_corners-1, i1=0;  i1<cell.num_corners; i0=i1, ++i1) {
-    norm[0] += cell.coordinates_xyz[1+i0*3]*cell.coordinates_xyz[2+i1*3] - cell.coordinates_xyz[1+i1*3]*cell.coordinates_xyz[2+i0*3];
-    norm[1] += cell.coordinates_xyz[2+i0*3]*cell.coordinates_xyz[0+i1*3] - cell.coordinates_xyz[2+i1*3]*cell.coordinates_xyz[0+i0*3];
-    norm[2] += cell.coordinates_xyz[0+i0*3]*cell.coordinates_xyz[1+i1*3] - cell.coordinates_xyz[0+i1*3]*cell.coordinates_xyz[1+i0*3];
+  for (size_t i0 = M - 1, i1 = 0; i1 < M; i0 = i1, ++i1) {
+    norm[0] += cell.coordinates_xyz[1+i0*3]*cell.coordinates_xyz[2+i1*3] -
+               cell.coordinates_xyz[1+i1*3]*cell.coordinates_xyz[2+i0*3];
+    norm[1] += cell.coordinates_xyz[2+i0*3]*cell.coordinates_xyz[0+i1*3] -
+               cell.coordinates_xyz[2+i1*3]*cell.coordinates_xyz[0+i0*3];
+    norm[2] += cell.coordinates_xyz[0+i0*3]*cell.coordinates_xyz[1+i1*3] -
+               cell.coordinates_xyz[0+i1*3]*cell.coordinates_xyz[1+i0*3];
   };
 
-  return area = 0.5 * sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2] );
-
+  return 0.5 * sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2]);
 }
 
  /*
