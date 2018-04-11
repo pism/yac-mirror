@@ -435,7 +435,7 @@ static void pack_points_data_cell(
       if (points == NULL || points[i] == NULL ||
           points[i][points_idx] == NULL ||
           points[i][points_idx]->coordinates_x == NULL ||
-          points[i][points_idx]->coordinates_x == NULL) {
+          points[i][points_idx]->coordinates_y == NULL) {
          *has_coordinates = 0;
          break;
       }
@@ -543,7 +543,7 @@ static void pack_points_data_corner_edge(
        if (points[i] == NULL ||
            points[i][points_idx] == NULL ||
            points[i][points_idx]->coordinates_x == NULL ||
-           points[i][points_idx]->coordinates_x == NULL) {
+           points[i][points_idx]->coordinates_y == NULL) {
          has_coordinates_ = 0;
          break;
        }
