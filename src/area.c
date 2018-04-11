@@ -170,29 +170,21 @@ double yac_cell_area ( struct grid_cell cell ) {
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
 
-  int const M = cell.num_corners; // number of vertices
+  size_t const M = (size_t)(cell.num_corners); // number of vertices
 
-  double area;
-  double s[cell.num_corners];
-  double ca[cell.num_corners];
-  double a[cell.num_corners];
+  double area, s[M], ca[M], a[M], * p[M], u[M][3];
 
-  double * p[cell.num_corners];
-  double u[cell.num_corners][3];
-
-  for (unsigned i = 0; i < cell.num_corners; ++i)
-    p[i] = cell.coordinates_xyz + i * 3;
+  for (size_t i = 0; i < M; ++i) p[i] = cell.coordinates_xyz + i * 3;
 
   /* First, compute cross products Uij = Vi x Vj. */
 
-  for (int m = 0; m < M; m++ )
-    crossproduct_ld (p[m], p[(m+1)%M], u[m]);
+  for (size_t m = 0; m < M; m++ ) crossproduct_ld (p[m], p[(m+1)%M], u[m]);
 
   /*  Normalize Uij to unit vectors. */
 
   area = 0.0;
 
-  for (int m = 0; m < M; m++ ) {
+  for (size_t m = 0; m < M; m++ ) {
     s[m] = scalar_product(u[m], u[m]);
     area += s[m];
   }
@@ -201,11 +193,10 @@ double yac_cell_area ( struct grid_cell cell ) {
 
   if ( area != 0.0 ) {
 
-    for (int m = 0; m < M; m++ )
-      s[m] = sqrt(s[m]);
+    for (size_t m = 0; m < M; m++ ) s[m] = sqrt(s[m]);
 
-    for (int m = 0; m < M; m++ )
-      for (int i = 0; i < 3; i++ )
+    for (size_t m = 0; m < M; m++ )
+      for (size_t i = 0; i < 3; i++ )
         u[m][i] = u[m][i]/s[m];
 
     /*  Compute interior angles Ai as the dihedral angles between planes
@@ -223,7 +214,7 @@ double yac_cell_area ( struct grid_cell cell ) {
 
      */
 
-    for (int m = 0; m < M; m++ ) {
+    for (size_t m = 0; m < M; m++ ) {
       ca[m] = - scalar_product(u[m], u[(m+1)%M]);
       if ( ca[m] < -1.0 ) ca[m] = -1.0;
       if ( ca[m] >  1.0 ) ca[m] =  1.0;
@@ -236,7 +227,7 @@ double yac_cell_area ( struct grid_cell cell ) {
 
     area = - (double) (M-2) * M_PI;
 
-    for (int m = 0; m < M; m++ )
+    for (size_t m = 0; m < M; m++ )
       area += a[m];
   }
 
