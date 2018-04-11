@@ -112,7 +112,7 @@ static int point_in_cell_generic(
    edge_crossings = 0;
 
    // for all edges of cell
-   for (unsigned i = 0; i < cell.num_corners; ++i) {
+   for (size_t i = 0; i < (size_t)(cell.num_corners); ++i) {
 
       double * a = cell.coordinates_xyz + i * 3;
       double * b = cell.coordinates_xyz + ((i+1)%cell.num_corners) * 3;
@@ -593,12 +593,10 @@ static inline int inside (struct grid_cell const cell_a,
 static inline int exact (struct grid_cell const cell_a, 
                          struct grid_cell const cell_b) {
 
-   unsigned i, j, n;
+   size_t n = 0;
 
-   n = 0;
-
-   for (i = 0; i < cell_a.num_corners; ++i) {
-      for (j = 0; j < cell_b.num_corners; ++j) {
+   for (size_t i = 0; i < (size_t)(cell_a.num_corners); ++i) {
+      for (size_t j = 0; j < (size_t)(cell_b.num_corners); ++j) {
 
          if ((fabs(cell_a.coordinates_xyz[0+3*i] -
                    cell_b.coordinates_xyz[0+3*j]) < tol) &&
