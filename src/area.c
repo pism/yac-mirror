@@ -538,23 +538,24 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   */
 double yac_huiliers_area (struct grid_cell cell) {
 
-  if (cell.num_corners < 2) return 0;
+  size_t M = (size_t)(cell.num_corners);
+
+  if (M < 2) return 0.0;
 
   int lat_flag = 0;
 
-  for (unsigned i = 0; i < cell.num_corners; i++)
+  for (size_t i = 0; i < M; i++)
     lat_flag |= cell.edge_type[i] == LAT_CIRCLE;
 
-  if (cell.num_corners == 3 && !lat_flag)
+  if (M == 3 && !lat_flag)
     return fabs(tri_area(cell.coordinates_xyz + 0*3,
                          cell.coordinates_xyz + 1*3,
                          cell.coordinates_xyz + 2*3));
-    //         * EarthRadius * EarthRadius;
 
   // sum areas around cell
   double area = 0.0;
 
-  for (unsigned i = 2; i < cell.num_corners; ++i) {
+  for (size_t i = 2; i < M; ++i) {
 
     double tmp_area = tri_area(cell.coordinates_xyz + 0*3,
                                cell.coordinates_xyz + (i-1)*3,
@@ -567,20 +568,18 @@ double yac_huiliers_area (struct grid_cell cell) {
 
     double scalar_base = scalar_product(norm, cell.coordinates_xyz + 0*3);
 
-    if (scalar_base > 0)
-      area += tmp_area;
-    else
-      area -= tmp_area;
+    if (scalar_base > 0) area += tmp_area;
+    else area -= tmp_area;
   }
 
   // if there is at least one latitude circle edge
   if (lat_flag) {
 
-    for (unsigned i = 0; i < cell.num_corners; ++i) {
+    for (size_t i = 0; i < M; ++i) {
 
       if (cell.edge_type[i] == LAT_CIRCLE) {
 
-        unsigned i_ = (i+1)%cell.num_corners;
+        size_t i_ = (i+1)%cell.num_corners;
 
         area += lat_edge_correction(cell.coordinates_xyz + 0 * 3,
                                     cell.coordinates_xyz + i * 3,
@@ -592,7 +591,6 @@ double yac_huiliers_area (struct grid_cell cell) {
   }
 
   return fabs(area);
-  // return fabs(area) * EarthRadius * EarthRadius;
 }
 
 /* ----------------------------------- */
