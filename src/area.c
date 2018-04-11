@@ -351,9 +351,9 @@ static inline int compute_norm_vector(double a[], double b[], double norm[]) {
 
   crossproduct_ld(a, b, norm);
 
-  double scale = sqrt(norm[0] * norm[0] + norm[1] * norm[1] + norm[2] * norm[2]);
+  double scale = sqrt(norm[0]*norm[0] + norm[1]*norm[1] + norm[2]*norm[2]);
 
-  if (scale == 0) return 1;
+  if (scale <= yac_angle_tol) return 1;
 
   scale = 1.0 / scale;
 
