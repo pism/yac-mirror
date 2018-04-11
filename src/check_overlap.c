@@ -616,7 +616,7 @@ static inline int exact (struct grid_cell const cell_a,
 /** \brief simple test to identify whether cells are given on a regular longitude-latitude grid 
  *
  **/
-unsigned yac_is_regular_cell(struct grid_cell const cell) {
+int yac_is_regular_cell(struct grid_cell const cell) {
 
    return (cell.num_corners == 4) &&
           (cell.edge_type[0] == LAT_CIRCLE) &&
@@ -628,8 +628,8 @@ unsigned yac_is_regular_cell(struct grid_cell const cell) {
 /** \brief checks overlap of two cells defined on a regular longitude-latitude grid 
  *
  **/
-unsigned yac_regular_cells_intersect(struct grid_cell const cell_a, 
-                                     struct grid_cell const cell_b) {
+int yac_regular_cells_intersect(struct grid_cell const cell_a,
+                                struct grid_cell const cell_b) {
 
    double lon_diff_a, lon_diff_b;
 
