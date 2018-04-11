@@ -433,7 +433,7 @@ double yac_pole_area ( struct grid_cell cell ) {
 
   double area = 0.0;
 
-  int M = cell.num_corners;
+  size_t const M = (size_t)(cell.num_corners);
 
   if (M < 2) return 0.0;
 
@@ -447,7 +447,7 @@ double yac_pole_area ( struct grid_cell cell ) {
   // the equator (were the other method is probably most
   // inaccurate)
 
-  for (int i = 0; i < M; ++i) {
+  for (size_t i = 0; i < M; ++i) {
 
     // if one of the points it at the pole
     if (fabs(fabs(cell.coordinates_y[i]) - M_PI_2) < 1e-12) continue;
