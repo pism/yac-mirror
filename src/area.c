@@ -302,8 +302,7 @@ double yac_girards_area ( struct grid_cell cell  ) {
   *
   * \remark all edges are on great circle
   */
-static double
-tri_area(double u[3], double v[3], double w[3]) {
+static double tri_area(double u[3], double v[3], double w[3]) {
 
   double a_ = get_vector_angle(u,v);
   double b_ = get_vector_angle(u,w);
@@ -311,9 +310,9 @@ tri_area(double u[3], double v[3], double w[3]) {
 
   double a, b, c;
 
-  if (a_ < b_) {
-    if (a_ < c_) {
-      if (b_ < c_) {
+  if (a_ >= b_) {
+    if (a_ >= c_) {
+      if (b_ >= c_) {
         a = a_, b = b_, c = c_;
       } else {
         a = a_, b = c_, c = b_;
@@ -322,8 +321,8 @@ tri_area(double u[3], double v[3], double w[3]) {
       a = c_, b = a_, c = b_;
     }
   } else {
-    if (b_ < c_) {
-      if (a_ < c_) {
+    if (b_ >= c_) {
+      if (a_ >= c_) {
         a = b_, b = a_, c = c_;
       } else {
         a = b_, b = c_, c = a_;
@@ -336,8 +335,8 @@ tri_area(double u[3], double v[3], double w[3]) {
   // see: http://en.wikipedia.org/wiki/Heron%27s_formula#Numerical_stability
   // see also: http://www.eecs.berkeley.edu/~wkahan/Triangle.pdf
 
-  // the tolerance value is determined empirically
-  if ((a + (b - c)) < c * 1e-14) return 0.0;
+  // // the tolerance value is determined empirically
+  // if ((a + (b - c)) < c * 1e-14) return 0.0;
 
   double t = tan(0.25 * (a + (b + c))) * tan(0.25 * (c - (a - b))) *
              tan(0.25 * (c + (a - b))) * tan(0.25 * (a + (b - c)));
