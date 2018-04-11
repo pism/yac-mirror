@@ -490,6 +490,8 @@ int main (void) {
 
          yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, PT, weights );
 
+         free(num_gausspoints_per_cell);
+
          double value = yac_patch_P0value ( num_cells, weights, cell_value );
 
          error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
