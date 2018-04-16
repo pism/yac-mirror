@@ -835,23 +835,48 @@ static inline double compute_angle(struct sin_cos_angle angle) {
 //! computes angle / 2
 static inline struct sin_cos_angle half_angle(struct sin_cos_angle angle) {
 
-  {
-    double x = angle.sin;
-    double y = (1.0 + fabs(angle.cos));
+  double x = (1.0 + fabs(angle.cos));
+  double y = angle.sin;
 
-    double scale = 1.0 / sqrt(x * x + y * y);
+  double scale = 1.0 / sqrt(x * x + y * y);
 
-    x *= scale;
-    y *= scale;
+  x *= scale;
+  y *= scale;
 
-    if (angle.cos >= 0) {
-      // first quadrant
-      if (angle.sin >= 0) return sin_cos_angle_new(x, y);
-      // fourth quadrant
-      else return sin_cos_angle_new(-x, -y);
-      // second and third quadrant
-    } else return sin_cos_angle_new(y, x);
+  // first or fourth quadrant
+  if (angle.cos >= 0) {
+    double factor = copysign(1.0, angle.sin);
+    return sin_cos_angle_new(y * factor, x * factor);
+
+  // second and third quadrant
+  } else return sin_cos_angle_new(x, y);
+}
+
+//! computes angle / 4
+//! I derived it based on \ref half_angle
+static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
+
+  double tan = fabs(angle.sin) / (1.0 + fabs(angle.cos));
+  double one_plus_sq_tan = 1.0 + tan * tan;
+  double sqrt_one_plus_sq_tan = sqrt(one_plus_sq_tan);
+
+  double a = 1.0;
+  double b = tan;
+
+  // second and third quadrant
+  if (angle.cos < 0.0) {
+    a = tan;
+    b = 1.0;
   }
+
+  double scale = M_SQRT1_2 / sqrt(one_plus_sq_tan + a * sqrt_one_plus_sq_tan);
+  double x = b * scale;
+  double y = (a + sqrt_one_plus_sq_tan) * scale;
+
+  // first and second quadrant
+  if (angle.sin >= 0.0) return sin_cos_angle_new(x, y);
+  // third and fourth quadrant
+  else return sin_cos_angle_new(y, x);
 }
 
 /**

@@ -130,6 +130,24 @@ int main (void) {
     }
   }
 
+  { // test routine quarter_angle
+    for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i)
+      if (fabs(angles[i] * 0.25 -
+               compute_angle(quarter_angle(compute_sin_cos_angle(angles[i])))) >
+          yac_angle_tol)
+        PUT_ERR("error in quarter_angle");
+
+    if (fabs(M_PI * 0.25 - compute_angle(quarter_angle(SIN_COS_M_PI))) >
+        yac_angle_tol) PUT_ERR("error in quarter_angle");
+
+    for (size_t i = 0; i < NUM_TESTS; ++i) {
+      generate_rand_angle(&angle, &sin_cos_angle);
+      if (fabs(angle * 0.25 -
+               compute_angle(quarter_angle(sin_cos_angle))) > yac_angle_tol)
+        PUT_ERR("error in quarter_angle");
+    }
+  }
+
   return TEST_EXIT_CODE;
 }
 
