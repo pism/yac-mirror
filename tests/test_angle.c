@@ -43,6 +43,7 @@ static void generate_rand_angle(
 
 static struct sin_cos_angle compute_sin_cos_angle(double angle);
 static int compare_double(double a, double b);
+static int compare_size_t(size_t a, size_t b);
 static void check_angle_sum_sub(
   struct sin_cos_angle a, struct sin_cos_angle b,
   double ref_sum, double ref_sub);
@@ -58,6 +59,50 @@ int main (void) {
   double angles[] = {0.0, 0.24, 0.26, 0.5, 0.8, 1.0, 1.1, 1.5, 1.6, 1.9};
   for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i)
     angles[i] *= M_PI;
+
+  struct sin_cos_angle sin_cos_angles[] =
+    {(struct sin_cos_angle){.sin = 0.0, .cos = 1.0},               // 0PI
+     (struct sin_cos_angle){.sin = yac_angle_tol, .cos = 1.0},     // 0PI + tol
+     (struct sin_cos_angle){.sin = 0.5, .cos = M_SQRT3_4},         // PI/6
+     (struct sin_cos_angle){.sin =  M_SQRT1_2-yac_angle_tol,
+                            .cos =  M_SQRT1_2+yac_angle_tol},      // PI/4 - tol
+     (struct sin_cos_angle){.sin =  M_SQRT1_2, .cos = M_SQRT1_2},  // PI/4
+     (struct sin_cos_angle){.sin =  M_SQRT1_2+yac_angle_tol,
+                            .cos =  M_SQRT1_2-yac_angle_tol},      // PI/4 + tol
+     (struct sin_cos_angle){.sin =  M_SQRT3_4, .cos = 0.5},        // PI/3
+     (struct sin_cos_angle){.sin = 1.0, .cos = yac_angle_tol},     // PI/2 - tol
+     (struct sin_cos_angle){.sin = 1.0, .cos = 0.0},               // PI/2
+     (struct sin_cos_angle){.sin = 1.0, .cos = - yac_angle_tol},   // PI/2 + tol
+     (struct sin_cos_angle){.sin =  M_SQRT3_4, .cos = -0.5},       // 2PI/3
+     (struct sin_cos_angle){.sin =  M_SQRT1_2+yac_angle_tol,
+                            .cos = -M_SQRT1_2+yac_angle_tol},      // 3PI/4 - tol
+     (struct sin_cos_angle){.sin =  M_SQRT1_2, .cos = -M_SQRT1_2}, // 3PI/4
+     (struct sin_cos_angle){.sin =  M_SQRT1_2-yac_angle_tol,
+                            .cos = -M_SQRT1_2-yac_angle_tol},      // 3PI/4 + tol
+     (struct sin_cos_angle){.sin = 0.5, .cos = -M_SQRT3_4},        // 5PI/6
+     (struct sin_cos_angle){.sin = yac_angle_tol, .cos = -1.0},    // PI/2 - tol
+     (struct sin_cos_angle){.sin = 0.0, .cos = -1.0},              // PI/2
+     (struct sin_cos_angle){.sin = -yac_angle_tol, .cos = -1.0},   // PI/2 + tol
+     (struct sin_cos_angle){.sin = -0.5, .cos = -M_SQRT3_4},       // 7PI/6
+     (struct sin_cos_angle){.sin = -M_SQRT1_2+yac_angle_tol,
+                            .cos = -M_SQRT1_2-yac_angle_tol},      // 5PI/4 - tol
+     (struct sin_cos_angle){.sin = -M_SQRT1_2, .cos = -M_SQRT1_2}, // 5PI/4
+     (struct sin_cos_angle){.sin = -M_SQRT1_2-yac_angle_tol,
+                            .cos = -M_SQRT1_2+yac_angle_tol},      // 5PI/4 + tol
+     (struct sin_cos_angle){.sin = -M_SQRT3_4, .cos = -0.5},       // 4PI/3
+     (struct sin_cos_angle){.sin = -1.0, .cos = -yac_angle_tol},   // 3PI/2 - tol
+     (struct sin_cos_angle){.sin = -1.0, .cos = 0.0},              // 3PI/2
+     (struct sin_cos_angle){.sin = -1.0, .cos = yac_angle_tol},    // 3PI/2 + tol
+
+     (struct sin_cos_angle){.sin = -M_SQRT3_4, .cos = 0.5},        // 5PI/3
+     (struct sin_cos_angle){.sin = -M_SQRT1_2-yac_angle_tol,
+                            .cos =  M_SQRT1_2-yac_angle_tol},      // 7PI/4 - tol
+     (struct sin_cos_angle){.sin = -M_SQRT1_2, .cos = M_SQRT1_2},  // 7PI/4
+     (struct sin_cos_angle){.sin = -M_SQRT1_2+yac_angle_tol,
+                            .cos =  M_SQRT1_2+yac_angle_tol},      // 7PI/4 + tol
+     (struct sin_cos_angle){.sin = -0.5, .cos = M_SQRT3_4},        // 11PI/6
+     (struct sin_cos_angle){.sin = -yac_angle_tol, .cos = 1.0}     // 2PI - tol
+     };
 
   { // test routine compute_angle
     for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i)
@@ -92,6 +137,12 @@ int main (void) {
               compare_angles(sin_cos_angles[j], sin_cos_angles[k]))
             PUT_ERR("error in compare_angles");
     }
+
+    for (size_t i = 0; i < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++i)
+      for (size_t j = 0; j < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++j)
+        if (compare_size_t(i, j) !=
+            compare_angles(sin_cos_angles[i], sin_cos_angles[j]))
+          PUT_ERR("error in compare_angles");
   }
 
   { // test routine sum_angles, sub_angles
@@ -164,6 +215,11 @@ static struct sin_cos_angle compute_sin_cos_angle(double angle) {
 }
 
 static int compare_double(double a, double b) {
+
+  return (a > b) - (a < b);
+}
+
+static int compare_size_t(size_t a, size_t b) {
 
   return (a > b) - (a < b);
 }
