@@ -864,23 +864,24 @@ static inline double compute_angle(struct sin_cos_angle angle) {
 }
 
 //! computes angle / 2
+//! The basic idea is to imagin angle being a vector v with (cos(x); sin(x)) and
+//! w being a vector with (1.0; 0.0). The normalised sum of v and w gives us v_h
+//! with (cos(x/2); sin(x/2)).
+//! For quadrants 2, 3, and 4 we have to apply some little tricks for higher
+//! accuracy.
 static inline struct sin_cos_angle half_angle(struct sin_cos_angle angle) {
 
   double x = (1.0 + fabs(angle.cos));
-  double y = angle.sin;
 
-  double scale = 1.0 / sqrt(x * x + y * y);
-
-  x *= scale;
-  y *= scale;
+  double scale = 1.0 / sqrt(x * x + angle.sin * angle.sin);
 
   // first or fourth quadrant
   if (angle.cos >= 0) {
-    double factor = copysign(1.0, angle.sin);
-    return sin_cos_angle_new(y * factor, x * factor);
+    scale = copysign(scale, angle.sin);
+    return sin_cos_angle_new(angle.sin * scale, x * scale);
 
   // second and third quadrant
-  } else return sin_cos_angle_new(x, y);
+  } else return sin_cos_angle_new(x * scale, angle.sin * scale);
 }
 
 //! computes angle / 4
