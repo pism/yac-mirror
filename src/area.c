@@ -304,42 +304,49 @@ double yac_girards_area ( struct grid_cell cell  ) {
   */
 static double tri_area(double u[3], double v[3], double w[3]) {
 
-  double a_ = get_vector_angle(u,v);
-  double b_ = get_vector_angle(u,w);
-  double c_ = get_vector_angle(w,v);
+  struct sin_cos_angle angle_a = get_vector_angle_2(u,v);
+  struct sin_cos_angle angle_b = get_vector_angle_2(u,w);
+  struct sin_cos_angle angle_c = get_vector_angle_2(w,v);
 
-  double a, b, c;
+  if (compare_angles(angle_a, SIN_COS_LOW_TOL) < 0) return 0.0;
+  if (compare_angles(angle_b, SIN_COS_LOW_TOL) < 0) return 0.0;
+  if (compare_angles(angle_c, SIN_COS_LOW_TOL) < 0) return 0.0;
 
-  if (a_ >= b_) {
-    if (a_ >= c_) {
-      if (b_ >= c_) {
-        a = a_, b = b_, c = c_;
-      } else {
-        a = a_, b = c_, c = b_;
-      }
-    } else {
-      a = c_, b = a_, c = b_;
-    }
-  } else {
-    if (b_ >= c_) {
-      if (a_ >= c_) {
-        a = b_, b = a_, c = c_;
-      } else {
-        a = b_, b = c_, c = a_;
-      }
-    } else {
-      a = c_, b = b_, c = a_;
-    }
-  }
+  double sin_sin = angle_a.sin * angle_b.sin;
+  double sin_cos = angle_a.sin * angle_b.cos;
+  double cos_sin = angle_a.cos * angle_b.sin;
+  double cos_cos = angle_a.cos * angle_b.cos;
 
-  // see: http://en.wikipedia.org/wiki/Heron%27s_formula#Numerical_stability
-  // see also: http://www.eecs.berkeley.edu/~wkahan/Triangle.pdf
+  double sin_sin_sin = sin_sin * angle_c.sin;
+  double sin_sin_cos = sin_sin * angle_c.cos;
+  double sin_cos_sin = sin_cos * angle_c.sin;
+  double sin_cos_cos = sin_cos * angle_c.cos;
+  double cos_sin_sin = cos_sin * angle_c.sin;
+  double cos_sin_cos = cos_sin * angle_c.cos;
+  double cos_cos_sin = cos_cos * angle_c.sin;
+  double cos_cos_cos = cos_cos * angle_c.cos;
 
-  // // the tolerance value is determined empirically
-  // if ((a + (b - c)) < c * 1e-14) return 0.0;
+  double t_sin_a = sin_sin_sin - sin_cos_cos;
+  double t_sin_b = cos_sin_cos + cos_cos_sin;
+  double t_sin_c = sin_sin_sin + sin_cos_cos;
+  double t_sin_d = cos_sin_cos - cos_cos_sin;
+  double t_cos_a = cos_cos_cos - cos_sin_sin;
+  double t_cos_b = sin_sin_cos + sin_cos_sin;
+  double t_cos_c = cos_cos_cos + cos_sin_sin;
+  double t_cos_d = sin_sin_cos - sin_cos_sin;
 
-  double t = tan(0.25 * (a + (b + c))) * tan(0.25 * (c - (a - b))) *
-             tan(0.25 * (c + (a - b))) * tan(0.25 * (a + (b - c)));
+  struct sin_cos_angle t_angle[4] = {
+    quarter_angle((struct sin_cos_angle){.sin = - t_sin_a + t_sin_b,
+                                         .cos = + t_cos_a - t_cos_b}),
+    quarter_angle((struct sin_cos_angle){.sin = + t_sin_a + t_sin_b,
+                                         .cos = + t_cos_a + t_cos_b}),
+    quarter_angle((struct sin_cos_angle){.sin = + t_sin_c - t_sin_d,
+                                         .cos = + t_cos_c + t_cos_d}),
+    quarter_angle((struct sin_cos_angle){.sin = + t_sin_c + t_sin_d,
+                                         .cos = + t_cos_c - t_cos_d})};
+
+  double t = (t_angle[0].sin*t_angle[1].sin*t_angle[2].sin*t_angle[3].sin) /
+             (t_angle[0].cos*t_angle[1].cos*t_angle[2].cos*t_angle[3].cos);
 
   return fabs(4.0 * atan(sqrt(fabs(t))));
 }
