@@ -41,8 +41,9 @@
 
 //#define VERBOSE
 
-void test_area(struct grid_cell cell, double ref_area,
-               double (*area_func)(struct grid_cell));
+static int compare_area(double a, double b);
+static void test_area(struct grid_cell cell, double ref_area,
+                      double (*area_func)(struct grid_cell));
 
 int main (void) {
 
@@ -502,7 +503,7 @@ int main (void) {
 
       double partial_area = yac_girards_area(Quad) + yac_girards_area(Tri);
 
-      if (fabs(base_area - partial_area) >= yac_area_tol())
+      if (compare_area(base_area, partial_area))
         PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
@@ -774,10 +775,11 @@ int main (void) {
               partial_ref_cell.coordinates_xyz+i*3);
     double partial_area = yac_pole_area(partial_ref_cell);
 
-    if (fabs(partial_area - yac_huiliers_area(partial_ref_cell)) > yac_area_tol())
+    if (compare_area(partial_area,
+                     yac_huiliers_area(partial_ref_cell)))
       PUT_ERR("pole_area != huiliers_area for convex cell");
 
-    double ref_area = 2 * partial_area;
+    double ref_area = 2.0 * partial_area;
 
     struct grid_cell cells[2] = {{.coordinates_x = (double[]){20.0*YAC_RAD,
                                                                intersections[0].lon,
@@ -938,8 +940,8 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-void test_area(struct grid_cell cell, double ref_area,
-               double (*area_func)(struct grid_cell)) {
+static void test_area(struct grid_cell cell, double ref_area,
+                      double (*area_func)(struct grid_cell)) {
 
   int order, start;
   double mem_dummy[2][128];
@@ -967,8 +969,16 @@ void test_area(struct grid_cell cell, double ref_area,
 
       double area = area_func(test_cell);
 
-      if (fabs(area-ref_area) > yac_area_tol())
-        PUT_ERR("ERROR: wrong area\n");
+      if (compare_area(area, ref_area)) PUT_ERR("ERROR: wrong area\n");
     }
   }
+}
+
+static int compare_area(double a, double b) {
+
+  double diff = fabs(a - b);
+  double tol = MAX(MIN(a,b)*1e-6, YAC_AREA_TOL);
+
+  if (diff < tol) return 0;
+  else return (a > b) - (a < b);
 }

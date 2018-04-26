@@ -42,7 +42,10 @@
   *
   **/
 
-double yac_area_tol();
+/** an area of 20m x 20m on the Earth Surface is equivalent to an area on the
+  * unit sphere:
+ **/
+#define YAC_AREA_TOL ((0.02 * 0.02) / (6371.2290 * 6371.2290))
 
 /** \brief Calculate the area of a cell on a unit sphere
   *

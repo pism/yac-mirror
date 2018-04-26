@@ -42,15 +42,6 @@
 #include "utils.h"
 #include "ensure_array_size.h"
 
-// area tolerance (10 m^2 = 0.0001 km^2)
-// const double area_tol = 0.02*0.02; // 20m*20m
-
-// an area of 20m x 20m on the Earth Surface is equivalent to an area on the unit sphere:
-
-double yac_area_tol () {
-  return 0.02 / YAC_EARTH_RADIUS;
-}
-
 static inline double scalar_product(double a[], double b[]);
 
 static inline double inner_angle ( double plat, double plon,
