@@ -1413,7 +1413,6 @@ static struct interpolation_plan_element * generate_interpolation_plan_1nn(
 
   struct interpolation_method_hcsbb * method_hcsbb =
     (struct interpolation_method_hcsbb*)(data->method_stack[0]);
-  struct domain * domain = method_hcsbb->domain;
   unsigned points_idx = method_hcsbb->points_idx;
   struct tgt_point_search_data * tgt_point_data =
     data->search_data.tgt_point_data;
@@ -2223,18 +2222,6 @@ static void compute_triangle_coefficients(
     double * g[3] = {
       &(curr_edges[0]->g[0]), &(curr_edges[1]->g[0]), &(curr_edges[2]->g[0])};
 
-    // coordinates of the middle points of all edges
-    double w[3][3] = {
-      {curr_triangle->edges[0]->middle_d_data->coordinate_xyz[0],
-       curr_triangle->edges[0]->middle_d_data->coordinate_xyz[1],
-       curr_triangle->edges[0]->middle_d_data->coordinate_xyz[2]},
-      {curr_triangle->edges[1]->middle_d_data->coordinate_xyz[0],
-       curr_triangle->edges[1]->middle_d_data->coordinate_xyz[1],
-       curr_triangle->edges[1]->middle_d_data->coordinate_xyz[2]},
-      {curr_triangle->edges[2]->middle_d_data->coordinate_xyz[0],
-       curr_triangle->edges[2]->middle_d_data->coordinate_xyz[1],
-       curr_triangle->edges[2]->middle_d_data->coordinate_xyz[2]}};
-
     // spherical barycentric coordinates of g
     double b_g[3][3] = {{g[0][0], g[0][1], g[0][2]},
                         {g[1][0], g[1][1], g[1][2]},
@@ -2439,7 +2426,6 @@ static void adjust_src_point_data(
   struct interpolation_method_data_request data_request) {
 
   int * global_ids = data_request.global_ids;
-  size_t num_global_ids = (size_t)(data_request.num_values);
   int * tmp_global_ids = malloc(3 * 256 * sizeof(*tmp_global_ids));
   int * orig_pos = malloc(3 * 256 * sizeof(*orig_pos));
   for (size_t i = 0; i < 3 * 256; ++i) orig_pos[i] = (int)i;
@@ -2499,7 +2485,6 @@ static void adjust_patch_data(
   struct interpolation_method_data_request data_request) {
 
   int * global_ids = data_request.global_ids;
-  size_t num_global_ids = (size_t)(data_request.num_values);
 
   size_t const max_src_points = 16 * HCSBB_NUM_GAUSS_POINTS * HCSBB_GAUSS_NNN;
   int * tmp_global_ids = malloc(max_src_points * sizeof(*tmp_global_ids));
@@ -3064,11 +3049,6 @@ static void init_gauss_nnn_patch(
     // compute the spherical Bernstein basis polynomials for the
     // gauss points (P_g)
     compute_sbb_polynomials_gauss_3d(gauss_sb_coords, gauss_sbb_polynomials);
-
-    int m = HCSBB_NUM_SBB_COEFFS,
-        n = HCSBB_NUM_SBB_COEFFS,
-        k = HCSBB_NUM_GAUSS_POINTS;
-    double alpha = 1.0, beta = 0.0;
 
     // P_g^T * P_g
     // (actually this is a triangular matrix -> computing halve would be enough)
