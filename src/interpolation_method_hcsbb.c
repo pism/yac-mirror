@@ -649,21 +649,6 @@ static inline int compare_tgt_point_data_flag_global_id(
          ((struct tgt_point_search_data*)b)->global_id;
 }
 
-static struct grid_search ** get_grid_search(
-  struct domain * domain, struct points *** points, unsigned points_idx) {
-
-  size_t num_subdomains = (size_t)yac_get_num_subdomains(domain);
-
-  struct grid_search ** grid_searches =
-    malloc(num_subdomains * sizeof(*grid_searches));
-
-  for (size_t i = 0; i < num_subdomains; ++i)
-    grid_searches[i] =
-      yac_get_grid_search(yac_get_point_grid(points[i][points_idx]));
-
-  return grid_searches;
-}
-
 //! constructor for a hybrid cubic spherical Bernstein-Bezier patch
 //! interpolation method
 struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
@@ -1018,55 +1003,6 @@ static void insertion_sort_data_request_point(
 
   while ((i < num_elements_to_copy) && (j < tmp_a_length))
     a[k--] = (a[j].global_id > b[i].global_id)?a[j--]:b[i--];
-
-  if (i < num_elements_to_copy) memcpy(a, b, (i+1)*sizeof(*a));
-}
-
-static void insertion_sort_3_int(
-  int (*a)[3], size_t * curr_a_length, int (*b)[3], size_t b_length) {
-
-  size_t tmp_a_length = *curr_a_length;
-  size_t num_elements_to_copy = 0;
-
-  // count the number of unique elements that need to be copied from b to a
-  for (size_t i = 0, j = 0; i < b_length;) {
-
-    int * curr_b = b[i++];
-
-    // try to find curr_b in a
-    while ((j < tmp_a_length) && (compare_3_int(a[j], curr_b) < 0)) ++j;
-    // skip all b that are equal to curr_b
-    while ((i < b_length) && (compare_3_int(b[i], curr_b) == 0)) ++i;
-
-    if ((j >= tmp_a_length) || compare_3_int(a[j], curr_b)) {
-      b[num_elements_to_copy][0] = curr_b[0];
-      b[num_elements_to_copy][1] = curr_b[1];
-      b[num_elements_to_copy][2] = curr_b[2];
-      num_elements_to_copy++;
-    }
-  }
-
-  *curr_a_length += num_elements_to_copy;
-
-  // copy elements from back to front
-  size_t i = num_elements_to_copy - 1,
-         j = tmp_a_length - 1,
-         k = tmp_a_length + num_elements_to_copy - 1;
-
-  while ((i < num_elements_to_copy) && (j < tmp_a_length)) {
-    if (compare_3_int(a[j], b[i]) > 0) {
-      a[k][0] = a[j][0];
-      a[k][1] = a[j][1];
-      a[k][2] = a[j][2];
-      j--;
-    } else {
-      a[k][0] = b[i][0];
-      a[k][1] = b[i][1];
-      a[k][2] = b[i][2];
-      i--;
-    }
-    k--;
-  }
 
   if (i < num_elements_to_copy) memcpy(a, b, (i+1)*sizeof(*a));
 }
@@ -1782,40 +1718,6 @@ static void compute_d_sbb_polynomials_3d(
     // (POW_3(sb_coord_p[0]) * POW_0(sb_coord_p[1]) * POW_0(sb_coord_p[2])) +
     // sb_coord_d[2] * (0.0 * FAC_3 / (FAC_3 * FAC_0 * FAC_0)) *
     // (POW_3(sb_coord_p[0]) * POW_0(sb_coord_p[1]) * POW_0(sb_coord_p[2]));
-
-#undef POW_0
-#undef POW_1
-#undef POW_2
-#undef POW_3
-#undef FAC_0
-#undef FAC_1
-#undef FAC_2
-#undef FAC_3
-}
-
-// computes the spherical Bernstein basis polynomials for an edge
-// for degree = 3 the polynomials B_ijk are ordered in the following order:
-// B_300, B_030, B_210, B_120
-static void compute_sbb_polynomials_edge_3d(
-  double * sb_coords, double * sbb_polynomials) {
-
-#define POW_0(x) (1.0)
-#define POW_1(x) ((x))
-#define POW_2(x) ((x)*(x))
-#define POW_3(x) ((x)*(x)*(x))
-#define FAC_0 (1.0)
-#define FAC_1 (1.0)
-#define FAC_2 (2.0)
-#define FAC_3 (6.0)
-
-  sbb_polynomials[0] =
-    (FAC_3 / (FAC_3 * FAC_0)) * (POW_3(sb_coords[0]) * POW_0(sb_coords[1]));
-  sbb_polynomials[1] =
-    (FAC_3 / (FAC_0 * FAC_3)) * (POW_0(sb_coords[0]) * POW_3(sb_coords[1]));
-  sbb_polynomials[2] =
-    (FAC_3 / (FAC_2 * FAC_1)) * (POW_2(sb_coords[0]) * POW_1(sb_coords[1]));
-  sbb_polynomials[3] =
-    (FAC_3 / (FAC_1 * FAC_2)) * (POW_1(sb_coords[0]) * POW_2(sb_coords[1]));
 
 #undef POW_0
 #undef POW_1
