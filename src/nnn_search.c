@@ -991,7 +991,6 @@ recv_results_cont_callback(struct communicator * comm, struct comm_message msg,
                            void * user_data) {
 
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
-  struct nnn_search * search = search_data->search;
 
   void * recv_buffer = msg.buffer;
   unsigned recv_buffer_size = msg.count;

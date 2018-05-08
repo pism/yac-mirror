@@ -510,9 +510,8 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    struct global_search * search = interp_src->search;
 
-   struct communicator * search_comm, * halo_comm;
+   struct communicator * halo_comm;
 
-   search_comm = yac_get_communicator(search);
    halo_comm = interp_src->interp_data->halo_comm;
 
    char const * local_comp_name = yac_get_local_component_name(search);
@@ -1307,8 +1306,6 @@ generate_send_msg(struct link_ * requested_links, unsigned num_requested_links,
        pointset_index <= max_pointset_index;
        offset += num_points_per_pointset[pointset_index++]) {
 
-    enum yac_location location = src_locations[pointset_index];
-
     for (unsigned subdomain_idx = 0; subdomain_idx < num_subdomains;
          ++subdomain_idx) {
 
@@ -1702,7 +1699,7 @@ exchange_halo_requests_target(
   memcpy(weights, interp_plan_data->weights,
          num_links * interp_plan_data->num_weights_per_link * sizeof(*weights));
 
-  for (unsigned i = 0, k = 0; i < num_links; ++i) {
+  for (unsigned i = 0; i < num_links; ++i) {
     links[i].src_index = interp_plan_data->src_indices[i];
     links[i].rank = -1;
     links[i].weights = weights + i * interp_plan_data->num_weights_per_link;
@@ -3784,9 +3781,6 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
                                          sizeof(*(search_data->target_requests)));
    search_data->collected_global_ids = NULL;
    search_data->collected_coordinates_xyz = NULL;
-
-   unsigned halo_comm_size =
-      yac_get_comm_size(interp_src->interp_data->halo_comm);
 
    interp_src->interp_data->halo_send_msgs = NULL;
    interp_src->interp_data->halo_recv_msgs = NULL;

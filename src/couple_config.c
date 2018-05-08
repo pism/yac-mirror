@@ -1378,14 +1378,10 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
     enum transient_type transient_type;
 
-    int remote_global_component_id;
-
     if (source_comp_id == local_global_component_id) {
       transient_type = SRC;
-      remote_global_component_id = target_comp_id;
     } else if (target_comp_id == local_global_component_id) {
       transient_type = TGT;
-      remote_global_component_id = source_comp_id;
     } else {
       yac_internal_abort_message(
         "ERROR: local component is neither source nor target\n",
@@ -2407,18 +2403,16 @@ generate_interpolations() {
         if (matching_transient != NULL) {
 
           struct transient * src_transient, * tgt_transient;
-          struct component_pair_couple * src_comp_pair, * tgt_comp_pair;
+          struct component_pair_couple * src_comp_pair;
 
           if (curr_transient->type == SRC) {
             src_transient = curr_transient;
             tgt_transient = matching_transient;
             src_comp_pair = curr_comp_pair;
-            tgt_comp_pair = matching_comp_pair;
           } else {
             src_transient = matching_transient;
             tgt_transient = curr_transient;
             src_comp_pair = matching_comp_pair;
-            tgt_comp_pair = curr_comp_pair;
           }
 
           yac_new_field_interpolation_gen_src_tgt_mask_2(

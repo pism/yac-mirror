@@ -566,7 +566,6 @@ reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
          // find a cell to replace the current one
          for (j = i + 1;!weight_provenance[j].cell_can_be_interpolated;++j);
 
-         double temp_x, temp_y;
          int temp_id;
          struct weight_provenance temp_weight_provenance;
 

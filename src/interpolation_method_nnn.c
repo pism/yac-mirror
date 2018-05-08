@@ -859,7 +859,6 @@ finish_nnn_interpolation_cont(void * user_data, int * global_ids_to_mark,
       (struct intermediate_method_data *)user_data;
    struct interpolation_method_nnn * method =
       (struct interpolation_method_nnn *)(data->method_stack[0]);
-   struct communicator * comm = yac_get_domain_comm(method->domain);
 
    //--------------------------------------------------------------
    // reset all REMOTE flags to NOT

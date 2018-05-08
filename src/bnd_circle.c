@@ -45,8 +45,6 @@
  *
  **/
 
-static double const tol = 1.0e-12;
-
 double yac_get_point_angle(struct point * a, struct point * b) {
 
   /* method 1*/
@@ -365,7 +363,6 @@ void yac_get_grid_bounding_circle(struct grid * grid,
    yac_get_grid_cell2(grid, 0, &cell, bnd_circle);
 
    struct bounding_circle curr_bnd_circle;
-   double base_vector_angle;
 
    for (size_t i = 1; i < num_grid_cells; ++i) {
 

@@ -1203,7 +1203,6 @@ static void remove_points(struct point_list * list) {
 static unsigned remove_zero_length_edges(struct point_list * list) {
 
   struct point_list_element * curr = list->first;
-  double const tol = 1e-10;
 
   if (curr == NULL) return 0;
 

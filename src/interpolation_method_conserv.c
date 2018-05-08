@@ -571,7 +571,6 @@ reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
       // find a cell to replace the current one
       for (j = i + 1;!weight_provenance[j].cell_can_be_interpolated;++j);
 
-      double temp_x, temp_y;
       int temp_id;
       struct weight_provenance temp_weight_provenance;
 
@@ -1695,9 +1694,6 @@ alltoallv_master_ranks_callback(
 
   struct search_data_conserv * search_data =
     (struct search_data_conserv *)user_data;
-
-  struct interpolation_method_conserv * method_conserv =
-    (struct interpolation_method_conserv*)(search_data->method_stack[0]);
 
   unsigned comm_rank = yac_get_comm_rank(comm);
 

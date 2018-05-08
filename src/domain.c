@@ -435,32 +435,6 @@ unsigned yac_is_halo_value(struct domain * domain, unsigned subdomain_idx,
    return 1;
 }
 
-static struct dep_list
-get_subdomain_halo_points(struct domain * domain, unsigned subdomain_idx,
-                          enum yac_location data_location) {
-
-   struct subdomain * subdomain;
-
-   subdomain = domain->subdomains[subdomain_idx];
-
-   switch (data_location) {
-      case CORNER:
-         return subdomain->corner.halo_points;
-      case CELL:
-         return subdomain->cell.halo_points;
-      case EDGE:
-         return subdomain->edge.halo_points;
-      default:
-         yac_internal_abort_message(
-            "ERROR: data location must be one of CORNER/EDGE/CELL.",
-            __FILE__, __LINE__ );
-         break;
-   };
-
-   // routine will never reach this points
-   exit(EXIT_FAILURE);
-}
-
 void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
                           enum yac_location data_location,
                           int const * global_ids, unsigned num_global_ids,

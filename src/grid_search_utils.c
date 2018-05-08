@@ -475,8 +475,6 @@ void get_point_grid_cell_indices_CELL(
     // the base cell index is a corner of the point grid
     size_t curr_num_point_cells =
       (size_t)yac_get_num_corner_cells(point_grid, base_grid_cell_indices[i]);
-    unsigned const * point_cell_indices =
-      yac_get_corner_cell_indices(point_grid, base_grid_cell_indices[i]);
 
     memcpy(
       point_grid_cell_indices + num_point_grid_cells,

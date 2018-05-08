@@ -1364,8 +1364,6 @@ receive_interp_data(struct field_interpolation_gen_tgt * interp_tgt) {
   unsigned comm_size = yac_get_comm_size(comm);
   struct domain * local_domain = yac_get_local_domain(interp_tgt->search);
   struct communicator * domain_comm = yac_get_domain_comm(local_domain);
-  unsigned domain_comm_rank = yac_get_comm_rank(domain_comm);
-  unsigned domain_comm_size = yac_get_comm_size(domain_comm);
   unsigned domain_comm_local_root_rank;
   unsigned local_root_rank =
     yac_get_lowest_local_domain_rank(interp_tgt->search,

@@ -1197,6 +1197,7 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
     for (unsigned i = 0, tgt_idx = 0; i < curr_num_src_points; ++i) {
 
       int curr_tgt_global_id = *(recv_buffer++);
+      // not used but required to increment the pointer:
       int curr_src_global_id = *(recv_buffer++);
 
       while (dist_dir_data[dist_dir_data_idx].tgt_global_id !=
@@ -1649,7 +1650,6 @@ pack_and_send_requests(struct intermediate_method_data * data) {
     (struct interpolation_method_spmap*)(data->method_stack[0]);
   struct domain * domain = method_spmap->domain;
   struct communicator * domain_comm = yac_get_domain_comm(domain);
-  unsigned domain_rank = yac_get_comm_rank(domain_comm);
   unsigned domain_size = yac_get_comm_size(domain_comm);
 
   struct search_data * search_data = &(data->search_data);

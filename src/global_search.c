@@ -2177,8 +2177,6 @@ yac_global_search_new_(struct domain * local_domain,
    struct communicator * domain_comm = yac_get_domain_comm(local_domain);
    unsigned domain_size = yac_get_comm_size(domain_comm);
 
-   unsigned num_subdomains = yac_get_num_subdomains(local_domain);
-
    search->tags = tags;
    search->domain_tags = domain_tags;
    search->local_domain = local_domain;

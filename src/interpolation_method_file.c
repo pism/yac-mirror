@@ -2039,7 +2039,7 @@ setup_dist_link_data(struct intermediate_method_file_data_link * temp_data,
   void * send_buffer = malloc(send_buffer_size);
 
   // pack links into the send buffer
-  int position, offset = 0;
+  int position = 0;
   for (unsigned i = 0; i < num_links; ++i) {
 
     position = pack_offset_per_rank[links[i].rank];
