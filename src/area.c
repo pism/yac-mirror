@@ -520,6 +520,8 @@ double yac_planar_3dcell_area (struct grid_cell cell) {
   double norm[3] = {0,0,0};
   size_t M = (size_t)(cell.num_corners);
 
+  if (M < 3) return 0.0;
+
   for (size_t i0 = M - 1, i1 = 0; i1 < M; i0 = i1, ++i1) {
     norm[0] += cell.coordinates_xyz[1+i0*3]*cell.coordinates_xyz[2+i1*3] -
                cell.coordinates_xyz[1+i1*3]*cell.coordinates_xyz[2+i0*3];
