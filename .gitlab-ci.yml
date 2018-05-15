@@ -4,7 +4,7 @@ image: alpine
 
 pages:
   script:
-  - apk update && apk add doxygen && apk add mscgen
+  - apk update && apk add doxygen
   - doxygen doc/Doxyfile
   - mv doc/html/ public/
   artifacts:
