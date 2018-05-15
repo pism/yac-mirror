@@ -1197,8 +1197,8 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
     for (unsigned i = 0, tgt_idx = 0; i < curr_num_src_points; ++i) {
 
       int curr_tgt_global_id = *(recv_buffer++);
-      // not used but required to increment the pointer:
-      int curr_src_global_id = *(recv_buffer++);
+      // required to skip curr_src_global_id in recv_buffer:
+      ++recv_buffer;
 
       while (dist_dir_data[dist_dir_data_idx].tgt_global_id !=
         curr_tgt_global_id) dist_dir_data_idx++;
