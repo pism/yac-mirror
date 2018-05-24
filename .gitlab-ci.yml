@@ -4,7 +4,7 @@ image: alpine
 
 pages:
   script:
-  - apk update && apk add doxygen && apk add graphviz
+  - apk update && apk add doxygen && apk add graphviz && apk add texlive
   - doxygen doc/Doxyfile
   - mv doc/html/ public/
   artifacts:
