@@ -155,7 +155,6 @@ void yac_cfinalize () {
   free(list_of_components);
 
   for (int i = 0; i < nbr_defined_subdomains; ++i) {
-    free(list_of_subdomains[i].name);
     free(list_of_subdomains[i].corner.global_ids);
     free(list_of_subdomains[i].corner.global_ranks);
     free(list_of_subdomains[i].cell.global_ids);
