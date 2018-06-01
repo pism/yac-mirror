@@ -533,10 +533,10 @@ void source_main(struct communicator * global_comm,
             if (ref_interpolated_global_ids[my_source_rank][j] != global_ids[i][j])
                PUT_ERR("wrong global ids interpolated by a process\n");
 
-      // for (i = 0; i < 2; ++i)
-         // for (j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
-            // if (fabs(ref_output[my_source_rank][i][j] - output[i][j]) > tol)
-               // PUT_ERR("wrong result output buffer\n");
+      for (i = 0; i < 2; ++i)
+         for (j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
+            if (fabs(ref_output[my_source_rank][i][j] - output[i][j]) > tol)
+               PUT_ERR("wrong result output buffer\n");
 
    //---------------
    // cleanup
