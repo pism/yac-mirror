@@ -767,8 +767,8 @@ static int compare_src_point_edges(const void * a, const void * b) {
   struct src_point const * edge_a = (struct src_point const *)a;
   struct src_point const * edge_b = (struct src_point const *)b;
 
-  int ret;
-  if (ret = edge_a[0].global_id - edge_b[0].global_id) return ret;
+  int ret = edge_a[0].global_id - edge_b[0].global_id;
+  if (ret) return ret;
   return edge_a[1].global_id - edge_b[1].global_id;
 }
 
@@ -785,9 +785,10 @@ static int compare_3_int(const void * a, const void * b) {
   int const * a_ = (int const *)a;
   int const * b_ = (int const *)b;
 
-  int ret;
-  if (ret = a_[0] - b_[0]) return ret;
-  if (ret = a_[1] - b_[1]) return ret;
+  int ret = a_[0] - b_[0];
+  if (ret) return ret;
+  ret = a_[1] - b_[1];
+  if (ret) return ret;
   return a_[2] - b_[2];
 }
 
@@ -1012,8 +1013,8 @@ static int compare_edge_pos_global_id(void const * a, void const * b) {
   struct edge_pos const * edge_a = (struct edge_pos const *)a;
   struct edge_pos const * edge_b = (struct edge_pos const *)b;
 
-  int ret;
-  if (ret = edge_a->global_ids[0] - edge_b->global_ids[0]) return ret;
+  int ret = edge_a->global_ids[0] - edge_b->global_ids[0];
+  if (ret) return ret;
   return edge_a->global_ids[1] - edge_b->global_ids[1];
 }
 
@@ -1896,15 +1897,14 @@ static int compare_weight_vector_data_pos_weight(
   struct weight_vector_data const * weight_b =
     ((struct weight_vector_data_pos const *)b)->weight;
 
-  int ret;
-  if (ret = (int)(weight_a->subdomain_id) -
-            (int)(weight_b->subdomain_id)) return ret;
-  if (ret = (int)(weight_a->local_id) -
-            (int)(weight_b->local_id)) return ret;
+  int ret = (int)(weight_a->subdomain_id) - (int)(weight_b->subdomain_id);
+  if (ret) return ret;
+  ret = (int)(weight_a->local_id) - (int)(weight_b->local_id);
+  if (ret) return ret;
   double abs_weight_a = fabs(weight_a->weight);
   double abs_weight_b = fabs(weight_b->weight);
-  if (ret = (abs_weight_a > abs_weight_b) - (abs_weight_a < abs_weight_b))
-    return ret;
+  ret = (abs_weight_a > abs_weight_b) - (abs_weight_a < abs_weight_b);
+  if (ret) return ret;
   return (weight_a->weight > weight_b->weight) -
          (weight_a->weight < weight_b->weight);
 }
@@ -1924,9 +1924,9 @@ static int compare_weight_vector_data_point(
   struct weight_vector_data const * weight_b =
     (struct weight_vector_data const *)b;
 
-  int ret;
-  if (ret = (int)(weight_a->subdomain_id) -
-            (int)(weight_b->subdomain_id)) return ret;
+  int ret = (int)(weight_a->subdomain_id) -
+            (int)(weight_b->subdomain_id);
+  if (ret) return ret;
   return (int)(weight_a->local_id) - (int)(weight_b->local_id);
 }
 

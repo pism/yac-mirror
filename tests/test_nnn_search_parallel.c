@@ -525,18 +525,21 @@ struct grid_vertex {
 
 static int compare_results(const void * a, const void * b) {
 
-  int res;
-  if (res = (((struct result_point*)b)->cos_angle >
+  int res = (((struct result_point*)b)->cos_angle >
              ((struct result_point*)a)->cos_angle) -
             (((struct result_point*)a)->cos_angle >
-             ((struct result_point*)b)->cos_angle)) return res;
-  if (res = ((struct result_point*)a)->global_id -
-            ((struct result_point*)b)->global_id) return res;
-  for (size_t i = 0; i < 3; ++i)
-    if (res = (((struct result_point*)b)->coordinate_xyz[i] >
-               ((struct result_point*)a)->coordinate_xyz[i]) -
-              (((struct result_point*)a)->coordinate_xyz[i] >
-               ((struct result_point*)b)->coordinate_xyz[i])) return res;
+             ((struct result_point*)b)->cos_angle);
+  if (res) return res;
+  res = ((struct result_point*)a)->global_id -
+        ((struct result_point*)b)->global_id;
+  if (res) return res;
+  for (size_t i = 0; i < 3; ++i) {
+    res = (((struct result_point*)b)->coordinate_xyz[i] >
+           ((struct result_point*)a)->coordinate_xyz[i]) -
+          (((struct result_point*)a)->coordinate_xyz[i] >
+           ((struct result_point*)b)->coordinate_xyz[i]);
+    if (res) return res;
+  }
   return 0;
 }
 
