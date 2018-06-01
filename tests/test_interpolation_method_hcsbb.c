@@ -482,7 +482,7 @@ int main(void) {
       {{0,1,2,3, 5,6,7,8, 10,11,12,13, 15,16,17,18},
        {1,2,3,4, 6,7,8,9, 11,12,13,14, 16,17,18,19}};
     unsigned num_points = 16;
-    unsigned num_interpolated_points[NUM_SRC];
+    unsigned num_interpolated_points[NUM_SRC][2];
     double coordinates_x_tgt[NUM_SRC][16] =
       {{0,1,2,3, 0,1,2,3, 0,1,2,3, 0,1,2,3},
        {1,2,3,4, 1,2,3,4, 1,2,3,4, 1,2,3,4}};
@@ -509,7 +509,7 @@ int main(void) {
       yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i],
          coordinates_xyz_tgt[i], CORNER, num_points,
-         &num_interpolated_points[i], 0);
+         &(num_interpolated_points[i][0]), 0);
     for (size_t i = 0; i < NUM_SRC; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
@@ -559,21 +559,26 @@ int main(void) {
     // testing results of interpolation
     //---------------------------------
 
-    unsigned ref_num_interpolated_points[NUM_SRC] = {10, 10};
+    unsigned ref_num_interpolated_points[NUM_SRC][2] = {{10, 0},{10,0}};
     int ref_interpolated_global_ids[NUM_SRC][16] =
       {{0,1,5,6,10,11,12,15,16,17},{2,3,4,7,8,9,13,14,18,19}};
     double ref_output[NUM_SRC][16] =
       {{0,1,5,6,10,11,12,15,16,17},{2,3,4,7,8,9,13,14,18,19}};
 
     for (size_t i = 0; i < NUM_SRC; ++i) {
-      if (ref_num_interpolated_points[i] != num_interpolated_points[i]) {
-        PUT_ERR("wrong num of interpolated points\n");
-      } else {
-        for (size_t j = 0; j < ref_num_interpolated_points[i]; ++j) {
-          if (ref_interpolated_global_ids[i][j] != global_ids[i][j])
-            PUT_ERR("wrong global ids interpolated by a process\n");
-          if (fabs(ref_output[i][j] - output[i][j]) > tol)
-            PUT_ERR("wrong result output buffer b\n");
+      for (size_t j = 0, offset = 0; j < 2; ++j) {
+        if (ref_num_interpolated_points[i][j] !=
+            num_interpolated_points[i][j]) {
+          PUT_ERR("wrong num of interpolated points\n");
+        } else {
+          for (size_t k = 0; k < ref_num_interpolated_points[i][j]; ++k) {
+            if (ref_interpolated_global_ids[i][offset + k] !=
+                global_ids[i][offset + k])
+              PUT_ERR("wrong global ids interpolated by a process\n");
+            if (fabs(ref_output[i][offset + k] - output[i][offset + k]) > tol)
+              PUT_ERR("wrong result output buffer b\n");
+          }
+          offset += ref_num_interpolated_points[i][j];
         }
       }
     }
