@@ -43,6 +43,9 @@
  * You should have received a copy of the GNU General Public License
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  */
+#ifndef YAC_LAPACK_INTERFACE_H
+#define YAC_LAPACK_INTERFACE_H
+
 #if !defined HAVE_LAPACKE && !defined HAVE_MKL_LAPACKE
 #  include <assert.h>
 #  if defined HAVE_CLAPACK
@@ -266,3 +269,4 @@ LAPACKE_dsytri_work(int matrix_order, char uplo, int N,
 #  include <lapacke.h>
 #endif
 
+#endif // YAC_LAPACK_INTERFACE_H
