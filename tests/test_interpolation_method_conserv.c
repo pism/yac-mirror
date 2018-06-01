@@ -93,95 +93,95 @@ int main (void) {
       comm_named_src = yac_named_local_comm_new(comm_src, "src");
       comm_named_tgt = yac_named_local_comm_new(comm_tgt, "tgt");
 
-         // define domains on source
+       // define domains on source
 
-         struct grid * grid_src;
-         unsigned num_cells_src[2] = {2,2};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_x_src[3] = {-1,0,1};
-         double coordinates_y_src[3] = {-1,0,1};
+       struct grid * grid_src;
+       unsigned num_cells_src[2] = {2,2};
+       unsigned cyclic_src[2] = {0,0};
+       double coordinates_x_src[3] = {-1,0,1};
+       double coordinates_y_src[3] = {-1,0,1};
 
-         for ( unsigned i = 0; i < 3; ++i ) {
-            coordinates_x_src[i] *= rad;
-            coordinates_y_src[i] *= rad;
-         }
+       for ( unsigned i = 0; i < 3; ++i ) {
+          coordinates_x_src[i] *= rad;
+          coordinates_y_src[i] *= rad;
+       }
 
-         grid_src = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
-                                       num_cells_src, cyclic_src);
+       grid_src = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
+                                     num_cells_src, cyclic_src);
 
-         struct subdomain subdomain_src;
+       struct subdomain subdomain_src;
 
-         int global_corner_ids_src[9] = {0,1,2, 3,4,5, 6,7,8};
-         unsigned corner_is_on_rank_src[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
-         int global_cell_ids_src[4] = {0,1,2,3};
-         unsigned cell_is_on_rank_src[4] = {-1,-1,-1,-1};
+       int global_corner_ids_src[9] = {0,1,2, 3,4,5, 6,7,8};
+       unsigned corner_is_on_rank_src[9] = {-1,-1,-1, -1,-1,-1, -1,-1,-1};
+       int global_cell_ids_src[4] = {0,1,2,3};
+       unsigned cell_is_on_rank_src[4] = {-1,-1,-1,-1};
 
-         yac_init_subdomain_unstruct(&subdomain_src, grid_src, comm_named_src,
-                                     global_corner_ids_src, corner_is_on_rank_src,
-                                     global_cell_ids_src, cell_is_on_rank_src,
-                                     NULL, NULL);
+       yac_init_subdomain_unstruct(&subdomain_src, grid_src, comm_named_src,
+                                   global_corner_ids_src, corner_is_on_rank_src,
+                                   global_cell_ids_src, cell_is_on_rank_src,
+                                   NULL, NULL);
 
-         struct domain l_domain_src;
+       struct domain l_domain_src;
 
-         struct subdomain * blocks_src = &subdomain_src;
+       struct subdomain * blocks_src = &subdomain_src;
 
-         yac_init_domain(&l_domain_src, comm_named_src, &blocks_src, 1, "domain_src");
+       yac_init_domain(&l_domain_src, comm_named_src, &blocks_src, 1, "domain_src");
 
-         // define a domain on the target
+       // define a domain on the target
 
-         struct grid * grid_tgt;
-         unsigned num_cells_tgt[2] = {1,1};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[2] = {-0.5,0.5};
-         double coordinates_y_tgt[2] = {-0.5,0.5};
+       struct grid * grid_tgt;
+       unsigned num_cells_tgt[2] = {1,1};
+       unsigned cyclic_tgt[2] = {0,0};
+       double coordinates_x_tgt[2] = {-0.5,0.5};
+       double coordinates_y_tgt[2] = {-0.5,0.5};
 
-         for ( unsigned i = 0; i < 2; ++i ) {
-            coordinates_x_tgt[i] *= rad;
-            coordinates_y_tgt[i] *= rad;
-         }
+       for ( unsigned i = 0; i < 2; ++i ) {
+          coordinates_x_tgt[i] *= rad;
+          coordinates_y_tgt[i] *= rad;
+       }
 
-         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
-                                       num_cells_tgt, cyclic_tgt);
+       grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                     num_cells_tgt, cyclic_tgt);
 
-         struct subdomain subdomain_tgt;
+       struct subdomain subdomain_tgt;
 
-         int global_corner_ids_tgt[4] = {0,1,2,3};
-         unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
-         int global_cell_ids_tgt[1] = {0};
-         unsigned cell_is_on_rank_tgt[1] = {-1};
+       int global_corner_ids_tgt[4] = {0,1,2,3};
+       unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
+       int global_cell_ids_tgt[1] = {0};
+       unsigned cell_is_on_rank_tgt[1] = {-1};
 
-         yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
-                                     global_corner_ids_tgt, corner_is_on_rank_tgt,
-                                     global_cell_ids_tgt, cell_is_on_rank_tgt,
-                                     NULL, NULL);
+       yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
+                                   global_corner_ids_tgt, corner_is_on_rank_tgt,
+                                   global_cell_ids_tgt, cell_is_on_rank_tgt,
+                                   NULL, NULL);
 
-         struct domain l_domain_tgt;
+       struct domain l_domain_tgt;
 
-         struct subdomain * blocks_tgt = {&subdomain_tgt};
+       struct subdomain * blocks_tgt = {&subdomain_tgt};
 
-         yac_init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
+       yac_init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
 
-         // finish domain definition
-         yac_enddef_domain(&l_domain_src);
-         yac_enddef_domain(&l_domain_tgt);
+       // finish domain definition
+       yac_enddef_domain(&l_domain_src);
+       yac_enddef_domain(&l_domain_tgt);
 
-         //-------------------------------------
-         // init global search on both processes
-         //-------------------------------------
+       //-------------------------------------
+       // init global search on both processes
+       //-------------------------------------
 
-         struct global_search * search[2];
+       struct global_search * search[2];
 
-         search[0] = yac_global_search_new(&l_domain_src, "domain_tgt", comm_src,
-                                           1,0, "component_src", "component_tgt");
-         search[1] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
-                                           0,1, "component_tgt", "component_src");
+       search[0] = yac_global_search_new(&l_domain_src, "domain_tgt", comm_src,
+                                         1,0, "component_src", "component_tgt");
+       search[1] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
+                                         0,1, "component_tgt", "component_src");
 
-         //---------------------------------------
-         // finish initialisation of global search
-         //---------------------------------------
+       //---------------------------------------
+       // finish initialisation of global search
+       //---------------------------------------
 
-         yac_enddef_global_search(search[0]);
-         yac_enddef_global_search(search[1]);
+       yac_enddef_global_search(search[0]);
+       yac_enddef_global_search(search[1]);
 
       //---------------------------------
       // initialise points on source side
@@ -328,110 +328,110 @@ int main (void) {
       comm_named_src[1] = yac_named_local_comm_new(comm_src[1], "src");
       comm_named_tgt = yac_named_local_comm_new(comm_tgt, "tgt");
 
-         // define domains on source
+      // define domains on source
 
-         struct grid * grid_src[2];
-         unsigned num_cells_src[2] = {2,2};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_x_src[3] = {-1,0,1};
-         double coordinates_y_src[3] = {-1,0,1};
+      struct grid * grid_src[2];
+      unsigned num_cells_src[2] = {2,2};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[3] = {-1,0,1};
+      double coordinates_y_src[3] = {-1,0,1};
 
-         for ( unsigned i = 0; i < 3; ++i ) {
-            coordinates_x_src[i] *= rad;
-            coordinates_y_src[i] *= rad;
-         }
+      for ( unsigned i = 0; i < 3; ++i ) {
+         coordinates_x_src[i] *= rad;
+         coordinates_y_src[i] *= rad;
+      }
 
-         grid_src[0] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
-                                          num_cells_src, cyclic_src);
+      grid_src[0] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
+                                       num_cells_src, cyclic_src);
 
-         grid_src[1] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
-                                          num_cells_src, cyclic_src);
+      grid_src[1] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
+                                       num_cells_src, cyclic_src);
 
-         struct subdomain subdomain_src[2];
+      struct subdomain subdomain_src[2];
 
-         int global_corner_ids_src[9] = {0,1,2, 3,4,5, 6,7,8};
-         unsigned corner_is_on_rank_src[2][9] = {{-1,-1, 1, -1,-1, 1, -1,-1, 1},
-                                                 { 0,-1,-1,  0,-1,-1,  0,-1,-1}};
-         int global_cell_ids_src[4] = {0,1,2,3};
-         unsigned cell_is_on_rank_src[2][4] = {{-1, 1,-1, 1},
-                                               { 0,-1, 0,-1}};
+      int global_corner_ids_src[9] = {0,1,2, 3,4,5, 6,7,8};
+      unsigned corner_is_on_rank_src[2][9] = {{-1,-1, 1, -1,-1, 1, -1,-1, 1},
+                                              { 0,-1,-1,  0,-1,-1,  0,-1,-1}};
+      int global_cell_ids_src[4] = {0,1,2,3};
+      unsigned cell_is_on_rank_src[2][4] = {{-1, 1,-1, 1},
+                                            { 0,-1, 0,-1}};
 
-         yac_init_subdomain_unstruct(&subdomain_src[0], grid_src[0], comm_named_src[0],
-                                     global_corner_ids_src, corner_is_on_rank_src[0],
-                                     global_cell_ids_src, cell_is_on_rank_src[0],
-                                     NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain_src[0], grid_src[0], comm_named_src[0],
+                                  global_corner_ids_src, corner_is_on_rank_src[0],
+                                  global_cell_ids_src, cell_is_on_rank_src[0],
+                                  NULL, NULL);
 
-         yac_init_subdomain_unstruct(&subdomain_src[1], grid_src[1], comm_named_src[1],
-                                     global_corner_ids_src, corner_is_on_rank_src[1],
-                                     global_cell_ids_src, cell_is_on_rank_src[1],
-                                     NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain_src[1], grid_src[1], comm_named_src[1],
+                                  global_corner_ids_src, corner_is_on_rank_src[1],
+                                  global_cell_ids_src, cell_is_on_rank_src[1],
+                                  NULL, NULL);
 
-         struct domain l_domain_src[2];
+      struct domain l_domain_src[2];
 
-         struct subdomain * blocks_src[2] = {&subdomain_src[0],&subdomain_src[1]};
+      struct subdomain * blocks_src[2] = {&subdomain_src[0],&subdomain_src[1]};
 
-         yac_init_domain(&l_domain_src[0], comm_named_src[0], &blocks_src[0], 1, "domain_src");
-         yac_init_domain(&l_domain_src[1], comm_named_src[1], &blocks_src[1], 1, "domain_src");
+      yac_init_domain(&l_domain_src[0], comm_named_src[0], &blocks_src[0], 1, "domain_src");
+      yac_init_domain(&l_domain_src[1], comm_named_src[1], &blocks_src[1], 1, "domain_src");
 
-         // define a domain on the target
+      // define a domain on the target
 
-         struct grid * grid_tgt;
-         unsigned num_cells_tgt[2] = {1,1};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[5] = {-0.5,0.5};
-         double coordinates_y_tgt[3] = {-0.5,0.5};
+      struct grid * grid_tgt;
+      unsigned num_cells_tgt[2] = {1,1};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[5] = {-0.5,0.5};
+      double coordinates_y_tgt[3] = {-0.5,0.5};
 
-         for ( unsigned i = 0; i < 2; ++i ) {
-            coordinates_x_tgt[i] *= rad;
-            coordinates_y_tgt[i] *= rad;
-         }
+      for ( unsigned i = 0; i < 2; ++i ) {
+         coordinates_x_tgt[i] *= rad;
+         coordinates_y_tgt[i] *= rad;
+      }
 
-         grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
-                                       num_cells_tgt, cyclic_tgt);
+      grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                    num_cells_tgt, cyclic_tgt);
 
-         struct subdomain subdomain_tgt;
+      struct subdomain subdomain_tgt;
 
-         int global_corner_ids_tgt[4] = {0,1,2,3};
-         unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
-         int global_cell_ids_tgt[1] = {0};
-         unsigned cell_is_on_rank_tgt[1] = {-1};
+      int global_corner_ids_tgt[4] = {0,1,2,3};
+      unsigned corner_is_on_rank_tgt[4] = {-1,-1,-1,-1};
+      int global_cell_ids_tgt[1] = {0};
+      unsigned cell_is_on_rank_tgt[1] = {-1};
 
-         yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
-                                     global_corner_ids_tgt, corner_is_on_rank_tgt,
-                                     global_cell_ids_tgt, cell_is_on_rank_tgt,
-                                     NULL, NULL);
+      yac_init_subdomain_unstruct(&subdomain_tgt, grid_tgt, comm_named_tgt,
+                                  global_corner_ids_tgt, corner_is_on_rank_tgt,
+                                  global_cell_ids_tgt, cell_is_on_rank_tgt,
+                                  NULL, NULL);
 
-         struct domain l_domain_tgt;
+      struct domain l_domain_tgt;
 
-         struct subdomain * blocks_tgt = {&subdomain_tgt};
+      struct subdomain * blocks_tgt = {&subdomain_tgt};
 
-         yac_init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
+      yac_init_domain(&l_domain_tgt, comm_named_tgt, &blocks_tgt, 1, "domain_tgt");
 
-         // finish domain definition
-         yac_enddef_domain(&l_domain_src[0]);
-         yac_enddef_domain(&l_domain_src[1]);
-         yac_enddef_domain(&l_domain_tgt);
+      // finish domain definition
+      yac_enddef_domain(&l_domain_src[0]);
+      yac_enddef_domain(&l_domain_src[1]);
+      yac_enddef_domain(&l_domain_tgt);
 
-         //-------------------------------------
-         // init global search on both processes
-         //-------------------------------------
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
 
-         struct global_search * search[3];
+      struct global_search * search[3];
 
-         search[0] = yac_global_search_new(&l_domain_src[0], "domain_tgt", comm_src[0],
-                                           1,0, "component_src", "component_tgt");
-         search[1] = yac_global_search_new(&l_domain_src[1], "domain_tgt", comm_src[1],
-                                           1,0, "component_src", "component_tgt");
-         search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
-                                           0,1, "component_tgt", "component_src");
+      search[0] = yac_global_search_new(&l_domain_src[0], "domain_tgt", comm_src[0],
+                                        1,0, "component_src", "component_tgt");
+      search[1] = yac_global_search_new(&l_domain_src[1], "domain_tgt", comm_src[1],
+                                        1,0, "component_src", "component_tgt");
+      search[2] = yac_global_search_new(&l_domain_tgt, "domain_src", comm_tgt,
+                                        0,1, "component_tgt", "component_src");
 
-         //---------------------------------------
-         // finish initialisation of global search
-         //---------------------------------------
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
 
-         yac_enddef_global_search(search[0]);
-         yac_enddef_global_search(search[1]);
-         yac_enddef_global_search(search[2]);
+      yac_enddef_global_search(search[0]);
+      yac_enddef_global_search(search[1]);
+      yac_enddef_global_search(search[2]);
 
       //---------------------------------
       // initialise points on source side
@@ -631,123 +631,123 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
-         // define domains on source
+      // define domains on source
 
-         struct grid * grid_src[NUM_SRC];
-         unsigned num_cells_src[NUM_SRC][2] = {{2,3}, {3,3}, {2,3}};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_x_src[NUM_SRC][4] = {{-1.5,-0.5,0.5},
-                                                 {-1.5,-0.5,0.5,1.5},
-                                                 {-0.5,0.5,1.5}};
-         double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{2,3}, {3,3}, {2,3}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[NUM_SRC][4] = {{-1.5,-0.5,0.5},
+                                              {-1.5,-0.5,0.5,1.5},
+                                              {-0.5,0.5,1.5}};
+      double coordinates_y_src[4] = {-1.5,-0.5,0.5,1.5};
 
-         for ( unsigned j = 0; j < NUM_SRC; ++j )
-            for ( unsigned i = 0; i < 4; ++i )
-               coordinates_x_src[j][i] *= rad;
-
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
-            coordinates_y_src[i] *= rad;
+            coordinates_x_src[j][i] *= rad;
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i], coordinates_y_src,
-                                             num_cells_src[i], cyclic_src);
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_y_src[i] *= rad;
 
-         struct subdomain subdomain_src[NUM_SRC];
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i], coordinates_y_src,
+                                          num_cells_src[i], cyclic_src);
 
-         int global_corner_ids_src[NUM_SRC][16] = {{0,1,2, 4,5,6, 8,9,10, 12,13,14},
-                                                   {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
-                                                   {1,2,3, 5,6,7, 9,10,11, 13,14,15}};
-         unsigned corner_is_on_rank_src[NUM_SRC][16] = {{-1,-1,1, -1,-1,1, -1,-1,1, -1,-1,1},
-                                                        {0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2},
-                                                        {1,-1,-1, 1,-1,-1, 1,-1,-1, 1,-1,-1}};
-         int global_cell_ids_src[NUM_SRC][9] = {{0,1,3,4,6,7},
-                                                {0,1,2,3,4,5,6,7,8},
-                                                {1,2,4,5,7,8}};
-         unsigned cell_is_on_rank_src[NUM_SRC][9] = {{-1,1,-1,1,-1,1},
-                                                     {0,-1,2,0,-1,2,0,-1,2},
-                                                     {1,-1,1,-1,1,-1}};
+      struct subdomain subdomain_src[NUM_SRC];
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
-                                        global_corner_ids_src[i], corner_is_on_rank_src[i],
-                                        global_cell_ids_src[i], cell_is_on_rank_src[i],
-                                        NULL, NULL);
+      int global_corner_ids_src[NUM_SRC][16] = {{0,1,2, 4,5,6, 8,9,10, 12,13,14},
+                                                {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                                {1,2,3, 5,6,7, 9,10,11, 13,14,15}};
+      unsigned corner_is_on_rank_src[NUM_SRC][16] = {{-1,-1,1, -1,-1,1, -1,-1,1, -1,-1,1},
+                                                     {0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2, 0,-1,-1,2},
+                                                     {1,-1,-1, 1,-1,-1, 1,-1,-1, 1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][9] = {{0,1,3,4,6,7},
+                                             {0,1,2,3,4,5,6,7,8},
+                                             {1,2,4,5,7,8}};
+      unsigned cell_is_on_rank_src[NUM_SRC][9] = {{-1,1,-1,1,-1,1},
+                                                  {0,-1,2,0,-1,2,0,-1,2},
+                                                  {1,-1,1,-1,1,-1}};
 
-         struct domain l_domain_src[NUM_SRC];
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                     global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                     global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                     NULL, NULL);
 
-         struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
-                                                   &subdomain_src[1],
-                                                   &subdomain_src[2]};
+      struct domain l_domain_src[NUM_SRC];
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
 
-         // define a domain on the target
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
-         struct grid * grid_tgt[NUM_TGT];
-         unsigned num_cells_tgt[2] = {2,2};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[3] = {-1,0,1};
-         double coordinates_y_tgt[3] = {-1,0,1};
+      // define a domain on the target
 
-         for ( unsigned i = 0; i < 3; ++i ) {
-            coordinates_x_tgt[i] *= rad;
-            coordinates_y_tgt[i] *= rad;
-         }
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {2,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[3] = {-1,0,1};
+      double coordinates_y_tgt[3] = {-1,0,1};
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
-                                             num_cells_tgt, cyclic_tgt);
+      for ( unsigned i = 0; i < 3; ++i ) {
+         coordinates_x_tgt[i] *= rad;
+         coordinates_y_tgt[i] *= rad;
+      }
 
-         struct subdomain subdomain_tgt[NUM_TGT];
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
+                                          num_cells_tgt, cyclic_tgt);
 
-         int global_corner_ids_tgt[9] = {0,1,2,3,4,5,6,7,8};
-         unsigned corner_is_on_rank_tgt[NUM_TGT][9] = {{-1,-1,-1, -1,-1,-1, 1,1,1},
-                                                       {0,0,0, -1,-1,-1, -1,-1,-1}};
-         int global_cell_ids_tgt[4] = {0,1,2,3};
-         unsigned cell_is_on_rank_tgt[NUM_TGT][4] = {{-1,-1,1,1},{0,0,-1,-1}};
+      struct subdomain subdomain_tgt[NUM_TGT];
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
-                                        global_corner_ids_tgt, corner_is_on_rank_tgt[i],
-                                        global_cell_ids_tgt, cell_is_on_rank_tgt[i],
-                                        NULL, NULL);
+      int global_corner_ids_tgt[9] = {0,1,2,3,4,5,6,7,8};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][9] = {{-1,-1,-1, -1,-1,-1, 1,1,1},
+                                                    {0,0,0, -1,-1,-1, -1,-1,-1}};
+      int global_cell_ids_tgt[4] = {0,1,2,3};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][4] = {{-1,-1,1,1},{0,0,-1,-1}};
 
-         struct domain l_domain_tgt[NUM_TGT];
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                     global_corner_ids_tgt, corner_is_on_rank_tgt[i],
+                                     global_cell_ids_tgt, cell_is_on_rank_tgt[i],
+                                     NULL, NULL);
 
-         struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
-                                                   &subdomain_tgt[1]};
+      struct domain l_domain_tgt[NUM_TGT];
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
 
-         // finish domain definition
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_enddef_domain(&l_domain_src[i]);
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_enddef_domain(&l_domain_tgt[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
-         //-------------------------------------
-         // init global search on both processes
-         //-------------------------------------
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_enddef_domain(&l_domain_tgt[i]);
 
-         struct global_search * search[NUM_SRC + NUM_TGT];
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            search[i] =
-              yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
-                                    1,0, "component_src", "component_tgt");
-         for (int i = 0; i < NUM_TGT; ++i)
-            search[NUM_SRC + i] =
-              yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
-                                    0,1, "component_tgt", "component_src");
+      struct global_search * search[NUM_SRC + NUM_TGT];
 
-         //---------------------------------------
-         // finish initialisation of global search
-         //---------------------------------------
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] =
+           yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                 1,0, "component_src", "component_tgt");
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] =
+           yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
+                                 0,1, "component_tgt", "component_src");
 
-         for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-            yac_enddef_global_search(search[i]);
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
 
       //---------------------------------
       // initialise points on source side
@@ -984,129 +984,129 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
-         // define domains on source
+      // define domains on source
 
-         struct grid * grid_src[NUM_SRC];
-         unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
-         double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
-                                                 {0.0,1.0,2.0,3.0,4.0},
-                                                 {2.0,3.0,4.0}};
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
+      double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
+                                              {0.0,1.0,2.0,3.0,4.0},
+                                              {2.0,3.0,4.0}};
 
-         for ( unsigned i = 0; i < 5; ++i )
-            coordinates_x_src[i] *= rad;
+      for ( unsigned i = 0; i < 5; ++i )
+         coordinates_x_src[i] *= rad;
 
-         for ( unsigned j = 0; j < NUM_SRC; ++j )
-            for ( unsigned i = 0; i < 4; ++i )
-            coordinates_y_src[j][i] *= rad;
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            grid_src[i] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
-                                             num_cells_src[i], cyclic_src);
-
-         struct subdomain subdomain_src[NUM_SRC];
-
-         int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
-                                                   {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
-                                                   {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
-         unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
-                                                        {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
-                                                        {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
-         int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
-                                                 {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
-                                                 {8,9,10,11, 12,13,14,15}};
-         unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
-                                                      {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
-                                                      {1,1,1,1, -1,-1,-1,-1}};
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
-                                        global_corner_ids_src[i], corner_is_on_rank_src[i],
-                                        global_cell_ids_src[i], cell_is_on_rank_src[i],
-                                        NULL, NULL);
-
-         struct domain l_domain_src[NUM_SRC];
-
-         struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
-                                                   &subdomain_src[1],
-                                                   &subdomain_src[2]};
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
-
-         // define a domain on the target
-
-         struct grid * grid_tgt[NUM_TGT];
-         unsigned num_cells_tgt[2] = {3,2};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
-         double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
-
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
-            coordinates_x_tgt[i] *= rad;
+         coordinates_y_src[j][i] *= rad;
 
-         for ( unsigned i = 0; i < 3; ++i )
-            for ( unsigned j = 0; j < NUM_TGT; ++j )
-               coordinates_y_tgt[j][i] *= rad;
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
+                                          num_cells_src[i], cyclic_src);
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt,
-                                             coordinates_y_tgt[i],
-                                             num_cells_tgt, cyclic_tgt);
+      struct subdomain subdomain_src[NUM_SRC];
 
-         struct subdomain subdomain_tgt[NUM_TGT];
+      int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
+                                                {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
+                                                {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
+      unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
+                                                     {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
+                                                     {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
+                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                              {8,9,10,11, 12,13,14,15}};
+      unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
+                                                   {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
+                                                   {1,1,1,1, -1,-1,-1,-1}};
 
-         int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
-                                                   {4,5,6,7,8,9,10,11,12,13,14,15}};
-         unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
-                                                        {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
-         int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
-                                                {3,4,5,6,7,8}};
-         unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
-                                                     {0,-1,-1, -1,-1,-1}};
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                     global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                     global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                     NULL, NULL);
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
-                                        global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
-                                        global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
-                                        NULL, NULL);
+      struct domain l_domain_src[NUM_SRC];
 
-         struct domain l_domain_tgt[NUM_TGT];
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
 
-         struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
-                                                   &subdomain_tgt[1]};
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+      // define a domain on the target
 
-         // finish domain definition
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_enddef_domain(&l_domain_src[i]);
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_enddef_domain(&l_domain_tgt[i]);
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {3,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
+      double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
 
-         //-------------------------------------
-         // init global search on both processes
-         //-------------------------------------
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_x_tgt[i] *= rad;
 
-         struct global_search * search[NUM_SRC + NUM_TGT];
+      for ( unsigned i = 0; i < 3; ++i )
+         for ( unsigned j = 0; j < NUM_TGT; ++j )
+            coordinates_y_tgt[j][i] *= rad;
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            search[i] =
-              yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
-                                    1,0, "component_src", "component_tgt");
-         for (int i = 0; i < NUM_TGT; ++i)
-            search[NUM_SRC + i] =
-              yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
-                                    0,1, "component_tgt", "component_src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt,
+                                          coordinates_y_tgt[i],
+                                          num_cells_tgt, cyclic_tgt);
 
-         //---------------------------------------
-         // finish initialisation of global search
-         //---------------------------------------
+      struct subdomain subdomain_tgt[NUM_TGT];
 
-         for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-            yac_enddef_global_search(search[i]);
+      int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
+                                                {4,5,6,7,8,9,10,11,12,13,14,15}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
+                                                     {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
+                                             {3,4,5,6,7,8}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
+                                                  {0,-1,-1, -1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                     global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                     global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                     NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] =
+           yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                 1,0, "component_src", "component_tgt");
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] =
+           yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
+                                 0,1, "component_tgt", "component_src");
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
 
       //---------------------------------
       // initialise points on source side
@@ -1435,129 +1435,129 @@ int main (void) {
       for (int i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
-         // define domains on source
+      // define domains on source
 
-         struct grid * grid_src[NUM_SRC];
-         unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
-         unsigned cyclic_src[2] = {0,0};
-         double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
-         double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
-                                                 {0.0,1.0,2.0,3.0,4.0},
-                                                 {2.0,3.0,4.0}};
+      struct grid * grid_src[NUM_SRC];
+      unsigned num_cells_src[NUM_SRC][2] = {{4,2}, {4,4}, {4,2}};
+      unsigned cyclic_src[2] = {0,0};
+      double coordinates_x_src[5] = {0.0,1.0,2.0,3.0,4.0};
+      double coordinates_y_src[NUM_SRC][5] = {{0.0,1.0,2.0},
+                                              {0.0,1.0,2.0,3.0,4.0},
+                                              {2.0,3.0,4.0}};
 
-         for ( unsigned i = 0; i < 5; ++i )
-            coordinates_x_src[i] *= rad;
+      for ( unsigned i = 0; i < 5; ++i )
+         coordinates_x_src[i] *= rad;
 
-         for ( unsigned j = 0; j < NUM_SRC; ++j )
-            for ( unsigned i = 0; i < 4; ++i )
-            coordinates_y_src[j][i] *= rad;
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            grid_src[i] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
-                                             num_cells_src[i], cyclic_src);
-
-         struct subdomain subdomain_src[NUM_SRC];
-
-         int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
-                                                   {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
-                                                   {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
-         unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
-                                                        {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
-                                                        {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
-         int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
-                                                 {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
-                                                 {8,9,10,11, 12,13,14,15}};
-         unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
-                                                      {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
-                                                      {1,1,1,1, -1,-1,-1,-1}};
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
-                                        global_corner_ids_src[i], corner_is_on_rank_src[i],
-                                        global_cell_ids_src[i], cell_is_on_rank_src[i],
-                                        NULL, NULL);
-
-         struct domain l_domain_src[NUM_SRC];
-
-         struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
-                                                   &subdomain_src[1],
-                                                   &subdomain_src[2]};
-
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
-
-         // define a domain on the target
-
-         struct grid * grid_tgt[NUM_TGT];
-         unsigned num_cells_tgt[2] = {3,2};
-         unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
-         double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
-
+      for ( unsigned j = 0; j < NUM_SRC; ++j )
          for ( unsigned i = 0; i < 4; ++i )
-            coordinates_x_tgt[i] *= rad;
+         coordinates_y_src[j][i] *= rad;
 
-         for ( unsigned i = 0; i < 3; ++i )
-            for ( unsigned j = 0; j < NUM_TGT; ++j )
-               coordinates_y_tgt[j][i] *= rad;
+      for (int i = 0; i < NUM_SRC; ++i)
+         grid_src[i] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
+                                          num_cells_src[i], cyclic_src);
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt,
-                                             coordinates_y_tgt[i],
-                                             num_cells_tgt, cyclic_tgt);
+      struct subdomain subdomain_src[NUM_SRC];
 
-         struct subdomain subdomain_tgt[NUM_TGT];
+      int global_corner_ids_src[NUM_SRC][25] = {{0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14},
+                                                {0,1,2,3,4, 5,6,7,8,9, 10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24},
+                                                {10,11,12,13,14, 15,16,17,18,19, 20,21,22,23,24}};
+      unsigned corner_is_on_rank_src[NUM_SRC][25] = {{-1,-1,-1,-1, -1,-1,-1,-1,-1, 1,1,1,1,1},
+                                                     {0,0,0,0,0, 0,0,0,0,0, -1,-1,-1,-1,-1, 2,2,2,2,2, 2,2,2,2,2},
+                                                     {1,1,1,1,1, -1,-1,-1,-1,-1, -1,-1,-1,-1,-1}};
+      int global_cell_ids_src[NUM_SRC][16] = {{0,1,2,3, 4,5,6,7},
+                                              {0,1,2,3, 4,5,6,7, 8,9,10,11, 12,13,14,15},
+                                              {8,9,10,11, 12,13,14,15}};
+      unsigned cell_is_on_rank_src[NUM_SRC][16] = {{-1,-1,-1,-1, 1,1,1,1},
+                                                   {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
+                                                   {1,1,1,1, -1,-1,-1,-1}};
 
-         int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
-                                                   {4,5,6,7,8,9,10,11,12,13,14,15}};
-         unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
-                                                        {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
-         int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
-                                                {3,4,5,6,7,8}};
-         unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
-                                                     {0,-1,-1, -1,-1,-1}};
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
+                                     global_corner_ids_src[i], corner_is_on_rank_src[i],
+                                     global_cell_ids_src[i], cell_is_on_rank_src[i],
+                                     NULL, NULL);
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
-                                        global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
-                                        global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
-                                        NULL, NULL);
+      struct domain l_domain_src[NUM_SRC];
 
-         struct domain l_domain_tgt[NUM_TGT];
+      struct subdomain * blocks_src[NUM_SRC] = {&subdomain_src[0],
+                                                &subdomain_src[1],
+                                                &subdomain_src[2]};
 
-         struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
-                                                   &subdomain_tgt[1]};
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+      // define a domain on the target
 
-         // finish domain definition
-         for (int i = 0; i < NUM_SRC; ++i)
-            yac_enddef_domain(&l_domain_src[i]);
-         for (int i = 0; i < NUM_TGT; ++i)
-            yac_enddef_domain(&l_domain_tgt[i]);
+      struct grid * grid_tgt[NUM_TGT];
+      unsigned num_cells_tgt[2] = {3,2};
+      unsigned cyclic_tgt[2] = {0,0};
+      double coordinates_x_tgt[4] = {0.5,1.5,2.5,3.5};
+      double coordinates_y_tgt[2][3] = {{0.5,1.5,2.5}, {1.5,2.5,3.5}};
 
-         //-------------------------------------
-         // init global search on both processes
-         //-------------------------------------
+      for ( unsigned i = 0; i < 4; ++i )
+         coordinates_x_tgt[i] *= rad;
 
-         struct global_search * search[NUM_SRC + NUM_TGT];
+      for ( unsigned i = 0; i < 3; ++i )
+         for ( unsigned j = 0; j < NUM_TGT; ++j )
+            coordinates_y_tgt[j][i] *= rad;
 
-         for (int i = 0; i < NUM_SRC; ++i)
-            search[i] =
-              yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
-                                    1,0, "component_src", "component_tgt");
-         for (int i = 0; i < NUM_TGT; ++i)
-            search[NUM_SRC + i] =
-              yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
-                                    0,1, "component_tgt", "component_src");
+      for (int i = 0; i < NUM_TGT; ++i)
+         grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt,
+                                          coordinates_y_tgt[i],
+                                          num_cells_tgt, cyclic_tgt);
 
-         //---------------------------------------
-         // finish initialisation of global search
-         //---------------------------------------
+      struct subdomain subdomain_tgt[NUM_TGT];
 
-         for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
-            yac_enddef_global_search(search[i]);
+      int global_corner_ids_tgt[NUM_TGT][12] = {{0,1,2,3,4,5,6,7,8,9,10,11},
+                                                {4,5,6,7,8,9,10,11,12,13,14,15}};
+      unsigned corner_is_on_rank_tgt[NUM_TGT][12] = {{-1,-1,-1,-1, -1,-1,-1,-1, 1,1,1,1},
+                                                     {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1}};
+      int global_cell_ids_tgt[NUM_TGT][6] = {{0,1,2,3,4,5},
+                                             {3,4,5,6,7,8}};
+      unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
+                                                  {0,-1,-1, -1,-1,-1}};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
+                                     global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
+                                     global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
+                                     NULL, NULL);
+
+      struct domain l_domain_tgt[NUM_TGT];
+
+      struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
+                                                &subdomain_tgt[1]};
+
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
+
+      // finish domain definition
+      for (int i = 0; i < NUM_SRC; ++i)
+         yac_enddef_domain(&l_domain_src[i]);
+      for (int i = 0; i < NUM_TGT; ++i)
+         yac_enddef_domain(&l_domain_tgt[i]);
+
+      //-------------------------------------
+      // init global search on both processes
+      //-------------------------------------
+
+      struct global_search * search[NUM_SRC + NUM_TGT];
+
+      for (int i = 0; i < NUM_SRC; ++i)
+         search[i] =
+           yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
+                                 1,0, "component_src", "component_tgt");
+      for (int i = 0; i < NUM_TGT; ++i)
+         search[NUM_SRC + i] =
+           yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
+                                 0,1, "component_tgt", "component_src");
+
+      //---------------------------------------
+      // finish initialisation of global search
+      //---------------------------------------
+
+      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+         yac_enddef_global_search(search[i]);
 
       //---------------------------------
       // initialise points on source side
