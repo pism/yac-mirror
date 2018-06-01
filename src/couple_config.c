@@ -1899,7 +1899,7 @@ compare_field_interpolation_config_idxs(const void * a, const void * b) {
     * t_b = (struct transient_field_interpolation_config_idx *)b;
 
   if (t_a->num_field_interpolation_config_idxs !=
-      t_a->num_field_interpolation_config_idxs)
+      t_b->num_field_interpolation_config_idxs)
     yac_internal_abort_message("ERROR: internal error in "
                                "compare_field_interpolation_config_idxs\n",
                                __FILE__, __LINE__);
