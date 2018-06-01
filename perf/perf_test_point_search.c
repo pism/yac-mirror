@@ -34,23 +34,24 @@ struct grid * generate_grid(double offset[2], double range[2][2],
 
 int main (void) {
 
-   struct grid * big_grid_a, * big_grid_b, * small_grid_a, * small_grid_b;
+   struct grid * big_grid_a, * big_grid_b;
+   // struct grid * small_grid_a, * small_grid_b;
 
    unsigned num_cells_big[2] = {1024,1024};
-   unsigned num_cells_small[2] = {128,128};
+   // unsigned num_cells_small[2] = {128,128};
    unsigned cyclic[2] = {0,0};
 
    double offset_big_a[2] = {0,0};
    double offset_big_b[2] = {0.3,0.15};
-   double offset_small_a[2] = {0,0};
-   double offset_small_b[2] = {2.5,1.2};
+   // double offset_small_a[2] = {0,0};
+   // double offset_small_b[2] = {2.5,1.2};
 
    double range[2][2] = {{-180,180},{-80,80}};
 
    big_grid_a =   generate_grid(offset_big_a,   range, num_cells_big,   cyclic);
    big_grid_b =   generate_grid(offset_big_b,   range, num_cells_big,   cyclic);
-   small_grid_a = generate_grid(offset_small_a, range, num_cells_small, cyclic);
-   small_grid_b = generate_grid(offset_small_b, range, num_cells_small, cyclic);
+   // small_grid_a = generate_grid(offset_small_a, range, num_cells_small, cyclic);
+   // small_grid_b = generate_grid(offset_small_b, range, num_cells_small, cyclic);
 
    {
       struct grid_search * search;

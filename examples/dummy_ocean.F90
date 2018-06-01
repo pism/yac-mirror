@@ -34,8 +34,6 @@ PROGRAM dummy_ocean
   CHARACTER(LEN=max_char_length) :: grid_name
   CHARACTER(LEN=max_char_length) :: comp_name
 
-  CHARACTER(LEN=max_char_length) :: version
-
   INTEGER :: i, info, ierror
   INTEGER :: comp_id
   INTEGER :: comp_ids(1)

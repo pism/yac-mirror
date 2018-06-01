@@ -650,9 +650,6 @@ void parse_arguments(int argc, char ** argv,
   char * tgt_arg = NULL;
 
   int opt;
-  int digit_optind = 0;
-  int aopt = 0, bopt = 0;
-  char *copt = 0, *dopt = 0;
   while ((opt = getopt(argc, argv, "?S:T:s:t:w:o:")) != -1) {
     switch (opt) {
     case 'S':

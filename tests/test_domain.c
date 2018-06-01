@@ -1048,7 +1048,6 @@ int main (void) {
          }
 
          { // pack only a part of the domain, which is associated to both subdomains
-            int global_cell_ids[4] = {1,2,5,6};
             double * dble_buf;
             int * int_buf;
             unsigned dble_buf_size, int_buf_size;

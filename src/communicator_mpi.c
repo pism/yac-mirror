@@ -1044,8 +1044,6 @@ static void comm_bsend_mpi(void const * send_buffer, unsigned count,
                            enum yac_comm_data_type data_type, unsigned dest,
                            unsigned tag, struct communicator * comm) {
 
-   struct mpi_communicator * mpi_comm = (struct mpi_communicator *)comm;
-
    size_t buffer_size = (size_t)count * (size_t)get_data_type_size(data_type);
 
    unsigned buffer_idx = get_bsend_buffer(buffer_size);

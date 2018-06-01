@@ -388,8 +388,8 @@ void test_cirumscribe_circle(struct grid_cell cell,
 
 unsigned point_in_circle(double point[3], struct bounding_circle circle) {
 
-   double const tol = 1.0e-12;
-   double const pi = 3.14159265358979323846;
+   // double const tol = 1.0e-12;
+   // double const pi = 3.14159265358979323846;
 
    struct sin_cos_angle inc_angle =
       sum_angles_no_check(circle.inc_angle, SIN_COS_TOL);
