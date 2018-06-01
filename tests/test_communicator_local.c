@@ -1930,6 +1930,9 @@ void reduce_callback(struct communicator * comm,
           if (buffer_byte[i] != ref_buffer_byte[i])
             PUT_ERR("error in message.buffer\n");
           break;
+        default:
+          PUT_ERR("invalid message type\n");
+          break;
       };
   }
 }
@@ -1970,6 +1973,9 @@ void allreduce_callback(struct communicator * comm,
       count = ((char*)(orig_data))[1];
       type = ((char*)(orig_data))[2];
       break;
+    default:
+      PUT_ERR("error in message.type\n");
+      break;
   };
 
   if (count != message.count)
@@ -1995,6 +2001,9 @@ void allreduce_callback(struct communicator * comm,
       case (COMM_BYTE):
         if (buffer_byte[i] != ref_buffer_byte[i])
           PUT_ERR("error in message.buffer\n");
+        break;
+      default:
+        PUT_ERR("error in message.type\n");
         break;
     };
 
