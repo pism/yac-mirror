@@ -50,9 +50,9 @@ program test_init_finalize
 #ifdef VERBOSE
   integer  :: npes, mype
 #endif
+#ifdef VERBOSE
 #ifdef USE_MPI
   integer  :: ierror
-#ifdef VERBOSE
   integer  :: local_communicator
 #endif
 #endif
