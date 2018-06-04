@@ -37,6 +37,17 @@
 #include "grid.h"
 #include "grid_reg2d.h"
 
+#include <string.h>
+
+#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+
+void * to_pointer(void * data, size_t size_data) {
+
+  void * ret_value = malloc(size_data);
+  memcpy(ret_value, data, size_data);
+  return ret_value;
+}
+
 int main (void) {
 
    //---------------
@@ -51,11 +62,11 @@ int main (void) {
    unsigned num_cells[2] = {2,2};
    unsigned cyclic[2] = {0,0};
 
-   struct dep_list inital_src_to_tgt;
+   struct dep_list initial_src_to_tgt;
    struct dep_list src_to_tgt;
 
-   unsigned inital_num_deps_per_element[4] = {1,1,1,1};
-   unsigned inital_dependencies[4] = {0,0,0,0};
+   unsigned initial_num_deps_per_element[4] = {1,1,1,1};
+   unsigned initial_dependencies[4] = {0,0,0,0};
 
    unsigned ref_num_overlap_per_cell[4] = {1,2,2,4};
    unsigned ref_overlaps[4][4] = {{0,-1,-1,-1},
@@ -71,17 +82,17 @@ int main (void) {
    reg_src_grid = yac_reg2d_grid_new(coordinates_x[0], coordinates_y[0], num_cells, cyclic);
    reg_tgt_grid = yac_reg2d_grid_new(coordinates_x[1], coordinates_y[1], num_cells, cyclic);
 
-   // set up inital_src_to_tgt
-   yac_init_dep_list(&inital_src_to_tgt);
-   yac_set_dependencies(&inital_src_to_tgt, 4, inital_num_deps_per_element,
-                    inital_dependencies);
+   // set up initial_src_to_tgt
+   yac_init_dep_list(&initial_src_to_tgt);
+   yac_set_dependencies(&initial_src_to_tgt, 4, TO_POINTER(initial_num_deps_per_element),
+                    TO_POINTER(initial_dependencies));
 
    //---------------
    // testing
    //---------------
 
    yac_find_overlapping_cells(reg_src_grid, reg_tgt_grid,
-                              inital_src_to_tgt, &src_to_tgt);
+                              initial_src_to_tgt, &src_to_tgt);
 
    if (src_to_tgt.num_elements != 4)
       PUT_ERR("wrong number of elements in src_to_tgt\n")
@@ -106,6 +117,7 @@ int main (void) {
    }
 
    yac_free_dep_list(&src_to_tgt);
+   yac_free_dep_list(&initial_src_to_tgt);
    yac_delete_grid(reg_src_grid);
    yac_delete_grid(reg_tgt_grid);
 

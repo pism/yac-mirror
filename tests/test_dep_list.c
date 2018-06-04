@@ -36,6 +36,16 @@
 
 #include "tests.h"
 #include "dep_list.h"
+#include <string.h>
+
+#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+
+void * to_pointer(void * data, size_t size_data) {
+
+  void * ret_value = malloc(size_data);
+  memcpy(ret_value, data, size_data);
+  return ret_value;
+}
 
 int main (void) {
 
@@ -54,7 +64,7 @@ int main (void) {
    // test initialisation of dependency list
    yac_init_dep_list(&list);
 
-   yac_set_dependencies(&list, num_elements, num_deps_per_element, dependencies);
+   yac_set_dependencies(&list, num_elements, TO_POINTER(num_deps_per_element), TO_POINTER(dependencies));
 
    //---------------
    // testing
@@ -314,6 +324,8 @@ int main (void) {
       yac_free_dep_list(unpacked_list+1);
       free(buf);
    }
+
+   yac_free_dep_list(&list);
 
    return TEST_EXIT_CODE;
 }

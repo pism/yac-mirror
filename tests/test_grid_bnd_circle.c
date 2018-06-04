@@ -34,12 +34,22 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <math.h>
 #include "tests.h"
 #include "geometry.h"
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
+
+#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+
+void * to_pointer(void * data, size_t size_data) {
+
+  void * ret_value = malloc(size_data);
+  memcpy(ret_value, data, size_data);
+  return ret_value;
+}
 
 // tests whether all corners of grid are withing the bouding circle
 void test_circle(struct grid * grid, struct bounding_circle circle);
@@ -95,8 +105,8 @@ int main (void) {
       for (unsigned i = 0; i < 9; ++i) coord_y[i] *= rad;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                           cell_to_corner_dep);
+      yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+                           TO_POINTER(cell_to_corner_dep));
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -113,6 +123,7 @@ int main (void) {
       // cleanup
       //---------------
       yac_delete_grid(grid);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    { // test ring around the globe on the equator (1x8 unstructured grid around the equator)
@@ -133,8 +144,8 @@ int main (void) {
       for (unsigned i = 0; i < 16; ++i) coord_y[i] *= rad;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, num_corners_per_cell,
-                           cell_to_corner_dep);
+      yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
+                           TO_POINTER(cell_to_corner_dep));
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -151,6 +162,7 @@ int main (void) {
       // cleanup
       //---------------
       yac_delete_grid(grid);
+      yac_free_dep_list(&cell_to_vertex);
    }
 
    return TEST_EXIT_CODE;

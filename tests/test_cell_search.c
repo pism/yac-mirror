@@ -45,6 +45,15 @@
 #include "grid_unstruct.h"
 #include "ensure_array_size.h"
 
+#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+
+void * to_pointer(void * data, size_t size_data) {
+
+  void * ret_value = malloc(size_data);
+  memcpy(ret_value, data, size_data);
+  return ret_value;
+}
+
 typedef struct grid_search * (*grid_search_constructor)(struct grid *);
 
 void check_dep_lists(struct dep_list * lists);
@@ -81,13 +90,13 @@ int main (void) {
 
       // set up grid data
       yac_init_dep_list(&cell_to_vertex_a);
-      yac_set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+      yac_set_dependencies(&cell_to_vertex_a, 4, TO_POINTER(num_corners_per_cell), TO_POINTER(cell_vertices));
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
       yac_init_dep_list(&cell_to_vertex_b);
-      yac_set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+      yac_set_dependencies(&cell_to_vertex_b, 4, TO_POINTER(num_corners_per_cell), TO_POINTER(cell_vertices));
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -151,6 +160,8 @@ int main (void) {
 
       yac_delete_grid(grid_data_a);
       yac_delete_grid(grid_data_b);
+      yac_free_dep_list(&cell_to_vertex_a);
+      yac_free_dep_list(&cell_to_vertex_b);
    }
 
    {
@@ -178,13 +189,13 @@ int main (void) {
 
       // set up grid data
       yac_init_dep_list(&cell_to_vertex_a);
-      yac_set_dependencies(&cell_to_vertex_a, 4, num_corners_per_cell, cell_vertices);
+      yac_set_dependencies(&cell_to_vertex_a, 4, TO_POINTER(num_corners_per_cell), TO_POINTER(cell_vertices));
 
       grid_data_a = yac_unstruct_grid_new(vertex_coordinates_x[0], vertex_coordinates_y[0], 
                                           9, cell_to_vertex_a);
 
       yac_init_dep_list(&cell_to_vertex_b);
-      yac_set_dependencies(&cell_to_vertex_b, 4, num_corners_per_cell, cell_vertices);
+      yac_set_dependencies(&cell_to_vertex_b, 4, TO_POINTER(num_corners_per_cell), TO_POINTER(cell_vertices));
 
       grid_data_b = yac_unstruct_grid_new(vertex_coordinates_x[1], vertex_coordinates_y[1], 
                                           9, cell_to_vertex_b);
@@ -240,6 +251,8 @@ int main (void) {
 
       yac_delete_grid(grid_data_a);
       yac_delete_grid(grid_data_b);
+      yac_free_dep_list(&cell_to_vertex_a);
+      yac_free_dep_list(&cell_to_vertex_b);
    }
 
    { // test cell search for cyclic grids
