@@ -43,16 +43,16 @@ int main (void) {
   enum yac_edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
                                       GREAT_CIRCLE, GREAT_CIRCLE};
 
-  struct grid_cell Pentagon = {.coordinates_x = NULL,
-                               .coordinates_y = NULL,
+  struct grid_cell Pentagon = {.coordinates_x = (double[]) {10.0*rad, 11.0*rad, 11.5*rad, 10.5*rad,  9.5*rad},
+                               .coordinates_y = (double[]) {32.0*rad, 32.0*rad, 30.0*rad, 31.0*rad, 30.0*rad},
                                .coordinates_xyz = (double[]){-1,-1,-1,-1,-1,
                                                              -1,-1,-1,-1,-1,
                                                              -1,-1,-1,-1,-1},
                                .edge_type = edge_types,
                                .num_corners = 5};
 
-  struct grid_cell Triangle = {.coordinates_x = NULL,
-                               .coordinates_y = NULL,
+  struct grid_cell Triangle = {.coordinates_x = (double[]) {10.5*rad, 11.0*rad, 10.0*rad},
+                               .coordinates_y = (double[]) {31.5*rad, 29.5*rad, 29.5*rad},
                                .coordinates_xyz = (double[]){-1,-1,-1,
                                                              -1,-1,-1,
                                                              -1,-1,-1},
@@ -98,31 +98,15 @@ int main (void) {
 
     */
 
-    {
-      double coordinates_x[5] = {10.0*rad, 11.0*rad, 11.5*rad, 10.5*rad,  9.5*rad};
-      double coordinates_y[5] = {32.0*rad, 32.0*rad, 30.0*rad, 31.0*rad, 30.0*rad};
-
-       Pentagon.coordinates_x = coordinates_x;
-       Pentagon.coordinates_y = coordinates_y;
-
-       for (int i = 0; i < Pentagon.num_corners; ++i)
+    for (int i = 0; i < Pentagon.num_corners; ++i)
         LLtoXYZ(Pentagon.coordinates_x[i], Pentagon.coordinates_y[i],
                 Pentagon.coordinates_xyz+i*3);
-    }
 
     LLtoXYZ(10.5*rad, 31.5*rad, Pentagon_node_xyz);
 
-    {
-      double coordinates_x[3] = {10.5*rad, 11.0*rad, 10.0*rad};
-      double coordinates_y[3] = {31.5*rad, 29.5*rad, 29.5*rad};
-
-       Triangle.coordinates_x = coordinates_x;
-       Triangle.coordinates_y = coordinates_y;
-
-       for (int i = 0; i < Triangle.num_corners; ++i)
+    for (int i = 0; i < Triangle.num_corners; ++i)
         LLtoXYZ(Triangle.coordinates_x[i], Triangle.coordinates_y[i],
                 Triangle.coordinates_xyz+i*3);
-    }
 
     LLtoXYZ(10.5*rad, 30.0*rad, Triangle_node_xyz);
 
