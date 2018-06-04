@@ -168,6 +168,7 @@ void yac_cfinalize () {
       yac_delete_grid(list_of_subdomains[i].grid_data.grid);
     }
     free(list_of_subdomains[i].subdomain);
+    free(list_of_subdomains[i].name);
   }
   free(list_of_subdomains);
 
@@ -484,7 +485,6 @@ void yac_cconnect_subdomains ( int const comp_id,
       yac_internal_abort_message("Subdomain used for more than one domain.",
                                  __FILE__, __LINE__ );
 
-    if (i != 0) free(list_of_subdomains[subdomain_idx].name);
     list_of_subdomains[subdomain_idx].initialised = 1 == 1;
 
     yac_init_subdomain_unstruct(
@@ -514,8 +514,6 @@ void yac_cconnect_subdomains ( int const comp_id,
    **/
 
   yac_enddef_domain(domain);
-
-  free(domain_name);
 
   *domain_id = yac_pointer_to_unique_id(domain);
 
