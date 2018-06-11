@@ -39,6 +39,10 @@
 #ifndef INTERPOLATION_METHOD_HCSBB_H
 #define INTERPOLATION_METHOD_HCSBB_H
 
+ /** \example test_interpolation_method_hcsbb.c
+ * This shows how the hcsbb remapping interpolation works
+ */
+
 #include "interpolation_method.h"
 
 /**
