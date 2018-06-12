@@ -668,7 +668,7 @@ static void search_small_bnd_circle(
                 bnd_circle.base_vector[2] * node->gc_norm_vector[2];
 
    // angle < M_PI_2 + bnd_circle.inc_angle
-   if (dot > - bnd_circle.inc_angle.sin) {
+   if ((dot > - bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
 
       if (node->flags & T_IS_LEAF) {
 
@@ -687,7 +687,7 @@ static void search_small_bnd_circle(
    }
 
    // angle > M_PI_2 - bnd_circle.inc_angle
-   if (dot < bnd_circle.inc_angle.sin) {
+   if ((dot < bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
 
       if (node->flags & U_IS_LEAF) {
 
@@ -762,7 +762,7 @@ static void point_search_small_bnd_circle(
                 node->gc_norm_vector[2]*bnd_circle.base_vector[2];
 
    // angle + inc_angle >= M_PI_2
-   if (dot < bnd_circle.inc_angle.sin) {
+   if ((dot < bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
 
       if (node->flags & U_IS_LEAF) {
 
@@ -780,7 +780,7 @@ static void point_search_small_bnd_circle(
    }
 
    // angle - inc_angle < M_PI_2
-   if (dot > - bnd_circle.inc_angle.sin) {
+   if ((dot > - bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
 
       if (node->flags & T_IS_LEAF) {
 
