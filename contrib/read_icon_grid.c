@@ -791,14 +791,14 @@ struct grid * read_icon_grid (char * filename) {
 
    int nbr_vertices;
    int nbr_cells;
-   int * num_vertices_per_cell;
-   int * cell_to_vertex;
-   int * cell_mask;
+   int * num_vertices_per_cell = NULL;
+   int * cell_to_vertex = NULL;
+   int * cell_mask = NULL;
 
-   double * x_vertices;
-   double * y_vertices;
-   double * x_cells;
-   double * y_cells;
+   double * x_vertices = NULL;
+   double * y_vertices = NULL;
+   double * x_cells = NULL;
+   double * y_cells = NULL;
 
    read_icon_grid_information(filename, &nbr_vertices, &nbr_cells,
                               &num_vertices_per_cell, &cell_to_vertex, 
@@ -813,10 +813,19 @@ struct grid * read_icon_grid (char * filename) {
    struct dep_list cell_to_vertex_dep_list;
 
    yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
-                        (unsigned*)num_vertices_per_cell, (unsigned*)cell_to_vertex);
+                        (unsigned*)num_vertices_per_cell,
+                        (unsigned*)cell_to_vertex);
 
-   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                                cell_to_vertex_dep_list);
+   struct grid * tmp_grid =
+      yac_unstruct_grid_new(
+         x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
+   struct grid * grid_copy = yac_copy_grid(tmp_grid);
+   yac_delete_grid(tmp_grid);
+   yac_free_dep_list(&cell_to_vertex_dep_list);
+   free(x_vertices);
+   free(y_vertices);
+
+   return grid_copy;
 }
 
 static void open_icon_file (int *ncid, const char *filename) {
