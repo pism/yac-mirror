@@ -123,7 +123,6 @@ struct src_point_search_data {
 
   unsigned * checked_ranks; //!< ranks of all source processes that have been
                             //!< checked
-  unsigned checked_ranks_array_size;
   unsigned num_checked_ranks;
 
   unsigned * to_be_checked_ranks; //!< ranks of all source processes that need
@@ -492,7 +491,6 @@ init_local_search_data(struct search_data * search_data, struct domain * domain,
         src_point_data[num_src_points].tgt_point.global_id = -1;
         src_point_data[num_src_points].tgt_point.rank = -2;
         src_point_data[num_src_points].checked_ranks = NULL;
-        src_point_data[num_src_points].checked_ranks_array_size = 0;
         src_point_data[num_src_points].num_checked_ranks = 0;
         src_point_data[num_src_points].to_be_checked_ranks = NULL;
         src_point_data[num_src_points].to_be_checked_ranks_array_size = 0;
@@ -1506,6 +1504,10 @@ do_search_spmap_continue(struct communicator * comm,
   // required information to each source process
 }
 
+static int compare_uint (const void * a, const void * b) {
+  return ( *(unsigned*)a - *(unsigned*)b );
+}
+
 static void
 unpack_search_request_answer(struct search_data search_data, void * buffer,
                              int buffer_size, struct communicator * comm) {
@@ -1580,13 +1582,45 @@ unpack_search_request_answer(struct search_data search_data, void * buffer,
         search_data.src_point_data[src_idx].to_be_checked_ranks_array_size,
         search_data.src_point_data[src_idx].num_to_be_checked_ranks +
         num_to_be_checked_ranks);
-      yac_comm_unpack(
-        buffer, buffer_size, &position,
+      unsigned * to_be_checked_ranks =
         search_data.src_point_data[src_idx].to_be_checked_ranks +
+        search_data.src_point_data[src_idx].num_to_be_checked_ranks;
+      yac_comm_unpack(
+        buffer, buffer_size, &position, to_be_checked_ranks +
         search_data.src_point_data[src_idx].num_to_be_checked_ranks,
         num_to_be_checked_ranks, COMM_UINT, comm);
+
+      qsort(to_be_checked_ranks, num_to_be_checked_ranks,
+            sizeof(*to_be_checked_ranks), compare_uint);
+      unsigned new_num_to_be_checked_ranks = 0;
+      unsigned * checked_ranks =
+        search_data.src_point_data[src_idx].checked_ranks;
+      unsigned num_checked_ranks =
+        search_data.src_point_data[src_idx].num_checked_ranks;
+
+      for (unsigned i = 0, j = 0; i < num_to_be_checked_ranks; ++i) {
+
+        while ((j < num_checked_ranks) &&
+               (checked_ranks[j] < to_be_checked_ranks[i])) ++j;
+
+        if ((j == num_checked_ranks) ||
+            (checked_ranks[j] != to_be_checked_ranks[i])) {
+
+          if (i != new_num_to_be_checked_ranks)
+            to_be_checked_ranks[new_num_to_be_checked_ranks] =
+              to_be_checked_ranks[i];
+
+          new_num_to_be_checked_ranks++;
+        }
+      }
+
       search_data.src_point_data[src_idx].num_to_be_checked_ranks +=
-        num_to_be_checked_ranks;
+        new_num_to_be_checked_ranks;
+
+      if (new_num_to_be_checked_ranks > 0)
+        qsort(search_data.src_point_data[src_idx].to_be_checked_ranks,
+              search_data.src_point_data[src_idx].num_to_be_checked_ranks,
+              sizeof(*to_be_checked_ranks), compare_uint);
     }
   }
 }
@@ -1724,6 +1758,21 @@ pack_and_send_requests(struct intermediate_method_data * data) {
                     send_buffer_size, position + to_be_checked_ranks[i],
                     domain_comm);
     }
+
+    src_point_data[src_idx].checked_ranks =
+      realloc(src_point_data[src_idx].checked_ranks,
+              (src_point_data[src_idx].num_checked_ranks +
+               src_point_data[src_idx].num_to_be_checked_ranks) *
+              sizeof(*(src_point_data[src_idx].checked_ranks)));
+    memcpy(src_point_data[src_idx].checked_ranks +
+           src_point_data[src_idx].num_checked_ranks,
+           to_be_checked_ranks, num_to_be_checked_ranks *
+           sizeof(*(src_point_data[src_idx].checked_ranks)));
+    src_point_data[src_idx].num_checked_ranks += num_to_be_checked_ranks;
+    qsort(src_point_data[src_idx].checked_ranks,
+          src_point_data[src_idx].num_checked_ranks,
+          sizeof(*(src_point_data[src_idx].checked_ranks)),
+          compare_uint);
 
     src_point_data[src_idx].num_to_be_checked_ranks = 0;
   }
@@ -1907,7 +1956,6 @@ recv_search_request_cont_callback(struct communicator * comm,
                     COMM_DBLE, comm);
     search_data.src_point_data[i].tgt_point.rank = msg.src_rank;
     search_data.src_point_data[i].checked_ranks = NULL;
-    search_data.src_point_data[i].checked_ranks_array_size = 0;
     search_data.src_point_data[i].num_checked_ranks = 0;
     search_data.src_point_data[i].to_be_checked_ranks = NULL;
     search_data.src_point_data[i].to_be_checked_ranks_array_size = 0;
