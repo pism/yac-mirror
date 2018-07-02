@@ -66,7 +66,7 @@
   *         reinitialised)
   *
  **/
-void yac_cell_clipping (unsigned N,
+void yac_cell_clipping (size_t N,
                         struct grid_cell * source_cell,
                         struct grid_cell target_cell,
                         struct grid_cell * overlap_buffer);
@@ -107,7 +107,7 @@ void yac_cell_clipping (unsigned N,
   * \remark source and target cell have to be convex
   *
  **/
-void yac_compute_overlap_areas (unsigned N,
+void yac_compute_overlap_areas (size_t N,
                                 struct grid_cell * source_cell,
                                 struct grid_cell target_cell,
                                 double * partial_areas);
@@ -140,7 +140,7 @@ void yac_compute_overlap_areas (unsigned N,
   * \remark source and target cell have to be convex
   *
  **/
-void yac_compute_concave_overlap_areas (unsigned N,
+void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell * source_cell,
                                         struct grid_cell target_cell,
                                         double target_node_xyz[3],
@@ -154,6 +154,6 @@ void yac_compute_concave_overlap_areas (unsigned N,
   * @param[out] weight            list of N partial weights
   *
  **/
-void yac_correct_weights (unsigned N, double * weight);
+void yac_correct_weights (size_t N, double * weight);
 
 #endif // CLIPPING_H

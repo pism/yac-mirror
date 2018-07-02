@@ -163,7 +163,7 @@ struct weight_provenance {
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
-  int nbr_overlaps;             //!< total number of overlaps
+  size_t nbr_overlaps;          //!< total number of overlaps
   struct overlap * overlaps;    //!< array containing information on all
                                 //!< overlaps
   int cell_can_be_interpolated; //!< flag that indicates whether the target
@@ -696,7 +696,6 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   int comm_rank = yac_get_comm_rank(comm);
 
-  unsigned i, j, k;
   int remote_cells_size = 0;
   int remote_cell_ranks_size = 0;
 
@@ -706,11 +705,13 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   *remote_cells = NULL;
   *remote_cell_ranks = NULL;
 
-  for ( i = 0; i < *(data->num_interpolated_cells); ++i ) {
+  for ( unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
-    for  ( k = 0; k < weight_provenance[i].nbr_overlaps; ++k ) {
+    for  ( size_t k = 0; k < weight_provenance[i].nbr_overlaps; ++k ) {
 
       if ( weight_provenance[i].overlaps[k].rank != comm_rank ) {
+
+        unsigned j;
 
         // avoid double entries
         for (j = 0; j < *num_remote_cells; ++j)
@@ -766,7 +767,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
   points_idx = method_conserv->points_idx;
 
-  int max_num_total_weights = 0;
+  size_t max_num_total_weights = 0;
   for (unsigned n = 0; n < *(data->num_interpolated_cells); ++n ) {
     max_num_total_weights += weight_provenance[n].nbr_overlaps;
   }
@@ -785,7 +786,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
   for ( unsigned n = 0, num_src_indices = 0; n < *(data->num_interpolated_cells); ++n ) {
 
     // store requests to other source processes if necessary
-    for ( unsigned i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
+    for ( size_t i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
 
       if (weight_provenance[n].overlaps[i].weight == 0.0) continue;
 
@@ -906,21 +907,20 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     // in other words: minimise the error and take care that the sum of weights is as
     // close as possible to 1.0
 
-    unsigned nmaxWeights = 0;
+    size_t nmaxWeights = 0;
     double * weight = NULL;
-    unsigned i, n;
 
-    for ( n = 0; n < data->num_cells; ++n ) {
+    for (unsigned n = 0; n < data->num_cells; ++n ) {
 
       if (data->weight_provenance[n].cell_can_be_interpolated) {
          ENSURE_ARRAY_SIZE ( weight, nmaxWeights, data->weight_provenance[n].nbr_overlaps );
 
-         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+         for ( size_t i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
            weight[i] = data->weight_provenance[n].overlaps[i].weight;
 
          yac_correct_weights ( data->weight_provenance[n].nbr_overlaps, weight );
 
-         for ( i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
+         for ( size_t i = 0; i < data->weight_provenance[n].nbr_overlaps; ++i )
             data->weight_provenance[n].overlaps[i].weight = weight[i];
       }
     }
@@ -1057,18 +1057,18 @@ do_search_interpolation_method_conserv_continue_2(
       double target_cell_area_diff = weight_provenance[n].target_cell_area;
       double area_tol = weight_provenance[n].target_cell_area * 1e-8;
 
-      for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+      for ( size_t m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
         target_cell_area_diff -= weight_provenance[n].overlaps[m].area;
 
 #ifdef YAC_DEBUG_CONSERV
       if ( weight_provenance[n].target_cell_id == -1 ) {
-        printf ("cell %d area tol %e area diff %e num overlaps %d target area %e \n",
+        printf ("cell %d area tol %e area diff %e num overlaps %uz target area %e \n",
         weight_provenance[n].target_cell_id,
                   area_tol, target_cell_area_diff,
                   weight_provenance[n].nbr_overlaps,
                   weight_provenance[n].target_cell_area);
-        for ( int i = 0; i < weight_provenance[n].nbr_overlaps; ++i )
-          printf (" %d : cell id %d has area %.16e \n", i,
+        for ( size_t i = 0; i < weight_provenance[n].nbr_overlaps; ++i )
+          printf (" %uz : cell id %d has area %.16e \n", i,
                       weight_provenance[n].overlaps[i].global_cell_id,
                       weight_provenance[n].overlaps[i].area );
       }
@@ -1084,7 +1084,7 @@ do_search_interpolation_method_conserv_continue_2(
 
         unsigned reorder = 0;
 
-        for ( i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
+        for ( size_t i = 1; i < weight_provenance[n].nbr_overlaps; ++i )
           if ( weight_provenance[n].overlaps[i].global_cell_id <
                weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
 
@@ -1102,7 +1102,7 @@ do_search_interpolation_method_conserv_continue_2(
           case(CONSERV_FRACAREA):
           {
             double fracarea = 0;
-            for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+            for ( size_t m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
               fracarea += weight_provenance[n].overlaps[m].area;
             norm_factor = 1.0 / fracarea;
             break;
@@ -1114,7 +1114,7 @@ do_search_interpolation_method_conserv_continue_2(
         }
 
         // compute the weights
-        for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+        for ( size_t m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
           weight_provenance[n].overlaps[m].weight =
             weight_provenance[n].overlaps[m].area * norm_factor;
 
@@ -1177,8 +1177,8 @@ do_search_interpolation_method_conserv_continue_2(
 
               struct grid_cell src_cell;
               yac_init_grid_cell(&src_cell);
-              for (int i = 0; i < weight_provenance[n].nbr_overlaps; ++i) {
-                fprintf(stderr, "%d global src cell id %d overlap area %.16f\n", i,
+              for (size_t i = 0; i < weight_provenance[n].nbr_overlaps; ++i) {
+                fprintf(stderr, "%uz global src cell id %d overlap area %.16f\n", i,
                         weight_provenance[n].overlaps[i].global_cell_id,
                         weight_provenance[n].overlaps[i].area);
 
@@ -1202,7 +1202,7 @@ do_search_interpolation_method_conserv_continue_2(
         weight_provenance[n].cell_can_be_interpolated = 0;
 
         // compute the weights
-        for ( m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
+        for ( size_t m = 0; m < weight_provenance[n].nbr_overlaps; m++ )
           weight_provenance[n].overlaps[m].weight = -1.0;
       }
     }
@@ -1298,11 +1298,12 @@ init_weight_provenance_data(
                            domain_to_global_ranks);
 
   struct grid_cell * SourceCell = NULL;
-  struct grid_cell  TargetCell;  unsigned nSourceCells;
-  unsigned nmaxSourceCells = 0;
-  unsigned initialisedSourceCells = 0;
+  struct grid_cell  TargetCell;
+  size_t nSourceCells;
+  size_t nmaxSourceCells = 0;
+  size_t initialisedSourceCells = 0;
   double * areas = NULL;
-  unsigned nmaxAreas = 0;
+  size_t nmaxAreas = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   unsigned num_cells = user_data->num_cells;
@@ -1345,7 +1346,8 @@ init_weight_provenance_data(
 
     for (unsigned i = 0; i < num_subdomains; ++i )
       nSourceCells +=
-        source_target_relation->num_overlapping_src_cells_per_subdomain[i];
+        (size_t)
+          (source_target_relation->num_overlapping_src_cells_per_subdomain[i]);
 
     ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
 
@@ -1459,8 +1461,8 @@ init_weight_provenance_data(
     weight_provenance[n].target_cell_area = target_cell_area;
 
     // delete cells that have no overlap with the target cell
-    unsigned new_nSourceCells = 0;
-    for (unsigned i = 0; i < nSourceCells; ++i) {
+    size_t new_nSourceCells = 0;
+    for (size_t i = 0; i < nSourceCells; ++i) {
       if (areas[i] > 0) {
 
         if (new_nSourceCells != i)
@@ -1590,7 +1592,7 @@ do_search_interpolation_method_conserv_continue(
 
         send_msg[index].num_target_cells++;
 
-        int nbr_overlaps = weight_provenance[n].nbr_overlaps;
+        int nbr_overlaps = (int)(weight_provenance[n].nbr_overlaps);
 
         send_msg[index].buffer_size += yac_comm_pack_size(2, COMM_INT, comm);
         send_msg[index].buffer_size += yac_comm_pack_size(nbr_overlaps, COMM_INT, comm);
@@ -1617,11 +1619,12 @@ do_search_interpolation_method_conserv_continue(
                       send_msg[index].cbuffer, send_msg[index].buffer_size,
                       &(send_msg[index].position), comm);
 
-        yac_comm_pack(&(weight_provenance[n].nbr_overlaps), 1, COMM_INT,
+        int nbr_overlaps = (int)(weight_provenance[n].nbr_overlaps);
+        yac_comm_pack(&nbr_overlaps, 1, COMM_INT,
                       send_msg[index].cbuffer, send_msg[index].buffer_size,
                       &(send_msg[index].position), comm);
 
-        for (unsigned i = 0; i < weight_provenance[n].nbr_overlaps; ++i ) {
+        for (int i = 0; i < nbr_overlaps; ++i ) {
             yac_comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1, COMM_INT,
                           send_msg[index].cbuffer, send_msg[index].buffer_size,
                           &(send_msg[index].position), comm);
@@ -1838,7 +1841,7 @@ alltoallv_uncertain_tgt_callback(
         __FILE__, __LINE__);
 
     // if the local process is not the master for the current target point
-    if (tgt_points[i].num_src_points > weight_provenance[j].nbr_overlaps) {
+    if ((size_t)(tgt_points[i].num_src_points) > weight_provenance[j].nbr_overlaps) {
       weight_provenance[j].master_rank = tgt_points[i].src_rank;
       tgt_points[i].master_rank = tgt_points[i].src_rank;
     } else
@@ -1933,7 +1936,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
       unsigned offset = send_list_offsets[weight_provenance[i].master_rank];
       send_list_offsets[weight_provenance[i].master_rank] += 2;
       send_list[offset+0] = weight_provenance[i].target_cell_id;
-      send_list[offset+1] = weight_provenance[i].nbr_overlaps;
+      send_list[offset+1] = (int)(weight_provenance[i].nbr_overlaps);
     }
   }
 
@@ -2065,7 +2068,7 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
   free(temp_data);
 
   int position = 0;
-  unsigned offset = 0;
+  size_t offset = 0;
 
   for (unsigned n = 0; n < num_target_cells; ++n ) {
 
@@ -2092,13 +2095,13 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
 
     search_data->weight_provenance[m].overlaps =
       realloc ( search_data->weight_provenance[m].overlaps,
-              ( search_data->weight_provenance[m].nbr_overlaps + nbr_overlaps ) *
+              ( search_data->weight_provenance[m].nbr_overlaps + (size_t)(nbr_overlaps) ) *
                 sizeof(*(search_data->weight_provenance[m].overlaps)) );
 
     offset = search_data->weight_provenance[m].nbr_overlaps;
-    search_data->weight_provenance[m].nbr_overlaps += nbr_overlaps;
+    search_data->weight_provenance[m].nbr_overlaps += (size_t)nbr_overlaps;
 
-    for (unsigned i = 0; i < nbr_overlaps; ++i ) {
+    for (size_t i = 0; i < (size_t)nbr_overlaps; ++i ) {
       search_data->weight_provenance[m].overlaps[offset+i].subdomain_id = -1;
       search_data->weight_provenance[m].overlaps[offset+i].local_cell_id = -1;
       search_data->weight_provenance[m].overlaps[offset+i].rank = msg.src_rank;

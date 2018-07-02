@@ -79,11 +79,11 @@ static struct point_list_element *
 get_free_point_list_element(struct point_list * list);
 
 static void remove_points(struct point_list * list);
-static unsigned remove_zero_length_edges(struct point_list * list);
+static size_t remove_zero_length_edges(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
 
-static unsigned get_cell_points_ordering(struct point_list * cell);
+static int get_cell_points_ordering(struct point_list * cell);
 
 static void generate_overlap_cell(struct point_list * list,
                                   struct grid_cell * cell);
@@ -92,19 +92,19 @@ static enum cell_type get_cell_type(struct grid_cell target_cell);
 
 /* ------------------------- */
 
-void yac_compute_overlap_areas (unsigned N,
+void yac_compute_overlap_areas (size_t N,
                                 struct grid_cell * source_cell,
                                 struct grid_cell target_cell,
                                 double * partial_areas) {
 
   static struct grid_cell * overlap_buffer = NULL;
-  static unsigned overlap_buffer_size = 0;
+  static size_t overlap_buffer_size = 0;
 
   // ensure that there are enough buffer cells
 
   if (overlap_buffer_size < N) {
 
-    unsigned old_overlap_buffer_size = overlap_buffer_size;
+    size_t old_overlap_buffer_size = overlap_buffer_size;
 
     ENSURE_ARRAY_SIZE(overlap_buffer, overlap_buffer_size, N);
 
@@ -119,7 +119,7 @@ void yac_compute_overlap_areas (unsigned N,
 
   /* Get the partial areas for the overlapping regions */
 
-  for (unsigned n = 0; n < N; n++) {
+  for (size_t n = 0; n < N; n++) {
     partial_areas[n] = yac_huiliers_area (overlap_buffer[n]);
     // we cannot use pole_area because it is rather inaccurate for great circle
     // edges that are nearly circles of longitude
@@ -127,14 +127,14 @@ void yac_compute_overlap_areas (unsigned N,
   }
 
 #ifdef YAC_VERBOSE_CLIPPING
-  for (unsigned n = 0; n < N; n++)
+  for (size_t n = 0; n < N; n++)
     printf("overlap area : %lf\n", partial_areas[n]);
 #endif
 }
 
 /* ------------------------- */
 
-void yac_compute_concave_overlap_areas (unsigned N,
+void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell * source_cell,
                                         struct grid_cell target_cell,
                                         double target_node_xyz[3],
@@ -162,13 +162,13 @@ void yac_compute_concave_overlap_areas (unsigned N,
      .num_corners     = 3};
 
   static struct grid_cell * overlap_buffer = NULL;
-  static unsigned overlap_buffer_size = 0;
+  static size_t overlap_buffer_size = 0;
 
   // ensure that there are enough buffer cells
 
   if (overlap_buffer_size < N) {
 
-    unsigned old_overlap_buffer_size = overlap_buffer_size;
+    size_t old_overlap_buffer_size = overlap_buffer_size;
 
     ENSURE_ARRAY_SIZE(overlap_buffer, overlap_buffer_size, N);
 
@@ -179,7 +179,7 @@ void yac_compute_concave_overlap_areas (unsigned N,
 
   /* Do the clipping and get the cell for the overlapping area */
 
-  for ( unsigned n = 0; n < N; n++) partial_areas[n] = 0.0;
+  for ( size_t n = 0; n < N; n++) partial_areas[n] = 0.0;
 
   // common node point to all partial target cells
   target_partial_cell.coordinates_xyz[0] = target_node_xyz[0];
@@ -188,10 +188,11 @@ void yac_compute_concave_overlap_areas (unsigned N,
   XYZtoLL(target_node_xyz, target_partial_cell.coordinates_x,
           target_partial_cell.coordinates_y);
 
-  for ( unsigned num_corners = 0; num_corners < target_cell.num_corners; ++num_corners ) {
+  for ( size_t num_corners = 0;
+        num_corners < ((size_t)(target_cell.num_corners)); ++num_corners ) {
 
-    unsigned corner_a = num_corners;
-    unsigned corner_b = (num_corners+1)%target_cell.num_corners;
+    size_t corner_a = num_corners;
+    size_t corner_b = (num_corners+1)%((size_t)(target_cell.num_corners));
 
     // skip clipping and area calculation for degenerated triangles
     //
@@ -236,7 +237,7 @@ void yac_compute_concave_overlap_areas (unsigned N,
 
     /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
 
-    for (unsigned n = 0; n < N; n++) {
+    for (size_t n = 0; n < N; n++) {
       partial_areas[n] += yac_huiliers_area (overlap_buffer[n]);
       // we cannot use pole_area because it is rather inaccurate for great circle
       // edges that are nearly circles of longitude
@@ -245,7 +246,7 @@ void yac_compute_concave_overlap_areas (unsigned N,
   }
 
 #ifdef YAC_VERBOSE_CLIPPING
-  for (unsigned n = 0; n < N; n++)
+  for (size_t n = 0; n < N; n++)
 	    printf("overlap area %i: %lf \n", n, partial_areas[n]);
 #endif
 }
@@ -299,15 +300,13 @@ static void compute_lat_circle_z_value(double a[], double b[], double z[]) {
  *           1 if the point is inside the hemisphere
  *           2 if the point is in the plane
  */
-static unsigned is_inside_gc(double point[], double norm_vec[]) {
-
-  double dot;
+static int is_inside_gc(double point[], double norm_vec[]) {
 
   // the product is defined as follows
   // a * b = |a| * |b| * cos(alpha)
   // where alpha is the angle between a and b
 
-  dot = dotproduct(point, norm_vec);
+  double dot = dotproduct(point, norm_vec);
 
   // if the point is on the line
   if (fabs(dot) <= yac_angle_tol * 1e-3)
@@ -316,7 +315,7 @@ static unsigned is_inside_gc(double point[], double norm_vec[]) {
   return dot < 0;
 }
 
-static unsigned is_inside_latc(double point[], double z) {
+static int is_inside_latc(double point[], double z) {
 
   double temp = fabs(point[2] + z);
 
@@ -324,11 +323,11 @@ static unsigned is_inside_latc(double point[], double z) {
   else return temp < 1.0;
 }
 
-static unsigned is_inside(double point[], double help_vec[],
-                          enum yac_edge_type edge_type,
-                          unsigned cell_points_ordering) {
+static int is_inside(double point[], double help_vec[],
+                     enum yac_edge_type edge_type,
+                     int cell_points_ordering) {
 
-  unsigned ret_val = 0;
+  int ret_val = 0;
 
   switch (edge_type) {
 
@@ -349,7 +348,7 @@ static unsigned is_inside(double point[], double help_vec[],
 
 static enum cell_type get_cell_type(struct grid_cell target_cell) {
 
-  int count_lat_edges = 0, count_great_circle_edges = 0;
+  size_t count_lat_edges = 0, count_great_circle_edges = 0;
 
    if ((target_cell.num_corners == 4) &&
        ((target_cell.edge_type[0] == LAT_CIRCLE &&
@@ -362,7 +361,7 @@ static enum cell_type get_cell_type(struct grid_cell target_cell) {
          target_cell.edge_type[3] == LAT_CIRCLE)))
       return LON_LAT_CELL;
    else
-      for (unsigned i = 0; i < target_cell.num_corners; ++i)
+      for (size_t i = 0; i < ((size_t)(target_cell.num_corners)); ++i)
          if (target_cell.edge_type[i] == LON_CIRCLE ||
              target_cell.edge_type[i] == GREAT_CIRCLE)
             count_great_circle_edges++;
@@ -454,7 +453,7 @@ static void get_edge_middle_point (double a[3], double b[3],
  */
 static void point_list_clipping (struct point_list * source_list, int source_ordering,
                                  struct point_list target_list, int target_ordering,
-                                 unsigned nct, double * tgt_edge_norm_vec) {
+                                 size_t nct, double * tgt_edge_norm_vec) {
 
   struct {
     double * edge_norm_vec;
@@ -465,11 +464,11 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
   // target lat-circle edges at the end
   {
 
-    unsigned count = 0;
+    size_t count = 0;
 
     struct point_list_element * curr_tgt_point = target_list.first;
 
-    for (unsigned i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
+    for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
 
       if (curr_tgt_point->edge_type == LAT_CIRCLE) continue;
 
@@ -478,7 +477,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
     }
 
     if (count != nct) {
-      for (unsigned i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
+      for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
 
         if (curr_tgt_point->edge_type != LAT_CIRCLE) continue;
 
@@ -488,12 +487,12 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
     }
   }
 
-  for (unsigned i = 0; i < nct; ++i) {
+  for (size_t i = 0; i < nct; ++i) {
 
     struct point_list_element * curr_src_point = source_list->first;
     struct point_list_element * prev_src_point = source_list->last;
 
-    unsigned prev_is_inside, curr_is_inside;
+    int prev_is_inside, curr_is_inside;
 
     prev_is_inside = is_inside(prev_src_point->vec_coords,
                                tgt_points[i].edge_norm_vec,
@@ -882,18 +881,18 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
   out->last = new_point_list;
 }
 
-void yac_cell_clipping (unsigned N,
+void yac_cell_clipping (size_t N,
                         struct grid_cell * source_cell,
                         struct grid_cell target_cell,
                         struct grid_cell * overlap_buffer) {
 
-  unsigned ncs;               /* number of vertices of source cell */
-  unsigned nct;               /* number of vertices of target cell */
+  size_t ncs;               /* number of vertices of source cell */
+  size_t nct;               /* number of vertices of target cell */
 
   struct point_list target_list, source_list, temp_list;
 
-  unsigned target_ordering; /* ordering of target cell corners */
-  unsigned source_ordering; /* ordering of source cell corners */
+  int target_ordering; /* ordering of target cell corners */
+  int source_ordering; /* ordering of source cell corners */
 
   double * norm_vec; /* norm vector for temporary target edge plane */
 
@@ -914,8 +913,7 @@ void yac_cell_clipping (unsigned N,
   // of zero)
   if (target_list.first == NULL) {
     free_point_list(&target_list);
-    for (unsigned i = 0; i < N; ++i)
-      overlap_buffer[i].num_corners = 0;
+    for (size_t i = 0; i < N; ++i) overlap_buffer[i].num_corners = 0;
     return;
   }
 
@@ -925,8 +923,7 @@ void yac_cell_clipping (unsigned N,
   // if all corners of the target cell are on the same great circle
   if (target_ordering == -1) {
     free_point_list(&target_list);
-    for (unsigned n = 0; n < N; n++ )
-      overlap_buffer[n].num_corners = 0;
+    for (size_t n = 0; n < N; n++ ) overlap_buffer[n].num_corners = 0;
     return;
   }
 
@@ -943,7 +940,7 @@ void yac_cell_clipping (unsigned N,
 
   // compute norm vectors for all edges
   // or for lat circle edges a special z value
-  for (unsigned i = 0; i < nct; ++i) {
+  for (size_t i = 0; i < nct; ++i) {
 
     switch (prev_tgt_point->edge_type) {
 
@@ -966,7 +963,7 @@ void yac_cell_clipping (unsigned N,
   init_point_list(&source_list);
 
   // for all source cells
-  for (unsigned n = 0; n < N; n++ ) {
+  for (size_t n = 0; n < N; n++ ) {
 
     overlap_buffer[n].num_corners = 0;
 
@@ -1017,7 +1014,7 @@ void yac_cell_clipping (unsigned N,
       struct point_list_element * src_point = source_list.first;
 
 
-      for (unsigned i = 0; i < ncs; ++i) {
+      for (size_t i = 0; i < ncs; ++i) {
         switch (src_point->edge_type) {
 
           case (LON_CIRCLE) :
@@ -1062,40 +1059,35 @@ void yac_cell_clipping (unsigned N,
 
 /* ---------------------------------------------------- */
 
-void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
+void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
-  static unsigned maxIter = 10; // number of iterations to get better accuracy of the weights
+  static const size_t maxIter = 10; // number of iterations to get better accuracy of the weights
   static double const tol = 1.0e-15;
-
-  unsigned n;
-  unsigned iter;
 
   double weight_diff;
 #ifdef YAC_VERBOSE_CLIPPING
   double weight_sum;
 #endif
 
-  for ( iter = 1; iter < maxIter; iter++ ) {
+  for ( size_t iter = 1; iter < maxIter; iter++ ) {
 
     weight_diff = 1.0;
 
-    for ( n = 0; n < nSourceCells; n++ )
-      weight_diff -= weight[n];
+    for ( size_t n = 0; n < nSourceCells; n++ ) weight_diff -= weight[n];
 
 #ifdef YAC_VERBOSE_CLIPPING
-    for ( n = 0; n < nSourceCells; n++ )
-      weight_sum += weight[n];
+    for ( size_t n = 0; n < nSourceCells; n++ ) weight_sum += weight[n];
 
     printf ("weight sum is %.15f \n", weight_sum);
     printf ("weights are  ");
-    for (unsigned i = 0; i < nSourceCells; ++i)
+    for (size_t i = 0; i < nSourceCells; ++i)
       printf (" %.15f", weight[i]);
     printf("\n");
 #endif
 
     if ( fabs(weight_diff) < tol ) break;
 
-    for ( n = 0; n < nSourceCells; n++ )
+    for ( size_t n = 0; n < nSourceCells; n++ )
       weight[n] += weight[n] * weight_diff;
   }
 #ifdef YAC_VERBOSE_CLIPPING
@@ -1106,7 +1098,7 @@ void yac_correct_weights ( unsigned nSourceCells, double * weight ) {
 
 /* ---------------------------------------------------- */
 
-static unsigned get_cell_points_ordering(struct point_list * cell) {
+static int get_cell_points_ordering(struct point_list * cell) {
 
   if ((cell->first == NULL) || (cell->first == cell->last))
     yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
@@ -1162,7 +1154,7 @@ static void remove_points(struct point_list * list) {
 
   if (curr == NULL) return;
 
-  unsigned num_edges = 1;
+  size_t num_edges = 1;
 
   while (curr != list->last) {
 
@@ -1170,7 +1162,7 @@ static void remove_points(struct point_list * list) {
     num_edges++;
   }
 
-  for (unsigned i = 0; i < num_edges; ++i) {
+  for (size_t i = 0; i < num_edges; ++i) {
 
     prev = curr;
     curr = curr->next;
@@ -1200,14 +1192,14 @@ static void remove_points(struct point_list * list) {
 }
 
 //! returns number of edges/corners
-static unsigned remove_zero_length_edges(struct point_list * list) {
+static size_t remove_zero_length_edges(struct point_list * list) {
 
   struct point_list_element * curr = list->first;
 
   if (curr == NULL) return 0;
 
-  unsigned num_edges = 1;
-  unsigned temp_num_edges;
+  size_t num_edges = 1;
+  size_t temp_num_edges;
 
   while (curr != list->last) {
 
@@ -1217,7 +1209,7 @@ static unsigned remove_zero_length_edges(struct point_list * list) {
 
   temp_num_edges = num_edges;
 
-  for (unsigned i = 0; i < num_edges; ++i) {
+  for (size_t i = 0; i < num_edges; ++i) {
 
     // if both points are nearly identical (angle between them is very small)
     if (!curr->to_be_removed &&
@@ -1260,7 +1252,7 @@ static void generate_point_list(struct point_list * list,
   curr->vec_coords[1] = cell.coordinates_xyz[1+0*3];
   curr->vec_coords[2] = cell.coordinates_xyz[2+0*3];
 
-  for (unsigned i = 1; i < cell.num_corners; ++i) {
+  for (size_t i = 1; i < ((size_t)(cell.num_corners)); ++i) {
 
     curr->next = get_free_point_list_element(list);
     curr->edge_type = cell.edge_type[i - 1];
@@ -1335,7 +1327,7 @@ static void free_point_list(struct point_list * list) {
   list->free_elements = NULL;
 }
 
-static int is_empty_gc_cell(struct point_list * list, unsigned num_edges) {
+static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 
   double const tol = 1e-6;
 
@@ -1346,7 +1338,7 @@ static int is_empty_gc_cell(struct point_list * list, unsigned num_edges) {
 
   struct point_list_element * curr = list->first;
 
-  for (unsigned i = 0; i < num_edges; ++i) {
+  for (size_t i = 0; i < num_edges; ++i) {
 
     if (curr->edge_type == LAT_CIRCLE) return 0;
     curr = curr->next;
@@ -1356,7 +1348,7 @@ static int is_empty_gc_cell(struct point_list * list, unsigned num_edges) {
 
   compute_norm_vector(curr->vec_coords, curr->next->vec_coords, ref_norm);
 
-  for (unsigned i = 0; i < num_edges-1; ++i) {
+  for (size_t i = 0; i < num_edges-1; ++i) {
 
     curr = curr->next;
 
@@ -1382,7 +1374,7 @@ static void generate_overlap_cell(struct point_list * list,
   //! \todo test whether all points of the cell are on a single
   //!       great circle --> empty cell
 
-  unsigned num_edges = remove_zero_length_edges(list);
+  size_t num_edges = remove_zero_length_edges(list);
 
   if ((num_edges < 2) ||
       is_empty_gc_cell(list, num_edges)){
@@ -1407,7 +1399,7 @@ static void generate_overlap_cell(struct point_list * list,
 
   struct point_list_element * curr = list->first;
 
-  for (unsigned i = 0; i < num_edges; ++i) {
+  for (size_t i = 0; i < num_edges; ++i) {
 
 
     XYZtoLL(curr->vec_coords, cell->coordinates_x+i, cell->coordinates_y+i);

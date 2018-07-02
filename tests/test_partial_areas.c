@@ -63,18 +63,16 @@ int main (void) {
   struct grid_cell *SourceCell;
   struct grid_cell  TargetCell;
 
-  unsigned nSourceCells = 4;
+  size_t nSourceCells = 4;
 
-  unsigned ncs  = 4;
-  unsigned nct  = 4;
-
-  unsigned n;
+  size_t ncs  = 4;
+  size_t nct  = 4;
 
   enum yac_edge_type quad_type[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
-  for ( n = 0; n <  nSourceCells; n++ ) {
+  for (size_t n = 0; n <  nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -173,22 +171,22 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0*rad;
   SourceCell[3].coordinates_y[3] = -0.6*rad;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < SourceCell[i].num_corners; ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < TargetCell.num_corners; ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 1.) weight %lf\n", weight_sum );
@@ -198,7 +196,7 @@ int main (void) {
   yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 1.) weight %lf\n", weight_sum );
@@ -278,22 +276,22 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0*rad;
   SourceCell[3].coordinates_y[3] =   88.5*rad;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 2.) weight %lf\n", weight_sum );
@@ -303,7 +301,7 @@ int main (void) {
   yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 2.) weight %lf\n", weight_sum );
@@ -311,7 +309,7 @@ int main (void) {
   }
   /* Free memory allocated in main */
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
     free(SourceCell[n].coordinates_xyz);
@@ -326,7 +324,7 @@ int main (void) {
 
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -352,22 +350,22 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =  -60.0*rad;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 3.) weight %lf\n", weight_sum );
@@ -377,7 +375,7 @@ int main (void) {
   yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 3.) weight %lf\n", weight_sum );
@@ -406,22 +404,22 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*rad;
   SourceCell[0].coordinates_y[3] =   90.0*rad;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 4.) weight %lf\n", weight_sum );
@@ -431,14 +429,14 @@ int main (void) {
   yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 4.) weight %lf\n", weight_sum );
     PUT_ERR("test 4.) weight deviates from expected value of 1.0!\n");
   }
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
     free(SourceCell[n].coordinates_xyz);
@@ -454,7 +452,7 @@ int main (void) {
 
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = ncs;
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -498,22 +496,22 @@ int main (void) {
   SourceCell[2].coordinates_x[3] =   20.0*rad;
   SourceCell[2].coordinates_y[3] =   80.0*rad;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 5.) weight %lf\n", weight_sum );
@@ -523,14 +521,14 @@ int main (void) {
   yac_correct_weights ( nSourceCells, weight );
 
   weight_sum = 0.0;
-  for ( n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
+  for ( size_t n = 0; n < nSourceCells; ++n ) weight_sum += weight[n];
 
   if ( fabs(weight_sum-1.0) > epsilon ) {
     printf ("test 5.) weight %lf\n", weight_sum );
     PUT_ERR("test 5.) weight deviates from expected value of 1.0!\n");
   }
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
     free(SourceCell[n].coordinates_xyz);
@@ -546,7 +544,7 @@ int main (void) {
 
   SourceCell = malloc ( nSourceCells  * sizeof(*SourceCell) );
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     SourceCell[n].num_corners   = 3;
     SourceCell[n].edge_type     = quad_type;
     SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -571,18 +569,18 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = 0.073631077818510776;
   SourceCell[0].coordinates_y[3] = 0.36815538909255391;
 
-  for (int i = 0; i < nSourceCells; ++i)
-    for (int j = 0; j < SourceCell[i].num_corners; ++j)
+  for (size_t i = 0; i < nSourceCells; ++i)
+    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
       LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
               SourceCell[i].coordinates_xyz + j * 3);
-  for (int j = 0; j < TargetCell.num_corners; ++j)
+  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
     LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
             TargetCell.coordinates_xyz + j * 3);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
   tgt_area = yac_huiliers_area(TargetCell);
-  for (n = 0; n < nSourceCells; ++n)
+  for (size_t n = 0; n < nSourceCells; ++n)
     weight[n] = area[n] / tgt_area;
 
   if ( weight[0] < 0 ) {
@@ -590,7 +588,7 @@ int main (void) {
     PUT_ERR("test 6.) weight deviates from expected value > 0.0!\n");
   }
 
-  for ( n = 0; n < nSourceCells; n++ ) {
+  for ( size_t n = 0; n < nSourceCells; n++ ) {
     free(SourceCell[n].coordinates_x);
     free(SourceCell[n].coordinates_y);
     free(SourceCell[n].coordinates_xyz);
@@ -611,7 +609,7 @@ int main (void) {
     // TargetCell.edge_type = quad_type;
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       // SourceCell[n].edge_type     = quad_type;
       SourceCell[n].edge_type     = edge_types;
@@ -663,25 +661,25 @@ int main (void) {
     SourceCell[3].coordinates_x[3] =  0*rad;
     SourceCell[3].coordinates_y[3] =  1*rad;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     tgt_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
     if ( fabs(tgt_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -704,7 +702,7 @@ int main (void) {
 
     TargetCell.edge_type = quad_type;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -729,25 +727,25 @@ int main (void) {
     SourceCell[0].coordinates_x[3] = -1*rad;
     SourceCell[0].coordinates_y[3] =  1*rad;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     tgt_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       tgt_area -= area[n];
 
     if ( fabs(tgt_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -770,7 +768,7 @@ int main (void) {
 
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -795,25 +793,25 @@ int main (void) {
     SourceCell[0].coordinates_x[2] =  0.0*rad;
     SourceCell[0].coordinates_y[2] =  0.5*rad;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(SourceCell[0]);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -836,7 +834,7 @@ int main (void) {
 
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -882,25 +880,25 @@ int main (void) {
     SourceCell[3].coordinates_y[1] = 0.5888365165503746;
     SourceCell[3].coordinates_y[2] = 0.6044725603601205;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -923,7 +921,7 @@ int main (void) {
 
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -962,25 +960,25 @@ int main (void) {
     SourceCell[2].coordinates_y[1] = 1.2515932566235379;
     SourceCell[2].coordinates_y[2] = 1.2515918327919406;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 7.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -1003,7 +1001,7 @@ int main (void) {
 
     TargetCell.edge_type = quad_type;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -1082,25 +1080,25 @@ int main (void) {
     SourceCell[6].coordinates_y[2] = -0.0245436926061703;
     SourceCell[6].coordinates_y[3] = -0.0245436926061703;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 12.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -1124,7 +1122,7 @@ int main (void) {
 
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -1171,25 +1169,25 @@ int main (void) {
     SourceCell[3].coordinates_y[1] =  0.0000000011622542;
     SourceCell[3].coordinates_y[2] =  0.0026744751289656;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 13.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -1213,7 +1211,7 @@ int main (void) {
 
     TargetCell.edge_type = edge_types;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 3;
       SourceCell[n].edge_type     = quad_type;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -1252,25 +1250,25 @@ int main (void) {
     SourceCell[2].coordinates_y[1] = -0.9979427096430752;
     SourceCell[2].coordinates_y[2] = -0.9805860393425995;
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 14.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -1294,7 +1292,7 @@ int main (void) {
 
     TargetCell.edge_type = quad_type;
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       SourceCell[n].num_corners   = 4;
       SourceCell[n].edge_type     = edge_types;
       SourceCell[n].coordinates_x = malloc ( ncs * sizeof(SourceCell[n].coordinates_x[0]) );
@@ -1312,7 +1310,7 @@ int main (void) {
 
     double dx = ((49.2 - 22.8) /((double)nSourceCells))*rad;
 
-    for (int i = 0; i < nSourceCells; ++i) {
+    for (size_t i = 0; i < nSourceCells; ++i) {
       SourceCell[i].coordinates_x[0] = 22.8*rad + dx*((double)i);
       SourceCell[i].coordinates_y[0] = 89.7333*rad;
       SourceCell[i].coordinates_x[1] = 22.8*rad + dx*((double)(i+1));
@@ -1323,25 +1321,25 @@ int main (void) {
       SourceCell[i].coordinates_y[3] = 89.8667*rad;
     }
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     ref_area = yac_pole_area(TargetCell);
-    for (n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() ) {
       PUT_ERR("test 15.) error in partial area computation\n");
     }
 
-    for ( n = 0; n < nSourceCells; n++ ) {
+    for ( size_t n = 0; n < nSourceCells; n++ ) {
       free(SourceCell[n].coordinates_x);
       free(SourceCell[n].coordinates_y);
       free(SourceCell[n].coordinates_xyz);
@@ -1417,22 +1415,22 @@ int main (void) {
                                            LAT_CIRCLE, LON_CIRCLE},
        .num_corners = 4};
 
-    unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
 
     double area[nSourceCells];
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
-    for (unsigned n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() )
@@ -1474,22 +1472,22 @@ int main (void) {
        .edge_type = quad_type,
        .num_corners = 3};
 
-    unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
 
     double area[nSourceCells];
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
-    for (unsigned n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() )
@@ -1567,22 +1565,22 @@ int main (void) {
        .edge_type = quad_type,
        .num_corners = 3};
 
-    unsigned nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
 
     double area[nSourceCells];
 
-    for (int i = 0; i < nSourceCells; ++i)
-      for (int j = 0; j < SourceCell[i].num_corners; ++j)
+    for (size_t i = 0; i < nSourceCells; ++i)
+      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
         LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
                 SourceCell[i].coordinates_xyz + j * 3);
-    for (int j = 0; j < TargetCell.num_corners; ++j)
+    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
       LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
               TargetCell.coordinates_xyz + j * 3);
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 
     double ref_area = yac_pole_area(TargetCell);
-    for (unsigned n = 0; n < nSourceCells; ++n)
+    for (size_t n = 0; n < nSourceCells; ++n)
       ref_area -= area[n];
 
     if ( fabs(ref_area) > yac_area_tol() )

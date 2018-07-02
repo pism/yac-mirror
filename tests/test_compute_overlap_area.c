@@ -110,7 +110,7 @@ int main (void) {
 
     LLtoXYZ(10.5*rad, 30.0*rad, Triangle_node_xyz);
 
-    unsigned N = 1;
+    size_t N = 1;
 
     // the reference solution for the area
     yac_compute_overlap_areas( N, &Pentagon, Triangle, &ref_area );
