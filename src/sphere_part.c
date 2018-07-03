@@ -56,6 +56,10 @@ enum {
    I_list_tree_min_size = 2, //!< make I list into tree when list is
                              //!<  larger than this
 };
+enum {
+  U_FLAG = 1,
+  T_FLAG = 2,
+};
 
 enum yac_node_flags {
    U_IS_LEAF = 1,
@@ -177,22 +181,6 @@ struct point_sphere_part_search {
    struct point_sphere_part_node base_node;
    struct point_id_xyz * points;
    size_t max_tree_depth;
-};
-
-struct request_point {
-
-  size_t orig_idx;
-  struct sin_cos_angle angle;
-  double coordinates_xyz[3];
-  int flag;
-};
-
-struct result_point {
-
-  size_t orig_req_idx;
-  struct sin_cos_angle angle;
-  double coordinates_xyz[3];
-  unsigned local_point_id;
 };
 
 static void init_sphere_part_node(struct sphere_part_node * node) {
@@ -523,7 +511,7 @@ struct grid_search * yac_sphere_part_search_new (struct grid * grid) {
    search->grid_data = grid;
 
    double gc_norm_vector[3] = {0.0,0.0,1.0};
-   
+
    init_sphere_part_node(&(search->base_node));
 
    size_t num_grid_cells = (size_t)yac_get_num_grid_cells(grid);
@@ -824,6 +812,180 @@ static void point_search_small_bnd_circle(
    }
 }
 
+static void inline check_leaf_NN(
+  struct point_id_xyz * points, size_t num_points,
+  double * point_coordinates_xyz, struct sin_cos_angle * best_angle,
+  double (**result_coordinates_xyz)[3],
+  size_t * result_coordinates_xyz_array_size, unsigned ** local_point_ids,
+  size_t * local_point_ids_array_size, size_t total_num_local_point_ids,
+  size_t * num_local_point_ids) {
+
+  unsigned * local_point_ids_ = *local_point_ids;
+  size_t local_point_ids_array_size_ = *local_point_ids_array_size;
+  double (*result_coordinates_xyz_)[3];
+  size_t result_coordinates_xyz_array_size_;
+  size_t num_local_point_ids_ = *num_local_point_ids;
+
+  if (result_coordinates_xyz != NULL) {
+    result_coordinates_xyz_ = *result_coordinates_xyz;
+    result_coordinates_xyz_array_size_ = *result_coordinates_xyz_array_size;
+    ENSURE_ARRAY_SIZE(
+      result_coordinates_xyz_, result_coordinates_xyz_array_size_,
+      total_num_local_point_ids + num_local_point_ids_ + num_points);
+    *result_coordinates_xyz = result_coordinates_xyz_;
+    *result_coordinates_xyz_array_size = result_coordinates_xyz_array_size_;
+    result_coordinates_xyz_ += total_num_local_point_ids;
+  }
+  ENSURE_ARRAY_SIZE(
+    local_point_ids_, local_point_ids_array_size_,
+    total_num_local_point_ids + num_local_point_ids_ + num_points);
+  *local_point_ids = local_point_ids_;
+  *local_point_ids_array_size = local_point_ids_array_size_;
+  local_point_ids_ += total_num_local_point_ids;
+
+
+  // check leaf for results
+  for (size_t i = 0; i < num_points; ++i) {
+
+    struct sin_cos_angle curr_angle =
+      get_vector_angle_2(
+        points[i].coordinates_xyz, point_coordinates_xyz);
+    int compare = compare_angles(curr_angle, *best_angle);
+
+    // if the point is worse than the currently best point
+    if (compare > 0) continue;
+
+    // if we found a better point
+    if (compare < 0) {
+
+      *best_angle = curr_angle;
+      num_local_point_ids_ = 1;
+      if (result_coordinates_xyz != NULL) {
+        result_coordinates_xyz_[0][0] = points[i].coordinates_xyz[0];
+        result_coordinates_xyz_[0][1] = points[i].coordinates_xyz[1];
+        result_coordinates_xyz_[0][2] = points[i].coordinates_xyz[2];
+      }
+      local_point_ids_[0] = points[i].idx;
+
+    } else {
+
+      if (result_coordinates_xyz != NULL) {
+        result_coordinates_xyz_[num_local_point_ids_][0] =
+          points[i].coordinates_xyz[0];
+        result_coordinates_xyz_[num_local_point_ids_][1] =
+          points[i].coordinates_xyz[1];
+        result_coordinates_xyz_[num_local_point_ids_][2] =
+          points[i].coordinates_xyz[2];
+      }
+      local_point_ids_[num_local_point_ids_] = points[i].idx;
+      num_local_point_ids_++;
+    }
+  }
+
+  *num_local_point_ids = num_local_point_ids_;
+}
+
+static void point_search_small_bnd_circle_NN(
+  struct bounding_circle * bnd_circle, double (**result_coordinates_xyz)[3],
+  size_t * result_coordinates_xyz_array_size, unsigned ** local_point_ids,
+  size_t * local_point_ids_array_size, size_t total_num_local_point_ids,
+  size_t * num_local_point_ids, double * dot_stack,
+  struct point_sphere_part_node ** node_stack,
+  int * flags, size_t curr_tree_depth) {
+
+  double * point_coordinates_xyz = bnd_circle->base_vector;
+  struct sin_cos_angle best_angle = bnd_circle->inc_angle;
+
+  double dot = dot_stack[curr_tree_depth];
+  struct point_sphere_part_node * node = node_stack[curr_tree_depth];
+  int skip_U = flags[curr_tree_depth] & U_FLAG;
+  int skip_T = flags[curr_tree_depth] & T_FLAG;
+
+  do {
+
+    if (!skip_U) {
+
+      flags[curr_tree_depth] |= U_FLAG;
+
+      // angle + inc_angle >= M_PI_2
+      if ((dot < best_angle.sin) | (best_angle.cos <= 0.0)) {
+
+        if (node->flags & U_IS_LEAF) {
+
+          check_leaf_NN(
+            (struct point_id_xyz *)(node->U), node->U_size,
+            point_coordinates_xyz, &best_angle, result_coordinates_xyz,
+            result_coordinates_xyz_array_size, local_point_ids,
+            local_point_ids_array_size, total_num_local_point_ids,
+            num_local_point_ids);
+
+        } else {
+
+          // traverse down one level
+          ++curr_tree_depth;
+          node = (struct point_sphere_part_node *)(node->U);
+          dot = node->gc_norm_vector[0] * point_coordinates_xyz[0] +
+                node->gc_norm_vector[1] * point_coordinates_xyz[1] +
+                node->gc_norm_vector[2] * point_coordinates_xyz[2];
+          dot_stack[curr_tree_depth] = dot;
+          node_stack[curr_tree_depth] = node;
+          flags[curr_tree_depth] = 0;
+          skip_U = 0;
+          skip_T = 0;
+          continue;
+        }
+      }
+    }
+
+    if (!skip_T) {
+
+      flags[curr_tree_depth] = U_FLAG + T_FLAG;
+
+      // angle - inc_angle < M_PI_2
+      if ((dot > - best_angle.sin) || (best_angle.cos <= 0.0)) {
+
+        if (node->flags & T_IS_LEAF) {
+
+           check_leaf_NN(
+             (struct point_id_xyz *)(node->T), node->T_size,
+             point_coordinates_xyz, &best_angle, result_coordinates_xyz,
+             result_coordinates_xyz_array_size, local_point_ids,
+             local_point_ids_array_size, total_num_local_point_ids,
+             num_local_point_ids);
+
+        } else {
+
+           // traverse down one level
+           ++curr_tree_depth;
+           node = (struct point_sphere_part_node *)(node->T);
+           dot = node->gc_norm_vector[0] * point_coordinates_xyz[0] +
+                 node->gc_norm_vector[1] * point_coordinates_xyz[1] +
+                 node->gc_norm_vector[2] * point_coordinates_xyz[2];
+           dot_stack[curr_tree_depth] = dot;
+           node_stack[curr_tree_depth] = node;
+           flags[curr_tree_depth] = 0;
+           skip_U = 0;
+           skip_T = 0;
+           continue;
+        }
+      }
+    }
+
+    if (curr_tree_depth == 0) break;
+
+    // go up one level in the tree
+
+    curr_tree_depth--;
+    dot = dot_stack[curr_tree_depth];
+    node = node_stack[curr_tree_depth];
+    skip_U = flags[curr_tree_depth] & U_FLAG;
+    skip_T = flags[curr_tree_depth] & T_FLAG;
+
+  } while (1);
+
+  bnd_circle->inc_angle = best_angle;
+}
+
 static void point_search_bnd_circle(
    struct point_sphere_part_search * search, struct bounding_circle bnd_circle,
    struct point_id_xyz ** restrict overlap_points,
@@ -899,397 +1061,72 @@ static int point_check_bnd_circle(
    return ret;
 }
 
-static inline struct sin_cos_angle get_min_angle(
-  struct point_id_xyz * points, size_t num_points, double coordinate_xyz[3]) {
-
-  double max_cos = -1.0;
-  size_t min_angle_idx = 0;
-  double const tol = 1e-10;
+static inline int leaf_contains_matching_points(
+  struct point_id_xyz * points, size_t num_points, double coordinate_xyz[3],
+  unsigned ** local_point_ids, size_t * local_point_ids_array_size,
+  double (**result_coordinates_xyz)[3],
+  size_t * result_coordinates_xyz_array_size,
+  size_t total_num_local_point_ids, size_t * num_local_point_ids) {
 
   for (size_t i = 0; i < num_points; ++i) {
 
     // if the points are nearly identical
-    if ((fabs(points[i].coordinates_xyz[0] - coordinate_xyz[0]) < tol) &&
-        (fabs(points[i].coordinates_xyz[1] - coordinate_xyz[1]) < tol) &&
-        (fabs(points[i].coordinates_xyz[2] - coordinate_xyz[2]) < tol))
-      return SIN_COS_ZERO;
+    if ((fabs(points[i].coordinates_xyz[0] - coordinate_xyz[0]) < yac_angle_tol) &&
+        (fabs(points[i].coordinates_xyz[1] - coordinate_xyz[1]) < yac_angle_tol) &&
+        (fabs(points[i].coordinates_xyz[2] - coordinate_xyz[2]) < yac_angle_tol)) {
 
-    double curr_cos = points[i].coordinates_xyz[0] * coordinate_xyz[0] +
-                      points[i].coordinates_xyz[1] * coordinate_xyz[1] +
-                      points[i].coordinates_xyz[2] * coordinate_xyz[2];
-    if (curr_cos > max_cos) {
-      max_cos = curr_cos;
-      min_angle_idx = i;
-    }
-  }
+      ENSURE_ARRAY_SIZE(*local_point_ids, *local_point_ids_array_size,
+                        total_num_local_point_ids + num_points - i);
+      unsigned * local_point_ids_ =
+        (*local_point_ids) + total_num_local_point_ids;
 
-  if (max_cos != -1.0) {
+      double (*result_coordinates_xyz_)[3];
 
-    double cross_ab[3];
-    crossproduct_ld(
-      points[min_angle_idx].coordinates_xyz, coordinate_xyz, cross_ab);
-
-    return sin_cos_angle_new(sqrt(cross_ab[0]*cross_ab[0] +
-                                  cross_ab[1]*cross_ab[1] +
-                                  cross_ab[2]*cross_ab[2]), max_cos);
-  } else {
-    return SIN_COS_M_PI;
-  }
-}
-
-static void request_point_get_best_angle(
-  struct point_id_xyz * node_points, size_t num_node_points,
-  struct request_point * request_points, size_t num_points,
-  struct result_point ** result_points, size_t * num_result_points,
-  size_t * result_points_array_size) {
-
-  double const tol = 1e-10;
-
-  for (size_t i = 0; i < num_points; ++i) {
-
-    struct sin_cos_angle best_angle = SIN_COS_M_PI;
-
-    double * curr_req_point_coordinates_xyz =
-      request_points[i].coordinates_xyz;
-    int match_flag = 0;
-    size_t j = 0;
-
-    for (; j < num_node_points; ++j) {
-
-      // if the points are nearly identical
-      if ((fabs(node_points[j].coordinates_xyz[0] -
-                curr_req_point_coordinates_xyz[0]) < tol) &&
-          (fabs(node_points[j].coordinates_xyz[1] -
-                curr_req_point_coordinates_xyz[1]) < tol) &&
-          (fabs(node_points[j].coordinates_xyz[2] -
-                curr_req_point_coordinates_xyz[2]) < tol)) {
-        match_flag = 1;
-        best_angle = SIN_COS_ZERO;
-        break;
+      if (result_coordinates_xyz != NULL) {
+        ENSURE_ARRAY_SIZE(*result_coordinates_xyz,
+                          *result_coordinates_xyz_array_size,
+                          total_num_local_point_ids + num_points - i);
+        result_coordinates_xyz_ =
+          (*result_coordinates_xyz) + total_num_local_point_ids;
+      } else {
+        result_coordinates_xyz_ = NULL;
       }
 
-      struct sin_cos_angle curr_angle =
-        get_vector_angle_2(
-          node_points[j].coordinates_xyz, curr_req_point_coordinates_xyz);
-      if (compare_angles(best_angle, curr_angle) > 0)
-        best_angle = curr_angle;
-    }
+      local_point_ids_[0] = points[i].idx;
+      if (result_coordinates_xyz_ != NULL) {
+        result_coordinates_xyz_[0][0] = points[i].coordinates_xyz[0];
+        result_coordinates_xyz_[0][1] = points[i].coordinates_xyz[1];
+        result_coordinates_xyz_[0][2] = points[i].coordinates_xyz[2];
+      }
 
-    if (match_flag) {
+      size_t num_local_point_ids_ = 1;
 
-      ENSURE_ARRAY_SIZE(*result_points, *result_points_array_size,
-                        *num_result_points + num_node_points);
-
-      struct result_point * curr_result_points =
-        *result_points + *num_result_points;
-      size_t curr_num_result_points = 1;
-
-      curr_result_points[0].orig_req_idx = request_points[i].orig_idx;
-      curr_result_points[0].angle = SIN_COS_ZERO;
-      curr_result_points[0].coordinates_xyz[0] =
-        node_points[j].coordinates_xyz[0];
-      curr_result_points[0].coordinates_xyz[1] =
-        node_points[j].coordinates_xyz[1];
-      curr_result_points[0].coordinates_xyz[2] =
-        node_points[j].coordinates_xyz[2];
-      curr_result_points[0].local_point_id = (unsigned)(node_points[j].idx);
-
-      for (j = j + 1; j < num_node_points; ++j) {
-
+      for (i += 1; i < num_points; ++i) {
         // if the points are nearly identical
-        if ((fabs(node_points[j].coordinates_xyz[0] -
-                  curr_req_point_coordinates_xyz[0]) < tol) &&
-            (fabs(node_points[j].coordinates_xyz[1] -
-                  curr_req_point_coordinates_xyz[1]) < tol) &&
-            (fabs(node_points[j].coordinates_xyz[2] -
-                  curr_req_point_coordinates_xyz[2]) < tol)) {
-          curr_result_points[curr_num_result_points].orig_req_idx =
-            request_points[i].orig_idx;
-          curr_result_points[curr_num_result_points].angle = SIN_COS_ZERO;
-          curr_result_points[curr_num_result_points].coordinates_xyz[0] =
-            node_points[j].coordinates_xyz[0];
-          curr_result_points[curr_num_result_points].coordinates_xyz[1] =
-            node_points[j].coordinates_xyz[1];
-          curr_result_points[curr_num_result_points].coordinates_xyz[2] =
-            node_points[j].coordinates_xyz[2];
-          curr_result_points[curr_num_result_points].local_point_id =
-            (unsigned)(node_points[j].idx);
-          ++curr_num_result_points;
+        if ((fabs(points[i].coordinates_xyz[0] - coordinate_xyz[0]) < yac_angle_tol) &&
+            (fabs(points[i].coordinates_xyz[1] - coordinate_xyz[1]) < yac_angle_tol) &&
+            (fabs(points[i].coordinates_xyz[2] - coordinate_xyz[2]) < yac_angle_tol)) {
+
+          local_point_ids_[num_local_point_ids_] = points[i].idx;
+          if (result_coordinates_xyz_ != NULL) {
+            result_coordinates_xyz_[num_local_point_ids_][0] =
+              points[i].coordinates_xyz[0];
+            result_coordinates_xyz_[num_local_point_ids_][1] =
+              points[i].coordinates_xyz[1];
+            result_coordinates_xyz_[num_local_point_ids_][2] =
+              points[i].coordinates_xyz[2];
+          }
+          ++num_local_point_ids_;
         }
       }
-      *num_result_points += curr_num_result_points;
-    }
 
-    request_points[i].angle = best_angle;
-    request_points[i].flag = match_flag;
-  }
-}
+      *num_local_point_ids = num_local_point_ids_;
 
-static void request_point_get_initial_angle(
-  struct point_sphere_part_node * node, struct request_point * request_points,
-  size_t num_points, struct result_point ** result_points,
-  size_t * num_result_points, size_t * result_points_array_size) {
-
-  if (node->T_size == 0) {
-    if (node->flags & U_IS_LEAF)
-      request_point_get_best_angle(
-        node->U, node->U_size, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    else
-      request_point_get_initial_angle(
-        node->U, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    return;
-  } else if (node->U_size == 0) {
-    if (node->flags & T_IS_LEAF)
-      request_point_get_best_angle(
-        node->T, node->T_size, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    else
-      request_point_get_initial_angle(
-        node->T, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    return;
-  }
-
-  double * gc_norm_vector = &(node->gc_norm_vector[0]);
-
-  struct request_point * left = request_points,
-                       * right = request_points + num_points - 1;
-
-  // sort such that all request points for the U list come first, followed by
-  // the elements of the T list
-  while (1) {
-    // find element that does not belong into U-list
-    while (left <= right) {
-      double * curr_coordinates_xyz = &(left->coordinates_xyz[0]);
-      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                   curr_coordinates_xyz[2] * gc_norm_vector[2];
-
-      // if (angle < M_PI_2)
-      if (dot > 0.0) break;
-      ++left;
-    };
-
-    // find element that does not belong into T-list
-    while (left < right) {
-      double * curr_coordinates_xyz = &(right->coordinates_xyz[0]);
-      double dot = curr_coordinates_xyz[0] * gc_norm_vector[0] +
-                   curr_coordinates_xyz[1] * gc_norm_vector[1] +
-                   curr_coordinates_xyz[2] * gc_norm_vector[2];
-
-      // if (angle >= M_PI_2)
-      if (dot <= 0.0) break;
-      --right;
-    }
-
-    if (left < right) {
-      struct request_point tmp_point = *left;
-      *left = *right;
-      *right = tmp_point;
-      ++left;
-      --right;
-    } else {
-      break;
+      return 1;
     }
   }
 
-  size_t U_size = left - request_points;
-  size_t T_size = num_points - U_size;
-
-  if (node->flags & U_IS_LEAF)
-    request_point_get_best_angle(
-      node->U, node->U_size, request_points, U_size,
-      result_points, num_result_points, result_points_array_size);
-  else
-    request_point_get_initial_angle(
-      node->U, request_points, U_size,
-      result_points, num_result_points, result_points_array_size);
-
-  if (node->flags & T_IS_LEAF)
-    request_point_get_best_angle(
-      node->T, node->T_size, request_points + U_size, T_size,
-      result_points, num_result_points, result_points_array_size);
-  else
-    request_point_get_initial_angle(
-      node->T, request_points + U_size, T_size,
-      result_points, num_result_points, result_points_array_size);
-}
-
-static void request_point_get_results(
-  struct request_point * request_points, size_t num_req_points,
-  struct point_id_xyz * node_points, size_t num_points,
-  struct result_point ** result_points, size_t * num_result_points,
-  size_t * result_points_array_size) {
-
-  ENSURE_ARRAY_SIZE(*result_points, *result_points_array_size,
-                    *num_result_points + num_points * num_req_points);
-
-  struct result_point * curr_result_points =
-    *result_points + *num_result_points;
-  size_t curr_num_result_points = 0;
-
-  for (size_t i = 0; i < num_req_points; ++i) {
-
-    double * coordinates_xyz = request_points[i].coordinates_xyz;
-    struct sin_cos_angle bnd_angle = request_points[i].angle;
-    size_t tmp_num_results = 0;
-    size_t orig_req_idx = request_points[i].orig_idx;
-
-    for (size_t j = 0; j < num_points; ++j) {
-
-      struct sin_cos_angle curr_angle =
-        get_vector_angle_2(coordinates_xyz, node_points[j].coordinates_xyz);
-      int compare_result = compare_angles(bnd_angle, curr_angle);
-
-      if (compare_result < 0) {
-        continue;
-      } else if (compare_result == 1) {
-
-        tmp_num_results = 0;
-        bnd_angle = curr_angle;
-      }
-      curr_result_points[tmp_num_results].orig_req_idx = orig_req_idx;
-      curr_result_points[tmp_num_results].angle = curr_angle;
-      curr_result_points[tmp_num_results].coordinates_xyz[0] =
-        node_points[j].coordinates_xyz[0];
-      curr_result_points[tmp_num_results].coordinates_xyz[1] =
-        node_points[j].coordinates_xyz[1];
-      curr_result_points[tmp_num_results].coordinates_xyz[2] =
-        node_points[j].coordinates_xyz[2];
-      curr_result_points[tmp_num_results].local_point_id =
-        (unsigned)(node_points[j].idx);
-
-      tmp_num_results++;
-    }
-    curr_result_points += tmp_num_results;
-    curr_num_result_points += tmp_num_results;
-    request_points[i].angle = bnd_angle;
-  }
-
-  *num_result_points += curr_num_result_points;
-}
-
-static int compare_request_points_flag(void const * a, void const * b) {
-
-  return ((struct request_point*)a)->flag - ((struct request_point*)b)->flag;
-}
-
-static int compare_result_points(void const * a, void const * b) {
-
-  int ret = (int)(((struct result_point*)a)->orig_req_idx) -
-            (int)(((struct result_point*)b)->orig_req_idx);
-
-  if (ret == 0)
-    ret = compare_angles(((struct result_point*)a)->angle,
-                         ((struct result_point*)b)->angle);
-  return ret;
-}
-
-static void point_search_req_points(
-  struct point_sphere_part_node * node, struct request_point * request_points,
-  size_t num_points, struct result_point ** result_points,
-  size_t * num_result_points, size_t * result_points_array_size) {
-
-  if (node->U_size == 0) {
-    if (node->flags & T_IS_LEAF)
-      request_point_get_results(
-        request_points, num_points, node->T, node->T_size,
-        result_points, num_result_points, result_points_array_size);
-    else
-      point_search_req_points(
-        node->T, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    return;
-  } else if (node->T_size == 0) {
-    if (node->flags & U_IS_LEAF)
-      request_point_get_results(
-        request_points, num_points, node->U, node->U_size,
-        result_points, num_result_points, result_points_array_size);
-    else {
-      point_search_req_points(
-        node->U, request_points, num_points,
-        result_points, num_result_points, result_points_array_size);
-    }
-    return;
-  }
-
-  double * gc_norm_vector = node->gc_norm_vector;
-
-  for (size_t i = 0; i < num_points; i++) {
-
-    double dot = gc_norm_vector[0] * request_points[i].coordinates_xyz[0] +
-                 gc_norm_vector[1] * request_points[i].coordinates_xyz[1] +
-                 gc_norm_vector[2] * request_points[i].coordinates_xyz[2];
-
-    // angle + inc_angle >= M_PI_2
-    int U_flag = (int)((dot < request_points[i].angle.sin) ||
-                       (request_points[i].angle.cos <= 0.0));
-    // angle - inc_angle < M_PI_2
-    int T_flag = (int)((dot > - request_points[i].angle.sin) ||
-                       (request_points[i].angle.cos <= 0.0));
-    request_points[i].flag = (U_flag << 1) | (T_flag << 0);
-  }
-
-  qsort(request_points, num_points, sizeof(*request_points),
-        compare_request_points_flag);
-
-  size_t T_size = 0;
-  size_t U_size = 0;
-  size_t TU_size = 0;
-  struct request_point * U_request_points, * TU_request_points;
-
-  {
-    size_t i = 0;
-    for (; (i < num_points) && (request_points[i].flag < 2); ++i);
-    T_size = i;
-    U_request_points = request_points + T_size;
-    for (; (i < num_points) && (request_points[i].flag < 3); ++i);
-    U_size = i - T_size;
-    TU_request_points = request_points + i;
-    TU_size = num_points - i;
-  }
-
-  if (T_size > 0) {
-    if (node->flags & T_IS_LEAF)
-      request_point_get_results(
-        request_points, T_size, node->T, node->T_size,
-        result_points, num_result_points, result_points_array_size);
-    else
-      point_search_req_points(
-        node->T, request_points, T_size,
-        result_points, num_result_points, result_points_array_size);
-  }
-  if (U_size > 0) {
-    if (node->flags & U_IS_LEAF)
-      request_point_get_results(
-        U_request_points, U_size, node->U, node->U_size,
-        result_points, num_result_points, result_points_array_size);
-    else {
-      point_search_req_points(
-        node->U, U_request_points, U_size,
-        result_points, num_result_points, result_points_array_size);
-    }
-  }
-  if (TU_size > 0) {
-    if (node->flags & T_IS_LEAF)
-      request_point_get_results(
-        TU_request_points, TU_size, node->T, node->T_size,
-        result_points, num_result_points, result_points_array_size);
-    else
-      point_search_req_points(
-        node->T, TU_request_points, TU_size,
-        result_points, num_result_points, result_points_array_size);
-    if (node->flags & U_IS_LEAF)
-      request_point_get_results(
-        TU_request_points, TU_size, node->U, node->U_size,
-        result_points, num_result_points, result_points_array_size);
-    else
-      point_search_req_points(
-        node->U, TU_request_points, TU_size,
-        result_points, num_result_points, result_points_array_size);
-  }
+  return 0;
 }
 
 void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
@@ -1308,134 +1145,128 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
   if (search == NULL) return;
 
-  struct request_point * request_points =
-    malloc(num_points * sizeof(*request_points));
-
-  for (size_t i = 0; i < num_points; ++i) {
-    request_points[i].orig_idx = i;
-    request_points[i].coordinates_xyz[0] = coordinates_xyz[i][0];
-    request_points[i].coordinates_xyz[1] = coordinates_xyz[i][1];
-    request_points[i].coordinates_xyz[2] = coordinates_xyz[i][2];
-  }
-
   struct point_sphere_part_node * base_node = &(search->base_node);
-  struct result_point * result_points = NULL;
-  size_t num_result_points = 0;
-  size_t result_points_array_size = 0;
 
-  ENSURE_ARRAY_SIZE(result_points, result_points_array_size, num_points);
+  struct point_id_xyz * overlap_leaf_points = NULL;
+  size_t overlap_leaf_points_array_size = 0;
+  size_t num_overlap_leaf_points;
 
-  // get initial search radius
-  request_point_get_initial_angle(
-    base_node, request_points, num_points, &result_points,
-    &num_result_points, &result_points_array_size);
+  size_t total_num_local_point_ids = 0;
 
-  // move points that already have perfect matches to the end and exclude them
-  // from the further search
-  qsort(request_points, num_points, sizeof(*request_points),
-        compare_request_points_flag);
+  double * cos_distances = NULL;
+  size_t cos_distances_array_size = 0;
 
-  size_t num_remaining_points;
-  for (num_remaining_points = 0; (num_remaining_points < num_points) &&
-       (request_points[num_remaining_points].flag == 0);
-       ++num_remaining_points);
+  double * dot_stack = malloc(search->max_tree_depth * sizeof(*dot_stack));
+  struct point_sphere_part_node ** node_stack =
+    malloc(search->max_tree_depth * sizeof(*node_stack));
+  int * flags = malloc(search->max_tree_depth * sizeof(*flags));
 
-  // search tree for 
-  point_search_req_points(
-    base_node, request_points, num_remaining_points, &result_points,
-    &num_result_points, &result_points_array_size);
+  // coarse search
+  for (size_t i = 0; i < num_points; ++i) {
 
-  free(request_points);
+    struct point_sphere_part_node * curr_node = base_node;
 
-  // sort result points, first by orig_req_idx and second by cos_angle
-  qsort(result_points, num_result_points, sizeof(*result_points),
-        compare_result_points);
+    double * curr_coordinates_xyz = coordinates_xyz[i];
 
-  size_t num_local_point_ids_ = num_points;
+    size_t curr_tree_depth = 0;
+    struct point_id_xyz * points = NULL;
+    size_t num_points = 0;
 
-  // count the number of relevant result points
-  for (size_t i = 0, offset = 0; i < num_points; ++i) {
+    // get the matching leaf for the current point
+    do {
 
-    assert(result_points[offset].orig_req_idx == i);
+      double dot = curr_node->gc_norm_vector[0]*curr_coordinates_xyz[0] +
+                   curr_node->gc_norm_vector[1]*curr_coordinates_xyz[1] +
+                   curr_node->gc_norm_vector[2]*curr_coordinates_xyz[2];
 
-    struct sin_cos_angle best_angle = result_points[offset].angle;
-    ++offset;
+      dot_stack[curr_tree_depth] = dot;
+      node_stack[curr_tree_depth] = curr_node;
+      flags[curr_tree_depth] = 0;
 
-    num_local_point_ids[i] = 1;
+      // angle > M_PI_2
+      if (dot < yac_angle_tol) {
 
-    while ((offset < num_result_points) &&
-           (result_points[offset].orig_req_idx == i) &&
-           (result_points[offset].angle.sin == best_angle.sin) &&
-           (result_points[offset].angle.cos == best_angle.cos)) {
+        flags[curr_tree_depth] = U_FLAG;
 
-      ++offset;
-      ++num_local_point_ids_;
-      num_local_point_ids[i]++;
+        if (curr_node->flags & U_IS_LEAF) {
+          if (curr_node->U_size > 0) {
+            points = (struct point_id_xyz*)(curr_node->U);
+            num_points = curr_node->U_size;
+            break;
+          } else {
+            flags[curr_tree_depth] = T_FLAG;
+            if (curr_node->flags & T_IS_LEAF) {
+              points = (struct point_id_xyz*)(curr_node->T);
+              num_points = curr_node->T_size;
+              break;
+            } else {
+              curr_node = curr_node->T;
+            }
+          }
+        } else curr_node = curr_node->U;
+
+      // angle < M_PI_2
+      } else if (dot > -yac_angle_tol) {
+
+        flags[curr_tree_depth] = T_FLAG;
+
+        if (curr_node->flags & T_IS_LEAF) {
+          if (curr_node->T_size > 0) {
+            points = (struct point_id_xyz*)(curr_node->T);
+            num_points = curr_node->T_size;
+            break;
+          } else {
+            flags[curr_tree_depth] = U_FLAG;
+            if (curr_node->flags & U_IS_LEAF) {
+              points = (struct point_id_xyz*)(curr_node->U);
+              num_points = curr_node->U_size;
+              break;
+            } else {
+              curr_node = curr_node->U;
+            }
+          }
+        } else curr_node = curr_node->T;
+      }
+
+      curr_tree_depth++;
+    } while (1);
+
+    // if we need to do a finer search
+    if (!leaf_contains_matching_points(
+          points, num_points, curr_coordinates_xyz, local_point_ids,
+          local_point_ids_array_size, result_coordinates_xyz,
+          result_coordinates_xyz_array_size, total_num_local_point_ids,
+          num_local_point_ids + i)) {
+
+      struct bounding_circle bnd_circle;
+      bnd_circle.base_vector[0] = curr_coordinates_xyz[0];
+      bnd_circle.base_vector[1] = curr_coordinates_xyz[1];
+      bnd_circle.base_vector[2] = curr_coordinates_xyz[2];
+      bnd_circle.inc_angle = SIN_COS_M_PI;
+
+     check_leaf_NN(
+       points, num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
+       result_coordinates_xyz, result_coordinates_xyz_array_size,
+       local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
+       num_local_point_ids + i);
+
+      // get best result points
+      point_search_small_bnd_circle_NN(
+        &bnd_circle, result_coordinates_xyz, result_coordinates_xyz_array_size,
+        local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
+        num_local_point_ids + i, dot_stack, node_stack, flags, curr_tree_depth);
+
+      if (cos_angles != NULL) cos_angles[i] = bnd_circle.inc_angle.cos;
     }
-    while ((offset < num_result_points) &&
-           (result_points[offset].orig_req_idx == i)) ++offset;
+
+    total_num_local_point_ids += num_local_point_ids[i];
   }
 
-  ENSURE_ARRAY_SIZE(
-    *local_point_ids, *local_point_ids_array_size, num_local_point_ids_);
-  unsigned * local_point_ids_ = *local_point_ids;
-
-  // get the results
-  if (result_coordinates_xyz != NULL) {
-
-    ENSURE_ARRAY_SIZE(
-      *result_coordinates_xyz, *result_coordinates_xyz_array_size,
-      num_local_point_ids_);
-    double (*result_coordinates_xyz_)[3] = *result_coordinates_xyz;
-
-    for (size_t i = 0, offset = 0, result_offset = 0; i < num_points; ++i) {
-
-      struct sin_cos_angle best_angle = result_points[offset].angle;
-      if (cos_angles != NULL) cos_angles[i] = best_angle.cos;
-
-      do {
-
-        local_point_ids_[result_offset] = result_points[offset].local_point_id;
-        result_coordinates_xyz_[result_offset][0] =
-          result_points[offset].coordinates_xyz[0];
-        result_coordinates_xyz_[result_offset][1] =
-          result_points[offset].coordinates_xyz[1];
-        result_coordinates_xyz_[result_offset][2] =
-          result_points[offset].coordinates_xyz[2];
-
-        offset++;
-        result_offset++;
-      } while ((offset < num_result_points) &&
-               (result_points[offset].orig_req_idx == i) &&
-               (result_points[offset].angle.sin == best_angle.sin) &&
-               (result_points[offset].angle.cos == best_angle.cos));
-
-      while ((offset < num_result_points) &&
-             (result_points[offset].orig_req_idx == i)) ++offset;
-    }
-  } else {
-
-    for (size_t i = 0, offset = 0, result_offset = 0; i < num_points; ++i) {
-
-      struct sin_cos_angle best_angle = result_points[offset].angle;
-      if (cos_angles != NULL) cos_angles[i] = best_angle.cos;
-
-      do {
-
-        local_point_ids_[result_offset] = result_points[offset].local_point_id;
-        offset++;
-        result_offset++;
-      } while ((offset < num_result_points) &&
-               (result_points[offset].orig_req_idx == i) &&
-               (result_points[offset].angle.sin == best_angle.sin) &&
-               (result_points[offset].angle.cos == best_angle.cos));
-
-      while ((offset < num_result_points) &&
-             (result_points[offset].orig_req_idx == i)) ++offset;
-    }
-  }
-
-  free(result_points);
+  free(flags);
+  free(node_stack);
+  free(dot_stack);
+  free(cos_distances);
+  free(overlap_leaf_points);
 }
 
 // this insertion sort is slightly adjusted to the usage in
@@ -1497,7 +1328,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     for (size_t i = 0; i < num_points; ++i)
       total_num_local_points += num_local_point_ids[i];
 
-    if (total_num_local_points > num_points) {
+    if ((cos_angles != NULL) && (total_num_local_points > num_points)) {
 
       ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size,
                         total_num_local_points);
