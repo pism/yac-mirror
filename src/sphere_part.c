@@ -176,6 +176,7 @@ struct point_sphere_part_search {
 
    struct point_sphere_part_node base_node;
    struct point_id_xyz * points;
+   size_t max_tree_depth;
 };
 
 struct request_point {
@@ -405,7 +406,10 @@ static int compare_point_idx_xyz(void const * a, void const * b) {
 
 static struct point_sphere_part_node * partition_point_data (
   struct point_id_xyz * points, size_t num_points, size_t threshold,
-  double prev_gc_norm_vector[]) {
+  double prev_gc_norm_vector[], size_t curr_tree_depth,
+  size_t * max_tree_depth) {
+
+  if (curr_tree_depth > *max_tree_depth) *max_tree_depth = curr_tree_depth;
 
   struct point_sphere_part_node * node = malloc(1 * sizeof(*node));
 
@@ -491,7 +495,8 @@ static struct point_sphere_part_node * partition_point_data (
 
   } else {
 
-    node->U = partition_point_data(points, U_size, threshold, gc_norm_vector);
+    node->U = partition_point_data(points, U_size, threshold, gc_norm_vector,
+                                   curr_tree_depth + 1, max_tree_depth);
   }
 
   if (T_size <= threshold) {
@@ -503,7 +508,8 @@ static struct point_sphere_part_node * partition_point_data (
   } else {
 
     node->T =
-      partition_point_data(points + U_size, T_size, threshold, gc_norm_vector);
+      partition_point_data(points + U_size, T_size, threshold, gc_norm_vector,
+                           curr_tree_depth + 1, max_tree_depth);
   }
 
   return node;
@@ -558,11 +564,15 @@ struct point_sphere_part_search * yac_point_sphere_part_search_new (
     points[i].coordinates_xyz[2] = coordinates_xyz[i][2];
   }
 
+  size_t max_tree_depth = 0;
+
   struct point_sphere_part_node * tmp_node =
     partition_point_data(
-      points, num_points, I_list_tree_min_size, (double[3]){0.0,0.0,1.0});
+      points, num_points, I_list_tree_min_size, (double[3]){0.0,0.0,1.0},
+      1, &max_tree_depth);
 
   search->base_node = *tmp_node;
+  search->max_tree_depth = max_tree_depth;
   free(tmp_node);
 
   return search;
