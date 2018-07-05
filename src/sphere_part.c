@@ -1140,28 +1140,18 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
                                      size_t * num_local_point_ids) {
 
   for (size_t i = 0; i < num_points; ++i) num_local_point_ids[i] = 0;
-  if (cos_angles != NULL)
-    for (size_t i = 0; i < num_points; ++i) cos_angles[i] = -1.0;
 
   if (search == NULL) return;
 
   struct point_sphere_part_node * base_node = &(search->base_node);
 
-  struct point_id_xyz * overlap_leaf_points = NULL;
-  size_t overlap_leaf_points_array_size = 0;
-  size_t num_overlap_leaf_points;
-
   size_t total_num_local_point_ids = 0;
-
-  double * cos_distances = NULL;
-  size_t cos_distances_array_size = 0;
 
   double * dot_stack = malloc(search->max_tree_depth * sizeof(*dot_stack));
   struct point_sphere_part_node ** node_stack =
     malloc(search->max_tree_depth * sizeof(*node_stack));
   int * flags = malloc(search->max_tree_depth * sizeof(*flags));
 
-  // coarse search
   for (size_t i = 0; i < num_points; ++i) {
 
     struct point_sphere_part_node * curr_node = base_node;
@@ -1231,12 +1221,16 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
       curr_tree_depth++;
     } while (1);
 
-    // if we need to do a finer search
-    if (!leaf_contains_matching_points(
+    // if we do not have to do a finer search
+    if (leaf_contains_matching_points(
           points, num_points, curr_coordinates_xyz, local_point_ids,
           local_point_ids_array_size, result_coordinates_xyz,
           result_coordinates_xyz_array_size, total_num_local_point_ids,
           num_local_point_ids + i)) {
+
+      if (cos_angles != NULL) cos_angles[i] = 1.0;
+
+    } else {
 
       struct bounding_circle bnd_circle;
       bnd_circle.base_vector[0] = curr_coordinates_xyz[0];
@@ -1244,11 +1238,11 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
       bnd_circle.base_vector[2] = curr_coordinates_xyz[2];
       bnd_circle.inc_angle = SIN_COS_M_PI;
 
-     check_leaf_NN(
-       points, num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
-       result_coordinates_xyz, result_coordinates_xyz_array_size,
-       local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
-       num_local_point_ids + i);
+      check_leaf_NN(
+        points, num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
+        result_coordinates_xyz, result_coordinates_xyz_array_size,
+        local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
+        num_local_point_ids + i);
 
       // get best result points
       point_search_small_bnd_circle_NN(
@@ -1265,8 +1259,6 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
   free(flags);
   free(node_stack);
   free(dot_stack);
-  free(cos_distances);
-  free(overlap_leaf_points);
 }
 
 // this insertion sort is slightly adjusted to the usage in
