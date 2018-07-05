@@ -682,7 +682,7 @@ static void search_small_bnd_circle(
                 bnd_circle.base_vector[2] * node->gc_norm_vector[2];
 
    // angle < M_PI_2 + bnd_circle.inc_angle
-   if ((dot > - bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
+   if (dot > - bnd_circle.inc_angle.sin) {
 
       if (node->flags & T_IS_LEAF) {
 
@@ -701,7 +701,7 @@ static void search_small_bnd_circle(
    }
 
    // angle > M_PI_2 - bnd_circle.inc_angle
-   if ((dot < bnd_circle.inc_angle.sin) || (bnd_circle.inc_angle.cos <= 0.0)) {
+   if (dot < bnd_circle.inc_angle.sin) {
 
       if (node->flags & U_IS_LEAF) {
 
@@ -739,7 +739,7 @@ static void search_small_bnd_circle(
    //    this is wrong for (I_angle + inc_angle) > PI/2, however that case is
    //    already covered by the first condition
    // => fabs(cos(angle)) <= sin(I_angle + inc_angle)
-   if ((compare_angles(angle_sum, SIN_COS_M_PI_2) >= 0) ||
+   if (((angle_sum.sin < 0.0) || (angle_sum.cos <= 0.0)) ||
        (fabs(dot) <= angle_sum.sin)) {
       search_bnd_circle_I_node(
          node, bnd_circle, overlap_cells, overlap_cells_array_size,
@@ -756,7 +756,7 @@ static void search_bnd_circle(struct sphere_part_node * node,
                               double prev_gc_norm_vector[]) {
 
   // if the bounding circle has an angle in the range of [0;PI/2[
-  if (compare_angles(bnd_circle.inc_angle, SIN_COS_M_PI_2) < 0)
+  if (bnd_circle.inc_angle.cos > 0.0)
     search_small_bnd_circle(
       node, bnd_circle, overlap_cells, overlap_cells_array_size,
       num_overlap_cells, search_interval_tree_buffer, prev_gc_norm_vector);
