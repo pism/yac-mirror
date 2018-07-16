@@ -962,7 +962,7 @@ static void send_internal(void * buffer, unsigned count,
    register_message_idx(mpi_comm, message_idx);
 
    mpi_err_handler(MPI_Isend(buffer, (int)count, get_mpi_datatype(data_type),
-                             dest, tag, mpi_comm->comm,
+                             (int)dest, tag, mpi_comm->comm,
                              global_requests[priority].requests +
                              request_idx), mpi_comm->comm);
 
@@ -1115,9 +1115,15 @@ static void comm_isend_mpi(void const * send_buffer, unsigned count,
   *request = (struct comm_request*)request_mpi;
 
   mpi_err_handler(MPI_Isend((void*)send_buffer, count,
-                            get_mpi_datatype(data_type), dest, tag,
+                            get_mpi_datatype(data_type), (int)dest, tag,
                             mpi_comm->comm, &(request_mpi->request)),
                   mpi_comm->comm);
+}
+
+static inline int get_mpi_source(unsigned source) {
+
+  if (source == (unsigned)COMM_ANYSOURCE) return MPI_ANY_SOURCE;
+  else return (int)source;
 }
 
 static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
@@ -1162,12 +1168,9 @@ static void recv_internal(unsigned count, enum yac_comm_data_type data_type,
 
    register_message_idx(mpi_comm, message_idx);
 
-   if (source == (unsigned)COMM_ANYSOURCE) source = (unsigned)MPI_ANY_SOURCE;
-
-
    // set up irecv
-   mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type), source,
-                             tag, mpi_comm->comm,
+   mpi_err_handler(MPI_Irecv(buffer, count, get_mpi_datatype(data_type),
+                             get_mpi_source(source), tag, mpi_comm->comm,
                              global_requests[priority].requests+request_idx),
                              mpi_comm->comm);
 
@@ -1193,12 +1196,9 @@ static void comm_recv_mpi(void * recv_buffer, unsigned * count,
 
    MPI_Status status;
 
-   if (source == (unsigned)COMM_ANYSOURCE)
-      source = MPI_ANY_SOURCE;
-
    mpi_err_handler(MPI_Recv(recv_buffer, *count, get_mpi_datatype(data_type),
-                            source, tag, mpi_comm->comm, &status),
-                   mpi_comm->comm);
+                            get_mpi_source(source), tag, mpi_comm->comm,
+                            &status), mpi_comm->comm);
 
    int received_count;
 
@@ -1225,7 +1225,7 @@ static void comm_irecv_mpi(void * recv_buffer, unsigned count,
   *request = (struct comm_request*)request_mpi;
 
   mpi_err_handler(MPI_Irecv(recv_buffer, count, get_mpi_datatype(data_type),
-                            source, tag, mpi_comm->comm,
+                            get_mpi_source(source), tag, mpi_comm->comm,
                             &(request_mpi->request)), mpi_comm->comm);
 }
 
