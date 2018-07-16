@@ -733,7 +733,7 @@ static inline struct sin_cos_angle get_vector_angle_2(
 static inline int compare_angles(
   struct sin_cos_angle a, struct sin_cos_angle b) {
 
-  // there are 0 section:
+  // there are 5 sections:
   // 0: 0      <= angle < PI/4
   // 1: PI/4   <= angle < 3*PI/4
   // 2: 3*PI/4 <= angle < 5*PI/4
@@ -792,6 +792,30 @@ static inline int compare_angles(
         if (a.cos <= 0.0) return ret;
         else return -ret;
       }
+  }
+}
+
+//! this routine converts a struct sin_cos_angle into a double, which allows to
+//! easily compare angles
+//! 0: 0      <= angle < PI/4   => ret = 0 * M_SQRT1_2 + sin(angle)
+//! 1: PI/4   <= angle < 3*PI/4 => ret = 2 * M_SQRT1_2 - cos(angle)
+//! 2: 3*PI/4 <= angle < 5*PI/4 => ret = 4 * M_SQRT1_2 - sin(angle)
+//! 3: 5*PI/4 <= angle < 7*PI/4 => ret = 6 * M_SQRT1_2 + cos(angle)
+//! 4: 7*PI/4 <= angle < 2*PI   => ret = 8 * M_SQRT1_2 + sin(angle)
+static inline double sin_cos_angle_to_dble(struct sin_cos_angle angle) {
+
+  int t = fabs(angle.cos) <= M_SQRT1_2;
+  int section = t | ((((angle.sin < 0.0) & t) |
+                      ((angle.cos < 0.0) & (fabs(angle.sin) < M_SQRT1_2))) << 1);
+  if (!section) section = (angle.sin < 0.0) << 2;
+
+  switch (section) {
+    default:
+    case(0): return 0.0 * M_SQRT1_2 + angle.sin;
+    case(1): return 2.0 * M_SQRT1_2 - angle.cos;
+    case(2): return 4.0 * M_SQRT1_2 - angle.sin;
+    case(3): return 6.0 * M_SQRT1_2 + angle.cos;
+    case(4): return 8.0 * M_SQRT1_2 + angle.sin;
   }
 }
 
