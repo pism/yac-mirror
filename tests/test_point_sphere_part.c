@@ -86,7 +86,7 @@ static int compare_distance_index(const void * a, const void * b) {
 }
 
 void point_sphere_test_NNN(
-  struct point_sphere_part_search * search, unsigned n,
+  struct point_sphere_part_search * search, size_t n,
   double (*xyz_coordinates)[3], size_t num_points, unsigned ** local_point_ids,
   size_t * local_point_ids_array_size,
   size_t * num_local_point_ids, struct distance_index * distances) {

@@ -485,7 +485,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
     unsigned n = search_data->n;
     yac_point_sphere_part_search_NNN(
       search->non_halo_point_search, curr_num_points, curr_coordinates_xyz,
-      n, &cos_angles, &cos_angles_array_size, &result_coordinate_xyz,
+      (size_t)n, &cos_angles, &cos_angles_array_size, &result_coordinate_xyz,
       &result_coordinate_xyz_array_size, &local_point_ids,
       &local_point_ids_array_size, num_local_point_ids);
 

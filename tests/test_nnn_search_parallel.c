@@ -603,7 +603,7 @@ struct request_point * generate_ref_request_points (
   size_t result_coordinates_xyz_array_size = 0;
   size_t local_point_ids_array_size = 0;
   yac_point_sphere_part_search_NNN(
-    search, num_points, point_coordinates_xyz, n, &cos_angles,
+    search, num_points, point_coordinates_xyz, (size_t)n, &cos_angles,
     &cos_angles_array_size, &result_coordinates_xyz,
     &result_coordinates_xyz_array_size, &local_point_ids,
     &local_point_ids_array_size, num_local_point_ids);

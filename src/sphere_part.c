@@ -1411,7 +1411,7 @@ static void point_search_NNN(
 
 void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       size_t num_points,
-                                      double (*coordinates_xyz)[3], unsigned n_,
+                                      double (*coordinates_xyz)[3], size_t n,
                                       double ** cos_angles,
                                       size_t * cos_angles_array_size,
                                       double (**result_coordinates_xyz)[3],
@@ -1419,8 +1419,6 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
                                       unsigned ** local_point_ids,
                                       size_t * local_point_ids_array_size,
                                       size_t * num_local_point_ids) {
-
-  size_t n = (size_t)n_;
 
   if (cos_angles != NULL)
     ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size, num_points * n);
