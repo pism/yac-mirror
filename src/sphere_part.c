@@ -140,7 +140,7 @@ static void sphere_part_do_point_search_p4 (struct grid_search * search,
                                             unsigned ** points);
 static void sphere_part_do_bnd_circle_search (struct grid_search * search,
                                               struct bounding_circle * bnd_circles,
-                                              unsigned n,
+                                              size_t n,
                                               struct dep_list * bnd_to_cells);
 static void delete_sphere_part_search(struct grid_search * search);
 
@@ -1998,7 +1998,7 @@ static void sphere_part_do_point_search_p4 (struct grid_search * search,
 
 static void sphere_part_do_bnd_circle_search (struct grid_search * search,
                                               struct bounding_circle * bnd_circles,
-                                              unsigned num_bnd_circles,
+                                              size_t num_bnd_circles,
                                               struct dep_list * bnd_to_cells) {
 
    struct sphere_part_search * sp_search = (struct sphere_part_search *)search;
@@ -2020,7 +2020,7 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
    size_t bnd_to_cells_dependencies_size = 0;
    size_t total_num_dependencies = 0;
 
-   for (unsigned i = 0; i < num_bnd_circles; ++i) {
+   for (size_t i = 0; i < num_bnd_circles; ++i) {
 
       num_temp_search_results = 0;
 
@@ -2059,8 +2059,8 @@ static void sphere_part_do_bnd_circle_search (struct grid_search * search,
     realloc(bnd_to_cells_dependencies, total_num_dependencies *
             sizeof(bnd_to_cells_dependencies));
    yac_init_dep_list(bnd_to_cells);
-   yac_set_dependencies(bnd_to_cells, num_bnd_circles, num_cells_per_bnd,
-                        bnd_to_cells_dependencies);
+   yac_set_dependencies(bnd_to_cells, (unsigned)num_bnd_circles,
+                        num_cells_per_bnd, bnd_to_cells_dependencies);
 }
 
 static void free_sphere_part_tree (struct sphere_part_node tree) {

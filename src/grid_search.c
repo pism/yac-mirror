@@ -138,7 +138,7 @@ void yac_do_point_search_p4 (struct grid_search * search,
 
 void yac_do_bnd_circle_search (struct grid_search * search,
                                struct bounding_circle * bnd_circles,
-                               unsigned n, struct dep_list * bnd_to_cells) {
+                               size_t n, struct dep_list * bnd_to_cells) {
 
    if (search->vtable->do_bnd_circle_search == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_bnd_circle_search",
