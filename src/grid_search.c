@@ -43,7 +43,7 @@ void yac_do_cell_search (struct grid_search * search, struct grid * grid_data,
 
 void yac_do_cell_search_single (struct grid_search * search,
                                 struct grid_cell grid_cell,
-                                unsigned * n_cells, unsigned * cells_size,
+                                unsigned * n_cells, size_t * cells_size,
                                 unsigned ** cells) {
 
    if (search->vtable->do_cell_search_single == NULL)

@@ -49,7 +49,8 @@ void bucket_search_do_cell_search (struct grid_search * search,
 static
 void bucket_search_do_cell_search_single (struct grid_search * search,
                                           struct grid_cell grid_cell,
-                                          unsigned * n_cells, unsigned * cells_size,
+                                          unsigned * n_cells,
+                                          size_t * cells_size,
                                           unsigned ** cells);
 static
 void bucket_search_do_point_search_c (struct grid_search * search,
@@ -378,7 +379,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
 static
 void search_on_bucket_grid_single (struct bucket_search * bucket_search,
                                    struct grid_cell grid_cell,
-                                   unsigned ** deps, unsigned * deps_size,
+                                   unsigned ** deps, size_t * deps_size,
                                    unsigned * num_deps, unsigned src_index,
                                    unsigned * tgts_already_touched,
                                    unsigned ** stack, unsigned * stack_size) {
@@ -667,7 +668,8 @@ void bucket_search_do_cell_search (struct grid_search * search,
 static
 void bucket_search_do_cell_search_single (struct grid_search * search,
                                           struct grid_cell cell,
-                                          unsigned * n_cells, unsigned * cells_size,
+                                          unsigned * n_cells,
+                                          size_t * cells_size,
                                           unsigned ** cells) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
@@ -676,7 +678,8 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    // find grid cells on bucket grid
    //--------------------------------
 
-   unsigned * cell_to_bucket = NULL, cell_to_bucket_size = 0, num_buckets = 0;
+   unsigned * cell_to_bucket = NULL, num_buckets = 0;
+   size_t cell_to_bucket_size = 0;
    unsigned * helper_array =
       calloc(MAX(yac_get_num_grid_cells(bucket_search->bucket_grid),
                  yac_get_num_grid_cells(bucket_search->grid_data)),

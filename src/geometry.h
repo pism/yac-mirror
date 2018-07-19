@@ -218,7 +218,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
                                    struct grid * tgt_grid,
                                    unsigned const * initial_dep,
                                    unsigned num_initial_deps, unsigned ** deps,
-                                   unsigned * deps_size, unsigned * num_deps,
+                                   size_t * deps_size, unsigned * num_deps,
                                    unsigned src_index,
                                    unsigned * tgts_already_touched,
                                    unsigned ** stack, unsigned * stack_size);

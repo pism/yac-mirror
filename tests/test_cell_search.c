@@ -209,7 +209,8 @@ int main (void) {
          struct grid_search * search = grid_search_construct[i](grid_data_a);
 
          struct grid_cell cell;
-         unsigned n_cells = 0, cells_size = 0, *cells = NULL;
+         unsigned n_cells = 0, *cells = NULL;
+         size_t cells_size = 0;
 
          yac_init_grid_cell(&cell);
 
