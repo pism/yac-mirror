@@ -48,7 +48,7 @@ struct grid_search_vtable {
    void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
    void (*do_point_search_c2) (struct grid_search * search, double (*coordinates_xyz)[3],
-                               unsigned num_points, struct dep_list * tgt_to_src_cells);
+                               size_t num_points, struct dep_list * tgt_to_src_cells);
    void (*do_point_search_c3) (struct grid_search * search, double (*coordinates_xyz)[3],
                                unsigned num_points, struct dep_list * tgt_to_src_cells,
                                struct points * points);
@@ -60,7 +60,7 @@ struct grid_search_vtable {
                                unsigned num_points, struct dep_list * target_to_src_points,
                                struct points * points);
    void (*do_point_search_p4) (struct grid_search * search, double coordinate_xyz[3],
-                               unsigned * n_points, unsigned * points_size,
+                               unsigned * n_points, size_t * points_size,
                                unsigned ** points);
    void (*do_bnd_circle_search) (struct grid_search * search,
                                  struct bounding_circle * bnd_circles,
@@ -130,7 +130,7 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
  *                              point the respective source cell index
  */
 void yac_do_point_search_c2 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], unsigned num_points,
+                             double (*coordinates_xyz)[3], size_t num_points,
                              struct dep_list * tgt_to_src_cells);
 
 /**
@@ -208,7 +208,7 @@ void yac_do_point_search_p3 (struct grid_search * search,
  */
 void yac_do_point_search_p4 (struct grid_search * search,
                              double coordinate_xyz[3], unsigned * n_points,
-                             unsigned * points_size, unsigned ** points);
+                             size_t * points_size, unsigned ** points);
 
 /**
  * does a bounding circle search\n

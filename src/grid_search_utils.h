@@ -56,7 +56,7 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                struct grid * search_grid_data,
                                                double coordinate_xyz[3],
                                                unsigned * n_points,
-                                               unsigned * points_size,
+                                               size_t * points_size,
                                                unsigned ** points);
 
 void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,

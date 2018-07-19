@@ -666,7 +666,7 @@ int main (void) {
          //--------------
 
          unsigned * deps = NULL;
-         unsigned deps_size = 0;
+         size_t deps_size = 0;
 
          for (unsigned i = 0; i < num_search_points; ++i) {
 

@@ -106,7 +106,7 @@ void yac_grid_search_utils_do_point_search_p2 (struct grid_search * search,
 
    // do the actual point search
    yac_do_point_search_c2(
-      search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
+      search, coordinates_xyz, (size_t)num_points, &tgt_point_to_src_cell);
 
    unsigned i;
    unsigned * num_src_per_tgt;
@@ -303,7 +303,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
 
   // start with a cell search
   yac_do_point_search_c2(
-    search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
+    search, coordinates_xyz, (size_t)num_points, &tgt_point_to_src_cell);
 
   unsigned * tgt_point_to_src_points_dep = NULL;
   unsigned tgt_point_to_src_points_dep_array_size = 0;
@@ -376,13 +376,14 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                struct grid * search_grid_data,
                                                double coordinate_xyz[3],
                                                unsigned * n_points,
-                                               unsigned * points_size,
+                                               size_t * points_size,
                                                unsigned ** points) {
 
    struct dep_list tgt_point_to_src_cell;
 
    // do the actual point search
-   yac_do_point_search_c2(search, (double(*)[3])&(coordinate_xyz[0]), 1, &tgt_point_to_src_cell);
+   yac_do_point_search_c2(
+    search, (double(*)[3])&(coordinate_xyz[0]), 1, &tgt_point_to_src_cell);
 
    unsigned num_cells = tgt_point_to_src_cell.num_deps_per_element[0];
 
@@ -557,7 +558,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
 
   // start with a cell search
   yac_do_point_search_c2(
-    search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
+    search, coordinates_xyz, (size_t)num_points, &tgt_point_to_src_cell);
 
   unsigned (*get_num_point_grid_cells)(
     struct grid * point_grid, struct grid * base_grid, unsigned num_cells,

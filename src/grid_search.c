@@ -65,7 +65,7 @@ void yac_do_point_search_c (struct grid_search * search, struct grid * grid_data
 }
 
 void yac_do_point_search_c2 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], unsigned num_points,
+                             double (*coordinates_xyz)[3], size_t num_points,
                              struct dep_list * tgt_to_src_cells) {
 
    if (search->vtable->do_point_search_c2 == NULL)
@@ -126,7 +126,7 @@ void yac_do_point_search_p3 (struct grid_search * search,
 
 void yac_do_point_search_p4 (struct grid_search * search,
                              double coordinate_xyz[3], unsigned * n_points,
-                             unsigned * points_size, unsigned ** points) {
+                             size_t * points_size, unsigned ** points) {
 
    if (search->vtable->do_point_search_p4 == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_point_search_p4",

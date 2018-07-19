@@ -59,7 +59,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 static
 void bucket_search_do_point_search_c2 (struct grid_search * search,
                                        double (*coordinates_xyz)[3],
-                                       unsigned num_points,
+                                       size_t num_points,
                                        struct dep_list * tgt_to_src_cells);
 
 static void bucket_search_do_point_search_c3(struct grid_search * search,
@@ -86,7 +86,7 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
 static
 void bucket_search_do_point_search_p4 (struct grid_search * search,
                                        double coordinate_xyz[3],
-                                       unsigned * n_points, unsigned * points_size,
+                                       unsigned * n_points, size_t * points_size,
                                        unsigned ** points);
 
 static void delete_bucket_search(struct grid_search * search);
@@ -389,12 +389,12 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
    int found_y[grid_cell.num_corners];
    int position_y[grid_cell.num_corners];
 
-   yac_bisection_search(grid_cell.coordinates_x, grid_cell.num_corners, 
+   yac_bisection_search(grid_cell.coordinates_x, grid_cell.num_corners,
                         bucket_search->bucket_grid_x_coords,
                         bucket_search->num_buckets[0]+1,
                         position_x, found_x, 2*M_PI);
 
-   yac_bisection_search(grid_cell.coordinates_y, grid_cell.num_corners, 
+   yac_bisection_search(grid_cell.coordinates_y, grid_cell.num_corners,
                         bucket_search->bucket_grid_y_coords,
                         bucket_search->num_buckets[1]+1,
                         position_y, found_y, 0);
@@ -871,14 +871,14 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 static
 void bucket_search_do_point_search_c2 (struct grid_search * search,
                                        double (*coordinates_xyz)[3],
-                                       unsigned num_points,
+                                       size_t num_points,
                                        struct dep_list * tgt_to_src_cells) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 
    double * x_coordinates = malloc(num_points * sizeof(*x_coordinates));
    double * y_coordinates = malloc(num_points * sizeof(*y_coordinates));
-   for (unsigned i = 0; i < num_points; ++i)
+   for (size_t i = 0; i < num_points; ++i)
      XYZtoLL(coordinates_xyz[i], x_coordinates + i, y_coordinates + i);
 
    //--------------------------------
@@ -892,12 +892,12 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    position_x = malloc (num_points * sizeof(*position_x));
    position_y = malloc (num_points * sizeof(*position_y));
 
-   yac_bisection_search(x_coordinates, num_points, 
+   yac_bisection_search(x_coordinates, (unsigned)num_points,
                         bucket_search->bucket_grid_x_coords,
                         bucket_search->num_buckets[0]+1,
                         position_x, found_x, 2.0*M_PI);
 
-   yac_bisection_search(y_coordinates, num_points, 
+   yac_bisection_search(y_coordinates, (unsigned)num_points,
                         bucket_search->bucket_grid_y_coords,
                         bucket_search->num_buckets[1]+1,
                         position_y, found_y, 0);
@@ -907,7 +907,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    // actual tgt point to src cell dependency
    //----------------------------------------------------------
 
-   unsigned i, j;
+   unsigned j;
    unsigned curr_bucket;
    unsigned const * curr_src_cells;
    struct grid_cell src_cell;
@@ -922,7 +922,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    yac_init_grid_cell(&src_cell);
 
    // for all corners of the target grid
-   for (i = 0; i < num_points; ++i) {
+   for (size_t i = 0; i < num_points; ++i) {
 
       // if the current target corner was not found on the source grid
       if (!found_x[i] || !found_y[i]) continue; // continue with next corner
@@ -961,7 +961,8 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    tgt_to_src_cell = realloc (tgt_to_src_cell, num_total_dependencies *
                               sizeof(tgt_to_src_cell[0]));
 
-   yac_set_dependencies(tgt_to_src_cells, num_points, num_src_per_tgt, tgt_to_src_cell);
+   yac_set_dependencies(tgt_to_src_cells, (unsigned)num_points,
+                        num_src_per_tgt, tgt_to_src_cell);
    //-------------
    // free memory
    //-------------
@@ -1019,7 +1020,8 @@ void bucket_search_do_point_search_p3 (struct grid_search * search,
 static
 void bucket_search_do_point_search_p4 (struct grid_search * search,
                                        double coordinate_xyz[3],
-                                       unsigned * n_points, unsigned * points_size,
+                                       unsigned * n_points,
+                                       size_t * points_size,
                                        unsigned ** points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;

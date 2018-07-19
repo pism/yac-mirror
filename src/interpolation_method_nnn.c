@@ -1270,7 +1270,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
 
     yac_do_point_search_c2(
       yac_get_subdomain_grid_search(method_nnn->search, subdomain_id),
-      coordinates_xyz, num_points, &tgt_to_src_cell);
+      coordinates_xyz, (size_t)num_points, &tgt_to_src_cell);
 
     for (unsigned i = 0; i < num_points; ++i)
       if (contains_local_cell(
