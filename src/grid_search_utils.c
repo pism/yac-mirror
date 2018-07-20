@@ -294,7 +294,7 @@ static int check_point_grid_cells(
 
 void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
                                               double (*coordinates_xyz)[3],
-                                              unsigned num_points,
+                                              size_t num_points,
                                               struct dep_list * target_to_src_points,
                                               struct points * points) {
 
@@ -302,7 +302,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
 
   // start with a cell search
   yac_do_point_search_c2(
-    search, coordinates_xyz, (size_t)num_points, &tgt_point_to_src_cell);
+    search, coordinates_xyz, num_points, &tgt_point_to_src_cell);
 
   unsigned * tgt_point_to_src_points_dep = NULL;
   unsigned tgt_point_to_src_points_dep_array_size = 0;
@@ -336,7 +336,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
   yac_init_grid_cell(&tmp_cell);
 
   // for all points to be search
-  for (unsigned i = 0; i < num_points; ++i) {
+  for (size_t i = 0; i < num_points; ++i) {
 
     unsigned num_matching_cells =
       tgt_point_to_src_cell.num_deps_per_element[i];
@@ -365,7 +365,7 @@ void yac_grid_search_utils_do_point_search_p3(struct grid_search * search,
             total_num_deps * sizeof(*tgt_point_to_src_points_dep));
 
   yac_set_dependencies(
-    target_to_src_points, num_points, num_dep_per_tgt_point,
+    target_to_src_points, (unsigned)num_points, num_dep_per_tgt_point,
     tgt_point_to_src_points_dep);
 
   yac_free_dep_list(&tgt_point_to_src_cell);

@@ -1157,7 +1157,7 @@ static void do_search_interpolation_method_avg(
       for (i = 0; i < num_subdomains; ++i)
          yac_do_point_search_p3(
             yac_get_subdomain_grid_search(
-               method_avg->search, i), coordinates_xyz, num_points,
+               method_avg->search, i), coordinates_xyz, (size_t)num_points,
                tgt_to_src+i, points[i][points_idx]);
 
       // check for masked source points

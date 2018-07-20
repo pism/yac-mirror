@@ -57,7 +57,7 @@ struct grid_search_vtable {
    void (*do_point_search_p2) (struct grid_search * search, double (*coordinates_xyz)[3],
                                size_t num_points, struct dep_list * target_to_src_points);
    void (*do_point_search_p3) (struct grid_search * search, double (*coordinates)[3],
-                               unsigned num_points, struct dep_list * target_to_src_points,
+                               size_t num_points, struct dep_list * target_to_src_points,
                                struct points * points);
    void (*do_point_search_p4) (struct grid_search * search, double coordinate_xyz[3],
                                unsigned * n_points, size_t * points_size,
@@ -188,7 +188,7 @@ void yac_do_point_search_p2 (struct grid_search * search,
  * @see global_search_new
  */
 void yac_do_point_search_p3 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], unsigned num_points,
+                             double (*coordinates_xyz)[3], size_t num_points,
                              struct dep_list * target_to_src_points,
                              struct points * points);
 
