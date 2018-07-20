@@ -207,7 +207,7 @@ int main (void) {
          struct grid_search * search = grid_search_construct[i](grid_data_a);
 
          struct grid_cell cell;
-         unsigned *cells = NULL;
+         size_t *cells = NULL;
          size_t n_cells = 0, cells_size = 0;
 
          yac_init_grid_cell(&cell);
@@ -226,7 +226,7 @@ int main (void) {
                   PUT_ERR("wrong number of matching cells in n_cells\n")
             }
             { // test whether the right cells were found
-               unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
+               size_t ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
                                                 {2,3,-1,-1}, {3,-1,-1,-1}};
                size_t curr_num_deps = 0;
 

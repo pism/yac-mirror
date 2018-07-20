@@ -44,7 +44,7 @@ struct grid_search_vtable {
    void (*do_cell_search_single)(struct grid_search * search,
                                  struct grid_cell grid_cell,
                                  size_t * n_cells, size_t * cells_size,
-                                 unsigned ** cells);
+                                 size_t ** cells);
    void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
    void (*do_point_search_c2) (struct grid_search * search, double (*coordinates_xyz)[3],
@@ -103,7 +103,7 @@ void yac_do_cell_search (struct grid_search * search, struct grid * grid_data,
 void yac_do_cell_search_single (struct grid_search * search,
                                 struct grid_cell grid_cell,
                                 size_t * n_cells, size_t * cells_size,
-                                unsigned ** cells);
+                                size_t ** cells);
 
 /** \example test_point_search.c
  * This contains examples on how to use the point search.

@@ -44,7 +44,7 @@ void yac_do_cell_search (struct grid_search * search, struct grid * grid_data,
 void yac_do_cell_search_single (struct grid_search * search,
                                 struct grid_cell grid_cell,
                                 size_t * n_cells, size_t * cells_size,
-                                unsigned ** cells) {
+                                size_t ** cells) {
 
    if (search->vtable->do_cell_search_single == NULL)
       yac_internal_abort_message("ERROR: routine not implemented: do_cell_search_single",
