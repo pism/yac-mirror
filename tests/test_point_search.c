@@ -670,24 +670,24 @@ int main (void) {
 
          for (unsigned i = 0; i < num_search_points; ++i) {
 
-            unsigned num_deps;
+            size_t num_deps;
 
             // do search
             yac_do_point_search_p4(
                search, search_points_coord_xyz[i], &num_deps, &deps_size, &deps);
 
             {
-               unsigned ref_num_deps[8] = {0,4,4,0,4,4,4,0};
+               size_t ref_num_deps[8] = {0,4,4,0,4,4,4,0};
                unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
                                           {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
 
                if (num_deps != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");
 
-               unsigned num_matches = 0;
+               size_t num_matches = 0;
 
-               for (unsigned j = 0; j < ref_num_deps[i]; ++j)
-                  for (unsigned k = 0; k < ref_num_deps[i]; ++k)
+               for (size_t j = 0; j < ref_num_deps[i]; ++j)
+                  for (size_t k = 0; k < ref_num_deps[i]; ++k)
                      if (ref_deps[i][j] == deps[k])
                         ++num_matches;
 

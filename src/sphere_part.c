@@ -135,7 +135,7 @@ static void sphere_part_do_point_search_p3(struct grid_search * search,
                                            struct points * points);
 static void sphere_part_do_point_search_p4 (struct grid_search * search,
                                             double coordinate_xyz[3],
-                                            unsigned * n_points,
+                                            size_t * n_points,
                                             size_t * points_size,
                                             unsigned ** points);
 static void sphere_part_do_bnd_circle_search (struct grid_search * search,
@@ -1983,7 +1983,7 @@ static void sphere_part_do_point_search_p3(struct grid_search * search,
 
 static void sphere_part_do_point_search_p4 (struct grid_search * search,
                                             double coordinate_xyz[3],
-                                            unsigned * n_points,
+                                            size_t * n_points,
                                             size_t * points_size,
                                             unsigned ** points) {
 
