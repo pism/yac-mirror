@@ -665,7 +665,7 @@ int main (void) {
          // testing
          //--------------
 
-         unsigned * deps = NULL;
+         size_t * deps = NULL;
          size_t deps_size = 0;
 
          for (unsigned i = 0; i < num_search_points; ++i) {
@@ -678,8 +678,8 @@ int main (void) {
 
             {
                size_t ref_num_deps[8] = {0,4,4,0,4,4,4,0};
-               unsigned ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
-                                          {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
+               size_t ref_deps[8][4] = {{-1}, {0,1,6,5}, {2,3,8,7},{-1},
+                                        {11,12,17,16}, {15,16,21,20},{17,18,23,22},{-1}};
 
                if (num_deps != ref_num_deps[i])
                   PUT_ERR("error in do_point_search_p3(search_results.num_deps_per_element[i])\n");

@@ -376,7 +376,7 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
                                                double coordinate_xyz[3],
                                                size_t * n_points,
                                                size_t * points_size,
-                                               unsigned ** points) {
+                                               size_t ** points) {
 
    struct dep_list tgt_point_to_src_cell;
 
@@ -403,7 +403,7 @@ void yac_grid_search_utils_do_point_search_p4 (struct grid_search * search,
       unsigned const * src_corners =
          yac_get_cell_corner_indices(search_grid_data, src_cell);
       for (size_t i = 0; i < *n_points; ++i)
-         (*points)[i] = src_corners[i];
+         (*points)[i] = (size_t)(src_corners[i]);
    } else {
       *n_points = 0;
    }

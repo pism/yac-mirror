@@ -87,7 +87,7 @@ static
 void bucket_search_do_point_search_p4 (struct grid_search * search,
                                        double coordinate_xyz[3],
                                        size_t * n_points, size_t * points_size,
-                                       unsigned ** points);
+                                       size_t ** points);
 
 static void delete_bucket_search(struct grid_search * search);
 
@@ -1022,7 +1022,7 @@ void bucket_search_do_point_search_p4 (struct grid_search * search,
                                        double coordinate_xyz[3],
                                        size_t * n_points,
                                        size_t * points_size,
-                                       unsigned ** points) {
+                                       size_t ** points) {
 
    struct bucket_search * bucket_search = (struct bucket_search *)search;
 

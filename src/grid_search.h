@@ -61,7 +61,7 @@ struct grid_search_vtable {
                                struct points * points);
    void (*do_point_search_p4) (struct grid_search * search, double coordinate_xyz[3],
                                size_t * n_points, size_t * points_size,
-                               unsigned ** points);
+                               size_t ** points);
    void (*do_bnd_circle_search) (struct grid_search * search,
                                  struct bounding_circle * bnd_circles,
                                  size_t n, struct dep_list * bnd_to_cells);
@@ -208,7 +208,7 @@ void yac_do_point_search_p3 (struct grid_search * search,
  */
 void yac_do_point_search_p4 (struct grid_search * search,
                              double coordinate_xyz[3], size_t * n_points,
-                             size_t * points_size, unsigned ** points);
+                             size_t * points_size, size_t ** points);
 
 /**
  * does a bounding circle search\n
