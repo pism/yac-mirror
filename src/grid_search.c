@@ -77,7 +77,7 @@ void yac_do_point_search_c2 (struct grid_search * search,
 }
 
 void yac_do_point_search_c3 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], unsigned num_points,
+                             double (*coordinates_xyz)[3], size_t num_points,
                              struct dep_list * tgt_to_src_cells,
                              struct points * points) {
 

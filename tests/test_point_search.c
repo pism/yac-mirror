@@ -256,7 +256,7 @@ int main (void) {
             search, search_points_coord_xyz, num_search_points,
             &(search_results[0]), &points);
          yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
+            search, search_points_coord_xyz, (size_t)num_search_points,
             &(search_results[1]), &points);
 
          { // test p3 data
@@ -392,7 +392,7 @@ int main (void) {
             search, search_points_coord_xyz, num_search_points,
             &(search_results[0]), &points);
          yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
+            search, search_points_coord_xyz, (size_t)num_search_points,
             &(search_results[1]), &points);
 
          { // test p3 data
@@ -552,7 +552,7 @@ int main (void) {
             search, search_points_coord_xyz, num_search_points,
             &(search_results[0]), &points);
          yac_do_point_search_c3(
-            search, search_points_coord_xyz, num_search_points,
+            search, search_points_coord_xyz, (size_t)num_search_points,
             &(search_results[1]), &points);
 
          { // test p3 data

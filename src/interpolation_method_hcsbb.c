@@ -3686,7 +3686,7 @@ static void do_search_interpolation_method_hcsbb(
     yac_do_point_search_c3(
       yac_get_subdomain_grid_search(
         method_hcsbb->search, (unsigned)subdomain_idx), coordinates_xyz,
-        num_points, &tgt_to_src_point_cell, points);
+        (size_t)num_points, &tgt_to_src_point_cell, points);
 
 
     // for each target point

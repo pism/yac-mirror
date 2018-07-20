@@ -118,7 +118,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
                                            struct dep_list * tgt_to_src_cells);
 static void sphere_part_do_point_search_c3(struct grid_search * search,
                                            double (*coordinates_xyz)[3],
-                                           unsigned num_points,
+                                           size_t num_points,
                                            struct dep_list * tgt_to_src_cells,
                                            struct points * points);
 static void sphere_part_do_point_search_p(struct grid_search * search,
@@ -1940,7 +1940,7 @@ static void sphere_part_do_point_search_c2(struct grid_search * search,
 
 static void sphere_part_do_point_search_c3(struct grid_search * search,
                                            double (*coordinates_xyz)[3],
-                                           unsigned num_points,
+                                           size_t num_points,
                                            struct dep_list * tgt_to_src_cells,
                                            struct points * points) {
 
