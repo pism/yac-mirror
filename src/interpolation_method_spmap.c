@@ -528,7 +528,7 @@ static void search_local(struct search_data * search_data,
   struct src_point_search_data * src_point_data = search_data->src_point_data;
   size_t num_src_points = search_data->num_src_points;
 
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
     malloc(num_src_points * sizeof(*num_local_point_ids));
@@ -545,7 +545,7 @@ static void search_local(struct search_data * search_data,
 
     if (num_local_point_ids[src_idx] == 0) continue;
 
-    unsigned tgt_idx = local_point_ids[offset];
+    unsigned tgt_idx = (unsigned)(local_point_ids[offset]);
 
     struct sin_cos_angle distance =
       get_vector_angle_2(tgt_points.coordinates_xyz[tgt_idx],
@@ -559,7 +559,7 @@ static void search_local(struct search_data * search_data,
     // find the target point with the highest global id
     for (unsigned i = 1; i < num_local_point_ids[src_idx]; ++i) {
 
-      unsigned tmp_tgt_idx = local_point_ids[offset + i];
+      unsigned tmp_tgt_idx = (unsigned)(local_point_ids[offset + i]);
       int tmp_tgt_global_id = tgt_points.global_ids[tmp_tgt_idx];
       if (tmp_tgt_global_id > tgt_global_id) {
         tgt_idx = tmp_tgt_idx;

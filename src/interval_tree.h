@@ -55,7 +55,7 @@ struct interval_node
 {
   struct interval range;
   double max;
-  unsigned value;
+  size_t value;
 };
 
 void

@@ -595,7 +595,7 @@ struct request_point * generate_ref_request_points (
 
   double * cos_angles = NULL;
   double (*result_coordinates_xyz)[3] = NULL;
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
 
@@ -621,7 +621,7 @@ struct request_point * generate_ref_request_points (
     request_points[i].results =
       malloc(num_local_point_ids[i] * sizeof(*(request_points[i].results)));
     for (size_t j = 0; j < num_local_point_ids[i]; ++j, ++k) {
-      unsigned local_id = local_point_ids[k];
+      unsigned local_id = (unsigned)(local_point_ids[k]);
       request_points[i].results[j].cos_angle = cos_angles[k];
       request_points[i].results[j].coordinate_xyz[0] =
         result_coordinates_xyz[k][0];

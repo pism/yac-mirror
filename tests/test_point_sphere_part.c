@@ -87,7 +87,7 @@ static int compare_distance_index(const void * a, const void * b) {
 
 void point_sphere_test_NNN(
   struct point_sphere_part_search * search, size_t n,
-  double (*xyz_coordinates)[3], size_t num_points, unsigned ** local_point_ids,
+  double (*xyz_coordinates)[3], size_t num_points, size_t ** local_point_ids,
   size_t * local_point_ids_array_size,
   size_t * num_local_point_ids, struct distance_index * distances) {
 
@@ -134,7 +134,7 @@ void random_test(size_t const num_points) {
   coordinates_xyz_a = coordinates_xyz;
   coordinates_xyz_b = coordinates_xyz + num_points;
 
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
@@ -195,7 +195,7 @@ void single_point_test() {
   for (size_t i = 0; i < num_points; ++i)
     LLtoXYZ_deg(x_coordinates[i], y_coordinates[i], xyz_coordinates[i]);
 
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
@@ -232,7 +232,7 @@ void empty_branch_test() {
   for (size_t i = 0; i < num_points_b; ++i)
     LLtoXYZ_deg(x_coordinates_b[i], y_coordinates_b[i], xyz_coordinates_b[i]);
 
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
     malloc(num_points_b * sizeof(*num_local_point_ids));

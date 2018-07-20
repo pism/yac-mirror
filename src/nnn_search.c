@@ -438,7 +438,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
   size_t cos_angles_array_size = 0;
   double (*result_coordinate_xyz)[3] = NULL;
   size_t result_coordinate_xyz_array_size = 0;
-  unsigned * local_point_ids = NULL;
+  size_t * local_point_ids = NULL;
   size_t local_point_ids_array_size = 0;
   size_t * num_local_point_ids =
     malloc(num_points * sizeof(*num_local_point_ids));
@@ -515,7 +515,7 @@ static void nnn_search_local(struct nnn_search_data * search_data) {
       } else {
 
         for (size_t k = 0; k < num_local_point_ids[j]; ++k, ++result_offset) {
-          unsigned local_id = local_point_ids[result_offset];
+          unsigned local_id = (size_t)(local_point_ids[result_offset]);
           size_t subdomain_id;
           for (
             subdomain_id = 0; (subdomain_id < num_subdomains) && (local_id >=
