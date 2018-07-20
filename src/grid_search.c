@@ -100,7 +100,7 @@ void yac_do_point_search_p (struct grid_search * search, struct grid * grid_data
 }
 
 void yac_do_point_search_p2 (struct grid_search * search,
-                             double (*coordinates_xyz)[3], unsigned num_points,
+                             double (*coordinates_xyz)[3], size_t num_points,
                              struct dep_list * target_to_src_points) {
 
    if (search->vtable->do_point_search_p2 == NULL)
