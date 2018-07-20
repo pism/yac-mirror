@@ -185,8 +185,6 @@ int main (void) {
       struct grid * grid_data_a, * grid_data_b;
       struct dep_list cell_to_vertex_a, cell_to_vertex_b;
 
-      unsigned j, k;
-
       // set up grid data
       yac_init_dep_list(&cell_to_vertex_a);
       yac_set_dependencies(&cell_to_vertex_a, 4, TO_POINTER(num_corners_per_cell), TO_POINTER(cell_vertices));
@@ -209,8 +207,8 @@ int main (void) {
          struct grid_search * search = grid_search_construct[i](grid_data_a);
 
          struct grid_cell cell;
-         unsigned n_cells = 0, *cells = NULL;
-         size_t cells_size = 0;
+         unsigned *cells = NULL;
+         size_t n_cells = 0, cells_size = 0;
 
          yac_init_grid_cell(&cell);
 
@@ -218,10 +216,11 @@ int main (void) {
 
             yac_get_grid_cell(grid_data_b, i, &cell);
 
-            yac_do_cell_search_single(search, cell, &n_cells, &cells_size, &cells);
+            yac_do_cell_search_single(
+               search, cell, &n_cells, &cells_size, &cells);
 
             { // test whether the number of overlaps is correct
-               unsigned ref_num_deps_per_element[4] = {4,2,2,1};
+               size_t ref_num_deps_per_element[4] = {4,2,2,1};
 
                if (n_cells != ref_num_deps_per_element[i])
                   PUT_ERR("wrong number of matching cells in n_cells\n")
@@ -229,10 +228,10 @@ int main (void) {
             { // test whether the right cells were found
                unsigned ref_dependencies[4][4] = {{0,1,2,3}, {1,3,-1,-1},
                                                 {2,3,-1,-1}, {3,-1,-1,-1}};
-               unsigned curr_num_deps = 0;
+               size_t curr_num_deps = 0;
 
-               for (j = 0; j < n_cells; ++j)
-                  for (k = 0; k < n_cells; ++k)
+               for (size_t j = 0; j < n_cells; ++j)
+                  for (size_t k = 0; k < n_cells; ++k)
                      if (cells[j] == ref_dependencies[i][k]) ++curr_num_deps;
 
                if (curr_num_deps != n_cells)

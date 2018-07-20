@@ -39,7 +39,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
                                    struct grid * tgt_grid,
                                    unsigned const * initial_dep,
                                    unsigned num_initial_deps, unsigned ** deps,
-                                   size_t * deps_size, unsigned * num_deps,
+                                   size_t * deps_size, size_t * num_deps,
                                    unsigned src_index,
                                    unsigned * tgts_already_touched,
                                    unsigned ** stack, unsigned * stack_size) {
@@ -109,7 +109,7 @@ void yac_find_overlapping_cells_s (struct grid_cell src_cell,
    } // while (num_elements_on_stack > 0)
 
    *deps = realloc (*deps, *num_deps * sizeof (**deps));
-   *deps_size = (size_t)*num_deps;
+   *deps_size = *num_deps;
 
    yac_free_grid_cell(&tgt_grid_cell);
 }
@@ -152,14 +152,16 @@ void yac_find_overlapping_cells (struct grid * src_grid, struct grid * tgt_grid,
 
       struct bounding_circle src_bnd_circle;
       yac_get_grid_cell2 (src_grid, src_index, &src_grid_cell, &src_bnd_circle);
+      size_t num_tgt_per_src_cell_ = 0;
 
       // search for overlapping cells
       yac_find_overlapping_cells_s(src_grid_cell, src_bnd_circle, tgt_grid,
          yac_get_dependencies_of_element(initial_src_to_tgt_dep, src_index),
          initial_src_to_tgt_dep.num_deps_per_element[src_index],
          &curr_src_tgt_dependencies, &curr_src_tgt_dependencies_size,
-         num_tgt_per_src_cell + src_index, src_index, tgts_already_touched,
+         &num_tgt_per_src_cell_, src_index, tgts_already_touched,
          &stack, &stack_size);
+      num_tgt_per_src_cell[src_index] = (unsigned)num_tgt_per_src_cell_;
 
       //check whether the current dependency list can hold the dependencies of
       // the current source cell

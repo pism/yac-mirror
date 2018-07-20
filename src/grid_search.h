@@ -43,7 +43,7 @@ struct grid_search_vtable {
                           struct dep_list * tgt_to_src_cells);
    void (*do_cell_search_single)(struct grid_search * search,
                                  struct grid_cell grid_cell,
-                                 unsigned * n_cells, size_t * cells_size,
+                                 size_t * n_cells, size_t * cells_size,
                                  unsigned ** cells);
    void (*do_point_search_c) (struct grid_search * search, struct grid * grid_data,
                               struct dep_list * tgt_to_src_cells);
@@ -102,7 +102,7 @@ void yac_do_cell_search (struct grid_search * search, struct grid * grid_data,
  */
 void yac_do_cell_search_single (struct grid_search * search,
                                 struct grid_cell grid_cell,
-                                unsigned * n_cells, size_t * cells_size,
+                                size_t * n_cells, size_t * cells_size,
                                 unsigned ** cells);
 
 /** \example test_point_search.c

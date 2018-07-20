@@ -49,7 +49,7 @@ void bucket_search_do_cell_search (struct grid_search * search,
 static
 void bucket_search_do_cell_search_single (struct grid_search * search,
                                           struct grid_cell grid_cell,
-                                          unsigned * n_cells,
+                                          size_t * n_cells,
                                           size_t * cells_size,
                                           unsigned ** cells);
 static
@@ -380,7 +380,7 @@ static
 void search_on_bucket_grid_single (struct bucket_search * bucket_search,
                                    struct grid_cell grid_cell,
                                    unsigned ** deps, size_t * deps_size,
-                                   unsigned * num_deps, unsigned src_index,
+                                   size_t * num_deps, unsigned src_index,
                                    unsigned * tgts_already_touched,
                                    unsigned ** stack, unsigned * stack_size) {
 
@@ -668,7 +668,7 @@ void bucket_search_do_cell_search (struct grid_search * search,
 static
 void bucket_search_do_cell_search_single (struct grid_search * search,
                                           struct grid_cell cell,
-                                          unsigned * n_cells,
+                                          size_t * n_cells,
                                           size_t * cells_size,
                                           unsigned ** cells) {
 
@@ -678,8 +678,8 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    // find grid cells on bucket grid
    //--------------------------------
 
-   unsigned * cell_to_bucket = NULL, num_buckets = 0;
-   size_t cell_to_bucket_size = 0;
+   unsigned * cell_to_bucket = NULL;
+   size_t cell_to_bucket_size = 0, num_buckets = 0;
    unsigned * helper_array =
       calloc(MAX(yac_get_num_grid_cells(bucket_search->bucket_grid),
                  yac_get_num_grid_cells(bucket_search->grid_data)),
@@ -703,10 +703,8 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
    unsigned curr_bucket;
    unsigned const * curr_src_cells;
 
-   unsigned j, k;
-
    // for all matching bucket grid cells of the current tgt grid cell
-   for (j = 0; j < num_buckets; ++j) {
+   for (size_t j = 0; j < num_buckets; ++j) {
 
       curr_bucket = cell_to_bucket[j];
 
@@ -717,7 +715,9 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
          (bucket_search->bucket_to_cell), curr_bucket);
 
       // for all src grid cells that overlap with the current bucket cell
-      for (k = 0; k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket]; ++k) {
+      for (unsigned k = 0;
+           k < bucket_search->bucket_to_cell.num_deps_per_element[curr_bucket];
+           ++k) {
 
          // check for double src entries
          if (helper_array[curr_src_cells[k]] != 2) {
