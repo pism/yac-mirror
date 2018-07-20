@@ -892,7 +892,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
    yac_bisection_search(x_coordinates, num_points, 
                         bucket_search->bucket_grid_x_coords,
                         bucket_search->num_buckets[0]+1,
-                        position_x, found_x, 2*M_PI);
+                        position_x, found_x, 2.0*M_PI);
 
    yac_bisection_search(y_coordinates, num_points, 
                         bucket_search->bucket_grid_y_coords,
