@@ -570,8 +570,8 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
  * @param[in] extent_b bounding circle
  * @return 0 if the bounding circles do not overlap
  */
-unsigned yac_extents_overlap(struct bounding_circle * extent_a,
-                             struct bounding_circle * extent_b);
+int yac_extents_overlap(struct bounding_circle * extent_a,
+                        struct bounding_circle * extent_b);
 
 /**
  * checks whether a point is within a bounding circle
@@ -579,8 +579,8 @@ unsigned yac_extents_overlap(struct bounding_circle * extent_a,
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
-unsigned yac_point_in_bounding_circle(struct point point,
-                                      struct bounding_circle * bnd_circle);
+int yac_point_in_bounding_circle(struct point point,
+                                 struct bounding_circle * bnd_circle);
 
 /**
  * checks whether a point is within a bounding circle
@@ -588,8 +588,8 @@ unsigned yac_point_in_bounding_circle(struct point point,
  * @param[in] bnd_circle bounding circle
  * @return 0 if point is not within the bounding circle
  */
-unsigned yac_point_in_bounding_circle_vec(double point_vector[3],
-                                          struct bounding_circle * bnd_circle);
+int yac_point_in_bounding_circle_vec(double point_vector[3],
+                                     struct bounding_circle * bnd_circle);
 
 /**
  * converts lon-lat coordinates into xyz ones

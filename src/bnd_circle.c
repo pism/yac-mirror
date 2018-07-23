@@ -374,8 +374,8 @@ void yac_get_grid_bounding_circle(struct grid * grid,
    yac_free_grid_cell(&cell);
 }
 
-unsigned yac_extents_overlap(struct bounding_circle * extent_a,
-                             struct bounding_circle * extent_b) {
+int yac_extents_overlap(struct bounding_circle * extent_a,
+                        struct bounding_circle * extent_b) {
 
   struct sin_cos_angle base_vector_angle =
     get_vector_angle_2(extent_a->base_vector, extent_b->base_vector);
@@ -391,7 +391,7 @@ unsigned yac_extents_overlap(struct bounding_circle * extent_a,
   return compare_angles(base_vector_angle, inc_angle_sum) <= 0;
 }
 
-unsigned yac_point_in_bounding_circle(
+int yac_point_in_bounding_circle(
   struct point point, struct bounding_circle * bnd_circle) {
 
   double point_vector[3];
@@ -401,7 +401,7 @@ unsigned yac_point_in_bounding_circle(
   return yac_point_in_bounding_circle_vec(point_vector, bnd_circle);
 }
 
-unsigned yac_point_in_bounding_circle_vec(
+int yac_point_in_bounding_circle_vec(
   double point_vector[3], struct bounding_circle * bnd_circle) {
 
   return

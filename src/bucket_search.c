@@ -97,7 +97,7 @@ struct bucket_search {
    double * bucket_grid_x_coords;
    double * bucket_grid_y_coords;
    struct grid * grid_data;
-   unsigned num_buckets[2];
+   size_t num_buckets[2];
    struct dep_list bucket_to_cell;
 };
 
@@ -170,8 +170,8 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
    }
    coordinates_y[bucket_cells[1]] = grid_extent[1][1];
 
-   bucket_search->num_buckets[0] = bucket_cells[0];
-   bucket_search->num_buckets[1] = bucket_cells[1];
+   bucket_search->num_buckets[0] = (size_t)bucket_cells[0];
+   bucket_search->num_buckets[1] = (size_t)bucket_cells[1];
 
    bucket_search->bucket_grid_x_coords = coordinates_x;
    bucket_search->bucket_grid_y_coords = coordinates_y;
@@ -212,12 +212,12 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
 
    yac_bisection_search(x_coords, num_x_coords, 
                         bucket_search->bucket_grid_x_coords,
-                        bucket_search->num_buckets[0]+1,
+                        (unsigned)(bucket_search->num_buckets[0])+1,
                         position_x, found_x, 2*M_PI);
 
    yac_bisection_search(y_coords, num_y_coords, 
                         bucket_search->bucket_grid_y_coords,
-                        bucket_search->num_buckets[1]+1,
+                        (unsigned)(bucket_search->num_buckets[1])+1,
                         position_y, found_y, 0);
 
    //----------------------------------------------
@@ -264,7 +264,7 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
          unsigned bucket_flags = 0;
          unsigned matching_buckets[4] = {(unsigned)position_x[curr_cell_x_corner] +
                                          (unsigned)position_y[curr_cell_y_corner] *
-                                         bucket_search->num_buckets[0]};
+                                         (unsigned)(bucket_search->num_buckets[0])};
 
          // if the current point falls onto the left edge of the bucket
          if ((position_x[curr_cell_x_corner] != 0) &&
@@ -274,19 +274,19 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] - 1 +
                (unsigned)position_y[curr_cell_y_corner] *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
 
             bucket_flags |= 1;
 
          // if the current point falls onto the right edge of the bucket
-         } else if ((position_x[curr_cell_x_corner] != bucket_search->num_buckets[0] - 1) &&
+         } else if ((position_x[curr_cell_x_corner] != (int)(bucket_search->num_buckets[0]) - 1) &&
              (fabs(x_coords[curr_cell_x_corner] -
                    bucket_search->bucket_grid_x_coords[position_x[curr_cell_x_corner] + 1]) < tol)) {
 
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] + 1 +
                (unsigned)position_y[curr_cell_y_corner] *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
 
             bucket_flags |= 2;
          }
@@ -299,19 +299,19 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] +
                ((unsigned)position_y[curr_cell_y_corner] - 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
 
             bucket_flags |= 4;
 
          // if the current point falls onto the upper edge of the bucket
-         } else if ((position_y[curr_cell_y_corner] != bucket_search->num_buckets[1] - 1) &&
+         } else if ((position_y[curr_cell_y_corner] != (int)(bucket_search->num_buckets[1]) - 1) &&
              (fabs(y_coords[curr_cell_y_corner] -
                    bucket_search->bucket_grid_y_coords[position_y[curr_cell_y_corner]+1]) < tol)) {
 
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] +
                ((unsigned)position_y[curr_cell_y_corner] + 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
 
             bucket_flags |= 8;
          }
@@ -320,22 +320,22 @@ void search_on_bucket_grid (struct bucket_search * bucket_search, struct grid * 
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] - 1 +
                ((unsigned)position_y[curr_cell_y_corner] - 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
          else if (bucket_flags == 9)
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] - 1 +
                ((unsigned)position_y[curr_cell_y_corner] + 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
          else if (bucket_flags == 6)
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] + 1 +
                ((unsigned)position_y[curr_cell_y_corner] - 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
          else if (bucket_flags == 10)
             matching_buckets[num_matching_buckets++] =
                (unsigned)position_x[curr_cell_x_corner] + 1 +
                ((unsigned)position_y[curr_cell_y_corner] + 1) *
-               bucket_search->num_buckets[0];
+               (unsigned)(bucket_search->num_buckets[0]);
 
          if (num_matching_buckets > 4)
             yac_internal_abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
@@ -391,12 +391,12 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
 
    yac_bisection_search(grid_cell.coordinates_x, grid_cell.num_corners,
                         bucket_search->bucket_grid_x_coords,
-                        bucket_search->num_buckets[0]+1,
+                        (unsigned)(bucket_search->num_buckets[0])+1,
                         position_x, found_x, 2*M_PI);
 
    yac_bisection_search(grid_cell.coordinates_y, grid_cell.num_corners,
                         bucket_search->bucket_grid_y_coords,
-                        bucket_search->num_buckets[1]+1,
+                        (unsigned)(bucket_search->num_buckets[1])+1,
                         position_y, found_y, 0);
 
    //----------------------------------------------
@@ -417,7 +417,7 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
       unsigned bucket_flags = 0;
       unsigned matching_buckets[4] = {(unsigned)position_x[j] +
                                       (unsigned)position_y[j] *
-                                      bucket_search->num_buckets[0]};
+                                      (unsigned)(bucket_search->num_buckets[0])};
 
       // if the current point falls onto the left edge of the bucket
       if ((position_x[j] != 0) &&
@@ -427,19 +427,19 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] - 1 +
             (unsigned)position_y[j] *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
 
          bucket_flags |= 1;
 
       // if the current point falls onto the right edge of the bucket
-      } else if ((position_x[j] != bucket_search->num_buckets[0] - 1) &&
+      } else if ((position_x[j] != (int)(bucket_search->num_buckets[0]) - 1) &&
           (fabs(grid_cell.coordinates_x[j] -
                 bucket_search->bucket_grid_x_coords[position_x[j] + 1]) < tol)) {
 
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] + 1 +
             (unsigned)position_y[j] *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
 
          bucket_flags |= 2;
       }
@@ -452,19 +452,19 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] +
             ((unsigned)position_y[j] - 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
 
          bucket_flags |= 4;
 
       // if the current point falls onto the upper edge of the bucket
-      } else if ((position_y[j] != bucket_search->num_buckets[1] - 1) &&
+      } else if ((position_y[j] != (int)(bucket_search->num_buckets[1]) - 1) &&
           (fabs(grid_cell.coordinates_y[j] -
                 bucket_search->bucket_grid_y_coords[position_y[j]+1]) < tol)) {
 
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] +
             ((unsigned)position_y[j] + 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
 
          bucket_flags |= 8;
       }
@@ -473,22 +473,22 @@ void search_on_bucket_grid_single (struct bucket_search * bucket_search,
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] - 1 +
             ((unsigned)position_y[j] - 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
       else if (bucket_flags == 9)
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] - 1 +
             ((unsigned)position_y[j] + 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
       else if (bucket_flags == 6)
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] + 1 +
             ((unsigned)position_y[j] - 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
       else if (bucket_flags == 10)
          matching_buckets[num_matching_buckets++] =
             (unsigned)position_x[j] + 1 +
             ((unsigned)position_y[j] + 1) *
-            bucket_search->num_buckets[0];
+            (unsigned)(bucket_search->num_buckets[0]);
 
       if (num_matching_buckets > 4)
          yac_internal_abort_message("ERROR: too many matching buckets\n", __FILE__, __LINE__);
@@ -784,12 +784,12 @@ void bucket_search_do_point_search_c (struct grid_search * search,
 
    yac_bisection_search(x_coords, num_x_coords, 
                         bucket_search->bucket_grid_x_coords,
-                        bucket_search->num_buckets[0]+1,
+                        (unsigned)(bucket_search->num_buckets[0])+1,
                         position_x, found_x, 2*M_PI);
 
    yac_bisection_search(y_coords, num_y_coords, 
                         bucket_search->bucket_grid_y_coords,
-                        bucket_search->num_buckets[1]+1,
+                        (unsigned)(bucket_search->num_buckets[1])+1,
                         position_y, found_y, 0);
 
    //----------------------------------------------------------
@@ -826,7 +826,7 @@ void bucket_search_do_point_search_c (struct grid_search * search,
       // compute the current bucket cell index
       curr_bucket = (unsigned)position_x[curr_corner_index_x] +
          (unsigned)position_y[curr_corner_index_y] *
-         bucket_search->num_buckets[0];
+         (unsigned)(bucket_search->num_buckets[0]);
 
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
@@ -893,12 +893,12 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 
    yac_bisection_search(x_coordinates, (unsigned)num_points,
                         bucket_search->bucket_grid_x_coords,
-                        bucket_search->num_buckets[0]+1,
+                        (unsigned)(bucket_search->num_buckets[0])+1,
                         position_x, found_x, 2.0*M_PI);
 
    yac_bisection_search(y_coordinates, (unsigned)num_points,
                         bucket_search->bucket_grid_y_coords,
-                        bucket_search->num_buckets[1]+1,
+                        (unsigned)(bucket_search->num_buckets[1])+1,
                         position_y, found_y, 0);
 
    //----------------------------------------------------------
@@ -928,7 +928,7 @@ void bucket_search_do_point_search_c2 (struct grid_search * search,
 
       // compute the current bucket cell index
       curr_bucket = (unsigned)position_x[i] + (unsigned)position_y[i] *
-         bucket_search->num_buckets[0];
+         (unsigned)(bucket_search->num_buckets[0]);
 
       if (curr_bucket >= bucket_search->bucket_to_cell.num_elements)
          continue;
