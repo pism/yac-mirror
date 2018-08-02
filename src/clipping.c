@@ -92,26 +92,35 @@ static enum cell_type get_cell_type(struct grid_cell target_cell);
 
 /* ------------------------- */
 
+static struct grid_cell * overlap_cell_buffer = NULL;
+static size_t overlap_cell_buffer_size = 0;
+
+static inline struct grid_cell * get_overlap_cell_buffer(size_t N) {
+
+  // ensure that there are enough buffer cells
+
+  if (overlap_cell_buffer_size < N) {
+
+    size_t old_overlap_cell_buffer_size = overlap_cell_buffer_size;
+
+    ENSURE_ARRAY_SIZE(overlap_cell_buffer, overlap_cell_buffer_size, N);
+
+    for (; old_overlap_cell_buffer_size < overlap_cell_buffer_size;
+         ++old_overlap_cell_buffer_size)
+      yac_init_grid_cell(overlap_cell_buffer + old_overlap_cell_buffer_size);
+  }
+
+  return overlap_cell_buffer;
+}
+
+/* ------------------------- */
+
 void yac_compute_overlap_areas (size_t N,
                                 struct grid_cell * source_cell,
                                 struct grid_cell target_cell,
                                 double * partial_areas) {
 
-  static struct grid_cell * overlap_buffer = NULL;
-  static size_t overlap_buffer_size = 0;
-
-  // ensure that there are enough buffer cells
-
-  if (overlap_buffer_size < N) {
-
-    size_t old_overlap_buffer_size = overlap_buffer_size;
-
-    ENSURE_ARRAY_SIZE(overlap_buffer, overlap_buffer_size, N);
-
-    for (; old_overlap_buffer_size < overlap_buffer_size;
-         ++old_overlap_buffer_size)
-      yac_init_grid_cell(overlap_buffer + old_overlap_buffer_size);
-  }
+  struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
 
   /* Do the clipping and get the cell for the overlapping area */
 
@@ -161,21 +170,7 @@ void yac_compute_concave_overlap_areas (size_t N,
      .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
      .num_corners     = 3};
 
-  static struct grid_cell * overlap_buffer = NULL;
-  static size_t overlap_buffer_size = 0;
-
-  // ensure that there are enough buffer cells
-
-  if (overlap_buffer_size < N) {
-
-    size_t old_overlap_buffer_size = overlap_buffer_size;
-
-    ENSURE_ARRAY_SIZE(overlap_buffer, overlap_buffer_size, N);
-
-    for (; old_overlap_buffer_size < overlap_buffer_size;
-         ++old_overlap_buffer_size)
-      yac_init_grid_cell(overlap_buffer + old_overlap_buffer_size);
-  }
+  struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
 
   /* Do the clipping and get the cell for the overlapping area */
 
@@ -210,15 +205,24 @@ void yac_compute_concave_overlap_areas (size_t N,
     // Compared to the if statement below the alternative seems
     // to be quite costly.
 
-    if ( ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a]-target_cell.coordinates_xyz[0+3*corner_b]) < tol ) &&
-           ( fabs(target_cell.coordinates_xyz[1+3*corner_a]-target_cell.coordinates_xyz[1+3*corner_b]) < tol ) &&
-           ( fabs(target_cell.coordinates_xyz[2+3*corner_a]-target_cell.coordinates_xyz[2+3*corner_b]) < tol ) ) ||
-    	 ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a]-target_partial_cell.coordinates_xyz[0]) < tol    ) &&
-           ( fabs(target_cell.coordinates_xyz[1+3*corner_a]-target_partial_cell.coordinates_xyz[1]) < tol    ) &&
-           ( fabs(target_cell.coordinates_xyz[2+3*corner_a]-target_partial_cell.coordinates_xyz[2]) < tol    ) ) ||
-         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_b]-target_partial_cell.coordinates_xyz[0]) < tol    ) &&
-           ( fabs(target_cell.coordinates_xyz[1+3*corner_b]-target_partial_cell.coordinates_xyz[1]) < tol    ) &&
-           ( fabs(target_cell.coordinates_xyz[2+3*corner_b]-target_partial_cell.coordinates_xyz[2]) < tol    ) ) )
+    if ( ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a] -
+                  target_cell.coordinates_xyz[0+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a] -
+                  target_cell.coordinates_xyz[1+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a] -
+                  target_cell.coordinates_xyz[2+3*corner_b]) < tol ) ) ||
+         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[2]) < tol    ) ) ||
+         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[2]) < tol    ) ) )
        continue;
 
     target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
