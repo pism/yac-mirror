@@ -564,8 +564,9 @@ static void do_interpolation_wpointsum(struct interpolation_plan_element ** plan
       double sum = 0;
 
       for (j = 0; j < plan->num_src_per_tgt[i]; ++j, ++k)
-         sum += input_data[plan->src_indices[k*3+0]][plan->src_indices[k*3+1]][plan->src_indices[k*3+2]] *
-            plan->weights[k];
+         sum += input_data[plan->src_indices[k*3+0]]
+                          [plan->src_indices[k*3+1]]
+                          [plan->src_indices[k*3+2]] * plan->weights[k];
 
       output_data[i] = sum;
    }
