@@ -145,6 +145,43 @@ void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell target_cell,
                                         double target_node_xyz[3],
                                         double * partial_areas);
+
+/**
+  * \brief calculates partial areas for all overlapping parts of the source
+  *        cells with arbitrary target cells, this is required for conservative
+  *        remapping. In addition, the barycenter of each overlap is calculated.
+  *
+  * Some of the underlying concepts can be found in
+  *
+  * See e.g. Joseph O'Rourke, Computational Geometry in C, 2nd Ed., 1998
+  *          Sec. 7.6 Intersections of Convex Polygons, page 253.
+  *
+  * The routine takes (a list of) source cells and a target cell. It determines the
+  * clipping points of the intersection between a source and the target cells using
+  * cell_clipping internally. In a second step areas are calculated for each
+  * intersection described in the overlap cells. If a target cell is fully
+  * covered by N source cells the N partial areas should add up to the area of
+  * the target cell.
+  *
+  * @param[in]  N                   number of source cells
+  * @param[in]  source_cell         list of source cells
+  * @param[in]  target_cell         target cell
+  * @param[in]  target_node_xyz     cartesian coordinate of target cell node or
+  *                                 center point
+  * @param[out] overlap_areas       list of N partial weights, one weight for
+  *                                 each source-target intersection
+  * @param[out] overlap_barycenters coordinates of the barycenters of the
+  *                                 overlap cell
+  *
+  * \remark source and target cell have to be convex
+  *
+ **/
+void yac_compute_concave_overlap_info (size_t N,
+                                       struct grid_cell * source_cell,
+                                       struct grid_cell target_cell,
+                                       double target_node_xyz[3],
+                                       double * overlap_areas,
+                                       double (*overlap_barycenters)[3]);
 /**
   * \brief correct interpolation weights
   *

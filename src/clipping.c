@@ -143,6 +143,150 @@ void yac_compute_overlap_areas (size_t N,
 
 /* ------------------------- */
 
+static void compute_cell_barycenter(
+  struct grid_cell cell, double * barycenter) {
+
+  barycenter[0] = 0.0;
+  barycenter[1] = 0.0;
+  barycenter[2] = 0.0;
+
+  for (size_t k = 0; k < cell.num_corners; ++k) {
+    barycenter[0] += cell.coordinates_xyz[0+k*3];
+    barycenter[1] += cell.coordinates_xyz[1+k*3];
+    barycenter[2] += cell.coordinates_xyz[2+k*3];
+  }
+  normalise_vector(barycenter);
+}
+
+void yac_compute_concave_overlap_info (size_t N,
+                                       struct grid_cell * source_cell,
+                                       struct grid_cell target_cell,
+                                       double target_node_xyz[3],
+                                       double * overlap_areas,
+                                       double (*overlap_barycenters)[3]) {
+
+  struct grid_cell * overlap_buffer = get_overlap_cell_buffer(N);
+  enum cell_type target_cell_type;
+
+  if ( target_cell.num_corners > 3 )
+    target_cell_type = get_cell_type (target_cell);
+
+  if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
+    yac_cell_clipping ( N, source_cell, target_cell, overlap_buffer);
+    for (size_t i = 0; i < N; ++i) {
+      compute_cell_barycenter(overlap_buffer[i], overlap_barycenters[i]);
+      overlap_areas[i] = yac_huiliers_area (overlap_buffer[i]);
+    }
+    return;
+  }
+
+  if ( target_node_xyz == NULL )
+    yac_internal_abort_message("ERROR: missing target point coordinates "
+                               "(x_coordinates == NULL || y_coordinates == NULL)",
+                               __FILE__ , __LINE__);
+
+  struct grid_cell target_partial_cell =
+    {.coordinates_x   = (double[3]){-1},
+     .coordinates_y   = (double[3]){-1},
+     .coordinates_xyz = (double[3*3]){-1},
+     .edge_type       = (enum yac_edge_type[3]) {GREAT_CIRCLE},
+     .num_corners     = 3};
+
+  /* Do the clipping and get the cell for the overlapping area */
+
+  for ( size_t n = 0; n < N; n++) {
+    overlap_areas[n] = 0.0;
+    overlap_barycenters[n][0] = 0.0;
+    overlap_barycenters[n][1] = 0.0;
+    overlap_barycenters[n][2] = 0.0;
+  }
+
+  // common node point to all partial target cells
+  target_partial_cell.coordinates_xyz[0] = target_node_xyz[0];
+  target_partial_cell.coordinates_xyz[1] = target_node_xyz[1];
+  target_partial_cell.coordinates_xyz[2] = target_node_xyz[2];
+  XYZtoLL(target_node_xyz, target_partial_cell.coordinates_x,
+          target_partial_cell.coordinates_y);
+
+  for ( size_t num_corners = 0;
+        num_corners < ((size_t)(target_cell.num_corners)); ++num_corners ) {
+
+    size_t corner_a = num_corners;
+    size_t corner_b = (num_corners+1)%((size_t)(target_cell.num_corners));
+
+    // skip clipping and area calculation for degenerated triangles
+    //
+    // If this is not sufficient, instead we can try something like:
+    //
+    //     struct point_list target_list
+    //     init_point_list(&target_list);
+    //     generate_point_list(&target_list, target_cell);
+    //     struct grid_cell temp_target_cell;
+    //     generate_overlap_cell(target_list, temp_target_cell);
+    //     free_point_list(&target_list);
+    //
+    // and use temp_target_cell for triangulation.
+    //
+    // Compared to the if statement below the alternative seems
+    // to be quite costly.
+
+    if ( ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a] -
+                  target_cell.coordinates_xyz[0+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a] -
+                  target_cell.coordinates_xyz[1+3*corner_b]) < tol ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a] -
+                  target_cell.coordinates_xyz[2+3*corner_b]) < tol ) ) ||
+         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_a] -
+                  target_partial_cell.coordinates_xyz[2]) < tol    ) ) ||
+         ( ( fabs(target_cell.coordinates_xyz[0+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[0]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[1+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[1]) < tol    ) &&
+           ( fabs(target_cell.coordinates_xyz[2+3*corner_b] -
+                  target_partial_cell.coordinates_xyz[2]) < tol    ) ) )
+       continue;
+
+    target_partial_cell.coordinates_x[1] = target_cell.coordinates_x[corner_a];
+    target_partial_cell.coordinates_y[1] = target_cell.coordinates_y[corner_a];
+    target_partial_cell.coordinates_x[2] = target_cell.coordinates_x[corner_b];
+    target_partial_cell.coordinates_y[2] = target_cell.coordinates_y[corner_b];
+
+    target_partial_cell.coordinates_xyz[0+3*1] = target_cell.coordinates_xyz[0+3*corner_a];
+    target_partial_cell.coordinates_xyz[1+3*1] = target_cell.coordinates_xyz[1+3*corner_a];
+    target_partial_cell.coordinates_xyz[2+3*1] = target_cell.coordinates_xyz[2+3*corner_a];
+    target_partial_cell.coordinates_xyz[0+3*2] = target_cell.coordinates_xyz[0+3*corner_b];
+    target_partial_cell.coordinates_xyz[1+3*2] = target_cell.coordinates_xyz[1+3*corner_b];
+    target_partial_cell.coordinates_xyz[2+3*2] = target_cell.coordinates_xyz[2+3*corner_b];
+
+    yac_cell_clipping ( N, source_cell, target_partial_cell, overlap_buffer);
+
+    /* Get the partial areas for the overlapping regions as sum over the partial target cells. */
+
+    for (size_t n = 0; n < N; n++) {
+      if (overlap_buffer[n].num_corners == 0) continue;
+      double overlap_area = yac_huiliers_area (overlap_buffer[n]);
+      double temp_cell_barycenter[3];
+      overlap_areas[n] += overlap_area;
+      compute_cell_barycenter(overlap_buffer[n], temp_cell_barycenter);
+      overlap_barycenters[n][0] += overlap_area * temp_cell_barycenter[0];
+      overlap_barycenters[n][1] += overlap_area * temp_cell_barycenter[1];
+      overlap_barycenters[n][2] += overlap_area * temp_cell_barycenter[2];
+    }
+  }
+  for (size_t n = 0; n < N; n++) normalise_vector(overlap_barycenters[n]);
+
+#ifdef YAC_VERBOSE_CLIPPING
+  for (size_t n = 0; n < N; n++)
+    printf("overlap area %i: %lf \n", n, overlap_areas[n]);
+#endif
+}
+
+/* ------------------------- */
+
 void yac_compute_concave_overlap_areas (size_t N,
                                         struct grid_cell * source_cell,
                                         struct grid_cell target_cell,
@@ -251,7 +395,7 @@ void yac_compute_concave_overlap_areas (size_t N,
 
 #ifdef YAC_VERBOSE_CLIPPING
   for (size_t n = 0; n < N; n++)
-	    printf("overlap area %i: %lf \n", n, partial_areas[n]);
+    printf("overlap area %i: %lf \n", n, partial_areas[n]);
 #endif
 }
 
