@@ -349,6 +349,7 @@ static unsigned get_data_size(enum yac_comm_data_type type) {
        case COMM_DBLE: return sizeof(double);
        case COMM_BYTE: return 1;
        case COMM_PACKED: return 1;
+       case COMM_SIZE_T: return sizeof(size_t);
        default :
           yac_internal_abort_message(
              "ERROR: invalid datatype in comm_pack_size_local.",

@@ -55,6 +55,7 @@ enum yac_comm_data_type {
    COMM_INT,
    COMM_PACKED,
    COMM_BYTE,
+   COMM_SIZE_T,
 };
 
 // forward declaration

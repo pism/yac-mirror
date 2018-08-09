@@ -40,6 +40,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <stdint.h>
+#include <limits.h>
 
 #include "communicator.h"
 #include "communicator_mpi.h"
@@ -583,6 +585,20 @@ static MPI_Datatype get_mpi_datatype(enum yac_comm_data_type type) {
          return MPI_BYTE;
       case(COMM_PACKED):
          return MPI_PACKED;
+       case(COMM_SIZE_T):
+#if SIZE_MAX == UCHAR_MAX
+         return MPI_UNSIGNED_CHAR;
+#elif SIZE_MAX == USHRT_MAX
+         return MPI_UNSIGNED_SHORT;
+#elif SIZE_MAX == UINT_MAX
+         return MPI_UNSIGNED;
+#elif SIZE_MAX == ULONG_MAX
+         return MPI_UNSIGNED_LONG;
+#elif SIZE_MAX == ULLONG_MAX
+         return MPI_UNSIGNED_LONG_LONG;
+#else
+   #error "Could not determine MPI datatype for size_t."
+#endif
       default:
          return MPI_DATATYPE_NULL;
    };
@@ -792,6 +808,8 @@ static unsigned get_data_type_size(enum yac_comm_data_type type) {
       case(COMM_BYTE):
       case(COMM_PACKED):
          return 1;
+      case(COMM_SIZE_T):
+         return sizeof(size_t);
       default:
          return -1;
    };
