@@ -63,7 +63,7 @@ AS_IF([test x"$enable_MPI" = xyes],
    CFLAGS="$CFLAGS $MPI_C_INCLUDE"
    FCFLAGS="$FCFLAGS $MPI_FC_INCLUDE"
    LIBS="$LIBS $MPI_C_LIB"
-   ACX_MPIRUN
+   ACX_MPIRUN(,,:)
    # check MPI defects
    AC_ARG_WITH([regard-for-quality],
      [AS_HELP_STRING([--without-regard-for-quality],
