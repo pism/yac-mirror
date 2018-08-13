@@ -336,26 +336,6 @@ else
 }
 
 
-/*! \cond PRIVATE */
-/* Internal function. Test is year a leap year? */
-
-bool
-testYearIsLeapYear(int64_t year)
-{
-  bool flag = false;
-
-  if (!(year % 400))
-    flag = true;
-  else if (!(year % 100))
-    flag = false;
-  else if (!(year % 4))
-    flag = true;
-  else
-    flag = false;
-
-  return flag;
-}
-
 /*
  * NOTE: Internal and not doxyfied.
  *

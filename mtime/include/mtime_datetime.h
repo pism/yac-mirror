@@ -71,8 +71,13 @@ int
 getNoOfDaysInYearDateTime(struct _datetime* dt);
 
 /*! \cond PRIVATE */
-bool
-testYearIsLeapYear(int64_t year);
+static inline bool
+testYearIsLeapYear(int64_t year)
+{
+  bool isLeapYear = !(year % 400) || ((year % 100) && !(year % 4));
+  return isLeapYear;
+}
+
 
 struct _datetime *
 convertDateToDateTime(struct _date* d, struct _datetime* dt_return);
