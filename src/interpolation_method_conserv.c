@@ -132,6 +132,7 @@ struct interpolation_method_conserv {
   unsigned points_idx;
   struct interpolation_method_data_request ** data_request;
   struct interpolation_method_conserv_tags tags;
+  int order;
   int enforced_conserv;
   int partial_coverage;
   enum yac_interpolation_method_conserv_normalisation normalisation;
@@ -222,6 +223,7 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * stack_name,
                       int points_idx,
                       int unique_interpolation_method_id,
+                      int order,
                       int enforced_conserv,
                       int partial_coverage,
                       enum yac_interpolation_method_conserv_normalisation normalisation,
@@ -229,10 +231,10 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, stack_name, points_idx,
-                       unique_interpolation_method_id, enforced_conserv,
+                       unique_interpolation_method_id, order, enforced_conserv,
                        partial_coverage, normalisation, use_source_mask, tag_str);
 
   if ( ret_val < 0 || ret_val >= buffer_size )
@@ -283,6 +285,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                      strlen(target_domain_name) +
                      strlen(stack_name) + 10 // for points_idx
                                         + 10 // for unique_method_id
+                                        + 1  // for order
                                         + 1  // for enforced_conserv (boolean)
                                         + 1  // for partial_cov (boolean)
                                         + 10 // for normalisation
@@ -295,6 +298,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -308,6 +312,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -320,6 +325,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -332,6 +338,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -344,6 +351,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -356,6 +364,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -368,6 +377,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -380,6 +390,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          source_domain_name, target_domain_name,
                          stack_name, method->points_idx,
                          yac_get_unique_id_interpolation_method((struct interpolation_method *)method),
+                         method->order,
                          method->enforced_conserv,
                          method->partial_coverage,
                          method->normalisation,
@@ -414,6 +425,7 @@ yac_new_interpolation_method_conserv_mask (struct global_search * search,
                                            struct mask *** masks,
                                            unsigned num_pointsets,
                                            unsigned points_idx,
+                                           int order,
                                            int enforced_conserv,
                                            int partial_coverage,
                                            enum yac_interpolation_method_conserv_normalisation normalisation,
@@ -442,6 +454,7 @@ yac_new_interpolation_method_conserv_mask (struct global_search * search,
   method->search = search;
   method->finish_callback = NULL;
   method->finish_user_data = NULL;
+  method->order = order;
   method->enforced_conserv = enforced_conserv;
   method->partial_coverage = partial_coverage;
   method->normalisation = normalisation;
@@ -467,13 +480,14 @@ yac_new_interpolation_method_conserv ( struct global_search * search,
                                        struct mask *** masks,
                                        unsigned num_pointsets,
                                        unsigned points_idx,
+                                       int order,
                                        int enforced_conserv,
                                        int partial_coverage,
                                        enum yac_interpolation_method_conserv_normalisation normalisation ) {
   unsigned use_source_mask = 1;
 
   return yac_new_interpolation_method_conserv_mask ( search, domain, stack_name, points, masks, num_pointsets,
-                                                     points_idx, enforced_conserv, partial_coverage,
+                                                     points_idx, order, enforced_conserv, partial_coverage,
                                                      normalisation, use_source_mask );
 }
 // -----------------------------------------------------------------------------

@@ -206,7 +206,7 @@ int main (void) {
       method_conserv =
         yac_new_interpolation_method_conserv(search[0], &l_domain_src,
                                          "conserv stack", &point_sets, NULL, 1,
-                                         0, 0, 0, CONSERV_DESTAREA);
+                                         0, 1, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -457,11 +457,11 @@ int main (void) {
       method_conserv[0] =
         yac_new_interpolation_method_conserv(search[0], &l_domain_src[0],
                                          "conserv stack", &point_sets[0], NULL,
-                                         1, 0, 0, 0, CONSERV_DESTAREA);
+                                         1, 0, 1, 0, 0, CONSERV_DESTAREA);
       method_conserv[1] =
         yac_new_interpolation_method_conserv(search[1], &l_domain_src[1],
                                          "conserv stack", &point_sets[1], NULL,
-                                         1, 0, 0, 0, CONSERV_DESTAREA);
+                                         1, 0, 1, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -779,7 +779,7 @@ int main (void) {
          method_conserv[i] =
           yac_new_interpolation_method_conserv(search[i], &l_domain_src[i],
                                            "conserv stack", &point_sets[i],
-                                           NULL, 1, 0, 0, 0, CONSERV_DESTAREA);
+                                           NULL, 1, 0, 1, 0, 0, CONSERV_DESTAREA);
 
       //----------
       // do search
@@ -1159,7 +1159,7 @@ int main (void) {
             method_conserv[i][j] =
                yac_new_interpolation_method_conserv(search[i], &l_domain_src[i],
                                                 "conserv stack", &point_sets[i],
-                                                &mask_sets[i], 1, 0, 0, j&1,
+                                                &mask_sets[i], 1, 0, 1, 0, j&1,
                                                 normalisation[j>>1]);
 
       //----------
@@ -1610,7 +1610,7 @@ int main (void) {
             method_conserv[i][j] =
                yac_new_interpolation_method_conserv(search[i], &l_domain_src[i],
                                                 "conserv stack", &point_sets[i],
-                                                &mask_sets[i], 1, 0, 0, j&1,
+                                                &mask_sets[i], 1, 0, 1, 0, j&1,
                                                 normalisation[j>>1]);
 
       //----------

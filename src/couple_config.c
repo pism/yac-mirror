@@ -115,6 +115,7 @@ struct transient {
         } n_nearest_neighbor;
         struct {
           enum yac_interpolation_list type;
+          int order;
           int enforced_conserv;
           int partial_cov;
           enum yac_interpolation_method_conserv_normalisation normalisation;
@@ -328,6 +329,8 @@ generate_interpolation_method_stack(
             transient->data.src.interpolation_methods[i]
               .conservative.points_idx,
             transient->data.src.interpolation_methods[i]
+              .conservative.order,
+			transient->data.src.interpolation_methods[i]
               .conservative.enforced_conserv,
             transient->data.src.interpolation_methods[i]
               .conservative.partial_cov,
@@ -574,10 +577,19 @@ void generate_transient_src(struct transient * transient) {
         break;
       }
       case (CONSERVATIVE): {
+        int order = 1;
         int enforced_conserv = 0;
         int partial_cov = 0;
         enum yac_interpolation_method_conserv_normalisation
           normalisation = CONSERV_DESTAREA;
+
+        if (yac_xml_interpolation_has_parameter(transient->couple_idx,
+                                                transient->transient_idx, i,
+                                                "order" ) == 1)
+           order =
+             yac_xml_get_interpolation_parameter_value_int(
+               transient->couple_idx, transient->transient_idx, i,
+               "order" );
 
         if (yac_xml_interpolation_has_parameter(transient->couple_idx,
                                                 transient->transient_idx,
@@ -654,6 +666,8 @@ void generate_transient_src(struct transient * transient) {
           yac_xml_free_xml_string(normalisation_str);
         }
 
+        transient->data.src.interpolation_methods[i]
+          .conservative.order = order;
         transient->data.src.interpolation_methods[i]
           .conservative.enforced_conserv = enforced_conserv;
         transient->data.src.interpolation_methods[i]

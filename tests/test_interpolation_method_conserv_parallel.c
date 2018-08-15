@@ -242,7 +242,7 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method * method_conserv;
    method_conserv =
     yac_new_interpolation_method_conserv(search, &l_domain, "conserv stack",
-                                     &point_sets, NULL, 1, 0, 0, 0,
+                                     &point_sets, NULL, 1, 0, 1, 0, 0,
                                      CONSERV_DESTAREA);
 
    //----------
