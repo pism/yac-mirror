@@ -80,13 +80,12 @@
 \author[1]{Rene Redler}
 \author[2]{Moritz Hanke}
 \author[1]{Maxim Yastremsky}
-\author[1]{Junpei Xu}
 
 \affil[1]{Max-Planck-Institut für Meteorologie, Hamburg}
 \affil[2]{Deutsches Klimarechenzentrum, Hamburg}
 
 \date{
-  \textsf{January 2018}
+  \textsf{September 2018}
   \rule{\textwidth}{1pt}
 }
 
@@ -435,6 +434,17 @@ about the nature of the grid and peculiarities close to the poles. The
 YAC algorithm works seamlessly across poles.
 
 \begin{itemize}
+
+\item[]\textit{Order} (Integer, default \texttt{1})
+
+  YAC supports 1st order (1) and 2nd order (2) conservative remapping.
+
+  For further information see
+
+  E. Kritsikis, M. Aechtner, Y. Meurdesoif and T. Dubos, 2017: Conservative
+  interpolation between general spherical meshes, Geosci. Model Dev., 
+  10, 425-431, {\url{https://doi.org/10.5194/gmd-10-425-2017, 2017}}. 
+
 
 \item[]\textit{Enforced conservation} (Boolean, default \texttt{false})
 
