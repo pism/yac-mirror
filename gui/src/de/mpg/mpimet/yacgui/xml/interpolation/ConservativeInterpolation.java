@@ -40,21 +40,40 @@ public class ConservativeInterpolation extends Interpolation {
 			return null;
 		}
 	}
-	
+
+    private int conservativeOrder;
 	private boolean enforcedConservation;
 	private boolean partialCoverage;
 	private Normalisation normalisation;
 	
-	public ConservativeInterpolation(boolean enforcedConservation, boolean partialCoverage,
+	public ConservativeInterpolation(int conservativeOrder,
+            boolean enforcedConservation, boolean partialCoverage,
 			Normalisation normalisation) {
-		
-		attributesNumber = 3;
+
+		if (conservativeOrder < 1) {
+			throw new IllegalArgumentException("PolynomialOrder must be bigger than 0");
+		}
+
+		if (conservativeOrder > 2) {
+			throw new IllegalArgumentException("PolynomialOrder must be less than 3");
+		}
+
+		attributesNumber = 4;
 		method = InterpolationMethod.CONSERVATIVE;
+        this.conservativeOrder = conservativeOrder;
 		this.enforcedConservation = enforcedConservation;
 		this.partialCoverage = partialCoverage;
 		this.normalisation = normalisation;
 	}
-	
+
+	/**
+	 *
+	 * @return integer value of polynomial order
+	 */
+	public int getConservativeOrder() {
+		return conservativeOrder;
+	}
+
 	/**
 	 * 
 	 * @return true if enforced conservation is active
@@ -83,14 +102,16 @@ public class ConservativeInterpolation extends Interpolation {
 	 * get attribute name by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return  the name of attribute
-	 * 				if 0 return ENFORCED_CONSERVATION, if 1 return PARTIAL_COVERAGE, if 2 return NORMALISATION
+	 * 				if 0 return CONSERVATIVE_ORDER, if 1 return ENFORCED_CONSERVATION, if 2 return PARTIAL_COVERAGE, if 3 return NORMALISATION
 	 */
 	public String getAttributeName(int index) {
 		if (index == 0) {
-			return Dom.Attribute.ENFORCED_CONSERVATION;
+			return Dom.Attribute.CONSERVATIVE_ORDER;
 		} else if (index == 1) {
-			return Dom.Attribute.PARTIAL_COVERAGE;
+			return Dom.Attribute.ENFORCED_CONSERVATION;
 		} else if (index == 2) {
+			return Dom.Attribute.PARTIAL_COVERAGE;
+		} else if (index == 3) {
 			return Dom.Attribute.NORMALISATION;
 		}
 		return null;
@@ -100,14 +121,16 @@ public class ConservativeInterpolation extends Interpolation {
 	 * get attribute value by the order of index
 	 * @param index the order of attributes on the panel
 	 * @return the value of attribute as String
-	 * 				if 0 return enforcedConservation, if 1 return partialCoverage, if 2 return normalisation
+	 * 				if 0 return conservativeOrder, if 1 return enforcedConservation, if 2 return partialCoverage, if 3 return normalisation
 	 */
 	public String getAttributeValue(int index) {
 		if (index == 0) {
-			return String.valueOf(enforcedConservation);
+			return String.valueOf(conservativeOrder);
 		} else if (index == 1) {
-			return String.valueOf(partialCoverage);
+			return String.valueOf(enforcedConservation);
 		} else if (index == 2) {
+			return String.valueOf(partialCoverage);
+		} else if (index == 3) {
 			return normalisation.toString();
 		}
 		return null;

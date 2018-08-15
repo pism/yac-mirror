@@ -350,11 +350,11 @@ public class XmlDomHandlerTest extends XmlDomHandler {
 			
 			assertTrue(interpolations.get(2) instanceof ConservativeInterpolation);
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolations.get(2);
-			assertTrue(conservative.getAttributesNumber() == 3);
-			assertEquals(conservative.getAttributeName(0), "enforced_conservation");
-			assertEquals(conservative.getAttributeValue(0), "false");
-			assertEquals(conservative.getAttributeName(2), "normalisation");
-			assertEquals(conservative.getAttributeValue(2), "FRACAREA");
+			assertTrue(conservative.getAttributesNumber() == 4);
+			assertEquals(conservative.getAttributeName(1), "enforced_conservation");
+			assertEquals(conservative.getAttributeValue(1), "false");
+			assertEquals(conservative.getAttributeName(3), "normalisation");
+			assertEquals(conservative.getAttributeValue(3), "FRACAREA");
 			debugMode = tc2.getDebugMode();
 			assertTrue(debugMode.isAtSourceBeforeInterpolation());
 			assertFalse(debugMode.isAtSourceAfterInterpolation());

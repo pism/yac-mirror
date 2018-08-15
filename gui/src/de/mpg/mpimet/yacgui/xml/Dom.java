@@ -75,6 +75,7 @@ public class Dom {
 		public static final String N = "n";
 		public static final String WEIGHTED = "weighted";
 		
+		public static final String CONSERVATIVE_ORDER = "order";
 		public static final String ENFORCED_CONSERVATION = "enforced_conservation";
 		public static final String PARTIAL_COVERAGE = "partial_coverage";
 		public static final String NORMALISATION = "normalisation";

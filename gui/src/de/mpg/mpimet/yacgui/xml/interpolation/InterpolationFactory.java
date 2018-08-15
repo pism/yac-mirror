@@ -127,28 +127,33 @@ public class InterpolationFactory {
 	 */
 	private static ConservativeInterpolation createConservative(List<String[]> attributes) {
 		try {
-			checkAttributesSize(attributes, 3);
+			checkAttributesSize(attributes, 4);
 			
-			String[] attribute1 = attributes.get(0);
+			String[] attribute1 = attributes.get(2);
 			checkAttributeLength(attribute1);
-			checkAttributeName(attribute1, Dom.Attribute.ENFORCED_CONSERVATION);
+			checkAttributeName(attribute1, Dom.Attribute.CONSERVATIVE_ORDER);
 			
-			String[] attribute2 = attributes.get(2);
+			String[] attribute2 = attributes.get(0);
 			checkAttributeLength(attribute2);
-			checkAttributeName(attribute2, Dom.Attribute.PARTIAL_COVERAGE);
+			checkAttributeName(attribute2, Dom.Attribute.ENFORCED_CONSERVATION);
 			
-			String[] attribute3 = attributes.get(1);
+			String[] attribute3 = attributes.get(3);
 			checkAttributeLength(attribute3);
-			checkAttributeName(attribute3, Dom.Attribute.NORMALISATION);
+			checkAttributeName(attribute3, Dom.Attribute.PARTIAL_COVERAGE);
 			
-			boolean enforcedConservation = Boolean.parseBoolean(attribute1[1]);
-			boolean partialCoverage = Boolean.parseBoolean(attribute2[1]);
+			String[] attribute4 = attributes.get(1);
+			checkAttributeLength(attribute4);
+			checkAttributeName(attribute4, Dom.Attribute.NORMALISATION);
+
+            int conservativeOrder = Integer.parseInt(attribute1[1]);
+			boolean enforcedConservation = Boolean.parseBoolean(attribute2[1]);
+			boolean partialCoverage = Boolean.parseBoolean(attribute3[1]);
 			
-			if (!Normalisation.isValidString(attribute3[1])) {
+			if (!Normalisation.isValidString(attribute4[1])) {
 				throw new IllegalArgumentException("Normalisation String invalid");
 			}
-			Normalisation normalisation = Normalisation.objectFromString(attribute3[1]);
-			return new ConservativeInterpolation(enforcedConservation, partialCoverage, normalisation);
+			Normalisation normalisation = Normalisation.objectFromString(attribute4[1]);
+			return new ConservativeInterpolation(conservativeOrder, enforcedConservation, partialCoverage, normalisation);
 		} catch (IllegalArgumentException e) {
 			Logger.logError(e.getMessage());
 			return null;

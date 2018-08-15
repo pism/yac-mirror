@@ -50,6 +50,7 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_N = "1";
 	public static final String INTERPOLATION_ATTR_WEIGHTED = Dom.Value.DISTANCE_WEIGHTED;
 	
+	public static final String INTERPOLATION_ATTR_CONSERVATIVE_ORDER = "1";
 	public static final String INTERPOLATION_ATTR_ENFORCED_CONSERVATION = "false";
 	public static final String INTERPOLATION_ATTR_PARTIAL_COVERAGE = "false";
 	public static final String INTERPOLATION_ATTR_NORMALISATION = Dom.Value.DESTAREA;
@@ -61,7 +62,6 @@ public class Default {
 	public static final String INTERPOLATION_ATTR_ALLOW_CORNER_WEIGHT = "false";
 	public static final String INTERPOLATION_ATTR_CORNER_WEIGHT = "1";
 
-	
 	public static final String INTERPOLATION_ATTR_USER_VALUE = "0.0";
 
 	/**
@@ -92,6 +92,7 @@ public class Default {
 			break;
 		case CONSERVATIVE:
 			attributes = new ArrayList<String[]>();
+			attributes.add(new String[] {Dom.Attribute.CONSERVATIVE_ORDER, INTERPOLATION_ATTR_CONSERVATIVE_ORDER});
 			attributes.add(new String[] {Dom.Attribute.ENFORCED_CONSERVATION, INTERPOLATION_ATTR_ENFORCED_CONSERVATION});
 			attributes.add(new String[] {Dom.Attribute.NORMALISATION, INTERPOLATION_ATTR_NORMALISATION});
 			attributes.add(new String[] {Dom.Attribute.PARTIAL_COVERAGE, INTERPOLATION_ATTR_PARTIAL_COVERAGE});

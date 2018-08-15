@@ -60,6 +60,7 @@ public class InterpolationPanel extends JPanel {
 	private static final String LABEL_WEIGHTED = "Weighted: ";
 	
 	//for conservative and average
+	private static final String LABEL_CONSERVATIVE_ORDER = "order: ";
 	private static final String LABEL_ENFORCED_CONSERVATION = "enforced_conservation";
 	private static final String LABEL_PARTIAL_COVERAGE = "partial coverage";
 	private static final String LABEL_NORMALISATION = "normalisation: ";
@@ -302,7 +303,18 @@ public class InterpolationPanel extends JPanel {
 		case CONSERVATIVE:
 			parametersPanel = new JPanel();
 			parametersPanel.setLayout(new BoxLayout(parametersPanel, BoxLayout.PAGE_AXIS));
-			
+
+			// conservative order
+			JPanel conservativeOrderPanel = new JPanel();
+			conservativeOrderPanel.add(new JLabel(LABEL_CONSERVATIVE_ORDER));
+			JFormattedTextField conservativeOrderField = new JFormattedTextField();
+			conservativeOrderField.setColumns(5);
+			conservativeOrderField.setValue(new Integer(Default.INTERPOLATION_ATTR_CONSERVATIVE_ORDER));
+			conservativeOrderField.setHorizontalAlignment(JTextField.RIGHT);
+			conservativeOrderPanel.add(conservativeOrderField);
+			parameterComponents.put(LABEL_CONSERVATIVE_ORDER, conservativeOrderField);
+			parametersPanel.add(conservativeOrderPanel);
+
 			//enforced conservation
 			JCheckBox enforcedConsrvnCheckBox = new JCheckBox(LABEL_ENFORCED_CONSERVATION); 
 			parameterComponents.put(LABEL_ENFORCED_CONSERVATION, enforcedConsrvnCheckBox);
@@ -513,6 +525,9 @@ public class InterpolationPanel extends JPanel {
 		case CONSERVATIVE:
 			ConservativeInterpolation conservative = (ConservativeInterpolation) interpolation;
 			
+			JFormattedTextField conservativeOrderField = (JFormattedTextField) parameterComponents.get(LABEL_CONSERVATIVE_ORDER);
+			conservativeOrderField.setText(String.valueOf(conservative.getConservativeOrder()));
+
 			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
 			enforcedConsrvnCheckBox.setSelected(conservative.getEnforcedConservation()); 
 			
@@ -630,6 +645,10 @@ public class InterpolationPanel extends JPanel {
 					Weighted.objectFromString(weightedValue));
 			break;
 		case CONSERVATIVE:
+
+			JFormattedTextField conservativeOrderField = (JFormattedTextField) parameterComponents.get(LABEL_CONSERVATIVE_ORDER);
+			String conservativeOrderValue = conservativeOrderField.getText();
+
 			JCheckBox enforcedConsrvnCheckBox = (JCheckBox) parameterComponents.get(LABEL_ENFORCED_CONSERVATION);
 			boolean enforcedConservation = enforcedConsrvnCheckBox.isSelected();
 			
@@ -641,7 +660,7 @@ public class InterpolationPanel extends JPanel {
 			String normalisationValue = (String) normalisationComboBox.getSelectedItem();
 			
 			Normalisation normalisation = Normalisation.objectFromString(normalisationValue);
-			interpolation = new ConservativeInterpolation(enforcedConservation, 
+			interpolation = new ConservativeInterpolation(Integer.valueOf(conservativeOrderValue), enforcedConservation, 
 					partialCoverage, normalisation);
 			break;
 		case BERNSTEIN_BEZIER:
