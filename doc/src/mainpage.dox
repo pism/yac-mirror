@@ -12,7 +12,7 @@ Moritz Hanke, Ren&eacute; Redler, Teresa Holfeld und Maxim Yastremsky, 2016: YAC
 
 <h2>Copyright</h2>
 
-Copyright 2013 by DKRZ and MPI-M.
+Copyright 2018 by DKRZ and MPI-M.
 
 <h2>License</h2>
 
@@ -52,11 +52,11 @@ public.\"</p>
 Science Software for Clarity. IEEE Software, Nov/Dec 2011, 36 - 42.]</p>
 
 <p>The YAC development started as a pilot study to investigate the
-coupling between unstructured meshes. Rather than implementing all
+coupling between unstructured meshes which gradually turned into a mature
+fully parallelised coupling software. Rather than implementing all
 required functionality directly into an existing coupler like OASIS4
 we decided to ground our effort on a light weight software
-infrastructure. In order not to repeat the problems we encounter with
-OASIS4 we stick to the following:</p>
+infrastructure:</p>
 
 <dl>
         <dt />
@@ -81,13 +81,12 @@ via the user interfaces. The initialisation and definition phase is terminated w
 a single command which at the same time invokes the neighbourhood search and
 calculation of weights. The data exchange consists of pairs of calls to send and
 receive routines while the end of the coupling is announced with a single finalising
-call. On this abstract level we closely follow the OASIS4 paradigm with the side effect
-of keeping the YAC Fortran user interface very similar to OASIS4.</p>
+call.</p>
 
-<p>In order to overcome some problems we encountered with the OASIS4 user interface
-and the software design we took the freedom to deviate where needed from the OASIS4
-specification. At the same time we use this development to get practical experience
-with the git version control system, inline documentation like Doxygen, and autoconf
+<p>The coupling configuration, e.g. the definition of exchange timesteps or the interpolation
+method that shall be applied for a data exchange is specified in an xml configuration file.</p>
+
+<p>We use the git version control system, inline Doxygen documentation, and autoconf
 for the configuration management.</p>
 
 <p>YAC is programmed in C, user interfaces to Fortran (prefix <em>yac_f</em>) and
