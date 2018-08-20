@@ -30,12 +30,12 @@ cd gui/manual
 
 make pdf
 
-mv gui_manual_v1_3_0.pdf ..
+mv gui_manual_v1_3.pdf ..
 cd ..
 
 rm -r manual
 mkdir manual
-mv gui_manual_v1_3_0.pdf manual/.
+mv gui_manual_v1_3.pdf manual/.
 
 cd ../..
 

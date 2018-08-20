@@ -13,9 +13,9 @@ default:
 # Compte Rendu (short version as MPI-M report)
 #
 pdf:
-	pdflatex gui_manual_v1_3_1
-	pdflatex gui_manual_v1_3_1
-	thumbpdf gui_manual_v1_3_1
+	pdflatex gui_manual_v1_3
+	pdflatex gui_manual_v1_3
+	thumbpdf gui_manual_v1_3
 
 	pdflatex gui_summary_design_specification_v1_3_0
 	pdflatex gui_summary_design_specification_v1_3_0
@@ -23,16 +23,16 @@ pdf:
 # Make the DVI File
 #
 dvi: clean
-	latex gui_manual_v1_3_1
-	latex gui_manual_v1_3_1
+	latex gui_manual_v1_3
+	latex gui_manual_v1_3
 
-	latex gui_summary_design_specification_v1_3_1
+	latex gui_summary_design_specification_v1_3_0
 #
 # Make an ordinary PS File
 #
 ps: dvi
-	dvips -o gui_manual_v1_3_1.ps gui_manual_v1_3_1
-	dvips -o gui_spec_v1_3_1      gui_summary_design_specification_v1_3_1
+	dvips -o gui_manual_v1_3.ps gui_manual_v1_3
+	dvips -o gui_spec_v1_3_0      gui_summary_design_specification_v1_3_0
 #
 # Clean PSMILe documentation directory
 #

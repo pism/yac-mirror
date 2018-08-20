@@ -2,6 +2,13 @@
  * \page version_info Condensed release information
 
 
+\section version_132 Version 1.3.2
+
+- internally coordinates are now handled in the cartesian space to avoid unneccessary forward- and backward conversion
+- improved performance for nearest-neighbour search
+- bug fixes and cleanup
+
+
 \section version_131 Version 1.3.1
 
 - new interpolation: hybrid cubic spherical Bernstern-Bezier

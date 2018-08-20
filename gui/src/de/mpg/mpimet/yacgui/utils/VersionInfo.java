@@ -7,7 +7,7 @@ package de.mpg.mpimet.yacgui.utils;
  */
 public class VersionInfo {
 
-	public static final String number = "1.3.1";
+	public static final String number = "1.3.2";
 	
 	private VersionInfo() {}
 	
