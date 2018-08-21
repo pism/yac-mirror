@@ -284,6 +284,18 @@ double yac_girards_area ( struct grid_cell cell  ) {
 
 /* ----------------------------------- */
 
+static inline struct sin_cos_angle
+tri_area_quarter_angle(struct sin_cos_angle angle) {
+
+  // the angle passed to this routine is between in the range [0;PI/2]
+  // in case the angle is outside this, we have to assume that this is due to
+  // numerical inaccuracy
+
+  if ((fabs(angle.sin) < yac_angle_tol) && (angle.cos > 0.0))
+    return SIN_COS_ZERO;
+  else return quarter_angle(angle);
+}
+
 /** area of a spherical triangle based on L'Huilier's Theorem
   *
   * source code is taken from code by Robert Oehmke of Earth System Modeling
@@ -336,14 +348,18 @@ static double tri_area(double u[3], double v[3], double w[3]) {
   double t_cos_d = sin_sin_cos - sin_cos_sin;
 
   struct sin_cos_angle t_angle[4] = {
-    quarter_angle((struct sin_cos_angle){.sin = - t_sin_a + t_sin_b,
-                                         .cos = + t_cos_a - t_cos_b}),
-    quarter_angle((struct sin_cos_angle){.sin = + t_sin_a + t_sin_b,
-                                         .cos = + t_cos_a + t_cos_b}),
-    quarter_angle((struct sin_cos_angle){.sin = + t_sin_c - t_sin_d,
-                                         .cos = + t_cos_c + t_cos_d}),
-    quarter_angle((struct sin_cos_angle){.sin = + t_sin_c + t_sin_d,
-                                         .cos = + t_cos_c - t_cos_d})};
+    tri_area_quarter_angle(
+      (struct sin_cos_angle){.sin = - t_sin_a + t_sin_b,
+                             .cos = + t_cos_a - t_cos_b}),
+    tri_area_quarter_angle(
+      (struct sin_cos_angle){.sin = + t_sin_a + t_sin_b,
+                             .cos = + t_cos_a + t_cos_b}),
+    tri_area_quarter_angle(
+      (struct sin_cos_angle){.sin = + t_sin_c - t_sin_d,
+                             .cos = + t_cos_c + t_cos_d}),
+    tri_area_quarter_angle(
+      (struct sin_cos_angle){.sin = + t_sin_c + t_sin_d,
+                             .cos = + t_cos_c - t_cos_d})};
 
   double t = (t_angle[0].sin*t_angle[1].sin*t_angle[2].sin*t_angle[3].sin) /
              (t_angle[0].cos*t_angle[1].cos*t_angle[2].cos*t_angle[3].cos);
