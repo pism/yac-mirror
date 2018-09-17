@@ -1544,7 +1544,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     double * cos_angles_;
     if (cos_angles != NULL) {
       ENSURE_ARRAY_SIZE(*cos_angles, *cos_angles_array_size,
-                        total_num_local_point_ids + num_points);
+                        total_num_local_point_ids + num_results);
       cos_angles_ = (*cos_angles) + total_num_local_point_ids;
     } else {
       cos_angles_ = NULL;
@@ -1553,7 +1553,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
     if (result_coordinates_xyz != NULL) {
       ENSURE_ARRAY_SIZE(*result_coordinates_xyz,
                         *result_coordinates_xyz_array_size,
-                        total_num_local_point_ids + num_points);
+                        total_num_local_point_ids + num_results);
       result_coordinates_xyz_ =
         (*result_coordinates_xyz) + total_num_local_point_ids;
     } else {
