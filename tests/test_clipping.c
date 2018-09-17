@@ -5723,6 +5723,110 @@ int main (void) {
       2);
   }
 
+#ifdef VERBOSE
+  printf ("\n 17.2)\n\n");
+#endif
+  {
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){1.5462526341887264,
+                                                         1.5707963267948966,
+                                                         1.5707963267948966,
+                                                         1.5462526341887264},
+                             .coordinates_y = (double[]){-1.5707963267948966,
+                                                         -1.5707963267948966,
+                                                         -1.5462526341887264,
+                                                         -1.5462526341887264},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){1.5707963267948966,
+                                                         1.5707963267948966,
+                                                         1.2491662739534428,
+                                                         1.1072089649419674},
+                             .coordinates_y = (double[]){-1.5462526341887277,
+                                                         -1.5339807878856395,
+                                                         -1.5319928455462422,
+                                                         -1.5433578475477794},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = NULL,
+                            .coordinates_y = NULL,
+                            .coordinates_xyz = NULL,
+                            .edge_type = NULL,
+                            .num_corners = 0}},
+      // number of reference cells
+      1);
+  }
+
+#ifdef VERBOSE
+  printf ("\n 17.3)\n\n");
+#endif
+  {
+
+    struct point intersection;
+
+    if (!yac_intersect((struct edge){.points[0] = {.lon =   0,
+                                                   .lat =  -1.5339807878856395},
+                                     .points[1] = {.lon =   0.32163005284145374,
+                                                   .lat =  -1.5319928455462422},
+                                     .edge_type = GREAT_CIRCLE},
+                       (struct edge){.points[0] = {.lon =   0.024543692606170259,
+                                                   .lat =  -1.5462526341887264},
+                                     .points[1] = {.lon =   0.024543692606170259,
+                                                   .lat =  -1.5217089415825564},
+                                     .edge_type = LON_CIRCLE},
+                       &intersection))
+      return EXIT_FAILURE;
+
+    test_clipping(
+
+      // input cells
+      (struct grid_cell[2]){{.coordinates_x = (double[]){0,
+                                                         0.024543692606170259,
+                                                         0.024543692606170259,
+                                                         0},
+                             .coordinates_y = (double[]){-1.5462526341887264,
+                                                         -1.5462526341887264,
+                                                         -1.5217089415825564,
+                                                         -1.5217089415825564},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = latlon_edges,
+                             .num_corners = 4},
+                            {.coordinates_x = (double[]){0,
+                                                         0.32163005284145374,
+                                                         0.24480144176769322,
+                                                         0},
+                             .coordinates_y = (double[]){-1.5339807878856395,
+                                                         -1.5319928455462422,
+                                                         -1.5202029837469972,
+                                                         -1.5217089415825564},
+                             .coordinates_xyz = (double[4*3]){-1},
+                             .edge_type = gc_edges,
+                             .num_corners = 4}},
+      // reference cells
+      (struct grid_cell[]){{.coordinates_x = (double[]){0,
+                                                        0.024543692606170259,
+                                                        0.024543692606170259,
+                                                        0},
+                            .coordinates_y = (double[]){-1.5217089415825564,
+                                                        -1.5217089415825564,
+                                                        intersection.lat,
+                                                        -1.5339807878856395},
+                            .coordinates_xyz = (double[4*3]){-1},
+                            .edge_type = (enum yac_edge_type[]){LAT_CIRCLE,
+                                                                LON_CIRCLE,
+                                                                GREAT_CIRCLE,
+                                                                LON_CIRCLE},
+                            .num_corners = 4}},
+      // number of reference cells
+      1);
+  }
+
   yac_free_grid_cell(overlap_cell);
   yac_free_grid_cell(overlap_cell+1);
 
@@ -5758,8 +5862,9 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
         else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*rad) > tol) &&
                  (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
           ++differences;
-        else if (a.edge_type[i] !=
-            b.edge_type[(a.num_corners+j-(order<0))%a.num_corners])
+        else if ((a.edge_type[i] == LAT_CIRCLE) !=
+                 (b.edge_type[(a.num_corners+j-(order<0))%a.num_corners] ==
+                  LAT_CIRCLE))
           ++differences;
       }
 

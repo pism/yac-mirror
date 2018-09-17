@@ -217,6 +217,18 @@ int main (void) {
 
       yac_gcxlatc_vec(a, b, c, d, p, q);
    }
+
+   {
+      // example taken from a toy...caused a crash
+
+      double a[3] = {0.049067638730680319, 0.0012045429209767452, -0.99879473161693588};
+      double b[3] = {0.049067674327417689, 0, -0.99879545620517241};
+      double c[3] = {0.049067674327418126, 0, -0.99879545620517241};
+      double d[3] = {0.049052896061289972, 0.0012041810087570048, -0.99879545620517241};
+      double p[3], q[3];
+
+      yac_gcxlatc_vec(a, b, c, d, p, q);
+   }
    return TEST_EXIT_CODE;
 }
 

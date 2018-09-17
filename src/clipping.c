@@ -52,6 +52,14 @@ enum cell_type {
   MIXED_CELL
 };
 
+enum intersect_results {
+  P_ON_A = 1,
+  Q_ON_A = 2,
+  P_ON_B = 4,
+  Q_ON_B = 8,
+  SAME_PLANE = 16,
+};
+
 struct point_list_element {
 
   double vec_coords[3];
@@ -78,7 +86,7 @@ static void generate_point_list(struct point_list * list, struct grid_cell cell)
 static struct point_list_element *
 get_free_point_list_element(struct point_list * list);
 
-static void remove_points(struct point_list * list);
+static int remove_points(struct point_list * list);
 static size_t remove_zero_length_edges(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
@@ -524,78 +532,6 @@ static enum cell_type get_cell_type(struct grid_cell target_cell) {
       return GREAT_CIRCLE_CELL;
 }
 
-static void get_edge_middle_point_lat(double a[3], double b[3],
-                                      double middle[3]) {
-
-  middle[0] = a[0] + b[0];
-  middle[1] = a[1] + b[1];
-  middle[2] = a[2];
-
-  double length = sqrt(middle[0] * middle[0] + middle[1] * middle[1]);
-
-  if (length < tol) {
-
-    length = 1;
-    middle[0] = 1;
-    middle[1] = 0;
-  }
-
-  double scale = sqrt(1.0 - middle[2] * middle[2]) / length;
-
-  middle[0] *= scale;
-  middle[1] *= scale;
-}
-
-static void get_edge_middle_point_gc(double a[3], double b[3],
-                                     double middle[3]) {
-
-  middle[0] = a[0] + b[0];
-  middle[1] = a[1] + b[1];
-  middle[2] = a[2] + b[2];
-
-  double length = sqrt(middle[0] * middle[0] +
-                       middle[1] * middle[1] +
-                       middle[2] * middle[2]);
-
-  if (length < tol) {
-
-    middle[0] = 1;
-    middle[1] = 0;
-    middle[2] = 0;
-    return;
-  }
-
-  double scale = 1.0 / length;
-
-  middle[0] *= scale;
-  middle[1] *= scale;
-  middle[2] *= scale;
-}
-
-static void get_edge_middle_point (double a[3], double b[3],
-                                   enum yac_edge_type edge_type, double middle[3]) {
-
-  switch (edge_type) {
-
-    case (LAT_CIRCLE):
-
-      get_edge_middle_point_lat(a, b, middle);
-      break;
-
-    case (LON_CIRCLE):
-    case (GREAT_CIRCLE):
-
-      get_edge_middle_point_gc(a, b, middle);
-      break;
-
-    default:
-      yac_internal_abort_message("ERROR: invalid edge type\n", __FILE__, __LINE__);
-      middle[0] = -1; // program should never reach this point
-      middle[1] = -1;
-      middle[2] = -1;
-  };
-}
-
 /**
  * cell clipping using Sutherland-Hodgman algorithm;
  */
@@ -635,371 +571,447 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
     }
   }
 
-  for (size_t i = 0; i < nct; ++i) {
+  // count the number of edges in the source cell
+  int ncs;
+  if (source_list->first != NULL) {
+    ncs = 1;
+    for (struct point_list_element * curr = source_list->first->next,
+                                   * end = source_list->first;
+         curr != end; curr = curr->next, ++ncs);
+  } else {
+    ncs = 0;
+  }
 
-    struct point_list_element * curr_src_point = source_list->first;
-    struct point_list_element * prev_src_point = source_list->last;
+  // for all edges of the target cell
+  for (size_t i = 0; (i < nct) && (ncs > 1); ++i) {
 
-    int prev_is_inside, curr_is_inside;
+    struct point_list_element * prev_src_point = source_list->first;
+    struct point_list_element * curr_src_point = prev_src_point->next;
+
+    double * tgt_edge_coords[2] = {tgt_points[i].point->vec_coords,
+                                   tgt_points[i].point->next->vec_coords};
+    enum yac_edge_type tgt_edge_type = tgt_points[i].point->edge_type;
+    double * tgt_edge_norm_vec = tgt_points[i].edge_norm_vec;
+
+    int prev_is_inside, curr_is_inside, last_curr_is_inside;
 
     prev_is_inside = is_inside(prev_src_point->vec_coords,
                                tgt_points[i].edge_norm_vec,
                                tgt_points[i].point->edge_type, target_ordering);
+    last_curr_is_inside = prev_is_inside;
 
-    // for all edges of the target cell
-    do {
+    // for all edges of the source cell
+    for (size_t j = 0; j < ncs; ++j) {
 
-      curr_is_inside = is_inside(curr_src_point->vec_coords,
-                                 tgt_points[i].edge_norm_vec,
-                                 tgt_points[i].point->edge_type,
-                                 target_ordering);
+      if (j != ncs - 1)
+        curr_is_inside = is_inside(curr_src_point->vec_coords,
+                                   tgt_edge_norm_vec, tgt_edge_type,
+                                   target_ordering);
+      else
+        curr_is_inside = last_curr_is_inside;
 
-      double p[3], q[3];
-      int intersect = -1;
+      double * src_edge_coords[2] = {prev_src_point->vec_coords,
+                                     curr_src_point->vec_coords};
+      enum yac_edge_type src_edge_type = prev_src_point->edge_type;
 
-      if ((curr_is_inside + prev_is_inside == 1) ||
-          (((prev_src_point->edge_type == LAT_CIRCLE) ^
-            (tgt_points[i].point->edge_type == LAT_CIRCLE)) &&
-           (prev_is_inside + curr_is_inside < 4))) {
+      double intersection[2][3];
+      int num_intersections = 0;
+
+      // One intersection is possible, if either the previous or the current
+      // source point is inside and the respective other one is outside.
+      // Two intersections are possible, if one edge is a circle of latitude,
+      // while this other is not. Additionally, this is not possible if one of
+      // the two source points is inside while the other is not or if both
+      // source points are on the plane of the target edge.
+      int one_intersect_expected = (curr_is_inside + prev_is_inside == 1);
+      int two_intersect_possible =
+        ((src_edge_type == LAT_CIRCLE) ^ (tgt_edge_type == LAT_CIRCLE)) &&
+        (curr_is_inside + prev_is_inside != 1) &&
+        (curr_is_inside + prev_is_inside != 4);
+
+      // if we need to check for intersections
+      if (one_intersect_expected || two_intersect_possible) {
 
         // get intersection points
-        intersect = yac_intersect_vec(prev_src_point->edge_type,
-                                      prev_src_point->vec_coords,
-                                      curr_src_point->vec_coords,
-                                      tgt_points[i].point->edge_type,
-                                      tgt_points[i].point->vec_coords,
-                                      tgt_points[i].point->next->vec_coords,
-                                      p, q);
+        int intersect =
+          yac_intersect_vec(
+            src_edge_type, src_edge_coords[0], src_edge_coords[1],
+            tgt_edge_type, tgt_edge_coords[0], tgt_edge_coords[1],
+            intersection[0], intersection[1]);
 
-        // if both edges are on an identical great circle
-        if ((intersect != -1) && (intersect & (1 << 4))) {
+        // if yac_intersect_vec found something -> determine the number of
+        // intersections and to some processing on them if necessary.
+        if (intersect != -1) {
 
-          prev_is_inside = 2;
-          curr_is_inside = 2;
+          // if both edges are in the same plane
+          if (intersect & SAME_PLANE) {
+
+            prev_is_inside = 2;
+            curr_is_inside = 2;
+            num_intersections = 0;
+
+            one_intersect_expected = 0;
+
+            // if this is the first iteration
+            if (j == 0) last_curr_is_inside = 2;
+
+          // if there are two intersections on the edge 
+          } else if ((intersect & P_ON_A) && (intersect & Q_ON_A)) {
+
+            // if only one was expected
+            if (one_intersect_expected) {
+              char error_string[1024];
+              sprintf(error_string, "ERROR: two intersections found, even "
+                                    "though no circle of latitude involed and "
+                                    "both edge vertices on different sides of "
+                                    "the cutting plane.\n"
+                                    "edge A %lf %lf %lf (edge type %d)\n"
+                                    "edge B %lf %lf %lf (edge type %d)\n"
+                                    "yac_intersect_vec return value %d\n"
+                                    "p %lf %lf %lf\n"
+                                    "q %lf %lf %lf\n",
+                      src_edge_coords[0][0], src_edge_coords[0][1],
+                      src_edge_coords[0][2], (int)src_edge_type,
+                      tgt_edge_coords[0][0], tgt_edge_coords[0][1],
+                      tgt_edge_coords[0][2], (int)tgt_edge_type, intersect,
+                      intersection[0][0], intersection[0][1],
+                      intersection[0][2], intersection[1][0],
+                      intersection[1][1], intersection[1][2]);
+              yac_internal_abort_message(error_string, __FILE__, __LINE__);
+            }
+
+            // if both source edge vertices are on the same side of the
+            // target edge
+            if (curr_is_inside == prev_is_inside) {
+
+              // if the two intersection points are basically the same point
+              if (compare_angles(
+                   get_vector_angle_2(intersection[0],
+                                      intersection[1]), SIN_COS_TOL) <= 0) {
+
+                num_intersections = 1;
+
+              } else {
+
+                // compute the angle between the previous source edge vertex and
+                // the two intersection points
+                int compare_angles_ret_value =
+                  compare_angles(
+                    get_vector_angle_2(src_edge_coords[0], intersection[0]),
+                    get_vector_angle_2(src_edge_coords[0], intersection[1]));
+
+                // if the two angles are identical, we assume that both points
+                // are more or less identical to each other
+                if (compare_angles_ret_value == 0) {
+
+                  num_intersections = 1;
+
+                } else {
+
+                  // if the first intersection point is further away from the
+                  // previous source edge vertex than the second one ->
+                  // switch them
+                  if (compare_angles_ret_value > 0) {
+
+                    double temp_intersection[3];
+                    temp_intersection[0] = intersection[1][0];
+                    temp_intersection[1] = intersection[1][1];
+                    temp_intersection[2] = intersection[1][2];
+                    intersection[1][0] = intersection[0][0];
+                    intersection[1][1] = intersection[0][1];
+                    intersection[1][2] = intersection[0][2];
+                    intersection[0][0] = temp_intersection[0];
+                    intersection[0][1] = temp_intersection[1];
+                    intersection[0][2] = temp_intersection[2];
+                  }
+
+                  num_intersections = 2;
+                }
+              }
+
+            // one of the two source edge vertices is on the target edge
+            // => one of the two intersection points must be more or less
+            //    identical to a vertex of the source edge
+            } else {
+
+              int src_on_edge_idx = (curr_is_inside == 2);
+
+              struct sin_cos_angle angles[2] =
+                {get_vector_angle_2(src_edge_coords[src_on_edge_idx],
+                                    intersection[0]),
+                 get_vector_angle_2(src_edge_coords[src_on_edge_idx],
+                                    intersection[1])};
+              int compare_angles_ret_value[2] =
+                {compare_angles(angles[0], SIN_COS_TOL),
+                 compare_angles(angles[1], SIN_COS_TOL)};
+
+              // if both intersection points are nearly identical to the src
+              // edge vertex
+              if ((compare_angles_ret_value[0] <= 0) &&
+                  (compare_angles_ret_value[1] <= 0)) {
+
+                num_intersections = 0;
+
+              } else {
+
+                num_intersections = 1;
+
+                // if the second intersection points is closer than the first
+                if (compare_angles(angles[0], angles[1]) < 0) {
+                  intersection[0][0] = intersection[1][0];
+                  intersection[0][1] = intersection[1][1];
+                  intersection[0][2] = intersection[1][2];
+                }
+              }
+            }
+
+          // if one of the intersection points is on the source edge
+          } else if (intersect & (P_ON_A | Q_ON_A)) {
+
+            // if one of the two source edge vertices is on the target edge
+            if ((curr_is_inside == 2) || (prev_is_inside == 2)) {
+
+              // we assume that the intersection point is the respective
+              // source edge vertex, which is on the target edge -> we do not
+              // need this intersection point
+              num_intersections = 0;
+
+            } else {
+
+              // if q is on the source edge
+              if (intersect & Q_ON_A) {
+                intersection[0][0] = intersection[1][0];
+                intersection[0][1] = intersection[1][1];
+                intersection[0][2] = intersection[1][2];
+              }
+
+              num_intersections = 1;
+            }
+          }
         }
-      }
 
-      // if the current edges change from inside/outside to outside/inside
-      if (curr_is_inside + prev_is_inside == 1) {
+        // If an intersection was expected but none was found, the cutting edge
+        // was most propably to close to an edge vertex. We can now assume that
+        // the respective vertex is directly on the cutting edge.
+        if (one_intersect_expected && (num_intersections == 0)) {
 
-        // if there is an no intersection
-        if ((intersect == -1) || ((intersect & 3) == 0)) {
-
-          if (intersect == -1) intersect = 0;
-
-          intersect |= 1;
-
-          // which of the two end points of the source edge is closer to the
-          // target edge
-
-          struct point_list_element * temp_src_point;
+          // which of the two source edge vertices closer to the cutting edge
 
           switch (tgt_points[i].point->edge_type) {
 
+            double * temp_intersection;
+
             case (LON_CIRCLE) :
             case (GREAT_CIRCLE) :
-              temp_src_point =
-                (fabs(dotproduct(prev_src_point->vec_coords,
-                                 tgt_points[i].edge_norm_vec)) <
-                 fabs(dotproduct(curr_src_point->vec_coords,
-                                 tgt_points[i].edge_norm_vec)))?
-                prev_src_point:curr_src_point;
+              if (fabs(dotproduct(src_edge_coords[0], tgt_edge_norm_vec)) <
+                  fabs(dotproduct(src_edge_coords[1], tgt_edge_norm_vec)))
+                prev_is_inside = 2;
+              else
+                curr_is_inside = 2;
               break;
             case (LAT_CIRCLE) :
-              temp_src_point =
-                (fabs(1.0 - fabs(prev_src_point->vec_coords[2] +
-                                 tgt_points[i].edge_norm_vec[2])) <
-                 fabs(1.0 - fabs(curr_src_point->vec_coords[2] +
-                                 tgt_points[i].edge_norm_vec[2])))?
-                prev_src_point:curr_src_point;
+              if (fabs(1.0 - fabs(src_edge_coords[0][2]+tgt_edge_norm_vec[2])) <
+                  fabs(1.0 - fabs(src_edge_coords[1][2]+tgt_edge_norm_vec[2])))
+                prev_is_inside = 2;
+              else
+                curr_is_inside = 2;
               break;
             default:
               yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
               return;
           };
 
-          p[0] = temp_src_point->vec_coords[0];
-          p[1] = temp_src_point->vec_coords[1];
-          p[2] = temp_src_point->vec_coords[2];
+          one_intersect_expected = 0;
+
+          // if this is the first iteration
+          if (j == 0) last_curr_is_inside = prev_is_inside;
         }
+      }
 
-        // if there are two intersection points with the source edge
-        if ((intersect & ((1 << 0) | (1 << 1))) == ((1 << 0) | (1 << 1))) {
+      // here we know the number of intersections and their location and we
+      // know the relation of the source edge vertices to the cutting edge
+      // (prev_is_inside and curr_is_inside)
 
-          if (!((prev_src_point->edge_type == LAT_CIRCLE) ^
-                (tgt_points[i].point->edge_type == LAT_CIRCLE))) {
+      // if the previous source edge vertex is outside -> dump it after cutting
+      // is finished
+      prev_src_point->to_be_removed = prev_is_inside == 0;
 
-            yac_internal_abort_message("ERROR: ...this should not have happened...\n",
-                                       __FILE__, __LINE__);
-          }
+      // the easiest case is that we expected one intersection and got one
+      if (one_intersect_expected) {
 
-          if (((get_vector_angle(prev_src_point->vec_coords, p) < yac_angle_tol) &&
-               (get_vector_angle(curr_src_point->vec_coords, q) < yac_angle_tol)) ||
-              ((get_vector_angle(prev_src_point->vec_coords, q) < yac_angle_tol) &&
-               (get_vector_angle(curr_src_point->vec_coords, p) < yac_angle_tol))) {
+        // insert an intersection point in the source point list in the
+        // current edge
+        struct point_list_element * intersect_point =
+          get_free_point_list_element(source_list);
+        prev_src_point->next = intersect_point;
+        intersect_point->next = curr_src_point;
 
-            prev_is_inside = 2;
-            curr_is_inside = 2;
+        intersect_point->vec_coords[0] = intersection[0][0];
+        intersect_point->vec_coords[1] = intersection[0][1];
+        intersect_point->vec_coords[2] = intersection[0][2];
 
-          } else {
+        intersect_point->edge_type =
+          (prev_is_inside)?tgt_edge_type:src_edge_type;
 
-            // which of the two end points of the source edge is closer to the
-            // target edge
+      // if the cutting edge goes through both of the two source edge vertices
+      } else if ((prev_is_inside == 2) && (curr_is_inside == 2)) {
 
-            int prev_is_closer;
+        // if one of the two edges is a circle of latitude while the other is
+        // not
+        if ((src_edge_type == LAT_CIRCLE) ^ (tgt_edge_type == LAT_CIRCLE)) {
 
-            switch (tgt_points[i].point->edge_type) {
+          double cross_src_z = (long double)src_edge_coords[0][0] *
+                               (long double)src_edge_coords[1][1] -
+                               (long double)src_edge_coords[0][1] *
+                               (long double)src_edge_coords[1][0];
+          double cross_tgt_z = (long double)tgt_edge_coords[0][0] *
+                               (long double)tgt_edge_coords[1][1] -
+                               (long double)tgt_edge_coords[0][1] *
+                               (long double)tgt_edge_coords[1][0];
 
-              case (LON_CIRCLE) :
-              case (GREAT_CIRCLE) :
-                prev_is_closer =
-                  fabs(dotproduct(prev_src_point->vec_coords,
-                                  tgt_points[i].edge_norm_vec)) <
-                  fabs(dotproduct(curr_src_point->vec_coords,
-                                  tgt_points[i].edge_norm_vec));
-                break;
-              case (LAT_CIRCLE) :
-                prev_is_closer =
-                  fabs(1.0 - fabs(prev_src_point->vec_coords[2] +
-                                  tgt_points[i].edge_norm_vec[2])) <
-                  fabs(1.0 - fabs(curr_src_point->vec_coords[2] +
-                                  tgt_points[i].edge_norm_vec[2]));
-                break;
-              default:
-                yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
-                return;
-            };
+          int same_ordering = source_ordering == target_ordering;
+          int same_direction = (cross_src_z > 0) == (cross_tgt_z > 0);
 
-            if (prev_is_closer)
-              prev_is_inside = curr_is_inside;
+          // if source and target cell have the same ordering and both
+          // edges have the same direction or if both cells have different
+          // ordering and the edges have different directions, then we might
+          // have to change the edge type of the source edge
+          if (same_ordering == same_direction) {
+
+            // well...it works...do not ask  ;-)
+            // ((edge is on south hemisphere) XOR (direction of source edge) XOR
+            //  (ordering of source cell))
+            if ((curr_src_point->vec_coords[2] > 0) ^
+                (cross_src_z < 0) ^ source_ordering)
+              prev_src_point->edge_type = LAT_CIRCLE;
             else
-              curr_is_inside = prev_is_inside;
+              prev_src_point->edge_type = GREAT_CIRCLE;
           }
-
-        // if p or q is on the source edge
         } else {
-
-          struct point_list_element * intersect_point;
-
-          // if the previous point was inside or current edge is the last one
-          if (prev_is_inside ||
-              (curr_is_inside && (prev_src_point == source_list->last))) {
-
-            intersect_point = get_free_point_list_element(source_list);
-            prev_src_point->next = intersect_point;
-            intersect_point->next = curr_src_point;
-
-            if (prev_src_point == source_list->last)
-              source_list->last = intersect_point;
-
-          } else
-            intersect_point = prev_src_point;
-
-          if (prev_is_inside)
-            intersect_point->edge_type = tgt_points[i].point->edge_type;
-          else
-            intersect_point->edge_type = prev_src_point->edge_type;
-
-          if (intersect & (1 << 0)) {
-
-            intersect_point->vec_coords[0] = p[0];
-            intersect_point->vec_coords[1] = p[1];
-            intersect_point->vec_coords[2] = p[2];
-
-          // if q is on the source edge
-          } else if (intersect & (1 << 1)) {
-
-            intersect_point->vec_coords[0] = q[0];
-            intersect_point->vec_coords[1] = q[1];
-            intersect_point->vec_coords[2] = q[2];
-
-          }
-
-          if (intersect_point == prev_src_point)
-            prev_is_inside = 1;
+          // nothing to be done here
         }
-      }
 
-      // if the one edge is a circle of latitude while the other is not
-      // and both corners are not directly on the edge
-      if (((prev_src_point->edge_type == LAT_CIRCLE) ^
-           (tgt_points[i].point->edge_type == LAT_CIRCLE)) &&
-          ((prev_is_inside + curr_is_inside == 0) ||
-           (prev_is_inside + curr_is_inside == 2) ||
-           (prev_is_inside + curr_is_inside == 3))) {
+      // if we have no intersection, but the previous source point edge vector
+      // is on the target edge
+      } else if ((num_intersections == 0) && (prev_is_inside == 2)) {
 
-        // if there is an intersection possible
-        if ((intersect != -1) && (intersect != 0)) {
+        // if the current source edge vertex is outside
+        if (curr_is_inside == 0) prev_src_point->edge_type = tgt_edge_type;
 
-          // if there are two intersection points with the source edge
-          if ((intersect & ((1 << 0) | (1 << 1))) == ((1 << 0) | (1 << 1))) {
+      // if we have two intersections (only happens if one of the two edges is
+      // a circle of latitude while the other is not
+      } else if (num_intersections == 2) {
 
-            struct point_list_element * intersect_points[2];
+        struct point_list_element * intersect_points[2] =
+          {get_free_point_list_element(source_list),
+           get_free_point_list_element(source_list)};
 
-            // if the previous point was inside or current edge is the last one
-            if ((prev_is_inside || prev_src_point == source_list->last) &&
-                (prev_is_inside != 2)) {
+        // add two points between the current source edge vertices
+        prev_src_point->next = intersect_points[0];
+        intersect_points[0]->next = intersect_points[1];
+        intersect_points[1]->next = curr_src_point;
 
-              intersect_points[0] = get_free_point_list_element(source_list);
-              prev_src_point->next = intersect_points[0];
-              intersect_points[0]->next = curr_src_point;
+        intersect_points[0]->vec_coords[0] = intersection[0][0];
+        intersect_points[0]->vec_coords[1] = intersection[0][1];
+        intersect_points[0]->vec_coords[2] = intersection[0][2];
+        intersect_points[1]->vec_coords[0] = intersection[1][0];
+        intersect_points[1]->vec_coords[1] = intersection[1][1];
+        intersect_points[1]->vec_coords[2] = intersection[1][2];
 
-              if (prev_src_point == source_list->last)
-                source_list->last = intersect_points[0];
+        // if a and b are outside
+        if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
+          intersect_points[0]->edge_type = src_edge_type;
+          intersect_points[1]->edge_type = tgt_edge_type;
 
+        // if a and b are inside
+        } else if ((prev_is_inside == 1) && (curr_is_inside == 1)) {
+          intersect_points[0]->edge_type = tgt_edge_type;
+          intersect_points[1]->edge_type = src_edge_type;
+        } else {
+          yac_internal_abort_message(
+            "ERROR: one source edge vertex is on the target edge, therefore we "
+            "should not have two intersections.", __FILE__, __LINE__);
+        }
+
+      // if we have one intersection even though the two source edge vertices
+      // are not on opposite sides of the target edge
+      } else if (two_intersect_possible && (num_intersections == 1)) {
+
+        // if  both points are outside -> circle of latitude and greate circle
+        // touch at a single point
+        if ((prev_is_inside == 0) && (curr_is_inside == 0)) {
+
+          // insert an intersection point in the source point list in the
+          // current edge
+          struct point_list_element * intersect_point =
+            get_free_point_list_element(source_list);
+          prev_src_point->next = intersect_point;
+          intersect_point->next = curr_src_point;
+
+          intersect_point->vec_coords[0] = intersection[0][0];
+          intersect_point->vec_coords[1] = intersection[0][1];
+          intersect_point->vec_coords[2] = intersection[0][2];
+
+          intersect_point->edge_type = tgt_edge_type;
+
+        // if one of the two source edge vertices is on the edge while the other
+        // is either inside or outside
+        } else if ((prev_is_inside == 2) || (curr_is_inside == 2)) {
+
+
+          // insert an intersection point in the source point list in the
+          // current edge
+          struct point_list_element * intersect_point =
+            get_free_point_list_element(source_list);
+          prev_src_point->next = intersect_point;
+          intersect_point->next = curr_src_point;
+
+          intersect_point->vec_coords[0] = intersection[0][0];
+          intersect_point->vec_coords[1] = intersection[0][1];
+          intersect_point->vec_coords[2] = intersection[0][2];
+
+          // if the previous source edge vertex is on the target edge
+          if (prev_is_inside == 2) {
+            // if the current source edge vertex in on the outside
+            if (curr_is_inside == 0) {
+              prev_src_point->edge_type = src_edge_type;
+              intersect_point->edge_type = tgt_edge_type;
             } else {
-              intersect_points[0] = prev_src_point;
-              intersect_points[0]->to_be_removed = 0;
+              prev_src_point->edge_type = tgt_edge_type;
+              intersect_point->edge_type = src_edge_type;
             }
-
-            // second intersection point
-            intersect_points[1] = get_free_point_list_element(source_list);
-
-            if (intersect_points[0] == source_list->last)
-              source_list->first = intersect_points[1];
-
-            intersect_points[1]->next = intersect_points[0]->next;
-            intersect_points[0]->next = intersect_points[1];
-
-            int p_is_first = get_vector_angle(prev_src_point->vec_coords, p) <
-                             get_vector_angle(prev_src_point->vec_coords, q);
-            enum yac_edge_type prev_src_point_edge_type =
-              prev_src_point->edge_type;
-
-            intersect_points[!p_is_first]->vec_coords[0] = p[0];
-            intersect_points[!p_is_first]->vec_coords[1] = p[1];
-            intersect_points[!p_is_first]->vec_coords[2] = p[2];
-            intersect_points[p_is_first]->vec_coords[0] = q[0];
-            intersect_points[p_is_first]->vec_coords[1] = q[1];
-            intersect_points[p_is_first]->vec_coords[2] = q[2];
-            intersect_points[(prev_is_inside != 0) &&
-                             (curr_is_inside != 0)]->edge_type =
-              prev_src_point->edge_type;
-            intersect_points[(prev_is_inside == 0) ||
-                             (curr_is_inside == 0)]->edge_type =
-              tgt_points[i].point->edge_type;
-
-            if (prev_is_inside == 2 || curr_is_inside == 2) {
-
-              int tgt_edge_inside_src;
-
-              {
-                double edge_middle[3];
-
-                get_edge_middle_point(p, q, tgt_points[i].point->edge_type,
-                                      edge_middle);
-
-                double norm_vec[3];
-
-                switch (prev_src_point_edge_type) {
-
-                  case (LON_CIRCLE) :
-                  case (GREAT_CIRCLE) :
-                    compute_norm_vector(prev_src_point->vec_coords,
-                                        curr_src_point->vec_coords,
-                                        norm_vec);
-                    break;
-                  case (LAT_CIRCLE):
-                    compute_lat_circle_z_value(prev_src_point->vec_coords,
-                                               curr_src_point->vec_coords,
-                                               norm_vec);
-                    break;
-                  default:
-                    norm_vec[0] = 0.0, norm_vec[1] = 0.0, norm_vec[2] = 0.0;
-                    yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
-                };
-
-                tgt_edge_inside_src = is_inside(edge_middle, norm_vec,
-                                                prev_src_point_edge_type,
-                                                source_ordering) != 1;
-              }
-
-              // if one source point is on the target edge and the other is inside
-              if (prev_is_inside + curr_is_inside == 3) {
-
-                // if the current source point is on the target edge, then the
-                // second intersection point is just a dummy that is identical
-                // to the current source point but might have the wrong edge
-                // type
-                if (curr_is_inside == 2)
-                  intersect_points[1]->to_be_removed = 1;
-
-                if (curr_is_inside == 2)
-                  curr_src_point->to_be_removed = tgt_edge_inside_src;
-                if (prev_is_inside == 2)
-                  prev_src_point->to_be_removed = tgt_edge_inside_src;
-              }
-              if (prev_is_inside == 0 && curr_is_inside == 2) {
-                if (tgt_edge_inside_src)
-                  intersect_points[1]->to_be_removed = 1;
-                else
-                  curr_src_point->to_be_removed = 1;
-              }
+          // if the current source edge vertex is on the target edge
+          } else {
+            // if the previous source edge vertex in on the outside
+            if (prev_is_inside == 0) {
+              prev_src_point->edge_type = tgt_edge_type;
+              intersect_point->edge_type = src_edge_type;
+            } else {
+              prev_src_point->edge_type = src_edge_type;
+              intersect_point->edge_type = tgt_edge_type;
             }
-
-            // if the previous point has been reused for an intersection
-            if (intersect_points[0] == prev_src_point)
-              prev_is_inside = 1;
           }
-        }
 
-      // if the one edge is a circle of latitude while the other is not
-      // and both corners are directly on the edge
-      } else if (((prev_src_point->edge_type == LAT_CIRCLE) ^
-                  (tgt_points[i].point->edge_type == LAT_CIRCLE)) &&
-                 (prev_is_inside == 2) && (curr_is_inside == 2)) {
-
-        double cross_src_z, cross_tgt_z;
-
-        cross_src_z = (long double)prev_src_point->vec_coords[0] *
-                      (long double)curr_src_point->vec_coords[1] -
-                      (long double)prev_src_point->vec_coords[1] *
-                      (long double)curr_src_point->vec_coords[0];
-        cross_tgt_z = (long double)tgt_points[i].point->vec_coords[0] *
-                      (long double)tgt_points[i].point->next->vec_coords[1] -
-                      (long double)tgt_points[i].point->vec_coords[1] *
-                      (long double)tgt_points[i].point->next->vec_coords[0];
-
-        int same_ordering = source_ordering == target_ordering;
-        int same_direction = (cross_src_z > 0) == (cross_tgt_z > 0);
-
-        // if source and target cell have the same ordering and both
-        // edges have the same direction or if both cells have different
-        // ordering and the edges have different directions, then we might
-        // have to change the edge type of the source edge
-        if (same_ordering == same_direction) {
-
-          // well...it works...do not ask  ;-)
-          // ((edge is on south hemisphere) XOR (direction of source edge) XOR
-          //  (ordering of source cell))
-          if ((curr_src_point->vec_coords[2] > 0) ^
-              (cross_src_z < 0) ^ source_ordering)
-            prev_src_point->edge_type = LAT_CIRCLE;
-          else
-            prev_src_point->edge_type = GREAT_CIRCLE;
+        // if both source edge vertices are inside
+        } else if ((curr_is_inside == 1) && (prev_is_inside == 1)) {
+          // nothing to be done here
+        } else {
+          yac_internal_abort_message(
+            "ERROR: unhandled intersection case", __FILE__, __LINE__);
         }
       }
-
-      // if the previous points was on the target edge and the current
-      // one is outside
-      if (prev_is_inside == 2 && curr_is_inside == 0)
-        prev_src_point->edge_type = tgt_points[i].point->edge_type;
-
-      if (!prev_is_inside)
-        prev_src_point->to_be_removed = 1;
 
       prev_src_point = curr_src_point;
       curr_src_point = curr_src_point->next;
       prev_is_inside = curr_is_inside;
 
-    } while ((prev_src_point != source_list->last) &&
-             (source_list->first != NULL));
+    } // for all source edges
+
+    source_list->last = source_list->first;
+    source_list->first = source_list->last->next;
 
     // remove all points that are to be deleted
-    remove_points(source_list);
-
-    // if there are no more corners in the source cell
-    if (source_list->first == NULL) break;
+    ncs = remove_points(source_list);
   }
 }
 
@@ -1294,21 +1306,25 @@ static void reset_point_list(struct point_list * list) {
     list->last = NULL;
 }
 
-static void remove_points(struct point_list * list) {
+static int remove_points(struct point_list * list) {
 
   struct point_list_element * curr = list->first;
   struct point_list_element * prev;
   struct point_list_element * remaining_points = NULL;
 
-  if (curr == NULL) return;
+
+  if (curr == NULL) return 0;
 
   size_t num_edges = 1;
+  int num_remaining_points = 0;
 
   while (curr != list->last) {
 
+    if (!curr->to_be_removed) ++num_remaining_points;
     curr = curr->next;
     num_edges++;
   }
+  num_remaining_points += (!curr->to_be_removed);
 
   for (size_t i = 0; i < num_edges; ++i) {
 
@@ -1330,6 +1346,7 @@ static void remove_points(struct point_list * list) {
     remaining_points->next = list->free_elements;
     list->free_elements = remaining_points;
     remaining_points = NULL;
+    num_remaining_points = 0;
   }
 
   list->last = remaining_points;
@@ -1337,6 +1354,8 @@ static void remove_points(struct point_list * list) {
     list->first = remaining_points->next;
   else
     list->first = NULL;
+
+  return num_remaining_points;
 }
 
 //! returns number of edges/corners
