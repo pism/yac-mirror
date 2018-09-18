@@ -227,11 +227,15 @@ struct weight_vector_data {
   unsigned local_id;
 };
 
-struct remote_point {
-  unsigned rank;
-  int global_id;
-  unsigned subdomain_id;
-  unsigned local_id;
+struct remote_cell {
+  unsigned rank;         //! rank of the owner of the cell
+                         //! (can also be the local rank)
+  int global_id;         //! global id of the remote cell
+  unsigned subdomain_id; //! -1 for remote and 0 to num_subdomains-1 for
+                         //! local points
+  unsigned local_id;     //! subdomain_id == -1 -> position of global id in
+                         //!                          remote_global_ids array
+                         //! subdomain_id != -1 -> local id in local data
 };
 
 struct remote_gradients {
@@ -240,8 +244,8 @@ struct remote_gradients {
   size_t num_gradients;
   struct weight_vector_data_3d * weight_vector_data_3d_buffer;
   size_t weight_vector_data_3d_buffer_size;
-  struct remote_point * remote_points;
-  size_t num_remote_points;
+  struct remote_cell * remote_cells;
+  size_t num_remote_cells;
 };
 
 struct remote_overlap {
@@ -835,8 +839,8 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
     struct weight_vector_3d * remote_gradients = NULL;
     int * remote_gradient_global_ids = NULL;
     size_t num_remote_gradients = 0;
-    struct remote_point * remote_points = NULL;
-    size_t num_remote_points = 0;
+    struct remote_cell * remote_cells = NULL;
+    size_t num_remote_cells = 0;
     struct domain * domain = method_conserv->domain;
 
     int * global_ids_to_check = NULL;
@@ -848,8 +852,8 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
       remote_gradient_global_ids =
         data->remote_src_cell_gradients->global_src_cell_ids;
       num_remote_gradients = data->remote_src_cell_gradients->num_gradients;
-      remote_points = data->remote_src_cell_gradients->remote_points;
-      num_remote_points = data->remote_src_cell_gradients->num_remote_points;
+      remote_cells = data->remote_src_cell_gradients->remote_cells;
+      num_remote_cells = data->remote_src_cell_gradients->num_remote_cells;
     }
 
     for ( unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
@@ -922,11 +926,11 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
     for (size_t i = 0, j = 0; i < num_global_ids_to_check;) {
 
       int curr_global_id = global_ids_to_check[i];
-      while(remote_points[j].global_id != curr_global_id) ++j;
+      while(remote_cells[j].global_id != curr_global_id) ++j;
       while ((i < num_global_ids_to_check) &&
              (global_ids_to_check[i] == curr_global_id)) ++i;
 
-      unsigned rank = remote_points[j].rank;
+      unsigned rank = remote_cells[j].rank;
 
       if (rank == comm_rank) continue;
 
@@ -1024,7 +1028,7 @@ static void compact_weight_vector_data(
 static size_t get_2nd_order_weights(
   struct overlap * overlap, struct weight_vector_data * weights,
   struct weight_vector_3d ** src_cell_gradients, int const ** global_ids,
-  unsigned const ** ranks, struct remote_point * remote_points,
+  unsigned const ** ranks, struct remote_cell * remote_cells,
   double target_cell_area) {
 
   int subdomain_id = overlap->subdomain_id;
@@ -1052,11 +1056,11 @@ static size_t get_2nd_order_weights(
 
   if (subdomain_id == -1) {
     for (size_t n = 1; n <= N; ++n) {
-      struct remote_point * remote_point =
-        remote_points + gradient_weights[n].id.local;
-      weights[n].global_id    = remote_point->global_id;
-      weights[n].subdomain_id = remote_point->subdomain_id;
-      weights[n].local_id     = remote_point->local_id;
+      struct remote_cell * remote_cell =
+        remote_cells + gradient_weights[n].id.local;
+      weights[n].global_id    = remote_cell->global_id;
+      weights[n].subdomain_id = remote_cell->subdomain_id;
+      weights[n].local_id     = remote_cell->local_id;
     }
   } else {
     int const * subdomain_global_ids = global_ids[subdomain_id];
@@ -1147,7 +1151,7 @@ static void get_src_indices_2nd_order(
   int comm_rank, unsigned num_interpolated_cells,
   struct weight_provenance * weight_provenance,
   struct weight_vector_3d ** src_cell_gradients, int * remote_global_ids,
-  unsigned num_remote_global_ids, struct remote_point * remote_points,
+  unsigned num_remote_global_ids, struct remote_cell * remote_cells,
   unsigned points_idx, struct domain * domain) {
 
   size_t max_num_total_weights = 0;
@@ -1204,7 +1208,7 @@ static void get_src_indices_2nd_order(
       size_t num_weights =
         get_2nd_order_weights(curr_overlap, weight_buffer+weight_buffer_offset,
                               src_cell_gradients, global_ids, ranks,
-                              remote_points,
+                              remote_cells,
                               weight_provenance[n].target_cell_area);
       weight_buffer_offset += num_weights;
     }
@@ -1293,16 +1297,16 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
                                 num_remote_global_ids, points_idx);
       break;
     case(2): {
-      struct remote_point * remote_points;
-      if (data->remote_src_cell_gradients_size == 0) remote_points = NULL;
-      else remote_points = data->remote_src_cell_gradients->remote_points;
+      struct remote_cell * remote_cells;
+      if (data->remote_src_cell_gradients_size == 0) remote_cells = NULL;
+      else remote_cells = data->remote_src_cell_gradients->remote_cells;
 
       get_src_indices_2nd_order(&src_indices, &num_src_per_tgt, &weights,
                                 comm_rank, *(data->num_interpolated_cells),
                                 weight_provenance, data->src_cell_gradients,
                                 remote_global_ids, num_remote_global_ids,
-                                remote_points,
-                                points_idx, method_conserv->domain);
+                                remote_cells, points_idx,
+                                method_conserv->domain);
       break;
     }
     default:
@@ -1372,10 +1376,10 @@ static void convert_remote_src_cell_gradients(
 
   //----------------------------------------------------------------------------
   // convert the global_id of the weights in the remote gradients into local ids
-  // which refere to remote_points
+  // which refere to remote_cells
   //----------------------------------------------------------------------------
 
-  struct remote_point * remote_points = remote_gradients->remote_points;
+  struct remote_cell * remote_cells = remote_gradients->remote_cells;
   size_t num_global_ids_to_convert =
     remote_gradients->weight_vector_data_3d_buffer_size;
   struct weight_vector_data_3d * weight_vector_data_3d_buffer =
@@ -1398,9 +1402,9 @@ static void convert_remote_src_cell_gradients(
 
     // check whether the current global id is available locally
 
-    while (remote_points[j].global_id < curr_global_id_to_convert) ++j;
+    while (remote_cells[j].global_id < curr_global_id_to_convert) ++j;
 
-    assert(remote_points[j].global_id == curr_global_id_to_convert);
+    assert(remote_cells[j].global_id == curr_global_id_to_convert);
 
     weight_vector_data_3d_buffer[global_ids_to_convert_pos[i]].id.local =
       (unsigned)j;
@@ -1571,7 +1575,7 @@ static void remove_unused_remote_gradients(
   }
 }
 
-static void set_local_ids_in_remote_points(
+static void set_local_ids_in_remote_cells(
   struct search_data_conserv * data, int * remote_global_ids,
   unsigned num_remote_global_ids) {
 
@@ -1580,24 +1584,24 @@ static void set_local_ids_in_remote_points(
   struct domain * domain = yac_get_local_domain(method_conserv->search);
   int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
-  struct remote_point * remote_points =
-    data->remote_src_cell_gradients->remote_points;
-  size_t num_remote_points =
-    data->remote_src_cell_gradients->num_remote_points;
+  struct remote_cell * remote_cells =
+    data->remote_src_cell_gradients->remote_cells;
+  size_t num_remote_cells =
+    data->remote_src_cell_gradients->num_remote_cells;
 
-  int * global_ids = malloc(num_remote_points * sizeof(*global_ids));
+  int * global_ids = malloc(num_remote_cells * sizeof(*global_ids));
 
-  for (size_t i = 0; i < num_remote_points; ++i)
-    global_ids[i] = remote_points[i].global_id;
+  for (size_t i = 0; i < num_remote_cells; ++i)
+    global_ids[i] = remote_cells[i].global_id;
 
   size_t num_local_points = 0;
 
   unsigned j = 0;
-  for (size_t i = 0; i < num_remote_points; ++i) {
+  for (size_t i = 0; i < num_remote_cells; ++i) {
 
     int curr_global_id = global_ids[i];
 
-    if (remote_points[i].rank == comm_rank) {
+    if (remote_cells[i].rank == comm_rank) {
       global_ids[num_local_points] = curr_global_id;
       ++num_local_points;
     } else {
@@ -1611,8 +1615,8 @@ static void set_local_ids_in_remote_points(
           (remote_global_ids[j] != curr_global_id))
         continue;
 
-      remote_points[i].subdomain_id = (unsigned)-1;
-      remote_points[i].local_id = j;
+      remote_cells[i].subdomain_id = (unsigned)-1;
+      remote_cells[i].local_id = j;
     }
   }
 
@@ -1632,9 +1636,9 @@ static void set_local_ids_in_remote_points(
     size_t k = 0;
     for (unsigned j = 0; j < num_matching_ids; ++j) {
       int curr_global_id = global_ids[matching_ids_idx[j]];
-      while (remote_points[k].global_id < curr_global_id) ++k;
-      remote_points[k].subdomain_id = i;
-      remote_points[k].local_id = local_ids[j];
+      while (remote_cells[k].global_id < curr_global_id) ++k;
+      remote_cells[k].subdomain_id = i;
+      remote_cells[k].local_id = local_ids[j];
     }
   }
 
@@ -1720,10 +1724,10 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   //--------------------------------------------------------------------------
   // Copy the gradients received from remote processes into
   // data->src_cell_gradients and convert the global ids of their weights into
-  // local ones based on remote_points
+  // local ones based on remote_cells
   //--------------------------------------------------------------------------
   struct weight_vector_data_3d * weight_vector_data_3d_buffer = NULL;
-  struct remote_point * remote_points = NULL;  if (method_conserv->order == 2) {
+  struct remote_cell * remote_cells = NULL;  if (method_conserv->order == 2) {
     if (data->remote_src_cell_gradients_size > 0) {
       convert_remote_src_cell_gradients(
         data->remote_src_cell_gradients, &(data->src_cell_gradients[-1]),
@@ -1737,7 +1741,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
       free(data->remote_src_cell_gradients->global_src_cell_ids);
       free(data->remote_src_cell_gradients->gradients);
 
-      set_local_ids_in_remote_points(
+      set_local_ids_in_remote_cells(
         data, remote_global_ids, num_remote_global_ids);
     }
     free(remote_overlaps);
@@ -1788,7 +1792,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     free(src_cell_gradients);
     free(weight_vector_data_3d_buffer);
     if (data->remote_src_cell_gradients_size > 0)
-      free(data->remote_src_cell_gradients->remote_points);
+      free(data->remote_src_cell_gradients->remote_cells);
     free(data->remote_src_cell_gradients);
   }
 
@@ -1881,15 +1885,15 @@ static int compare_compact_remote_gradients_data_pos(
           ((struct compact_remote_gradients_data*)b)->pos[1]);
 }
 
-static int compare_remote_points_global_id(const void * a, const void * b) {
+static int compare_remote_cells_global_id(const void * a, const void * b) {
 
-  int ret = ((struct remote_point*)a)->global_id -
-            ((struct remote_point*)b)->global_id;
+  int ret = ((struct remote_cell*)a)->global_id -
+            ((struct remote_cell*)b)->global_id;
   if (ret) return ret;
-  return (((struct remote_point*)a)->rank >
-          ((struct remote_point*)b)->rank) -
-         (((struct remote_point*)a)->rank <
-          ((struct remote_point*)b)->rank);
+  return (((struct remote_cell*)a)->rank >
+          ((struct remote_cell*)b)->rank) -
+         (((struct remote_cell*)a)->rank <
+          ((struct remote_cell*)b)->rank);
 }
 
 static void compact_remote_gradients(
@@ -1972,49 +1976,49 @@ static void compact_remote_gradients(
     offset += curr_num_weights;
   }
 
-  size_t new_num_remote_points = 0;
+  size_t new_num_remote_cells = 0;
   for (size_t i = 0; i < num_remote_gradients; ++i)
-    new_num_remote_points += remote_gradients[i].num_remote_points;
+    new_num_remote_cells += remote_gradients[i].num_remote_cells;
 
-  struct remote_point * new_remote_points =
-    malloc(new_num_remote_points * sizeof(*new_remote_points));
+  struct remote_cell * new_remote_cells =
+    malloc(new_num_remote_cells * sizeof(*new_remote_cells));
 
   for (size_t i = 0, offset = 0; i < num_remote_gradients; ++i) {
-    size_t curr_num_remote_points = remote_gradients[i].num_remote_points;
-    memcpy(new_remote_points + offset, remote_gradients[i].remote_points,
-           curr_num_remote_points * sizeof(*new_remote_points));
-    offset += curr_num_remote_points;
+    size_t curr_num_remote_cells = remote_gradients[i].num_remote_cells;
+    memcpy(new_remote_cells + offset, remote_gradients[i].remote_cells,
+           curr_num_remote_cells * sizeof(*new_remote_cells));
+    offset += curr_num_remote_cells;
   }
 
-  qsort(new_remote_points, new_num_remote_points, sizeof(*new_remote_points),
-        compare_remote_points_global_id);
+  qsort(new_remote_cells, new_num_remote_cells, sizeof(*new_remote_cells),
+        compare_remote_cells_global_id);
 
   {
-    size_t new_num_remote_points_;
+    size_t new_num_remote_cells_;
     int prev_global_id;
 
-    if (new_num_remote_points > 0) {
-      new_num_remote_points_ = 1;
-      prev_global_id = new_remote_points[0].global_id;
+    if (new_num_remote_cells > 0) {
+      new_num_remote_cells_ = 1;
+      prev_global_id = new_remote_cells[0].global_id;
     } else {
-      new_num_remote_points_ = 0;
+      new_num_remote_cells_ = 0;
       prev_global_id = -1;
     }
 
-    for (size_t i = 1; i < new_num_remote_points; ++i) {
+    for (size_t i = 1; i < new_num_remote_cells; ++i) {
 
-      if (prev_global_id != new_remote_points[i].global_id) {
+      if (prev_global_id != new_remote_cells[i].global_id) {
 
-        prev_global_id = new_remote_points[i].global_id;
-        new_remote_points[new_num_remote_points_] = new_remote_points[i];
-        ++new_num_remote_points_;
+        prev_global_id = new_remote_cells[i].global_id;
+        new_remote_cells[new_num_remote_cells_] = new_remote_cells[i];
+        ++new_num_remote_cells_;
       }
     }
 
-    new_remote_points =
-      realloc(new_remote_points,
-              new_num_remote_points_ * sizeof(*new_remote_points));
-    new_num_remote_points = new_num_remote_points_;
+    new_remote_cells =
+      realloc(
+        new_remote_cells, new_num_remote_cells_ * sizeof(*new_remote_cells));
+    new_num_remote_cells = new_num_remote_cells_;
   }
 
   // free original remote gradient data
@@ -2023,7 +2027,7 @@ static void compact_remote_gradients(
     free(remote_gradients[i].gradients);
     free(remote_gradients[i].global_src_cell_ids);
     free(remote_gradients[i].weight_vector_data_3d_buffer);
-    free(remote_gradients[i].remote_points);
+    free(remote_gradients[i].remote_cells);
   }
 
   remote_gradients[0].gradients = new_gradients;
@@ -2033,8 +2037,8 @@ static void compact_remote_gradients(
     new_weight_vector_data_3d_buffer;
   remote_gradients[0].weight_vector_data_3d_buffer_size =
     new_weight_vector_data_3d_buffer_size;
-  remote_gradients[0].remote_points = new_remote_points;
-  remote_gradients[0].num_remote_points = new_num_remote_points;
+  remote_gradients[0].remote_cells = new_remote_cells;
+  remote_gradients[0].num_remote_cells = new_num_remote_cells;
 
   free(temp_data);
 }
@@ -3809,24 +3813,24 @@ get_global_search(struct interpolation_method * method) {
 
 // -----------------------------------------------------------------------------
 
-static void remove_duplicated_remote_points(
-  struct remote_point * remote_points, size_t * n) {
+static void remove_duplicated_remote_cells(
+  struct remote_cell * remote_cells, size_t * n) {
 
   size_t n_ = *n, new_n = 1;
 
   if (n_ == 0) return;
 
-  qsort(remote_points, n_, sizeof(*remote_points),
-        compare_remote_points_global_id);
+  qsort(remote_cells, n_, sizeof(*remote_cells),
+        compare_remote_cells_global_id);
 
-  int prev_global_id = remote_points[0].global_id;
+  int prev_global_id = remote_cells[0].global_id;
 
   for (size_t i = 1; i < n_; ++i) {
 
-    if (remote_points[i].global_id != prev_global_id) {
+    if (remote_cells[i].global_id != prev_global_id) {
 
-      prev_global_id = remote_points[i].global_id;
-      remote_points[new_n] = remote_points[i];
+      prev_global_id = remote_cells[i].global_id;
+      remote_cells[new_n] = remote_cells[i];
       new_n++;
     }
   }
@@ -3937,9 +3941,9 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
 
     size_t offset = 0;
 
-    struct remote_point * remote_points =
-      malloc(total_weight_vector_data_3d * sizeof(*remote_points));
-    size_t num_remote_points = 0;
+    struct remote_cell * remote_cells =
+      malloc(total_weight_vector_data_3d * sizeof(*remote_cells));
+    size_t num_remote_cells = 0;
 
     for (size_t i = 0; i < num_src_cell_gradients; ++i) {
 
@@ -3960,7 +3964,7 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
       curr_weight_vector->data = curr_weights;
       curr_weight_vector->n = n;
 
-      for (size_t j = 0; j < n; ++j, ++num_remote_points) {
+      for (size_t j = 0; j < n; ++j, ++num_remote_cells) {
         int global_id;
         unsigned rank;
         yac_comm_unpack(msg.buffer, msg.count, &position, &global_id, 1,
@@ -3971,15 +3975,15 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
                         &(curr_weights[j].weight[0]), 3, COMM_DBLE, comm);
         curr_weights[j].id.global = global_id;
 
-        remote_points[num_remote_points].rank = rank;
-        remote_points[num_remote_points].global_id = global_id;
+        remote_cells[num_remote_cells].rank = rank;
+        remote_cells[num_remote_cells].global_id = global_id;
       }
     }
 
-    remove_duplicated_remote_points(remote_points, &num_remote_points);
-    curr_remote_gradients->remote_points =
-      realloc(remote_points, num_remote_points * sizeof(*remote_points));
-    curr_remote_gradients->num_remote_points = num_remote_points;
+    remove_duplicated_remote_cells(remote_cells, &num_remote_cells);
+    curr_remote_gradients->remote_cells =
+      realloc(remote_cells, num_remote_cells * sizeof(*remote_cells));
+    curr_remote_gradients->num_remote_cells = num_remote_cells;
   }
 
   // send the next header message
