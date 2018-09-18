@@ -765,33 +765,34 @@ static int compare_int(const void * a, const void * b) {
  * other source processes or on another local subdomain (which the target cell is
  * not assigned to).
  *
- * @param[out] num_remote_cells  number of cells in remote_cells
- * @param[out] remote_cells      global ids of source cells, required for
- *                               the interpolation, that are located on
- *                               remote source domains
- * @param[out] remote_cell_ranks rank for process that has the respective
- *                               remote cell
- * @param[in]  data              basic search data (see \ref search_data_conserv)
+ * @param[out] num_remote_global_ids  number of entries in remote_global_ids
+ * @param[out] remote_global_ids      global ids of source cells, required for
+ *                                    the interpolation, that are located on
+ *                                    remote source domains
+ * @param[out] remote_global_id_ranks rank for process that has the respective
+ *                                    remote global ids
+ * @param[in]  data                   basic search data
+ *                                    (see \ref search_data_conserv)
  */
 static void
-check_for_remote_cells ( unsigned * num_remote_cells,
-                         int ** remote_cells,
-                         int ** remote_cell_ranks,
-                         struct search_data_conserv * data ) {
+check_for_remote_global_ids(unsigned * num_remote_global_ids,
+                            int ** remote_global_ids,
+                            int ** remote_global_id_ranks,
+                            struct search_data_conserv * data ) {
 
   struct interpolation_method_conserv * method_conserv;
   method_conserv = (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   int comm_rank = yac_get_comm_rank(comm);
 
-  int remote_cells_size = 0;
-  int remote_cell_ranks_size = 0;
+  int remote_global_ids_size = 0;
+  int remote_global_id_ranks_size = 0;
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
-  *num_remote_cells = 0;
-  *remote_cells = NULL;
-  *remote_cell_ranks = NULL;
+  *num_remote_global_ids = 0;
+  *remote_global_ids = NULL;
+  *remote_global_id_ranks = NULL;
 
   for ( unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
 
@@ -802,23 +803,27 @@ check_for_remote_cells ( unsigned * num_remote_cells,
         unsigned j;
 
         // avoid double entries
-        for (j = 0; j < *num_remote_cells; ++j)
-          if ((*remote_cells)[j] == weight_provenance[i].overlaps[k].global_cell_id)
+        for (j = 0; j < *num_remote_global_ids; ++j)
+          if ((*remote_global_ids)[j] ==
+              weight_provenance[i].overlaps[k].global_cell_id)
             break;
 
-        if ((j != *num_remote_cells) && (*num_remote_cells > 0)) continue;
+        if ((j != *num_remote_global_ids) &&
+            (*num_remote_global_ids > 0)) continue;
 
         // remote cells
-        *num_remote_cells = *num_remote_cells + 1;
+        *num_remote_global_ids = *num_remote_global_ids + 1;
 
-        ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
-                          *num_remote_cells);
+        ENSURE_ARRAY_SIZE(*remote_global_ids, remote_global_ids_size,
+                          *num_remote_global_ids);
 
-        ENSURE_ARRAY_SIZE(*remote_cell_ranks, remote_cell_ranks_size,
-                          *num_remote_cells);
+        ENSURE_ARRAY_SIZE(*remote_global_id_ranks, remote_global_id_ranks_size,
+                          *num_remote_global_ids);
 
-        (*remote_cells)[*num_remote_cells-1] = weight_provenance[i].overlaps[k].global_cell_id;
-        (*remote_cell_ranks)[*num_remote_cells-1] = weight_provenance[i].overlaps[k].rank;
+        (*remote_global_ids)[*num_remote_global_ids-1] =
+          weight_provenance[i].overlaps[k].global_cell_id;
+        (*remote_global_id_ranks)[*num_remote_global_ids-1] =
+          weight_provenance[i].overlaps[k].rank;
 
       }
     }
@@ -873,22 +878,24 @@ check_for_remote_cells ( unsigned * num_remote_cells,
               int global_id = global_ids[gradient->data[j].id.local];
 
               unsigned l;
-              for (l = 0; l < *num_remote_cells; ++l)
-                if ((*remote_cells)[l] == global_id) break;
+              for (l = 0; l < *num_remote_global_ids; ++l)
+                if ((*remote_global_ids)[l] == global_id) break;
 
-              if ((l != *num_remote_cells) && (*num_remote_cells > 0)) continue;
+              if ((l != *num_remote_global_ids) &&
+                  (*num_remote_global_ids > 0)) continue;
 
               // remote cells
-              *num_remote_cells = *num_remote_cells + 1;
+              *num_remote_global_ids = *num_remote_global_ids + 1;
 
-              ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
-                                *num_remote_cells);
+              ENSURE_ARRAY_SIZE(*remote_global_ids, remote_global_ids_size,
+                                *num_remote_global_ids);
 
-              ENSURE_ARRAY_SIZE(*remote_cell_ranks, remote_cell_ranks_size,
-                                *num_remote_cells);
+              ENSURE_ARRAY_SIZE(*remote_global_id_ranks,
+                                remote_global_id_ranks_size,
+                                *num_remote_global_ids);
 
-              (*remote_cells)[*num_remote_cells-1] = global_id;
-              (*remote_cell_ranks)[*num_remote_cells-1] = rank;
+              (*remote_global_ids)[*num_remote_global_ids-1] = global_id;
+              (*remote_global_id_ranks)[*num_remote_global_ids-1] = rank;
             }
           }
         } else {
@@ -924,28 +931,30 @@ check_for_remote_cells ( unsigned * num_remote_cells,
       if (rank == comm_rank) continue;
 
       unsigned l;
-      for (l = 0; l < *num_remote_cells; ++l)
-        if ((*remote_cells)[l] == curr_global_id) break;
+      for (l = 0; l < *num_remote_global_ids; ++l)
+        if ((*remote_global_ids)[l] == curr_global_id) break;
 
-      if ((l != *num_remote_cells) && (*num_remote_cells > 0)) continue;
+      if ((l != *num_remote_global_ids) &&
+          (*num_remote_global_ids > 0)) continue;
 
       // remote cells
-      *num_remote_cells = *num_remote_cells + 1;
+      *num_remote_global_ids = *num_remote_global_ids + 1;
 
-      ENSURE_ARRAY_SIZE(*remote_cells, remote_cells_size,
-                        *num_remote_cells);
+      ENSURE_ARRAY_SIZE(*remote_global_ids, remote_global_ids_size,
+                        *num_remote_global_ids);
 
-      ENSURE_ARRAY_SIZE(*remote_cell_ranks, remote_cell_ranks_size,
-                        *num_remote_cells);
+      ENSURE_ARRAY_SIZE(*remote_global_id_ranks, remote_global_id_ranks_size,
+                        *num_remote_global_ids);
 
-      (*remote_cells)[*num_remote_cells-1] = curr_global_id;
-      (*remote_cell_ranks)[*num_remote_cells-1] = rank;
+      (*remote_global_ids)[*num_remote_global_ids-1] = curr_global_id;
+      (*remote_global_id_ranks)[*num_remote_global_ids-1] = rank;
     }
 
     free(global_ids_to_check);
   }
 
-  yac_quicksort_index ( *remote_cells, *num_remote_cells, *remote_cell_ranks );
+  yac_quicksort_index(
+    *remote_global_ids, *num_remote_global_ids, *remote_global_id_ranks);
 }
 
 static int compare_weight_vector_data_weight(
@@ -1071,8 +1080,8 @@ static size_t get_2nd_order_weights(
 static void get_src_indices_1st_order(
   unsigned (**src_indices)[3], unsigned ** num_src_per_tgt, double ** weights,
   int comm_rank, unsigned num_interpolated_cells,
-  struct weight_provenance * weight_provenance, int * remote_cells,
-  unsigned num_remote_cells, unsigned points_idx) {
+  struct weight_provenance * weight_provenance, int * remote_global_ids,
+  unsigned num_remote_global_ids, unsigned points_idx) {
 
   size_t max_num_total_weights = 0;
   for (unsigned n = 0; n < num_interpolated_cells; ++n )
@@ -1106,7 +1115,7 @@ static void get_src_indices_1st_order(
 
         // source cell weights come from a remote rank
 
-        int index = index_location(num_remote_cells, remote_cells,
+        int index = index_location(num_remote_global_ids, remote_global_ids,
                                    curr_overlap->global_cell_id );
 
         if (index == -1)
@@ -1137,8 +1146,8 @@ static void get_src_indices_2nd_order(
   unsigned (**src_indices)[3], unsigned ** num_src_per_tgt, double ** weights,
   int comm_rank, unsigned num_interpolated_cells,
   struct weight_provenance * weight_provenance,
-  struct weight_vector_3d ** src_cell_gradients, int * remote_cells,
-  unsigned num_remote_cells, struct remote_point * remote_points,
+  struct weight_vector_3d ** src_cell_gradients, int * remote_global_ids,
+  unsigned num_remote_global_ids, struct remote_point * remote_points,
   unsigned points_idx, struct domain * domain) {
 
   size_t max_num_total_weights = 0;
@@ -1215,7 +1224,7 @@ static void get_src_indices_2nd_order(
       if (local_id == (unsigned)-1) {
 
         // source cell weights come from a remote rank
-        int index = index_location(num_remote_cells, remote_cells,
+        int index = index_location(num_remote_global_ids, remote_global_ids,
                                    weight_buffer[i].global_id );
 
         if (index == -1)
@@ -1250,18 +1259,17 @@ static void get_src_indices_2nd_order(
 /**
  * generates the interpolation_plan_element based on the collected search data
  *
- * @param[in]  data                             basic search data (see \ref search_data_conserv)
- * @param[in]  remote_cells                     global ids of source cells, required for
- *                                              the interpolation, that are located on
- *                                              remote source domains
- * @param[in]  num_remote_cells                 number of remote cells listed in
- *                                              remote_cells
+ * @param[in]  data                  basic search data (see \ref search_data_conserv)
+ * @param[in]  remote_global_ids     global ids of source cells, required for
+ *                                   the interpolation, that are located on
+ *                                   remote source domains
+ * @param[in]  num_remote_global_ids number of entries in remote_global_ids
  */
 
 static struct interpolation_plan_element *
 generate_interpolation_plan_conserv ( struct search_data_conserv * data,
-                                      int * remote_cells,
-                                      unsigned num_remote_cells ) {
+                                      int * remote_global_ids,
+                                      unsigned num_remote_global_ids ) {
 
   if (*(data->num_interpolated_cells) == 0) return NULL;
 
@@ -1281,8 +1289,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
     case (1):
       get_src_indices_1st_order(&src_indices, &num_src_per_tgt, &weights,
                                 comm_rank, *(data->num_interpolated_cells),
-                                weight_provenance, remote_cells,
-                                num_remote_cells, points_idx);
+                                weight_provenance, remote_global_ids,
+                                num_remote_global_ids, points_idx);
       break;
     case(2): {
       struct remote_point * remote_points;
@@ -1292,7 +1300,8 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
       get_src_indices_2nd_order(&src_indices, &num_src_per_tgt, &weights,
                                 comm_rank, *(data->num_interpolated_cells),
                                 weight_provenance, data->src_cell_gradients,
-                                remote_cells, num_remote_cells, remote_points,
+                                remote_global_ids, num_remote_global_ids,
+                                remote_points,
                                 points_idx, method_conserv->domain);
       break;
     }
@@ -1303,10 +1312,11 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   unsigned num_pointsets = method_conserv->num_pointsets;
 
-  unsigned * num_remote_cells_;
+  unsigned * num_remote_global_ids_;
 
-  num_remote_cells_ = calloc(num_pointsets, sizeof(*num_remote_cells_));
-  num_remote_cells_[points_idx] = num_remote_cells;
+  num_remote_global_ids_ =
+    calloc(num_pointsets, sizeof(*num_remote_global_ids_));
+  num_remote_global_ids_[points_idx] = num_remote_global_ids;
 
   // generate a plan to execute the interpolation
   struct interpolation_plan_element * plan;
@@ -1315,9 +1325,9 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 
   yac_init_interpolation_plan_element_wpointsum(
     plan, *(data->num_interpolated_cells), &((*src_indices)[0]),
-    num_src_per_tgt, weights, num_remote_cells_, num_pointsets);
+    num_src_per_tgt, weights, num_remote_global_ids_, num_pointsets);
 
-  free(num_remote_cells_);
+  free(num_remote_global_ids_);
   free(num_src_per_tgt);
   free(src_indices);
   free(weights);
@@ -1328,18 +1338,18 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
 static void convert_remote_src_cell_gradients(
   struct remote_gradients * remote_gradients,
   struct weight_vector_3d ** gradients,
-  int * remote_cells, unsigned num_remote_cells) {
+  int * remote_global_ids, unsigned num_remote_global_ids) {
 
-  if (num_remote_cells == 0) return;
+  if (num_remote_global_ids == 0) return;
 
   //-----------------------------------------------------
   // set the gradients for each remote cell
   // (for some remote cells we might not have a gradient)
   //-----------------------------------------------------
   struct weight_vector_3d * gradients_ =
-    malloc(num_remote_cells * sizeof(**gradients));
+    malloc(num_remote_global_ids * sizeof(**gradients));
   *gradients = gradients_;
-  for (unsigned i = 0; i < num_remote_cells; ++i)
+  for (unsigned i = 0; i < num_remote_global_ids; ++i)
     gradients_[i] = (struct weight_vector_3d){.data = NULL, .n = 0};
 
   size_t num_remote_gradients = remote_gradients->num_gradients;
@@ -1349,13 +1359,13 @@ static void convert_remote_src_cell_gradients(
 
     int curr_remote_gradient_global_id = remote_gradient_global_ids[i];
 
-    while (remote_cells[j] < curr_remote_gradient_global_id) ++j;
+    while (remote_global_ids[j] < curr_remote_gradient_global_id) ++j;
 
 
     // in case the global id of the current remote gradient is not in the list
     // of required remote cells, we do not need the respective gradient and can
     // skip it
-    if (remote_cells[j] != curr_remote_gradient_global_id) continue;
+    if (remote_global_ids[j] != curr_remote_gradient_global_id) continue;
 
     gradients_[j] = remote_gradients->gradients[i];
   }
@@ -1562,8 +1572,8 @@ static void remove_unused_remote_gradients(
 }
 
 static void set_local_ids_in_remote_points(
-  struct search_data_conserv * data, int * remote_cells,
-  unsigned num_remote_cells) {
+  struct search_data_conserv * data, int * remote_global_ids,
+  unsigned num_remote_global_ids) {
 
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(data->method_stack[0]);
@@ -1592,11 +1602,13 @@ static void set_local_ids_in_remote_points(
       ++num_local_points;
     } else {
 
-      while ((j < num_remote_cells) && (remote_cells[j] < curr_global_id)) ++j;
+      while ((j < num_remote_global_ids) &&
+             (remote_global_ids[j] < curr_global_id)) ++j;
 
       // if the current remote point is actually not beeing used on the
       // local process
-      if ((j == num_remote_cells) || (remote_cells[j] != curr_global_id))
+      if ((j == num_remote_global_ids) ||
+          (remote_global_ids[j] != curr_global_id))
         continue;
 
       remote_points[i].subdomain_id = (unsigned)-1;
@@ -1698,11 +1710,12 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   // on another local subdomain or on a remote source domain)
   //--------------------------------------------------------------------
 
-  int * remote_cells = NULL;
-  int * remote_cell_ranks = NULL;
-  unsigned num_remote_cells = 0;
+  int * remote_global_ids = NULL;
+  int * remote_global_id_ranks = NULL;
+  unsigned num_remote_global_ids = 0;
 
-  check_for_remote_cells ( &num_remote_cells, &remote_cells, &remote_cell_ranks, data );
+  check_for_remote_global_ids(
+    &num_remote_global_ids, &remote_global_ids, &remote_global_id_ranks, data );
 
   //--------------------------------------------------------------------------
   // Copy the gradients received from remote processes into
@@ -1714,17 +1727,18 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     if (data->remote_src_cell_gradients_size > 0) {
       convert_remote_src_cell_gradients(
         data->remote_src_cell_gradients, &(data->src_cell_gradients[-1]),
-        remote_cells, num_remote_cells);
+        remote_global_ids, num_remote_global_ids);
       // update local ids of all remote overlaps
       set_local_ids_in_remote_overlaps(
-        remote_cells, num_remote_cells, remote_overlaps, num_remote_overlaps,
-        data->weight_provenance);
+        remote_global_ids, num_remote_global_ids, remote_overlaps,
+        num_remote_overlaps, data->weight_provenance);
       weight_vector_data_3d_buffer =
         data->remote_src_cell_gradients->weight_vector_data_3d_buffer;
       free(data->remote_src_cell_gradients->global_src_cell_ids);
       free(data->remote_src_cell_gradients->gradients);
 
-      set_local_ids_in_remote_points(data, remote_cells, num_remote_cells);
+      set_local_ids_in_remote_points(
+        data, remote_global_ids, num_remote_global_ids);
     }
     free(remote_overlaps);
 
@@ -1762,7 +1776,8 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   //----------------------------------------------------------
 
   data->plan_stack[0] =
-    generate_interpolation_plan_conserv(data, remote_cells, num_remote_cells );
+    generate_interpolation_plan_conserv(
+      data, remote_global_ids, num_remote_global_ids );
   if (method_conserv->order == 2) {
     struct domain * domain = method_conserv->domain;
     unsigned num_subdomains = yac_get_num_subdomains(domain);
@@ -1789,9 +1804,9 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   method_conserv->data_request[0] = malloc(num_pointsets *
                                            sizeof(*(method_conserv->data_request[0])));
 
-  method_conserv->data_request[0][points_idx].num_values = num_remote_cells;
-  method_conserv->data_request[0][points_idx].global_ids = remote_cells;
-  method_conserv->data_request[0][points_idx].ranks = remote_cell_ranks;
+  method_conserv->data_request[0][points_idx].num_values = num_remote_global_ids;
+  method_conserv->data_request[0][points_idx].global_ids = remote_global_ids;
+  method_conserv->data_request[0][points_idx].ranks = remote_global_id_ranks;
 
   for (unsigned i = 0; i < num_pointsets; ++i) {
     if (i != points_idx) {
