@@ -154,6 +154,7 @@ struct overlap {
 //! target cell
 struct weight_provenance {
   int target_cell_id;           //!< id of the target cell
+  double coordinate_xyz[3];     //!< coordinate of the target cell
   int master_rank;              //!< rank of the source process that is
                                 //!< responsible for interpolating this
                                 //!< target cell
@@ -261,9 +262,9 @@ struct search_data_conserv {
   struct interpolation_method ** method_stack;
   struct interpolation_plan_element ** plan_stack;
 
-  int * global_ids;                               //!< global ids of target cells that are to be
+  int * global_ids_buffer;                        //!< global ids of target cells that are to be
                                                   //!< interpolated by the local process
-  double (*coordinates_xyz)[3];                   //!< cartesian (centre) coordinates of the target cells
+  double (*coordinates_xyz_buffer)[3];            //!< cartesian (centre) coordinates of the target cells
   unsigned num_cells;                             //!< number of target cells
   unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
                                                   //!< the conservative remapping interpolation method (this is
@@ -658,50 +659,10 @@ insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
   }
 }
 
-// -----------------------------------------------------------------------------
+static int compare_int(const void * a, const void * b) {
 
-/** reorders the arrays global_ids and coordinates_xyz such
-  * that the cells specified in the put_to_front array are at the
-  * beginning of the three arrays
-  */
-
-static void
-reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
-                struct weight_provenance * weight_provenance,
-                unsigned num_cells, unsigned num_cells_to_front ) {
-
-  unsigned i, j;
-
-  for (i = 0; i < num_cells_to_front; ++i) {
-
-    if ( !weight_provenance[i].cell_can_be_interpolated ) {
-
-      // find a cell to replace the current one
-      for (j = i + 1;!weight_provenance[j].cell_can_be_interpolated;++j);
-
-      int temp_id;
-      struct weight_provenance temp_weight_provenance;
-
-      if ( coordinates_xyz != NULL ) {
-        double temp_coord[3] = {coordinates_xyz[i][0],
-                                coordinates_xyz[i][1],
-                                coordinates_xyz[i][2]};
-        coordinates_xyz[i][0] = coordinates_xyz[j][0];
-        coordinates_xyz[i][1] = coordinates_xyz[j][1];
-        coordinates_xyz[i][2] = coordinates_xyz[j][2];
-        coordinates_xyz[j][0] = temp_coord[0];
-        coordinates_xyz[j][1] = temp_coord[1];
-        coordinates_xyz[j][2] = temp_coord[2];
-      }
-
-      temp_id = global_ids[i], global_ids[i] = global_ids[j], global_ids[j] = temp_id;
-      temp_weight_provenance = weight_provenance[i];
-      weight_provenance[i] = weight_provenance[j];
-      weight_provenance[j] = temp_weight_provenance;
-    }
-  }
+  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
-
 
 // -----------------------------------------------------------------------------
 
@@ -710,56 +671,44 @@ reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
  * be interpolated by the local process). This is because they are going
  * to be interpolated by another source process which might later
  * request some data from the local process to do the interpolation.
- *
- * @param[in] num_cells_to_be_removed  number of cells that are interpolated
- *                                     by another source process
- * @param[in] global_ids_to_be_removed array with global ids of target cells
- *                                     that are to be removed from the local list
- * @param[in] data                     basic search data (see \ref search_data_conserv)
  */
-static void
-remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
-               struct search_data_conserv * data ) {
+static void remove_cells(struct search_data_conserv * data) {
 
-  if (num_cells_to_be_removed == 0) return;
+  struct weight_provenance * weight_provenance = data->weight_provenance;
+  size_t new_num_cells = 0, num_cells = data->num_cells;
+  int * global_ids_to_be_removed = data->target_cell_ids_to_remove;
+  size_t num_cells_to_be_removed = data->num_target_cell_ids_to_remove;
 
-  unsigned new_num_cells = data->num_cells;
-  int * remaining_cells;
-  yac_remove_points(data->global_ids, &new_num_cells, global_ids_to_be_removed,
-                    num_cells_to_be_removed, &remaining_cells);
+  // sort global ids (weight_provenance is sorted by the global ids of the
+  // target cells at this point)
+  qsort(global_ids_to_be_removed, num_cells_to_be_removed,
+        sizeof(*global_ids_to_be_removed), compare_int);
 
-  int idx = (new_num_cells > 0)?(remaining_cells[0]):(-1);
-  for (unsigned i = 0, j = 0; i < data->num_cells; ++i) {
+  for (size_t i = 0, j = 0; i < num_cells; ++i) {
 
-    if (i == idx) {
+    int curr_global_id = weight_provenance[i].target_cell_id;
+    while ((j < num_cells_to_be_removed) &&
+           (global_ids_to_be_removed[j] < curr_global_id)) ++j;
 
-      if (i != j) {
+    if ((j == num_cells_to_be_removed) ||
+        (global_ids_to_be_removed[j] != curr_global_id)) {
 
-        data->weight_provenance[j] = data->weight_provenance[idx];
-        if (data->coordinates_xyz != NULL) {
-          data->coordinates_xyz[j][0] = data->coordinates_xyz[idx][0];
-          data->coordinates_xyz[j][1] = data->coordinates_xyz[idx][1];
-          data->coordinates_xyz[j][2] = data->coordinates_xyz[idx][2];
-        }
-      }
-      if (j < new_num_cells - 1) idx = remaining_cells[++j];
+      if (i != new_num_cells)
+        weight_provenance[new_num_cells] = weight_provenance[i];
+      ++new_num_cells;
+
     } else {
-      free (data->weight_provenance[i].overlaps);
-      free (data->weight_provenance[i].servant_ranks);
+      free(weight_provenance[i].overlaps);
+      free(weight_provenance[i].servant_ranks);
     }
   }
 
-  free(remaining_cells);
+  free(global_ids_to_be_removed);
 
   // write back the data that was reduced by the cells that are interpolated by
   // another source process
 
   data->num_cells = new_num_cells;
-}
-
-static int compare_int(const void * a, const void * b) {
-
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
 // -----------------------------------------------------------------------------
@@ -1647,7 +1596,43 @@ static void set_local_ids_in_remote_cells(
   free(global_ids);
 }
 
+static void extract_target_cells(struct search_data_conserv * data) {
+
+  double (*coordinates_xyz)[3] = data->coordinates_xyz_buffer;
+  int * global_ids = data->global_ids_buffer;
+  struct weight_provenance * weight_provenance = data->weight_provenance;
+
+  size_t num_cells = data->num_cells;
+
+  if (coordinates_xyz == NULL) {
+
+    for (size_t i = 0; i < num_cells; ++i)
+      global_ids[i] = weight_provenance[i].target_cell_id;
+
+  } else {
+
+    for (size_t i = 0; i < num_cells; ++i) {
+      global_ids[i] = weight_provenance[i].target_cell_id;
+      coordinates_xyz[i][0] = weight_provenance[i].coordinate_xyz[0];
+      coordinates_xyz[i][1] = weight_provenance[i].coordinate_xyz[1];
+      coordinates_xyz[i][2] = weight_provenance[i].coordinate_xyz[2];
+    }
+  }
+}
+
 // -----------------------------------------------------------------------------
+
+static int compare_weight_provenance_can_be_interpolated(
+  const void * a, const void * b) {
+
+  struct weight_provenance const * wp_a = (struct weight_provenance const *)a;
+  struct weight_provenance const * wp_b = (struct weight_provenance const *)b;
+
+  int ret = wp_b->cell_can_be_interpolated - wp_a->cell_can_be_interpolated;
+
+  if (ret != 0) return ret;
+  else return wp_a->target_cell_id - wp_b->target_cell_id;
+}
 
 /**
  * finalising the search for conservative remapping
@@ -1667,13 +1652,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
 
   // remove all cells that are interpolated by other source processes
 
-  yac_quicksort_index ( data->target_cell_ids_to_remove,
-                    data->num_target_cell_ids_to_remove, NULL );
-
-  remove_cells ( data->num_target_cell_ids_to_remove,
-                 data->target_cell_ids_to_remove, data );
-
-  free(data->target_cell_ids_to_remove);
+  remove_cells(data);
 
   // if not all cells can be interpolated
 
@@ -1687,9 +1666,8 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     // nor are they used or stored.
 
     // move cells to the end for further treatment that cannot be interpolated
-
-    reorder_cells ( data->global_ids, data->coordinates_xyz,
-                    data->weight_provenance, num_cells, num_interpolated_cells );
+    qsort(data->weight_provenance, num_cells, sizeof(*data->weight_provenance),
+          compare_weight_provenance_can_be_interpolated);
   }
 
   //--------------------------------------------------------------------
@@ -1820,27 +1798,28 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
     }
   }
 
+  // copy coordinates_xyz and global_ids from weight_provenance back into the
+  // original arrays
+  extract_target_cells(data);
+
+  // free weight_provenance data
   for (unsigned n = 0; n < data->num_cells; ++n ) {
     free(data->weight_provenance[n].servant_ranks);
     free(data->weight_provenance[n].overlaps);
   }
-
   free(data->weight_provenance);
 
-  data->num_cells -= num_interpolated_cells;
-
-  if (data->coordinates_xyz != NULL)
-    data->coordinates_xyz += num_interpolated_cells;
 
   // call the do search interpolation_method for the next method
-
+  data->num_cells -= num_interpolated_cells;
+  if (data->coordinates_xyz_buffer != NULL)
+    data->coordinates_xyz_buffer += num_interpolated_cells;
   if (data->method_stack[1] != NULL)
-    data->method_stack[1]->vtable->do_search ( data->method_stack+1, data->plan_stack,
-                                               data->global_ids+num_interpolated_cells,
-                                               data->coordinates_xyz,
-                                               CELL, data->num_cells,
-                                               data->num_interpolated_cells+1,
-                                               method_conserv->data_request+1);
+    data->method_stack[1]->vtable->do_search(
+      data->method_stack+1, data->plan_stack,
+      data->global_ids_buffer + num_interpolated_cells,
+      data->coordinates_xyz_buffer, CELL, data->num_cells,
+      data->num_interpolated_cells + 1, method_conserv->data_request + 1);
   free(data);
 
   if (method_conserv->finish_callback != NULL)
@@ -2525,8 +2504,8 @@ init_weight_provenance_data(
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   unsigned num_cells = user_data->num_cells;
-  double (*coordinates_xyz)[3] = user_data->coordinates_xyz;
-  int * global_ids = user_data->global_ids;
+  double (*coordinates_xyz)[3] = user_data->coordinates_xyz_buffer;
+  int * global_ids = user_data->global_ids_buffer;
 
   double (**src_cell_centroids)[3];
   double (**src_cell_barycenters)[3];
@@ -2589,6 +2568,11 @@ init_weight_provenance_data(
     if ((n % 1024) == 0) yac_comm_check(comm);
 
     weight_provenance[n].target_cell_id = global_ids[n];
+    if (coordinates_xyz != NULL) {
+      weight_provenance[n].coordinate_xyz[0] = coordinates_xyz[n][0];
+      weight_provenance[n].coordinate_xyz[1] = coordinates_xyz[n][1];
+      weight_provenance[n].coordinate_xyz[2] = coordinates_xyz[n][2];
+    }
     weight_provenance[n].cell_can_be_interpolated = 0;
 
     struct source_search_results const * source_target_relation =
@@ -3743,8 +3727,8 @@ do_search_interpolation_method_conserv ( struct interpolation_method ** method,
   // recv_callback_partial_areas)
   user_data->method_stack = method;
   user_data->plan_stack = plan_stack;
-  user_data->global_ids = global_ids;
-  user_data->coordinates_xyz = coordinates_xyz;
+  user_data->global_ids_buffer = global_ids;
+  user_data->coordinates_xyz_buffer = coordinates_xyz;
   user_data->num_cells = num_cells;
   user_data->num_interpolated_cells = num_interpolated_cells;
   user_data->num_partial_areas_messages_to_receive = 0;
