@@ -252,6 +252,34 @@ struct remote_overlap {
   unsigned local_id;
 };
 
+struct search_data_conserv {
+
+  struct interpolation_method ** method_stack;
+  struct interpolation_plan_element ** plan_stack;
+
+  int * global_ids;                               //!< global ids of target cells that are to be
+                                                  //!< interpolated by the local process
+  double (*coordinates_xyz)[3];                   //!< cartesian (centre) coordinates of the target cells
+  unsigned num_cells;                             //!< number of target cells
+  unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
+                                                  //!< the conservative remapping interpolation method (this is
+                                                  //!< determined in \ref do_search_interpolation_method_conserv_continue_2
+                                                  //!< ( \ref remove_cells ))
+  unsigned num_partial_areas_messages_to_receive; //!< number of open message for source cell exchange
+  unsigned num_accepts_messages_to_receive;       //!< number of open message for rejected target cells
+
+  struct weight_provenance * weight_provenance;   //!< partial areas, weights and metadata calculated based on intersections
+
+  int * target_cell_ids_to_remove;                //!< array containing all global target cell ids of cells that have to be removed
+  int num_target_cell_ids_to_remove;              //!< number of ids in target_cell_ids_to_remove
+
+  // data required for 2nd order
+  struct weight_vector_3d ** src_cell_gradients; //!< weights for the gradient of the source cells
+  struct remote_gradients * remote_src_cell_gradients;
+  size_t remote_src_cell_gradients_size;
+  struct weight_vector_data_3d * weight_vector_data_buffer;
+};
+
 // -----------------------------------------------------------------------------
 
 static void
@@ -672,34 +700,6 @@ reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
 
 
 // -----------------------------------------------------------------------------
-
-struct search_data_conserv {
-
-  struct interpolation_method ** method_stack;
-  struct interpolation_plan_element ** plan_stack;
-
-  int * global_ids;                               //!< global ids of target cells that are to be
-                                                  //!< interpolated by the local process
-  double (*coordinates_xyz)[3];                   //!< cartesian (centre) coordinates of the target cells
-  unsigned num_cells;                             //!< number of target cells
-  unsigned * num_interpolated_cells;              //!< number of cells that are interpolated by
-                                                  //!< the conservative remapping interpolation method (this is
-                                                  //!< determined in \ref do_search_interpolation_method_conserv_continue_2
-                                                  //!< ( \ref remove_cells ))
-  unsigned num_partial_areas_messages_to_receive; //!< number of open message for source cell exchange
-  unsigned num_accepts_messages_to_receive;       //!< number of open message for rejected target cells
-
-  struct weight_provenance * weight_provenance;   //!< partial areas, weights and metadata calculated based on intersections
-
-  int * target_cell_ids_to_remove;                //!< array containing all global target cell ids of cells that have to be removed
-  int num_target_cell_ids_to_remove;              //!< number of ids in target_cell_ids_to_remove
-
-  // data required for 2nd order
-  struct weight_vector_3d ** src_cell_gradients; //!< weights for the gradient of the source cells
-  struct remote_gradients * remote_src_cell_gradients;
-  size_t remote_src_cell_gradients_size;
-  struct weight_vector_data_3d * weight_vector_data_buffer;
-};
 
 /**
  * Removes cells from the list of target cells (even if they could
