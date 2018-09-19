@@ -3568,33 +3568,37 @@ static void alltoallv_uncertain_tgt_callback(
   unsigned num_cells = search_data->num_cells;
 
   // determine the master rank
+  int prev_global_id;
+  unsigned prev_master_rank;
+  if (num_received_tgt > 0) prev_global_id = tgt_points[0].global_id - 1;
+
   for (unsigned i = 0, j = 0; i < num_received_tgt; ++i) {
 
+    int curr_global_id = tgt_points[i].global_id;
+
     // if we have already determined the master rank for this global id
-    if ((i > 0) && (tgt_points[i-1].global_id == tgt_points[i].global_id)) {
-      tgt_points[i].master_rank = tgt_points[i-1].master_rank;
+    if (prev_global_id == curr_global_id) {
+      tgt_points[i].master_rank = prev_master_rank;
       continue;
     }
 
     // find the respective entry in the weight provenance data
-    while ((j < num_cells) &&
-           (weight_provenance[j].target_cell_id < tgt_points[i].global_id)) ++j;
+    while (weight_provenance[j].target_cell_id < curr_global_id) ++j;
 
-    if ((j >= num_cells) ||
-        (weight_provenance[j].target_cell_id != tgt_points[i].global_id))
-      yac_internal_abort_message(
-        "ERROR(alltoallv_uncertain_tgt_callback): could not find matching "
-        "global target cell id in local weight provenance data",
-        __FILE__, __LINE__);
+    assert(j < num_cells);
+    assert(weight_provenance[j].target_cell_id == curr_global_id);
 
     // if the local process is not the master for the current target point
     if ((size_t)(tgt_points[i].num_src_points) >
         weight_provenance[j].nbr_overlaps) {
       weight_provenance[j].master_rank = tgt_points[i].src_rank;
       weight_provenance[j].is_master = 0;
-      tgt_points[i].master_rank = tgt_points[i].src_rank;
+      prev_master_rank = tgt_points[i].src_rank;
     } else
-      tgt_points[i].master_rank = comm_rank;
+      prev_master_rank = comm_rank;
+
+    prev_global_id = curr_global_id;
+    tgt_points[i].master_rank = prev_master_rank;
   }
 
   // sort the received target points by source rank followd by the global id
@@ -3673,8 +3677,6 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
 
       unsigned offset = send_list_offsets[i];
 
-      if (offset == -1) fputs("ups\n", stderr);
-
       send_list_offsets[i] += 2;
       send_list[offset+0] = comm_rank;
       send_list[offset+1] = send_size_per_rank[i] / 2 - 1;
@@ -3684,8 +3686,9 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
   for (unsigned i = 0; i < num_cells; ++i) {
     if (!weight_provenance[i].is_master) {
 
-      unsigned offset = send_list_offsets[weight_provenance[i].master_rank];
-      send_list_offsets[weight_provenance[i].master_rank] += 2;
+      unsigned master_rank = weight_provenance[i].master_rank;
+      unsigned offset = send_list_offsets[master_rank];
+      send_list_offsets[master_rank] += 2;
       send_list[offset+0] = weight_provenance[i].target_cell_id;
       send_list[offset+1] = (int)(weight_provenance[i].nbr_overlaps);
     }
