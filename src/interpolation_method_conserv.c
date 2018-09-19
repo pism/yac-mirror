@@ -629,46 +629,10 @@ static int index_location ( unsigned len, int * list, unsigned list_req ) {
   return location;
 }
 
-// -----------------------------------------------------------------------------
-
-static void
-insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
-
-  unsigned i, j;
-
-  if (*curr_length > 0) {
-
-    for (i = 0; i < *curr_length; ++i)
-      if (a[i] >= element) break;
-
-    // if the element is already in the array
-    if ((i != *curr_length) && (a[i] == element)) return;
-
-    // copy new element into array and move bigger elements one position up
-    for (j = *curr_length; j > i; --j) {
-
-      a[j] = a[j-1];
-    }
-
-    a[i] = element;
-
-    // increase array length indicator
-    ++(*curr_length);
-
-  } else {
-
-    a[0] = element;
-    *curr_length = 1;
-
-  }
-}
-
 static int compare_int(const void * a, const void * b) {
 
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
-
-// -----------------------------------------------------------------------------
 
 /**
  * Removes cells from the list of target cells (even if they could
@@ -2070,6 +2034,7 @@ do_search_interpolation_method_conserv_continue_2(
     user_data->weight_provenance;
   struct communicator * comm =
     yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+  unsigned comm_size = yac_get_comm_size(comm);
 
   // 2nd part
   //
@@ -2097,28 +2062,31 @@ do_search_interpolation_method_conserv_continue_2(
       (size_t)(user_data->num_cells));
   }
 
-  int * sends_rank_list = NULL;
-  struct send_buffer * send_msg = NULL;
-
-  unsigned num_sends = 0;
-  int sends_rank_list_size = 0;
-
   user_data->num_interpolated_cells[0] = 0;
 
-  for (unsigned n = 0; n < user_data->num_cells; ++n) {
+  int * send_rank_to_msg_idx = calloc(comm_size, sizeof(*send_rank_to_msg_idx));
 
-    if (weight_provenance[n].is_master) {
-
-      ENSURE_ARRAY_SIZE(sends_rank_list, sends_rank_list_size,
-                        num_sends + weight_provenance[n].nbr_servant_ranks);
-
+  for (unsigned n = 0; n < user_data->num_cells; ++n)
+    if (weight_provenance[n].is_master)
       for (int m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m)
-        insertion_sort_int(weight_provenance[n].servant_ranks[m],
-                           sends_rank_list, &num_sends );
+        send_rank_to_msg_idx[weight_provenance[n].servant_ranks[m]] = 1;
+
+  unsigned num_sends = 0;
+  // count number of sends
+  for (unsigned i = 0; i < comm_size; ++i)
+    if (send_rank_to_msg_idx[i]) ++num_sends;
+
+  unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
+  for (unsigned i = 0, num_sends = 0; i < comm_size; ++i) {
+    unsigned tmp = send_rank_to_msg_idx[i];
+    send_rank_to_msg_idx[i] = (int)num_sends;
+    if (tmp) {
+      send_rank_list[num_sends] = i;
+      ++num_sends;
     }
   }
 
-  send_msg = malloc(num_sends * sizeof(*send_msg));
+  struct send_buffer * send_msg = malloc(num_sends * sizeof(*send_msg));
 
   for (unsigned i = 0; i < num_sends; ++i) {
     send_msg[i].ibuffer          = NULL;
@@ -2220,13 +2188,12 @@ do_search_interpolation_method_conserv_continue_2(
 
         for (int m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m) {
 
-          int index = index_location (num_sends, sends_rank_list,
-                                      weight_provenance[n].servant_ranks[m]);
+          int index =
+            send_rank_to_msg_idx[weight_provenance[n].servant_ranks[m]];
 
           ENSURE_ARRAY_SIZE(
             send_msg[index].ibuffer, send_msg[index].buffer_size,
-            send_msg[index].num_target_cells +
-            weight_provenance[n].nbr_servant_ranks);
+            send_msg[index].num_target_cells + 1);
 
           // store target cell IDs which can be erased on the servant side in send buffer
 
@@ -2316,7 +2283,7 @@ do_search_interpolation_method_conserv_continue_2(
     if ( send_msg[i].num_target_cells > 0 ) {
       yac_comm_bsend(
         send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT,
-        sends_rank_list[i], method_conserv->tags.accepts_exchange, comm);
+        send_rank_list[i], method_conserv->tags.accepts_exchange, comm);
 
       free(send_msg[i].ibuffer);
 
@@ -2324,11 +2291,12 @@ do_search_interpolation_method_conserv_continue_2(
 
     // send header
     yac_comm_bsend(
-      &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
+      &send_msg[i].num_target_cells, 1, COMM_UINT, send_rank_list[i],
       method_conserv->tags.header2_exchange, comm);
   }
 
-  free(sends_rank_list);
+  free(send_rank_to_msg_idx);
+  free(send_rank_list);
   free(send_msg);
 }
 
@@ -3075,18 +3043,10 @@ do_search_interpolation_method_conserv_continue(
   struct communicator * comm =
     yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
   unsigned comm_rank = yac_get_comm_rank(comm);
+  unsigned comm_size = yac_get_comm_size(comm);
 
   // from here on we work with the weight_provenance data, which does not
   // contain any halo cells
-
-  int *receives_rank_list = NULL;
-  int *sends_rank_list = NULL;
-
-  unsigned receives_rank_list_size = 0;
-  unsigned sends_rank_list_size = 0;
-
-  unsigned num_receives = 0;
-  unsigned num_sends = 0;
 
   struct weight_provenance * weight_provenance = user_data->weight_provenance;
   unsigned num_cells = user_data->num_cells;
@@ -3096,34 +3056,38 @@ do_search_interpolation_method_conserv_continue(
   size_t * num_src_cell_gradient_weights_per_send = NULL;
   struct weight_vector_3d_subdomain * src_cell_gradient_buffer = NULL;
 
+  int * send_rank_to_msg_idx = calloc(comm_size, sizeof(*send_rank_to_msg_idx));
+  int * recv_rank_flag_list = calloc(comm_size, sizeof(*recv_rank_flag_list));
+
   // determine the send and receive operations
-
   for (unsigned n = 0; n < num_cells; ++n ) {
-
     // if multiple source processes have the current target cell
     if (weight_provenance[n].nbr_servant_ranks != 0) {
-
-      // prepare exchange among source cells for this target.
-      // note that master_rank can be different for individual target cells.
-
       if (weight_provenance[n].is_master) {
-
-        ENSURE_ARRAY_SIZE(
-          receives_rank_list, receives_rank_list_size,
-          num_receives + weight_provenance[n].nbr_servant_ranks);
-
-        // build/fill receive lists
         for (int i = 0; i < weight_provenance[n].nbr_servant_ranks; ++i)
-          insertion_sort_int(weight_provenance[n].servant_ranks[i],
-                             receives_rank_list, &num_receives);
-
+          recv_rank_flag_list[weight_provenance[n].servant_ranks[i]] = 1;
       } else {
-
-        // build/fill send lists
-        ENSURE_ARRAY_SIZE(sends_rank_list, sends_rank_list_size, num_sends+1);
-        insertion_sort_int(weight_provenance[n].master_rank,
-                           sends_rank_list, &num_sends );
+        send_rank_to_msg_idx[weight_provenance[n].master_rank] = 1;
       }
+    }
+  }
+
+  unsigned num_receives = 0;
+  unsigned num_sends = 0;
+  // count number of sends and receives
+  for (unsigned i = 0; i < comm_size; ++i) {
+    if (send_rank_to_msg_idx[i]) ++num_sends;
+    if (recv_rank_flag_list[i]) ++num_receives;
+  }
+  free(recv_rank_flag_list);
+
+  unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
+  for (unsigned i = 0, num_sends = 0; i < comm_size; ++i) {
+    unsigned tmp = send_rank_to_msg_idx[i];
+    send_rank_to_msg_idx[i] = num_sends;
+    if (tmp) {
+      send_rank_list[num_sends] = i;
+      ++num_sends;
     }
   }
 
@@ -3166,18 +3130,16 @@ do_search_interpolation_method_conserv_continue(
 
       if (!weight_provenance[n].is_master) {
 
-        int index = index_location ( num_sends, sends_rank_list,
-                                     weight_provenance[n].master_rank );
+        struct send_buffer * curr_send_msg =
+          send_msg + send_rank_to_msg_idx[weight_provenance[n].master_rank];
 
-        send_msg[index].num_target_cells++;
+        curr_send_msg->num_target_cells++;
 
         int nbr_overlaps = (int)(weight_provenance[n].nbr_overlaps);
 
-        send_msg[index].buffer_size +=
-          yac_comm_pack_size(2, COMM_INT, comm);
-        send_msg[index].buffer_size +=
-          yac_comm_pack_size(nbr_overlaps, COMM_INT, comm);
-        send_msg[index].buffer_size +=
+        curr_send_msg->buffer_size +=
+          yac_comm_pack_size(2, COMM_INT, comm) +
+          yac_comm_pack_size(nbr_overlaps, COMM_INT, comm) +
           yac_comm_pack_size(nbr_overlaps, COMM_DBLE, comm);
       }
     }
@@ -3199,14 +3161,11 @@ do_search_interpolation_method_conserv_continue(
 
         if (!weight_provenance[n].is_master) {
 
-          int index = index_location ( num_sends, sends_rank_list,
-                                       weight_provenance[n].master_rank );
-
           size_t nbr_overlaps = weight_provenance[n].nbr_overlaps;
-
-          num_src_cell_gradients_per_send[index] += nbr_overlaps;
+          num_src_cell_gradients_per_send[
+            send_rank_to_msg_idx[weight_provenance[n].master_rank]] +=
+              nbr_overlaps;
           total_num_gradients_per_tgt += nbr_overlaps;
-
         }
       }
 
@@ -3230,8 +3189,7 @@ do_search_interpolation_method_conserv_continue(
 
         if (!weight_provenance[n].is_master) {
 
-          int index = index_location ( num_sends, sends_rank_list,
-                                       weight_provenance[n].master_rank );
+          int index = send_rank_to_msg_idx[weight_provenance[n].master_rank];
 
           size_t nbr_overlaps = weight_provenance[n].nbr_overlaps;
           struct overlap * overlaps = weight_provenance[n].overlaps;
@@ -3287,32 +3245,32 @@ do_search_interpolation_method_conserv_continue(
 
       if (!weight_provenance[n].is_master) {
 
-        int index = index_location ( num_sends, sends_rank_list,
-                                     weight_provenance[n].master_rank );
+        struct send_buffer * curr_send_msg =
+          send_msg + send_rank_to_msg_idx[weight_provenance[n].master_rank];
 
         yac_comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
-                      send_msg[index].cbuffer, send_msg[index].buffer_size,
-                      &(send_msg[index].position), comm);
+                      curr_send_msg->cbuffer, curr_send_msg->buffer_size,
+                      &(curr_send_msg->position), comm);
 
         int nbr_overlaps = (int)(weight_provenance[n].nbr_overlaps);
         yac_comm_pack(&nbr_overlaps, 1, COMM_INT,
-                      send_msg[index].cbuffer, send_msg[index].buffer_size,
-                      &(send_msg[index].position), comm);
+                      curr_send_msg->cbuffer, curr_send_msg->buffer_size,
+                      &(curr_send_msg->position), comm);
 
         for (int i = 0; i < nbr_overlaps; ++i ) {
             yac_comm_pack(&(weight_provenance[n].overlaps[i].global_cell_id), 1,
-                          COMM_INT, send_msg[index].cbuffer,
-                          send_msg[index].buffer_size,
-                          &(send_msg[index].position), comm);
+                          COMM_INT, curr_send_msg->cbuffer,
+                          curr_send_msg->buffer_size,
+                          &(curr_send_msg->position), comm);
             yac_comm_pack(&(weight_provenance[n].overlaps[i].area), 1,
-                          COMM_DBLE, send_msg[index].cbuffer,
-                          send_msg[index].buffer_size,
-                          &(send_msg[index].position), comm);
+                          COMM_DBLE, curr_send_msg->cbuffer,
+                          curr_send_msg->buffer_size,
+                          &(curr_send_msg->position), comm);
             if (method_conserv->order == 2)
               yac_comm_pack(&(weight_provenance[n].overlaps[i].barycenter[0]),
-                            3, COMM_DBLE, send_msg[index].cbuffer,
-                            send_msg[index].buffer_size,
-                            &(send_msg[index].position), comm);
+                            3, COMM_DBLE, curr_send_msg->cbuffer,
+                            curr_send_msg->buffer_size,
+                            &(curr_send_msg->position), comm);
         }
       }
     }
@@ -3387,34 +3345,35 @@ do_search_interpolation_method_conserv_continue(
 
   for (unsigned i = 0; i < num_sends; ++i) {
 
+    unsigned send_rank = send_rank_list[i];
+
+    struct send_buffer * curr_send_msg = send_msg + i;
+
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
+    if ( curr_send_msg->buffer_size > 0 ) {
 
-    if ( send_msg[i].buffer_size > 0 ) {
 
-      yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED,
-                     sends_rank_list[i],
-                     method_conserv->tags.partial_areas_exchange, comm );
+      yac_comm_bsend(
+        curr_send_msg->cbuffer, curr_send_msg->buffer_size, COMM_PACKED,
+        send_rank, method_conserv->tags.partial_areas_exchange, comm);
 
-      free(send_msg[i].cbuffer);
+      free(curr_send_msg->cbuffer);
     }
 
     // send header
-
-    {
-      unsigned nbr_items[2] = {send_msg[i].buffer_size,
-                               send_msg[i].num_target_cells};
-      yac_comm_bsend(nbr_items, 2, COMM_UINT, sends_rank_list[i],
-                     method_conserv->tags.header1_exchange, comm);
-    }
+    unsigned nbr_items[2] = {curr_send_msg->buffer_size,
+                             curr_send_msg->num_target_cells};
+    yac_comm_bsend(nbr_items, 2, COMM_UINT, send_rank,
+                   method_conserv->tags.header1_exchange, comm);
   }
 
   free(num_src_cell_gradient_weights_per_send);
   free(num_src_cell_gradients_per_send);
   free(src_cell_gradient_buffer);
   free(src_cell_gradients_per_send);
-  free(sends_rank_list);
-  free(receives_rank_list);
+  free(send_rank_list);
+  free(send_rank_to_msg_idx);
   free(send_msg);
 
   // receive first header to get the length of data, all
