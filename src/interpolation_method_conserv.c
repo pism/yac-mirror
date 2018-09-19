@@ -2877,6 +2877,14 @@ static void init_weight_provenance_data(
       unsigned num_grid_cells = yac_get_num_grid_cells(grid);
       struct dep_list neigh_list = yac_get_cell_neigh_dep_list(grid);
 
+      struct mask *** masks = method_conserv->masks;
+      unsigned points_idx = method_conserv->points_idx;
+      int use_mask = method_conserv->use_source_mask &&
+                     (masks != NULL) && (masks[i] != NULL) &&
+                     (masks[i][points_idx] != NULL);
+      unsigned * mask;
+      if (use_mask) mask = masks[i][points_idx]-> mask;
+
       double (*curr_src_cell_centroids)[3] = src_cell_centroids[i];
       double (*curr_src_cell_barycenters)[3] = src_cell_barycenters[i];
       struct weight_vector_3d * curr_src_cell_gradients = src_cell_gradients[i];
@@ -2898,6 +2906,14 @@ static void init_weight_provenance_data(
         if (num_cell_edge_neighs !=
             get_edge_neigbours(grid, j, neigh_list, edge_neighs))
           continue;
+
+        // check whether any of the required neighbours is masked
+        if (use_mask) {
+          size_t k;
+          for (k = 0; k < num_cell_edge_neighs; ++k)
+            if (mask[edge_neighs[k]]) break;
+          if (k != num_cell_edge_neighs) continue;
+        }
 
         struct weight_vector_3d * G_i = curr_src_cell_gradients + j;
 
