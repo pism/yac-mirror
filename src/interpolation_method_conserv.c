@@ -2666,7 +2666,8 @@ static void init_weight_provenance_data(
         malloc(num_other_src_ranks * sizeof(*servant_ranks));
       unsigned master_rank = comm_rank;
 
-
+      // the preliminary master is the one with the lowest rank, we later switch
+      // to the one with the most source cells overlapping this target cell
       for (unsigned i = 0; i < num_other_src_ranks; ++i) {
         unsigned curr_rank = global_search_to_domain_ranks[other_src_ranks[i]];
         servant_ranks[i] = curr_rank;
@@ -3438,6 +3439,8 @@ do_search_interpolation_method_conserv_continue(
     do_search_final_conserv ( user_data );
 }
 
+// Receives the final master ranks for target cells that are shared by multiple
+// source processes.
 static void alltoallv_master_ranks_callback(
   struct communicator * comm, struct comm_message msg, void * user_data ) {
 
@@ -3518,6 +3521,9 @@ compare_uncertain_tgt_src_rank(const void * a, const void * b) {
   return (t_a->global_id > t_b->global_id) - (t_a->global_id < t_b->global_id);
 }
 
+// This routine determines the final master for target cells that are shared by
+// multiple source process. The master is the source process with the most
+// overlaps for a given target cell.
 static void alltoallv_uncertain_tgt_callback(
   struct communicator * comm, struct comm_message msg, void * user_data ) {
 
@@ -3538,6 +3544,7 @@ static void alltoallv_uncertain_tgt_callback(
 
   unsigned num_received_tgt = 0;
 
+  // unpack data packed by routine determine_master_for_tgt_cells
   while (offset < msg.count) {
 
     unsigned curr_src_rank = recv_buffer[offset++];
@@ -3616,6 +3623,8 @@ static void alltoallv_uncertain_tgt_callback(
   free(tgt_points);
 }
 
+// this routine send the number of overlaps for each target cell that is shared
+// by multiple source processes to the preliminary master
 static void
 determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
 
@@ -3636,7 +3645,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
   unsigned * send_list_offsets =
     malloc(comm_size * sizeof(send_list_offsets));
 
-  // count number of target cells that are assigned to more than one source
+  // count number of target cells that are currently assigned to another source
   // process
   for (unsigned i = 0; i < num_cells; ++i) {
     if (!weight_provenance[i].is_master) {
