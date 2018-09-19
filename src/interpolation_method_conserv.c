@@ -202,7 +202,7 @@ struct temp_uncertain_tgt {
 
   unsigned src_rank;       // which rank sent this point
                            // or later the master rank
-  unsigned master_rank;    //
+  int master_rank;         // the final master rank
   int global_id;           // global id of the target point
   unsigned num_src_points; // how many points did the rank found for this tgt
 };
@@ -2651,7 +2651,7 @@ static void init_weight_provenance_data(
     // in case we have to share information we have to determine
     // master and servants for each target cells
 
-    weight_provenance[n].master_rank       = comm_rank;
+    weight_provenance[n].master_rank       = (int)comm_rank;
     weight_provenance[n].is_master         = 1;
     weight_provenance[n].nbr_servant_ranks = 0;
     weight_provenance[n].servant_ranks     = NULL;
@@ -2676,7 +2676,7 @@ static void init_weight_provenance_data(
 
       weight_provenance[n].nbr_servant_ranks = num_other_src_ranks;
       weight_provenance[n].servant_ranks = servant_ranks;
-      weight_provenance[n].master_rank = master_rank;
+      weight_provenance[n].master_rank = (int)master_rank;
       weight_provenance[n].is_master = master_rank == comm_rank;
     }
 
@@ -3447,13 +3447,13 @@ static void alltoallv_master_ranks_callback(
   struct search_data_conserv * search_data =
     (struct search_data_conserv *)user_data;
 
-  unsigned comm_rank = yac_get_comm_rank(comm);
+  int comm_rank = (int)(yac_get_comm_rank(comm));
 
   int * recv_buffer = (int*)(msg.buffer);
   unsigned num_tgt_points = msg.count / 2;
 
   int * tgt_global_id = malloc(num_tgt_points * sizeof(*tgt_global_id));
-  unsigned * master_ranks = malloc(num_tgt_points * sizeof(*master_ranks));
+  int * master_ranks = malloc(num_tgt_points * sizeof(*master_ranks));
 
   for (unsigned i = 0; i < num_tgt_points; ++i) {
 
@@ -3461,26 +3461,23 @@ static void alltoallv_master_ranks_callback(
     master_ranks[i] = recv_buffer[2*i+1];
   }
 
-  yac_quicksort_index(tgt_global_id, num_tgt_points, (int*)master_ranks);
+  yac_quicksort_index(tgt_global_id, num_tgt_points, master_ranks);
 
   struct weight_provenance * weight_provenance = search_data->weight_provenance;
   unsigned num_cells = search_data->num_cells;
 
   for (unsigned i = 0, j = 0; i < num_tgt_points; ++i) {
 
+    int curr_tgt_global_id = tgt_global_id[i];
+    int master_rank = master_ranks[i];
+
     // find the respective entry in the weight provenance data
-    while ((j < num_cells) &&
-           (weight_provenance[j].target_cell_id < tgt_global_id[i])) ++j;
+    while (weight_provenance[j].target_cell_id < curr_tgt_global_id) ++j;
 
-    if ((j >= num_cells) ||
-        (weight_provenance[j].target_cell_id != tgt_global_id[i]))
-      yac_internal_abort_message(
-        "ERROR(alltoallv_master_ranks_callback): could not find matching "
-        "global target cell id in local weight provenance data",
-        __FILE__, __LINE__);
+    assert(j < num_cells);
 
-    weight_provenance[j].master_rank = master_ranks[i];
-    weight_provenance[j].is_master = master_ranks[i] == comm_rank;
+    weight_provenance[j].master_rank = master_rank;
+    weight_provenance[j].is_master = master_rank == comm_rank;
   }
 
   free(master_ranks);
@@ -3533,7 +3530,7 @@ static void alltoallv_uncertain_tgt_callback(
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(search_data->method_stack[0]);
 
-  unsigned comm_rank = yac_get_comm_rank(comm);
+  int comm_rank = (int)(yac_get_comm_rank(comm));
   unsigned comm_size = yac_get_comm_size(comm);
 
   int * recv_buffer = (int*)(msg.buffer);
@@ -3569,7 +3566,7 @@ static void alltoallv_uncertain_tgt_callback(
 
   // determine the master rank
   int prev_global_id;
-  unsigned prev_master_rank;
+  int prev_master_rank;
   if (num_received_tgt > 0) prev_global_id = tgt_points[0].global_id - 1;
 
   for (unsigned i = 0, j = 0; i < num_received_tgt; ++i) {
@@ -3591,9 +3588,9 @@ static void alltoallv_uncertain_tgt_callback(
     // if the local process is not the master for the current target point
     if ((size_t)(tgt_points[i].num_src_points) >
         weight_provenance[j].nbr_overlaps) {
-      weight_provenance[j].master_rank = tgt_points[i].src_rank;
+      weight_provenance[j].master_rank = (int)(tgt_points[i].src_rank);
       weight_provenance[j].is_master = 0;
-      prev_master_rank = tgt_points[i].src_rank;
+      prev_master_rank = (int)(tgt_points[i].src_rank);
     } else
       prev_master_rank = comm_rank;
 
@@ -3686,7 +3683,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
   for (unsigned i = 0; i < num_cells; ++i) {
     if (!weight_provenance[i].is_master) {
 
-      unsigned master_rank = weight_provenance[i].master_rank;
+      int master_rank = weight_provenance[i].master_rank;
       unsigned offset = send_list_offsets[master_rank];
       send_list_offsets[master_rank] += 2;
       send_list[offset+0] = weight_provenance[i].target_cell_id;
