@@ -2002,31 +2002,6 @@ recv_search_request_callback(struct communicator * comm,
 }
 
 static void
-sort_target_points(
-  int * global_ids, double (*coordinates_xyz)[3], unsigned num_points) {
-
-  int * orig_pos = malloc(num_points * sizeof(*orig_pos));
-  double (*tmp_coordinates_xyz)[3] =
-    malloc(num_points * sizeof(*tmp_coordinates_xyz));
-
-  for (unsigned i = 0; i < num_points; ++i)
-    orig_pos[i] = (int)i;
-
-  yac_quicksort_index (global_ids, num_points, orig_pos);
-
-  memcpy(tmp_coordinates_xyz, coordinates_xyz,
-         num_points * sizeof(*coordinates_xyz));
-  for (unsigned i = 0; i < num_points; ++i) {
-    coordinates_xyz[i][0] = tmp_coordinates_xyz[orig_pos[i]][0];
-    coordinates_xyz[i][1] = tmp_coordinates_xyz[orig_pos[i]][1];
-    coordinates_xyz[i][2] = tmp_coordinates_xyz[orig_pos[i]][2];
-  }
-
-  free(tmp_coordinates_xyz);
-  free(orig_pos);
-}
-
-static void
 do_search_interpolation_method_spmap(
   struct interpolation_method ** method,
   struct interpolation_plan_element ** plan_stack,
@@ -2063,7 +2038,7 @@ do_search_interpolation_method_spmap(
   data->num_open_remote_requests = 0;
 
   // sort target points by global_ids
-  sort_target_points(global_ids, coordinates_xyz, num_points);
+  yac_sort_points(global_ids, coordinates_xyz, (size_t)num_points);
 
   // generate search tree for the target points
   data->tgt_points.point_sphere_part =

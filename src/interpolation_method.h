@@ -281,6 +281,21 @@ void yac_remove_points(int * global_ids, unsigned * num_global_ids,
                        int ** remaining_points);
 
 /**
+ * utility routine for interpolation methods
+ * Sorts global_ids by ascending order. The coordinates_xyz array is adjusted
+ * accordingly.
+ *
+ * @param[in,out] global_ids array containing global indices
+ * @param[in,out] coordinates_xyz array containing the 3d coordinates of the
+ *                                points
+ * @param[in]     num_points      number of entries in global_ids and
+ *                                coordinates_xyz
+ *
+ */
+void yac_sort_points(
+  int * global_ids, double (*coordinates_xyz)[3], size_t num_points);
+
+/**
  * This routine is only needed by some tests that need to reset the internal
  * state of interpolation method at the end of each test.
  * In addition it is used by \ref yac_finalize to free the memory stored

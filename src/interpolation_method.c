@@ -521,3 +521,35 @@ void yac_remove_points(int * global_ids, unsigned * num_global_ids,
   *remaining_points = permutation;
   *num_global_ids = new_num_global_ids;
 }
+
+void yac_sort_points(
+  int * global_ids, double (*coordinates_xyz)[3], size_t num_points) {
+
+  // check whether we need to sort the points by global ids
+  size_t i;
+  for (i = 1; i < num_points; ++i) if (global_ids[i-1] > global_ids[i]) break;
+
+  if (i == num_points) return;
+
+  int * orig_order = malloc(num_points * sizeof(*orig_order));
+
+  for (int i = 0; i < (int)num_points; ++i) orig_order[i] = i;
+
+  yac_quicksort_index(global_ids, num_points, orig_order);
+
+  double (*tmp_coordinates_xyz)[3] =
+    malloc(num_points * sizeof(*tmp_coordinates_xyz));
+
+  memcpy(tmp_coordinates_xyz, coordinates_xyz,
+         num_points * sizeof(*coordinates_xyz));
+
+  for (size_t i = 0; i < num_points; ++i) {
+
+    coordinates_xyz[i][0] = tmp_coordinates_xyz[orig_order[i]][0];
+    coordinates_xyz[i][1] = tmp_coordinates_xyz[orig_order[i]][1];
+    coordinates_xyz[i][2] = tmp_coordinates_xyz[orig_order[i]][2];
+  }
+
+  free(tmp_coordinates_xyz);
+  free(orig_order);
+}

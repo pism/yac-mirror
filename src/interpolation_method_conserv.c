@@ -2348,38 +2348,6 @@ static unsigned translate_rank(
   return -1;
 }
 
-static void sort_target_points(
-  int * global_ids, double (*coordinates_xyz)[3], unsigned num_cells) {
-
-  // check wether we need to sort the points by global ids
-  unsigned i;
-  for (i = 1; i < num_cells; ++i) if (global_ids[i-1] > global_ids[i]) break;
-
-  if (i == num_cells) return;
-
-  int * orig_order = malloc(num_cells * sizeof(*orig_order));
-
-  for (unsigned i = 0; i < num_cells; ++i) orig_order[i] = i;
-
-  yac_quicksort_index(global_ids, num_cells, orig_order);
-
-  double (*tmp_coordinates_xyz)[3] =
-    malloc(num_cells * sizeof(*tmp_coordinates_xyz));
-
-  memcpy(tmp_coordinates_xyz, coordinates_xyz,
-         num_cells * sizeof(*coordinates_xyz));
-
-  for (unsigned i = 0; i < num_cells; ++i) {
-
-    coordinates_xyz[i][0] = tmp_coordinates_xyz[orig_order[i]][0];
-    coordinates_xyz[i][1] = tmp_coordinates_xyz[orig_order[i]][1];
-    coordinates_xyz[i][2] = tmp_coordinates_xyz[orig_order[i]][2];
-  }
-
-  free(tmp_coordinates_xyz);
-  free(orig_order);
-}
-
 static inline void orthogonalise_weight_vector(
   double M[3][3], struct weight_vector_3d * G_i,
   struct weight_vector_data_3d * buffer) {
@@ -3742,7 +3710,7 @@ static void do_search_interpolation_method_conserv(
   struct search_data_conserv * user_data = malloc(1 * sizeof(*user_data));
 
   // sort target points by global ids
-  sort_target_points(global_ids, coordinates_xyz, num_cells);
+  yac_sort_points(global_ids, coordinates_xyz, (size_t)num_cells);
 
   // store data that is to be passed to do_search_final_conserv (via
   // recv_callback_partial_areas)
