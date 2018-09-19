@@ -2450,8 +2450,7 @@ static void inline compute_cell_barycenter(
   normalise_vector(barycenter);
 }
 
-static void
-init_weight_provenance_data(
+static void init_weight_provenance_data(
   struct search_data_conserv * user_data) {
 
   struct interpolation_method_conserv * method_conserv =
@@ -2474,7 +2473,6 @@ init_weight_provenance_data(
 
   struct grid_cell * SourceCell = NULL;
   struct grid_cell  TargetCell;
-  size_t nSourceCells;
   size_t nmaxSourceCells = 0;
   size_t initialisedSourceCells = 0;
   double * areas = NULL;
@@ -2492,6 +2490,7 @@ init_weight_provenance_data(
   double ** total_overlap_areas;
   struct weight_vector_3d ** src_cell_gradients;
 
+  // set up basic data for 2nd order
   if (method_conserv->order == 2) {
 
     src_cell_centroids = malloc(num_subdomains * sizeof(*src_cell_centroids));
@@ -2565,28 +2564,25 @@ init_weight_provenance_data(
         "ERROR: there are no search results for a requested cell\n",
         __FILE__, __LINE__);
 
-    // Build target cell
-
-    struct grid * grid =
-      yac_get_subdomain_grid(*source_target_relation->tgt_domain,
-                             source_target_relation->tgt_subdomain_idx );
-
-    yac_get_grid_cell(grid, source_target_relation->local_tgt_cell_id,
-                      &TargetCell);
+    // get the target cell
+    yac_get_grid_cell(
+      yac_get_subdomain_grid(
+        *source_target_relation->tgt_domain,
+        source_target_relation->tgt_subdomain_idx ),
+      source_target_relation->local_tgt_cell_id, &TargetCell);
 
     // initialise the list of source cells
 
-    nSourceCells = 0;
+    size_t nSourceCells = 0;
 
     for (unsigned i = 0; i < num_subdomains; ++i )
       nSourceCells +=
         (size_t)
           (source_target_relation->num_overlapping_src_cells_per_subdomain[i]);
 
-    ENSURE_ARRAY_SIZE ( SourceCell, nmaxSourceCells, nSourceCells );
-
-    while (initialisedSourceCells < nSourceCells)
-      yac_init_grid_cell ( &SourceCell[initialisedSourceCells++] );
+    ENSURE_ARRAY_SIZE(SourceCell, nmaxSourceCells, nSourceCells);
+    for (; initialisedSourceCells < nSourceCells; ++initialisedSourceCells)
+      yac_init_grid_cell(SourceCell + initialisedSourceCells);
 
     // allocate memory for weights and associated provenance data
     // probably we only have to store provenance info if we do not
@@ -2594,19 +2590,20 @@ init_weight_provenance_data(
     // memory than needed. But doing this already here avoid some
     // additional costly checking in loops further down.
 
-    weight_provenance[n].overlaps =
+    struct overlap * curr_overlaps =
       malloc(nSourceCells * sizeof(*(weight_provenance[n].overlaps)));
+    weight_provenance[n].overlaps = curr_overlaps;
 
     // loop over subdomains and collect geographical information plus provenance
     // data for each cell
 
-    for (unsigned src_subdomain_idx = 0, i = 0;
-         src_subdomain_idx < num_subdomains; ++src_subdomain_idx) {
+    nSourceCells = 0;
+    for (unsigned src_subdomain_idx = 0; src_subdomain_idx < num_subdomains;
+         ++src_subdomain_idx) {
 
-      struct grid *grid = yac_get_subdomain_grid ( *domain, src_subdomain_idx );
-
-      int const * global_src_ids = yac_get_global_ids ( domain,
-                                                        src_subdomain_idx, CELL );
+      struct grid * grid = yac_get_subdomain_grid(*domain, src_subdomain_idx);
+      int const * global_src_ids =
+        yac_get_global_ids(domain, src_subdomain_idx, CELL);
       const unsigned num_overlapping_src_cells =
         source_target_relation->
           num_overlapping_src_cells_per_subdomain[src_subdomain_idx];
@@ -2619,30 +2616,26 @@ init_weight_provenance_data(
                      (masks != NULL) && (masks[src_subdomain_idx] != NULL) &&
                      (masks[src_subdomain_idx][points_idx] != NULL);
 
-      for (unsigned j = 0; j < num_overlapping_src_cells; ++j ) {
+      for (unsigned i = 0; i < num_overlapping_src_cells; ++i) {
+
+        unsigned curr_local_id = overlapping_src_cells[i];
 
         // Perform mask handling for source cells already here and
         // do not consider halo cells for the weights to avoid duplication
-
-        if (yac_is_halo_value(domain, src_subdomain_idx, CELL,
-                              overlapping_src_cells[j], NULL) ||
+        if (yac_is_halo_value(
+              domain, src_subdomain_idx, CELL, curr_local_id, NULL) ||
             (use_mask &&
-             masks[src_subdomain_idx][points_idx]->
-              mask[overlapping_src_cells[j]])) {
-          nSourceCells--;
+             masks[src_subdomain_idx][points_idx]-> mask[curr_local_id]))
           continue;
 
-        }
-
         // add cell for weight calculation
-
-        yac_get_grid_cell ( grid, overlapping_src_cells[j], &SourceCell[i] );
-
-        weight_provenance[n].overlaps[i].local_cell_id  = overlapping_src_cells[j];
-        weight_provenance[n].overlaps[i].subdomain_id   = src_subdomain_idx;
-        weight_provenance[n].overlaps[i].global_cell_id = global_src_ids[overlapping_src_cells[j]];
-        weight_provenance[n].overlaps[i].rank           = comm_rank;
-        ++i;
+        yac_get_grid_cell(
+          grid, overlapping_src_cells[i], SourceCell + nSourceCells);
+        curr_overlaps[nSourceCells].local_cell_id  = curr_local_id;
+        curr_overlaps[nSourceCells].subdomain_id   = src_subdomain_idx;
+        curr_overlaps[nSourceCells].global_cell_id = global_src_ids[curr_local_id];
+        curr_overlaps[nSourceCells].rank           = comm_rank;
+        ++nSourceCells;
       }
     }
 
