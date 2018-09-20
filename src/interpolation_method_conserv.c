@@ -233,10 +233,15 @@ struct weight_vector_data {
   unsigned local_id;
 };
 
+struct temp_remote_cell {
+  int global_id;
+  unsigned rank;
+};
+
 struct remote_cell {
+  int global_id;         //! global id of the remote cell
   unsigned rank;         //! rank of the owner of the cell
                          //! (can also be the local rank)
-  int global_id;         //! global id of the remote cell
   unsigned subdomain_id; //! -1 for remote and 0 to num_subdomains-1 for
                          //! local points
   unsigned local_id;     //! subdomain_id == -1 -> position of global id in
@@ -682,6 +687,42 @@ static void remove_cells(struct search_data_conserv * data) {
 
 // -----------------------------------------------------------------------------
 
+static int compare_remote_cells_global_id(const void * a, const void * b) {
+
+  int ret = ((struct temp_remote_cell*)a)->global_id -
+            ((struct temp_remote_cell*)b)->global_id;
+  if (ret) return ret;
+  return (((struct temp_remote_cell*)a)->rank >
+          ((struct temp_remote_cell*)b)->rank) -
+         (((struct temp_remote_cell*)a)->rank <
+          ((struct temp_remote_cell*)b)->rank);
+}
+
+static void remove_duplicated_remote_cells(
+  struct temp_remote_cell * remote_cells, size_t * n) {
+
+  size_t n_ = *n, new_n = 1;
+
+  if (n_ == 0) return;
+
+  qsort(remote_cells, n_, sizeof(*remote_cells),
+        compare_remote_cells_global_id);
+
+  int prev_global_id = remote_cells[0].global_id;
+
+  for (size_t i = 1; i < n_; ++i) {
+
+    if (remote_cells[i].global_id != prev_global_id) {
+
+      prev_global_id = remote_cells[i].global_id;
+      remote_cells[new_n] = remote_cells[i];
+      new_n++;
+    }
+  }
+
+  *n = new_n;
+}
+
 /**
  * Check for source cells that are required for the interpolation, which are
  * located on other source processes or on another local subdomain (which the
@@ -717,40 +758,51 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
   *remote_global_ids = NULL;
   *remote_global_id_ranks = NULL;
 
-  for ( unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
+  size_t num_interpolated_cells = (size_t)(*(data->num_interpolated_cells));
+  size_t num_remote_overlaps = 0;
 
-    for  ( size_t k = 0; k < weight_provenance[i].nbr_overlaps; ++k ) {
+  // count number of remote overlaps
+  for (size_t i = 0; i < num_interpolated_cells; ++i) {
 
-      if ( weight_provenance[i].overlaps[k].rank != comm_rank ) {
+    size_t curr_num_overlaps = (size_t)(weight_provenance[i].nbr_overlaps);
+    struct overlap * curr_overlaps = weight_provenance[i].overlaps;
 
-        unsigned j;
+    for (size_t k = 0; k < curr_num_overlaps; ++k)
+      if ( curr_overlaps[k].rank != comm_rank ) ++num_remote_overlaps;
+  }
 
-        // avoid double entries
-        for (j = 0; j < *num_remote_global_ids; ++j)
-          if ((*remote_global_ids)[j] ==
-              weight_provenance[i].overlaps[k].global_cell_id)
-            break;
+  struct temp_remote_cell * temp_remote_cells =
+    malloc(num_remote_overlaps * sizeof(*temp_remote_cells));
 
-        if ((j != *num_remote_global_ids) &&
-            (*num_remote_global_ids > 0)) continue;
+  // get all global ids and ranks of all remote overlaps
+  for (size_t i = 0, j = 0; i < num_interpolated_cells; ++i) {
 
-        // remote cells
-        *num_remote_global_ids = *num_remote_global_ids + 1;
+    size_t curr_num_overlaps = (size_t)(weight_provenance[i].nbr_overlaps);
+    struct overlap * curr_overlaps = weight_provenance[i].overlaps;
 
-        ENSURE_ARRAY_SIZE(*remote_global_ids, remote_global_ids_size,
-                          *num_remote_global_ids);
+    for (size_t k = 0; k < curr_num_overlaps; ++k) {
+      if ( curr_overlaps[k].rank != comm_rank ) {
 
-        ENSURE_ARRAY_SIZE(*remote_global_id_ranks, remote_global_id_ranks_size,
-                          *num_remote_global_ids);
-
-        (*remote_global_ids)[*num_remote_global_ids-1] =
-          weight_provenance[i].overlaps[k].global_cell_id;
-        (*remote_global_id_ranks)[*num_remote_global_ids-1] =
-          weight_provenance[i].overlaps[k].rank;
-
+        temp_remote_cells[j].global_id = curr_overlaps[k].global_cell_id;
+        temp_remote_cells[j].rank = curr_overlaps[k].rank;
+        ++j;
       }
     }
   }
+
+  remove_duplicated_remote_cells(temp_remote_cells, &num_remote_overlaps);
+
+  ENSURE_ARRAY_SIZE(
+    *remote_global_ids, remote_global_ids_size, num_remote_overlaps);
+  ENSURE_ARRAY_SIZE(
+    *remote_global_id_ranks, remote_global_id_ranks_size, num_remote_overlaps);
+
+  *num_remote_global_ids = num_remote_overlaps;
+  for (size_t i = 0; i < num_remote_overlaps; ++i) {
+    (*remote_global_ids)[i] = temp_remote_cells[i].global_id;
+    (*remote_global_id_ranks)[i] = temp_remote_cells[i].rank;
+  }
+  free(temp_remote_cells);
 
   // check for remote cells in used gradients weights
   if (method_conserv->order == 2) {
@@ -1836,17 +1888,6 @@ static int compare_compact_remote_gradients_data_pos(
           ((struct compact_remote_gradients_data*)b)->pos[1]);
 }
 
-static int compare_remote_cells_global_id(const void * a, const void * b) {
-
-  int ret = ((struct remote_cell*)a)->global_id -
-            ((struct remote_cell*)b)->global_id;
-  if (ret) return ret;
-  return (((struct remote_cell*)a)->rank >
-          ((struct remote_cell*)b)->rank) -
-         (((struct remote_cell*)a)->rank <
-          ((struct remote_cell*)b)->rank);
-}
-
 static void compact_remote_gradients(
   struct remote_gradients * remote_gradients, size_t num_remote_gradients) {
 
@@ -1931,13 +1972,16 @@ static void compact_remote_gradients(
   for (size_t i = 0; i < num_remote_gradients; ++i)
     new_num_remote_cells += remote_gradients[i].num_remote_cells;
 
-  struct remote_cell * new_remote_cells =
+  struct temp_remote_cell * new_remote_cells =
     malloc(new_num_remote_cells * sizeof(*new_remote_cells));
 
   for (size_t i = 0, offset = 0; i < num_remote_gradients; ++i) {
     size_t curr_num_remote_cells = remote_gradients[i].num_remote_cells;
-    memcpy(new_remote_cells + offset, remote_gradients[i].remote_cells,
-           curr_num_remote_cells * sizeof(*new_remote_cells));
+    struct remote_cell * curr_remote_cells = remote_gradients[i].remote_cells;
+    for (size_t j = 0; j < curr_num_remote_cells; ++j) {
+      new_remote_cells[offset + j].global_id = curr_remote_cells[j].global_id;
+      new_remote_cells[offset + j].rank      = curr_remote_cells[j].rank;
+    }
     offset += curr_num_remote_cells;
   }
 
@@ -1965,10 +2009,6 @@ static void compact_remote_gradients(
         ++new_num_remote_cells_;
       }
     }
-
-    new_remote_cells =
-      realloc(
-        new_remote_cells, new_num_remote_cells_ * sizeof(*new_remote_cells));
     new_num_remote_cells = new_num_remote_cells_;
   }
 
@@ -1981,6 +2021,14 @@ static void compact_remote_gradients(
     free(remote_gradients[i].remote_cells);
   }
 
+  struct remote_cell * remote_cells =
+    malloc(new_num_remote_cells * sizeof(*remote_cells));
+  for (size_t i = 0; i < new_num_remote_cells; ++i) {
+    remote_cells[i].global_id = new_remote_cells[i].global_id;
+    remote_cells[i].rank = new_remote_cells[i].rank;
+  }
+  free(new_remote_cells);
+
   remote_gradients[0].gradients = new_gradients;
   remote_gradients[0].global_src_cell_ids = new_global_src_cell_ids;
   remote_gradients[0].num_gradients = new_num_gradients;
@@ -1988,7 +2036,7 @@ static void compact_remote_gradients(
     new_weight_vector_data_3d_buffer;
   remote_gradients[0].weight_vector_data_3d_buffer_size =
     new_weight_vector_data_3d_buffer_size;
-  remote_gradients[0].remote_cells = new_remote_cells;
+  remote_gradients[0].remote_cells = remote_cells;
   remote_gradients[0].num_remote_cells = new_num_remote_cells;
 
   free(temp_data);
@@ -3759,31 +3807,6 @@ get_global_search(struct interpolation_method * method) {
 
 // -----------------------------------------------------------------------------
 
-static void remove_duplicated_remote_cells(
-  struct remote_cell * remote_cells, size_t * n) {
-
-  size_t n_ = *n, new_n = 1;
-
-  if (n_ == 0) return;
-
-  qsort(remote_cells, n_, sizeof(*remote_cells),
-        compare_remote_cells_global_id);
-
-  int prev_global_id = remote_cells[0].global_id;
-
-  for (size_t i = 1; i < n_; ++i) {
-
-    if (remote_cells[i].global_id != prev_global_id) {
-
-      prev_global_id = remote_cells[i].global_id;
-      remote_cells[new_n] = remote_cells[i];
-      new_n++;
-    }
-  }
-
-  *n = new_n;
-}
-
 static void
 recv_callback_partial_areas_cont ( struct communicator * comm,
                                    struct comm_message msg,
@@ -3888,8 +3911,8 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
 
     size_t offset = 0;
 
-    struct remote_cell * remote_cells =
-      malloc(total_weight_vector_data_3d * sizeof(*remote_cells));
+    struct temp_remote_cell * temp_remote_cells =
+      malloc(total_weight_vector_data_3d * sizeof(*temp_remote_cells));
     size_t num_remote_cells = 0;
 
     for (size_t i = 0; i < num_src_cell_gradients; ++i) {
@@ -3922,14 +3945,20 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
                         &(curr_weights[j].weight[0]), 3, COMM_DBLE, comm);
         curr_weights[j].id.global = global_id;
 
-        remote_cells[num_remote_cells].rank = rank;
-        remote_cells[num_remote_cells].global_id = global_id;
+        temp_remote_cells[num_remote_cells].global_id = global_id;
+        temp_remote_cells[num_remote_cells].rank = rank;
       }
     }
 
-    remove_duplicated_remote_cells(remote_cells, &num_remote_cells);
-    curr_remote_gradients->remote_cells =
-      realloc(remote_cells, num_remote_cells * sizeof(*remote_cells));
+    remove_duplicated_remote_cells(temp_remote_cells, &num_remote_cells);
+    struct remote_cell * remote_cells =
+      malloc(num_remote_cells * sizeof(*curr_remote_gradients->remote_cells));
+    curr_remote_gradients->remote_cells = remote_cells;
+    for (size_t i = 0; i < num_remote_cells; ++i) {
+      remote_cells[i].global_id = temp_remote_cells[i].global_id;
+      remote_cells[i].rank      = temp_remote_cells[i].rank;
+    }
+    free(temp_remote_cells);
     curr_remote_gradients->num_remote_cells = num_remote_cells;
   }
 
