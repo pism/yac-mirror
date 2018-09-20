@@ -592,44 +592,6 @@ struct interpolation_method * yac_new_interpolation_method_conserv(
       order, enforced_conserv, partial_coverage, normalisation,
       use_source_mask);
 }
-// -----------------------------------------------------------------------------
-
-static int index_location ( unsigned len, int * list, unsigned list_req ) {
-
-  //
-  // simple bisection algorithm, list must be ordered.
-  // -------------------------------------------------
-
-  int j1, j2, j3;
-
-  // Initialize lower and upper limits
-
-  int location = -1;
-
-  j1 = 0;
-
-  j3 = len;
-
-  while ( (j3-j1) > 0 ) {
-
-    // Compute midpoint
-
-    j2 = (j3+j1)/2;
-
-    // replace lower or upper limit
-
-    if ( (list[len-1] > list[0]) == (list_req > list[j2]) )
-      j1 = j2;
-    else
-      j3 = j2;
-
-    if ( list_req == list[j2] ) {
-      location = j2;
-      break;
-    }
-  }
-  return location;
-}
 
 static int compare_int(const void * a, const void * b) {
 
@@ -1079,8 +1041,30 @@ static void get_src_indices_1st_order(
   *num_src_per_tgt = num_src_per_tgt_;
   *weights = weights_;
 
-  // loop over all target cells that can be interpolated by this process
+  size_t num_remote_overlaps = 0;
 
+  // compute the number of remote overlaps
+  for (unsigned n = 0, num_src_indices = 0; n < num_interpolated_cells; ++n) {
+
+    size_t nbr_overlaps = weight_provenance[n].nbr_overlaps;
+    struct overlap * overlaps = weight_provenance[n].overlaps;
+
+    for (size_t i = 0; i < nbr_overlaps; ++i) {
+
+      struct overlap * curr_overlap = overlaps + i;
+
+      if ((curr_overlap->weight != 0.0) &&
+          (curr_overlap->rank != comm_rank)) num_remote_overlaps++;
+    }
+  }
+
+  int * remote_global_ids_to_check =
+    malloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check));
+  unsigned * remote_global_ids_to_check_pos =
+    malloc(num_remote_overlaps * sizeof(*remote_global_ids_to_check_pos));
+  num_remote_overlaps = 0;
+
+  // loop over all target cells that can be interpolated by this process
   for (unsigned n = 0, num_src_indices = 0; n < num_interpolated_cells; ++n) {
 
     size_t nbr_overlaps = weight_provenance[n].nbr_overlaps;
@@ -1096,18 +1080,14 @@ static void get_src_indices_1st_order(
       if (curr_overlap->rank != comm_rank ) {
 
         // source cell weights come from a remote rank
-
-        int index = index_location(num_remote_global_ids, remote_global_ids,
-                                   curr_overlap->global_cell_id );
-
-        if (index == -1)
-          yac_internal_abort_message(
-            "ERROR: could not find source point in remote data\n",
-            __FILE__, __LINE__);
+        remote_global_ids_to_check[num_remote_overlaps] =
+          curr_overlap->global_cell_id;
+        remote_global_ids_to_check_pos[num_remote_overlaps] = num_src_indices;
+        num_remote_overlaps++;
 
         src_indices_[num_src_indices][0] = 0;
         src_indices_[num_src_indices][1] = points_idx;
-        src_indices_[num_src_indices][2] = index;
+        // src_indices_[num_src_indices][2] = index;
 
       } else {
 
@@ -1122,6 +1102,22 @@ static void get_src_indices_1st_order(
       num_src_indices++;
     }
   }
+
+  // look up the local ids for the remote global ids
+  yac_quicksort_index(
+    remote_global_ids_to_check, num_remote_overlaps,
+    (int*)remote_global_ids_to_check_pos);
+
+  for (size_t i = 0, j = 0; i < num_remote_overlaps; ++i) {
+
+    int curr_global_id = remote_global_ids_to_check[i];
+    while (curr_global_id != remote_global_ids[j]) ++j;
+    assert(curr_global_id == remote_global_ids[j]);
+
+    src_indices_[remote_global_ids_to_check_pos[i]][2] = (unsigned)j;
+  }
+  free(remote_global_ids_to_check);
+  free(remote_global_ids_to_check_pos);
 }
 
 static void get_src_indices_2nd_order(
@@ -1167,6 +1163,10 @@ static void get_src_indices_2nd_order(
 
   struct weight_vector_data * weight_buffer =
     malloc(max_num_weights * sizeof(*weight_buffer));
+  int * remote_global_ids_to_check =
+    malloc(max_num_weights * sizeof(*remote_global_ids_to_check));
+  int * remote_global_ids_to_check_pos =
+    malloc(max_num_weights * sizeof(*remote_global_ids_to_check_pos));
 
   // loop over all target cells that can be interpolated by this process
   for ( unsigned n = 0, num_src_indices = 0; n < num_interpolated_cells; ++n ) {
@@ -1196,6 +1196,8 @@ static void get_src_indices_2nd_order(
     unsigned (*curr_src_indices)[3] = src_indices_ + num_src_indices;
     double * curr_weights = weights_ + num_src_indices;
 
+    size_t num_remote_global_ids_to_check = 0;
+
     // store weights in src_indices
     for (size_t i = 0; i < weight_buffer_offset; ++i) {
 
@@ -1205,18 +1207,17 @@ static void get_src_indices_2nd_order(
       if (local_id == (unsigned)-1) {
 
         // source cell weights come from a remote rank
-        int index = index_location(num_remote_global_ids, remote_global_ids,
-                                   weight_buffer[i].global_id );
-
-        if (index == -1)
-          yac_internal_abort_message(
-            "ERROR: could not find source point in remote data\n",
-            __FILE__, __LINE__);
+        remote_global_ids_to_check[num_remote_global_ids_to_check] =
+          weight_buffer[i].global_id;
+        remote_global_ids_to_check_pos[num_remote_global_ids_to_check] = (int)i;
+        ++num_remote_global_ids_to_check;
 
         curr_src_indices[i][0] = 0;
         curr_src_indices[i][1] = points_idx;
-        curr_src_indices[i][2] = index;
+        // curr_src_indices[i][2] = index;
+
       } else {
+
         // we have the source cell data in our own subdomain
         curr_src_indices[i][0] = subdomain_id + 1; // source subdomain ID + 1
         curr_src_indices[i][1] = points_idx;
@@ -1226,10 +1227,25 @@ static void get_src_indices_2nd_order(
       curr_weights[i] = weight_buffer[i].weight;
     }
 
+    // look up the local ids of the remote global ids
+    yac_quicksort_index(
+      remote_global_ids_to_check, num_remote_global_ids_to_check,
+      remote_global_ids_to_check_pos);
+    for (size_t i = 0, j = 0; i < num_remote_global_ids_to_check; ++i) {
+
+      int curr_global_id = remote_global_ids_to_check[i];
+      while (curr_global_id != remote_global_ids[j]) ++j;
+      assert(curr_global_id == remote_global_ids[j]);
+
+      curr_src_indices[remote_global_ids_to_check_pos[i]][2] = (unsigned)j;
+    }
+
     num_src_per_tgt_[n] = (unsigned)weight_buffer_offset;
     num_src_indices += (unsigned)weight_buffer_offset;
   }
 
+  free(remote_global_ids_to_check);
+  free(remote_global_ids_to_check_pos);
   free(ranks);
   free(global_ids);
   free(weight_buffer);
