@@ -743,22 +743,17 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct domain * domain = method_conserv->domain;
-  struct communicator * comm = yac_get_domain_comm(domain);
-  int comm_rank = yac_get_comm_rank(comm);
-
-  int remote_global_ids_size = 0;
-  int remote_global_id_ranks_size = 0;
+  int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
+  int is_2nd_order = method_conserv->order == 2;
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
-  *num_remote_global_ids = 0;
-  *remote_global_ids = NULL;
-  *remote_global_id_ranks = NULL;
-
   size_t num_interpolated_cells = (size_t)(*(data->num_interpolated_cells));
   size_t num_remote_global_ids_ = 0;
+  unsigned num_global_ids_in_remote_gradients = 0;
 
-  // count number of remote overlaps
+  // count number of remote overlaps and remote components of gradients of
+  // local cells
   for (size_t i = 0; i < num_interpolated_cells; ++i) {
 
     size_t curr_num_overlaps = (size_t)(weight_provenance[i].nbr_overlaps);
@@ -768,17 +763,25 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
 
       // if the current overlap is with a remote cell
       if ( curr_overlaps[k].rank != comm_rank ) {
+
         num_remote_global_ids_++;
+
+        // if we use 2nd order conservative -> check components of gradients
+        // for remote cells
+        if (is_2nd_order)
+          num_global_ids_in_remote_gradients +=
+            data->remote_src_cell_gradients->gradients[
+              curr_overlaps[k].local_cell_id].n;
 
       // the current overlap is with a local cell
       } else {
 
         // if we use 2nd order conservative -> check components of gradients
         // for remote cells
-        if (method_conserv->order == 2) {
+        if (is_2nd_order) {
 
-          unsigned subdomain_id = weight_provenance[i].overlaps[k].subdomain_id;
-          unsigned local_id = weight_provenance[i].overlaps[k].local_cell_id;
+          unsigned subdomain_id = curr_overlaps[k].subdomain_id;
+          unsigned local_id = curr_overlaps[k].local_cell_id;
           int const * global_ids =
             yac_get_global_ids(domain, subdomain_id, CELL);
           unsigned const * ranks =
@@ -795,12 +798,81 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
     }
   }
 
+  int * global_ids_from_remote_gradients = NULL;
+
+  // if we use 2nd order conservative -> get all unique global ids from
+  // remote gradients
+  if (is_2nd_order && (data->remote_src_cell_gradients_size > 0)) {
+
+    struct weight_vector_3d * remote_gradients =
+      remote_gradients = data->remote_src_cell_gradients->gradients;
+    global_ids_from_remote_gradients =
+      malloc(num_global_ids_in_remote_gradients *
+             sizeof(*global_ids_from_remote_gradients));
+
+    // get all global ids from used remote gradients
+    for (size_t i = 0, j = 0; i < num_interpolated_cells; ++i) {
+
+      size_t curr_num_overlaps = (size_t)(weight_provenance[i].nbr_overlaps);
+      struct overlap * curr_overlaps = weight_provenance[i].overlaps;
+
+      for (size_t k = 0; k < curr_num_overlaps; ++k) {
+
+        // if the overlapping source cell is a remote cell
+        if (curr_overlaps[k].rank != comm_rank) {
+
+          struct weight_vector_3d * gradient =
+            remote_gradients + curr_overlaps[k].local_cell_id;
+
+          for (size_t l = 0; l < gradient->n; ++l, ++j)
+            global_ids_from_remote_gradients[j] = gradient->data[l].id.global;
+        }
+      }
+    }
+
+    // remove duplicated global ids
+    qsort(global_ids_from_remote_gradients, num_global_ids_in_remote_gradients,
+          sizeof(*global_ids_from_remote_gradients), compare_int);
+    yac_remove_duplicates_int(
+      global_ids_from_remote_gradients, &num_global_ids_in_remote_gradients);
+  }
+
   struct temp_remote_cell * temp_remote_cells =
-    malloc(num_remote_global_ids_ * sizeof(*temp_remote_cells));
+    malloc((num_remote_global_ids_ + num_global_ids_in_remote_gradients) *
+           sizeof(*temp_remote_cells));
+
+   num_remote_global_ids_ = 0;
+
+  // if we use 2nd order conservative -> check components of gradients
+  // for remote cells
+  if (is_2nd_order && (num_global_ids_in_remote_gradients > 0)) {
+
+    struct remote_cell * remote_cells =
+      data->remote_src_cell_gradients->remote_cells;
+
+    // add all entries from global_ids_from_remote_gradients of cells that are
+    // only available from remote processes by checking the entries in
+    // remote_cells
+    for (size_t i = 0, j = 0; i < (size_t)num_global_ids_in_remote_gradients;
+         ++i) {
+
+      int curr_global_id = global_ids_from_remote_gradients[i];
+      while(remote_cells[j].global_id != curr_global_id) ++j;
+
+      unsigned rank = remote_cells[j].rank;
+
+      if (rank != comm_rank) {
+        temp_remote_cells[num_remote_global_ids_].global_id = curr_global_id;
+        temp_remote_cells[num_remote_global_ids_].rank = rank;
+        ++num_remote_global_ids_;
+      }
+    }
+  }
+  free(global_ids_from_remote_gradients);
 
   // get all global ids and ranks of all remote overlaps and from remote
   // components of gradients of local cells
-  for (size_t i = 0, j = 0; i < num_interpolated_cells; ++i) {
+  for (size_t i = 0; i < num_interpolated_cells; ++i) {
 
     size_t curr_num_overlaps = (size_t)(weight_provenance[i].nbr_overlaps);
     struct overlap * curr_overlaps = weight_provenance[i].overlaps;
@@ -810,19 +882,20 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
       // if the current overlap is with a remote cell
       if ( curr_overlaps[k].rank != comm_rank ) {
 
-        temp_remote_cells[j].global_id = curr_overlaps[k].global_cell_id;
-        temp_remote_cells[j].rank = curr_overlaps[k].rank;
-        ++j;
+        temp_remote_cells[num_remote_global_ids_].global_id =
+          curr_overlaps[k].global_cell_id;
+        temp_remote_cells[num_remote_global_ids_].rank = curr_overlaps[k].rank;
+        ++num_remote_global_ids_;
 
       // the current overlap is with a local cell
       } else {
 
         // if we use 2nd order conservative -> check components of gradients
         // for remote cells
-        if (method_conserv->order == 2) {
+        if (is_2nd_order) {
 
-          unsigned subdomain_id = weight_provenance[i].overlaps[k].subdomain_id;
-          unsigned local_id = weight_provenance[i].overlaps[k].local_cell_id;
+          unsigned subdomain_id = curr_overlaps[k].subdomain_id;
+          unsigned local_id = curr_overlaps[k].local_cell_id;
           int const * global_ids =
             yac_get_global_ids(domain, subdomain_id, CELL);
           unsigned const * ranks =
@@ -837,9 +910,10 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
             unsigned rank = ranks[curr_local_id];
 
             if (rank != (unsigned)-1) {
-              temp_remote_cells[j].global_id = global_ids[curr_local_id];
-              temp_remote_cells[j].rank = rank;
-              ++j;
+              temp_remote_cells[num_remote_global_ids_].global_id =
+                global_ids[curr_local_id];
+              temp_remote_cells[num_remote_global_ids_].rank = rank;
+              ++num_remote_global_ids_;
             }
           }
         }
@@ -849,103 +923,20 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
 
   remove_duplicated_remote_cells(temp_remote_cells, &num_remote_global_ids_);
 
-  ENSURE_ARRAY_SIZE(
-    *remote_global_ids, remote_global_ids_size, num_remote_global_ids_);
-  ENSURE_ARRAY_SIZE(
-    *remote_global_id_ranks, remote_global_id_ranks_size, num_remote_global_ids_);
+  int * remote_global_ids_ =
+    malloc(num_remote_global_ids_ * sizeof(*remote_global_ids_));
+  int * remote_global_id_ranks_ =
+    malloc(num_remote_global_ids_ * sizeof(*remote_global_id_ranks_));
 
-  *num_remote_global_ids = num_remote_global_ids_;
   for (size_t i = 0; i < num_remote_global_ids_; ++i) {
-    (*remote_global_ids)[i] = temp_remote_cells[i].global_id;
-    (*remote_global_id_ranks)[i] = temp_remote_cells[i].rank;
+    remote_global_ids_[i] = temp_remote_cells[i].global_id;
+    remote_global_id_ranks_[i] = temp_remote_cells[i].rank;
   }
   free(temp_remote_cells);
 
-  // check for remote cells in used gradients weights
-  if (method_conserv->order == 2) {
-
-    struct weight_vector_3d * remote_gradients = NULL;
-    int * remote_gradient_global_ids = NULL;
-    size_t num_remote_gradients = 0;
-    struct remote_cell * remote_cells = NULL;
-    size_t num_remote_cells = 0;
-    struct domain * domain = method_conserv->domain;
-
-    int * global_ids_to_check = NULL;
-    size_t global_ids_to_check_array_size = 0;
-    size_t num_global_ids_to_check = 0;
-
-    if (data->remote_src_cell_gradients_size > 0) {
-      remote_gradients = data->remote_src_cell_gradients->gradients;
-      remote_gradient_global_ids =
-        data->remote_src_cell_gradients->global_src_cell_ids;
-      num_remote_gradients = data->remote_src_cell_gradients->num_gradients;
-      remote_cells = data->remote_src_cell_gradients->remote_cells;
-      num_remote_cells = data->remote_src_cell_gradients->num_remote_cells;
-    }
-
-    for ( unsigned i = 0; i < *(data->num_interpolated_cells); ++i ) {
-
-      for  ( size_t k = 0; k < weight_provenance[i].nbr_overlaps; ++k ) {
-
-        // if the overlapping source cell is a local cell
-        if (weight_provenance[i].overlaps[k].rank != comm_rank) {
-
-          struct weight_vector_3d * gradient =
-            data->remote_src_cell_gradients->gradients +
-            weight_provenance[i].overlaps[k].local_cell_id;
-
-          ENSURE_ARRAY_SIZE(
-            global_ids_to_check, global_ids_to_check_array_size,
-            num_global_ids_to_check + gradient->n);
-
-          for (size_t j = 0; j < gradient->n; ++j)
-            global_ids_to_check[num_global_ids_to_check + j] =
-              gradient->data[j].id.global;
-          num_global_ids_to_check += gradient->n;
-        }
-      }
-    }
-
-    qsort(global_ids_to_check, num_global_ids_to_check,
-          sizeof(*global_ids_to_check), compare_int);
-
-    for (size_t i = 0, j = 0; i < num_global_ids_to_check;) {
-
-      int curr_global_id = global_ids_to_check[i];
-      while(remote_cells[j].global_id != curr_global_id) ++j;
-      while ((i < num_global_ids_to_check) &&
-             (global_ids_to_check[i] == curr_global_id)) ++i;
-
-      unsigned rank = remote_cells[j].rank;
-
-      if (rank == comm_rank) continue;
-
-      unsigned l;
-      for (l = 0; l < *num_remote_global_ids; ++l)
-        if ((*remote_global_ids)[l] == curr_global_id) break;
-
-      if ((l != *num_remote_global_ids) &&
-          (*num_remote_global_ids > 0)) continue;
-
-      // remote cells
-      *num_remote_global_ids = *num_remote_global_ids + 1;
-
-      ENSURE_ARRAY_SIZE(*remote_global_ids, remote_global_ids_size,
-                        *num_remote_global_ids);
-
-      ENSURE_ARRAY_SIZE(*remote_global_id_ranks, remote_global_id_ranks_size,
-                        *num_remote_global_ids);
-
-      (*remote_global_ids)[*num_remote_global_ids-1] = curr_global_id;
-      (*remote_global_id_ranks)[*num_remote_global_ids-1] = rank;
-    }
-
-    free(global_ids_to_check);
-  }
-
-  yac_quicksort_index(
-    *remote_global_ids, *num_remote_global_ids, *remote_global_id_ranks);
+  *remote_global_ids = remote_global_ids_;
+  *remote_global_id_ranks = remote_global_id_ranks_;
+  *num_remote_global_ids = num_remote_global_ids_;
 }
 
 static int compare_weight_vector_data_weight(
