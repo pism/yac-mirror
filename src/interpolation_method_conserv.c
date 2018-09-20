@@ -352,13 +352,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   char const * str_partial_areas_exchange  = "partial_areas exchange";
   char const * str_accepts_exchange        = "accepts exchange";
 
-  struct global_search * search;
+  struct global_search * search =
+    get_global_search((struct interpolation_method *)method);
 
-  search = get_global_search((struct interpolation_method *)method);
-
-  struct communicator * comm;
-
-  comm = yac_get_domain_comm(yac_get_local_domain(search));
+  struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(search));
 
   char const * source_comp_name = yac_get_local_component_name(search);
   char const * target_comp_name = yac_get_remote_component_name(search);
@@ -745,8 +742,8 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
 
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(data->method_stack[0]);
-  struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+  struct domain * domain = method_conserv->domain;
+  struct communicator * comm = yac_get_domain_comm(domain);
   int comm_rank = yac_get_comm_rank(comm);
 
   int remote_global_ids_size = 0;
@@ -1481,7 +1478,7 @@ static void remove_unused_remote_gradients(
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(data->method_stack[0]);
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
   size_t num_cells = data->num_interpolated_cells[0];
@@ -1552,7 +1549,7 @@ static void set_local_ids_in_remote_cells(
 
   struct interpolation_method_conserv * method_conserv =
     (struct interpolation_method_conserv*)(data->method_stack[0]);
-  struct domain * domain = yac_get_local_domain(method_conserv->search);
+  struct domain * domain = method_conserv->domain;
   int comm_rank = yac_get_comm_rank(yac_get_domain_comm(domain));
 
   struct remote_cell * remote_cells =
@@ -2081,7 +2078,7 @@ do_search_interpolation_method_conserv_continue_2(
   struct weight_provenance * weight_provenance =
     user_data->weight_provenance;
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
   unsigned comm_size = yac_get_comm_size(comm);
 
   // 2nd part
@@ -2454,7 +2451,7 @@ static unsigned * get_global_search_to_domain_ranks(
   struct interpolation_method_conserv * method_conserv) {
 
   struct communicator * domain_comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
   struct communicator * global_search_comm =
     yac_get_communicator(method_conserv->search);
 
@@ -2487,7 +2484,7 @@ static void init_weight_provenance_data(
   unsigned num_subdomains = yac_get_num_subdomains(domain);
 
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned * global_search_to_domain_ranks =
     get_global_search_to_domain_ranks(method_conserv);
@@ -3089,7 +3086,7 @@ do_search_interpolation_method_conserv_continue(
   struct domain * domain = method_conserv->domain;
 
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
@@ -3640,7 +3637,7 @@ determine_master_for_tgt_cells(struct search_data_conserv * user_data) {
     (struct interpolation_method_conserv*)(user_data->method_stack[0]);
 
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned comm_size = yac_get_comm_size(comm);
 
@@ -3762,7 +3759,7 @@ enddef_interpolation_method_conserv ( struct interpolation_method ** method ) {
   method_conserv = (struct interpolation_method_conserv*)(method[0]);
 
   struct communicator * comm =
-    yac_get_domain_comm(yac_get_local_domain(method_conserv->search));
+    yac_get_domain_comm(method_conserv->domain);
 
   while (yac_comm_wait(comm, method_conserv->tags.alltoallv_uncertain_tgt) ||
          yac_comm_wait(comm, method_conserv->tags.alltoallv_master_ranks) ||
