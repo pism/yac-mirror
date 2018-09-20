@@ -116,7 +116,6 @@ struct interpolation_method_conserv_tags {
   unsigned alltoallv_master_ranks;
   unsigned header1_exchange;
   unsigned header2_exchange;
-  unsigned global_id_exchange;
   unsigned partial_areas_exchange;
   unsigned accepts_exchange;
 };
@@ -348,7 +347,6 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   char const * str_alltoallv_master_ranks  = "alltoallv master ranks";
   char const * str_header1_exchange        = "header1 exchange";
   char const * str_header2_exchange        = "header2 exchange";
-  char const * str_global_id_exchange      = "global id exchange";
   char const * str_partial_areas_exchange  = "partial_areas exchange";
   char const * str_accepts_exchange        = "accepts exchange";
 
@@ -398,7 +396,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->use_source_mask,
                          str_generator_string );
 
-   char * tag_strings[7];
+   char * tag_strings[6];
    tag_strings[0] = malloc(max_str_buf_size);
    generate_tag_string ( tag_strings[0], max_str_buf_size, str_base_str,
                          source_comp_name, target_comp_name,
@@ -467,7 +465,7 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->partial_coverage,
                          method->normalisation,
                          method->use_source_mask,
-                         str_global_id_exchange );
+                         str_partial_areas_exchange );
 
    tag_strings[5] = malloc(max_str_buf_size);
    generate_tag_string ( tag_strings[5], max_str_buf_size, str_base_str,
@@ -481,26 +479,12 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
                          method->partial_coverage,
                          method->normalisation,
                          method->use_source_mask,
-                         str_partial_areas_exchange );
-
-   tag_strings[6] = malloc(max_str_buf_size);
-   generate_tag_string ( tag_strings[6], max_str_buf_size, str_base_str,
-                         source_comp_name, target_comp_name,
-                         source_domain_name, target_domain_name,
-                         stack_name, method->points_idx,
-                         yac_get_unique_id_interpolation_method(
-                           (struct interpolation_method *)method),
-                         method->order,
-                         method->enforced_conserv,
-                         method->partial_coverage,
-                         method->normalisation,
-                         method->use_source_mask,
                          str_accepts_exchange );
 
-   unsigned tags[7];
+   unsigned tags[6];
 
    yac_get_unique_comm_tags(
-      comm, unique_generator_string, (char const **)tag_strings, 7, tags);
+      comm, unique_generator_string, (char const **)tag_strings, 6, tags);
 
    free(unique_generator_string);
 
@@ -508,11 +492,10 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
    method->tags.alltoallv_master_ranks = tags[1];
    method->tags.header1_exchange = tags[2];
    method->tags.header2_exchange = tags[3];
-   method->tags.global_id_exchange = tags[4];
-   method->tags.partial_areas_exchange = tags[5];
-   method->tags.accepts_exchange = tags[6];
+   method->tags.partial_areas_exchange = tags[4];
+   method->tags.accepts_exchange = tags[5];
 
-   for (unsigned i = 0; i < 7; ++i) free(tag_strings[i]);
+   for (unsigned i = 0; i < 6; ++i) free(tag_strings[i]);
 }
 
 // -----------------------------------------------------------------------------
