@@ -727,8 +727,6 @@ check_for_remote_global_ids(unsigned * num_remote_global_ids,
 
           unsigned subdomain_id = curr_overlaps[k].subdomain_id;
           unsigned local_id = curr_overlaps[k].local_cell_id;
-          int const * global_ids =
-            yac_get_global_ids(domain, subdomain_id, CELL);
           unsigned const * ranks =
             yac_get_global_ranks(domain, subdomain_id, CELL);
 
@@ -1027,7 +1025,7 @@ static void get_src_indices_1st_order(
   size_t num_remote_overlaps = 0;
 
   // compute the number of remote overlaps
-  for (unsigned n = 0, num_src_indices = 0; n < num_interpolated_cells; ++n) {
+  for (unsigned n = 0; n < num_interpolated_cells; ++n) {
 
     size_t nbr_overlaps = weight_provenance[n].nbr_overlaps;
     struct overlap * overlaps = weight_provenance[n].overlaps;
@@ -1484,13 +1482,7 @@ static void remove_unused_remote_gradients(
 
   if (data->remote_src_cell_gradients_size == 0) return;
 
-  struct interpolation_method_conserv * method_conserv =
-    (struct interpolation_method_conserv*)(data->method_stack[0]);
-  struct communicator * comm =
-    yac_get_domain_comm(method_conserv->domain);
-
   struct weight_provenance * weight_provenance = data->weight_provenance;
-  size_t num_cells = data->num_interpolated_cells[0];
   struct remote_gradients * remote_gradients = data->remote_src_cell_gradients;
   struct weight_vector_3d * gradients = remote_gradients->gradients;
   int * global_ids = remote_gradients->global_src_cell_ids;
@@ -1733,7 +1725,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
   // local ones based on remote_cells
   //--------------------------------------------------------------------------
   struct weight_vector_data_3d * weight_vector_data_3d_buffer = NULL;
-  struct remote_cell * remote_cells = NULL;  if (method_conserv->order == 2) {
+  if (method_conserv->order == 2) {
     if (data->remote_src_cell_gradients_size > 0) {
       convert_remote_src_cell_gradients(
         data->remote_src_cell_gradients, &(data->src_cell_gradients[-1]),
@@ -1880,20 +1872,6 @@ static int compare_compact_remote_gradients_data_global_id(
           ((struct compact_remote_gradients_data*)b)->pos[1]);
 }
 
-static int compare_compact_remote_gradients_data_pos(
-  const void * a, const void * b) {
-
-  int ret = (((struct compact_remote_gradients_data*)a)->pos[0] >
-             ((struct compact_remote_gradients_data*)b)->pos[0]) -
-            (((struct compact_remote_gradients_data*)a)->pos[0] <
-             ((struct compact_remote_gradients_data*)b)->pos[0]);
-  if (ret) return ret;
-  return (((struct compact_remote_gradients_data*)a)->pos[1] >
-          ((struct compact_remote_gradients_data*)b)->pos[1]) -
-         (((struct compact_remote_gradients_data*)a)->pos[1] <
-          ((struct compact_remote_gradients_data*)b)->pos[1]);
-}
-
 static void compact_remote_gradients(
   struct remote_gradients * remote_gradients, size_t num_remote_gradients) {
 
@@ -1905,7 +1883,7 @@ static void compact_remote_gradients(
   struct compact_remote_gradients_data * temp_data =
     malloc(total_num_gradients * sizeof(*temp_data));
 
-  for (size_t i = 0, j = 0; i < num_remote_gradients; ++i) {
+  for (size_t i = 0; i < num_remote_gradients; ++i) {
 
     int * curr_global_src_cell_ids = remote_gradients[i].global_src_cell_ids;
     size_t curr_num_gradients = remote_gradients[i].num_gradients;
@@ -3914,8 +3892,6 @@ recv_callback_partial_areas_cont ( struct communicator * comm,
     curr_remote_gradients->global_src_cell_ids =
       malloc(num_src_cell_gradients *
              sizeof(*(curr_remote_gradients->global_src_cell_ids)));
-
-    size_t offset = 0;
 
     struct temp_remote_cell * temp_remote_cells =
       malloc(total_weight_vector_data_3d * sizeof(*temp_remote_cells));
