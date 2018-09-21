@@ -61,8 +61,10 @@
 #include "field_interpolation_gen_tgt.h"
 #include "weight_file_common.h"
 
+#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void
 generate_ref_weights();
+#endif
 
 void submain_src(struct communicator * global_comm,
                  struct communicator * domain_comm);
@@ -600,6 +602,7 @@ void submain_src(struct communicator * global_comm,
    }
 }
 
+#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void
 generate_ref_weights() {
 
@@ -616,4 +619,4 @@ generate_ref_weights() {
   for (unsigned i = 0; i < num_links_file; ++i)
     ref_weights[tgt_address_file[i] * 4 + (i & 3)] = weights_file[i];
 }
-
+#endif

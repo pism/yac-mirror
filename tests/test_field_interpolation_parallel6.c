@@ -67,9 +67,11 @@
 #define NUM_CELLS_X_2 64
 #define NUM_CELLS_Y_2 64
 
+#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void generate_input_weights();
 
 static void generate_ref_weights();
+#endif
 
 void submain_src(struct communicator * global_comm,
                  struct communicator * domain_comm);
@@ -609,6 +611,7 @@ void submain_src(struct communicator * global_comm,
    }
 }
 
+#if (defined(USE_MPI) && defined(HAVE_C_NETCDF))
 static void
 generate_input_weights() {
 
@@ -653,4 +656,4 @@ generate_ref_weights() {
           [tgt_address_file[i][j][k]/NUM_CELLS_X]
           [tgt_address_file[i][j][k]%NUM_CELLS_X][k] = weights_file[i][j][k];
 }
-
+#endif

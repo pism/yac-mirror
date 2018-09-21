@@ -65,7 +65,9 @@ void nnn_finish_callback(
   void * user_data, struct request_point * request_points);
 
 static struct communicator * global_comm;
+#ifdef USE_MPI
 static int my_rank;
+#endif
 static int my_size;
 
 int main () {
