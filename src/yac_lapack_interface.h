@@ -8,7 +8,6 @@
  * are provided here to give access to CBLAS/ATLAS and the original LAPACK Fortran
  * functions via cfortran.h.
  *
- * - \ref dgelsd.f
  * - \ref dgels.f
  * - \ref dgesv.f
  * - \ref dgetrf.f
@@ -76,19 +75,6 @@ LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
   return clapack_dgels((CBLAS_LAYOUT)matrix_order, transpose,
                        M, N, NRHS, A, LDA, B, LDB);
 }
-
-#if 0
-/* FIXME: doesn't work for ATLAS, work-around needed */
-static int
-LAPACKE_dgelsd_work(int matrix_order, int M, int N,
-                   int NRHS, double *A, int LDA, double *B, int LDB,
-                   double *work, int lwork)
-{
-  assert(matrix_order == LAPACK_COL_MAJOR);
-  return clapack_dgelsd((CBLAS_LAYOUT)matrix_order,
-                       M, N, NRHS, A, LDA, B, LDB);
-}
-#endif
 
 static int
 LAPACKE_dgesv(int matrix_order, int N, int NRHS,
@@ -168,25 +154,6 @@ LAPACKE_dgels_work(int matrix_order, char trans, int M, int N,
   CCALLSFSUB11(DGELS,dgels,STRING,INT,INT,INT,DOUBLEV,
                INT,DOUBLEV,INT,DOUBLEV,INT,PINT,
                trans_farg,M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
-
-  return info;
-}
-
-static int
-LAPACKE_dgelsd_work(int matrix_order, int M, int N,
-                   int NRHS, double *A, int LDA, double *B, int LDB,
-                   double *work, int lwork)
-{
-  assert(matrix_order == LAPACK_COL_MAJOR);
-  PROTOCCALLSFSUB10(DGELSD,dgelsd,INT,INT,INT,DOUBLEV,
-                    INT,DOUBLEV,INT,DOUBLEV,INT,
-                    PINT);
-
-  int info;
-
-  CCALLSFSUB10(DGELSD,dgelsd,INT,INT,INT,DOUBLEV,
-               INT,DOUBLEV,INT,DOUBLEV,INT,PINT,
-               M,N,NRHS,A,LDA,B,LDB,work,lwork,info);
 
   return info;
 }
