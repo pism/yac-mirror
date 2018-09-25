@@ -70,8 +70,7 @@ struct point_list_element {
 
 struct point_list {
 
-  struct point_list_element * first;
-  struct point_list_element * last;
+  struct point_list_element * start;
   struct point_list_element * free_elements;
 };
 
@@ -81,12 +80,13 @@ static void init_point_list(struct point_list * list);
 
 static void reset_point_list(struct point_list * list);
 
-static void generate_point_list(struct point_list * list, struct grid_cell cell);
+static size_t generate_point_list(
+  struct point_list * list, struct grid_cell cell);
 
 static struct point_list_element *
 get_free_point_list_element(struct point_list * list);
 
-static int remove_points(struct point_list * list);
+static size_t remove_points(struct point_list * list);
 static size_t remove_zero_length_edges(struct point_list * list);
 
 static void free_point_list(struct point_list * list);
@@ -550,7 +550,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
     size_t count = 0;
 
-    struct point_list_element * curr_tgt_point = target_list.first;
+    struct point_list_element * curr_tgt_point = target_list.start;
 
     for (size_t i = 0; i < nct; ++i, curr_tgt_point = curr_tgt_point->next) {
 
@@ -572,11 +572,11 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
   }
 
   // count the number of edges in the source cell
-  int ncs;
-  if (source_list->first != NULL) {
+  size_t ncs;
+  if (source_list->start != NULL) {
     ncs = 1;
-    for (struct point_list_element * curr = source_list->first->next,
-                                   * end = source_list->first;
+    for (struct point_list_element * curr = source_list->start->next,
+                                   * end = source_list->start;
          curr != end; curr = curr->next, ++ncs);
   } else {
     ncs = 0;
@@ -585,7 +585,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
   // for all edges of the target cell
   for (size_t i = 0; (i < nct) && (ncs > 1); ++i) {
 
-    struct point_list_element * prev_src_point = source_list->first;
+    struct point_list_element * prev_src_point = source_list->start;
     struct point_list_element * curr_src_point = prev_src_point->next;
 
     double * tgt_edge_coords[2] = {tgt_points[i].point->vec_coords,
@@ -1007,9 +1007,6 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
     } // for all source edges
 
-    source_list->last = source_list->first;
-    source_list->first = source_list->last->next;
-
     // remove all points that are to be deleted
     ncs = remove_points(source_list);
   }
@@ -1019,12 +1016,12 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
 
   reset_point_list(out);
 
-  struct point_list_element * curr = in.first;
+  struct point_list_element * curr = in.start;
 
   if (curr == NULL) return;
 
   struct point_list_element * new_point_list = get_free_point_list_element(out);
-  out->first = new_point_list;
+  out->start = new_point_list;
   *new_point_list = *curr;
   curr = curr->next;
 
@@ -1035,10 +1032,9 @@ static void copy_point_list(struct point_list in, struct point_list * out) {
     *new_point_list = *curr;
     curr = curr->next;
 
-  } while (curr != in.first);
+  } while (curr != in.start);
 
-  new_point_list->next = out->first;
-  out->last = new_point_list;
+  new_point_list->next = out->start;
 }
 
 void yac_cell_clipping (size_t N,
@@ -1054,7 +1050,6 @@ void yac_cell_clipping (size_t N,
   int target_ordering; /* ordering of target cell corners */
   int source_ordering; /* ordering of source cell corners */
 
-  double * norm_vec; /* norm vector for temporary target edge plane */
 
   enum cell_type tgt_cell_type = get_cell_type(target_cell);
 
@@ -1067,11 +1062,11 @@ void yac_cell_clipping (size_t N,
 
   // generate point list for target cell (clip cell)
   init_point_list(&target_list);
-  generate_point_list(&target_list, target_cell);
+  nct = generate_point_list(&target_list, target_cell);
 
   // if there is no target cell (e.g. if all edges of target cell have a length
   // of zero)
-  if (target_list.first == NULL) {
+  if (nct == 0) {
     free_point_list(&target_list);
     for (size_t i = 0; i < N; ++i) overlap_buffer[i].num_corners = 0;
     return;
@@ -1087,16 +1082,11 @@ void yac_cell_clipping (size_t N,
     return;
   }
 
-  struct point_list_element * prev_tgt_point = target_list.first;
-  struct point_list_element * curr_tgt_point = target_list.first->next;
+  struct point_list_element * prev_tgt_point = target_list.start;
+  struct point_list_element * curr_tgt_point = target_list.start->next;
 
-  nct = 0;
-  do {
-    nct++;
-    prev_tgt_point = prev_tgt_point->next;
-  } while (prev_tgt_point != target_list.first);
-
-  norm_vec = (double *)malloc(3 * nct * sizeof(*norm_vec));
+  /* norm vector for temporary target edge plane */
+  double * norm_vec = (double *)malloc(3 * nct * sizeof(*norm_vec));
 
   // compute norm vectors for all edges
   // or for lat circle edges a special z value
@@ -1138,17 +1128,7 @@ void yac_cell_clipping (size_t N,
       continue;
 
     // generate point list for current source list
-    generate_point_list(&source_list, source_cell[n]);
-
-    {
-      struct point_list_element * src_point = source_list.first;
-
-      ncs = 0;
-      do {
-        ncs++;
-        src_point = src_point->next;
-      } while (src_point != source_list.first);
-    }
+    ncs = generate_point_list(&source_list, source_cell[n]);
 
     // compute source direction
     source_ordering = get_cell_points_ordering(&source_list);
@@ -1171,7 +1151,7 @@ void yac_cell_clipping (size_t N,
       copy_point_list(target_list, &temp_list);
 
       double temp_norm_vec[3*ncs];
-      struct point_list_element * src_point = source_list.first;
+      struct point_list_element * src_point = source_list.start;
 
 
       for (size_t i = 0; i < ncs; ++i) {
@@ -1207,7 +1187,7 @@ void yac_cell_clipping (size_t N,
       overlap = &source_list;
     }
 
-    if (overlap->first != NULL)
+    if (overlap->start != NULL)
       generate_overlap_cell(overlap, overlap_buffer + n);
   }
 
@@ -1260,17 +1240,17 @@ void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
 static int get_cell_points_ordering(struct point_list * cell) {
 
-  if ((cell->first == NULL) || (cell->first == cell->last))
+  if ((cell->start == NULL) || (cell->start == cell->start->next))
     yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
 
   double norm_vec[3];
-  struct point_list_element * curr = cell->first;
+  struct point_list_element * curr = cell->start;
 
   compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm_vec);
 
   curr = curr->next;
 
-  if (curr->next == cell->first)
+  if (curr->next == cell->start)
     yac_internal_abort_message("ERROR: invalid cell\n", __FILE__, __LINE__);
 
   do {
@@ -1281,79 +1261,80 @@ static int get_cell_points_ordering(struct point_list * cell) {
     if (fabs(dot) > tol)
       return dot > 0;
 
-  } while (curr != cell->first);
+  } while (curr != cell->start);
 
   return -1;
 }
 
 static void init_point_list(struct point_list * list) {
 
-  list->first = NULL;
-  list->last = NULL;
+  list->start = NULL;
   list->free_elements = NULL;
 }
 
 static void reset_point_list(struct point_list * list) {
 
-  if (list->first != NULL) {
+  if (list->start != NULL) {
 
-    list->last->next = list->free_elements;
-    list->free_elements = list->first;
+    struct point_list_element * temp = list->start->next;
+    list->start->next = list->free_elements;
+    list->free_elements = temp;
 
-    list->first = NULL;
-    list->last = NULL;
-  } else
-    list->last = NULL;
+    list->start = NULL;
+  }
 }
 
-static int remove_points(struct point_list * list) {
+static size_t remove_points(struct point_list * list) {
 
-  struct point_list_element * curr = list->first;
-  struct point_list_element * prev;
-  struct point_list_element * remaining_points = NULL;
-
+  struct point_list_element * curr = list->start;
+  struct point_list_element * start = list->start;
+  struct point_list_element * prev = NULL;
 
   if (curr == NULL) return 0;
 
-  size_t num_edges = 1;
-  int num_remaining_points = 0;
-
-  while (curr != list->last) {
-
-    if (!curr->to_be_removed) ++num_remaining_points;
-    curr = curr->next;
-    num_edges++;
-  }
-  num_remaining_points += (!curr->to_be_removed);
-
-  for (size_t i = 0; i < num_edges; ++i) {
-
+  // find the first point that is not to be removed
+  while(curr->to_be_removed) {
     prev = curr;
     curr = curr->next;
+    if (curr == start) break;
+  };
+
+  // there is no point to remain
+  if (curr->to_be_removed) {
+    reset_point_list(list);
+    return 0;
+  }
+
+  list->start = curr;
+  start = curr;
+  size_t num_remaining_points = 1;
+
+  prev = curr;
+  curr = curr->next;
+
+  while (curr != start) {
 
     if (curr->to_be_removed) {
       prev->next = curr->next;
       curr->next = list->free_elements;
       list->free_elements = curr;
       curr = prev;
-    } else
-      remaining_points = curr;
-  }
+    } else {
+      num_remaining_points++;
+    }
 
-  if ((remaining_points != NULL) &&
-      (remaining_points == remaining_points->next)) {
+    prev = curr;
+    curr = curr->next;
 
-    remaining_points->next = list->free_elements;
-    list->free_elements = remaining_points;
-    remaining_points = NULL;
+  } while (curr != start);
+
+  if (list->start == list->start->next) {
+
+    list->start->next = list->free_elements;
+    list->free_elements = list->start;
+    list->start = NULL;
     num_remaining_points = 0;
   }
-
-  list->last = remaining_points;
-  if (remaining_points != NULL)
-    list->first = remaining_points->next;
-  else
-    list->first = NULL;
 
   return num_remaining_points;
 }
@@ -1361,22 +1342,17 @@ static int remove_points(struct point_list * list) {
 //! returns number of edges/corners
 static size_t remove_zero_length_edges(struct point_list * list) {
 
-  struct point_list_element * curr = list->first;
+  struct point_list_element * curr = list->start;
+  struct point_list_element * start = list->start;
 
   if (curr == NULL) return 0;
 
-  size_t num_edges = 1;
-  size_t temp_num_edges;
-
-  while (curr != list->last) {
-
-    curr = curr->next;
-    num_edges++;
+  if (curr->next == curr) {
+    reset_point_list(list);
+    return 0;
   }
 
-  temp_num_edges = num_edges;
-
-  for (size_t i = 0; i < num_edges; ++i) {
+  do {
 
     // if both points are nearly identical (angle between them is very small)
     if (!curr->to_be_removed &&
@@ -1385,7 +1361,6 @@ static size_t remove_zero_length_edges(struct point_list * list) {
               curr->vec_coords, curr->next->vec_coords),
            SIN_COS_LOW_TOL) <= 0)) {
       curr->to_be_removed = 1;
-      temp_num_edges--;
     } else if (curr->edge_type == LAT_CIRCLE &&
                curr->next->edge_type == LAT_CIRCLE &&
                (fabs(get_angle(atan2(curr->vec_coords[1] ,
@@ -1394,27 +1369,24 @@ static size_t remove_zero_length_edges(struct point_list * list) {
                                      curr->next->next->vec_coords[0]))) <
                 M_PI_2)) {
       curr->next->to_be_removed = 1;
-      temp_num_edges--;
     }
 
     curr = curr->next;
-  }
+  } while (curr != start);
 
-  remove_points(list);
-
-  return temp_num_edges;
+  return remove_points(list);
 }
 
-static void generate_point_list(struct point_list * list,
-                                struct grid_cell cell) {
+static size_t generate_point_list(struct point_list * list,
+                                  struct grid_cell cell) {
 
   reset_point_list(list);
 
-  if (cell.num_corners == 0) return;
+  if (cell.num_corners == 0) return 0;
 
   struct point_list_element * curr = get_free_point_list_element(list);
 
-  list->first = curr;
+  list->start = curr;
   curr->vec_coords[0] = cell.coordinates_xyz[0+0*3];
   curr->vec_coords[1] = cell.coordinates_xyz[1+0*3];
   curr->vec_coords[2] = cell.coordinates_xyz[2+0*3];
@@ -1431,10 +1403,9 @@ static void generate_point_list(struct point_list * list,
     curr->edge_type = cell.edge_type[i];
   }
 
-  curr->next = list->first;
-  list->last = curr;
+  curr->next = list->start;
 
-  remove_zero_length_edges(list);
+  return remove_zero_length_edges(list);
 }
 
 static struct point_list_element *
@@ -1470,16 +1441,11 @@ static void free_point_list(struct point_list * list) {
 
   struct point_list_element * element;
 
-  if (list->first != NULL) {
+  if (list->start != NULL) {
 
-    list->last->next = NULL;
-
-    while (list->first != NULL) {
-
-      element = list->first;
-      list->first = element->next;
-      free(element);
-    }
+    struct point_list_element * temp = list->free_elements;
+    list->free_elements = list->start->next;
+    list->start->next = temp;
   }
 
   while (list->free_elements != NULL) {
@@ -1489,8 +1455,7 @@ static void free_point_list(struct point_list * list) {
     free(element);
   }
 
-  list->first = NULL;
-  list->last = NULL;
+  list->start = NULL;
   list->free_elements = NULL;
 }
 
@@ -1499,11 +1464,11 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
   double const tol = 1e-6;
 
   if ((num_edges == 2) &&
-      (list->first->edge_type != LAT_CIRCLE) &&
-      (list->last->edge_type != LAT_CIRCLE))
+      !((list->start->edge_type == LAT_CIRCLE) ^
+        (list->start->next->edge_type == LAT_CIRCLE)))
     return 1;
 
-  struct point_list_element * curr = list->first;
+  struct point_list_element * curr = list->start;
 
   for (size_t i = 0; i < num_edges; ++i) {
 
@@ -1564,7 +1529,7 @@ static void generate_overlap_cell(struct point_list * list,
   }
   cell->num_corners = num_edges;
 
-  struct point_list_element * curr = list->first;
+  struct point_list_element * curr = list->start;
 
   for (size_t i = 0; i < num_edges; ++i) {
 
