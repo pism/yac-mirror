@@ -662,6 +662,18 @@ void generate_transient_src(struct transient * transient) {
 
           }
 
+          if ( ( order == 2 ) && (normalisation != CONSERV_DESTAREA) )
+            yac_internal_abort_message(
+              "ERROR: 2nd order conservative remapping can only be used "
+              "in combination with normalisation CONSERV_DESTAREA.\n"
+              "Check your coupling configuration xml file!", __FILE__, __LINE__);
+
+          if ( ( order == 2 ) && (partial_cov == 1) )
+            yac_internal_abort_message(
+              "ERROR: 2nd order conservative remapping is in conflict "
+              "with partial_coverage.\n"
+              "Check your coupling configuration xml file!", __FILE__, __LINE__);
+
           yac_xml_free_xml_string(normalisation_str);
         }
 
