@@ -46,9 +46,9 @@
 
 #include "tests.h"
 #include "read_icon_grid.h"
-#include "vtk_output.h"
 #include "grid.h"
 #include "geometry.h"
+#include "grid2vtk.h"
 
 #ifdef HAVE_C_NETCDF
 #include <netcdf.h>

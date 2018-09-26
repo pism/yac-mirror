@@ -8,7 +8,8 @@ libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	      \
                       read_fesom_grid.c read_fesom_grid.h	    \
                       read_cube_csv_grid.c read_cube_csv_grid.h	    \
                       generate_cubed_sphere.c generate_cubed_sphere.h	    \
-                      vtk_output.c vtk_output.h
+                      vtk_output.c vtk_output.h \
+                      grid2vtk.c grid2vtk.h
 
 noinst_PROGRAMS = weights2vtk.x
 
