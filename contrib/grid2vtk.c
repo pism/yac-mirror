@@ -40,6 +40,7 @@
 #include "grid2vtk.h"
 #include "vtk_output.h"
 #include "geometry.h"
+#include "ensure_array_size.h"
 
 static void
 get_grid_xyz_coordinates(struct grid * grid, double * points) {
@@ -193,6 +194,128 @@ void yac_write_grid_to_file(struct grid * grid, char * name) {
 
   free(filename);
   free(cell_type);
+  free(cell_data);
+  free(num_points_per_cell);
+  free(points);
+}
+
+static void get_edge_points(
+  double * a, double * b, enum yac_edge_type edge_type, double (**points)[3],
+  size_t * points_array_size, size_t * num_points, size_t num_points_per_edge) {
+
+  double edge_length = get_vector_angle(a, b);
+
+  if (edge_length <= yac_angle_tol) {
+
+    ENSURE_ARRAY_SIZE(
+      *points, *points_array_size, *num_points + 1);
+
+    (*points)[*num_points][0] = a[0];
+    (*points)[*num_points][1] = a[1];
+    (*points)[*num_points][2] = a[2];
+
+    *num_points += 1;
+
+    return;
+  }
+
+  ENSURE_ARRAY_SIZE(
+    *points, *points_array_size, *num_points + num_points_per_edge);
+
+  if (edge_type == LAT_CIRCLE) {
+
+    double a_lon, b_lon, lat;
+    XYZtoLL(a, &a_lon, &lat);
+    XYZtoLL(b, &b_lon, &lat);
+
+    double d_lon_angle = get_angle(b_lon, a_lon) / (double)num_points_per_edge;
+
+    for (size_t i = 0, offset = *num_points; i < num_points_per_edge;
+         ++i, ++offset)
+      LLtoXYZ(a_lon + d_lon_angle * (double)i, lat, (*points)[offset]);
+
+  } else {
+
+    double rotation_axis[3];
+    crossproduct_d(a, b, rotation_axis);
+    normalise_vector(rotation_axis);
+
+    double d_angle = edge_length / (double)num_points_per_edge;
+
+    for (size_t i = 0, offset = *num_points; i < num_points_per_edge;
+         ++i, ++offset)
+      rotate_vector(rotation_axis, d_angle * (double)i, a, (*points)[offset]);
+  }
+
+  *num_points += num_points_per_edge;
+}
+
+void yac_write_grid_cells_to_file(
+  struct grid_cell * cells, size_t num_cells, char * name,
+  size_t num_points_per_edge) {
+
+  if (num_cells == 0) return;
+
+  unsigned * num_points_per_cell =
+    malloc(num_cells * sizeof(*num_points_per_cell));
+
+  //-------------------------------------
+  // get the points for all cells
+  //-------------------------------------
+
+  double (*points)[3] = NULL;
+  size_t points_array_size = 0;
+  size_t num_points = 0;
+
+  for (size_t i = 0; i < num_cells; ++i) {
+
+    struct grid_cell * curr_cell = cells + i;
+    size_t num_edges = (size_t)(curr_cell->num_corners);
+
+    size_t prev_num_points = num_points;
+
+    // for all edges of the current cell
+    for (size_t j = 0; j < num_edges; ++j)
+      get_edge_points(curr_cell->coordinates_xyz + 3 * j,
+                      curr_cell->coordinates_xyz + 3 * ((j + 1) % num_edges),
+                      curr_cell->edge_type[j], &points, &points_array_size,
+                      &num_points, num_points_per_edge);
+
+    // get the number of points for the current cell
+    num_points_per_cell[i] = num_points - prev_num_points;
+  }
+
+  //------------------------------------
+  // generate cell data for the vtk file
+  //------------------------------------
+
+  unsigned * cell_data = malloc(num_points * sizeof(*cell_data));
+
+  // write the cell data for the great circle
+  for (size_t i = 0; i < num_points; ++i) cell_data[i] = (unsigned)i;
+
+  //------------------------------------
+  // generate the file name
+  //------------------------------------
+
+  char * filename = calloc((strlen(name) + 5), sizeof(*filename));
+  strcpy(filename, name);
+  strcat(filename, ".vtk");
+
+  //------------------------------------
+  // generate the actual vtk file
+  //------------------------------------
+
+  VTK_FILE * file = vtk_open(filename, "grid data");
+  vtk_write_point_data(file, &(points[0][0]), (unsigned)num_points);
+  vtk_write_cell_data(file, cell_data, num_points_per_cell, (unsigned)num_cells);
+  vtk_close(file);
+
+  //------------------------------------
+  // some final cleanup
+  //------------------------------------
+
+  free(filename);
   free(cell_data);
   free(num_points_per_cell);
   free(points);

@@ -200,6 +200,7 @@ test_angle_x_SOURCES = test_angle.c tests.c tests.h
 test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c tests.h
 
 test_clipping_x_SOURCES = test_clipping.c tests.c tests.h
+test_clipping_x_LDADD = ../contrib/libgridio.a $(LDADD)
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c tests.h
 
