@@ -658,9 +658,8 @@ void generate_transient_src(struct transient * transient) {
           } else if (!(!strcmp(normalisation_str, "destarea") ||
                        !strcmp(normalisation_str, "DESTAREA"))) {
 
-            yac_internal_abort_message(
-              "ERROR: invalid value for conservative remapping XML parameter "
-              "normalisation", __FILE__, __LINE__);
+            normalisation = CONSERV_DESTAREA;
+
           }
 
           yac_xml_free_xml_string(normalisation_str);
