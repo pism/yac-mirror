@@ -799,8 +799,6 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
           switch (tgt_points[i].point->edge_type) {
 
-            double * temp_intersection;
-
             case (LON_CIRCLE) :
             case (GREAT_CIRCLE) :
               if (fabs(dotproduct(src_edge_coords[0], tgt_edge_norm_vec)) <
