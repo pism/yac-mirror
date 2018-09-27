@@ -77,6 +77,19 @@ The question is now:
   - is there a method to overcome this problem (maybe by increasing the patch
     size, which would significantly increase computation time)?
 
-\section esmf Comparison with ESMF
+\section esmf Patch Recovery in ESMF
+
+The algorithm used by ESMF slightly differs from YAC. Instead of evaluating the
+patches at the target point directly associated to the target cell, they do the
+evaluation for all corners of the target cells and use the average of the corner
+values. This method smoothes out the results so that the issue observed in YAC
+does not occure.
+
+\section solution Solution for Patch Recovery issue
+
+To overcome the issue with the YAC implementation of Patch Recovery, we
+implented a new interpolation method based on cubic spherical Bernstein-Bezier
+patches (see \ref interpolation_method_hcsbb.h). This new interpolation method
+has better properties than Patch Recovery.
 
 */
