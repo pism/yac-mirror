@@ -829,6 +829,112 @@ int main (void) {
     }
   }
 
+  { // case extracted from ICON example, which requires a high accuracy in the
+    // area computation
+    struct grid_cell cells[] = {{.coordinates_x = (double[]){-151.1489316535362661*rad,
+                                                             -151.7087167856307133*rad,
+                                                             -150.6174180645230933*rad},
+                                 .coordinates_y = (double[]){  10.6333746562670566*rad,
+                                                               11.5836995038666437*rad,
+                                                               11.6243355661022782*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-152.8132296086113513*rad,
+                                                             -153.8786613849353557*rad,
+                                                             -151.6929566531634066*rad},
+                                 .coordinates_y = (double[]){ 13.4512385235805798*rad,
+                                                              11.4650630285209161*rad,
+                                                              11.5568484830228009*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-152.8132296086113513*rad,
+                                                             -151.6929566531634066*rad,
+                                                             -150.6265735326831532*rad},
+                                 .coordinates_y = (double[]){ 13.4512385235805798*rad,
+                                                              11.5568484830228009*rad,
+                                                              13.5446528932721275*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-153.8786613849353557*rad,
+                                                             -151.6929566531634066*rad,
+                                                             -152.7627337461449031*rad},
+                                 .coordinates_y = (double[]){ 11.4650630285209161*rad,
+                                                              11.5568484830228009*rad,
+                                                               9.5827293336264265*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
+                                                             -152.7627337461449031*rad,
+                                                             -150.5840076321059371*rad},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
+                                                               9.5827293336264265*rad,
+                                                               9.6520960946755832*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
+                                                             -150.6265735326831532*rad,
+                                                             -149.5139953075027108*rad},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
+                                                              13.5446528932721275*rad,
+                                                              11.6284420125700851*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3},
+                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
+                                                             -149.5139953075027108*rad,
+                                                             -150.5840076321059371*rad},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
+                                                              11.6284420125700851*rad,
+                                                               9.6520960946755832*rad},
+                                 .coordinates_xyz = (double[3*3]){-1},
+                                 .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE,
+                                                                     GREAT_CIRCLE},
+                                 .num_corners = 3}};
+    size_t num_cells = sizeof(cells) / sizeof(cells[0]);
+
+    for (size_t i = 0; i < num_cells; ++i)
+      for (size_t j = 0; j < cells[i].num_corners; ++j)
+        LLtoXYZ(cells[i].coordinates_x[j], cells[i].coordinates_y[j],
+                cells[i].coordinates_xyz + 3 * j);
+
+    struct grid_cell overlap_cells[sizeof(cells) / sizeof(cells[0]) - 1];
+    for (size_t i = 0; i < num_cells-1; ++i)
+      yac_init_grid_cell(&overlap_cells[i]);
+
+    yac_cell_clipping(num_cells - 1, &cells[1], cells[0], &overlap_cells[0]);
+
+    double tgt_area = yac_huiliers_area(cells[0]);
+    double area_tol = tgt_area * 1e-8;
+    double diff_area = tgt_area;
+
+    for (size_t i = 0; i < num_cells-1; ++i)
+      diff_area -= yac_huiliers_area(overlap_cells[i]);
+
+    if (fabs(diff_area) > area_tol)
+      PUT_ERR("yac_huiliers_area is too inaccurate");
+
+    for (size_t i = 0; i < num_cells-1; ++i)
+      yac_free_grid_cell(&overlap_cells[i]);
+  }
+
   return TEST_EXIT_CODE;
 }
 

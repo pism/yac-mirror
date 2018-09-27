@@ -287,12 +287,12 @@ double yac_girards_area ( struct grid_cell cell  ) {
 static inline struct sin_cos_angle
 tri_area_quarter_angle(struct sin_cos_angle angle) {
 
-  // the angle passed to this routine is between in the range [0;PI/2]
+  // the angle passed to this routine should be in the range [0;3*PI/4],
   // in case the angle is outside this, we have to assume that this is due to
-  // numerical inaccuracy
+  // numerical inaccuracy or
+  // tri_area was called for a too big triangle...has to be really big...
 
-  if ((fabs(angle.sin) < yac_angle_tol) && (angle.cos > 0.0))
-    return SIN_COS_ZERO;
+  if (compare_angles(angle, SIN_COS_7_M_PI_4) >= 0) return SIN_COS_ZERO;
   else return quarter_angle(angle);
 }
 

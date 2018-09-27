@@ -61,11 +61,16 @@
 
 #define SIN_COS_M_PI_2 ((struct sin_cos_angle){.sin = 1.0, .cos = 0.0}) /* PI/2 */
 #define SIN_COS_M_PI ((struct sin_cos_angle){.sin = 0.0, .cos = -1.0}) /* PI */
+#define SIN_COS_7_M_PI_4 \
+  ((struct sin_cos_angle){.sin = -0.707106781186547524401, \
+                          .cos = +0.707106781186547524401}) /* (7 * PI)/4 */
 #define SIN_COS_ZERO ((struct sin_cos_angle){.sin = 0.0, .cos = 1.0}) /* 0.0 */
 #define SIN_COS_TOL \
-  ((struct sin_cos_angle){.sin = yac_angle_tol, .cos = yac_cos_angle_tol}) /* yac_angle_tol */
+  ((struct sin_cos_angle){.sin = yac_angle_tol, \
+                          .cos = yac_cos_angle_tol}) /* yac_angle_tol */
 #define SIN_COS_LOW_TOL \
-  ((struct sin_cos_angle){.sin = yac_angle_low_tol, .cos = yac_cos_angle_low_tol}) /* yac_angle_low_tol */
+  ((struct sin_cos_angle){.sin = yac_angle_low_tol, \
+                          .cos = yac_cos_angle_low_tol}) /* yac_angle_low_tol */
 
 extern const double yac_angle_tol;
 extern const double yac_cos_angle_tol;
