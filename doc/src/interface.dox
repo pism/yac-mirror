@@ -253,7 +253,7 @@ Next, the subdomains have to be grouped together to form the local domain
 In order to mask out a certain set of points or cells two subroutine
 calls are available. The mask should have the same size as the number
 of points of cells and thus flag each point or cell as either
-.true. ( 1 ) or .false. ( 0 ) with the implication that only "true"
+.true. ( 0 ) or .false. ( 1 ) with the implication that only "true"
 points or cells are considered.
 
 \code
