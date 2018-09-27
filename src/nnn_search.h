@@ -136,7 +136,7 @@ void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
 /**
  * frees all memory associated to an array of request_point's
  * @param[in] request_points request_points to be freed
- * @param[in] num_point      number of request points
+ * @param[in] num_points     number of request points
  *
  * \remark the user still needs to free the request_points pointer after calling
  * this routine

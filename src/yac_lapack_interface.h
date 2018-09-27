@@ -8,12 +8,12 @@
  * are provided here to give access to CBLAS/ATLAS and the original LAPACK Fortran
  * functions via cfortran.h.
  *
- * - \ref dgels.f
- * - \ref dgesv.f
- * - \ref dgetrf.f
- * - \ref dgetri.f
- * - \ref dsytrf.f
- * - \ref dsytri.f
+ * - lapack/dgels.f
+ * - lapack/dgesv.f
+ * - lapack/dgetrf.f
+ * - lapack/dgetri.f
+ * - lapack/dsytrf.f
+ * - lapack/dsytri.f
  *
  * @copyright Copyright  (C)  2017 Moritz Hanke <hanke@dkrz.de>
  *                                 Rene Redler <rene.redler@mpimet.mpg.de>

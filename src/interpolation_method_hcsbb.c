@@ -2081,8 +2081,6 @@ static void compute_edge_coefficients(
       curr_vertex_d_data[1]->coordinate_xyz[2] -
       curr_vertex_d_data[0]->coordinate_xyz[2]};
 
-    //! \TODO: check order of arguments
-
     // c_210 and c_120
     for (size_t j = 0; j < 2; ++j) {
 
