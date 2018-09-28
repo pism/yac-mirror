@@ -2877,7 +2877,7 @@ int main (void) {
         double * remote_data[NUM_SRC][1];
         double * subdomain_in_data[NUM_SRC][1];
         double ** in_data[NUM_SRC][2];
-        double send_buffer[NUM_SRC][2];
+        double send_buffer[NUM_SRC][4];
 
         for (int i = 0; i < NUM_SRC; ++i) {
           for (unsigned j = 0; j < ref_num_requested_points[i]; ++j)
