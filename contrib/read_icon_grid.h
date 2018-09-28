@@ -22,8 +22,8 @@ struct grid * read_icon_grid(char * filename);
  * reads in an icon grid netcdf file and return the grid information in
  * a format that is supported by the YAC user interface.
  * @param[in]  filename              name of the icon grid netcdf file
- * @param[out] nbr_vertices          number of vertices in the grid
- * @param[out] nbr_cells             number of cells in the grid
+ * @param[out] num_vertices          number of vertices in the grid
+ * @param[out] num_cells             number of cells in the grid
  * @param[out] num_vertices_per_cell number of vertices per cell
  * @param[out] cell_to_vertex        vertex indices for each cell
  * @param[out] x_vertices            longitudes of vertices
@@ -32,11 +32,44 @@ struct grid * read_icon_grid(char * filename);
  * @param[out] y_cells               latitudes of cell center
  * @param[out] cell_mask             mask for cells
  */
-void read_icon_grid_information(const char * filename, int * nbr_vertices,
-                                int * nbr_cells, int ** num_vertices_per_cell,
+void read_icon_grid_information(const char * filename, int * num_vertices,
+                                int * num_cells, int ** num_vertices_per_cell,
                                 int ** cell_to_vertex, double ** x_vertices,
                                 double ** y_vertices, double ** x_cells,
                                 double ** y_cells, int ** cell_mask);
+
+
+
+/**
+ * reads in an icon grid netcdf file and return the grid information in
+ * a format that is supported by the YAC user interface.
+ * @param[in]  filename              name of the icon grid netcdf file
+ * @param[out] num_vertices          number of vertices in the grid
+ * @param[out] num_cells             number of cells in the grid
+ * @param[out] num_vertices_per_cell number of vertices per cell
+ * @param[out] cell_to_vertex        vertex indices for each cell
+ * @param[out] x_vertices            longitudes of vertices
+ * @param[out] y_vertices            latitudes of vertices
+ * @param[out] x_cells               longitudes of cell center
+ * @param[out] y_cells               latitudes of cell center
+ * @param[out] global_cell_id        global cell IDs
+ * @param[out] cell_mask             mask for cells
+ * @param[out] global_cell_id_rank   ranks of global cell IDs
+ * @param[out] global_corner_id      global corner IDs
+ * @param[out] global_corner_id_rank ranks of global corner IDs
+ * @param[out] rank                  local MPI rank
+ * @param[out] size                  number of MPI ranks
+ */
+void read_part_icon_grid_information(const char * filename, int * num_vertices,
+                                     int * num_cells, int ** num_vertices_per_cell,
+                                     int ** cell_to_vertex, double ** x_vertices,
+                                     double ** y_vertices, double ** x_cells,
+                                     double ** y_cells, int ** global_cell_id,
+                                     int ** cell_mask,
+                                     int ** global_cell_id_rank, int ** global_corner_id,
+                                     int ** global_corner_id_rank, int rank, int size);
+
+#ifdef USE_MPI
 
 /**
  * reads in an icon grid netcdf file and return the grid information in
@@ -45,9 +78,9 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
  * @param[in]  filename              name of the icon grid netcdf file
  * @param[in]  comm                  MPI communicator containing all proceses
  *                                   that will get a part of the grid
- * @param[out] nbr_vertices          number of vertices in the local part of the
+ * @param[out] num_vertices          number of vertices in the local part of the
  *                                   grid
- * @param[out] nbr_cells             number of cells in the local part of the
+ * @param[out] num_cells             number of cells in the local part of the
  *                                   grid
  * @param[out] num_vertices_per_cell number of vertices per cell
  * @param[out] cell_to_vertex        vertex indices for each cell
@@ -68,9 +101,9 @@ void read_icon_grid_information(const char * filename, int * nbr_vertices,
  *                                   part of the file
  * @remark in case (io_proc_step >= comm_size) => io_proc_step = sqrt(comm_size)
  */
-#ifdef USE_MPI
+
 void read_icon_grid_information_parallel(
-  const char * filename, MPI_Comm comm, int * nbr_vertices, int * nbr_cells,
+  const char * filename, MPI_Comm comm, int * num_vertices, int * num_cells,
   int ** num_vertices_per_cell, int ** cell_to_vertex, int ** global_cell_ids,
   int ** cell_owner, int ** global_vertex_ids, int ** vertex_owner,
   double ** x_vertices, double ** y_vertices, double ** x_cells,

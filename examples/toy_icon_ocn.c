@@ -34,7 +34,8 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-#undef TOY_SETTING
+#define TOY_SETTING
+#define VERBOSE
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -60,15 +61,6 @@
 /* For simplicity we define the same 4 fields that are in the xml file */
 
 #include "toy_common.h"
-
-void read_part_icon_grid_information(const char * filename, int * num_vertices,
-                                     int * num_cells, int ** num_vertices_per_cell,
-                                     int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, double ** x_cells,
-                                     double ** y_cells, int ** global_cell_id,
-                                     int ** cell_mask,
-                                     int ** global_cell_id_rank, int ** global_corner_id,
-                                     int ** global_corner_id_rank, int rank, int size);
 
 int main (int argc, char *argv[]) {
 
@@ -133,8 +125,8 @@ int main (int argc, char *argv[]) {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  // char * filename = "iconR2B03-grid.nc";
-  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "icon_grid_0020_R02B05_O.nc";
+  // char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   if ( argc > 1 ) filename = argv[1];
   printf ( "ocean input grid file: %s\n",filename );
@@ -220,9 +212,6 @@ int main (int argc, char *argv[]) {
         cell_mask_own[i] = 0;
   }
 
-  // overwrite !!!!!
-  // for ( int i = 0; i < num_cells; ++i ) cell_mask_own[i] = 0;
-
   yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
 
   /* Field definition for the first component (toy-icon-ocean) */
@@ -238,19 +227,6 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_field ( fieldName[0], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[0] );
   yac_cdef_field ( fieldName[2], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[2] );
-
-  if ( checksum_mask > 0 ) {
-    for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
-      else cell_mask_own[i] = 1;
-    }
-  }
-  else {
-     for ( int i = 0; i < num_cells; ++i )
-        cell_mask_own[i] = 0;
-  }
-
-  yac_cdef_mask ( cell_mask_own, point_id, &mask_id );
 
   yac_cdef_field ( fieldName[1], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[1] );
   yac_cdef_field ( fieldName[3], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[3] );
@@ -385,6 +361,7 @@ int main (int argc, char *argv[]) {
       domain_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+
       domain_data[0] = cell_in_patch_data;
       yac_cget(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
@@ -468,172 +445,6 @@ int main (int argc, char *argv[]) {
   return EXIT_FAILURE;
 
 #endif // USE_XML2
-}
-
-void read_part_icon_grid_information(const char * filename, int * num_vertices,
-                                     int * num_cells, int ** num_vertices_per_cell,
-                                     int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, double ** x_cells,
-                                     double ** y_cells, int ** global_cell_id,
-                                     int ** cell_mask,
-                                     int ** global_cell_id_rank, int ** global_corner_id,
-                                     int ** global_corner_id_rank, int rank, int size) {
-
-  // read the global grid
-  read_icon_grid_information(filename, num_vertices, num_cells,
-                             num_vertices_per_cell, cell_to_vertex,
-                             x_vertices, y_vertices, x_cells, y_cells, cell_mask);
-
-  // determine local rank
-  int num_cells_per_process = (*num_cells + size - 1)/size;
-  int local_start = rank * num_cells_per_process;
-  int num_local_cells = MIN(num_cells_per_process,
-                            *num_cells - local_start);
-
-  // mask for required vertices and cells
-  int * required_vertices = calloc(*num_vertices, sizeof(*required_vertices));
-  int * required_cells = calloc(*num_cells, sizeof(*required_cells));
-
-  int offset = 0;
-  for (int i = 0; i < local_start; ++i)
-    offset += (*num_vertices_per_cell)[i];
-
-  // mark all local cells and their vertices as required
-  for (int i = local_start; i < local_start + num_local_cells; ++i) {
-
-    required_cells[i] = 1;
-    for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
-      required_vertices[(*cell_to_vertex)[offset+j]] = 1;
-
-    offset += (*num_vertices_per_cell)[i];
-  }
-
-  // mask for halo cells
-  int * cell_is_on_rank = malloc(*num_cells * sizeof(*cell_is_on_rank));
-
-  // mark all halo cells as required and generate cell_is_on_rank
-  offset = 0;
-  for (int i = 0; i < *num_cells; ++i) {
-
-    if (!required_cells[i]) {
-
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
-
-        if (required_vertices[(*cell_to_vertex)[offset+j]]) {
-
-          required_cells[i] = 1;
-          cell_is_on_rank[i] = i / num_cells_per_process;
-          break;
-        }
-      }
-
-    } else {
-      cell_is_on_rank[i] = -1;
-    }
-
-    offset += (*num_vertices_per_cell)[i];
-  }
-
-  // mask for halo vertices
-  int * vertex_is_on_rank = malloc(*num_vertices * sizeof(*vertex_is_on_rank));
-
-  // mark all halo vertices as required and generate vertex_is_on_rank
-  offset = 0;
-  for (int i = 0; i < *num_vertices; ++i)
-    if (required_vertices[i])
-      vertex_is_on_rank[i] = -1;
-  for (int i = 0; i < *num_cells; ++i) {
-
-    if (required_cells[i] && cell_is_on_rank[i] != -1) {
-
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
-
-        if (!required_vertices[(*cell_to_vertex)[offset+j]]) {
-
-          required_vertices[(*cell_to_vertex)[offset+j]] = 1;
-          vertex_is_on_rank[(*cell_to_vertex)[offset+j]] = cell_is_on_rank[i];
-        }
-      }
-    }
-
-    offset += (*num_vertices_per_cell)[i];
-  }
-
-  // count the number of cells and vertices
-  int part_num_vertices = 0;
-  int part_num_cells = 0;
-  for (int i = 0; i < *num_vertices; ++i)
-    if (required_vertices[i])
-      part_num_vertices++;
-  for (int i = 0; i < *num_cells; ++i)
-    if(required_cells[i])
-      part_num_cells++;
-
-  *global_cell_id = malloc(part_num_cells * sizeof(**global_cell_id));
-  *global_cell_id_rank = malloc(part_num_cells * sizeof(**global_cell_id_rank));
-  *global_corner_id = malloc(part_num_vertices * sizeof(**global_corner_id));
-  *global_corner_id_rank = malloc(part_num_vertices * sizeof(**global_corner_id_rank));
-
-  // generate final vertex data
-  part_num_vertices = 0;
-  int * global_to_local_vertex = malloc(*num_vertices * sizeof(*global_to_local_vertex));
-  for (int i = 0; i < *num_vertices; ++i) {
-
-    if (required_vertices[i]) {
-
-      (*global_corner_id)[part_num_vertices] = i;
-      (*global_corner_id_rank)[part_num_vertices] = vertex_is_on_rank[i];
-      (*x_vertices)[part_num_vertices] = (*x_vertices)[i];
-      (*y_vertices)[part_num_vertices] = (*y_vertices)[i];
-      global_to_local_vertex[i] = part_num_vertices;
-      part_num_vertices++;
-    }
-  }
-
-  *x_vertices = realloc(*x_vertices, part_num_vertices * sizeof(**x_vertices));
-  *y_vertices = realloc(*y_vertices, part_num_vertices * sizeof(**y_vertices));
-  free(vertex_is_on_rank);
-  *num_vertices = part_num_vertices;
-  free(required_vertices);
-
-  // generate final cell data
-  int num_cell_vertex_dependencies = 0;
-  part_num_cells = 0;
-  offset = 0;
-  for (int i = 0; i < *num_cells; ++i) {
-
-    if (required_cells[i]) {
-
-      (*global_cell_id)[part_num_cells] = i;
-      (*global_cell_id_rank)[part_num_cells] = cell_is_on_rank[i];
-      (*x_cells)[part_num_cells] = (*x_cells)[i];
-      (*y_cells)[part_num_cells] = (*y_cells)[i];
-      (*cell_mask)[part_num_cells] = (*cell_mask)[i];
-
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
-        (*cell_to_vertex)[num_cell_vertex_dependencies++] =
-          global_to_local_vertex[(*cell_to_vertex)[offset+j]];
-
-      (*num_vertices_per_cell)[part_num_cells] = (*num_vertices_per_cell)[i];
-
-      part_num_cells++;
-    }
-
-    offset += (*num_vertices_per_cell)[i];
-  }
-
-  *x_cells   = realloc(*x_cells, part_num_cells * sizeof(**x_cells));
-  *y_cells   = realloc(*y_cells, part_num_cells * sizeof(**y_cells));
-  *cell_mask = realloc(*cell_mask, part_num_cells * sizeof(**cell_mask));
-
-  *num_vertices_per_cell = realloc(*num_vertices_per_cell, part_num_cells *
-                                   sizeof(**num_vertices_per_cell));
-  *cell_to_vertex = realloc(*cell_to_vertex, num_cell_vertex_dependencies *
-                            sizeof(**cell_to_vertex));
-  free(cell_is_on_rank);
-  *num_cells = part_num_cells;
-  free(required_cells);
-  free(global_to_local_vertex);
 }
 
 #else
