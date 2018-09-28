@@ -1,14 +1,15 @@
 noinst_LIBRARIES = libgridio.a
 
-libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	      \
-                      read_icon_data.c read_icon_data.h       \
-                      read_woa_data.c read_woa_data.h 	      \
-                      read_fortran_data.c read_fortran_data.h	\
-                      read_mpiom_grid.c read_mpiom_grid.h	    \
-                      read_fesom_grid.c read_fesom_grid.h	    \
-                      read_cube_csv_grid.c read_cube_csv_grid.h	    \
-                      generate_cubed_sphere.c generate_cubed_sphere.h	    \
-                      vtk_output.c vtk_output.h \
+libgridio_a_SOURCES = read_icon_grid.c read_icon_grid.h	              \
+                      read_icon_data.c read_icon_data.h               \
+                      read_woa_data.c read_woa_data.h 	              \
+                      read_fortran_data.c read_fortran_data.h	      \
+                      read_mpiom_grid.c read_mpiom_grid.h	      \
+                      read_fesom_grid.c read_fesom_grid.h	      \
+                      read_cube_csv_grid.c read_cube_csv_grid.h	      \
+                      generate_cubed_sphere.c generate_cubed_sphere.h \
+                      generate_reg2d.c generate_reg2d.h               \
+                      vtk_output.c vtk_output.h                       \
                       grid2vtk.c grid2vtk.h
 
 noinst_PROGRAMS = weights2vtk.x

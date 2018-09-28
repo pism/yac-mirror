@@ -44,10 +44,9 @@
 #include "config_xml.h"
 #include "fields.h"
 #include "yac_interface.h"
+#include "generate_reg2d.h"
 
 char * fieldName;
-
-void compute_reg2d_decomp ( int num_points[2], int total_nbr_procs, int * nbr_procs );
 
 void set_grid_size ( int truncation, int * NUM_CELLS_X, int * NUM_CELLS_Y );
 
@@ -135,7 +134,7 @@ int main () {
   int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
   int nbr_procs[2];
 
-  compute_reg2d_decomp(total_nbr_cells, size, nbr_procs);
+  generate_reg2d_decomp(total_nbr_cells, size, nbr_procs);
 
   int block_pos[2];
   int block_size[2];
@@ -240,43 +239,6 @@ int main () {
 
   return EXIT_SUCCESS;
 
-}
-
-/* ----------------------------------------------------------------------- */
-
-void compute_reg2d_decomp ( int num_points[2],
-                            int total_nbr_procs,
-                            int * nbr_procs) {
-
-  int flag = num_points[0] > num_points[1];
-  float ratio = (flag)?((float)(num_points[0]) / (float)(num_points[1])) :
-                ((float)(num_points[1]) / (float)(num_points[1]));
-
-  int prev_nbr_procs[2];
-  float curr_proc_ratio, prev_proc_ratio;
-
-  prev_nbr_procs[!flag] = total_nbr_procs;
-  prev_nbr_procs[flag] = 1;
-
-  prev_proc_ratio = total_nbr_procs;
-  curr_proc_ratio = total_nbr_procs;
-
-  for (int i = total_nbr_procs-1; i > 0; --i) {
-
-    if (total_nbr_procs%i == 0) {
-
-      curr_proc_ratio = (float)(i) / (float)(total_nbr_procs/i);
-
-      if (fabs(ratio - curr_proc_ratio) < fabs(ratio - prev_proc_ratio)) {
-        prev_nbr_procs[!flag] = i;
-        prev_nbr_procs[flag] = total_nbr_procs/i;
-        prev_proc_ratio = curr_proc_ratio;
-      }
-    }
-  }
-
-  nbr_procs[0] = prev_nbr_procs[0];
-  nbr_procs[1] = prev_nbr_procs[1];
 }
 
 /* ----------------------------------------------------------------------- */
