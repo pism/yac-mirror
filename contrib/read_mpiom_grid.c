@@ -372,9 +372,6 @@ struct grid * read_mpiom_grid(char * filename) {
                         (unsigned*)num_vertices_per_cell,
                         (unsigned*)cell_to_vertex);
 
-   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                                cell_to_vertex_dep_list);
-
    struct grid * tmp_grid =
       yac_unstruct_grid_new(
          x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
@@ -715,8 +712,6 @@ static void get_mpiom_cell_mask ( int ncid,
          else temp_cell_mask[i] = 1;
       }
     }
-
-    *cell_mask = (int * ) malloc ( *nbr_cells * sizeof ( int ) );
 
     *cell_mask = (int*) (temp_cell_mask);
 
