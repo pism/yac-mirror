@@ -46,6 +46,134 @@ void remove_duplicated_cells ( void * temp_cell_lon, void * temp_cell_lat,
 
 static void handle_error(int status);
 
+void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
+                                 int * nbr_cells, int ** num_vertices_per_cell,
+                                 int ** cell_to_vertex, double ** x_vertices,
+                                 double ** y_vertices, double ** x_cells,
+                                 double ** y_cells, int ** cell_mask) {
+
+   int ncid;
+
+   /* Open file */
+
+   open_mpiom_file ( &ncid, filename );
+
+   /* Get vertex longitudes and latitudes of cells and
+   relations between vertices and cells*/
+
+   {
+      void * temp_vertex_lon;
+      void * temp_vertex_lat;
+      size_t temp_nbr_vertices;
+      int vertex_type;
+
+      get_mpiom_vertices (ncid, &vertex_type, &temp_vertex_lon,
+                          &temp_vertex_lat, &temp_nbr_vertices);
+
+      *nbr_cells = temp_nbr_vertices / 4;
+
+      int * old_to_new_id = malloc(temp_nbr_vertices * sizeof(*old_to_new_id));
+
+      remove_duplicated_vertices(temp_vertex_lon, temp_vertex_lat,
+                                 &temp_nbr_vertices, old_to_new_id,
+                                 vertex_type);
+
+      *nbr_vertices = temp_nbr_vertices;
+
+      if (vertex_type == NC_FLOAT) {
+
+         *x_vertices = malloc(temp_nbr_vertices * sizeof(**x_vertices));
+         *y_vertices = malloc(temp_nbr_vertices * sizeof(**y_vertices));
+
+         for (int i = 0; i < temp_nbr_vertices; ++i) {
+
+            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i];
+            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i];
+         }
+         free(temp_vertex_lon);
+         free(temp_vertex_lat);
+      } else {
+         *x_vertices = realloc(temp_vertex_lon,
+               temp_nbr_vertices * sizeof(double));
+         *y_vertices = realloc(temp_vertex_lat,
+               temp_nbr_vertices * sizeof(double));
+      }
+
+      *num_vertices_per_cell = malloc(*nbr_cells * sizeof(**num_vertices_per_cell));
+      for (int i = 0; i < *nbr_cells; ++i)
+         (*num_vertices_per_cell)[i] = 4;
+
+      *cell_to_vertex = malloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
+
+      // Unfortunately the data is only available in Fortran order
+      for (int i = 0; i < *nbr_cells; ++i) {
+
+         (*cell_to_vertex)[4*i+0] = old_to_new_id[4*i+0];
+         (*cell_to_vertex)[4*i+1] = old_to_new_id[4*i+1];
+         (*cell_to_vertex)[4*i+2] = old_to_new_id[4*i+2];
+         (*cell_to_vertex)[4*i+3] = old_to_new_id[4*i+3];
+      }
+
+      free(old_to_new_id);
+
+   }
+
+   {
+      /* Get longitudes and latitudes of cell center points */
+
+      void * temp_cell_lon;
+      void * temp_cell_lat;
+      int *  temp_cell_mask;
+
+      size_t temp_nbr_cells;
+      size_t temp_nbr_masks;
+
+      int cell_type;
+      int mask_type;
+
+      get_mpiom_cell_center (ncid, &cell_type, &temp_cell_lon,
+                             &temp_cell_lat, &temp_nbr_cells);
+
+      get_mpiom_cell_mask (ncid, &mask_type, &temp_cell_mask,
+                           &temp_nbr_masks);
+
+      if ( temp_nbr_cells != temp_nbr_masks ) exit(EXIT_FAILURE);
+
+      int * old_to_new_id = malloc(temp_nbr_cells * sizeof(*old_to_new_id));
+
+      remove_duplicated_cells(temp_cell_lon, temp_cell_lat, temp_cell_mask,
+                              &temp_nbr_cells, old_to_new_id,
+                              cell_type);
+
+      *nbr_cells = temp_nbr_cells;
+
+      if (cell_type == NC_FLOAT) {
+
+         *x_cells = malloc(temp_nbr_cells * sizeof(**x_cells));
+         *y_cells = malloc(temp_nbr_cells * sizeof(**y_cells));
+
+         for (int i = 0; i < temp_nbr_cells; ++i) {
+
+            (*x_cells)[i] = ((float*)temp_cell_lon)[i];
+            (*y_cells)[i] = ((float*)temp_cell_lat)[i];
+         }
+         free(temp_cell_lon);
+         free(temp_cell_lat);
+      } else {
+         *x_cells = realloc(temp_cell_lon,
+               temp_nbr_cells * sizeof(double));
+         *y_cells = realloc(temp_cell_lat,
+               temp_nbr_cells * sizeof(double));
+      }
+
+      *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
+
+      free(old_to_new_id);
+
+   }
+   close_mpiom_file ( ncid );
+}
+
 void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
                                       int * num_cells, int ** num_vertices_per_cell,
                                       int ** cell_to_vertex, double ** x_vertices,
@@ -214,131 +342,6 @@ void read_part_mpiom_grid_information(const char * filename, int * num_vertices,
   free(global_to_local_vertex);
 }
 
-void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
-                                 int * nbr_cells, int ** num_vertices_per_cell,
-                                 int ** cell_to_vertex, double ** x_vertices,
-                                 double ** y_vertices, double ** x_cells,
-                                 double ** y_cells, int ** cell_mask) {
-
-   int ncid;
-
-   /* Open file */
-
-   open_mpiom_file ( &ncid, filename );
-
-   /* Get vertex longitudes and latitudes of cells and
-   relations between vertices and cells*/
-
-   {
-      void * temp_vertex_lon;
-      void * temp_vertex_lat;
-      size_t temp_nbr_vertices;
-      int vertex_type;
-
-      get_mpiom_vertices (ncid, &vertex_type, &temp_vertex_lon,
-                          &temp_vertex_lat, &temp_nbr_vertices);
-
-      *nbr_cells = temp_nbr_vertices / 4;
-
-      int * old_to_new_id = malloc(temp_nbr_vertices * sizeof(*old_to_new_id));
-
-      remove_duplicated_vertices(temp_vertex_lon, temp_vertex_lat,
-                                 &temp_nbr_vertices, old_to_new_id,
-                                 vertex_type);
-
-      *nbr_vertices = temp_nbr_vertices;
-
-      if (vertex_type == NC_FLOAT) {
-
-         *x_vertices = malloc(temp_nbr_vertices * sizeof(**x_vertices));
-         *y_vertices = malloc(temp_nbr_vertices * sizeof(**y_vertices));
-
-         for (int i = 0; i < temp_nbr_vertices; ++i) {
-
-            (*x_vertices)[i] = ((float*)temp_vertex_lon)[i];
-            (*y_vertices)[i] = ((float*)temp_vertex_lat)[i];
-         }
-         free(temp_vertex_lon);
-         free(temp_vertex_lat);
-      } else {
-         *x_vertices = realloc(temp_vertex_lon,
-               temp_nbr_vertices * sizeof(double));
-         *y_vertices = realloc(temp_vertex_lat,
-               temp_nbr_vertices * sizeof(double));
-      }
-
-      *num_vertices_per_cell = malloc(*nbr_cells * sizeof(**num_vertices_per_cell));
-      for (int i = 0; i < *nbr_cells; ++i)
-         (*num_vertices_per_cell)[i] = 4;
-
-      *cell_to_vertex = malloc(*nbr_cells * 4 * sizeof(**cell_to_vertex));
-
-      // Unfortunately the data is only available in Fortran order
-      for (int i = 0; i < *nbr_cells; ++i) {
-
-         (*cell_to_vertex)[4*i+0] = old_to_new_id[4*i+0];
-         (*cell_to_vertex)[4*i+1] = old_to_new_id[4*i+1];
-         (*cell_to_vertex)[4*i+2] = old_to_new_id[4*i+2];
-         (*cell_to_vertex)[4*i+3] = old_to_new_id[4*i+3];
-      }
-
-      free(old_to_new_id);
-
-   }
-
-   {
-      /* Get longitudes and latitudes of cell center points */
-
-      void * temp_cell_lon;
-      void * temp_cell_lat;
-      int *  temp_cell_mask;
-
-      size_t temp_nbr_cells;
-      size_t temp_nbr_masks;
-
-      int cell_type;
-      int mask_type;
-
-      get_mpiom_cell_center (ncid, &cell_type, &temp_cell_lon,
-                             &temp_cell_lat, &temp_nbr_cells);
-
-      get_mpiom_cell_mask (ncid, &mask_type, &temp_cell_mask,
-                           &temp_nbr_masks);
-
-      if ( temp_nbr_cells != temp_nbr_masks ) exit(EXIT_FAILURE);
-
-      int * old_to_new_id = malloc(temp_nbr_cells * sizeof(*old_to_new_id));
-
-      remove_duplicated_cells(temp_cell_lon, temp_cell_lat, temp_cell_mask,
-                              &temp_nbr_cells, old_to_new_id,
-                              cell_type);
-
-      *nbr_cells = temp_nbr_cells;
-
-      if (cell_type == NC_FLOAT) {
-
-         *x_cells = malloc(temp_nbr_cells * sizeof(**x_cells));
-         *y_cells = malloc(temp_nbr_cells * sizeof(**y_cells));
-
-         for (int i = 0; i < temp_nbr_cells; ++i) {
-
-            (*x_cells)[i] = ((float*)temp_cell_lon)[i];
-            (*y_cells)[i] = ((float*)temp_cell_lat)[i];
-         }
-         free(temp_cell_lon);
-         free(temp_cell_lat);
-      } else {
-         *x_cells = realloc(temp_cell_lon,
-               temp_nbr_cells * sizeof(double));
-         *y_cells = realloc(temp_cell_lat,
-               temp_nbr_cells * sizeof(double));
-      }
-
-      *cell_mask = realloc(temp_cell_mask,temp_nbr_cells * sizeof(int));
-
-   }
-   close_mpiom_file ( ncid );
-}
 
 struct grid * read_mpiom_grid(char * filename) {
 
