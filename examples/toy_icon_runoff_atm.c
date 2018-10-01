@@ -416,6 +416,18 @@ int main () {
 
   free (cell_mask_own);
 
+  delete_icon_grid_data ( &cell_mask,
+                          &global_cell_id,
+                          &global_cell_id_rank,
+                          &num_vertices_per_cell,
+                          &global_corner_id,
+                          &global_corner_id_rank,
+                          &cell_to_vertex,
+                          &x_cells,
+                          &y_cells,
+                          &x_vertices,
+                          &y_vertices );
+
   yac_cfinalize();
 
   MPI_Finalize();

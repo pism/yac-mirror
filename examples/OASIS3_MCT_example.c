@@ -236,17 +236,17 @@ int main (void) {
       num_fields++;
     }
 
-    free(x_vertices);
-    free(y_vertices);
-    free(x_cells);
-    free(y_cells);
-    free(cell_to_vertex);
-    free(num_vertices_per_cell);
-    free(global_cell_id);
-    free(global_cell_id_rank);
-    free(cell_mask);
-    free(global_corner_id);
-    free(global_corner_id_rank);
+    delete_icon_grid_data ( &cell_mask,
+                            &global_cell_id,
+                            &global_cell_id_rank,
+                            &num_vertices_per_cell,
+                            &global_corner_id,
+                            &global_corner_id_rank,
+                            &cell_to_vertex,
+                            &x_cells,
+                            &y_cells,
+                            &x_vertices,
+                            &y_vertices );
   }
 
   int ierror;

@@ -474,6 +474,18 @@ int main (int argc, char *argv[]) {
   vtk_write_cell_scalars_double(vtk_file, cell_out_point_data, nbr_cells, "cell_out");
   vtk_close(vtk_file);
 
+  delete_icon_grid_data ( &cell_mask,
+                          &global_cell_id,
+                          &global_cell_id_rank,
+                          &num_vertices_per_cell,
+                          &global_corner_id,
+                          &global_corner_id_rank,
+                          &cell_to_vertex,
+                          &x_cells,
+                          &y_cells,
+                          &x_vertices,
+                          &y_vertices );
+
   yac_cfinalize();
 
   MPI_Finalize();
