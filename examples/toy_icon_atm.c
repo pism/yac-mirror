@@ -36,7 +36,7 @@
  */
 
 #define TOY_SETTING
-#define VERBOSE
+#undef VERBOSE
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -127,9 +127,8 @@ int main (int argc, char *argv[]) {
   struct component * component;
 
   /* Grid definition for the first component (toy-icon-atmosphere) */
-  char * filename = "icon_grid_0013_R02B04_G.nc";
-  //char * filename = "iconR2B03-grid.nc";
-  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
+  char * filename = "iconR2B03-grid.nc";
+  //char * filename = "icon_grid_0013_R02B04_G.nc";
 
   if ( argc > 1 ) filename = argv[1];
   printf ( "atmo input grid file: %s\n",filename );

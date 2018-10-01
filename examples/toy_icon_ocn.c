@@ -36,7 +36,7 @@
  */
 
 #define TOY_SETTING
-#define VERBOSE
+#undef VERBOSE
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -128,9 +128,10 @@ int main (int argc, char *argv[]) {
 
   /* Grid definition for the first component (toy-icon-ocean) */
 
-  char * filename = "icon_grid_0020_R02B05_O.nc";
+  char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   // char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
-  //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
+  // char * filename = "icon_grid_0020_R02B05_O.nc";
+
   if ( argc > 1 ) filename = argv[1];
   printf ( "ocean input grid file: %s\n",filename );
 
