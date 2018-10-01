@@ -36,6 +36,7 @@
  */
 
 #define TOY_SETTING
+#define VERBOSE
 
 #ifdef HAVE_CONFIG_H
 #include "config.h"
@@ -61,15 +62,6 @@
 /* For simplicity we define the same 4 fields that are in the xml file */
 
 #include "toy_common.h"
-
-void read_part_icon_grid_information(const char * filename, int * num_vertices,
-                                     int * num_cells, int ** num_vertices_per_cell,
-                                     int ** cell_to_vertex, double ** x_vertices,
-                                     double ** y_vertices, double ** x_cells,
-                                     double ** y_cells, int ** global_cell_id,
-                                     int ** cell_mask,
-                                     int ** global_cell_id_rank, int ** global_corner_id,
-                                     int ** global_corner_id_rank, int rank, int size);
 
 int main (int argc, char *argv[]) {
 
@@ -439,6 +431,7 @@ int main (int argc, char *argv[]) {
                                "cell_is_on_rank");
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
+
     vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_data, num_cells, "cell_in_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
@@ -487,6 +480,18 @@ int main (int argc, char *argv[]) {
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
   free(cell_data_field);
+
+  delete_icon_grid_data ( &cell_mask,
+                          &global_cell_id,
+                          &global_cell_id_rank,
+                          &num_vertices_per_cell,
+                          &global_corner_id,
+                          &global_corner_id_rank,
+                          &cell_to_vertex,
+                          &x_cells,
+                          &y_cells,
+                          &x_vertices,
+                          &y_vertices );
 
   return EXIT_SUCCESS;
 

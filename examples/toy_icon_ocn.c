@@ -34,6 +34,7 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
+
 #define TOY_SETTING
 #define VERBOSE
 
@@ -75,18 +76,20 @@ int main (int argc, char *argv[]) {
   printf (". main: calling yac_cinit\n");
 #endif
 
-  double tic, toc, time, time_min, time_max, time_ave;
+  double tic, toc, time;
+  double time_min, time_max, time_ave;
+  double time_min_acc, time_max_acc, time_ave_acc;
 
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
+#ifdef VERBOSE
   const char * configFilename = xml_filename;
   if ( argc > 2 ) configFilename = argv[2];
-#ifdef VERBOSE
   printf ( "coupling configuration file: %s\n",configFilename);
 #endif
-  yac_cinit (configFilename, xsd_filename);
+  yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -199,13 +202,13 @@ int main (int argc, char *argv[]) {
   int checksum_mask = 0;
 
   for ( int i = 0; i < num_cells; ++i )
-   checksum_mask += abs(cell_mask[i]);
+     checksum_mask += abs(cell_mask[i]);
 
   if ( checksum_mask > 0 ) {
-    for ( int i = 0; i < num_cells; ++i ) {
-      if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
-      else cell_mask_own[i] = 1;
-    }
+     for ( int i = 0; i < num_cells; ++i ) {
+        if ( cell_mask[i] < 0 ) cell_mask_own[i] = 0;
+        else cell_mask_own[i] = 1;
+     }
   }
   else {
      for ( int i = 0; i < num_cells; ++i )
@@ -240,7 +243,7 @@ int main (int argc, char *argv[]) {
   MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
   MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-  time_ave /= size;
+  time_ave /= (double) size;
 
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
@@ -264,17 +267,20 @@ int main (int argc, char *argv[]) {
   MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
   MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-  time_ave /= size;
+  time_ave /= (double) size;
 
   if ( rank == 0 )
     printf ("toy-icon-ocean:      Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
-#ifdef TOY_SETTING
-
+  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_patch_err_abs = malloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_patch_err_rel = malloc(num_cells * sizeof(*cell_in_patch_err_rel));
 
   int err;
   int info;
@@ -315,18 +321,18 @@ int main (int argc, char *argv[]) {
     cell_in_conserv_data[i] = -10;
     cell_in_patch_data[i] = -10;
 
-    cell_out_conserv_data[i] = sin(point.lon * 2) *
-                               cos(point.lat * 3);
-    cell_out_patch_data[i]   = sin(point.lon * 2) *
-                               cos(point.lat * 3);
+    cell_data_field[i] =  sin(point.lon * 2) * cos(point.lat * 3);
   }
-
+  
   for ( int i = 0; i < num_cells; ++i ) {
     if ( cell_mask[i] > 0 ) {
       cell_out_conserv_data[i] = -99999;
       cell_out_patch_data[i]   = -99999;
       cell_in_conserv_data[i]  = -999;
       cell_in_patch_data[i]    = -999;
+    } else {
+      cell_out_conserv_data[i] = cell_data_field[i];
+      cell_out_patch_data[i]   = cell_data_field[i];
     }
   }
 
@@ -334,6 +340,12 @@ int main (int argc, char *argv[]) {
   for (int i = 0; i < num_vertices; ++i) {
     LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
+
+#ifdef TOY_SETTING
+
+  time_min_acc = 0.0;
+  time_max_acc = 0.0;
+  time_ave_acc = 0.0;
 
   for (int step = 0; step < num_steps; ++step) {
 
@@ -349,6 +361,7 @@ int main (int argc, char *argv[]) {
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[2], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+
       point_set_data[0] = cell_out_patch_data;
       yac_cput(field_ids[3], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
@@ -374,10 +387,25 @@ int main (int argc, char *argv[]) {
     MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
     MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
 
-    time_ave /= size;
+    time_ave /= (double) size;
 
-    if ( rank == 0 )
-      printf ("toy-icon-ocean:      Time for ping-pong      %f %f %f \n", time_min, time_max, time_ave );
+    if ( rank == 0 ) {
+      time_min_acc += time_min;
+      time_max_acc += time_max;
+      time_ave_acc += time_ave;
+    }
+
+    //----------------------------------------------------------
+    // compute error
+    //----------------------------------------------------------
+
+    for ( int i = 0; i < num_cells; ++i ) {
+
+      cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
+      cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
+      cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
+      cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
+    }
 
     //----------------------------------------------------------
     // write field to vtk output file
@@ -392,6 +420,7 @@ int main (int argc, char *argv[]) {
     // mask out land points
 
     vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+
     vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                         (unsigned*)num_vertices_per_cell, num_cells);
     vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
@@ -408,6 +437,10 @@ int main (int argc, char *argv[]) {
     vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_abs, num_cells, "cell_in_patch_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_rel, num_cells, "cell_in_patch_err_rel");
     vtk_close(vtk_file);
 
     for ( int i = 0; i < num_cells; ++i ) {
@@ -425,16 +458,40 @@ int main (int argc, char *argv[]) {
     }
   }
 
-  free(cell_in_conserv_data);
-  free(cell_in_patch_data);
-  free(cell_out_conserv_data);
-  free(cell_out_patch_data);
+  if ( rank == 0 ) {
+    time_min_acc /= (double) num_steps;
+    time_max_acc /= (double) num_steps;
+    time_ave_acc /= (double) num_steps;
+    printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
+  }
 
-#endif
+  #endif
 
   yac_cfinalize();
 
   MPI_Finalize();
+
+  free(cell_in_patch_err_rel);
+  free(cell_in_conserv_err_rel);
+  free(cell_in_patch_err_abs);
+  free(cell_in_conserv_err_abs);
+  free(cell_in_conserv_data);
+  free(cell_in_patch_data);
+  free(cell_out_conserv_data);
+  free(cell_out_patch_data);
+  free(cell_data_field);
+
+  delete_icon_grid_data ( &cell_mask,
+                          &global_cell_id,
+                          &global_cell_id_rank,
+                          &num_vertices_per_cell,
+                          &global_corner_id,
+                          &global_corner_id_rank,
+                          &cell_to_vertex,
+                          &x_cells,
+                          &y_cells,
+                          &x_vertices,
+                          &y_vertices );
 
   return EXIT_SUCCESS;
 
