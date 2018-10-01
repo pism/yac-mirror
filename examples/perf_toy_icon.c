@@ -107,7 +107,7 @@ int main () {
 
   int ierror = 0;
 
-  int nbr_fields = 2;
+  int num_fields = 2;
   int global_comp_id;
   int cell_point_id;
   int mask_id;
@@ -122,8 +122,8 @@ int main () {
 
   char * filename = "iconR2B06-grid.nc";
   //char * filename = "iconR2B07-grid.nc";
-  int nbr_vertices;
-  int nbr_cells;
+  int num_vertices;
+  int num_cells;
   int * num_vertices_per_cell;
   int * cell_to_vertex;
   double * x_vertices;
@@ -137,12 +137,20 @@ int main () {
   int * global_corner_id;
   int * global_corner_id_rank;
 
+  read_part_icon_grid_information(filename, &num_vertices, &num_cells,
+                                  &num_vertices_per_cell, &cell_to_vertex,
+                                  &x_vertices, &y_vertices, &x_cells,
+                                  &y_cells, &global_cell_id,
+                                  &cell_mask,
+                                  &global_cell_id_rank, &global_corner_id,
+                                  &global_corner_id_rank, rank, size);
+
   double * x_points, * y_points;
 
   x_points = x_vertices;
   y_points = y_vertices;
 
-  for (int i = 0; i < nbr_vertices; ++i) {
+  for (int i = 0; i < num_vertices; ++i) {
     x_points[i] *= deg;
     y_points[i] *= deg;
   }
@@ -152,19 +160,19 @@ int main () {
   x_center = x_cells;
   y_center = y_cells;
 
-  for (int i = 0; i < nbr_cells; ++i) {
+  for (int i = 0; i < num_cells; ++i) {
     x_center[i] *= deg;
     y_center[i] *= deg;
   }
 
   yac_cdef_subdomain ( comp_id, "icon_grid", &subdomain_id );
 
-  yac_cdef_elements_unstruct(subdomain_id, nbr_vertices, nbr_cells,
+  yac_cdef_elements_unstruct(subdomain_id, num_vertices, num_cells,
                              num_vertices_per_cell, x_vertices, y_vertices,
                              cell_to_vertex);
-  yac_cdef_points_unstruct(subdomain_id, nbr_cells, CELL, x_center, y_center,
+  yac_cdef_points_unstruct(subdomain_id, num_cells, CELL, x_center, y_center,
                            &cell_point_id );
-  yac_cdef_index_location(subdomain_id, nbr_cells, CELL, global_cell_id,
+  yac_cdef_index_location(subdomain_id, num_cells, CELL, global_cell_id,
                           global_cell_id_rank);
   yac_cconnect_subdomains(comp_id, 1, &subdomain_id, &domain_id);
   yac_cdef_mask(cell_mask, cell_point_id, &mask_id);
@@ -174,10 +182,10 @@ int main () {
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
-  nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
   
 #ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
+  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 
   yac_cdef_field(fieldName[0], comp_id, domain_id, &cell_point_id, &mask_id, 1,
@@ -199,24 +207,24 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
+  yac_csearch ( 1, &comp_id, num_fields, field_ids, &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;
   printf ("ICON: Time for search %f\n", time ); 
 
-  double * conserv_in = malloc(nbr_cells * sizeof(*conserv_in));
+  double * conserv_in = malloc(num_cells * sizeof(*conserv_in));
 
-  for (unsigned i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < num_cells; ++i)
     conserv_in[i] = -10;
 
-  double * cell_out = malloc(nbr_cells * sizeof(*cell_out));
+  double * cell_out = malloc(num_cells * sizeof(*cell_out));
 
   int err, info;
 
   int cell_to_vertex_offset = 0;
 
-  for (int i = 0; i < nbr_cells; ++i) {
+  for (int i = 0; i < num_cells; ++i) {
 
     double middle_point[3] = {0, 0, 0};
 
@@ -284,27 +292,27 @@ int main () {
 
   sprintf(vtk_filename, "perf_toy_icon_%d.vtk", rank);
 
-  double point_data[nbr_vertices][3];
-  for (int i = 0; i < nbr_vertices; ++i) {
+  double point_data[num_vertices][3];
+  for (int i = 0; i < num_vertices; ++i) {
    LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "unstruct_out");
-  vtk_write_point_data(vtk_file, (double *)point_data, nbr_vertices);
+  vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
   vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
-                      (unsigned*)num_vertices_per_cell, nbr_cells);
-  vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, nbr_vertices,
+                      (unsigned*)num_vertices_per_cell, num_cells);
+  vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,
                               "vertex_is_on_rank");
-  vtk_write_point_scalars_int(vtk_file, global_corner_id, nbr_vertices,
+  vtk_write_point_scalars_int(vtk_file, global_corner_id, num_vertices,
                               "global_corner_id");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, nbr_cells,
+  vtk_write_cell_scalars_int(vtk_file, global_cell_id_rank, num_cells,
                              "cell_is_on_rank");
-  vtk_write_cell_scalars_int(vtk_file, global_cell_id, nbr_cells,
+  vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                              "global_cell_id");
 
-  vtk_write_cell_scalars_double(vtk_file, conserv_in, nbr_cells, "conserv_in");
+  vtk_write_cell_scalars_double(vtk_file, conserv_in, num_cells, "conserv_in");
 
-  vtk_write_cell_scalars_double(vtk_file, cell_out, nbr_cells, "cell_out");
+  vtk_write_cell_scalars_double(vtk_file, cell_out, num_cells, "cell_out");
 
   vtk_close(vtk_file);
 
