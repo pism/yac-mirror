@@ -1350,6 +1350,31 @@ static void get_icon_connect ( int ncid, int **vertex_of_cell, size_t **dimlen )
 
 }
 
+void delete_icon_grid_data( int ** cell_mask,
+		                    int ** global_cell_id,
+                            int ** global_cell_id_rank,
+                            int ** num_vertices_per_cell,
+                            int ** global_corner_id,
+                            int ** global_corner_id_rank,
+                            int ** cell_to_vertex,
+                            double ** x_cells,
+                            double ** y_cells,
+                            double ** x_vertices,
+                            double ** y_vertices) {
+
+	free (*cell_mask);
+    free (*global_cell_id);
+    free (*global_cell_id_rank);
+    free (*num_vertices_per_cell);
+    free (*global_corner_id);
+    free (*global_corner_id_rank);
+    free (*cell_to_vertex);
+    free (*x_cells);
+    free (*y_cells);
+    free (*x_vertices);
+    free (*y_vertices);
+}
+
 /* ---------------------------------------------------------------- */
 
 static void handle_error(int status)

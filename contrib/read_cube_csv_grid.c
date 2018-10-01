@@ -85,8 +85,16 @@ struct grid * read_cube_csv_grid(char * filename) {
    yac_set_dependencies(&cell_to_vertex_dep_list, nbr_cells,
                         num_vertices_per_cell, (unsigned*)cell_to_vertex);
 
-   return yac_unstruct_grid_new(x_vertices, y_vertices, nbr_vertices,
-                                cell_to_vertex_dep_list);
+   struct grid * tmp_grid =
+      yac_unstruct_grid_new(
+         x_vertices, y_vertices, nbr_vertices, cell_to_vertex_dep_list);
+   struct grid * grid_copy = yac_copy_grid(tmp_grid);
+   yac_delete_grid(tmp_grid);
+   yac_free_dep_list(&cell_to_vertex_dep_list);
+   free(x_vertices);
+   free(y_vertices);
+
+   return grid_copy;
 }
 
 static FILE * open_cube_csv_file (const char *filename) {
