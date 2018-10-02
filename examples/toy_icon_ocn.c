@@ -1,4 +1,3 @@
-//#define VERBOSE
 /**
  * @file toy_icon_ocn.c
  *
@@ -35,7 +34,6 @@
  *
  */
 
-#define TOY_SETTING
 #undef VERBOSE
 
 #ifdef HAVE_CONFIG_H
@@ -60,6 +58,8 @@
 /* ------------------------------------------------- */
 
 /* For simplicity we define the same 4 fields that are in the xml file */
+
+#define TOY_SETTING
 
 #include "toy_common.h"
 

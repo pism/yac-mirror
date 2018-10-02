@@ -1,8 +1,3 @@
-//#define VERBOSE
-//#define T21
-//
-// supported is T21, T31, T42, T63, T85, T106, T127, T159, T255
-//
 /**
  * @file toy_reg2d_atm.c
  *
@@ -39,7 +34,18 @@
  *
  */
 
-#ifdef USE_MPI
+#undef VERBOSE
+
+/* #define T21
+ *
+ * supported is T21, T31, T42, T63, T85, T106, T127, T159, T255
+ */
+
+#ifdef HAVE_CONFIG_H
+#include "config.h"
+#endif
+
+#if defined USE_MPI
 #include <mpi.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -58,12 +64,11 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
-extern const int num_steps;
+#define TOY_SETTING
 
-int main () {
+#include "toy_common.h"
+
+int main (int argc, char *argv[]) {
 
 #ifdef USE_XML2
 
@@ -77,11 +82,18 @@ int main () {
 #endif
 
   double tic, toc, time;
+  double time_min, time_max, time_ave;
+  double time_min_acc, time_max_acc, time_ave_acc;
 
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
+#ifdef VERBOSE
+  const char * configFilename = xml_filename;
+  if ( argc > 2 ) configFilename = argv[2];
+  printf ( "coupling configuration file: %s\n",configFilename);
+#endif
   yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -208,6 +220,8 @@ int main () {
     nbr_points[0] = nbr_cells[0]+1;
 
   nbr_points[1] = nbr_cells[1] + 1;
+
+  // the grid
 
   double * global_x_vertices = malloc((NUM_CELLS_X+3) * sizeof(*global_x_vertices));
   double * global_y_vertices = malloc((NUM_CELLS_Y+1) * sizeof(*global_y_vertices));;
@@ -346,18 +360,26 @@ int main () {
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
-  int nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+
 #ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
+  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 
-  for ( int i = 0; i < nbr_fields; i++ )
+  for ( int i = 0; i < num_fields; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, NULL, 1, &field_ids[i] );
-
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-reg2d-atmosphere: Time for initialisation %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 )
+    printf ("toy-reg2d-atmosphere: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -369,18 +391,31 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
+  yac_csearch ( 1, &comp_id, num_fields, field_ids, &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-reg2d-atmosphere: Time for search %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 )
+    printf ("toy-icon-atmosphere: Time for search         %f %f %f \n", time_min, time_max, time_ave );
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
 
+  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_patch_err_abs = malloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_patch_err_rel = malloc(num_cells * sizeof(*cell_in_patch_err_rel));
 
   int err;
   int info;
@@ -428,16 +463,19 @@ int main () {
     curr_y = (y_vertices[cell_corners[i*4+1]/nbr_points[0]] +
               y_vertices[cell_corners[i*4+2]/nbr_points[0]]) * 0.5;
 
-    cell_out_conserv_data[i] = sin(curr_x * 2 * rad) *
-                               cos(curr_y * 3 * rad);
-
-    cell_out_patch_data[i] = sin(curr_x * 2 * rad) *
-                             cos(curr_y * 3 * rad);
-
-    cell_in_conserv_data[i] = -10;
-    cell_in_patch_data[i]   = -10;
+    cell_data_field[i] = sin(curr_x * 2 * rad) *
+                         cos(curr_y * 3 * rad);
   }
-  
+
+  for (int i = 0; i < num_cells; ++i) {
+
+    cell_out_conserv_data[i] = cell_data_field[i];
+    cell_out_patch_data[i] = cell_data_field[i];
+
+    cell_in_conserv_data[i] = -999;
+    cell_in_patch_data[i]   = -999;
+  }
+
   double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
   for (int i = 0; i < nbr_points[1]; ++i) {
     for (int j = 0; j < nbr_points[0]; ++j) {
@@ -446,10 +484,14 @@ int main () {
     }
   }
 
+  time_min_acc = 0.0;
+  time_max_acc = 0.0;
+  time_ave_acc = 0.0;
+
   for (int step = 0; step < num_steps; ++step) {
 
     MPI_Barrier(MPI_COMM_WORLD);
-    
+
     tic=MPI_Wtime();
 
     {
@@ -460,6 +502,7 @@ int main () {
       point_set_data[0] = cell_out_conserv_data;
       yac_cput(field_ids[0], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+
       point_set_data[0] = cell_out_patch_data;
       yac_cput(field_ids[1], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
@@ -472,6 +515,7 @@ int main () {
       domain_data[0] = cell_in_conserv_data;
       yac_cget(field_ids[2], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
+
       domain_data[0] = cell_in_patch_data;
       yac_cget(field_ids[3], 1, collection_data, &info, &err);
       if ( info == 0 ) yac_internal_abort_message ("check coupling period", __FILE__, __LINE__ );
@@ -479,7 +523,30 @@ int main () {
 
     toc=MPI_Wtime();
     time = toc-tic;
-    printf ("toy-reg2d-atmosphere: Time for ping-pong %f\n", time );
+
+    MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+    MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+    MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+    time_ave /= (double) size;
+
+    if ( rank == 0 ) {
+      time_min_acc += time_min;
+      time_max_acc += time_max;
+      time_ave_acc += time_ave;
+    }
+
+    //----------------------------------------------------------
+    // compute error
+    //----------------------------------------------------------
+
+    for ( int i = 0; i < num_cells; ++i ) {
+
+      cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
+      cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
+      cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
+      cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
+    }
 
     //----------------------------------------------------------
     // write field to vtk output file
@@ -490,8 +557,11 @@ int main () {
     sprintf(vtk_filename, "toy-reg2d-atmosphere_out_%d_%d.vtk", rank, step);
 
     VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-reg2d-atmosphere_out");
+
     vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+
     vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
+
     vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
                                 nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
     vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
@@ -505,6 +575,10 @@ int main () {
     vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
     vtk_write_cell_scalars_double(vtk_file, cell_out_conserv_data, num_cells, "cell_out_conserv");
     vtk_write_cell_scalars_double(vtk_file, cell_out_patch_data, num_cells, "cell_out_patch");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_abs, num_cells, "cell_in_conserv_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_abs, num_cells, "cell_in_patch_err_abs");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_conserv_err_rel, num_cells, "cell_in_conserv_err_rel");
+    vtk_write_cell_scalars_double(vtk_file, cell_in_patch_err_rel, num_cells, "cell_in_patch_err_rel");
 
     vtk_close(vtk_file);
 
@@ -516,17 +590,30 @@ int main () {
     }
   }
 
+  if ( rank == 0 ) {
+    time_min_acc /= (double) num_steps;
+    time_max_acc /= (double) num_steps;
+    time_ave_acc /= (double) num_steps;
+    printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
+  }
+
   yac_cfinalize();
 
   MPI_Finalize();
 
-  free(num_points_per_cell);
-  free(cell_corners);
-  free(point_data);
+  free(cell_in_patch_err_rel);
+  free(cell_in_conserv_err_rel);
+  free(cell_in_patch_err_abs);
+  free(cell_in_conserv_err_abs);
   free(cell_in_conserv_data);
   free(cell_in_patch_data);
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
+  free(cell_data_field);
+
+  free(num_points_per_cell);
+  free(cell_corners);
+  free(point_data);
   free(local_global_corner_id_rank);
   free(local_global_corner_id);
   free(local_global_cell_id_rank);

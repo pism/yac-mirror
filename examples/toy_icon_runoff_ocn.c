@@ -381,6 +381,7 @@ int main () {
     // mask out land points
 
     vtk_write_point_data(vtk_file, (double *)point_data, num_vertices);
+
     vtk_write_cell_data(vtk_file, (unsigned *)cell_to_vertex,
                         (unsigned*)num_vertices_per_cell, num_cells);
     vtk_write_point_scalars_int(vtk_file, global_corner_id_rank, num_vertices,

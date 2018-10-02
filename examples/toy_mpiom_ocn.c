@@ -1,4 +1,3 @@
-//#define VERBOSE
 /**
  * @file toy_mpiom_ocn.c
  *
@@ -35,6 +34,8 @@
  *
  */
 
+#undef VERBOSE
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -56,14 +57,13 @@
 
 /* ------------------------------------------------- */
 
-/* For simplicity we define the same 8 fields that are in the xml file */
+/* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
-extern const int num_steps;
+#define TOY_SETTING
 
-int main () {
+#include "toy_common.h"
+
+int main (int argc, char *argv[]) {
 
 #ifdef USE_XML2
 

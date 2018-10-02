@@ -1,4 +1,3 @@
-//#define VERBOSE
 /**
  * @file toy_woa_ocn.c
  *
@@ -35,6 +34,8 @@
  *
  */
 
+#undef VERBOSE
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
@@ -53,18 +54,17 @@
 #include "geometry.h"
 #include "read_woa_data.h"
 #include "vtk_output.h"
+#include "generate_reg2d.h"
 
 /* ------------------------------------------------- */
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-extern const char * fieldName[];
-extern const char * xml_filename;
-extern const char * xsd_filename;
+#define TOY_SETTING
 
-void compute_woa_decomp(int num_points[2], int total_num_procs, int * num_procs);
+#include "toy_common.h"
 
-int main () {
+int main (int argc, char *argv[]) {
 
 #if defined (USE_XML2) && defined (HAVE_C_NETCDF)
 
@@ -78,11 +78,18 @@ int main () {
 #endif
 
   double tic, toc, time;
+  double time_min, time_max, time_ave;
+  double time_min_acc, time_max_acc, time_ave_acc;
 
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
 
+#ifdef VERBOSE
+  const char * configFilename = xml_filename;
+  if ( argc > 2 ) configFilename = argv[2];
+  printf ( "coupling configuration file: %s\n",configFilename);
+#endif
   yac_cinit (xml_filename, xsd_filename);
 
   /* The usual component definition, here for two sequential components on the same process */
@@ -129,7 +136,7 @@ int main () {
   int total_nbr_cells[2] = {NUM_CELLS_X, NUM_CELLS_Y};
   int num_procs[2];
 
-  compute_woa_decomp(total_nbr_cells, size, num_procs);
+  generate_reg2d_decomp(total_nbr_cells, size, num_procs);
 
   int block_pos[2];
   int block_size[2];
@@ -376,17 +383,26 @@ int main () {
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
  
-  int nbr_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+  int num_fields = yac_xml_get_number_of_transient_grid_refs_by_component_id(global_comp_id);
+
 #ifdef VERBOSE
-  printf (". main: number of fields in component %i is %i\n", global_comp_id, nbr_fields);
+  printf (". main: number of fields in component %i is %i\n", global_comp_id, num_fields);
 #endif
 
-  for ( int i = 0; i < nbr_fields; i++ )
+  for ( int i = 0; i < num_fields; i++ )
     yac_cdef_field ( fieldName[i], comp_id, domain_id, &point_id, &mask_id, 1, &field_ids[i] );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-woa-ocean: Time for initialisation %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 )
+    printf ("toy-woa-ocean: Time for initialisation %f %f %f \n", time_min, time_max, time_ave );
 
   /* Search. */
 
@@ -398,16 +414,29 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_csearch ( 1, &comp_id, nbr_fields, field_ids, &ierror );
+  yac_csearch ( 1, &comp_id, num_fields, field_ids, &ierror );
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-woa-ocean: Time for search %f\n", time );
 
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 )
+    printf ("toy-icon-ocean: Time for search         %f %f %f \n", time_min, time_max, time_ave );
+
+  double * cell_data_field = malloc(num_cells * sizeof(*cell_data_field));
   double * cell_out_conserv_data = malloc(num_cells * sizeof(*cell_out_conserv_data));
   double * cell_out_patch_data = malloc(num_cells * sizeof(*cell_out_patch_data));
   double * cell_in_conserv_data = malloc(num_cells * sizeof(*cell_in_conserv_data));
   double * cell_in_patch_data = malloc(num_cells * sizeof(*cell_in_patch_data));
+  double * cell_in_conserv_err_abs = malloc(num_cells * sizeof(*cell_in_conserv_err_abs));
+  double * cell_in_patch_err_abs = malloc(num_cells * sizeof(*cell_in_patch_err_abs));
+  double * cell_in_conserv_err_rel = malloc(num_cells * sizeof(*cell_in_conserv_err_rel));
+  double * cell_in_patch_err_rel = malloc(num_cells * sizeof(*cell_in_patch_err_rel));
 
   int err;
   int info;
@@ -447,8 +476,8 @@ int main () {
   }
 
   for (int i = 0; i < num_cells; ++i) {
-    cell_in_conserv_data[i] = -10;
-    cell_in_patch_data[i]   = -10;
+    cell_in_conserv_data[i] = -999;
+    cell_in_patch_data[i]   = -999;
   }
 
   double * point_data = malloc(nbr_points[0] * nbr_points[1] * 3 * sizeof(*point_data));
@@ -490,7 +519,30 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("toy-woa-ocean: Time for ping-pong %f\n", time );
+
+  MPI_Reduce ( &time, &time_min, 1, MPI_DOUBLE, MPI_MIN, 0, local_comm);
+  MPI_Reduce ( &time, &time_max, 1, MPI_DOUBLE, MPI_MAX, 0, local_comm);
+  MPI_Reduce ( &time, &time_ave, 1, MPI_DOUBLE, MPI_SUM, 0, local_comm);
+
+  time_ave /= (double) size;
+
+  if ( rank == 0 ) {
+    time_min_acc += time_min;
+    time_max_acc += time_max;
+    time_ave_acc += time_ave;
+  }
+
+  //----------------------------------------------------------
+  // compute error
+  //----------------------------------------------------------
+
+  for ( int i = 0; i < num_cells; ++i ) {
+
+    cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
+    cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
+    cell_in_conserv_err_rel[i] = fabs(cell_in_conserv_err_abs[i] / cell_data_field[i]);
+    cell_in_patch_err_rel[i] = fabs(cell_in_patch_err_abs[i] / cell_data_field[i]);
+  }
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -501,8 +553,11 @@ int main () {
   sprintf(vtk_filename, "toy-woa-ocean_out_%d_%d.vtk", rank, 1);
 
   VTK_FILE *vtk_file = vtk_open(vtk_filename, "toy-woa-ocean_out");
+
   vtk_write_point_data(vtk_file, point_data, nbr_points[0]*nbr_points[1]);
+
   vtk_write_cell_data(vtk_file, cell_corners, num_points_per_cell, num_cells);
+
   vtk_write_point_scalars_int(vtk_file, local_global_corner_id_rank,
                               nbr_points[0]*nbr_points[1], "vertex_is_on_rank");
   vtk_write_point_scalars_int(vtk_file, local_global_corner_id,
@@ -517,35 +572,41 @@ int main () {
   vtk_write_cell_scalars_double(vtk_file, cell_in_patch_data, num_cells, "cell_in_patch");
   vtk_write_cell_scalars_double(vtk_file, salinity, num_cells, "salinity");
   vtk_write_cell_scalars_double(vtk_file, temperature, num_cells, "temperature");
-
-  free(cell_mask);
-
   vtk_close(vtk_file);
 
   for ( int i = 0; i < num_cells; ++i ) {
       cell_out_conserv_data[i] = cell_in_conserv_data[i];
       cell_out_patch_data[i]   = cell_in_patch_data[i];
-      cell_in_conserv_data[i] = -10;
-      cell_in_patch_data[i]   = -10;
+      cell_in_conserv_data[i] = -999;
+      cell_in_patch_data[i]   = -999;
   }
+
+  if ( rank == 0 )
+    printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
 
   yac_cfinalize();
 
   MPI_Finalize();
 
-  free(num_points_per_cell);
-  free(cell_corners);
-  free(point_data);
+  free(cell_in_patch_err_rel);
+  free(cell_in_conserv_err_rel);
+  free(cell_in_patch_err_abs);
+  free(cell_in_conserv_err_abs);
   free(cell_in_conserv_data);
   free(cell_in_patch_data);
   free(cell_out_conserv_data);
   free(cell_out_patch_data);
+
+  free(num_points_per_cell);
+  free(cell_corners);
+  free(point_data);
   free(local_global_corner_id_rank);
   free(local_global_corner_id);
   free(local_global_cell_id_rank);
   free(local_global_cell_id);
   free(global_x_vertices);
   free(global_y_vertices);
+  free(cell_mask);
 
   return EXIT_SUCCESS;
 
@@ -561,39 +622,6 @@ int main () {
   return EXIT_FAILURE;
 
 #endif // USE_XML2
-}
-
-void compute_woa_decomp(int num_points[2], int total_num_procs, int * num_procs) {
-
-  int flag = num_points[0] > num_points[1];
-  float ratio = (flag)?((float)(num_points[0]) / (float)(num_points[1])) :
-                ((float)(num_points[1]) / (float)(num_points[1]));
-
-  int prev_num_procs[2];
-  float curr_proc_ratio, prev_proc_ratio;
-
-  prev_num_procs[!flag] = total_num_procs;
-  prev_num_procs[flag] = 1;
-
-  prev_proc_ratio = total_num_procs;
-  curr_proc_ratio = total_num_procs;
-
-  for (int i = total_num_procs-1; i > 0; --i) {
-
-    if (total_num_procs%i == 0) {
-
-      curr_proc_ratio = (float)(i) / (float)(total_num_procs/i);
-
-      if (fabs(ratio - curr_proc_ratio) < fabs(ratio - prev_proc_ratio)) {
-        prev_num_procs[!flag] = i;
-        prev_num_procs[flag] = total_num_procs/i;
-        prev_proc_ratio = curr_proc_ratio;
-      }
-    }
-  }
-
-  num_procs[0] = prev_num_procs[0];
-  num_procs[1] = prev_num_procs[1];
 }
 
 #else

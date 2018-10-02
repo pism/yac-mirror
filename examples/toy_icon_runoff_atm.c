@@ -391,6 +391,7 @@ int main () {
                                "cell_is_on_rank");
     vtk_write_cell_scalars_int(vtk_file, global_cell_id, num_cells,
                                "global_cell_id");
+
     vtk_write_cell_scalars_int(vtk_file, cell_mask, num_cells, "mask");
     vtk_write_cell_scalars_double(vtk_file, cell_in_runoff_data, num_cells, "cell_in_runoff");
     vtk_write_cell_scalars_double(vtk_file, cell_out_runoff_data, num_cells, "cell_out_runoff");

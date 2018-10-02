@@ -116,9 +116,9 @@ perf_toy_icon_x_SOURCES = perf_toy_icon.c
 
 perf_toy_cube_x_SOURCES = perf_toy_cube.c
 
-toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c toy_common.c
+toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c
 
-toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c toy_common.c
+toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c
 
 toy_icon_atm_x_SOURCES = toy_icon_atm.c
 
@@ -128,9 +128,9 @@ toy_icon_runoff_atm_x_SOURCES = toy_icon_runoff_atm.c
 
 toy_icon_runoff_ocn_x_SOURCES = toy_icon_runoff_ocn.c
 
-toy_woa_ocn_x_SOURCES = toy_woa_ocn.c toy_common.c
+toy_woa_ocn_x_SOURCES = toy_woa_ocn.c
 
-toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c toy_common.c
+toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c
 
 toy_coupling_x_SOURCES = toy_coupling.c
 
