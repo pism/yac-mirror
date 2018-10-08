@@ -1843,7 +1843,7 @@ static void comm_pack_mpi(void * in_buffer, int in_count,
         __FILE__, __LINE__);
 
    mpi_err_handler(MPI_Pack_external(
-      datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
+      (char *)datarep, in_buffer, in_count, get_mpi_datatype(type), out_buffer,
       a_out_buffer_size, &a_position), mpi_comm->comm);
    *position = (int) a_position;
 
@@ -1875,7 +1875,7 @@ static void comm_unpack_mpi(void * in_buffer, int in_size, int * position,
         __FILE__, __LINE__);
 
    mpi_err_handler(MPI_Unpack_external(
-      datarep, in_buffer, a_in_size, &a_position, out_buffer, out_count,
+      (char *)datarep, in_buffer, a_in_size, &a_position, out_buffer, out_count,
       get_mpi_datatype(type)), mpi_comm->comm);
    *position = (int) a_position;
 
