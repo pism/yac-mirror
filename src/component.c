@@ -99,7 +99,7 @@ void yac_components_new(char const ** names, unsigned num_names,
   int * idx = malloc(num_names * sizeof(*idx));
 
   // for all names get component ids from xml
-  for (int i = 0; i < num_names; ++i) {
+  for (unsigned i = 0; i < num_names; ++i) {
 #ifdef USE_XML2
     global_comp_ids[i] = yac_xml_get_component_id_by_component_name(names[i]);
 #else
@@ -117,7 +117,7 @@ void yac_components_new(char const ** names, unsigned num_names,
   yac_quicksort_index((int*)global_comp_ids, num_names, idx);
 
   // check for duplicated component ids
-  for (int i = 1; i < num_names; ++i) {
+  for (unsigned i = 1; i < num_names; ++i) {
     if (global_comp_ids[i-1] == global_comp_ids[i])
       yac_internal_abort_message(
         "ERROR(yac_components_new): duplicated component ids",
@@ -133,7 +133,7 @@ void yac_components_new(char const ** names, unsigned num_names,
     int curr_comp_id = global_comp_ids[i];
 #endif
 
-    int curr_comp_idx;
+    unsigned curr_comp_idx;
     for (curr_comp_idx = 0; curr_comp_idx < num_names; ++curr_comp_idx)
       if (global_comp_ids[curr_comp_idx] == curr_comp_id) break;
 
@@ -164,7 +164,7 @@ void yac_components_new(char const ** names, unsigned num_names,
     }
   }
 
-  for (int i = 0; i < num_names; ++i)
+  for (unsigned i = 0; i < num_names; ++i)
     comps[i]->io_proc_step =
       compute_io_proc_step(yac_get_comm_size(comps[i]->communicator));
 

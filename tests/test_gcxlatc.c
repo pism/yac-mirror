@@ -42,10 +42,10 @@
 #include "search.h"
 #include "geometry.h"
 
-void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                  double lon_c, double lat_c, double lon_d, double lat_d,
-                  double lon_ref_p, double lat_ref_p,
-                  double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+                         double lon_c, double lat_c, double lon_d, double lat_d,
+                         double lon_ref_p, double lat_ref_p,
+                         double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -146,8 +146,8 @@ int main (void) {
                    30, 70,                       // point b
                    10, 60,                       // point c
                    20, 60,                       // point d
-                   ref_p.lon*deg, ref_p.lat*deg, // reference point p
-                   ref_q.lon*deg, ref_q.lat*deg, // reference point q
+                   ref_p.lon/rad, ref_p.lat/rad, // reference point p
+                   ref_q.lon/rad, ref_q.lat/rad, // reference point q
                    0);                           // reference return value
    }
 
@@ -168,8 +168,8 @@ int main (void) {
                    15, 10,                       // point b
                    10, 10,                       // point c
                    20, 10,                       // point d
-                   ref_p.lon*deg, ref_p.lat*deg, // reference point p
-                   ref_q.lon*deg, ref_q.lat*deg, // reference point q
+                   ref_p.lon/rad, ref_p.lat/rad, // reference point p
+                   ref_q.lon/rad, ref_q.lat/rad, // reference point q
                    1 + 4);                       // reference return value
    }
 
@@ -232,10 +232,10 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                  double lon_c, double lat_c, double lon_d, double lat_d,
-                  double lon_ref_p, double lat_ref_p,
-                  double lon_ref_q, double lat_ref_q, int ref_ret_val) {
+static void test_gcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+                         double lon_c, double lat_c, double lon_d, double lat_d,
+                         double lon_ref_p, double lat_ref_p,
+                         double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             GREAT_CIRCLE, LAT_CIRCLE,

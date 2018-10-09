@@ -36,6 +36,7 @@
 #include <float.h>
 
 #include "area.h"
+#include "grid.h"
 #include "clipping.h"
 #include "geometry.h"
 #include "utils.h"
@@ -87,6 +88,8 @@ double yac_triangle_area ( struct grid_cell cell ) {
   /* taken from the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
 
+  const double tol = 1e-18;
+
   double s01, s12, s20;
   double ca1, ca2, ca3;
   double a1, a2, a3;
@@ -117,9 +120,9 @@ double yac_triangle_area ( struct grid_cell cell ) {
 
   /* Test for a degenerated triangle associated with collinear vertices. */
 
-  if ( s01 == 0.0 &&
-       s12 == 0.0 &&
-       s20 == 0.0 )
+  if ( fabs(s01) < tol &&
+       fabs(s01) < tol &&
+       fabs(s01) < tol )
     return 0.0;
 
   s01 = sqrt(s01);
@@ -170,6 +173,8 @@ double yac_cell_area ( struct grid_cell cell ) {
   /* generalised version based on the ICON code, mo_base_geometry.f90
      provided by Luis Kornblueh, MPI-M. */
 
+  const double tol = 1e-18;
+
   size_t const M = (size_t)(cell.num_corners); // number of vertices
 
   double area, s[M], ca[M], a[M], * p[M], u[M][3];
@@ -191,7 +196,7 @@ double yac_cell_area ( struct grid_cell cell ) {
 
   /* Test for a degenerated cells associated with collinear vertices. */
 
-  if ( area != 0.0 ) {
+  if ( fabs(area) < tol ) {
 
     for (size_t m = 0; m < M; m++ ) s[m] = sqrt(s[m]);
 
@@ -412,7 +417,8 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3],
   double middle_lat[3] = {a[0]+b[0], a[1]+b[1], a[2]};
   double scale = sqrt(middle_lat[0]*middle_lat[0]+middle_lat[1]*middle_lat[1]);
 
-  if (scale == 0) yac_internal_abort_message("internal error", __FILE__, __LINE__);
+  if (fabs(scale) < 1e-18)
+    yac_internal_abort_message("internal error", __FILE__, __LINE__);
 
   scale = sqrt(1.0 - a[2]*a[2]) / scale;
 
@@ -431,7 +437,6 @@ lat_edge_correction(double base_vec[3], double a[3], double b[3],
   if (fabs(scalar_base) < 1e-11) {
 
     double norm_middle[3];
-    double pole[3] = {0,0,((a[2]>0)?1.0:-1.0)};
 
     if (compute_norm_vector(middle_lat, pole, norm_middle)) return 0.0;
 
@@ -640,10 +645,15 @@ double yac_partial_area ( double a_lon, double a_lat,
 static inline double inner_angle ( double plat, double plon,
                                    double qlat, double qlon ) {
 
-  double t = sin((qlon-plon))*cos(qlat);
+  double sin_qplon = sin(qlon-plon);
+  double cos_qlat = cos(qlat);
+  double t = sin_qplon * cos_qlat;
 
-  double b = sin(qlat)*cos(plat)
-           - cos(qlat)*sin(plat) * cos((qlon-plon));
+  double sin_plat = sin(plat);
+  double sin_qlat = sin(qlat);
+  double cos_plat = cos(plat);
+  double cos_qplon = cos(qlon-plon);
+  double b = sin_qlat * cos_plat - cos_qlat * sin_plat * cos_qplon;
 
   return atan2(b,t);
 }

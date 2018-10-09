@@ -29,7 +29,9 @@
 
 #include <stdlib.h>
 #include <string.h>
+
 #include "ensure_array_size.h"
+#include "utils.h"
 
 struct run {
 
@@ -118,10 +120,9 @@ static void merge(char * base_a, size_t num_a, int a_ascending,
   }
 }
 
-static void merge_runs(char * base, size_t num, size_t size,
-                       int (*compar)(const void *,const void *),
-                       struct run ** runs, size_t * num_runs,
-                       char * buffer) {
+static void merge_runs(
+  char * base, size_t size, int (*compar)(const void *,const void *),
+  struct run ** runs, size_t * num_runs, char * buffer) {
 
   size_t num_merges = *num_runs >> 1;
 
@@ -168,8 +169,8 @@ void yac_mergesort(void * base, size_t num, size_t size,
   determine_runs((char*)base, num, size, compar, &runs, &num_runs);
 
   while (num_runs > 1) {
-    merge_runs((char*)base, num, size, compar, &runs, &num_runs, buffer);
-    merge_runs(buffer, num, size, compar, &runs, &num_runs, (char*)base);
+    merge_runs((char*)base, size, compar, &runs, &num_runs, buffer);
+    merge_runs(buffer, size, compar, &runs, &num_runs, (char*)base);
   };
 
   free(runs);

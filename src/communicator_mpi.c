@@ -62,6 +62,7 @@ enum mpi_message_priority {
   MPI_MSG_PRIO_HIGH = MSG_PRIO_HIGH + 1,
   MPI_MSG_PRIO_MIDDLE = MSG_PRIO_MIDDLE + 1,
   MPI_MSG_PRIO_LOW = MSG_PRIO_LOW + 1,
+  MPI_MSG_PRIO_INVALID = MSG_PRIO_INVALID + 1,
 };
 
 struct comm_request_mpi {
@@ -478,7 +479,7 @@ static void mpi_err_handler(int error_code, MPI_Comm comm) {
 static inline enum mpi_message_priority
 convert_msg_prio(enum yac_message_priority prio) {
 
-  return prio + 1;
+  return (enum mpi_message_priority)(prio + 1);
 }
 
 static void init_mpi_env() {
@@ -567,7 +568,7 @@ static void free_mpi_message(unsigned message_idx) {
    mpi_comm->num_open_messages--;
    global_messages[message_idx].comm = NULL;
    global_messages[message_idx].message_is_free = 1 == 1;
-   global_messages[message_idx].priority = -1;
+   global_messages[message_idx].priority = MPI_MSG_PRIO_INVALID;
    global_messages[message_idx].request_idx = -1;
 }
 

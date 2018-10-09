@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "read_icon_data.h"
+#include "read_fortran_data.h"
 
 /* --------------------------------------------------- */
 
@@ -12,7 +13,8 @@ static void trailer ( FILE *fileId );
 
 /* --------------------------------------------------- */
 
-void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, int num_cells ) {
+void read_fortran_dimensions(
+  FILE *fileId, struct fieldMetadata * fieldInfo, int num_cells) {
 
   int size;
 
@@ -78,7 +80,8 @@ void read_fortran_dimensions ( FILE *fileId, struct fieldMetadata * fieldInfo, i
 
 /* --------------------------------------------------- */
 
-void read_fortran_data ( double * cell_data, struct fieldMetadata fieldInfo, FILE *fileId) {
+void read_fortran_data(
+  double * cell_data, struct fieldMetadata fieldInfo, FILE *fileId) {
   fread(cell_data, sizeof(double), fieldInfo.nbrHorPoints * fieldInfo.nbrBundles, fileId);
   trailer(fileId);
 }

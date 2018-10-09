@@ -10,6 +10,7 @@
 #include "points.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
+#include "read_cube_csv_grid.h"
 
 static FILE * open_cube_csv_file    ( const char *filename);
 

@@ -252,7 +252,7 @@ void yac_get_unique_comm_tags(struct communicator * comm,
 #endif
     for (unsigned i = 0; i < num_tag_strings; ++i)
       fprintf(stderr, "communicator yac_get_unique_comm_tags: "
-              "rank %d string %s tag %d\n", yac_get_comm_rank(comm),
+              "rank %u string %s tag %u\n", yac_get_comm_rank(comm),
               tag_strings[i], tags[i]);
 }
 
@@ -614,7 +614,7 @@ static void comm_op_sum_dble(void * a, void * b) {
   *(double*)b = *(double*)a + *(double*)b;
 }
 static void comm_op_sum_byte(void * a, void * b) {
-  *(char*)b = *(char*)a + *(char*)b;
+  *(char*)b = (char)(*(char*)a + *(char*)b);
 }
 
 static void comm_op_sum(void * invec, void * inoutvec, unsigned count,
@@ -653,7 +653,7 @@ static void comm_op_or_int(void * a, void * b) {
   *(int*)b = *(int*)a | *(int*)b;
 }
 static void comm_op_or_byte(void * a, void * b) {
-  *(char*)b = *(char*)a | *(char*)b;
+  *(char*)b = (char)(*(char*)a | *(char*)b);
 }
 
 static void comm_op_or(void * invec, void * inoutvec, unsigned count,

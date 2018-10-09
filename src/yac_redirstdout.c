@@ -44,6 +44,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "yacpar.h"
+#include "yac_interface.h"
 
 /**
  * redirect stderr and stdout into files with names depending on the process ID

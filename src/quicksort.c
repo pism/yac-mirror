@@ -32,6 +32,8 @@
 
 #include <stdlib.h>
 
+#include "utils.h"
+
 /**
   * Non-recursive stack version of Quicksort
   *

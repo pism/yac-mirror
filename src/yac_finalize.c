@@ -31,6 +31,7 @@
  */
 
 #include <stdio.h>
+#include "yac_interface.h"
 #include "yacpar.h"
 #include "utils.h"
 #include "communicator.h"

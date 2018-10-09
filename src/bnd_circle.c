@@ -53,7 +53,9 @@ double yac_get_point_angle(struct point * a, struct point * b) {
   /* method 2 - haversine formula (supposed to be more accurate)*/
   double t_1 = sin((a->lat - b->lat)*0.5);
   double t_2 = sin((a->lon - b->lon)*0.5);
-  return 2.0 * asin(sqrt(t_1*t_1 + cos(a->lat)*cos(b->lat)*t_2*t_2));
+  double cos_a_lat = cos(a->lat);
+  double cos_b_lat = cos(b->lat);
+  return 2.0 * asin(sqrt(t_1*t_1 + cos_a_lat*cos_b_lat*t_2*t_2));
 }
 
 // this routine computes the distance between two points in rad

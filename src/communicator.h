@@ -106,6 +106,9 @@ enum yac_message_priority {
    MSG_PRIO_HIGH = 0,
    MSG_PRIO_MIDDLE = 1,
    MSG_PRIO_LOW = 2,
+
+   // has to be the last
+   MSG_PRIO_INVALID
 };
 
 struct communicator_vtable {

@@ -77,8 +77,9 @@ get_bounding_circle_point_data(struct bounding_circle bnd_circle,
 
   double n_x[3] = {1, 0, 0};
   double n_y[3] = {0, 1, 0};
-  double * n = (get_vector_angle(n_x, bnd_circle.base_vector) >
-                get_vector_angle(n_y, bnd_circle.base_vector))?n_x:n_y;
+  double angle_x = get_vector_angle(n_x, bnd_circle.base_vector);
+  double angle_y = get_vector_angle(n_y, bnd_circle.base_vector);
+  double * n = (angle_x > angle_y)?n_x:n_y;
 
   double temp_vector[3];
   double start_vector[3];

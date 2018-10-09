@@ -393,10 +393,10 @@ generate_interpolation_method_stack(
         enum yac_location * locations =
           malloc(num_pointsets * sizeof(*locations));
 
-        for (unsigned i = 0; i < num_pointsets; ++i)
-          locations[i] =
-            (points != NULL && points[0] != NULL && points[0][i] != NULL)?
-              (points[0][i]->location):(LOC_UNDEFINED);
+        for (unsigned j = 0; j < num_pointsets; ++j)
+          locations[j] =
+            (points != NULL && points[0] != NULL && points[0][j] != NULL)?
+              (points[0][j]->location):(LOC_UNDEFINED);
 
         interp_method =
           yac_new_interpolation_method_file(
@@ -1020,7 +1020,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   curr_transient->field = NULL;
 
-  for (int i = 0; i < num_fields; ++i) {
+  for (unsigned i = 0; i < num_fields; ++i) {
 
     struct coupling_field * field = coupling_fields[i];
 
@@ -1112,7 +1112,6 @@ void generate_transient(struct domain_pair_couple * domain_pair,
       time_unit = C_ISO_FORMAT;
       break;
     default:
-      time_unit = 0;
       yac_internal_abort_message(
         "ERROR in xml configuration file: unsupported time unit",
         __FILE__, __LINE__ );
@@ -1138,14 +1137,10 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
   yac_event_init(&(curr_transient->event_id));
 
-  int timelag;
-  void *timestepPtr;
-  void *periodPtr;
-
   if ( time_unit == C_ISO_FORMAT) {
 
       char *timestep;
-      char *period;
+      int timelag;
 
       if ( curr_transient->type == SRC ) {
           timestep = yac_xml_get_source_isotimestep(couple_idx, transient_idx);
@@ -1155,20 +1150,19 @@ void generate_transient(struct domain_pair_couple * domain_pair,
           timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
       }
 
-      period = yac_xml_get_isocoupling_period(couple_idx, transient_idx);
+      char * period = yac_xml_get_isocoupling_period(couple_idx, transient_idx);
 
-      timestepPtr = timestep;
-      periodPtr = period;
+      char * start_datetime = yac_get_start_datetime();
+      char * end_datetime = yac_get_end_datetime();
 
-
-      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
-                    timelag, reduction_operation,
-                    yac_get_start_datetime(), yac_get_end_datetime());
+      yac_event_add(
+        curr_transient->event_id, timestep, period, time_unit,
+        timelag, reduction_operation, start_datetime, end_datetime);
 
   } else {
 
       int timestep;
-      int period;
+      int timelag;
 
       if ( curr_transient->type == SRC ) {
           timestep = yac_xml_get_source_timestep(couple_idx, transient_idx);
@@ -1178,16 +1172,14 @@ void generate_transient(struct domain_pair_couple * domain_pair,
           timelag  = yac_xml_get_target_timelag(couple_idx, transient_idx);
       }
 
-      period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+      int period = yac_xml_get_coupling_period(couple_idx, transient_idx);
+      char * start_datetime = yac_get_start_datetime();
+      char * end_datetime = yac_get_end_datetime();
 
-      timestepPtr = &timestep;
-      periodPtr = &period;
-
-      yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
-                    timelag, reduction_operation,
-                    yac_get_start_datetime(), yac_get_end_datetime());
-
-  };
+      yac_event_add(
+        curr_transient->event_id, &timestep, &period, time_unit,
+        timelag, reduction_operation, start_datetime, end_datetime);
+  }
 
   yac_xml_free_xml_string(transient_name);
 
@@ -1241,13 +1233,13 @@ int compare_transients_by_config(const void * a, const void * b) {
     // compare domains
     {
       if (domains[0] != domains[1]) {
-        int ret = strcmp(yac_get_domain_name(domains[0]),
-                         yac_get_domain_name(domains[1]));
+        char const * domain_name_a = yac_get_domain_name(domains[0]);
+        char const * domain_name_b = yac_get_domain_name(domains[1]);
+        int ret = strcmp(domain_name_a, domain_name_b);
         if (ret) return ret;
         else
-          yac_internal_abort_message(
-            "ERROR: different domains have same name.",
-            __FILE__, __LINE__);
+          yac_internal_abort_message("ERROR: different domains have same name.",
+                                     __FILE__, __LINE__);
       }
     }
 
@@ -1429,7 +1421,9 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
     const char * target_grid_name =
       yac_xml_get_grid_alias_name_by_grid_id(target_grid_id);
 
-    if (MAX(strlen(source_grid_name), strlen(target_grid_name)) > 1023)
+    size_t source_grid_name_len = strlen(source_grid_name);
+    size_t target_grid_name_len = strlen(target_grid_name);
+    if (MAX(source_grid_name_len, target_grid_name_len) > 1023)
       yac_internal_abort_message(
         "ERROR: grid name is too long\n", __FILE__, __LINE__);
 
@@ -1447,7 +1441,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
 
     int found = 0;
 
-    for (int i = 0; i < comp_pair->num_domain_pairs; ++i) {
+    for (unsigned i = 0; i < comp_pair->num_domain_pairs; ++i) {
 
       char const * curr_local_domain_name =
         yac_get_domain_name(comp_pair->domain_pairs[i].local_domain);
@@ -1480,7 +1474,7 @@ void generate_domain_pairs(struct component_pair_couple * comp_pair,
                 local_domain_name, remote_domain_name );
       for (unsigned i = 0; i < num_fields; ++i) {
         struct domain * domain = yac_get_coupling_field_domain(coupling_fields[i]);
-        fprintf ( stderr, "- Field %d domain name: %s\n", i, yac_get_domain_name(domain) );
+        fprintf ( stderr, "- Field %u domain name: %s\n", i, yac_get_domain_name(domain) );
       }
       fprintf ( stderr, "The domain name was generated from component and grid name.\n");
       fprintf ( stderr, "Thus, either your domain name or grid name is inconsistent.\n");
@@ -1581,7 +1575,7 @@ void generate_component_pairs(unsigned num_components,
 
     int found = 0;
 
-    for (int i = 0; i < couple_config.num_component_pairs; ++i) {
+    for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
       if (global_component_ids[i].local  == global_comp_ids[0] &&
           global_component_ids[i].remote == global_comp_ids[1]) {
 
@@ -1666,7 +1660,7 @@ void generate_global_search_information() {
 
   unsigned num_global_search_info = 0;
 
-  for (int component_pair_idx = 0;
+  for (unsigned component_pair_idx = 0;
        component_pair_idx < couple_config.num_component_pairs;
        ++component_pair_idx)
       num_global_search_info +=
@@ -1675,7 +1669,7 @@ void generate_global_search_information() {
   struct global_search_information * global_search_info =
     malloc(num_global_search_info * sizeof(*global_search_info));
 
-  for (int component_pair_idx = 0, global_search_idx = 0;
+  for (unsigned component_pair_idx = 0, global_search_idx = 0;
        component_pair_idx < couple_config.num_component_pairs;
        ++component_pair_idx) {
 
@@ -1686,7 +1680,7 @@ void generate_global_search_information() {
       strcmp(yac_component_get_name(curr_comp_pair->local_component),
              curr_comp_pair->remote_component_name);
 
-    for (int domain_pair_idx = 0;
+    for (unsigned domain_pair_idx = 0;
          domain_pair_idx < curr_comp_pair->num_domain_pairs;
          ++domain_pair_idx, ++global_search_idx) {
 
@@ -1781,14 +1775,14 @@ void generate_global_search_information() {
 
   free(global_search_info);
 
-  for (int component_pair_idx = 0;
+  for (unsigned component_pair_idx = 0;
        component_pair_idx < couple_config.num_component_pairs;
        ++component_pair_idx) {
 
     struct component_pair_couple * curr_comp_pair =
       couple_config.component_pairs + component_pair_idx;
 
-    for (int domain_pair_idx = 0;
+    for (unsigned domain_pair_idx = 0;
          domain_pair_idx < curr_comp_pair->num_domain_pairs;
          ++domain_pair_idx) {
 
@@ -1828,6 +1822,8 @@ static void
 bcast_field_interpolation_config_idx_callback (struct communicator * comm,
                                                struct comm_message msg,
                                                void * user_data) {
+
+  UNUSED(comm);
 
   struct component_pair_couple * comp_pair =
     (struct component_pair_couple*)user_data;
@@ -1894,6 +1890,8 @@ static void
 recv_field_interpolation_config_idx_callback (struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
+
+  UNUSED(comm);
 
   struct temp_field_interpolation_config_idx_data * temp_data =
     (struct temp_field_interpolation_config_idx_data *)user_data;
@@ -2049,16 +2047,16 @@ static void determine_unique_field_interpolation_configs() {
       field_interpolation_config_idx++;
 
     // assign field_interpolation_config_idx's
-    for (unsigned i = 1; i < curr_comp_pair->num_transients; ++i) {
+    for (unsigned j = 1; j < curr_comp_pair->num_transients; ++j) {
 
       if (compare_transients_by_config(
-            (void*)(curr_comp_pair->transients + i - 1),
-            (void*)(curr_comp_pair->transients + i)))
-        curr_comp_pair->transients[i].field_interpolation_config_idx =
+            (void*)(curr_comp_pair->transients + j - 1),
+            (void*)(curr_comp_pair->transients + j)))
+        curr_comp_pair->transients[j].field_interpolation_config_idx =
           field_interpolation_config_idx++;
       else
-        curr_comp_pair->transients[i].field_interpolation_config_idx =
-          curr_comp_pair->transients[i-1].field_interpolation_config_idx;
+        curr_comp_pair->transients[j].field_interpolation_config_idx =
+          curr_comp_pair->transients[j-1].field_interpolation_config_idx;
     }
 
     // sort transients (all processes now have the same order)
@@ -2071,12 +2069,12 @@ static void determine_unique_field_interpolation_configs() {
                       4 * curr_comp_pair->num_transients * comp_size);
 
     // pack data for exchange
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
-      send_buffer[4*i+0] = curr_comp_pair->transients[i].couple_idx;
-      send_buffer[4*i+1] = curr_comp_pair->transients[i].transient_idx;
-      send_buffer[4*i+2] = curr_comp_pair->transients[i].type;
-      send_buffer[4*i+3] =
-        curr_comp_pair->transients[i].field_interpolation_config_idx;
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
+      send_buffer[4*j+0] = curr_comp_pair->transients[j].couple_idx;
+      send_buffer[4*j+1] = curr_comp_pair->transients[j].transient_idx;
+      send_buffer[4*j+2] = curr_comp_pair->transients[j].type;
+      send_buffer[4*j+3] =
+        curr_comp_pair->transients[j].field_interpolation_config_idx;
     }
 
     // collect all field_interpolation_config_idx from all processes of the same
@@ -2086,16 +2084,16 @@ static void determine_unique_field_interpolation_configs() {
                        COMM_INT, comp_comm);
 
     // consistency check
-    for (unsigned i = 1; i < comp_size; ++i) {
+    for (unsigned j = 1; j < comp_size; ++j) {
 
-      for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
+      for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
 
-        if ((recv_buffer[4*j+0] !=
-             recv_buffer[4*curr_comp_pair->num_transients*i + 4*j+0]) ||
-            (recv_buffer[4*j+1] !=
-             recv_buffer[4*curr_comp_pair->num_transients*i + 4*j+1]) ||
-            (recv_buffer[4*j+2] !=
-             recv_buffer[4*curr_comp_pair->num_transients*i + 4*j+2])) {
+        if ((recv_buffer[4*k+0] !=
+             recv_buffer[4*curr_comp_pair->num_transients*j + 4*k+0]) ||
+            (recv_buffer[4*k+1] !=
+             recv_buffer[4*curr_comp_pair->num_transients*j + 4*k+1]) ||
+            (recv_buffer[4*k+2] !=
+             recv_buffer[4*curr_comp_pair->num_transients*j + 4*k+2])) {
 
           yac_internal_abort_message(
             "ERROR(determine_unique_field_interpolation_configs): not all "
@@ -2115,17 +2113,17 @@ static void determine_unique_field_interpolation_configs() {
           malloc(comp_size * curr_comp_pair->num_transients *
                  sizeof(*field_interpolation_config_idx_buffer));
 
-      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
+      for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
-        field_interpolation_config_idxs[i].orig_pos = i;
-        field_interpolation_config_idxs[i].num_field_interpolation_config_idxs =
+        field_interpolation_config_idxs[j].orig_pos = j;
+        field_interpolation_config_idxs[j].num_field_interpolation_config_idxs =
           comp_size;
-        field_interpolation_config_idxs[i].field_interpolation_config_idxs =
-          field_interpolation_config_idx_buffer + i * comp_size;
+        field_interpolation_config_idxs[j].field_interpolation_config_idxs =
+          field_interpolation_config_idx_buffer + j * comp_size;
 
-        for (unsigned j = 0; j < comp_size; ++j)
-          field_interpolation_config_idxs[i].field_interpolation_config_idxs[j]=
-            recv_buffer[4 * i + 3 + j * 4 * curr_comp_pair->num_transients];
+        for (unsigned k = 0; k < comp_size; ++k)
+          field_interpolation_config_idxs[j].field_interpolation_config_idxs[k]=
+            recv_buffer[4 * j + 3 + k * 4 * curr_comp_pair->num_transients];
       }
 
       qsort(field_interpolation_config_idxs, curr_comp_pair->num_transients,
@@ -2138,13 +2136,13 @@ static void determine_unique_field_interpolation_configs() {
         curr_comp_pair->transients[field_interpolation_config_idxs[0].orig_pos]
           .field_interpolation_config_idx = idx;
 
-        for (unsigned i = 1; i < curr_comp_pair->num_transients; ++i) {
+        for (unsigned j = 1; j < curr_comp_pair->num_transients; ++j) {
 
           if (compare_field_interpolation_config_idxs(
-                field_interpolation_config_idxs + i - 1,
-                field_interpolation_config_idxs + i)) ++idx;
+                field_interpolation_config_idxs + j - 1,
+                field_interpolation_config_idxs + j)) ++idx;
 
-          curr_comp_pair->transients[field_interpolation_config_idxs[i].orig_pos]
+          curr_comp_pair->transients[field_interpolation_config_idxs[j].orig_pos]
             .field_interpolation_config_idx = idx;
         }
       }
@@ -2177,12 +2175,12 @@ static void determine_unique_field_interpolation_configs() {
         yac_get_lowest_local_domain_rank(search, &root);
 
       // pack transient information
-      for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i) {
-        send_buffer[4*i+0] = curr_comp_pair->transients[i].couple_idx;
-        send_buffer[4*i+1] = curr_comp_pair->transients[i].transient_idx;
-        send_buffer[4*i+2] = curr_comp_pair->transients[i].type;
-        send_buffer[4*i+3] =
-          curr_comp_pair->transients[i].field_interpolation_config_idx;
+      for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
+        send_buffer[4*j+0] = curr_comp_pair->transients[j].couple_idx;
+        send_buffer[4*j+1] = curr_comp_pair->transients[j].transient_idx;
+        send_buffer[4*j+2] = curr_comp_pair->transients[j].type;
+        send_buffer[4*j+3] =
+          curr_comp_pair->transients[j].field_interpolation_config_idx;
       }
 
       { // generate some tags
@@ -2306,14 +2304,14 @@ generate_interpolations() {
 
     int interpolation_method_stack_flag[curr_comp_pair->num_transients];
 
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      interpolation_method_stack_flag[i] = 0;
+    memset(interpolation_method_stack_flag, 0, curr_comp_pair->num_transients *
+           sizeof(*interpolation_method_stack_flag));
 
     // for all transients
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
       struct transient * curr_transient =
-        curr_comp_pair->transients + k;
+        curr_comp_pair->transients + j;
 
       int field_interpolation_config_idx =
         curr_transient->field_interpolation_config_idx;
@@ -2359,8 +2357,8 @@ generate_interpolations() {
     struct field_interpolation_gen *
       interpolation_gen_buffer[curr_comp_pair->num_transients];
 
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      interpolation_gen_buffer[i] = NULL;
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j)
+      interpolation_gen_buffer[j] = NULL;
 
     // for all transients
     for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
@@ -2406,13 +2404,17 @@ generate_interpolations() {
           if (matching_transient == NULL) {
 
             char err_str[1024];
+            char const * local_component_name =
+              yac_component_get_name(curr_comp_pair->local_component);
+            char const * coupling_field_name =
+              yac_get_coupling_field_name(curr_transient->field);
+
             snprintf(err_str, 1024, "ERROR: internal error. Components %s and"
                      " %s are both defined on the same process. But matching "
                      "transients for field %s for both directions could not be "
-                     "found.\n",
-                     yac_component_get_name(curr_comp_pair->local_component),
+                     "found.\n", local_component_name,
                      curr_comp_pair->remote_component_name,
-                     yac_get_coupling_field_name(curr_transient->field));
+                     coupling_field_name);
             yac_internal_abort_message(err_str, __FILE__, __LINE__);
           }
 
@@ -2440,19 +2442,29 @@ generate_interpolations() {
             src_comp_pair = matching_comp_pair;
           }
 
+          struct points *** src_pointsets =
+            yac_get_coupling_field_pointsets(src_transient->field);
+          unsigned num_src_pointsets =
+            yac_get_coupling_field_num_pointsets(src_transient->field);
+          char const * src_field_name =
+            yac_get_coupling_field_name(src_transient->field);
+          unsigned io_proc_step =
+            yac_component_get_io_proc_step(src_comp_pair->local_component);
+          struct points *** tgt_pointsets =
+            yac_get_coupling_field_pointsets(tgt_transient->field);
+          struct mask *** tgt_masks =
+            yac_get_coupling_field_masks(tgt_transient->field);
+          unsigned num_tgt_pointsets =
+            yac_get_coupling_field_num_pointsets(tgt_transient->field);
+          char const * tgt_field_name =
+            yac_get_coupling_field_name(tgt_transient->field);
+
           yac_new_field_interpolation_gen_src_tgt_mask_2(
-            yac_get_coupling_field_pointsets(src_transient->field),
-            yac_get_coupling_field_num_pointsets(src_transient->field),
-            yac_get_coupling_field_name(src_transient->field),
+            src_pointsets, num_src_pointsets, src_field_name,
             src_transient->search,
             src_transient->data.src.interpolation_method_stack,
-            src_transient->data.src.weight_file_name,
-            yac_component_get_io_proc_step(
-                src_comp_pair->local_component),
-            yac_get_coupling_field_pointsets(tgt_transient->field),
-            yac_get_coupling_field_masks(tgt_transient->field),
-            yac_get_coupling_field_num_pointsets(tgt_transient->field),
-            yac_get_coupling_field_name(tgt_transient->field),
+            src_transient->data.src.weight_file_name, io_proc_step,
+            tgt_pointsets, tgt_masks, num_tgt_pointsets, tgt_field_name,
             tgt_transient->search, tgt_transient->data.tgt.points_idx,
             tgt_transient->data.tgt.mask_handling,
             &(src_transient->interpolation_gen),
@@ -2461,30 +2473,38 @@ generate_interpolations() {
 
         } else if (curr_transient->type == SRC) {
 
+          struct points *** pointsets =
+            yac_get_coupling_field_pointsets(curr_transient->field);
+          unsigned num_pointsets =
+            yac_get_coupling_field_num_pointsets(curr_transient->field);
+          char const * field_name =
+            yac_get_coupling_field_name(curr_transient->field);
+          unsigned io_proc_step =
+            yac_component_get_io_proc_step(curr_comp_pair->local_component);
+
           // generate field_interpolation_gen
           curr_transient->interpolation_gen =
             yac_new_field_interpolation_gen_src(
-              yac_get_coupling_field_pointsets(curr_transient->field),
-              yac_get_coupling_field_num_pointsets(curr_transient->field),
-              yac_get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              yac_get_coupling_field_name(curr_transient->field),
-              curr_transient->data.src.interpolation_method_stack,
-              curr_transient->data.src.weight_file_name,
-              yac_component_get_io_proc_step(
-                curr_comp_pair->local_component),
+              pointsets, num_pointsets, field_name, curr_transient->search,
+              field_name, curr_transient->data.src.interpolation_method_stack,
+              curr_transient->data.src.weight_file_name, io_proc_step,
               curr_transient->mapping_on_source);
         } else {
+
+          struct points *** pointsets =
+            yac_get_coupling_field_pointsets(curr_transient->field);
+          struct mask *** masks =
+            yac_get_coupling_field_masks(curr_transient->field);
+          unsigned num_pointsets =
+            yac_get_coupling_field_num_pointsets(curr_transient->field);
+          char const * field_name =
+            yac_get_coupling_field_name(curr_transient->field);
 
           // generate field_interpolation_gen
           curr_transient->interpolation_gen =
             yac_new_field_interpolation_gen_tgt_mask(
-              yac_get_coupling_field_pointsets(curr_transient->field),
-              yac_get_coupling_field_masks(curr_transient->field),
-              yac_get_coupling_field_num_pointsets(curr_transient->field),
-              yac_get_coupling_field_name(curr_transient->field),
-              curr_transient->search,
-              yac_get_coupling_field_name(curr_transient->field),
+              pointsets, masks, num_pointsets, field_name,
+              curr_transient->search, field_name,
               curr_transient->data.tgt.points_idx,
               curr_transient->data.tgt.mask_handling,
               curr_transient->mapping_on_source);
@@ -2497,8 +2517,7 @@ generate_interpolations() {
   }
 }
 
-static void
-finalise_interpolations() {
+static void finalise_interpolations() {
 
   // for all component pairs
   for (unsigned i = 0; i < couple_config.num_component_pairs; ++i) {
@@ -2510,35 +2529,36 @@ finalise_interpolations() {
       interpolation_gen_buffer[curr_comp_pair->num_transients];
 
     // initialise buffer
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      interpolation_gen_buffer[i] = NULL;
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j)
+      interpolation_gen_buffer[j] = NULL;
 
     // get all unique interpolation gens
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k)
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j)
       interpolation_gen_buffer[
-        curr_comp_pair->transients[k].field_interpolation_config_idx] =
-          curr_comp_pair->transients[k].interpolation_gen;
+        curr_comp_pair->transients[j].field_interpolation_config_idx] =
+          curr_comp_pair->transients[j].interpolation_gen;
 
     // finalise generation of interpolation gens
-    for (unsigned i = 0; i < curr_comp_pair->num_transients; ++i)
-      if (interpolation_gen_buffer[i] != NULL)
-        yac_enddef_field_interpolation_gen(interpolation_gen_buffer[i]);
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j)
+      if (interpolation_gen_buffer[j] != NULL)
+        yac_enddef_field_interpolation_gen(interpolation_gen_buffer[j]);
 
     // for all transients
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
-      struct transient * curr_transient = curr_comp_pair->transients + k;
+      struct transient * curr_transient = curr_comp_pair->transients + j;
+      char const * curr_field_name =
+        yac_get_coupling_field_name(curr_transient->field);
+      struct field_interpolation * curr_field_interpolation =
+        yac_get_field_interpolation(
+          curr_transient->interpolation_gen, curr_field_name, curr_field_name);
 
       if (curr_transient->type == SRC) {
 
-        yac_set_coupling_field_put_op(curr_transient->field,
-                                      curr_transient->event_id,
-                                      yac_get_field_interpolation(
-                                        curr_transient->interpolation_gen,
-                                        yac_get_coupling_field_name(
-                                          curr_transient->field),
-                                        yac_get_coupling_field_name(
-                                          curr_transient->field)));
+
+        yac_set_coupling_field_put_op(
+          curr_transient->field, curr_transient->event_id,
+          curr_field_interpolation);
 
         free(curr_transient->data.src.interpolation_methods);
         curr_transient->data.src.interpolation_methods = NULL;
@@ -2546,31 +2566,26 @@ finalise_interpolations() {
         yac_xml_free_xml_string(curr_transient->data.src.weight_file_name);
 
       } else
-        yac_set_coupling_field_get_op(curr_transient->field,
-                                      curr_transient->event_id,
-                                      yac_get_field_interpolation(
-                                        curr_transient->interpolation_gen,
-                                        yac_get_coupling_field_name(
-                                          curr_transient->field),
-                                        yac_get_coupling_field_name(
-                                          curr_transient->field)));
+        yac_set_coupling_field_get_op(
+          curr_transient->field, curr_transient->event_id,
+          curr_field_interpolation);
 
       curr_transient->event_id = -1;
     }
 
     // clean up interpolation method stacks
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k) {
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
-      struct transient * curr_transient = curr_comp_pair->transients + k;
+      struct transient * curr_transient = curr_comp_pair->transients + j;
 
       if ((curr_transient->type == SRC) &&
           (curr_transient->data.src.interpolation_method_stack != NULL)) {
 
-        for (int i = 0;
-             curr_transient->data.src.interpolation_method_stack[i] != NULL;
-             ++i)
+        for (int k = 0;
+             curr_transient->data.src.interpolation_method_stack[k] != NULL;
+             ++k)
           yac_delete_interpolation_method(
-            curr_transient->data.src.interpolation_method_stack[i]);
+            curr_transient->data.src.interpolation_method_stack[k]);
 
         free(curr_transient->data.src.interpolation_method_stack);
         curr_transient->data.src.interpolation_method_stack = NULL;
@@ -2580,9 +2595,9 @@ finalise_interpolations() {
     }
 
     // clean up interpolation gens
-    for (unsigned k = 0; k < curr_comp_pair->num_transients; ++k)
-      if (interpolation_gen_buffer[k] != NULL)
-        yac_delete_field_interpolation_gen(interpolation_gen_buffer[k]);
+    for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j)
+      if (interpolation_gen_buffer[j] != NULL)
+        yac_delete_field_interpolation_gen(interpolation_gen_buffer[j]);
   }
 }
 
@@ -2654,14 +2669,13 @@ void yac_enddef_couple_config() {
   couple_config.status = FINALIZED;
 }
 
-static void
-free_transient(struct transient * transient) {
+static void free_transient(struct transient * transient) {
 
   // note: interpolation_method_stack has already been deleted by
   //       finalise_interpolations
   // note: event_id and interpolation are freed by the coupling field
   //       they were generated for
-
+  UNUSED(transient);
   return;
 }
 

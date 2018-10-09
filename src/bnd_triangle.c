@@ -253,7 +253,7 @@ void yac_compute_bnd_triangle(
 
   free(a);
 
-  if (min_cos_angle == -2.0)
+  if (min_cos_angle <= -2.0)
     yac_internal_abort_message(
       "ERROR: internal error (could not fine any matching triangle)\n",
       __FILE__, __LINE__);

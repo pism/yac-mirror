@@ -645,9 +645,9 @@ static inline void crossproduct_ld (double a[], double b[], double cross[]) {
    long double a_[3] = {a[0], a[1], a[2]};
    long double b_[3] = {b[0], b[1], b[2]};
 
-   cross[0] = a_[1] * b_[2] - a_[2] * b_[1];
-   cross[1] = a_[2] * b_[0] - a_[0] * b_[2];
-   cross[2] = a_[0] * b_[1] - a_[1] * b_[0];
+   cross[0] = (double)(a_[1] * b_[2] - a_[2] * b_[1]);
+   cross[1] = (double)(a_[2] * b_[0] - a_[0] * b_[2]);
+   cross[2] = (double)(a_[0] * b_[1] - a_[1] * b_[0]);
 }
 
 /**
@@ -917,7 +917,7 @@ static inline struct sin_cos_angle half_angle(struct sin_cos_angle angle) {
 //! I derived it based on \ref half_angle
 static inline struct sin_cos_angle quarter_angle(struct sin_cos_angle angle) {
 
-  double tan = fabs(angle.sin) / (1.0 + fabs(angle.cos));
+  double tan = fabs(angle.sin / (1.0 + fabs(angle.cos)));
   double one_plus_sq_tan = 1.0 + tan * tan;
   double sqrt_one_plus_sq_tan = sqrt(one_plus_sq_tan);
 
@@ -1017,8 +1017,10 @@ static inline void rotate_vector2(
 static inline void rotate_vector(
   double axis[], double angle, double v_in[], double v_out[]) {
 
+  double sin_angle = sin(angle);
+  double cos_angle = cos(angle);
   rotate_vector2(
-    axis, sin_cos_angle_new(sin(angle), cos(angle)), v_in, v_out);
+    axis, sin_cos_angle_new(sin_angle, cos_angle), v_in, v_out);
 }
 
 /**

@@ -685,7 +685,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
     double * tgt_edge_coords[2] = {tgt_points[i].point->vec_coords,
                                    tgt_points[i].point->next->vec_coords};
     enum yac_edge_type tgt_edge_type = tgt_points[i].point->edge_type;
-    double * tgt_edge_norm_vec = tgt_points[i].edge_norm_vec;
+    double * curr_tgt_edge_norm_vec = tgt_points[i].edge_norm_vec;
 
     int prev_is_inside, curr_is_inside, last_curr_is_inside;
 
@@ -699,7 +699,7 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
       if (j != ncs - 1)
         curr_is_inside = is_inside(curr_src_point->vec_coords,
-                                   tgt_edge_norm_vec, tgt_edge_type,
+                                   curr_tgt_edge_norm_vec, tgt_edge_type,
                                    target_ordering);
       else
         curr_is_inside = last_curr_is_inside;
@@ -789,10 +789,11 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
 
                 // compute the angle between the previous source edge vertex and
                 // the two intersection points
-                int compare_angles_ret_value =
-                  compare_angles(
-                    get_vector_angle_2(src_edge_coords[0], intersection[0]),
-                    get_vector_angle_2(src_edge_coords[0], intersection[1]));
+                struct sin_cos_angle angle_a =
+                  get_vector_angle_2(src_edge_coords[0], intersection[0]);
+                struct sin_cos_angle angle_b =
+                  get_vector_angle_2(src_edge_coords[0], intersection[1]);
+                int compare_angles_ret_value = compare_angles(angle_a, angle_b);
 
                 // if the two angles are identical, we assume that both points
                 // are more or less identical to each other
@@ -889,29 +890,32 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
         // the respective vertex is directly on the cutting edge.
         if (one_intersect_expected && (num_intersections == 0)) {
 
+          double temp_a, temp_b;
+
           // which of the two source edge vertices closer to the cutting edge
 
           switch (tgt_points[i].point->edge_type) {
 
             case (LON_CIRCLE) :
             case (GREAT_CIRCLE) :
-              if (fabs(dotproduct(src_edge_coords[0], tgt_edge_norm_vec)) <
-                  fabs(dotproduct(src_edge_coords[1], tgt_edge_norm_vec)))
-                prev_is_inside = 2;
-              else
-                curr_is_inside = 2;
+              temp_a = fabs(dotproduct(src_edge_coords[0],
+                                       curr_tgt_edge_norm_vec));
+              temp_b = fabs(dotproduct(src_edge_coords[1],
+                                       curr_tgt_edge_norm_vec));
               break;
             case (LAT_CIRCLE) :
-              if (fabs(1.0 - fabs(src_edge_coords[0][2]+tgt_edge_norm_vec[2])) <
-                  fabs(1.0 - fabs(src_edge_coords[1][2]+tgt_edge_norm_vec[2])))
-                prev_is_inside = 2;
-              else
-                curr_is_inside = 2;
+              temp_a = fabs(1.0 - fabs(src_edge_coords[0][2] +
+                                       curr_tgt_edge_norm_vec[2]));
+              temp_b = fabs(1.0 - fabs(src_edge_coords[1][2] +
+                                       curr_tgt_edge_norm_vec[2]));
               break;
             default:
               yac_internal_abort_message("invalid edge type\n", __FILE__, __LINE__);
               return;
           };
+
+          if (temp_a < temp_b) prev_is_inside = 2;
+          else curr_is_inside = 2;
 
           one_intersect_expected = 0;
 
@@ -952,14 +956,14 @@ static void point_list_clipping (struct point_list * source_list, int source_ord
         // not
         if ((src_edge_type == LAT_CIRCLE) ^ (tgt_edge_type == LAT_CIRCLE)) {
 
-          double cross_src_z = (long double)src_edge_coords[0][0] *
-                               (long double)src_edge_coords[1][1] -
-                               (long double)src_edge_coords[0][1] *
-                               (long double)src_edge_coords[1][0];
-          double cross_tgt_z = (long double)tgt_edge_coords[0][0] *
-                               (long double)tgt_edge_coords[1][1] -
-                               (long double)tgt_edge_coords[0][1] *
-                               (long double)tgt_edge_coords[1][0];
+          double cross_src_z = (double)((long double)src_edge_coords[0][0] *
+                                        (long double)src_edge_coords[1][1] -
+                                        (long double)src_edge_coords[0][1] *
+                                        (long double)src_edge_coords[1][0]);
+          double cross_tgt_z = (double)((long double)tgt_edge_coords[0][0] *
+                                        (long double)tgt_edge_coords[1][1] -
+                                        (long double)tgt_edge_coords[0][1] *
+                                        (long double)tgt_edge_coords[1][0]);
 
           int same_ordering = source_ordering == target_ordering;
           int same_direction = (cross_src_z > 0) == (cross_tgt_z > 0);
@@ -1229,6 +1233,8 @@ void yac_cell_clipping (size_t N,
     if (source_ordering == -1) continue;
 
     struct point_list * overlap;
+    double fabs_tgt_coordinate_y = fabs(target_cell.coordinates_y[0]);
+    double fabs_src_coordinate_y = fabs(source_cell[n].coordinates_y[0]);
 
     // in this case the source an target cell are both LAT_CELL's than the
     // bigger one has to be the target cell
@@ -1237,8 +1243,7 @@ void yac_cell_clipping (size_t N,
     // include in the target cell
     if (((tgt_cell_type == LAT_CELL) && (src_cell_type == GREAT_CIRCLE_CELL)) ||
         ((tgt_cell_type == LAT_CELL) && (src_cell_type == LAT_CELL) &&
-         (fabs(target_cell.coordinates_y[0]) >
-          fabs(source_cell[n].coordinates_y[0])))) {
+         (fabs_tgt_coordinate_y > fabs_src_coordinate_y))) {
 
       copy_point_list(target_list, &temp_list);
 
@@ -1294,7 +1299,6 @@ void yac_cell_clipping (size_t N,
 void yac_correct_weights ( size_t nSourceCells, double * weight ) {
 
   static const size_t maxIter = 10; // number of iterations to get better accuracy of the weights
-  static double const tol = 1.0e-15;
 
   double weight_diff;
 #ifdef YAC_VERBOSE_CLIPPING
@@ -1453,13 +1457,13 @@ static size_t remove_zero_length_edges(struct point_list * list) {
               curr->vec_coords, curr->next->vec_coords),
            SIN_COS_LOW_TOL) <= 0)) {
       curr->to_be_removed = 1;
-    } else if (curr->edge_type == LAT_CIRCLE &&
-               curr->next->edge_type == LAT_CIRCLE &&
-               (fabs(get_angle(atan2(curr->vec_coords[1] ,
-                                     curr->vec_coords[0]),
-                               atan2(curr->next->next->vec_coords[1] ,
-                                     curr->next->next->vec_coords[0]))) <
-                M_PI_2)) {
+    } else {
+      double temp_a = atan2(curr->vec_coords[1], curr->vec_coords[0]);
+      double temp_b = atan2(curr->next->next->vec_coords[1],
+                            curr->next->next->vec_coords[0]);
+      if (curr->edge_type == LAT_CIRCLE &&
+          curr->next->edge_type == LAT_CIRCLE &&
+          (fabs(get_angle(temp_a, temp_b)) < M_PI_2))
       curr->next->to_be_removed = 1;
     }
 
@@ -1553,7 +1557,7 @@ static void free_point_list(struct point_list * list) {
 
 static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 
-  double const tol = 1e-6;
+#define NORM_TOL (1e-6)
 
   if ((num_edges == 2) &&
       !((list->start->edge_type == LAT_CIRCLE) ^
@@ -1580,16 +1584,17 @@ static int is_empty_gc_cell(struct point_list * list, size_t num_edges) {
 
     compute_norm_vector(curr->vec_coords, curr->next->vec_coords, norm);
 
-    if (((fabs(ref_norm[0] - norm[0]) > tol) ||
-         (fabs(ref_norm[1] - norm[1]) > tol) ||
-         (fabs(ref_norm[2] - norm[2]) > tol)) &&
-        ((fabs(ref_norm[0] + norm[0]) > tol) ||
-         (fabs(ref_norm[1] + norm[1]) > tol) ||
-         (fabs(ref_norm[2] + norm[2]) > tol)))
+    if (((fabs(ref_norm[0] - norm[0]) > NORM_TOL) ||
+         (fabs(ref_norm[1] - norm[1]) > NORM_TOL) ||
+         (fabs(ref_norm[2] - norm[2]) > NORM_TOL)) &&
+        ((fabs(ref_norm[0] + norm[0]) > NORM_TOL) ||
+         (fabs(ref_norm[1] + norm[1]) > NORM_TOL) ||
+         (fabs(ref_norm[2] + norm[2]) > NORM_TOL)))
       return 0;
   }
 
   return 1;
+#undef NORM_TOL
 }
 
 static void generate_overlap_cell(struct point_list * list,

@@ -81,13 +81,14 @@ yac_field_interpolation_generate_tag(struct communicator * comm,
 
    unsigned max_tag_strlen = strlen(str_interp_data_msg_count);
 
-   unsigned max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                               strlen(source_comp_name) +
-                               strlen(target_comp_name) +
-                               strlen(source_domain_name) +
-                               strlen(target_domain_name) +
-                               strlen(source_field_name) +
-                               strlen(target_field_name) + 1;
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name);
+   max_str_buf_size += strlen(source_field_name);
+   max_str_buf_size += strlen(target_field_name) + 1;
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, target_comp_name,

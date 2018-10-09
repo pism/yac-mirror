@@ -37,6 +37,8 @@
 #include "config.h"
 #endif
 
+#include "search.h"
+
 /** \file bisection_search.c
  *  \brief bisection search along 1d arrays
  **/
@@ -64,6 +66,8 @@ void yac_bisection_search (double const * data, unsigned data_length,
    double lower_bound, upper_bound, curr_item;
 
    int ascending_order;
+
+   double const tol = 1e-16;
 
    ascending_order = axis_data[0] < axis_data[axis_length-1];
 
@@ -93,11 +97,11 @@ void yac_bisection_search (double const * data, unsigned data_length,
 
       if ( curr_item <= lower_bound || curr_item >= upper_bound ) {
 
-         if ( curr_item == axis_data[0] ) {
+         if ( fabs(curr_item - axis_data[0]) < tol ) {
             found[i]    = 1;
             position[i] = 0;
 
-         } else if ( curr_item == axis_data[axis_length-1] ) {
+         } else if ( fabs(curr_item - axis_data[axis_length-1]) < tol ) {
 
             found[i]    = 1;
             position[i] = axis_length-2;

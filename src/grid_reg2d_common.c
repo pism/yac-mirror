@@ -36,6 +36,7 @@
 #include "dep_list.h"
 #include "grid_unstruct.h"
 #include "utils.h"
+#include "grid_reg2d_common.h"
 
 int yac_get_aux_grid_cell_reg2d_common(
   unsigned num_cells[2], unsigned cyclic, unsigned corner_index,

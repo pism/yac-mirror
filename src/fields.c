@@ -60,7 +60,7 @@ struct coupling_field {
 
   // data exchange
 
-  int exchange_type;
+  enum yac_field_exchange_type exchange_type;
 
   union {
     struct {

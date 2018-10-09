@@ -71,6 +71,8 @@ void yac_free_pointer_unique_lookup();
  */
 void yac_internal_abort_message ( const char * text, const char * file, int line );
 
+void yac_abort_message ( char * text, char * file, int line );
+
 /** \example test_quicksort.c
  * This contains an example of how to use quicksort_index.
  */
@@ -170,5 +172,7 @@ if (!(c)) {\
            #c, __FILE__, __LINE__);\
    abort ();\
 }
+
+#define UNUSED(x) (void)(x)
 
 #endif // UTILS_H

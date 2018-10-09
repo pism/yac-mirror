@@ -32,6 +32,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include "yac_interface.h"
 #include "config_xml.h"
 #include "yacpar.h"
 #include "communicator_mpi.h"

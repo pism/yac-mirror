@@ -199,6 +199,8 @@ static unsigned check_point_grid_cells_CELL_(
   double point_coords[3], unsigned base_cell_index, struct grid * base_grid,
   struct grid * point_grid, struct grid_cell * tmp_cell) {
 
+  UNUSED(base_grid);
+
   // the base cell index is a corner of the point grid
   size_t num_point_cells =
     (size_t)yac_get_num_corner_cells(point_grid, base_cell_index);
@@ -415,6 +417,8 @@ static unsigned get_num_point_grid_cells_CELL(
   struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
   unsigned const * base_grid_cell_indices) {
 
+  UNUSED(base_grid);
+
   unsigned num_point_grid_cells = 0;
 
   // the base cell index is a corner of the point grid
@@ -428,6 +432,8 @@ static unsigned get_num_point_grid_cells_CELL(
 static unsigned get_num_point_grid_cells_CORNER(
   struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
   unsigned const * base_grid_cell_indices) {
+
+  UNUSED(point_grid);
 
   unsigned num_point_grid_cells = num_cells;
 
@@ -463,9 +469,11 @@ static unsigned get_num_point_grid_cells_EDGE(
   return num_point_grid_cells;
 }
 
-void get_point_grid_cell_indices_CELL(
+static void get_point_grid_cell_indices_CELL(
   struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
   unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
+
+  UNUSED(base_grid);
 
   size_t num_point_grid_cells = 0;
 
@@ -485,9 +493,11 @@ void get_point_grid_cell_indices_CELL(
   }
 }
 
-void get_point_grid_cell_indices_CORNER(
+static void get_point_grid_cell_indices_CORNER(
   struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
   unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
+
+  UNUSED(point_grid);
 
   size_t num_point_grid_cells;
 
@@ -513,7 +523,7 @@ void get_point_grid_cell_indices_CORNER(
   }
 }
 
-void get_point_grid_cell_indices_EDGE(
+static void get_point_grid_cell_indices_EDGE(
   struct grid * point_grid, struct grid * base_grid, unsigned num_cells,
   unsigned const * base_grid_cell_indices, unsigned * point_grid_cell_indices) {
 
