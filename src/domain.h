@@ -301,30 +301,6 @@ void yac_get_subdomain_extents(struct domain domain,
                                struct bounding_circle * extents);
 
 /**
- * gets all cells of a domain that have an overlap with the given extent
- * @param[in] domain
- * @param[in] extent extent against which the cells of the domain are being tested
- * @param[in,out] matching_cells array containing the matching cells (if required the array will be reallocated)
- * @param[in,out] curr_matching_cells_array_size size of matching_cells array (if the matching_cells array is reallocated the size will be updated as well)
- * @param[in,out] global_ids global ids of the cells being found (if required the array will be reallocated)
- * @param[in,out] curr_global_ids_array_size size of global_ids array (if the global_ids array is reallocated the size will be updated as well)
- * @param[out] num_matching_cells number of found cells
- * @param[in] offset number of elements already in matching_cells and global_ids (these elements will not be overwritten)
- *
- * \remark *matching_cells == NULL and *curr_matching_cells_array_size == 0 are valid inputs
- * \remark *global_ids == NULL and *curr_global_ids_array_size are valid inputs
- * \remark if matching_cells == NULL or global_ids == NULL the respective data will not be returned by this routine
- */
-void yac_get_matching_domain_cells(struct domain domain,
-                                   struct bounding_circle extent,
-                                   struct grid_cell ** matching_cells,
-                                   unsigned * curr_matching_cells_array_size,
-                                   int ** global_ids,
-                                   unsigned * curr_global_ids_array_size,
-                                   unsigned * num_matching_cells,
-                                   unsigned offset);
-
-/**
  * packs a domain into a double and int buffer based on a provided extent
  * @param[in] domain
  * @param[in] extents all cell of the domain that overlap with the provided extents will be included (may also contain additional cells)

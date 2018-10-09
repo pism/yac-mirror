@@ -532,43 +532,6 @@ void yac_free_domain(struct domain * domain) {
    free(domain->name);
 }
 
-void yac_get_matching_domain_cells(struct domain domain,
-                                   struct bounding_circle extent,
-                                   struct grid_cell ** matching_cells,
-                                   unsigned * curr_matching_cells_array_size,
-                                   int ** global_ids,
-                                   unsigned * curr_global_ids_array_size,
-                                   unsigned * num_matching_cells,
-                                   unsigned offset) {
-
-   unsigned i, j;
-
-   unsigned offset_temp;
-
-   offset_temp = offset;
-
-   for (i = 0; i < domain.num_subdomains; ++i) {
-
-      unsigned curr_num_matching_cells;
-
-      yac_get_matching_grid_cells(domain.subdomains[i]->grid, extent, matching_cells,
-                                  curr_matching_cells_array_size, (unsigned**)global_ids,
-                                  curr_global_ids_array_size, &curr_num_matching_cells,
-                                  offset);
-
-      if (global_ids != NULL) {
-         // translate the local ids returned by get_matching_grid_cells into global ones
-         for (j = 0; j < curr_num_matching_cells; ++j)
-            (*global_ids)[offset+j] =
-               domain.subdomains[i]->cell.global_ids[(*(unsigned**)global_ids)[offset+j]];
-      }
-
-      offset += curr_num_matching_cells;
-   }
-
-   *num_matching_cells = offset - offset_temp;
-}
-
 void yac_get_matching_domain_neighbours(struct domain domain,
                                         struct bounding_circle extent,
                                         unsigned ** ranks,
