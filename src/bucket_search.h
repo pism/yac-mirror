@@ -35,4 +35,3 @@
 struct grid_search * yac_bucket_search_new (struct grid * grid_data);
 
 #endif
- 

@@ -34,6 +34,7 @@
 #include <math.h>
 
 #include "grid_search.h"
+#include "bucket_search.h"
 #include "search.h"
 #include "grid_reg2d.h"
 #include "utils.h"
@@ -139,9 +140,10 @@ void init_buckets(struct bucket_search * bucket_search, double grid_extent[2][2]
    unsigned cyclic[2] = {0,0};               // marker to indicate cyclic coordinates
    unsigned i;
 
-   bucket_cells[0] = MAX (sqrt((double)num_cells * 
-                          (grid_extent[0][1] - grid_extent[0][0]) / 
-                          (grid_extent[1][1] - grid_extent[1][0])),1);
+   bucket_cells[0] =
+    MAX((unsigned)(sqrt((double)num_cells *
+                        (grid_extent[0][1] - grid_extent[0][0]) /
+                        (grid_extent[1][1] - grid_extent[1][0]))),1);
 
    bucket_cells[1] = num_cells / bucket_cells[0];
 
@@ -680,10 +682,13 @@ void bucket_search_do_cell_search_single (struct grid_search * search,
 
    size_t * cell_to_bucket = NULL;
    size_t cell_to_bucket_size = 0, num_buckets = 0;
+   size_t num_grid_cells_bucket =
+      (size_t)yac_get_num_grid_cells(bucket_search->bucket_grid);
+   size_t num_grid_cells_base =
+      (size_t)yac_get_num_grid_cells(bucket_search->grid_data);
    unsigned * helper_array =
-      calloc(MAX(yac_get_num_grid_cells(bucket_search->bucket_grid),
-                 yac_get_num_grid_cells(bucket_search->grid_data)),
-             sizeof(*helper_array));
+     calloc(
+       MAX(num_grid_cells_bucket, num_grid_cells_base), sizeof(*helper_array));
    unsigned * stack = NULL;
    unsigned stack_size = 0;
 
