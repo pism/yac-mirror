@@ -545,7 +545,7 @@ void yac_get_matching_domain_neighbours(struct domain domain,
   unsigned * rank_mask = calloc(comm_size, sizeof(*rank_mask));
 
   unsigned * local_ids = NULL;
-  unsigned curr_local_ids_array_size = 0;
+  size_t curr_local_ids_array_size = 0;
   unsigned num_matching_cells;
 
   for (unsigned i = 0; i < domain.num_subdomains; ++i) {
@@ -675,7 +675,7 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
   (*int_buf)[0] = 0;
 
   unsigned * local_cell_ids = NULL;
-  unsigned local_cell_ids_array_size = 0;
+  size_t local_cell_ids_array_size = 0;
 
   *num_matching_cells = 0;
 

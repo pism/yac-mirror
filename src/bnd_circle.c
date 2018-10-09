@@ -414,8 +414,9 @@ int yac_point_in_bounding_circle_vec(
 
 void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle extent,
                                  struct grid_cell ** matching_cells,
-                                 unsigned * curr_matching_cells_array_size,
-                                 unsigned ** local_ids, unsigned * curr_local_ids_array_size,
+                                 size_t * curr_matching_cells_array_size,
+                                 unsigned ** local_ids,
+                                 size_t * curr_local_ids_array_size,
                                  unsigned * num_matching_cells, unsigned offset) {
 
    struct grid_search * search = yac_get_grid_search(grid);
