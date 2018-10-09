@@ -58,53 +58,6 @@ double yac_get_point_angle(struct point * a, struct point * b) {
   return 2.0 * asin(sqrt(t_1*t_1 + cos_a_lat*cos_b_lat*t_2*t_2));
 }
 
-// this routine computes the distance between two points in rad
-// be careful when using this routine for small angles, because it is very inaccurate
-double yac_get_dist(double a_lon, double a_lat, double b_lon, double b_lat) {
-
-   // this formula is very inaccurate for small distances
-   double temp;
-
-   temp = sin(a_lat)*sin(b_lat)+cos(a_lat)*cos(b_lat)*cos(a_lon - b_lon);
-
-   if (temp >= 1) return 0;
-   if (temp <= -1) return M_PI;
-
-   return acos(temp);
-
-   /*
-   double delta_lon;
-
-   delta_lon = a_lon - b_lon;
-
-   double sin_lat_a, sin_lat_b, cos_lat_a, cos_lat_b, sin_delta_lon, cos_delta_lon;
-
-   sin_lat_a = sin(a_lat);
-   sin_lat_b = sin(b_lat);
-   cos_lat_a = cos(a_lat);
-   cos_lat_b = cos(b_lat);
-   sin_delta_lon = sin(delta_lon);
-   cos_delta_lon = cos(delta_lon);
-
-   double temp_a, temp_b;
-
-   temp_a = cos_lat_a * sin_delta_lon;
-   temp_b = cos_lat_b * sin_lat_a - sin_lat_b * cos_lat_a * cos_delta_lon;
-
-   return atan2(sqrt(temp_a * temp_a + temp_b * temp_b),
-                sin_lat_b * sin_lat_a + cos_lat_b * cos_lat_a * cos_delta_lon);*/
-
-   /*double temp_a, temp_b;
-
-   temp_a = sin((a_lat - b_lat) / 2.0);
-   temp_a *= temp_a;
-
-   temp_b = sin((a_lon - b_lon) / 2.0);
-   temp_b *= temp_b;
-
-   return 2.0 * asin(sqrt(temp_a + cos(a_lat) * cos(b_lat) * temp_b));*/
-}
-
 // computes the circumscribe circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void yac_get_cell_circumscribe_circle_reg_quad(
