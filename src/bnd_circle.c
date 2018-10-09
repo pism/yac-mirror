@@ -90,14 +90,14 @@ void yac_get_cell_circumscribe_circle_unstruct_triangle(
    crossproduct_d(ab, ac, bnd_circle->base_vector);
    normalise_vector(bnd_circle->base_vector);
 
-   int biggest_component_index = 0;
    // find biggest component of base_vector
-   if (fabs(bnd_circle->base_vector[0]) <
-       fabs(bnd_circle->base_vector[1]))
-      biggest_component_index = 1;
-   if (fabs(bnd_circle->base_vector[biggest_component_index]) <
-       fabs(bnd_circle->base_vector[2]))
-      biggest_component_index = 2;
+   double fabs_base_vector[3] = {fabs(bnd_circle->base_vector[0]),
+                                 fabs(bnd_circle->base_vector[1]),
+                                 fabs(bnd_circle->base_vector[2])};
+   int biggest_component_index =
+    ((fabs_base_vector[0] < fabs_base_vector[1]) |
+     (fabs_base_vector[0] < fabs_base_vector[2])) <<
+    (fabs_base_vector[1] < fabs_base_vector[2]);
 
    if ((bnd_circle->base_vector[biggest_component_index] > 0) ^
        (a[biggest_component_index] > 0)) {
