@@ -417,14 +417,14 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
                                  size_t * curr_matching_cells_array_size,
                                  unsigned ** local_ids,
                                  size_t * curr_local_ids_array_size,
-                                 unsigned * num_matching_cells, unsigned offset) {
+                                 size_t * num_matching_cells, size_t offset) {
 
    struct grid_search * search = yac_get_grid_search(grid);
    struct dep_list bnd_to_cell;
 
    yac_do_bnd_circle_search(search, &extent, 1, &bnd_to_cell);
 
-   *num_matching_cells = yac_get_total_num_dependencies (bnd_to_cell);
+   *num_matching_cells = (size_t)yac_get_total_num_dependencies (bnd_to_cell);
 
    unsigned const * cells = yac_get_dependencies_of_element (bnd_to_cell, 0);
 
@@ -433,7 +433,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
       ENSURE_ARRAY_SIZE(*matching_cells, *curr_matching_cells_array_size,
                         *num_matching_cells + offset);
 
-      for (unsigned i = offset; i < *num_matching_cells; ++i) {
+      for (size_t i = offset; i < *num_matching_cells; ++i) {
         yac_init_grid_cell(*matching_cells + offset + i);
         yac_get_grid_cell(grid, cells[i], *matching_cells + offset + i);
       }

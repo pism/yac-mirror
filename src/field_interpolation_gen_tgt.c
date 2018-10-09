@@ -557,7 +557,7 @@ static void pack_points_data_corner_edge(
    // for all subdomains
    for (unsigned i = 0; i < num_subdomains; ++i) {
 
-      unsigned num_local_ids = 0;
+      size_t num_local_ids = 0;
 
       matching_local_cell_ids =
          yac_get_dependencies_of_element(*search_results, i);
@@ -570,18 +570,18 @@ static void pack_points_data_corner_edge(
       for (unsigned j = 0; j < num_matching_local_cell_ids; ++j) {
 
          unsigned const * curr_local_ids;
-         unsigned curr_num_points;
+         size_t curr_num_points;
 
          if (point_location == EDGE) {
             curr_local_ids =
                yac_get_cell_edge_indices(grid, matching_local_cell_ids[j]);
             curr_num_points =
-               yac_get_num_cell_edges(grid, matching_local_cell_ids[j]);
+               (size_t)yac_get_num_cell_edges(grid, matching_local_cell_ids[j]);
          } else {
             curr_local_ids =
                yac_get_cell_corner_indices(grid, matching_local_cell_ids[j]);
             curr_num_points =
-               yac_get_num_cell_corners(grid, matching_local_cell_ids[j]);
+               (size_t)yac_get_num_cell_corners(grid, matching_local_cell_ids[j]);
          }
 
          ENSURE_ARRAY_SIZE(local_ids, local_ids_array_size,
@@ -594,7 +594,8 @@ static void pack_points_data_corner_edge(
       }
 
       // sort local_ids
-      yac_mergesort(local_ids, num_local_ids, sizeof(*local_ids), compare_int);
+      yac_mergesort(
+        local_ids, (unsigned)num_local_ids, sizeof(*local_ids), compare_int);
 
       if (num_local_ids > 0) {
 
@@ -609,7 +610,7 @@ static void pack_points_data_corner_edge(
          // remove halo points
          if (num_halo_points > 0 && global_ranks != NULL) {
 
-            unsigned j;
+            size_t j;
 
             // find first non-halo point
             for(j = 0; j < num_local_ids; ++j)
@@ -618,11 +619,11 @@ static void pack_points_data_corner_edge(
 
             if (j < num_local_ids) {
 
-               unsigned curr_pos = 0;
+               size_t curr_pos = 0;
 
                if (j > 0) local_ids[0] = local_ids[j];
 
-               for (unsigned i = j + 1; i < num_local_ids; ++i)
+               for (size_t i = j + 1; i < num_local_ids; ++i)
                   if ((local_ids[curr_pos] != local_ids[i]) &&
                       (global_ranks[local_ids[i]] == (unsigned)-1))
                      local_ids[++curr_pos] = local_ids[i];
@@ -637,8 +638,8 @@ static void pack_points_data_corner_edge(
       }
 
       max_buffer_size =
-        *buffer_size + yac_comm_pack_size(num_local_ids, COMM_INT, comm) +
-        (has_coordinates_?(yac_comm_pack_size(3 * num_local_ids, COMM_DBLE,
+        *buffer_size + yac_comm_pack_size((unsigned)num_local_ids, COMM_INT, comm) +
+        (has_coordinates_?(yac_comm_pack_size(3 * (unsigned)num_local_ids, COMM_DBLE,
                                               comm)):(0));
 
       *buffer = realloc(*buffer, max_buffer_size);
@@ -653,7 +654,7 @@ static void pack_points_data_corner_edge(
             "are undefined\n", __FILE__, __LINE__);
 
       // pack the corners into the buffers
-      for (unsigned j = 0; j < num_local_ids; ++j) {
+      for (size_t j = 0; j < num_local_ids; ++j) {
 
          if (masks != NULL && masks[i] != NULL &&
              masks[i][points_idx] != NULL &&

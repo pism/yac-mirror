@@ -546,7 +546,7 @@ void yac_get_matching_domain_neighbours(struct domain domain,
 
   unsigned * local_ids = NULL;
   size_t curr_local_ids_array_size = 0;
-  unsigned num_matching_cells;
+  size_t num_matching_cells;
 
   for (unsigned i = 0; i < domain.num_subdomains; ++i) {
 
@@ -554,7 +554,7 @@ void yac_get_matching_domain_neighbours(struct domain domain,
                                 0, &local_ids, &curr_local_ids_array_size,
                                 &num_matching_cells, 0);
 
-    for (unsigned j = 0; j < num_matching_cells; ++j)
+    for (size_t j = 0; j < num_matching_cells; ++j)
       if (domain.subdomains[i]->cell.global_ranks[local_ids[j]] != -1)
         rank_mask[domain.subdomains[i]->cell.global_ranks[local_ids[j]]] = 1;
   }
@@ -683,7 +683,7 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
   for (unsigned subdomain_idx = 0; subdomain_idx < domain->num_subdomains;
        ++subdomain_idx) {
 
-    unsigned num_local_cell_ids = 0;
+    size_t num_local_cell_ids = 0;
 
     // for all extents
     for (unsigned i = 0; i < num_extents; ++i) {
@@ -692,7 +692,7 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
       if (!yac_extents_overlap(&(domain->subdomains[subdomain_idx]->extent),
                                extents+i)) continue;
 
-      unsigned curr_num_local_cell_ids;
+      size_t curr_num_local_cell_ids;
 
       // get local ids of all cells of the current subdomain that overlap with
       // the current extent
@@ -707,18 +707,18 @@ yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
     if (num_local_cell_ids == 0) continue;
 
     // sort local ids
-    yac_quicksort_index((int*)local_cell_ids, num_local_cell_ids, NULL);
+    yac_quicksort_index((int*)local_cell_ids, (int)num_local_cell_ids, NULL);
 
     // remove duplicated local ids
     yac_remove_duplicates_uint(local_cell_ids, &num_local_cell_ids);
 
-    *num_matching_cells += num_local_cell_ids;
+    *num_matching_cells += (unsigned)num_local_cell_ids;
 
     unsigned dble_buf_data_size, int_buf_data_size;
 
     // pack subdomain
     pack_subdomain(domain->subdomains[subdomain_idx], local_cell_ids,
-                   num_local_cell_ids, dble_buf, dble_buf_offset,
+                   (unsigned)num_local_cell_ids, dble_buf, dble_buf_offset,
                    &dble_buf_data_size, dble_buf_size, int_buf, int_buf_offset,
                    &int_buf_data_size, int_buf_size);
 

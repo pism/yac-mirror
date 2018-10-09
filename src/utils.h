@@ -133,10 +133,10 @@ static inline void yac_remove_duplicates_int(int * array, unsigned * n) {
  * @param[in,out] array array containing a sorted (ascending) list of integers
  * @param[in,out] n     number of entries in array
  */
-static inline void yac_remove_duplicates_uint(unsigned * array, unsigned * n) {
+static inline void yac_remove_duplicates_uint(unsigned * array, size_t * n) {
 
-   unsigned const N = *n;
-   unsigned pos = 0;
+   size_t const N = *n;
+   size_t pos = 0;
 
    if (N == 0) return;
 

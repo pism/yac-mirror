@@ -562,7 +562,7 @@ void yac_get_matching_grid_cells(struct grid * grid, struct bounding_circle exte
                                  struct grid_cell ** matching_cells,
                                  size_t * curr_matching_cells_array_size,
                                  unsigned ** local_ids, size_t * curr_local_ids_array_size,
-                                 unsigned * num_matching_cells, unsigned offset);
+                                 size_t * num_matching_cells, size_t offset);
 
 /**
  * checks whether two extents overlap

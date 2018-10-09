@@ -591,7 +591,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
   size_t tgt_point_to_src_points_dep_array_size = 0;
   unsigned * num_dep_per_tgt_point =
     malloc(num_points * sizeof(*num_dep_per_tgt_point));
-  unsigned total_num_deps = 0;
+  size_t total_num_deps = 0;
 
   unsigned max_num_point_grid_cells = 0;
   {
@@ -625,7 +625,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
       yac_get_dependencies_of_element(tgt_point_to_src_cell,(unsigned)i),
       tmp_point_grid_cell_indices);
 
-    unsigned num_point_grid_cells = num_dep_per_tgt_point[i];
+    size_t num_point_grid_cells = (size_t)(num_dep_per_tgt_point[i]);
 
     // sort point grid cell indices and remove duplicates
     qsort(tmp_point_grid_cell_indices, num_point_grid_cells,
@@ -640,7 +640,7 @@ void yac_grid_search_utils_do_point_search_c3 (struct grid_search * search,
     unsigned matching_point_grid_cells = 0;
 
     // check point grid cells
-    for (unsigned j = 0; j < num_point_grid_cells; ++j) {
+    for (size_t j = 0; j < num_point_grid_cells; ++j) {
 
       struct bounding_circle bnd_circle;
       yac_get_grid_cell2(
