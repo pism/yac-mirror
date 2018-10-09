@@ -175,6 +175,22 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
   bnd_circle->inc_angle = sum_angles_no_check(inc_angle, SIN_COS_TOL);
 }
 
+// computes a) the angle between the middle point of the edge with the middle
+//             point of the polygon
+//          b) half of the angle between between the two vertices of the edge
+// returns the sum of both angles
+static struct sin_cos_angle inline compute_edge_inc_angle(
+  double * restrict a, double * restrict b, double * restrict middle_point) {
+
+  double edge_middle_point[3] = {a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+  normalise_vector(edge_middle_point);
+
+  struct sin_cos_angle t1 = get_vector_angle_2(edge_middle_point, a);
+  struct sin_cos_angle t2 = get_vector_angle_2(edge_middle_point, middle_point);
+
+  return sum_angles_no_check(t1, t2);
+}
+
 void yac_get_cell_bounding_circle(struct grid_cell cell,
                                   struct bounding_circle * bnd_circle) {
 
@@ -197,33 +213,18 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    normalise_vector(middle_point);
 
    // compute the angle required for the bounding circle
-   double edge_middle_point[3] = {
-      (cell.coordinates_xyz)[0] + (cell.coordinates_xyz + 3)[0],
-      (cell.coordinates_xyz)[1] + (cell.coordinates_xyz + 3)[1],
-      (cell.coordinates_xyz)[2] + (cell.coordinates_xyz + 3)[2]};
-
-   normalise_vector(edge_middle_point);
-
    struct sin_cos_angle max_angle =
-      sum_angles_no_check(
-        get_vector_angle_2(edge_middle_point, cell.coordinates_xyz),
-        get_vector_angle_2(edge_middle_point, middle_point));
+      compute_edge_inc_angle(
+         cell.coordinates_xyz+(num_corners-1)*3,
+         cell.coordinates_xyz, middle_point);
 
-   for (size_t i = 1; i < num_corners-1; ++i) {
+   for (size_t i = 0; i < num_corners-1; ++i) {
 
-      double edge_middle_point[3] = {
-         (cell.coordinates_xyz + 3*i)[0] + (cell.coordinates_xyz + 3*i + 3)[0],
-         (cell.coordinates_xyz + 3*i)[1] + (cell.coordinates_xyz + 3*i + 3)[1],
-         (cell.coordinates_xyz + 3*i)[2] + (cell.coordinates_xyz + 3*i + 3)[2]};
+      struct sin_cos_angle curr_angle =
+         compute_edge_inc_angle(
+            cell.coordinates_xyz+3*i, cell.coordinates_xyz+3*i+3, middle_point);
 
-      normalise_vector(edge_middle_point);
-
-      struct sin_cos_angle angle =
-        sum_angles_no_check(
-          get_vector_angle_2(edge_middle_point, cell.coordinates_xyz + 3 * i),
-          get_vector_angle_2(edge_middle_point, middle_point));
-
-      if (compare_angles(max_angle, angle) < 0) max_angle = angle;
+      if (compare_angles(max_angle, curr_angle) < 0) max_angle = curr_angle;
    }
 
    bnd_circle->base_vector[0] = middle_point[0];
