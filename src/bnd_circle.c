@@ -61,7 +61,7 @@ double yac_get_point_angle(struct point * a, struct point * b) {
 // computes the circumscribe circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void yac_get_cell_circumscribe_circle_reg_quad(
-   double a[3], double b[3], double c[3], double d[3],
+   double a[3], double b[3], double c[3],
    struct bounding_circle * bnd_circle) {
 
    yac_get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);
@@ -70,7 +70,7 @@ void yac_get_cell_circumscribe_circle_reg_quad(
 // computes the bounding circle of a quad on the sphere
 // it is assumed that the edges are circles of longitude and latitude
 void yac_get_cell_bounding_circle_reg_quad(
-   double a[3], double b[3], double c[3], double d[3],
+   double a[3], double b[3], double c[3],
    struct bounding_circle * bnd_circle) {
 
    yac_get_cell_circumscribe_circle_unstruct_triangle(a, b, c, bnd_circle);

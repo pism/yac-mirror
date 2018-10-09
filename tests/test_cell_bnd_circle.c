@@ -342,11 +342,9 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
 
          yac_get_cell_bounding_circle(cell, bnd_circle+0);
          yac_get_cell_bounding_circle_reg_quad(coords[0], coords[1],
-                                               coords[2], coords[3],
-                                               bnd_circle+1);
+                                               coords[2], bnd_circle+1);
          yac_get_cell_circumscribe_circle_reg_quad(coords[0], coords[1],
-                                                   coords[2], coords[3],
-                                                   bnd_circle+2);
+                                                   coords[2], bnd_circle+2);
 
          // if (bnd_circle[1].inc_angle > bnd_circle[0].inc_angle + tol)
          if (compare_angles(

@@ -508,13 +508,12 @@ void yac_get_cell_bounding_circle_unstruct_triangle(
  * @param[in]  a          coordinates of first point (xyz)
  * @param[in]  b          coordinates of second point (xyz)
  * @param[in]  c          coordinates of thrid point (xyz)
- * @param[in]  d          coordinates of fourth point (xyz)
  * @param[out] bnd_circle circumscribe circle
  * @remark it is assumed that all edges of the quad are either circles of
  *         longitude or latitude
  */
 void yac_get_cell_circumscribe_circle_reg_quad(
-   double a[3], double b[3], double c[3], double d[3],
+   double a[3], double b[3], double c[3],
    struct bounding_circle * bnd_circle);
 
 /**
@@ -522,13 +521,12 @@ void yac_get_cell_circumscribe_circle_reg_quad(
  * @param[in]  a          coordinates of first point (xyz)
  * @param[in]  b          coordinates of second point (xyz)
  * @param[in]  c          coordinates of thrid point (xyz)
- * @param[in]  d          coordinates of fourth point (xyz)
  * @param[out] bnd_circle bounding circle
  * @remark it is assumed that all edges of the quad are either circles of
  *         longitude or latitude
  */
 void yac_get_cell_bounding_circle_reg_quad(
-   double a[3], double b[3], double c[3], double d[3],
+   double a[3], double b[3], double c[3],
    struct bounding_circle * bnd_circle);
 
 /** \example test_grid_bnd_circle.c

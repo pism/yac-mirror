@@ -571,8 +571,9 @@ static void get_grid_cell2_reg2d(struct grid * grid, unsigned cell_index,
 
    get_grid_cell_reg2d(grid, cell_index, cell);
 
-   yac_get_cell_bounding_circle_reg_quad(cell->coordinates_xyz+0, cell->coordinates_xyz+3, cell->coordinates_xyz+6,
-                                         cell->coordinates_xyz+9, bnd_circle);
+   yac_get_cell_bounding_circle_reg_quad(
+    cell->coordinates_xyz+0, cell->coordinates_xyz+3,
+    cell->coordinates_xyz+6, bnd_circle);
 }
 
 static unsigned const * get_corner_edges_reg2d(struct grid * grid, unsigned corner_index) {
