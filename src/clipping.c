@@ -293,6 +293,103 @@ void yac_compute_concave_overlap_info (size_t N,
 #endif
 }
 
+static double dotproduct(double a[], double b[]) {
+
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static int gc_cell_is_convex(struct grid_cell cell) {
+
+  size_t num_corners = (size_t)cell.num_corners;
+  size_t i, j, prev_corner_idx;
+  int ordering = -1;
+  double edge_norm_vec[3];
+
+  prev_corner_idx = num_corners - 1;
+
+  // find a valid edge
+  for (i = 0; i < num_corners; prev_corner_idx = i++) {
+
+    crossproduct_d(cell.coordinates_xyz + 3*prev_corner_idx,
+                   cell.coordinates_xyz + 3*i, edge_norm_vec);
+
+    if ((edge_norm_vec[0] > tol) ||
+        (edge_norm_vec[1] > tol) ||
+        (edge_norm_vec[2] > tol)) break;
+  }
+
+  // if we could not find a valid edge
+  if (i == num_corners)
+    yac_internal_abort_message(
+      "ERROR(gc_cell_is_convex): invalid cell", __FILE__, __LINE__);
+
+  // generate norm vector for the found valid edge
+  normalise_vector(edge_norm_vec);
+
+  // find a corner that is not on the plane defined by the edge_norm_vec
+  for (j = i + 1; j < num_corners; ++j) {
+
+    double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
+
+    if (fabs(dot) > tol) {
+
+      // determine a ordering with respect to the current edge_norm_vec and
+      // the curren cornern
+      ordering = dot > 0.0;
+      break;
+    }
+  }
+
+  // if we could not find a corner that is not on the plane defined by
+  // edge_norm_vec
+  if (ordering == -1) return 1;
+
+  // check the remaining corners the polygon
+  for (j = j + 1; j < (num_corners-1); ++j) {
+
+    double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
+
+    // if the cell is not convex
+    if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
+  }
+
+  // check the remaining edges
+  for (; i < num_corners-1; ++i) {
+
+    crossproduct_d(cell.coordinates_xyz + 3*i, cell.coordinates_xyz + 3*(i+1),
+                   edge_norm_vec);
+
+    // if the current edge is invalid
+    if ((edge_norm_vec[0] < tol) &&
+        (edge_norm_vec[1] < tol) &&
+        (edge_norm_vec[2] < tol)) continue;
+
+    // compute the edge_norm_vec for the current edge
+    normalise_vector(edge_norm_vec);
+
+    for (j = 0; j < i; ++j) {
+
+      double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
+
+      // if the cell is not convex
+      if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
+    }
+
+    // skip vertices of current edge
+
+    for (j = i + 2; j < num_corners; ++j) {
+
+      double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
+
+      // if the cell is not convex
+      if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
+    }
+  }
+
+  // the cell is convex
+  return 1;
+}
+
 /* ------------------------- */
 
 void yac_compute_concave_overlap_areas (size_t N,
@@ -305,7 +402,9 @@ void yac_compute_concave_overlap_areas (size_t N,
   if ( target_cell.num_corners > 3 )
     target_cell_type = get_cell_type (target_cell);
 
-  if ( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) {
+  if (( target_cell.num_corners < 4 || target_cell_type == LON_LAT_CELL ) ||
+      ((target_cell_type == GREAT_CIRCLE_CELL) &&
+       gc_cell_is_convex(target_cell))) {
     yac_compute_overlap_areas (N, source_cell, target_cell, partial_areas);
     return;
   }
@@ -408,11 +507,6 @@ void yac_compute_concave_overlap_areas (size_t N,
 }
 
 /* ------------------------- */
-
-static double dotproduct(double a[], double b[]) {
-
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
 
 static void compute_norm_vector(double a[], double b[], double norm[]) {
 
