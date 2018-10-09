@@ -229,8 +229,10 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
    middle_point[1] = 0;
    middle_point[2] = 0;
 
+   size_t num_corners = (size_t)(cell.num_corners);
+
    // compute the coordinates in rad and 3d
-   for (unsigned i = 0; i < cell.num_corners; ++i) {
+   for (size_t i = 0; i < num_corners; ++i) {
 
       middle_point[0] += (cell.coordinates_xyz + 3 * i)[0];
       middle_point[1] += (cell.coordinates_xyz + 3 * i)[1];
@@ -252,7 +254,7 @@ void yac_get_cell_bounding_circle(struct grid_cell cell,
         get_vector_angle_2(edge_middle_point, cell.coordinates_xyz),
         get_vector_angle_2(edge_middle_point, middle_point));
 
-   for (unsigned i = 1; i < cell.num_corners-1; ++i) {
+   for (size_t i = 1; i < num_corners-1; ++i) {
 
       double edge_middle_point[3] = {
          (cell.coordinates_xyz + 3*i)[0] + (cell.coordinates_xyz + 3*i + 3)[0],
