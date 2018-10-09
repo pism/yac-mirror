@@ -129,52 +129,6 @@ int main (void) {
                            found, 0);
    }
 
-   int axis_data_int[axis_length];
-   int search_data_int[data_length];
-
-   // generate the axis data
-   for (i = 0; i < axis_length; ++i) {
-      axis_data_int[i] = axis_length - i;
-   }
-   // generate the test data
-   for (i=0; i < data_length;  ++i) {
-     search_data_int[i] = i * 100;
-   }
-
-#ifdef VERBOSE
-   puts ("------- integer location -------");
-   puts ("------ ascending axis data -----");
-#endif
-
-   yac_bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
-
-#ifdef VERBOSE
-   for (i = 0; i < data_length; ++i) {
-      if (found[i])
-         printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
-      else
-         printf("%i                       F\n", search_data_int[i]);
-   }
-
-   puts ("----- descending axis data -----");
-#endif
-
-   // generate the axis data
-   for (i = 0; i < axis_length; ++i) {
-      axis_data_int[i] = i;
-   }
-
-   yac_bisection_search_int (search_data_int, data_length, axis_data_int, axis_length, position, found);
-
-#ifdef VERBOSE
-   for (i = 0; i < data_length; ++i) {
-      if (found[i])
-         printf("%i on location %3d : %i  %c\n", search_data_int[i], position[i], axis_data_int[position[i]], found[i]?'T':'F');
-      else
-         printf("%i                       F\n", search_data_int[i]);
-   }
-#endif
-
    free(position);
    free(found);
 

@@ -55,17 +55,3 @@
 void yac_bisection_search (double const * data, unsigned data_length,
                            double const * axis_data, unsigned axis_length,
                            int * position, int * found, double period);
-
-/**
- * does a 1D bisection search for integer data
- * @param[in]  data        data to be searched
- * @param[in]  data_length number of elements in data
- * @param[in]  axis_data   1D data array with continuous values in
- *                         which the elements of data are to be searched
- * @param[in]  axis_length number of points in axis_data
- * @param[out] position    position of elements of data in axis_data
- * @param[out] found       0 for elements of data that were not found in axis_data
- */
-void yac_bisection_search_int (int const * data, unsigned data_length,
-                               int const * axis_data, unsigned axis_length,
-                               int * position, int * found);
