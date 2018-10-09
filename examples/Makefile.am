@@ -1,5 +1,4 @@
 noinst_PROGRAMS =       \
-	ICON2vtk.x            \
 	ICON_toy_reg2d.x      \
 	ICON_toy_unstruct.x   \
 	ICON_toy_unstruct_2.x \
@@ -14,7 +13,6 @@ noinst_PROGRAMS =       \
 	toy_icon_runoff_atm.x \
 	toy_mpiom_ocn.x       \
 	config_xml_example.x  \
-	explore_patch_recovery.x \
 	perf_toy_icon.x       \
 	perf_toy_cube.x       \
 	yac_ioserver.x
@@ -49,8 +47,6 @@ EXTRA_DIST=             \
 	toy_common.h
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
-
-ICON2vtk_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
@@ -98,10 +94,6 @@ dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-explore_patch_recovery_x_LDADD = $(LDADD)
-
-ICON2vtk_x_SOURCES = ICON2vtk.c
-
 ICON_toy_reg2d_x_SOURCES = ICON_toy_reg2d.c
 
 ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
@@ -147,8 +139,6 @@ dummy_io_c_x_SOURCES = dummy_io_c.c
 dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
 
 config_xml_example_x_SOURCES = config_xml_example.c
-
-explore_patch_recovery_x_SOURCES = explore_patch_recovery.c
 
 yac_ioserver_x_SOURCES = yac_ioserver.c
 
