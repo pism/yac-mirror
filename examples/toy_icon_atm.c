@@ -59,8 +59,6 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-#define TOY_SETTING
-
 #include "toy_common.h"
 
 int main (int argc, char *argv[]) {
@@ -340,8 +338,6 @@ int main (int argc, char *argv[]) {
     LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
-#ifdef TOY_SETTING
-
   time_min_acc = 0.0;
   time_max_acc = 0.0;
   time_ave_acc = 0.0;
@@ -463,8 +459,6 @@ int main (int argc, char *argv[]) {
     time_ave_acc /= (double) num_steps;
     printf ("toy-icon-atmosphere: Time for ping-pong      %f %f %f \n", time_min_acc, time_max_acc, time_ave_acc );
   }
-
-  #endif
 
   yac_cfinalize();
 

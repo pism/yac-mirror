@@ -36,9 +36,11 @@
 
 #undef VERBOSE
 
-/* #define T21
+#define T21
+
+/* supported is
  *
- * supported is T21, T31, T42, T63, T85, T106, T127, T159, T255
+ *     T21, T31, T42, T63, T85, T106, T127, T159, T255
  */
 
 #ifdef HAVE_CONFIG_H
@@ -63,8 +65,6 @@
 /* ------------------------------------------------- */
 
 /* For simplicity we define the same 4 fields that are in the xml file */
-
-#define TOY_SETTING
 
 #include "toy_common.h"
 

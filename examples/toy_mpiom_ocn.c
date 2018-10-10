@@ -59,8 +59,6 @@
 
 /* For simplicity we define the same 4 fields that are in the xml file */
 
-#define TOY_SETTING
-
 #include "toy_common.h"
 
 int main (int argc, char *argv[]) {

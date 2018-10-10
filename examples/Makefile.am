@@ -12,7 +12,6 @@ noinst_PROGRAMS =       \
 	toy_icon_runoff_ocn.x \
 	toy_icon_runoff_atm.x \
 	toy_mpiom_ocn.x       \
-	config_xml_example.x  \
 	perf_toy_icon.x       \
 	perf_toy_cube.x       \
 	yac_ioserver.x
@@ -137,8 +136,6 @@ dummy_atmosphere_c_x_SOURCES = dummy_atmosphere_c.c
 dummy_io_c_x_SOURCES = dummy_io_c.c
 
 dummy_ocean_c_x_SOURCES = dummy_ocean_c.c
-
-config_xml_example_x_SOURCES = config_xml_example.c
 
 yac_ioserver_x_SOURCES = yac_ioserver.c
 

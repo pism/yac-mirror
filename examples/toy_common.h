@@ -34,49 +34,11 @@
  *
  */
 
-#undef TOY_SETTING
-
-//#define two_fields
-
-#if defined one_field
-
-  const char * fieldName[] = {"field1_atm_oce",
-                              "field1_oce_atm"};
-
-  const char * xml_filename = "coupling_toy_1.xml";
-
-#elif defined two_fields
-
-  const char * fieldName[] = {"field1_atm_oce",
-                              "field2_atm_oce",
-                              "field1_oce_atm",
-                              "field2_oce_atm"};
-
-  const char * xml_filename = "coupling_toy_2.xml";
-
-#elif defined four_fields
-
-  const char * fieldName[] = {"field1_atm_oce",
-                              "field2_atm_oce",
-                              "field3_atm_oce",
-                              "field4_atm_oce",
-                              "field1_oce_atm",
-                              "field2_oce_atm",
-                              "field3_oce_atm",
-                              "field4_oce_atm"};
-  const char * xml_filename = "coupling_toy_4.xml";
-
-#else
-
-#define TOY_SETTING
-
-  const char * fieldName[] = {"conserv_field_atm_oce",
-                              "patch_field_atm_oce",
-                              "conserv_field_oce_atm",
-                              "patch_field_oce_atm"};
-  const char * xml_filename = "coupling_toy.xml";
-
-#endif
+const char * fieldName[] = {"conserv_field_atm_oce",
+                            "patch_field_atm_oce",
+                            "conserv_field_oce_atm",
+                            "patch_field_oce_atm"};
+const char * xml_filename = "coupling_toy.xml";
 
 const char * xsd_filename = "coupling.xsd";
 const int num_steps = 1;
