@@ -103,27 +103,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Quad );
 #ifdef VERBOSE
-    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
-    printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
-    printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -141,27 +141,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
-    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Tri );
 #ifdef VERBOSE
-    printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
-    printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -191,27 +191,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of quad   over Equator    is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of quad   over Equator    is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Quad );
 #ifdef VERBOSE
-    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
-    printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
-    printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quad   over Equator    is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     double ref_area = yac_pole_area(Quad);
@@ -234,32 +234,32 @@ int main (void) {
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of triangle over Equator  is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of triangle over Equator  is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
-    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Tri );
 #ifdef VERBOSE
-    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Tri );
 #ifdef VERBOSE
-    printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
-    printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of triangle over Equator  is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -275,32 +275,32 @@ int main (void) {
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Approx   area of triangle over South Pole is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of triangle over South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Tri );
 #ifdef VERBOSE
-    printf ( "Girard   area of triangle over South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of triangle over South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_triangle_area ( Tri );
 #ifdef VERBOSE
-    printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Tri );
 #ifdef VERBOSE
-    printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Tri );
 #ifdef VERBOSE
-    printf ( "pole     area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Tri );
 #ifdef VERBOSE
-    printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of triangle over South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -330,27 +330,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx area of quad     over North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard area of quad     over North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Quad );
 #ifdef VERBOSE
-    printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON   area of quad     over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
-    printf ( "pole   area of quad     over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole   area of quad     over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
-    printf ( "huiliers area of quad   over North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quad   over North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -367,27 +367,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Approx   area of quad   near North Pole is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of quad   near North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Girard   area of quad   near North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of quad   near North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Quad );
 #ifdef VERBOSE
-    printf ( "ICON     area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
-    printf ( "pole     area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
-    printf ( "huiliers area of quad   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quad   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -404,29 +404,29 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Approx   area of quad   near South Pole is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quad );
 #ifdef VERBOSE
-    printf ( "Girard   area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     /* would deliver NaN
        area = cell_area ( Quad ); */
 
 #ifdef VERBOSE
-    printf ( "ICON     area of quad   near South Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of quad   near South Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quad );
 #ifdef VERBOSE
-    printf ( "pole     area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quad );
 #ifdef VERBOSE
-    printf ( "huiliers area of quad   near South Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quad   near South Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -443,27 +443,27 @@ int main (void) {
 
     area = yac_cell_approx_area ( Quin );
 #ifdef VERBOSE
-    printf ( "Approx   area of quin   near North Pole is %f sqr Km \n", area * EarthRadius2 );
+    printf ( "Approx   area of quin   near North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS2 );
 #endif
 
     area = yac_girards_area ( Quin );
 #ifdef VERBOSE
-    printf ( "Girard   area of quin   near North Pole is %f sqr Km \n", area * EarthRadius * EarthRadius );
+    printf ( "Girard   area of quin   near North Pole is %f sqr Km \n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_cell_area ( Quin );
 #ifdef VERBOSE
-    printf ( "ICON     area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "ICON     area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area ( Quin );
 #ifdef VERBOSE
-    printf ( "pole     area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "pole     area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area ( Quin );
 #ifdef VERBOSE
-    printf ( "huiliers area of quin   near North Pole is %f sqr km\n", area * EarthRadius * EarthRadius );
+    printf ( "huiliers area of quin   near North Pole is %f sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -529,7 +529,7 @@ int main (void) {
        PUT_ERR("girards_area computed wrong area\n");
 
 #ifdef VERBOSE
-    printf ("Girard accuracy check of very small area %.2e sqr km\n", area * EarthRadius * EarthRadius );
+    printf ("Girard accuracy check of very small area %.2e sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_pole_area(Tri);
@@ -538,7 +538,7 @@ int main (void) {
        PUT_ERR("pole_area computed wrong area\n");
 
 #ifdef VERBOSE
-    printf ("pole   accuracy check of very small area %.2e sqr km\n", area * EarthRadius * EarthRadius );
+    printf ("pole   accuracy check of very small area %.2e sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
 
     area = yac_huiliers_area(Tri);
@@ -547,7 +547,7 @@ int main (void) {
        PUT_ERR("huiliers_area computed wrong area\n");
 
 #ifdef VERBOSE
-    printf ("huiliers accuracy check of very small area %.2e sqr km\n", area * EarthRadius * EarthRadius );
+    printf ("huiliers accuracy check of very small area %.2e sqr km\n", area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS );
 #endif
   }
 
@@ -567,7 +567,7 @@ int main (void) {
 #endif
      for ( unsigned i = 1; i < 11; ++i ) {
 
-	double edge_length_m  = edge_length_deg * rad * EarthRadius * 1.0e3;
+	double edge_length_m  = edge_length_deg * rad * YAC_EARTH_RADIUS * 1.0e3;
 
         coordinates_x[1] = edge_length_deg*rad;
         coordinates_x[2] = edge_length_deg*rad;
@@ -579,10 +579,10 @@ int main (void) {
                   Quad.coordinates_xyz+i*3);
 
         double t_area = edge_length_m                * edge_length_m;
-        double g_area = yac_girards_area(Quad)       * EarthRadius * EarthRadius * 1.0e6;
-        double p_area = yac_planar_3dcell_area(Quad) * EarthRadius * EarthRadius * 1.0e6;
-        double s_area = yac_pole_area(Quad)          * EarthRadius * EarthRadius * 1.0e6;
-        double h_area = yac_huiliers_area(Quad)      * EarthRadius * EarthRadius * 1.0e6;
+        double g_area = yac_girards_area(Quad)       * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
+        double p_area = yac_planar_3dcell_area(Quad) * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
+        double s_area = yac_pole_area(Quad)          * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
+        double h_area = yac_huiliers_area(Quad)      * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
 
 #ifndef VERBOSE
         if (0)
@@ -643,7 +643,7 @@ int main (void) {
           for (int i = 0; i < cell.num_corners; ++i)
             LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                     cell.coordinates_xyz+i*3);
-          // ref_area *= EarthRadius * EarthRadius;
+          // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
           ref_area -= yac_huiliers_area(cell);
         }
       }
@@ -656,7 +656,7 @@ int main (void) {
   { // cell with lon lat edges and one edge on the equator
 
     double ref_area = sin(0.5 * rad) * (0.5 * rad);
-    // ref_area *= EarthRadius * EarthRadius;
+    // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
     double coordinates_x[2][4] = {{-0.5 * rad, 0.0 * rad, 0.0 * rad, -0.5 * rad},
                                   { 0.0 * rad, 0.5 * rad, 0.5 * rad,  0.0 * rad}};
@@ -685,7 +685,7 @@ int main (void) {
   { // cell with lon lat edges (both lat edges on the different side of the
     // equator)
     double ref_area = (2.0 * sin(0.5 * rad)) * (1.0 * rad);
-    // ref_area *= EarthRadius * EarthRadius;
+    // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
     double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
     double coordinates_y[4] = {-0.5 * rad, -0.5 * rad, 0.5 * rad, 0.5 * rad};
@@ -706,7 +706,7 @@ int main (void) {
 
   { // cell with lon lat edges (both lat edges on the same side of the equator)
     double ref_area = (sin(1.0 * rad)-sin(0.5 * rad)) * (1.0 * rad);
-    // ref_area *= EarthRadius * EarthRadius;
+    // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
     
     for (int i = 0; i < 2; ++i) {
 

@@ -48,7 +48,7 @@
 // an area of 20m x 20m on the Earth Surface is equivalent to an area on the unit sphere:
 
 double yac_area_tol () {
-  return 0.02 / EarthRadius;
+  return 0.02 / YAC_EARTH_RADIUS;
 }
 
 static inline double scalar_product(double a[], double b[]);
@@ -76,7 +76,7 @@ double yac_cell_approx_area ( struct grid_cell cell ) {
     area += ( cell.coordinates_x[m] - cell.coordinates_x[(m+2)%M] ) *
               sin(cell.coordinates_y[(m+1)%M]);
 
-  // area = EarthRadius2 * SUM;
+  // area = YAC_EARTH_RADIUS2 * SUM;
 
   return area;
 }
@@ -162,7 +162,7 @@ double yac_triangle_area ( struct grid_cell cell ) {
 
       here for a unit sphere: */
 
-  // return MAX(( a1+a2+a3-M_PI ) * EarthRadius * EarthRadius, 0.0);
+  // return MAX(( a1+a2+a3-M_PI ) * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS, 0.0);
   return MAX( (a1+a2+a3-M_PI) , 0.0 );
 }
 
@@ -236,7 +236,7 @@ double yac_cell_area ( struct grid_cell cell ) {
       area += a[m];
   }
 
-  // return MAX(area * EarthRadius * EarthRadius, 0.0);
+  // return MAX(area * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS, 0.0);
   return MAX(area,0.0);
 }
 
@@ -276,9 +276,9 @@ double yac_girards_area ( struct grid_cell cell  ) {
 
   for (size_t m = 0; m < M; m++ ) area += theta[m];
 
-  /* Area on Sphere with radius EarthRadius */
+  /* Area on Sphere with radius YAC_EARTH_RADIUS */
 
-  // area *= EarthRadius * EarthRadius;
+  // area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
   free ( theta );
 
@@ -527,7 +527,7 @@ double yac_pole_area ( struct grid_cell cell ) {
       yac_internal_abort_message("ERROR: unsupported edge type\n", __FILE__, __LINE__);
     }
   }
-  // return fabs(area) * EarthRadius * EarthRadius;
+  // return fabs(area) * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
   return fabs(area);
 }
 

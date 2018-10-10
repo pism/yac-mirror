@@ -56,12 +56,11 @@
 #define  M_PI_2      1.57079632679489661923132169163975144  /* pi/2 */
 #endif
 
-#define EARTH_RADIUS 6371.2290
+#define YAC_EARTH_RADIUS (6371.2290)
+#define YAC_EARTH_RADIUS2 ((6371.2290 * 6371.2290) * 0.5)
 
-static double const EarthRadius  = EARTH_RADIUS;
 static double const rad          = M_PI / 180.0;
 static double const deg          = 180.0 / M_PI;
-static double const EarthRadius2 = EARTH_RADIUS * EARTH_RADIUS / 2.0 ;
 
 // forward declaration required by grid_vtable
 struct grid;
@@ -505,7 +504,5 @@ int yac_grid_cell_contains_non_gc_edge(
  * @param[in] grid
  */
 void yac_delete_grid(struct grid * grid);
-
-#undef EARTH_RADIUS
 
 #endif // GRID_H
