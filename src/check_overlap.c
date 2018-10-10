@@ -584,8 +584,7 @@ static int any_point_in_cell2(
 // checks whether any point of cell b is inside of cell a
 static inline int inside (struct grid_cell const cell_a,
                           struct bounding_circle circle_a,
-                          struct grid_cell const cell_b,
-                          struct bounding_circle circle_b) {
+                          struct grid_cell const cell_b) {
 
   return
     any_point_in_cell2(
@@ -713,8 +712,8 @@ int yac_check_overlap_cells2 (struct grid_cell const cell_a,
    } else {
 
       // Test whether one point is inside the cell
-      if (inside (cell_a, circle_a, cell_b, circle_b)) return 1;
-      if (inside (cell_b, circle_b, cell_a, circle_a)) return 1;
+      if (inside (cell_a, circle_a, cell_b)) return 1;
+      if (inside (cell_b, circle_b, cell_a)) return 1;
 
       struct edge edge_a, edge_b;
       double * a, * b, * c, * d;
