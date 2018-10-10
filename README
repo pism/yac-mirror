@@ -21,32 +21,19 @@ II.) Testing YAC
 "make check" will run the test suite.
 
 
-In the examples directory you can try
+III.) Examples
+--------------
 
-   mpirun -n 1 dummy_atmosphere_c.x : -n 1 dummy_ocean_c.x : -n 1 dummy_io_c.x
-
-or its Fortran equivalent
-
-   mpirun -n 1 dummy_atmosphere.x : -n 1 dummy_ocean.x : -n 1 dummy_io.x
-
-Several combinations of toy models are available in the examples directory as well
-
-Any one of the toy ocean models 
-- toy_mpiom_ocn.x
-- toy_reg2d_ocn.x
-- toy_icon_ocn.x
-
-can be coupled to any for the toy atmosphere models
-- toy_reg2d_atm.x
-- toy_icon_atm.x
-
-e.g.
-
-   mpirun -n 4 toy_reg2d_atm.x : -n 8 toy_mpiom_ocn.x
+See the README in the examples directory learn how to
+use the Fortran and c user interface. We also provide
+examples to test the coupling between realistic grids.
+These examples can also be used to study the behaviour
+of the various interpolations and the interpolation
+stack.
 
 
-III.) Access to the GUI
------------------------
+IV.) Access to the GUI
+----------------------
 
 https://doc.redmine.dkrz.de/YAC/html/index.html
 
@@ -54,9 +41,14 @@ See "Related Pages",
 "Description of how to build and run the Java GUI"
 
 
-IV:) Contact
-------------
+V.) Contact
+-----------
 
 Moritz Hanke - hanke at dkrz.de
 Rene Redler  - rene.redler at mpimet.mpg.de
 
+
+VI.) License
+------------
+
+See COPYING in this directory.
