@@ -304,8 +304,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_toy.xml                               \
         input/coupling_toy_runoff.xml                        \
         input/check_smooth_patch_recovery.xml                \
-        input/dummy_coupling_c.xml                           \
-        input/dummy_coupling_f90.xml                         \
+        input/dummy_coupling.xml                             \
         input/coupling_test.xml                              \
         input/coupling_woa_step1.xml                         \
         input/coupling_woa_step2.xml                         \

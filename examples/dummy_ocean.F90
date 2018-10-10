@@ -63,12 +63,12 @@ PROGRAM dummy_ocean
 #endif
 
   ! Initialise the coupler
-  xml_filename = "dummy_coupling_f90.xml"
+  xml_filename = "dummy_coupling.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
-  comp_name = "dummyicon-ocean"
+  comp_name = "dummy_ocean"
   CALL yac_fdef_comp ( comp_name, comp_id )
   comp_ids(1) = comp_id
 

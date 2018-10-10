@@ -59,12 +59,12 @@ PROGRAM dummy_io
 #endif
 
   ! Initialise the coupler
-  xml_filename = "dummy_coupling_f90.xml"
+  xml_filename = "dummy_coupling.xml"
   xsd_filename = "coupling.xsd"
   CALL yac_finit ( xml_filename, xsd_filename )
 
   ! Inform the coupler about what we are
-  comp_name = "dummyicon-io"
+  comp_name = "dummy_io"
   CALL yac_fdef_comp ( comp_name, comp_ids(1) )
 
   CALL yac_fget_localcomm ( local_comm, comp_ids(1) )

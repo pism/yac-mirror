@@ -3,8 +3,8 @@
    <redirect redirect_of_root="false" redirect_stdout="true"/>
    <components>
       <component id="1">
-         <name>dummyicon-atmosphere</name>
-         <model>ICON</model>
+         <name>dummy_atmosphere</name>
+         <model>dummy</model>
          <simulated>atmosphere</simulated>
          <transient_grid_refs>
             <transient_grid_ref collection_size="2" grid_ref="1" id="1" transient_ref="1"/>
@@ -24,8 +24,8 @@
          </transient_grid_refs>
       </component>
       <component id="2">
-         <name>dummyicon-ocean</name>
-         <model>ICON</model>
+         <name>dummy_ocean</name>
+         <model>dummy</model>
          <simulated>ocean</simulated>
          <transient_grid_refs>
             <transient_grid_ref collection_size="2" grid_ref="2" id="1" transient_ref="1"/>
@@ -45,8 +45,8 @@
          </transient_grid_refs>
       </component>
       <component id="3">
-         <name>dummyicon-io</name>
-         <model>ICON</model>
+         <name>dummy_io</name>
+         <model>dummy</model>
          <simulated>IO</simulated>
          <transient_grid_refs>
             <transient_grid_ref collection_size="1" grid_ref="4" id="1" transient_ref="11"/>
@@ -92,7 +92,9 @@
       <calendar>proleptic-gregorian</calendar>
    </dates>
    <timestep_unit>second</timestep_unit>
+
    <couples>
+
       <couple>
          <component1 component_id="1"/>
          <component2 component_id="2"/>
@@ -277,6 +279,7 @@
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
+
       <couple>
          <component1 component_id="1"/>
          <component2 component_id="3"/>
@@ -353,6 +356,7 @@
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
+
       <couple>
          <component1 component_id="2"/>
          <component2 component_id="3"/>
@@ -429,5 +433,6 @@
             <enforce_write_weight_file filename="">false</enforce_write_weight_file>
          </transient_couple>
       </couple>
+
    </couples>
 </coupling>

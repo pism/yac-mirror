@@ -113,17 +113,22 @@ of toy is provided
   b) dummy_ocean.F90
   c) dummy_io.F90
 
-   dummy_coupling_f90.xml is used by the Fortran implementation, and
-   dummy_coupling_c.xml is used for the c dummies. In principle there
-   is no difference, and the two sets could be harmonised. To start
-   the coupled setup use
+  dummy_coupling.xml is used for both, the Fortran and the c dummies.
+
+  To start the coupled setup use
 
      mpirun -np 1 dummy_atmosphere_c.x : np 1 dummy_ocean_c.x : -np 1 dummy_io_c.x
 
-   and likewise for the Fortran dummies
+  and likewise for the Fortran dummies
 
      mpirun -np 1 dummy_atmosphere.x : np 1 dummy_ocean.x : -np 1 dummy_io.x
 
+  Skipping the io component does also work:
+
+     mpirun -np 1 dummy_atmosphere_c.x : np 1 dummy_ocean_c.x
+     mpirun -np 1 dummy_atmosphere.x : np 1 dummy_ocean.x
+     
+  
 
 5.) Performance measurement
 ---------------------------

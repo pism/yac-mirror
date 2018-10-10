@@ -14,15 +14,52 @@
 
 int main () {
 
-  char * xml_filename = "dummy_coupling_c.xml";
+   int no_of_fields = 8;
+
+   const char * fieldName[] = { "atmos_out1",
+                                "atmos_out2",
+                                "atmos_out3",
+                                "atmos_out4",
+								"ocean_out1",
+                                "ocean_out2",
+                                "ocean_out3",
+                                "ocean_out4"};
+
+  char * xml_filename = "dummy_coupling.xml";
   char * xsd_filename = "coupling.xsd";
 
   char * comp_name = "dummy_io";
 
+  char * grid_name[] = { "ocean_grid",
+                         "atmos_grid"};
+
   int ierror;
   int comp_id;
-  int no_fields = 0;
-  int field_id[1] = {0};
+
+  const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
+
+  const int nbr_cells = NBR_CELLS;
+  const int nbr_vertices = NBR_VERTICES;
+  int nbr_vertices_per_cell[NBR_CELLS];
+
+  int i;
+
+  int cell_point_ids[2];
+  int cell_mask_ids[2];
+
+  int domain_id[2];
+  int subdomain_id;
+  int subdomain_ids[NBR_SUBDOMAIN_IDS];
+
+  int global_index[NBR_CELLS];
+  int owner_local[NBR_CELLS];
+
+  double * buffer_lon;
+  double * buffer_lat;
+  int * cell_to_vertex;
+
+  int * cell_mask;
+  int * field_id;
 
 #ifdef USE_MPI
   MPI_Comm local_comm;
@@ -54,10 +91,132 @@ int main () {
 
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
-  // An empty search call to mark the end of the definition phase
+  /* Here we define two grids (although numrically identical) to mimick
+     two different Output server groups */
 
-  // no_fields = 0;
-  yac_csearch ( 1, &comp_id, no_fields, field_id, &ierror );
+  for ( int igrid = 0; igrid < 2; igrid++ ) {
+
+     // Announce one subdomain (patch) to the coupler
+
+
+    // Announce one subdomain (patch) to the coupler
+    yac_cdef_subdomain ( comp_id, grid_name[igrid], &subdomain_id );
+
+    subdomain_ids[0] = subdomain_id;
+
+    buffer_lon = malloc ( nbr_vertices * sizeof(*buffer_lon) );
+    buffer_lat = malloc ( nbr_vertices * sizeof(*buffer_lat) );
+    cell_to_vertex = malloc ( 3 * nbr_cells * sizeof(*cell_to_vertex) );
+
+    /* Define vertices
+
+                0
+               / \
+              / o \
+             /     \
+            1-------2   Eq.
+             \     /
+              \ o /
+               \ /
+                3
+
+    */
+
+    buffer_lon[0] =  0.0; buffer_lat[0] =  1.1;
+    buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
+    buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
+    buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
+
+    // Connectivity
+
+    cell_to_vertex[0] = 0; cell_to_vertex[1] = 1; cell_to_vertex[2] = 2; // cell 1
+    cell_to_vertex[3] = 1; cell_to_vertex[4] = 3; cell_to_vertex[5] = 2; // cell 2
+
+    for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
+
+    // Description of elements, here as unstructured grid
+
+    yac_cdef_elements_unstruct ( subdomain_id,
+                                 nbr_vertices,
+                                 nbr_cells,
+                                 nbr_vertices_per_cell,
+                                 buffer_lon,
+                                 buffer_lat,
+                                 cell_to_vertex );
+
+    // Center points in cells (needed e.g. for patch recovery and nearest neighbour)
+
+    buffer_lon[0] = 0.0; buffer_lat[0] =  0.5;
+    buffer_lon[1] = 0.0; buffer_lat[1] = -0.5;
+
+    yac_cdef_points_unstruct ( subdomain_id,
+                               nbr_cells,
+                               CELL,
+                               buffer_lon,
+                               buffer_lat,
+                               &cell_point_ids[igrid] );
+
+    free ( buffer_lon );
+    free ( buffer_lat );
+
+    // Decomposition information
+
+    for ( i = 0; i < nbr_cells; ++i ) {
+      global_index[i] = i;
+      owner_local[i] = -1;
+    }
+
+    yac_cdef_index_location ( subdomain_id,
+                              nbr_cells,
+                              CELL,
+                              global_index,
+                              owner_local );
+
+    // Connect subdomains
+    yac_cconnect_subdomains ( comp_id,
+                              nbr_subdomain_ids,
+                              subdomain_ids,
+                              &domain_id[igrid] );
+
+    // Mask generation
+
+    cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
+
+    for ( i = 0; i < nbr_cells; ++i )
+      cell_mask[i] = 1;
+
+    yac_cdef_mask ( cell_mask,
+                    cell_point_ids[igrid],
+                    &cell_mask_ids[igrid] );
+
+    free (cell_mask);
+  }
+
+  field_id = malloc ( no_of_fields * sizeof(*field_id));
+
+  // atmosphere output
+
+  for ( i = 0; i < no_of_fields-4; i++ )
+    yac_cdef_field ( fieldName[i],
+                     comp_id,
+                     domain_id[1],
+                     &cell_point_ids[1],
+                     cell_mask_ids,
+                     1,
+                     &field_id[i] );
+
+  // ocean output
+
+  for ( i = no_of_fields-4; i < no_of_fields; i++ )
+    yac_cdef_field ( fieldName[i],
+                     comp_id,
+                     domain_id[0],
+                     &cell_point_ids[0],
+                     cell_mask_ids,
+                     1,
+                     &field_id[i] );
+
+  yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cfinalize ();
 

@@ -14,26 +14,28 @@
 
 int main () {
 
-//#define send_bundles
+  const int no_of_fields = 14;
 
-  const char * fieldName[] = { "TAUX",    // bundled field containing two components
-                               "TAUY",    // bundled field containing two components
-                               "SFWFLX",  // bundled field containing three components
-                               "SFTEMP",
-                               "THFLX",   // bundled field containing four components
-                               "ICEATM",  // bundled field containing four components
-                               "SST",
-                               "OCEANU",
-                               "OCEANV",
-                               "ICEOCE" }; // bundled field containing four components
+  const char * fieldName[] = { "surface_downward_eastward_stress",  // bundled field containing two components
+  	                           "surface_downward_northward_stress", // bundled field containing two components
+                               "surface_fresh_water_flux",          // bundled field containing three components
+                               "surface_temperature",
+                               "total_heat_flux",                   // bundled field containing four components
+                               "atmosphere_sea_ice_bundle",         // bundled field containing four components
+                               "sea_surface_temperature",
+                               "eastward_sea_water_velocity",
+                               "northward_sea_water_velocity",
+                               "ocean_sea_ice_bundle",
+                               "ocean_out1",                        // output field
+                               "ocean_out2",                        // output field
+                               "ocean_out3",                        // output field
+                               "ocean_out4"};                       // output field
 
-  char * xml_filename = "dummy_coupling_c.xml";
+  char * xml_filename = "dummy_coupling.xml";
   char * xsd_filename = "coupling.xsd";
 
   char * comp_name = "dummy_ocean";
   char * grid_name = "dummy_ocean_grid";
-
-  const int no_of_fields = 10;
 
   const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
 
