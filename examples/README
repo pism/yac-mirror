@@ -1,0 +1,156 @@
+
+Description of examples
+=======================
+
+1.) Pairwise coupling of ocean and atmosphere toy models
+2.) Coupling of Runoff
+3.) Sequential coupling with YAC
+4.) Dummy components for functionality tests
+5.) Performance measurement
+6.) ???
+7.) Comparison of functionality with OASIS3-MCT
+8.) YAC IO Server
+
+
+
+
+
+1.) Pairwise coupling of ocean and atmosphere toy models
+--------------------------------------------------------
+
+  a) toy_icon_atm.c
+
+     atmosphere component reading in an ICON grid
+  
+  b) toy_icon_ocn.c
+
+     ocean component reading in an ICON grid
+
+  c) toy_mpiom_ocn.c
+
+     ocean component reading in an MPIOM grid
+
+  d) toy_reg2d_atm.c
+
+     atmosphere component on a regular longitude-latitude grid
+   
+  e)toy_reg2d_ocn.c
+
+     atmosphere component on a regular longitude-latitude grid
+
+  f) toy_woa_ocn.c
+
+     This ocean component reads in World Ocean Atlas Data (WOA) from
+     * salinity_monthly_1deg.nc containing s_an and
+     * temperature_monthly_1deg.nc containing t_an
+
+
+  Any atm component can be coupled to any ocn component.
+  All components can be run parallel. To start a coupled toy,
+  a simple mpirun command would look like
+
+  mpirun -np 2 toy_icon_atm.x : -np 2 toy_icon_ocn.x
+
+  The launching of two different executables may be system
+  dependent, and the mpirun command may thus have to be adjusted.
+
+  The coupling configuration for this set of examples is set
+  coupling_toy.xml (see toy_common.h).
+
+  The visualise the behaviour of the interpolation stack, for the
+  coupling with toy_woa_ocn.c we provide set of three coupling
+  configuration files
+
+  * coupling_woa_step1.xml
+  * coupling_woa_step2.xml
+  * coupling_woa_step3.xml
+
+  We do not provide an automatism or script for that, but the default
+  coupling_toy.xml has to be overwritten with the requested coupling_woa_step?.xml .
+
+
+2.) Coupling of Runoff
+----------------------
+
+In order to easily check the source to target mapping, especially required
+to map the hydrological discharge from the atmosphere to the ocean, a pair
+of toy is provided
+
+  a) toy_icon_runoff_atm.c
+  b) toy_icon_runoff_ocn.c
+
+  The coupling configuration is described in coupling_toy_runoff.xml.
+  The components read in ICON grids and send data from atm to ocn.
+  These toys cannot be combined with toy of set 1.
+
+  mpirun -np 1 toy_icon_runoff_atm.x : -np 2 toy_icon_runoff_ocn.x
+
+
+3.) Sequential coupling with YAC
+--------------------------------
+
+  An example of how to use YAC for sequential coupling is provided with
+  toy_coupling.c. A shell script to launch the (single) executable is
+  provided with toy_coupling.sh
+
+
+4.) Dummy components for functionality tests
+--------------------------------------------
+
+  A set of dummy components are used to test the c user interface
+  and the coupling between three components. The grids are defined
+  internally and are kept simple.
+
+  a) dummy_atmosphere_c.c
+  b) dummy_ocean_c.c
+  c) dummy_io_c.c
+
+  A similar set of components is provided in Fortran first to check the
+  functionality of the Fortran user interface and second to provide an
+  example about the usage of the YAC Fortran interface.
+
+  a) dummy_atmosphere.F90
+  b) dummy_ocean.F90
+  c) dummy_io.F90
+
+   dummy_coupling_f90.xml is used by the Fortran implementation, and
+   dummy_coupling_c.xml is used for the c dummies. In principle there
+   is no difference, and the two sets could be harmonised. To start
+   the coupled setup use
+
+     mpirun -np 1 dummy_atmosphere_c.x : np 1 dummy_ocean_c.x : -np 1 dummy_io_c.x
+
+   and likewise for the Fortran dummies
+
+     mpirun -np 1 dummy_atmosphere.x : np 1 dummy_ocean.x : -np 1 dummy_io.x
+
+
+5.) Performance measurement
+---------------------------
+
+a) perf_toy_cube.c
+b) perf_toy_icon.c
+
+
+6.) ???
+
+ICON_toy_cube.c
+ICON_toy_reg2d.c
+ICON_toy_unstruct.c
+ICON_toy_unstruct_2.c
+
+ICON_toy.sh.in
+ICON_toy_mistral_batch.sh
+
+
+7.) Comparison of functionality with OASIS3-MCT
+
+OASIS3_MCT_example.c
+OASIS3_MCT_example.sh.in
+
+
+8.) YAC IO Server
+-----------------
+
+A first test implementation of an IO server component is provided with
+yac_ioserver.c . The corresponding xml file is provided as coupling.xml. 
