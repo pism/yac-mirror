@@ -168,8 +168,8 @@ void source_main(struct communicator * global_comm,
 
    for ( unsigned i = 0; i < 4; ++i ) {
       for ( unsigned j = 0; j < 5; ++j ) {
-         coordinates_x[i][j] *= rad;
-         coordinates_y[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
+         coordinates_y[i][j] *= YAC_RAD;
       }
    }
 
@@ -461,8 +461,8 @@ void target_main(struct communicator * global_comm,
 
    for ( unsigned i = 0; i < 4; ++i ) {
       for ( unsigned j = 0; j < 5; ++j ) {
-         coordinates_x[i][j] *= rad;
-         coordinates_y[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
+         coordinates_y[i][j] *= YAC_RAD;
       }
    }
 
@@ -577,8 +577,8 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   double vertex_x_src[7] = {-3,-2,-1,0,1,2,3};
   double vertex_y_src[6] = {-3,-2,-1,0,1,2};
 
-  for ( i = 0; i < 7; ++i ) vertex_x_src[i] *= rad;
-  for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= rad;
+  for ( i = 0; i < 7; ++i ) vertex_x_src[i] *= YAC_RAD;
+  for ( i = 0; i < 6; ++i ) vertex_y_src[i] *= YAC_RAD;
 
   double source_cell_value[30];
   for ( i = 0; i < 30; ++i ) source_cell_value[i] = (double) (i+1);
@@ -588,14 +588,14 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
   double vertex_x_tgt[6] = {-2.5,-1.5,-0.5,0.5,1.5,2.5};
   double vertex_y_tgt[7] = {-2.5,-1.5,-0.5,0.5,1.5,2.5,3.5};
 
-  for ( i = 0; i < 6; ++i ) vertex_x_tgt[i] *= rad;
-  for ( i = 0; i < 7; ++i ) vertex_y_tgt[i] *= rad;
+  for ( i = 0; i < 6; ++i ) vertex_x_tgt[i] *= YAC_RAD;
+  for ( i = 0; i < 7; ++i ) vertex_y_tgt[i] *= YAC_RAD;
 
   double point_x_tgt[5] = {-2,-1,0,1,2};
   double point_y_tgt[6] = {-2,-1,0,1,2,3};
 
-  for ( i = 0; i < 5; ++i ) point_x_tgt[i] *= rad;
-  for ( i = 0; i < 6; ++i ) point_y_tgt[i] *= rad;
+  for ( i = 0; i < 5; ++i ) point_x_tgt[i] *= YAC_RAD;
+  for ( i = 0; i < 6; ++i ) point_y_tgt[i] *= YAC_RAD;
 
   // general
 
@@ -655,7 +655,7 @@ ref_value ( unsigned i_tgt, unsigned j_tgt, unsigned polynom_order, unsigned gau
     for ( i_src = 0; i_src < 6; ++i_src ) {
 
       double xyz[3];
-      double dx = rad;
+      double dx = YAC_RAD;
 
       if ( ( ( vertex_x_src[i_src]   >= vertex_x_tgt[i_tgt]-dx       &&
                vertex_x_src[i_src]   <= vertex_x_tgt[i_tgt+1]+dx )   ||

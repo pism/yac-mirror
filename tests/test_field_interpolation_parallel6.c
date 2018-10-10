@@ -126,10 +126,10 @@ int main(int argc, char *argv[]) {
   generate_ref_weights();
 
   for (unsigned i = 0; i < NUM_CELLS_X + 1; ++i)
-    global_coordinates_x[i] = (double)i * rad;
+    global_coordinates_x[i] = (double)i * YAC_RAD;
 
   for (unsigned i = 0; i < NUM_CELLS_Y + 1; ++i)
-    global_coordinates_y[i] = (double)i * rad;
+    global_coordinates_y[i] = (double)i * YAC_RAD;
 
   struct communicator * global_comm;
 
@@ -212,9 +212,9 @@ void submain_tgt(struct communicator * global_comm,
    double cell_coordinates_y[NUM_CELLS_Y];
 
    for (unsigned i = 0; i < NUM_CELLS_X; ++i)
-     cell_coordinates_x[i] = ((double)i + 0.5)*rad;
+     cell_coordinates_x[i] = ((double)i + 0.5)*YAC_RAD;
    for (unsigned i = 0; i < NUM_CELLS_Y; ++i)
-     cell_coordinates_y[i] = ((double)i + 0.5)*rad;
+     cell_coordinates_y[i] = ((double)i + 0.5)*YAC_RAD;
 
    struct points points_cells;
 

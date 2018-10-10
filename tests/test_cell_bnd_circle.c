@@ -55,160 +55,160 @@ int main (void) {
 
    { // test regular cell
 
-      check_latlon_cell((double[]){-1*rad,
-                                    1*rad,
-                                    1*rad,
-                                   -1*rad},
-                        (double[]){-1*rad,
-                                   -1*rad,
-                                    1*rad,
-                                    1*rad});
+      check_latlon_cell((double[]){-1*YAC_RAD,
+                                    1*YAC_RAD,
+                                    1*YAC_RAD,
+                                   -1*YAC_RAD},
+                        (double[]){-1*YAC_RAD,
+                                   -1*YAC_RAD,
+                                    1*YAC_RAD,
+                                    1*YAC_RAD});
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){40*rad,
-                                   45*rad,
-                                   45*rad,
-                                   40*rad},
-                        (double[]){20*rad,
-                                   20*rad,
-                                   25*rad,
-                                   25*rad});
+      check_latlon_cell((double[]){40*YAC_RAD,
+                                   45*YAC_RAD,
+                                   45*YAC_RAD,
+                                   40*YAC_RAD},
+                        (double[]){20*YAC_RAD,
+                                   20*YAC_RAD,
+                                   25*YAC_RAD,
+                                   25*YAC_RAD});
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){ 175*rad,
-                                   -175*rad,
-                                   -175*rad,
-                                    175*rad},
-                        (double[]){-5*rad,
-                                   -5*rad,
-                                    5*rad,
-                                    5*rad});
+      check_latlon_cell((double[]){ 175*YAC_RAD,
+                                   -175*YAC_RAD,
+                                   -175*YAC_RAD,
+                                    175*YAC_RAD},
+                        (double[]){-5*YAC_RAD,
+                                   -5*YAC_RAD,
+                                    5*YAC_RAD,
+                                    5*YAC_RAD});
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){30*rad,
-                                   40*rad,
-                                   40*rad,
-                                   30*rad},
-                        (double[]){80*rad,
-                                   80*rad,
-                                   85*rad,
-                                   85*rad});
+      check_latlon_cell((double[]){30*YAC_RAD,
+                                   40*YAC_RAD,
+                                   40*YAC_RAD,
+                                   30*YAC_RAD},
+                        (double[]){80*YAC_RAD,
+                                   80*YAC_RAD,
+                                   85*YAC_RAD,
+                                   85*YAC_RAD});
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){30*rad,
-                                   40*rad,
-                                   40*rad,
-                                   30*rad},
-                        (double[]){80*rad,
-                                   80*rad,
-                                   90*rad,
-                                   90*rad});
+      check_latlon_cell((double[]){30*YAC_RAD,
+                                   40*YAC_RAD,
+                                   40*YAC_RAD,
+                                   30*YAC_RAD},
+                        (double[]){80*YAC_RAD,
+                                   80*YAC_RAD,
+                                   90*YAC_RAD,
+                                   90*YAC_RAD});
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){-5*rad,
-                                    5*rad,
-                                    0*rad},
-                        (double[]){-5*rad,
-                                    5*rad,
-                                   -5*rad});
+      check_gc_triangle((double[]){-5*YAC_RAD,
+                                    5*YAC_RAD,
+                                    0*YAC_RAD},
+                        (double[]){-5*YAC_RAD,
+                                    5*YAC_RAD,
+                                   -5*YAC_RAD});
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){   0*rad,
-                                    120*rad,
-                                   -120*rad},
-                        (double[]){85*rad,
-                                   85*rad,
-                                   85*rad});
+      check_gc_triangle((double[]){   0*YAC_RAD,
+                                    120*YAC_RAD,
+                                   -120*YAC_RAD},
+                        (double[]){85*YAC_RAD,
+                                   85*YAC_RAD,
+                                   85*YAC_RAD});
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){   0*rad,
-                                    120*rad,
-                                   -120*rad},
-                        (double[]){-85*rad,
-                                   -85*rad,
-                                   -85*rad});
+      check_gc_triangle((double[]){   0*YAC_RAD,
+                                    120*YAC_RAD,
+                                   -120*YAC_RAD},
+                        (double[]){-85*YAC_RAD,
+                                   -85*YAC_RAD,
+                                   -85*YAC_RAD});
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){-5*rad,
-                                    5*rad,
-                                    1*rad},
-                        (double[]){0*rad,
-                                   0*rad,
-                                   1*rad});
+      check_gc_triangle((double[]){-5*YAC_RAD,
+                                    5*YAC_RAD,
+                                    1*YAC_RAD},
+                        (double[]){0*YAC_RAD,
+                                   0*YAC_RAD,
+                                   1*YAC_RAD});
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){  0*rad,
-                                   170*rad,
-                                   260*rad},
-                        (double[]){85*rad,
-                                   85*rad,
-                                   89*rad});
+      check_gc_triangle((double[]){  0*YAC_RAD,
+                                   170*YAC_RAD,
+                                   260*YAC_RAD},
+                        (double[]){85*YAC_RAD,
+                                   85*YAC_RAD,
+                                   89*YAC_RAD});
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){-1*rad,
-                                1*rad,
-                                1*rad,
-                               -1*rad},
-                    (double[]){-1*rad,
-                               -1*rad,
-                                1*rad,
-                                1*rad});
+      check_gc_quad((double[]){-1*YAC_RAD,
+                                1*YAC_RAD,
+                                1*YAC_RAD,
+                               -1*YAC_RAD},
+                    (double[]){-1*YAC_RAD,
+                               -1*YAC_RAD,
+                                1*YAC_RAD,
+                                1*YAC_RAD});
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*rad,
-                                90*rad,
-                               180*rad,
-                               270*rad},
-                    (double[]){85*rad,
-                               85*rad,
-                               85*rad,
-                               85*rad});
+      check_gc_quad((double[]){  0*YAC_RAD,
+                                90*YAC_RAD,
+                               180*YAC_RAD,
+                               270*YAC_RAD},
+                    (double[]){85*YAC_RAD,
+                               85*YAC_RAD,
+                               85*YAC_RAD,
+                               85*YAC_RAD});
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*rad,
-                                90*rad,
-                               180*rad,
-                               270*rad},
-                    (double[]){-85*rad,
-                               -85*rad,
-                               -85*rad,
-                               -85*rad});
+      check_gc_quad((double[]){  0*YAC_RAD,
+                                90*YAC_RAD,
+                               180*YAC_RAD,
+                               270*YAC_RAD},
+                    (double[]){-85*YAC_RAD,
+                               -85*YAC_RAD,
+                               -85*YAC_RAD,
+                               -85*YAC_RAD});
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*rad,
-                                10*rad,
-                                 0*rad,
-                               -10*rad},
-                    (double[]){-10*rad,
-                                 0*rad,
-                                10*rad,
-                                 0*rad});
+      check_gc_quad((double[]){  0*YAC_RAD,
+                                10*YAC_RAD,
+                                 0*YAC_RAD,
+                               -10*YAC_RAD},
+                    (double[]){-10*YAC_RAD,
+                                 0*YAC_RAD,
+                                10*YAC_RAD,
+                                 0*YAC_RAD});
    }
 
    return TEST_EXIT_CODE;

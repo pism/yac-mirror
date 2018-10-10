@@ -183,8 +183,8 @@ int main (void) {
         for (unsigned i = 0; i < 2; ++i) {
           for (unsigned j = 0; j < 5; ++j) {
             for (unsigned k = 0; k < 8; ++k) {
-              coordinates_x[i][j][k] *= rad;
-              coordinates_y[i][j][k] *= rad;
+              coordinates_x[i][j][k] *= YAC_RAD;
+              coordinates_y[i][j][k] *= YAC_RAD;
             }
           }
         }

@@ -180,8 +180,8 @@ int main (int argc, char *argv[]) {
   y_points = y_vertices;
 
   for (int i = 0; i < nbr_vertices; ++i) {
-    x_points[i] *= deg;
-    y_points[i] *= deg;
+    x_points[i] /= YAC_RAD;
+    y_points[i] /= YAC_RAD;
   }
 
   double * x_center, * y_center;
@@ -190,8 +190,8 @@ int main (int argc, char *argv[]) {
   y_center = y_cells;
 
   for (int i = 0; i < nbr_cells; ++i) {
-    x_center[i] *= deg;
-    y_center[i] *= deg;
+    x_center[i] /= YAC_RAD;
+    y_center[i] /= YAC_RAD;
   }
 
   yac_cdef_subdomain ( comp_id, "icon_grid", &subdomain_id );
@@ -340,8 +340,8 @@ int main (int argc, char *argv[]) {
 
   for (int i = 0; i < nbr_vertices; ++i) {
 
-    corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
-                               cos(y_points[i] * 3 * rad);
+    corner_out_point_data[i] = sin(x_points[i] * 2 * YAC_RAD) *
+                               cos(y_points[i] * 3 * YAC_RAD);
   }
 
   MPI_Barrier(MPI_COMM_WORLD);

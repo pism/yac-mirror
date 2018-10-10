@@ -224,8 +224,8 @@ int main(int argc, char *argv[]) {
   for (unsigned i = 0; i < 4; ++i) {
     for (unsigned j = 0; j < 2; ++j) {
       for (unsigned k = 0; k < 4; ++k) {
-        coordinates_y[i][j][k] *= rad;
-        coordinates_x[i][j][k] *= rad;
+        coordinates_y[i][j][k] *= YAC_RAD;
+        coordinates_x[i][j][k] *= YAC_RAD;
       }
     }
   }
@@ -309,8 +309,8 @@ void submain_tgt(struct communicator * global_comm,
    for (unsigned i = 0; i < 4; ++i) {
       for (unsigned j = 0; j < 2; ++j) {
          for (unsigned k = 0; k < 3; ++k) {
-            cell_coordinates_x[i][j][k] *= rad;
-            cell_coordinates_y[i][j][k] *= rad;
+            cell_coordinates_x[i][j][k] *= YAC_RAD;
+            cell_coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }

@@ -145,10 +145,13 @@ int main(int argc, char *argv[]) {
    unsigned num_cells_p0_src[2][2] = {{2,2},{5,2}},
             num_cells_p1_src[2] =  {3,3};
    unsigned cyclic_src[2] = {0,0};
-   double coordinates_x_p0_src[2][6] = {{0,1*rad,2*rad}, {0,1*rad,2*rad,3*rad,4*rad,5*rad}},
-          coordinates_x_p1_src[4] = {2*rad,3*rad,4*rad,5*rad};
-   double coordinates_y_p0_src[2][3] = {{0,1*rad,2*rad},{2*rad,3*rad,4*rad}};
-   double coordinates_y_p1_src[4] = {0,1*rad,2*rad,3*rad};
+   double coordinates_x_p0_src[2][6] = {{0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+                                        {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+                                         3*YAC_RAD,4*YAC_RAD,5*YAC_RAD}},
+          coordinates_x_p1_src[4] = {2*YAC_RAD,3*YAC_RAD,4*YAC_RAD,5*YAC_RAD};
+   double coordinates_y_p0_src[2][3] = {{0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+                                        {2*YAC_RAD,3*YAC_RAD,4*YAC_RAD}};
+   double coordinates_y_p1_src[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
    int global_corner_ids_p0_src[2][18] =
       {{0,1,2,6,7,8,12,13,14},
@@ -304,9 +307,9 @@ int main(int argc, char *argv[]) {
       my_rank_tgt = yac_get_comm_rank(target_comm);
 
       for ( unsigned j = 0; j < 4; ++j ) {
-         coordinates_y_tgt[j] *= rad;
+         coordinates_y_tgt[j] *= YAC_RAD;
          for ( unsigned i = 0; i < 2; ++i ) {
-            coordinates_x_tgt[i][j] *= rad;
+            coordinates_x_tgt[i][j] *= YAC_RAD;
          }
       }
 

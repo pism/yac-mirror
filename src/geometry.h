@@ -617,7 +617,7 @@ static inline void LLtoXYZ(double lon, double lat, double p_out[]) {
  * @param[out] p_out xyz coordinates
  */
 static inline void LLtoXYZ_deg(double lon, double lat, double p_out[]) {
-   LLtoXYZ(lon*rad, lat*rad, p_out);
+   LLtoXYZ(lon*YAC_RAD, lat*YAC_RAD, p_out);
 }
 
 /**

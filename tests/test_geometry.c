@@ -42,9 +42,9 @@
 int main (void) {
 
    {
-      double base_point[2] = {2.253 * rad, 3.25 * rad};
-      double point_a[2] = {2 * rad, 2 * rad};
-      double point_b[2] = {1 * rad, 3 * rad};
+      double base_point[2] = {2.253 * YAC_RAD, 3.25 * YAC_RAD};
+      double point_a[2] = {2 * YAC_RAD, 2 * YAC_RAD};
+      double point_b[2] = {1 * YAC_RAD, 3 * YAC_RAD};
 
       double base_vector[3], vector_a[3], vector_b[3];
 

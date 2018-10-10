@@ -107,14 +107,14 @@ int main (void) {
              -0.5
   */
 
-  TargetCell.coordinates_x[0] =  0.5*rad;
-  TargetCell.coordinates_y[0] =  0.0*rad;
-  TargetCell.coordinates_x[1] =  0.0*rad;
-  TargetCell.coordinates_y[1] =  0.7*rad;
-  TargetCell.coordinates_x[2] = -0.5*rad;
-  TargetCell.coordinates_y[2] =  0.0*rad;
-  TargetCell.coordinates_x[3] =  0.0*rad;
-  TargetCell.coordinates_y[3] = -0.5*rad;
+  TargetCell.coordinates_x[0] =  0.5*YAC_RAD;
+  TargetCell.coordinates_y[0] =  0.0*YAC_RAD;
+  TargetCell.coordinates_x[1] =  0.0*YAC_RAD;
+  TargetCell.coordinates_y[1] =  0.7*YAC_RAD;
+  TargetCell.coordinates_x[2] = -0.5*YAC_RAD;
+  TargetCell.coordinates_y[2] =  0.0*YAC_RAD;
+  TargetCell.coordinates_x[3] =  0.0*YAC_RAD;
+  TargetCell.coordinates_y[3] = -0.5*YAC_RAD;
 
   /* source cell test data
 
@@ -135,41 +135,41 @@ int main (void) {
                       -0.6
   */
 
-  SourceCell[0].coordinates_x[0] =  1.0*rad;
-  SourceCell[0].coordinates_y[0] =  1.8*rad;
-  SourceCell[0].coordinates_x[1] =  0.0*rad;
-  SourceCell[0].coordinates_y[1] =  1.8*rad;
-  SourceCell[0].coordinates_x[2] =  0.0*rad;
-  SourceCell[0].coordinates_y[2] =  0.6*rad;
-  SourceCell[0].coordinates_x[3] =  1.0*rad;
-  SourceCell[0].coordinates_y[3] =  0.6*rad;
+  SourceCell[0].coordinates_x[0] =  1.0*YAC_RAD;
+  SourceCell[0].coordinates_y[0] =  1.8*YAC_RAD;
+  SourceCell[0].coordinates_x[1] =  0.0*YAC_RAD;
+  SourceCell[0].coordinates_y[1] =  1.8*YAC_RAD;
+  SourceCell[0].coordinates_x[2] =  0.0*YAC_RAD;
+  SourceCell[0].coordinates_y[2] =  0.6*YAC_RAD;
+  SourceCell[0].coordinates_x[3] =  1.0*YAC_RAD;
+  SourceCell[0].coordinates_y[3] =  0.6*YAC_RAD;
 
   SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
   SourceCell[1].coordinates_y[0] =  SourceCell[0].coordinates_y[1];
-  SourceCell[1].coordinates_x[1] = -1.0*rad;
-  SourceCell[1].coordinates_y[1] =  1.8*rad;
-  SourceCell[1].coordinates_x[2] = -1.0*rad;
-  SourceCell[1].coordinates_y[2] =  0.6*rad;
+  SourceCell[1].coordinates_x[1] = -1.0*YAC_RAD;
+  SourceCell[1].coordinates_y[1] =  1.8*YAC_RAD;
+  SourceCell[1].coordinates_x[2] = -1.0*YAC_RAD;
+  SourceCell[1].coordinates_y[2] =  0.6*YAC_RAD;
   SourceCell[1].coordinates_x[3] =  SourceCell[0].coordinates_x[2];
   SourceCell[1].coordinates_y[3] =  SourceCell[0].coordinates_y[2];
 
   SourceCell[2].coordinates_x[0] =  SourceCell[0].coordinates_x[2];
   SourceCell[2].coordinates_y[0] =  SourceCell[0].coordinates_y[2];
-  SourceCell[2].coordinates_x[1] = -1.0*rad;
-  SourceCell[2].coordinates_y[1] =  0.6*rad;
-  SourceCell[2].coordinates_x[2] = -1.0*rad;
-  SourceCell[2].coordinates_y[2] = -0.6*rad;
-  SourceCell[2].coordinates_x[3] =  0.0*rad;
-  SourceCell[2].coordinates_y[3] = -0.6*rad;
+  SourceCell[2].coordinates_x[1] = -1.0*YAC_RAD;
+  SourceCell[2].coordinates_y[1] =  0.6*YAC_RAD;
+  SourceCell[2].coordinates_x[2] = -1.0*YAC_RAD;
+  SourceCell[2].coordinates_y[2] = -0.6*YAC_RAD;
+  SourceCell[2].coordinates_x[3] =  0.0*YAC_RAD;
+  SourceCell[2].coordinates_y[3] = -0.6*YAC_RAD;
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
   SourceCell[3].coordinates_x[1] =  SourceCell[0].coordinates_x[2];
   SourceCell[3].coordinates_y[1] =  SourceCell[0].coordinates_y[2];
-  SourceCell[3].coordinates_x[2] =  0.0*rad;
-  SourceCell[3].coordinates_y[2] = -0.6*rad;
-  SourceCell[3].coordinates_x[3] =  1.0*rad;
-  SourceCell[3].coordinates_y[3] = -0.6*rad;
+  SourceCell[3].coordinates_x[2] =  0.0*YAC_RAD;
+  SourceCell[3].coordinates_y[2] = -0.6*YAC_RAD;
+  SourceCell[3].coordinates_x[3] =  1.0*YAC_RAD;
+  SourceCell[3].coordinates_y[3] = -0.6*YAC_RAD;
 
   for (size_t i = 0; i < nSourceCells; ++i)
     for (size_t j = 0; j < SourceCell[i].num_corners; ++j)
@@ -231,50 +231,50 @@ int main (void) {
 
   */
 
-  TargetCell.coordinates_x[0] =    0.0*rad;
-  TargetCell.coordinates_y[0] =   89.5*rad;
-  TargetCell.coordinates_x[1] =   90.0*rad;
-  TargetCell.coordinates_y[1] =   89.5*rad;
-  TargetCell.coordinates_x[2] = -180.0*rad;
-  TargetCell.coordinates_y[2] =   89.5*rad;
-  TargetCell.coordinates_x[3] =  -90.0*rad;
-  TargetCell.coordinates_y[3] =   89.5*rad;
+  TargetCell.coordinates_x[0] =    0.0*YAC_RAD;
+  TargetCell.coordinates_y[0] =   89.5*YAC_RAD;
+  TargetCell.coordinates_x[1] =   90.0*YAC_RAD;
+  TargetCell.coordinates_y[1] =   89.5*YAC_RAD;
+  TargetCell.coordinates_x[2] = -180.0*YAC_RAD;
+  TargetCell.coordinates_y[2] =   89.5*YAC_RAD;
+  TargetCell.coordinates_x[3] =  -90.0*YAC_RAD;
+  TargetCell.coordinates_y[3] =   89.5*YAC_RAD;
 
-  SourceCell[0].coordinates_x[0] =   45.0*rad;
-  SourceCell[0].coordinates_y[0] =   88.5*rad;
-  SourceCell[0].coordinates_x[1] =   90.0*rad;
-  SourceCell[0].coordinates_y[1] =   89.0*rad;
-  SourceCell[0].coordinates_x[2] = -180.0*rad;
-  SourceCell[0].coordinates_y[2] =   90.0*rad;
-  SourceCell[0].coordinates_x[3] =    0.0*rad;
-  SourceCell[0].coordinates_y[3] =   89.0*rad;
+  SourceCell[0].coordinates_x[0] =   45.0*YAC_RAD;
+  SourceCell[0].coordinates_y[0] =   88.5*YAC_RAD;
+  SourceCell[0].coordinates_x[1] =   90.0*YAC_RAD;
+  SourceCell[0].coordinates_y[1] =   89.0*YAC_RAD;
+  SourceCell[0].coordinates_x[2] = -180.0*YAC_RAD;
+  SourceCell[0].coordinates_y[2] =   90.0*YAC_RAD;
+  SourceCell[0].coordinates_x[3] =    0.0*YAC_RAD;
+  SourceCell[0].coordinates_y[3] =   89.0*YAC_RAD;
 
   SourceCell[1].coordinates_x[0] =  SourceCell[0].coordinates_x[1];
   SourceCell[1].coordinates_y[0] =  SourceCell[0].coordinates_y[1];
-  SourceCell[1].coordinates_x[1] =  135.0*rad;
-  SourceCell[1].coordinates_y[1] =   88.5*rad;
-  SourceCell[1].coordinates_x[2] = -180.0*rad;
-  SourceCell[1].coordinates_y[2] =   89.0*rad;
+  SourceCell[1].coordinates_x[1] =  135.0*YAC_RAD;
+  SourceCell[1].coordinates_y[1] =   88.5*YAC_RAD;
+  SourceCell[1].coordinates_x[2] = -180.0*YAC_RAD;
+  SourceCell[1].coordinates_y[2] =   89.0*YAC_RAD;
   SourceCell[1].coordinates_x[3] =  SourceCell[0].coordinates_x[2];
   SourceCell[1].coordinates_y[3] =  SourceCell[0].coordinates_y[2];
 
   SourceCell[2].coordinates_x[0] =  SourceCell[0].coordinates_x[2];
   SourceCell[2].coordinates_y[0] =  SourceCell[0].coordinates_y[2];
-  SourceCell[2].coordinates_x[1] = -180.0*rad;
-  SourceCell[2].coordinates_y[1] =   89.0*rad;
-  SourceCell[2].coordinates_x[2] = -135.0*rad;
-  SourceCell[2].coordinates_y[2] =   88.5*rad;
-  SourceCell[2].coordinates_x[3] =  -90.0*rad;
-  SourceCell[2].coordinates_y[3] =   89.0*rad;
+  SourceCell[2].coordinates_x[1] = -180.0*YAC_RAD;
+  SourceCell[2].coordinates_y[1] =   89.0*YAC_RAD;
+  SourceCell[2].coordinates_x[2] = -135.0*YAC_RAD;
+  SourceCell[2].coordinates_y[2] =   88.5*YAC_RAD;
+  SourceCell[2].coordinates_x[3] =  -90.0*YAC_RAD;
+  SourceCell[2].coordinates_y[3] =   89.0*YAC_RAD;
 
   SourceCell[3].coordinates_x[0] =  SourceCell[0].coordinates_x[3];
   SourceCell[3].coordinates_y[0] =  SourceCell[0].coordinates_y[3];
   SourceCell[3].coordinates_x[1] =  SourceCell[0].coordinates_x[2];
   SourceCell[3].coordinates_y[1] =  SourceCell[0].coordinates_y[2];
-  SourceCell[3].coordinates_x[2] =  -90.0*rad;
-  SourceCell[3].coordinates_y[2] =   89.0*rad;
-  SourceCell[3].coordinates_x[3] =  -45.0*rad;
-  SourceCell[3].coordinates_y[3] =   88.5*rad;
+  SourceCell[3].coordinates_x[2] =  -90.0*YAC_RAD;
+  SourceCell[3].coordinates_y[2] =   89.0*YAC_RAD;
+  SourceCell[3].coordinates_x[3] =  -45.0*YAC_RAD;
+  SourceCell[3].coordinates_y[3] =   88.5*YAC_RAD;
 
   for (size_t i = 0; i < nSourceCells; ++i)
     for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -332,23 +332,23 @@ int main (void) {
     SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
-  TargetCell.coordinates_x[0] =  -180.0*rad;
-  TargetCell.coordinates_y[0] =   -90.0*rad;
-  TargetCell.coordinates_x[1] =  -150.0*rad;
-  TargetCell.coordinates_y[1] =   -90.0*rad;
-  TargetCell.coordinates_x[2] =  -150.0*rad;
-  TargetCell.coordinates_y[2] =   -60.0*rad;
-  TargetCell.coordinates_x[3] =  -180.0*rad;
-  TargetCell.coordinates_y[3] =   -60.0*rad;
+  TargetCell.coordinates_x[0] =  -180.0*YAC_RAD;
+  TargetCell.coordinates_y[0] =   -90.0*YAC_RAD;
+  TargetCell.coordinates_x[1] =  -150.0*YAC_RAD;
+  TargetCell.coordinates_y[1] =   -90.0*YAC_RAD;
+  TargetCell.coordinates_x[2] =  -150.0*YAC_RAD;
+  TargetCell.coordinates_y[2] =   -60.0*YAC_RAD;
+  TargetCell.coordinates_x[3] =  -180.0*YAC_RAD;
+  TargetCell.coordinates_y[3] =   -60.0*YAC_RAD;
 
-  SourceCell[0].coordinates_x[0] = -180.0*rad;
-  SourceCell[0].coordinates_y[0] =  -90.0*rad;
-  SourceCell[0].coordinates_x[1] = -150.0*rad;
-  SourceCell[0].coordinates_y[1] =  -90.0*rad;
-  SourceCell[0].coordinates_x[2] = -150.0*rad;
-  SourceCell[0].coordinates_y[2] =  -60.0*rad;
-  SourceCell[0].coordinates_x[3] = -180.0*rad;
-  SourceCell[0].coordinates_y[3] =  -60.0*rad;
+  SourceCell[0].coordinates_x[0] = -180.0*YAC_RAD;
+  SourceCell[0].coordinates_y[0] =  -90.0*YAC_RAD;
+  SourceCell[0].coordinates_x[1] = -150.0*YAC_RAD;
+  SourceCell[0].coordinates_y[1] =  -90.0*YAC_RAD;
+  SourceCell[0].coordinates_x[2] = -150.0*YAC_RAD;
+  SourceCell[0].coordinates_y[2] =  -60.0*YAC_RAD;
+  SourceCell[0].coordinates_x[3] = -180.0*YAC_RAD;
+  SourceCell[0].coordinates_y[3] =  -60.0*YAC_RAD;
 
   for (size_t i = 0; i < nSourceCells; ++i)
     for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -386,23 +386,23 @@ int main (void) {
   printf (" ---------- test 4.) ----------- \n");
 #endif
 
-  TargetCell.coordinates_x[0] =  -180.0*rad;
-  TargetCell.coordinates_y[0] =    60.0*rad;
-  TargetCell.coordinates_x[1] =  -150.0*rad;
-  TargetCell.coordinates_y[1] =    60.0*rad;
-  TargetCell.coordinates_x[2] =  -150.0*rad;
-  TargetCell.coordinates_y[2] =    90.0*rad;
-  TargetCell.coordinates_x[3] =  -180.0*rad;
-  TargetCell.coordinates_y[3] =    90.0*rad;
+  TargetCell.coordinates_x[0] =  -180.0*YAC_RAD;
+  TargetCell.coordinates_y[0] =    60.0*YAC_RAD;
+  TargetCell.coordinates_x[1] =  -150.0*YAC_RAD;
+  TargetCell.coordinates_y[1] =    60.0*YAC_RAD;
+  TargetCell.coordinates_x[2] =  -150.0*YAC_RAD;
+  TargetCell.coordinates_y[2] =    90.0*YAC_RAD;
+  TargetCell.coordinates_x[3] =  -180.0*YAC_RAD;
+  TargetCell.coordinates_y[3] =    90.0*YAC_RAD;
 
-  SourceCell[0].coordinates_x[0] = -180.0*rad;
-  SourceCell[0].coordinates_y[0] =   60.0*rad;
-  SourceCell[0].coordinates_x[1] = -150.0*rad;
-  SourceCell[0].coordinates_y[1] =   60.0*rad;
-  SourceCell[0].coordinates_x[2] = -150.0*rad;
-  SourceCell[0].coordinates_y[2] =   90.0*rad;
-  SourceCell[0].coordinates_x[3] = -180.0*rad;
-  SourceCell[0].coordinates_y[3] =   90.0*rad;
+  SourceCell[0].coordinates_x[0] = -180.0*YAC_RAD;
+  SourceCell[0].coordinates_y[0] =   60.0*YAC_RAD;
+  SourceCell[0].coordinates_x[1] = -150.0*YAC_RAD;
+  SourceCell[0].coordinates_y[1] =   60.0*YAC_RAD;
+  SourceCell[0].coordinates_x[2] = -150.0*YAC_RAD;
+  SourceCell[0].coordinates_y[2] =   90.0*YAC_RAD;
+  SourceCell[0].coordinates_x[3] = -180.0*YAC_RAD;
+  SourceCell[0].coordinates_y[3] =   90.0*YAC_RAD;
 
   for (size_t i = 0; i < nSourceCells; ++i)
     for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -460,41 +460,41 @@ int main (void) {
     SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
   }
 
-  TargetCell.coordinates_x[0] =    25.0*rad;
-  TargetCell.coordinates_y[0] =    75.0*rad;
-  TargetCell.coordinates_x[1] =    30.0*rad;
-  TargetCell.coordinates_y[1] =    75.0*rad;
-  TargetCell.coordinates_x[2] =    30.0*rad;
-  TargetCell.coordinates_y[2] =    80.0*rad;
-  TargetCell.coordinates_x[3] =    25.0*rad;
-  TargetCell.coordinates_y[3] =    80.0*rad;
+  TargetCell.coordinates_x[0] =    25.0*YAC_RAD;
+  TargetCell.coordinates_y[0] =    75.0*YAC_RAD;
+  TargetCell.coordinates_x[1] =    30.0*YAC_RAD;
+  TargetCell.coordinates_y[1] =    75.0*YAC_RAD;
+  TargetCell.coordinates_x[2] =    30.0*YAC_RAD;
+  TargetCell.coordinates_y[2] =    80.0*YAC_RAD;
+  TargetCell.coordinates_x[3] =    25.0*YAC_RAD;
+  TargetCell.coordinates_y[3] =    80.0*YAC_RAD;
 
-  SourceCell[0].coordinates_x[0] =   30.0*rad;
-  SourceCell[0].coordinates_y[0] =   75.0*rad;
-  SourceCell[0].coordinates_x[1] =   35.0*rad;
-  SourceCell[0].coordinates_y[1] =   75.0*rad;
-  SourceCell[0].coordinates_x[2] =   35.0*rad;
-  SourceCell[0].coordinates_y[2] =   80.0*rad;
-  SourceCell[0].coordinates_x[3] =   30.0*rad;
-  SourceCell[0].coordinates_y[3] =   80.0*rad;
+  SourceCell[0].coordinates_x[0] =   30.0*YAC_RAD;
+  SourceCell[0].coordinates_y[0] =   75.0*YAC_RAD;
+  SourceCell[0].coordinates_x[1] =   35.0*YAC_RAD;
+  SourceCell[0].coordinates_y[1] =   75.0*YAC_RAD;
+  SourceCell[0].coordinates_x[2] =   35.0*YAC_RAD;
+  SourceCell[0].coordinates_y[2] =   80.0*YAC_RAD;
+  SourceCell[0].coordinates_x[3] =   30.0*YAC_RAD;
+  SourceCell[0].coordinates_y[3] =   80.0*YAC_RAD;
 
-  SourceCell[1].coordinates_x[0] =   25.0*rad;
-  SourceCell[1].coordinates_y[0] =   75.0*rad;
-  SourceCell[1].coordinates_x[1] =   30.0*rad;
-  SourceCell[1].coordinates_y[1] =   75.0*rad;
-  SourceCell[1].coordinates_x[2] =   30.0*rad;
-  SourceCell[1].coordinates_y[2] =   80.0*rad;
-  SourceCell[1].coordinates_x[3] =   25.0*rad;
-  SourceCell[1].coordinates_y[3] =   80.0*rad;
+  SourceCell[1].coordinates_x[0] =   25.0*YAC_RAD;
+  SourceCell[1].coordinates_y[0] =   75.0*YAC_RAD;
+  SourceCell[1].coordinates_x[1] =   30.0*YAC_RAD;
+  SourceCell[1].coordinates_y[1] =   75.0*YAC_RAD;
+  SourceCell[1].coordinates_x[2] =   30.0*YAC_RAD;
+  SourceCell[1].coordinates_y[2] =   80.0*YAC_RAD;
+  SourceCell[1].coordinates_x[3] =   25.0*YAC_RAD;
+  SourceCell[1].coordinates_y[3] =   80.0*YAC_RAD;
 
-  SourceCell[2].coordinates_x[0] =   20.0*rad;
-  SourceCell[2].coordinates_y[0] =   75.0*rad;
-  SourceCell[2].coordinates_x[1] =   25.0*rad;
-  SourceCell[2].coordinates_y[1] =   75.0*rad;
-  SourceCell[2].coordinates_x[2] =   25.0*rad;
-  SourceCell[2].coordinates_y[2] =   80.0*rad;
-  SourceCell[2].coordinates_x[3] =   20.0*rad;
-  SourceCell[2].coordinates_y[3] =   80.0*rad;
+  SourceCell[2].coordinates_x[0] =   20.0*YAC_RAD;
+  SourceCell[2].coordinates_y[0] =   75.0*YAC_RAD;
+  SourceCell[2].coordinates_x[1] =   25.0*YAC_RAD;
+  SourceCell[2].coordinates_y[1] =   75.0*YAC_RAD;
+  SourceCell[2].coordinates_x[2] =   25.0*YAC_RAD;
+  SourceCell[2].coordinates_y[2] =   80.0*YAC_RAD;
+  SourceCell[2].coordinates_x[3] =   20.0*YAC_RAD;
+  SourceCell[2].coordinates_y[3] =   80.0*YAC_RAD;
 
   for (size_t i = 0; i < nSourceCells; ++i)
     for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -618,48 +618,48 @@ int main (void) {
       SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
-    TargetCell.coordinates_x[0] = -0.5*rad;
-    TargetCell.coordinates_y[0] = -0.5*rad;
-    TargetCell.coordinates_x[1] =  0.5*rad;
-    TargetCell.coordinates_y[1] = -0.5*rad;
-    TargetCell.coordinates_x[2] =  0.5*rad;
-    TargetCell.coordinates_y[2] =  0.5*rad;
-    TargetCell.coordinates_x[3] = -0.5*rad;
-    TargetCell.coordinates_y[3] =  0.5*rad;
+    TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
+    TargetCell.coordinates_y[0] = -0.5*YAC_RAD;
+    TargetCell.coordinates_x[1] =  0.5*YAC_RAD;
+    TargetCell.coordinates_y[1] = -0.5*YAC_RAD;
+    TargetCell.coordinates_x[2] =  0.5*YAC_RAD;
+    TargetCell.coordinates_y[2] =  0.5*YAC_RAD;
+    TargetCell.coordinates_x[3] = -0.5*YAC_RAD;
+    TargetCell.coordinates_y[3] =  0.5*YAC_RAD;
     TargetCell.num_corners      = 4;
 
-    SourceCell[0].coordinates_x[0] = -1*rad;
-    SourceCell[0].coordinates_y[0] = -1*rad;
-    SourceCell[0].coordinates_x[1] =  0*rad;
-    SourceCell[0].coordinates_y[1] = -1*rad;
-    SourceCell[0].coordinates_x[2] =  0*rad;
-    SourceCell[0].coordinates_y[2] =  0*rad;
-    SourceCell[0].coordinates_x[3] = -1*rad;
-    SourceCell[0].coordinates_y[3] =  0*rad;
-    SourceCell[1].coordinates_x[0] =  0*rad;
-    SourceCell[1].coordinates_y[0] = -1*rad;
-    SourceCell[1].coordinates_x[1] =  1*rad;
-    SourceCell[1].coordinates_y[1] = -1*rad;
-    SourceCell[1].coordinates_x[2] =  1*rad;
-    SourceCell[1].coordinates_y[2] =  0*rad;
-    SourceCell[1].coordinates_x[3] =  0*rad;
-    SourceCell[1].coordinates_y[3] =  0*rad;
-    SourceCell[2].coordinates_x[0] = -1*rad;
-    SourceCell[2].coordinates_y[0] =  0*rad;
-    SourceCell[2].coordinates_x[1] =  0*rad;
-    SourceCell[2].coordinates_y[1] =  0*rad;
-    SourceCell[2].coordinates_x[2] =  0*rad;
-    SourceCell[2].coordinates_y[2] =  1*rad;
-    SourceCell[2].coordinates_x[3] = -1*rad;
-    SourceCell[2].coordinates_y[3] =  1*rad;
-    SourceCell[3].coordinates_x[0] =  0*rad;
-    SourceCell[3].coordinates_y[0] =  0*rad;
-    SourceCell[3].coordinates_x[1] =  1*rad;
-    SourceCell[3].coordinates_y[1] =  0*rad;
-    SourceCell[3].coordinates_x[2] =  1*rad;
-    SourceCell[3].coordinates_y[2] =  1*rad;
-    SourceCell[3].coordinates_x[3] =  0*rad;
-    SourceCell[3].coordinates_y[3] =  1*rad;
+    SourceCell[0].coordinates_x[0] = -1*YAC_RAD;
+    SourceCell[0].coordinates_y[0] = -1*YAC_RAD;
+    SourceCell[0].coordinates_x[1] =  0*YAC_RAD;
+    SourceCell[0].coordinates_y[1] = -1*YAC_RAD;
+    SourceCell[0].coordinates_x[2] =  0*YAC_RAD;
+    SourceCell[0].coordinates_y[2] =  0*YAC_RAD;
+    SourceCell[0].coordinates_x[3] = -1*YAC_RAD;
+    SourceCell[0].coordinates_y[3] =  0*YAC_RAD;
+    SourceCell[1].coordinates_x[0] =  0*YAC_RAD;
+    SourceCell[1].coordinates_y[0] = -1*YAC_RAD;
+    SourceCell[1].coordinates_x[1] =  1*YAC_RAD;
+    SourceCell[1].coordinates_y[1] = -1*YAC_RAD;
+    SourceCell[1].coordinates_x[2] =  1*YAC_RAD;
+    SourceCell[1].coordinates_y[2] =  0*YAC_RAD;
+    SourceCell[1].coordinates_x[3] =  0*YAC_RAD;
+    SourceCell[1].coordinates_y[3] =  0*YAC_RAD;
+    SourceCell[2].coordinates_x[0] = -1*YAC_RAD;
+    SourceCell[2].coordinates_y[0] =  0*YAC_RAD;
+    SourceCell[2].coordinates_x[1] =  0*YAC_RAD;
+    SourceCell[2].coordinates_y[1] =  0*YAC_RAD;
+    SourceCell[2].coordinates_x[2] =  0*YAC_RAD;
+    SourceCell[2].coordinates_y[2] =  1*YAC_RAD;
+    SourceCell[2].coordinates_x[3] = -1*YAC_RAD;
+    SourceCell[2].coordinates_y[3] =  1*YAC_RAD;
+    SourceCell[3].coordinates_x[0] =  0*YAC_RAD;
+    SourceCell[3].coordinates_y[0] =  0*YAC_RAD;
+    SourceCell[3].coordinates_x[1] =  1*YAC_RAD;
+    SourceCell[3].coordinates_y[1] =  0*YAC_RAD;
+    SourceCell[3].coordinates_x[2] =  1*YAC_RAD;
+    SourceCell[3].coordinates_y[2] =  1*YAC_RAD;
+    SourceCell[3].coordinates_x[3] =  0*YAC_RAD;
+    SourceCell[3].coordinates_y[3] =  1*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
       for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -710,22 +710,22 @@ int main (void) {
       SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
-    TargetCell.coordinates_x[0] = -0.5*rad;
-    TargetCell.coordinates_y[0] = -0.5*rad;
-    TargetCell.coordinates_x[1] =  0.5*rad;
-    TargetCell.coordinates_y[1] = -0.5*rad;
-    TargetCell.coordinates_x[2] =  0.0*rad;
-    TargetCell.coordinates_y[2] =  0.5*rad;
+    TargetCell.coordinates_x[0] = -0.5*YAC_RAD;
+    TargetCell.coordinates_y[0] = -0.5*YAC_RAD;
+    TargetCell.coordinates_x[1] =  0.5*YAC_RAD;
+    TargetCell.coordinates_y[1] = -0.5*YAC_RAD;
+    TargetCell.coordinates_x[2] =  0.0*YAC_RAD;
+    TargetCell.coordinates_y[2] =  0.5*YAC_RAD;
     TargetCell.num_corners      = 3;
 
-    SourceCell[0].coordinates_x[0] = -1*rad;
-    SourceCell[0].coordinates_y[0] = -1*rad;
-    SourceCell[0].coordinates_x[1] =  1*rad;
-    SourceCell[0].coordinates_y[1] = -1*rad;
-    SourceCell[0].coordinates_x[2] =  1*rad;
-    SourceCell[0].coordinates_y[2] =  1*rad;
-    SourceCell[0].coordinates_x[3] = -1*rad;
-    SourceCell[0].coordinates_y[3] =  1*rad;
+    SourceCell[0].coordinates_x[0] = -1*YAC_RAD;
+    SourceCell[0].coordinates_y[0] = -1*YAC_RAD;
+    SourceCell[0].coordinates_x[1] =  1*YAC_RAD;
+    SourceCell[0].coordinates_y[1] = -1*YAC_RAD;
+    SourceCell[0].coordinates_x[2] =  1*YAC_RAD;
+    SourceCell[0].coordinates_y[2] =  1*YAC_RAD;
+    SourceCell[0].coordinates_x[3] = -1*YAC_RAD;
+    SourceCell[0].coordinates_y[3] =  1*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
       for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -776,22 +776,22 @@ int main (void) {
       SourceCell[n].coordinates_xyz = malloc ( 3 * ncs * sizeof(SourceCell[n].coordinates_xyz[0]) );
     }
 
-    TargetCell.coordinates_x[0] = -1*rad;
-    TargetCell.coordinates_y[0] = -1*rad;
-    TargetCell.coordinates_x[1] =  1*rad;
-    TargetCell.coordinates_y[1] = -1*rad;
-    TargetCell.coordinates_x[2] =  1*rad;
-    TargetCell.coordinates_y[2] =  1*rad;
-    TargetCell.coordinates_x[3] = -1*rad;
-    TargetCell.coordinates_y[3] =  1*rad;
+    TargetCell.coordinates_x[0] = -1*YAC_RAD;
+    TargetCell.coordinates_y[0] = -1*YAC_RAD;
+    TargetCell.coordinates_x[1] =  1*YAC_RAD;
+    TargetCell.coordinates_y[1] = -1*YAC_RAD;
+    TargetCell.coordinates_x[2] =  1*YAC_RAD;
+    TargetCell.coordinates_y[2] =  1*YAC_RAD;
+    TargetCell.coordinates_x[3] = -1*YAC_RAD;
+    TargetCell.coordinates_y[3] =  1*YAC_RAD;
     TargetCell.num_corners      = 4;
 
-    SourceCell[0].coordinates_x[0] = -0.5*rad;
-    SourceCell[0].coordinates_y[0] = -0.5*rad;
-    SourceCell[0].coordinates_x[1] =  0.5*rad;
-    SourceCell[0].coordinates_y[1] = -0.5*rad;
-    SourceCell[0].coordinates_x[2] =  0.0*rad;
-    SourceCell[0].coordinates_y[2] =  0.5*rad;
+    SourceCell[0].coordinates_x[0] = -0.5*YAC_RAD;
+    SourceCell[0].coordinates_y[0] = -0.5*YAC_RAD;
+    SourceCell[0].coordinates_x[1] =  0.5*YAC_RAD;
+    SourceCell[0].coordinates_y[1] = -0.5*YAC_RAD;
+    SourceCell[0].coordinates_x[2] =  0.0*YAC_RAD;
+    SourceCell[0].coordinates_y[2] =  0.5*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
       for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
@@ -1301,24 +1301,24 @@ int main (void) {
     }
 
     TargetCell.num_corners      = 3;
-    TargetCell.coordinates_x[0] = 22.8313*rad;
-    TargetCell.coordinates_y[0] = 89.7418*rad;
-    TargetCell.coordinates_x[1] = 49.1687*rad;
-    TargetCell.coordinates_y[1] = 89.7418*rad;
-    TargetCell.coordinates_x[2] = 36*rad;
-    TargetCell.coordinates_y[2] = 89.8335*rad;
+    TargetCell.coordinates_x[0] = 22.8313*YAC_RAD;
+    TargetCell.coordinates_y[0] = 89.7418*YAC_RAD;
+    TargetCell.coordinates_x[1] = 49.1687*YAC_RAD;
+    TargetCell.coordinates_y[1] = 89.7418*YAC_RAD;
+    TargetCell.coordinates_x[2] = 36*YAC_RAD;
+    TargetCell.coordinates_y[2] = 89.8335*YAC_RAD;
 
-    double dx = ((49.2 - 22.8) /((double)nSourceCells))*rad;
+    double dx = ((49.2 - 22.8) /((double)nSourceCells))*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i) {
-      SourceCell[i].coordinates_x[0] = 22.8*rad + dx*((double)i);
-      SourceCell[i].coordinates_y[0] = 89.7333*rad;
-      SourceCell[i].coordinates_x[1] = 22.8*rad + dx*((double)(i+1));
-      SourceCell[i].coordinates_y[1] = 89.7333*rad;
-      SourceCell[i].coordinates_x[2] = 22.8*rad + dx*((double)(i+1));
-      SourceCell[i].coordinates_y[2] = 89.8667*rad;
-      SourceCell[i].coordinates_x[3] = 22.8*rad + dx*((double)i);
-      SourceCell[i].coordinates_y[3] = 89.8667*rad;
+      SourceCell[i].coordinates_x[0] = 22.8*YAC_RAD + dx*((double)i);
+      SourceCell[i].coordinates_y[0] = 89.7333*YAC_RAD;
+      SourceCell[i].coordinates_x[1] = 22.8*YAC_RAD + dx*((double)(i+1));
+      SourceCell[i].coordinates_y[1] = 89.7333*YAC_RAD;
+      SourceCell[i].coordinates_x[2] = 22.8*YAC_RAD + dx*((double)(i+1));
+      SourceCell[i].coordinates_y[2] = 89.8667*YAC_RAD;
+      SourceCell[i].coordinates_x[3] = 22.8*YAC_RAD + dx*((double)i);
+      SourceCell[i].coordinates_y[3] = 89.8667*YAC_RAD;
     }
 
     for (size_t i = 0; i < nSourceCells; ++i)

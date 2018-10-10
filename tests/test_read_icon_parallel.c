@@ -116,10 +116,10 @@ int main(void) {
     exit(EXIT_FAILURE);
   }
 
-  for (int i = 0; i < sizeof(vlon) / sizeof(vlon[0]); ++i) vlon[i] *= rad;
-  for (int i = 0; i < sizeof(vlat) / sizeof(vlat[0]); ++i) vlat[i] *= rad;
-  for (int i = 0; i < sizeof(clon) / sizeof(clon[0]); ++i) clon[i] *= rad;
-  for (int i = 0; i < sizeof(clat) / sizeof(clat[0]); ++i) clat[i] *= rad;
+  for (int i = 0; i < sizeof(vlon) / sizeof(vlon[0]); ++i) vlon[i] *= YAC_RAD;
+  for (int i = 0; i < sizeof(vlat) / sizeof(vlat[0]); ++i) vlat[i] *= YAC_RAD;
+  for (int i = 0; i < sizeof(clon) / sizeof(clon[0]); ++i) clon[i] *= YAC_RAD;
+  for (int i = 0; i < sizeof(clat) / sizeof(clat[0]); ++i) clat[i] *= YAC_RAD;
 
   char const filename[] = "test_read_icon_parallel_grid.nc";
 

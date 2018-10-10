@@ -320,9 +320,9 @@ void test_cxc(double lon_a, double lat_a, double lon_b, double lat_b,
               int (*intersect_func_vec)(double *, double *, double *,
                                         double *, double *, double *)) {
 
-   test_cxc_rad(lon_a*rad, lat_a*rad, lon_b*rad, lat_b*rad,
-                lon_c*rad, lat_c*rad, lon_d*rad, lat_d*rad,
-                edge_type_a, edge_type_b, lon_ref_p*rad, lat_ref_p*rad,
-                lon_ref_q*rad, lat_ref_q*rad, ref_ret_val,
+   test_cxc_rad(lon_a*YAC_RAD, lat_a*YAC_RAD, lon_b*YAC_RAD, lat_b*YAC_RAD,
+                lon_c*YAC_RAD, lat_c*YAC_RAD, lon_d*YAC_RAD, lat_d*YAC_RAD,
+                edge_type_a, edge_type_b, lon_ref_p*YAC_RAD, lat_ref_p*YAC_RAD,
+                lon_ref_q*YAC_RAD, lat_ref_q*YAC_RAD, ref_ret_val,
                 intersect_func, intersect_func_vec);
 }

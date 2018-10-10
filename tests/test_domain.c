@@ -61,8 +61,8 @@ int main (void) {
          struct grid * grid;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[4] = {0*rad,1*rad,2*rad,3*rad};
-         double coordinates_y[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coordinates_x[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coordinates_y[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells,
                                    cyclic);
@@ -128,9 +128,9 @@ int main (void) {
          struct grid * grid_a, * grid_b;
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[2][4] = {{0*rad,1*rad,2*rad,3*rad},
-                                       {1*rad,2*rad,3*rad,4*rad}};
-         double coordinates_y[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coordinates_x[2][4] = {{0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD},
+                                       {1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD}};
+         double coordinates_y[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_a = yac_reg2d_grid_new(coordinates_x[0], coordinates_y, num_cells,
                                      cyclic);
@@ -483,8 +483,8 @@ int main (void) {
 
       for ( unsigned j = 0; j < NPROC; ++j ) {
          for ( unsigned i = 0; i < 8; ++i ) {
-            coordinates_x[j][i] *= rad;
-            coordinates_y[j][i] *= rad;
+            coordinates_x[j][i] *= YAC_RAD;
+            coordinates_y[j][i] *= YAC_RAD;
          }
       }
 
@@ -652,7 +652,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(3.0 * rad), cos(3.0 * rad));
+          circle.inc_angle = sin_cos_angle_new(sin(3.0 * YAC_RAD), cos(3.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -672,8 +672,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(3.0 * rad, 0.0 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(4.0 * rad), cos(4.0 * rad));
+          LLtoXYZ(3.0 * YAC_RAD, 0.0 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(4.0 * YAC_RAD), cos(4.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -694,7 +694,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -714,8 +714,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(1.5 * rad, 3.5 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(1.5 * YAC_RAD, 3.5 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -735,8 +735,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(1.5 * rad, 2.5 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(1.5 * YAC_RAD, 2.5 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -756,8 +756,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(3.0 * rad, 2.0 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(3.0 * YAC_RAD, 2.0 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -777,8 +777,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(2.5 * rad, 4.5 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(2.5 * YAC_RAD, 4.5 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -798,8 +798,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(3.5 * rad, 4.5 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(3.5 * YAC_RAD, 4.5 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -819,8 +819,8 @@ int main (void) {
 
         {
           struct bounding_circle circle;
-          LLtoXYZ(5.5 * rad, 5.5 * rad, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * rad), cos(1.0 * rad));
+          LLtoXYZ(5.5 * YAC_RAD, 5.5 * YAC_RAD, circle.base_vector);
+          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
 
           unsigned num_ranks;
 
@@ -872,8 +872,8 @@ int main (void) {
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         double coords_x[4] = {0*rad,1*rad,2*rad,3*rad};
-         double coords_y[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coords_x[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coords_y[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid = yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
 
@@ -937,8 +937,8 @@ int main (void) {
          unsigned num_cells[2] = {3,3};
          unsigned cyclic[2] = {0,0};
 
-         double coords_x[5] = {0*rad,1*rad,2*rad,3*rad,4*rad};
-         double coords_y[4] = {0*rad,1*rad,2*rad,3*rad};
+         double coords_x[5] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coords_y[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_a = yac_reg2d_grid_new(coords_x, coords_y, num_cells, cyclic);
          grid_b = yac_reg2d_grid_new(coords_x+1, coords_y, num_cells, cyclic);
@@ -1023,8 +1023,8 @@ int main (void) {
             unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
-            LLtoXYZ(1.0 * rad, 1.0 * rad, extent.base_vector);
-            LLtoXYZ(0.5 * rad, 0.5 * rad, tmp_vec);
+            LLtoXYZ(1.0 * YAC_RAD, 1.0 * YAC_RAD, extent.base_vector);
+            LLtoXYZ(0.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,
@@ -1056,8 +1056,8 @@ int main (void) {
             unsigned num_packed_cells;
 
             // the extent is supposed to contain cells with global ids {0,1,4,5}
-            LLtoXYZ(2.0 * rad, 1.0 * rad, extent.base_vector);
-            LLtoXYZ(1.5 * rad, 0.5 * rad, tmp_vec);
+            LLtoXYZ(2.0 * YAC_RAD, 1.0 * YAC_RAD, extent.base_vector);
+            LLtoXYZ(1.5 * YAC_RAD, 0.5 * YAC_RAD, tmp_vec);
             extent.inc_angle = get_vector_angle_2(extent.base_vector, tmp_vec);
 
             yac_pack_domain(&domain, &extent, 1, &dble_buf, &dble_buf_size,

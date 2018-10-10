@@ -74,8 +74,8 @@ int main (void) {
 
    for ( unsigned i = 0; i < 2; ++i ) {
       for ( unsigned j = 0; j < 9; ++j ) {
-         vertex_coordinates_x[i][j] *= rad;
-         vertex_coordinates_y[i][j] *= rad;
+         vertex_coordinates_x[i][j] *= YAC_RAD;
+         vertex_coordinates_y[i][j] *= YAC_RAD;
       }
    }
 
@@ -208,13 +208,13 @@ int main (void) {
       double points_coord_y[] = {0.5, 1.5, 2.5, 3.5, 4.5};
 
       for ( unsigned i = 0; i < 6; ++i ) {
-         grid_coord_x[i] *= rad;
-         grid_coord_y[i] *= rad;
+         grid_coord_x[i] *= YAC_RAD;
+         grid_coord_y[i] *= YAC_RAD;
       }
 
       for ( unsigned i = 0; i < 5; ++i ) {
-         points_coord_x[i] *= rad;
-         points_coord_y[i] *= rad;
+         points_coord_x[i] *= YAC_RAD;
+         points_coord_y[i] *= YAC_RAD;
        }
 
       unsigned num_cells[2] = {5,5};
@@ -344,13 +344,13 @@ int main (void) {
       double points_coord_y[] = {0,1,2,3,4,5};
 
       for ( unsigned i = 0; i < 6; ++i ) {
-         grid_coord_x[i] *= rad;
-         grid_coord_y[i] *= rad;
+         grid_coord_x[i] *= YAC_RAD;
+         grid_coord_y[i] *= YAC_RAD;
       }
 
       for ( unsigned i = 0; i < 6; ++i ) {
-         points_coord_x[i] *= rad;
-         points_coord_y[i] *= rad;
+         points_coord_x[i] *= YAC_RAD;
+         points_coord_y[i] *= YAC_RAD;
        }
 
       unsigned num_cells[2] = {5,5};
@@ -504,14 +504,14 @@ int main (void) {
                                  4,4,4,4};
 
       for ( unsigned i = 0; i < 5; ++i ) {
-         grid_coord_x[i] *= rad;
-         grid_coord_y[i] *= rad;
+         grid_coord_x[i] *= YAC_RAD;
+         grid_coord_y[i] *= YAC_RAD;
       }
 
       for ( unsigned i = 0;
             i < sizeof(points_coord_x)/sizeof(points_coord_x[0]); ++i ) {
-         points_coord_x[i] *= rad;
-         points_coord_y[i] *= rad;
+         points_coord_x[i] *= YAC_RAD;
+         points_coord_y[i] *= YAC_RAD;
        }
 
       unsigned num_cells[2] = {4,4};
@@ -634,8 +634,8 @@ int main (void) {
 
       // set up points structure
 
-      double grid_coord_x[] = {0.5*rad, 1.5*rad, 2.5*rad, 3.5*rad, 4.5*rad};
-      double grid_coord_y[] = {0.5*rad, 1.5*rad, 2.5*rad, 3.5*rad, 4.5*rad};
+      double grid_coord_x[] = {0.5*YAC_RAD, 1.5*YAC_RAD, 2.5*YAC_RAD, 3.5*YAC_RAD, 4.5*YAC_RAD};
+      double grid_coord_y[] = {0.5*YAC_RAD, 1.5*YAC_RAD, 2.5*YAC_RAD, 3.5*YAC_RAD, 4.5*YAC_RAD};
 
       unsigned num_cells[2] = {4,4};
       unsigned cyclic[2] = {0,0};

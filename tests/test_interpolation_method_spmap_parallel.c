@@ -165,8 +165,8 @@ void source_main(struct communicator * global_comm,
 
    for ( unsigned i = 0; i < 4; ++i ) {
       for ( unsigned j = 0; j < 5; ++j ) {
-         coordinates_x[i][j] *= rad;
-         coordinates_y[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
+         coordinates_y[i][j] *= YAC_RAD;
       }
    }
 
@@ -177,8 +177,8 @@ void source_main(struct communicator * global_comm,
 
    for ( unsigned i = 0; i < 4; ++i ) {
       for ( unsigned j = 0; j < 4; ++j ) {
-         coordinates_x_src_points[i][j] *= rad;
-         coordinates_y_src_points[i][j] *= rad;
+         coordinates_x_src_points[i][j] *= YAC_RAD;
+         coordinates_y_src_points[i][j] *= YAC_RAD;
       }
    }
 
@@ -445,8 +445,8 @@ void target_main(struct communicator * global_comm,
 
    for ( unsigned i = 0; i < 4; ++i ) {
       for ( unsigned j = 0; j < 5; ++j ) {
-         coordinates_x[i][j] *= rad;
-         coordinates_y[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
+         coordinates_y[i][j] *= YAC_RAD;
       }
    }
 

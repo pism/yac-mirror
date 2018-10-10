@@ -463,8 +463,8 @@ int main (int argc, char *argv[]) {
     curr_y = (y_vertices[cell_corners[i*4+1]/nbr_points[0]] +
               y_vertices[cell_corners[i*4+2]/nbr_points[0]]) * 0.5;
 
-    cell_data_field[i] = sin(curr_x * 2 * rad) *
-                         cos(curr_y * 3 * rad);
+    cell_data_field[i] = sin(curr_x * 2 * YAC_RAD) *
+                         cos(curr_y * 3 * YAC_RAD);
   }
 
   for (int i = 0; i < num_cells; ++i) {

@@ -170,10 +170,13 @@ void source_main(struct communicator * global_comm,
    unsigned num_cells_p0[2][2] = {{2,2},{5,2}},
             num_cells_p1[2] =  {3,3};
    unsigned cyclic[2] = {0,0};
-   double coordinates_x_p0[2][6] = {{0,1*rad,2*rad}, {0,1*rad,2*rad,3*rad,4*rad,5*rad}},
-          coordinates_x_p1[4] = {2*rad,3*rad,4*rad,5*rad};
-   double coordinates_y_p0[2][3] = {{0,1*rad,2*rad},{2*rad,3*rad,4*rad}};
-   double coordinates_y_p1[4] = {0,1*rad,2*rad,3*rad};
+   double coordinates_x_p0[2][6] = {{0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+                                    {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,
+                                     3*YAC_RAD,4*YAC_RAD,5*YAC_RAD}},
+          coordinates_x_p1[4] = {2*YAC_RAD,3*YAC_RAD,4*YAC_RAD,5*YAC_RAD};
+   double coordinates_y_p0[2][3] = {{0*YAC_RAD,1*YAC_RAD,2*YAC_RAD},
+                                    {2*YAC_RAD,3*YAC_RAD,4*YAC_RAD}};
+   double coordinates_y_p1[4] = {0*YAC_RAD,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
    if (my_rank == 0)
       for (i = 0; i < 2; ++i)
@@ -395,9 +398,9 @@ void target_main(struct communicator * global_comm,
    double coordinates_y[4] = {0.5,1.5,2.5,3.5};
 
    for ( unsigned j = 0; j < 4; ++j ) {
-      coordinates_y[j] *= rad;
+      coordinates_y[j] *= YAC_RAD;
       for ( unsigned i = 0; i < 2; ++i ) {
-         coordinates_x[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
       }
    }
 

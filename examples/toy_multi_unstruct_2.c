@@ -334,8 +334,8 @@ int main (int argc, char *argv[]) {
 
   for (int i = 0; i < nbr_vertices; ++i) {
 
-    corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
-                               cos(y_points[i] * 3 * rad);
+    corner_out_point_data[i] = sin(x_points[i] * 2 * YAC_RAD) *
+                               cos(y_points[i] * 3 * YAC_RAD);
   }
 
   MPI_Barrier(MPI_COMM_WORLD);

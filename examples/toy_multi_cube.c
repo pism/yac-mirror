@@ -168,8 +168,8 @@ int main () {
   y_points = y_vertices;
 
   for (unsigned i = 0; i < nbr_vertices; ++i) {
-    x_points[i] *= deg;
-    y_points[i] *= deg;
+    x_points[i] /= YAC_RAD;
+    y_points[i] /= YAC_RAD;
   }
 
   double * x_center, * y_center;
@@ -178,8 +178,8 @@ int main () {
   y_center = y_cells;
 
   for (unsigned i = 0; i < nbr_cells; ++i) {
-    x_center[i] *= deg;
-    y_center[i] *= deg;
+    x_center[i] /= YAC_RAD;
+    y_center[i] /= YAC_RAD;
   }
 
   yac_cdef_subdomain ( comp_id, "cube_grid", &subdomain_id );
@@ -305,13 +305,13 @@ int main () {
   int info;
 
   for (int i = 0; i < nbr_cells; ++i)
-    cell_out_point_data[i] = sin(x_center[i] * 2 * rad) *
-                             cos(y_center[i] * 3 * rad);
+    cell_out_point_data[i] = sin(x_center[i] * 2 * YAC_RAD) *
+                             cos(y_center[i] * 3 * YAC_RAD);
 
   for (int i = 0; i < nbr_vertices; ++i) {
 
-    corner_out_point_data[i] = sin(x_points[i] * 2 * rad) *
-                               cos(y_points[i] * 3 * rad);
+    corner_out_point_data[i] = sin(x_points[i] * 2 * YAC_RAD) *
+                               cos(y_points[i] * 3 * YAC_RAD);
   }
 
   MPI_Barrier(MPI_COMM_WORLD);

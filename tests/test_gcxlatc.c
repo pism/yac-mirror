@@ -134,11 +134,11 @@ int main (void) {
    {
       struct point ref_p, ref_q;
 
-      yac_loncxlatc((struct edge){.points = {{.lon = 30*rad, .lat = 50*rad},
-                                             {.lon = 30*rad, .lat = 70*rad}},
+      yac_loncxlatc((struct edge){.points = {{.lon = 30*YAC_RAD, .lat = 50*YAC_RAD},
+                                             {.lon = 30*YAC_RAD, .lat = 70*YAC_RAD}},
                                   .edge_type = LON_CIRCLE},
-                    (struct edge){.points = {{.lon = 10*rad, .lat = 60*rad},
-                                             {.lon = 40*rad, .lat = 60*rad}},
+                    (struct edge){.points = {{.lon = 10*YAC_RAD, .lat = 60*YAC_RAD},
+                                             {.lon = 40*YAC_RAD, .lat = 60*YAC_RAD}},
                                   .edge_type = LAT_CIRCLE},
                     &ref_p, &ref_q);
 
@@ -146,8 +146,8 @@ int main (void) {
                    30, 70,                       // point b
                    10, 60,                       // point c
                    20, 60,                       // point d
-                   ref_p.lon/rad, ref_p.lat/rad, // reference point p
-                   ref_q.lon/rad, ref_q.lat/rad, // reference point q
+                   ref_p.lon/YAC_RAD, ref_p.lat/YAC_RAD, // reference point p
+                   ref_q.lon/YAC_RAD, ref_q.lat/YAC_RAD, // reference point q
                    0);                           // reference return value
    }
 
@@ -156,11 +156,11 @@ int main (void) {
    {
       struct point ref_p, ref_q;
 
-      yac_loncxlatc((struct edge){.points = {{.lon = 15*rad, .lat = -30*rad},
-                                             {.lon = 15*rad, .lat =  30*rad}},
+      yac_loncxlatc((struct edge){.points = {{.lon = 15*YAC_RAD, .lat = -30*YAC_RAD},
+                                             {.lon = 15*YAC_RAD, .lat =  30*YAC_RAD}},
                                   .edge_type = LON_CIRCLE},
-                    (struct edge){.points = {{.lon = 10*rad, .lat = 10*rad},
-                                             {.lon = 20*rad, .lat = 10*rad}},
+                    (struct edge){.points = {{.lon = 10*YAC_RAD, .lat = 10*YAC_RAD},
+                                             {.lon = 20*YAC_RAD, .lat = 10*YAC_RAD}},
                                   .edge_type = LAT_CIRCLE},
                     &ref_p, &ref_q);
 
@@ -168,8 +168,8 @@ int main (void) {
                    15, 10,                       // point b
                    10, 10,                       // point c
                    20, 10,                       // point d
-                   ref_p.lon/rad, ref_p.lat/rad, // reference point p
-                   ref_q.lon/rad, ref_q.lat/rad, // reference point q
+                   ref_p.lon/YAC_RAD, ref_p.lat/YAC_RAD, // reference point p
+                   ref_q.lon/YAC_RAD, ref_q.lat/YAC_RAD, // reference point q
                    1 + 4);                       // reference return value
    }
 

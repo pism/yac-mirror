@@ -163,8 +163,8 @@ int main (int argc, char *argv[]) {
   y_points = y_vertices;
 
   for (int i = 0; i < num_vertices; ++i) {
-    x_points[i] *= deg;
-    y_points[i] *= deg;
+    x_points[i] /= YAC_RAD;
+    y_points[i] /= YAC_RAD;
   }
 
   double * x_center, * y_center;
@@ -173,8 +173,8 @@ int main (int argc, char *argv[]) {
   y_center = y_cells;
 
   for (int i = 0; i < num_cells; ++i) {
-    x_center[i] *= deg;
-    y_center[i] *= deg;
+    x_center[i] /= YAC_RAD;
+    y_center[i] /= YAC_RAD;
   }
 
   yac_cdef_subdomain ( comp_id, "grid1", &subdomain_id );

@@ -17,8 +17,8 @@ int main (void) {
 
    unsigned i;
    double dx, dy;
-   double const x_min = -90*rad, y_min = -45*rad;
-   double const x_max =  90*rad, y_max =  45*rad;
+   double const x_min = -90*YAC_RAD, y_min = -45*YAC_RAD;
+   double const x_max =  90*YAC_RAD, y_max =  45*YAC_RAD;
 
    dx = (x_max - x_min) / (double) num_cells[0];
    dy = (y_max - y_min) / (double) num_cells[1];

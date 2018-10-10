@@ -78,8 +78,8 @@ int main (void) {
 
       for ( unsigned i = 0; i < 2; ++i ) {
          for ( unsigned j = 0; j < 9; ++j ) {
-            vertex_coordinates_x[i][j] *= rad;
-            vertex_coordinates_y[i][j] *= rad;
+            vertex_coordinates_x[i][j] *= YAC_RAD;
+            vertex_coordinates_y[i][j] *= YAC_RAD;
          }
       }
 
@@ -177,8 +177,8 @@ int main (void) {
 
       for ( unsigned i = 0; i < 2; ++i ) {
          for ( unsigned j = 0; j < 9; ++j ) {
-            vertex_coordinates_x[i][j] *= rad;
-            vertex_coordinates_y[i][j] *= rad;
+            vertex_coordinates_x[i][j] *= YAC_RAD;
+            vertex_coordinates_y[i][j] *= YAC_RAD;
          }
       }
 
@@ -263,8 +263,8 @@ int main (void) {
       double coords_x_a[12] = {-180, -150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150};
       double coords_y_a[7] = {-90, -60, -30, 0, 30, 60, 90};
 
-      for ( unsigned i = 0; i < 12; ++i ) coords_x_a[i] *= rad;
-      for ( unsigned i = 0; i <  7; ++i ) coords_y_a[i] *= rad;
+      for ( unsigned i = 0; i < 12; ++i ) coords_x_a[i] *= YAC_RAD;
+      for ( unsigned i = 0; i <  7; ++i ) coords_y_a[i] *= YAC_RAD;
 
       unsigned num_cells_a[2] = {12,6};
       unsigned cyclic_a[2] = {1,0};
@@ -275,8 +275,8 @@ int main (void) {
       double coords_x_b[11] = {-50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50};
       double coords_y_b[7] = {-30, -20, -10, 0, 10, 20, 30};
 
-      for ( unsigned i = 0; i < 11; ++i ) coords_x_b[i] *= rad;
-      for ( unsigned i = 0; i <  7; ++i ) coords_y_b[i] *= rad;
+      for ( unsigned i = 0; i < 11; ++i ) coords_x_b[i] *= YAC_RAD;
+      for ( unsigned i = 0; i <  7; ++i ) coords_y_b[i] *= YAC_RAD;
 
       unsigned num_cells_b[2] = {10,6};
       unsigned cyclic_b[2] = {0,0};

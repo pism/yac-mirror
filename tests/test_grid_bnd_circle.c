@@ -68,8 +68,8 @@ int main (void) {
       unsigned cyclic[2] = {0,0};
       struct grid * grid;
 
-      for (unsigned i = 0; i < 3; ++i) coord_x[i] *= rad;
-      for (unsigned i = 0; i < 3; ++i) coord_y[i] *= rad;
+      for (unsigned i = 0; i < 3; ++i) coord_x[i] *= YAC_RAD;
+      for (unsigned i = 0; i < 3; ++i) coord_y[i] *= YAC_RAD;
 
       grid = yac_reg2d_grid_new(coord_x, coord_y, num_cells, cyclic);
 
@@ -101,8 +101,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * grid;
 
-      for (unsigned i = 0; i < 9; ++i) coord_x[i] *= rad;
-      for (unsigned i = 0; i < 9; ++i) coord_y[i] *= rad;
+      for (unsigned i = 0; i < 9; ++i) coord_x[i] *= YAC_RAD;
+      for (unsigned i = 0; i < 9; ++i) coord_y[i] *= YAC_RAD;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
@@ -140,8 +140,8 @@ int main (void) {
       struct dep_list cell_to_vertex;
       struct grid * grid;
 
-      for (unsigned i = 0; i < 16; ++i) coord_x[i] *= rad;
-      for (unsigned i = 0; i < 16; ++i) coord_y[i] *= rad;
+      for (unsigned i = 0; i < 16; ++i) coord_x[i] *= YAC_RAD;
+      for (unsigned i = 0; i < 16; ++i) coord_y[i] *= YAC_RAD;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),

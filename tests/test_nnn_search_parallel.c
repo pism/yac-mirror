@@ -259,8 +259,8 @@ int main (void) {
   // define a domain
   for (size_t i = 0; i < 4; ++i) {
     for (size_t j = 0; j < 8; ++j) {
-      coordinates_x[i][j] *= rad;
-      coordinates_y[i][j] *= rad;
+      coordinates_x[i][j] *= YAC_RAD;
+      coordinates_y[i][j] *= YAC_RAD;
     }
   }
 
@@ -403,7 +403,7 @@ int main (void) {
     size_t num_points = sizeof(global_ids[0]) / sizeof(global_ids[0][0]);
     for (size_t rank = 0; rank < NUM_PROCS; ++rank)
       for (size_t i = 0; i < num_points; ++i)
-        LLtoXYZ(coordinates_x[rank][i]*rad, coordinates_y[rank][i]*rad,
+        LLtoXYZ(coordinates_x[rank][i]*YAC_RAD, coordinates_y[rank][i]*YAC_RAD,
                 &(coordinates_xyz[rank][i][0]));
     unsigned n = 1;
     struct nnn_test_user_data data =

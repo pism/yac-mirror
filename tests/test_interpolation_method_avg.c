@@ -764,8 +764,8 @@ int main (void) {
 
          for ( i = 0; i < 2; ++i ) {
             for ( j = 0; j < 3; ++j ) {
-               coordinates_x_src[i][j] *= rad;
-               coordinates_y_src[i][j] *= rad;
+               coordinates_x_src[i][j] *= YAC_RAD;
+               coordinates_y_src[i][j] *= YAC_RAD;
             }
          }
 
@@ -808,8 +808,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
-         double coordinates_y_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
+         double coordinates_x_tgt[3] = {0.5*YAC_RAD,1.5*YAC_RAD,2.5*YAC_RAD};
+         double coordinates_y_tgt[3] = {0.5*YAC_RAD,1.5*YAC_RAD,2.5*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
@@ -898,8 +898,8 @@ int main (void) {
                                                                     {NULL, NULL}};
       int global_ids[3] = {0,3,6};
       unsigned num_interpolated_points[2];
-      double coordinates_x_tgt_cells[9] = {0.5*rad, 0.5*rad, 0.5*rad};
-      double coordinates_y_tgt_cells[9] = {0.5*rad, 1.5*rad, 2.5*rad};
+      double coordinates_x_tgt_cells[9] = {0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD};
+      double coordinates_y_tgt_cells[9] = {0.5*YAC_RAD, 1.5*YAC_RAD, 2.5*YAC_RAD};
       double coordinates_xyz_tgt_cells[9][3];
 
       for (size_t i = 0; i < 9; ++i)
@@ -1082,8 +1082,8 @@ int main (void) {
 
          for ( i = 0; i < 2; ++i ) {
             for ( j = 0; j < 3; ++j ) {
-               coordinates_x_src[i][j] *= rad;
-               coordinates_y_src[i][j] *= rad;
+               coordinates_x_src[i][j] *= YAC_RAD;
+               coordinates_y_src[i][j] *= YAC_RAD;
             }
          }
 
@@ -1126,8 +1126,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {2,2};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_x_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
-         double coordinates_y_tgt[3] = {0.5*rad,1.5*rad,2.5*rad};
+         double coordinates_x_tgt[3] = {0.5*YAC_RAD,1.5*YAC_RAD,2.5*YAC_RAD};
+         double coordinates_y_tgt[3] = {0.5*YAC_RAD,1.5*YAC_RAD,2.5*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic_tgt);
@@ -1216,8 +1216,8 @@ int main (void) {
                                                                     {NULL, NULL}};
       int global_ids[3] = {0,3,6};
       unsigned num_interpolated_points[2];
-      double coordinates_x_tgt_cells[9] = {0.5*rad, 0.5*rad, 0.5*rad};
-      double coordinates_y_tgt_cells[9] = {0.5*rad, 1.5*rad, 2.5*rad};
+      double coordinates_x_tgt_cells[9] = {0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD};
+      double coordinates_y_tgt_cells[9] = {0.5*YAC_RAD, 1.5*YAC_RAD, 2.5*YAC_RAD};
       double coordinates_xyz_tgt_cells[9][3];
 
       for (size_t i = 0; i < 9; ++i)
@@ -1270,14 +1270,14 @@ int main (void) {
       unsigned ref_num_interpolated_points[2] = {2,0};
       double ref_out_data[2][2] =
          {{compute_distance_weighted_ref_value(
-              0.5*rad, 0.5*rad,
-              (double[]){0.0*rad, 1.0*rad, 1.0*rad, 0.0*rad},
-              (double[]){0.0*rad, 0.0*rad, 1.0*rad, 1.0*rad},
+              0.5*YAC_RAD, 0.5*YAC_RAD,
+              (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
+              (double[]){0.0*YAC_RAD, 0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD},
               (double[]){0.0, 1.0, 5.0, 4.0}, 4),
            compute_distance_weighted_ref_value(
-              0.5*rad, 1.5*rad,
-              (double[]){0.0*rad, 1.0*rad, 1.0*rad, 0.0*rad},
-              (double[]){1.0*rad, 1.0*rad, 2.0*rad, 2.0*rad},
+              0.5*YAC_RAD, 1.5*YAC_RAD,
+              (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
+              (double[]){1.0*YAC_RAD, 1.0*YAC_RAD, 2.0*YAC_RAD, 2.0*YAC_RAD},
               (double[]){4.0, 5.0, 9.0, 8.0}, 4)},{-1}};
 
       int ref_global_ids[2][2] = {{0,3},{-1}};

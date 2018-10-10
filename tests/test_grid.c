@@ -185,8 +185,8 @@ void test_grid_1x1 (struct grid * grid, char * grid_name) {
   double ref_cell_coords_xyz[4*3];
 
   for (unsigned i = 0; i < 4; ++i) {
-    ref_cell_coords_x[i] *= rad;
-    ref_cell_coords_y[i] *= rad;
+    ref_cell_coords_x[i] *= YAC_RAD;
+    ref_cell_coords_y[i] *= YAC_RAD;
     LLtoXYZ(ref_cell_coords_x[i], ref_cell_coords_y[i],
             &(ref_cell_coords_xyz[i*3]));
   }
@@ -229,14 +229,14 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    for ( i = 0; i < 4; ++i ) {
       for ( j = 0; j < 4; ++j ) {
-         ref_cell_coords_x[i][j] *= rad;
-         ref_cell_coords_y[i][j] *= rad;
+         ref_cell_coords_x[i][j] *= YAC_RAD;
+         ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
                  &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
-   double ref_grid_extent[2][2] = {{0,2*rad},{0,2*rad}};
+   double ref_grid_extent[2][2] = {{0,2*YAC_RAD},{0,2*YAC_RAD}};
    double grid_extent[2][2];
 
    unsigned ref_cell_corner_indices[4][4] = {{0,1,4,3}, {1,2,5,4}, {3,4,7,6}, {4,5,8,7}};
@@ -425,14 +425,14 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
-         ref_cell_coords_x[i][j] *= rad;
-         ref_cell_coords_y[i][j] *= rad;
+         ref_cell_coords_x[i][j] *= YAC_RAD;
+         ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
                  &(ref_cell_coords_xyz[i][j*3]));
       }
    }
 
-   double ref_grid_extent[2][2] = {{0,2*rad},{0,3*rad}};
+   double ref_grid_extent[2][2] = {{0,2*YAC_RAD},{0,3*YAC_RAD}};
    double grid_extent[2][2];
 
    unsigned ref_cell_corner_indices[6][4] = {{0,1,4,3}, {1,2,5,4}, {3,4,7,6},
@@ -628,8 +628,8 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
    for ( i = 0; i < 6; ++i ) {
       for ( j = 0; j < 4; ++j ) {
-         ref_cell_coords_x[i][j] *= rad;
-         ref_cell_coords_y[i][j] *= rad;
+         ref_cell_coords_x[i][j] *= YAC_RAD;
+         ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
                  &(ref_cell_coords_xyz[i][j*3]));
       }
@@ -678,8 +678,8 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (yac_get_num_grid_edges(grid) != 15) PUT_ERR("error in get_num_grid_edges\n")
 
    yac_get_2d_grid_extent(grid, grid_extent);
-   if (((grid_extent[0][1] - grid_extent[0][0]) < 360*rad-tol) ||
-        (grid_extent[1][0] > -60*rad) || (grid_extent[1][1] < 60*rad))
+   if (((grid_extent[0][1] - grid_extent[0][0]) < 360*YAC_RAD-tol) ||
+        (grid_extent[1][0] > -60*YAC_RAD) || (grid_extent[1][1] < 60*YAC_RAD))
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
@@ -893,8 +893,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
    for ( i = 0; i < 9; ++i ) {
       for ( j = 0; j < 4; ++j ) {
-         ref_cell_coords_x[i][j] *= rad;
-         ref_cell_coords_y[i][j] *= rad;
+         ref_cell_coords_x[i][j] *= YAC_RAD;
+         ref_cell_coords_y[i][j] *= YAC_RAD;
          LLtoXYZ(ref_cell_coords_x[i][j], ref_cell_coords_y[i][j],
                  &(ref_cell_coords_xyz[i][j*3]));
       }
@@ -943,8 +943,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    if (yac_get_num_grid_edges(grid) != 21) PUT_ERR("error in get_num_grid_edges\n")
 
    yac_get_2d_grid_extent(grid, grid_extent);
-   if (((grid_extent[0][1] - grid_extent[0][0]) < 360*rad-tol) ||
-        (grid_extent[1][0] != -90*rad) || (grid_extent[1][1] != 90*rad))
+   if (((grid_extent[0][1] - grid_extent[0][0]) < 360*YAC_RAD-tol) ||
+        (grid_extent[1][0] != -90*YAC_RAD) || (grid_extent[1][1] != 90*YAC_RAD))
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
@@ -1489,7 +1489,7 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
 
         if (fabs(a.coordinates_y[i] - b.coordinates_y[j]) > tol)
           ++differences;
-        else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*rad) > tol) &&
+        else if ((fabs(fabs(a.coordinates_y[i]) - 90.0*YAC_RAD) > tol) &&
                  (get_angle(a.coordinates_x[i], b.coordinates_x[j]) > tol))
           ++differences;
         else if (a.edge_type[i] !=
@@ -1695,8 +1695,8 @@ void check_cell_triangulation(
   double tmp_coordinates_xyz[2][3*num_corners];
   enum yac_edge_type tmp_edge_type[num_corners];
   for (size_t i = 0; i < num_corners; ++i) {
-    tmp_coordinates_x[0][i] = rad * coordinates_x[i];
-    tmp_coordinates_y[0][i] = rad * coordinates_y[i];
+    tmp_coordinates_x[0][i] = YAC_RAD * coordinates_x[i];
+    tmp_coordinates_y[0][i] = YAC_RAD * coordinates_y[i];
     LLtoXYZ(tmp_coordinates_x[0][i], tmp_coordinates_y[0][i],
             &(tmp_coordinates_xyz[0][3*i]));
     tmp_edge_type[i] = GREAT_CIRCLE;
@@ -1784,8 +1784,8 @@ int main (void) {
       double coord_y[3] = {0,1,2};
 
       for ( unsigned i = 0; i < 3 ; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[2] = {2,2};
@@ -1815,8 +1815,8 @@ int main (void) {
       double coord_y[9] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9 ; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 9;
@@ -1854,8 +1854,8 @@ int main (void) {
       double coord_y[9] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[2] = {2,2};
@@ -1881,8 +1881,8 @@ int main (void) {
 
    { // test setting up of 2d regular 2x2 grids
 
-      double coord_x[3] = {0,1*rad,2*rad};
-      double coord_y[4] = {0,1*rad,2*rad,3*rad};
+      double coord_x[3] = {0,1*YAC_RAD,2*YAC_RAD};
+      double coord_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
       unsigned num_cells[2] = {2,3};
       unsigned cyclic[2] = {0,0};
       struct grid * reg_grid;
@@ -1910,8 +1910,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 12;
@@ -1949,8 +1949,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,1,1,1,2,2,2,3,3,3};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[2] = {2,3};
@@ -1980,8 +1980,8 @@ int main (void) {
       double coord_y[] = {0,1,2,3};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,3};
@@ -2006,8 +2006,8 @@ int main (void) {
       double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
 
       for ( unsigned i = 0; i < 16; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 16;
@@ -2043,8 +2043,8 @@ int main (void) {
       double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
 
       for ( unsigned i = 0; i < 16; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,3};
@@ -2065,8 +2065,8 @@ int main (void) {
 
    { // test neighbour dependencies of 2d regular grids
 
-      double coord_x[] = {0,1*rad,2*rad,3*rad};
-      double coord_y[] = {0,1*rad,2*rad};
+      double coord_x[] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+      double coord_y[] = {0,1*YAC_RAD,2*YAC_RAD};
       unsigned num_cells[] = {3,2};
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
@@ -2089,8 +2089,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,0,1,1,1,1,2,2,2,2};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 12;
@@ -2124,8 +2124,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,0,1,1,1,1,2,2,2,2};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,2};
@@ -2146,8 +2146,8 @@ int main (void) {
 
    { // test neighbour dependencies of 2d regular grids
 
-      double coord_x[] = {0,1*rad,2*rad,3*rad,4*rad};
-      double coord_y[] = {0,1*rad};
+      double coord_x[] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+      double coord_y[] = {0,1*YAC_RAD};
       unsigned num_cells[] = {4,1};
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
@@ -2170,8 +2170,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,0,0,1,1,1,1,1};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 10;
@@ -2204,8 +2204,8 @@ int main (void) {
       double coord_y[12] = {0,0,0,0,0,1,1,1,1,1};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {4,1};
@@ -2226,8 +2226,8 @@ int main (void) {
 
    { // test neighbour dependencies of 2d regular grids
 
-      double coord_x[] = {0,1*rad};
-      double coord_y[] = {0,1*rad,2*rad,3*rad,4*rad};
+      double coord_x[] = {0,1*YAC_RAD};
+      double coord_y[] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
       unsigned num_cells[] = {1,4};
       unsigned cyclic[] = {0,0};
       struct grid * reg_grid;
@@ -2250,8 +2250,8 @@ int main (void) {
       double coord_y[12] = {0,0,1,1,2,2,3,3,4,4};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 10;
@@ -2285,8 +2285,8 @@ int main (void) {
       double coord_y[12] = {0,0,1,1,2,2,3,3,4,4};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {1,4};
@@ -2311,16 +2311,16 @@ int main (void) {
       double coord_y[] = {0,1,2,3};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {0,1,2};
       double cell_point_coord_y[] = {0,1,2};
 
       for ( unsigned i = 0; i < 3; ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
@@ -2334,8 +2334,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
             ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,3};
@@ -2360,16 +2360,16 @@ int main (void) {
       double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
 
       for ( unsigned i = 0; i < 16; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {0,1,2,0,1,2,0,1,2};
       double cell_point_coord_y[] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
@@ -2384,8 +2384,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
             ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 16;
@@ -2432,8 +2432,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(coord_x)/sizeof(coord_x[0]);
             ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {0.5,1.5,0.5,1.5};
@@ -2442,8 +2442,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(cell_point_coord_x)/sizeof(cell_point_coord_x[0]);
             ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] =
@@ -2454,8 +2454,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
             ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 9;
@@ -2489,16 +2489,16 @@ int main (void) {
       double coord_y[16] = {0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3};
 
       for ( unsigned i = 0; i < 16; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {0,1,2,0,1,2,0,1,2};
       double cell_point_coord_y[] = {0,0,0,1,1,1,2,2,2};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] = {0.5,0,1.5,1,2.5,2,3,
@@ -2513,8 +2513,8 @@ int main (void) {
       for ( unsigned i = 0;
             i < sizeof(edge_point_coord_x)/sizeof(edge_point_coord_x[0]);
             ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,3};
@@ -2535,18 +2535,24 @@ int main (void) {
 
    { // test a cyclic behaviour for 2d regular grids and packing feature
 
-      double coord_x[] = {0,120*rad,240*rad};
-      double coord_y[] = {-90*rad,-30*rad,30*rad,90*rad};
-      double cell_point_coord_x[] = {60*rad,180*rad,300*rad};
-      double cell_point_coord_y[] = {-60*rad,0,60*rad};
-      double edge_point_coord_x[] = {60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
-                                     60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
-                                     60*rad,300*rad,0*rad,180*rad,120*rad,240*rad,
-                                     60*rad,300*rad,180*rad};
-      double edge_point_coord_y[] = {  0*rad,  0*rad,-60*rad,  0*rad,-60*rad,-60*rad,
-                                     -30*rad,-30*rad,  0*rad,-30*rad,  0*rad,  0*rad,
-                                      30*rad, 30*rad, 60*rad, 30*rad, 60*rad, 60*rad,
-                                      90*rad, 90*rad, 90*rad};
+      double coord_x[] = {0,120*YAC_RAD,240*YAC_RAD};
+      double coord_y[] = {-90*YAC_RAD,-30*YAC_RAD,30*YAC_RAD,90*YAC_RAD};
+      double cell_point_coord_x[] = {60*YAC_RAD,180*YAC_RAD,300*YAC_RAD};
+      double cell_point_coord_y[] = {-60*YAC_RAD,0,60*YAC_RAD};
+      double edge_point_coord_x[] = { 60*YAC_RAD,300*YAC_RAD,  0*YAC_RAD,
+                                     180*YAC_RAD,120*YAC_RAD,240*YAC_RAD,
+                                      60*YAC_RAD,300*YAC_RAD,  0*YAC_RAD,
+                                     180*YAC_RAD,120*YAC_RAD,240*YAC_RAD,
+                                      60*YAC_RAD,300*YAC_RAD,  0*YAC_RAD,
+                                     180*YAC_RAD,120*YAC_RAD,240*YAC_RAD,
+                                      60*YAC_RAD,300*YAC_RAD,180*YAC_RAD};
+      double edge_point_coord_y[] = {  0*YAC_RAD,  0*YAC_RAD,-60*YAC_RAD,
+                                       0*YAC_RAD,-60*YAC_RAD,-60*YAC_RAD,
+                                     -30*YAC_RAD,-30*YAC_RAD,  0*YAC_RAD,
+                                     -30*YAC_RAD,  0*YAC_RAD,  0*YAC_RAD,
+                                      30*YAC_RAD, 30*YAC_RAD, 60*YAC_RAD,
+                                      30*YAC_RAD, 60*YAC_RAD, 60*YAC_RAD,
+                                      90*YAC_RAD, 90*YAC_RAD, 90*YAC_RAD};
       unsigned num_cells[] = {3,3};
       unsigned cyclic[] = {1,0};
       struct grid * reg_grid, * cell_grid, * edge_grid;
@@ -2596,16 +2602,16 @@ int main (void) {
       double coord_y[12] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
 
       for ( unsigned i = 0; i < 12; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {60,180,300,60,180,300,60,180,300};
       double cell_point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] = {60,300,0,180,120,240,
@@ -2618,8 +2624,8 @@ int main (void) {
                                       90, 90, 90};
 
       for ( unsigned i = 0; i < 21; ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_corners = 12;
@@ -2682,16 +2688,16 @@ int main (void) {
       double coord_y[16] = {-90,-90,-90,-30,-30,-30,30,30,30,90,90,90};
 
       for ( unsigned i = 0; i < 16; ++i ) {
-         coord_x[i] *= rad;
-         coord_y[i] *= rad;
+         coord_x[i] *= YAC_RAD;
+         coord_y[i] *= YAC_RAD;
       }
 
       double cell_point_coord_x[] = {60,180,300,60,180,300,60,180,300};
       double cell_point_coord_y[] = {-60,-60,-60,0,0,0,60,60,60};
 
       for ( unsigned i = 0; i < 9; ++i ) {
-         cell_point_coord_x[i] *= rad;
-         cell_point_coord_y[i] *= rad;
+         cell_point_coord_x[i] *= YAC_RAD;
+         cell_point_coord_y[i] *= YAC_RAD;
       }
 
       double edge_point_coord_x[] = {60,300,0,180,120,240,
@@ -2704,8 +2710,8 @@ int main (void) {
                                       90, 90, 90};
 
       for ( unsigned i = 0; i < 21; ++i ) {
-         edge_point_coord_x[i] *= rad;
-         edge_point_coord_y[i] *= rad;
+         edge_point_coord_x[i] *= YAC_RAD;
+         edge_point_coord_y[i] *= YAC_RAD;
       }
 
       unsigned num_cells[] = {3,3};
@@ -2755,8 +2761,8 @@ int main (void) {
    { // test get_2d_grid_extent on some mean cases
 
       {
-         double coord_x[3] = {0,120*rad,240*rad};
-         double coord_y[3] = {85*rad,85*rad,85*rad};
+         double coord_x[3] = {0,120*YAC_RAD,240*YAC_RAD};
+         double coord_y[3] = {85*YAC_RAD,85*YAC_RAD,85*YAC_RAD};
          unsigned num_corners = 3;
          unsigned num_cells = 1;
          unsigned num_corners_per_cell[1] = {3};
@@ -2774,9 +2780,9 @@ int main (void) {
 
          yac_get_2d_grid_extent(unstruct_grid, grid_extent);
 
-         if (grid_extent[0][1] - grid_extent[0][0] < 360.0*rad - tol ||
-             grid_extent[1][0] > 85.0*rad + tol ||
-             grid_extent[1][1] != 90.0*rad)
+         if (grid_extent[0][1] - grid_extent[0][0] < 360.0*YAC_RAD - tol ||
+             grid_extent[1][0] > 85.0*YAC_RAD + tol ||
+             grid_extent[1][1] != 90.0*YAC_RAD)
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
@@ -2788,8 +2794,8 @@ int main (void) {
          double coord_y[4] = {85,89,85,85};
 
          for ( unsigned i = 0; i < 4; ++i ) {
-            coord_x[i] *= rad;
-            coord_y[i] *= rad;
+            coord_x[i] *= YAC_RAD;
+            coord_y[i] *= YAC_RAD;
          }
 
          unsigned num_corners = 4;
@@ -2809,9 +2815,9 @@ int main (void) {
 
          yac_get_2d_grid_extent(unstruct_grid, grid_extent);
 
-         if (grid_extent[0][1] - grid_extent[0][0] < 360*rad - tol ||
-             grid_extent[1][0] > 85.0*rad + tol ||
-             grid_extent[1][1] != 90*rad)
+         if (grid_extent[0][1] - grid_extent[0][0] < 360*YAC_RAD - tol ||
+             grid_extent[1][0] > 85.0*YAC_RAD + tol ||
+             grid_extent[1][1] != 90*YAC_RAD)
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
@@ -2831,8 +2837,8 @@ int main (void) {
 
       { // regular 2d grids
 
-         double coord_x[] = {0,60*rad,120*rad,180*rad,240*rad,300*rad};
-         double coord_y[] = {-90*rad,-45*rad,0,45*rad,90*rad};
+         double coord_x[] = {0,60*YAC_RAD,120*YAC_RAD,180*YAC_RAD,240*YAC_RAD,300*YAC_RAD};
+         double coord_y[] = {-90*YAC_RAD,-45*YAC_RAD,0,45*YAC_RAD,90*YAC_RAD};
          unsigned num_cells[] = {6,4};
          unsigned cyclic[] = {1,0};
          struct grid * reg_grid;
@@ -2870,8 +2876,8 @@ int main (void) {
          double coord_y[30] = {-90,-90,-90,-90,-90,-90,-45,-45,-45,-45,-45,-45,0,0,0,0,0,0,45,45,45,45,45,45,90,90,90,90,90,90};
 
          for ( i = 0; i < 30; ++i ) {
-            coord_x[i] *= rad;
-            coord_y[i] *= rad;
+            coord_x[i] *= YAC_RAD;
+            coord_y[i] *= YAC_RAD;
          }
 
          unsigned num_corners = 30;
@@ -2922,8 +2928,8 @@ int main (void) {
          double coord_y[30] = {-90,-90,-90,-90,-90,-90,-45,-45,-45,-45,-45,-45,0,0,0,0,0,0,45,45,45,45,45,45,90,90,90,90,90,90};
 
          for ( i = 0; i < 30; ++i ) {
-            coord_x[i] *= rad;
-            coord_y[i] *= rad;
+            coord_x[i] *= YAC_RAD;
+            coord_y[i] *= YAC_RAD;
          }
 
          unsigned num_cells[] = {6,4};

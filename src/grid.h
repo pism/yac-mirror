@@ -58,9 +58,7 @@
 
 #define YAC_EARTH_RADIUS (6371.2290)
 #define YAC_EARTH_RADIUS2 ((6371.2290 * 6371.2290) * 0.5)
-
-static double const rad          = M_PI / 180.0;
-static double const deg          = 180.0 / M_PI;
+#define YAC_RAD (0.01745329251994329576923690768489) // M_PI / 180
 
 // forward declaration required by grid_vtable
 struct grid;

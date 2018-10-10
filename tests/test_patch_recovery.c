@@ -116,10 +116,10 @@ int main (void) {
   test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
   test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
-  test_cell.coordinates_x[0] = 0.0*rad; test_cell.coordinates_y[0] = 0.0*rad;
-  test_cell.coordinates_x[1] = 2.0*rad; test_cell.coordinates_y[1] = 0.0*rad;
-  test_cell.coordinates_x[2] = 2.0*rad; test_cell.coordinates_y[2] = 2.0*rad;
-  test_cell.coordinates_x[3] = 0.0*rad; test_cell.coordinates_y[3] = 2.0*rad;
+  test_cell.coordinates_x[0] = 0.0*YAC_RAD; test_cell.coordinates_y[0] = 0.0*YAC_RAD;
+  test_cell.coordinates_x[1] = 2.0*YAC_RAD; test_cell.coordinates_y[1] = 0.0*YAC_RAD;
+  test_cell.coordinates_x[2] = 2.0*YAC_RAD; test_cell.coordinates_y[2] = 2.0*YAC_RAD;
+  test_cell.coordinates_x[3] = 0.0*YAC_RAD; test_cell.coordinates_y[3] = 2.0*YAC_RAD;
 
   gauss_order = 3;
   num_points = gauss_order * gauss_order;
@@ -156,10 +156,10 @@ int main (void) {
   for ( i = 0; i < dim2 * num_points; ++i )
      abscissa[i] = 2.0 * abscissa[i] - 1.0;
 
-  test_cell.coordinates_x[0] /= rad; test_cell.coordinates_y[0] /= rad;
-  test_cell.coordinates_x[1] /= rad; test_cell.coordinates_y[1] /= rad;
-  test_cell.coordinates_x[2] /= rad; test_cell.coordinates_y[2] /= rad;
-  test_cell.coordinates_x[3] /= rad; test_cell.coordinates_y[3] /= rad;
+  test_cell.coordinates_x[0] /= YAC_RAD; test_cell.coordinates_y[0] /= YAC_RAD;
+  test_cell.coordinates_x[1] /= YAC_RAD; test_cell.coordinates_y[1] /= YAC_RAD;
+  test_cell.coordinates_x[2] /= YAC_RAD; test_cell.coordinates_y[2] /= YAC_RAD;
+  test_cell.coordinates_x[3] /= YAC_RAD; test_cell.coordinates_y[3] /= YAC_RAD;
 
   yac_reference_to_xy_quadrilateral ( num_points, test_cell, abscissa, quad_location );
 
@@ -204,13 +204,13 @@ int main (void) {
   test_cell.coordinates_x = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_x) );
   test_cell.coordinates_y = malloc( test_cell.num_corners * sizeof(*test_cell.coordinates_y) );
 
-  test_cell.coordinates_x[0] = 0.0*rad; test_cell.coordinates_y[0] = 0.0*rad;
-  test_cell.coordinates_x[1] = 0.0*rad; test_cell.coordinates_y[1] = 2.0*rad;
-  test_cell.coordinates_x[2] = 3.0*rad; test_cell.coordinates_y[2] = 4.0*rad;
+  test_cell.coordinates_x[0] = 0.0*YAC_RAD; test_cell.coordinates_y[0] = 0.0*YAC_RAD;
+  test_cell.coordinates_x[1] = 0.0*YAC_RAD; test_cell.coordinates_y[1] = 2.0*YAC_RAD;
+  test_cell.coordinates_x[2] = 3.0*YAC_RAD; test_cell.coordinates_y[2] = 4.0*YAC_RAD;
 
-  LLtoXYZ ( 0.0*rad, 0.0*rad, triangle.a );
-  LLtoXYZ ( 0.0*rad, 2.0*rad, triangle.b );
-  LLtoXYZ ( 3.0*rad, 4.0*rad, triangle.c );
+  LLtoXYZ ( 0.0*YAC_RAD, 0.0*YAC_RAD, triangle.a );
+  LLtoXYZ ( 0.0*YAC_RAD, 2.0*YAC_RAD, triangle.b );
+  LLtoXYZ ( 3.0*YAC_RAD, 4.0*YAC_RAD, triangle.c );
 
   gauss_order = 3;
 
@@ -357,11 +357,11 @@ int main (void) {
         int ci = connectivity[i*3+n];
 
         if ( n == 0 )
-           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].a );
+           LLtoXYZ ( node_coordinates[ci*2+0]*YAC_RAD, node_coordinates[ci*2+1]*YAC_RAD, cell[i].a );
         if ( n == 1 )
-           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].b );
+           LLtoXYZ ( node_coordinates[ci*2+0]*YAC_RAD, node_coordinates[ci*2+1]*YAC_RAD, cell[i].b );
         if ( n == 2 )
-           LLtoXYZ ( node_coordinates[ci*2+0]*rad, node_coordinates[ci*2+1]*rad, cell[i].c );
+           LLtoXYZ ( node_coordinates[ci*2+0]*YAC_RAD, node_coordinates[ci*2+1]*YAC_RAD, cell[i].c );
      }
   }
 
@@ -397,7 +397,7 @@ int main (void) {
 
   /* Set location of target in 3D Cartesian */
 
-  LLtoXYZ( target_location[0]*rad, target_location[1]*rad, target_location );
+  LLtoXYZ( target_location[0]*YAC_RAD, target_location[1]*YAC_RAD, target_location );
 
   // for ( i = 0; i < 3; ++i ) reference[i] = target_location[i];
 
@@ -436,7 +436,7 @@ int main (void) {
       if ( gauss_order == 0 ) {
          // for more clarity this should better be the cell centers
         for ( i = 0; i < num_sampling_points; ++ i ) {
-          LLtoXYZ( node_coordinates[i*2]*rad, node_coordinates[i*2+1]*rad, &triangle_location[i*3] );
+          LLtoXYZ( node_coordinates[i*2]*YAC_RAD, node_coordinates[i*2+1]*YAC_RAD, &triangle_location[i*3] );
           gauss_values[i] = cell_value[i];
         }
       }

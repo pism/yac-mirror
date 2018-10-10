@@ -92,8 +92,8 @@ int main (void) {
               -0.5         
     */
 
-    double coordinates_x[4] = {0.5*rad, 0.0*rad, -0.5*rad, 0.0*rad};
-    double coordinates_y[4] = {0.0*rad, 0.5*rad, 0.0*rad, -0.5*rad};
+    double coordinates_x[4] = {0.5*YAC_RAD, 0.0*YAC_RAD, -0.5*YAC_RAD, 0.0*YAC_RAD};
+    double coordinates_y[4] = {0.0*YAC_RAD, 0.5*YAC_RAD, 0.0*YAC_RAD, -0.5*YAC_RAD};
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
@@ -130,8 +130,8 @@ int main (void) {
   {
   /* Triangle, half of the above Quad */
 
-    double coordinates_x[3] = {0.5*rad, 0.0*rad, -0.5*rad};
-    double coordinates_y[3] = {0.0*rad, 0.5*rad, 0.0*rad};
+    double coordinates_x[3] = {0.5*YAC_RAD, 0.0*YAC_RAD, -0.5*YAC_RAD};
+    double coordinates_y[3] = {0.0*YAC_RAD, 0.5*YAC_RAD, 0.0*YAC_RAD};
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
@@ -180,8 +180,8 @@ int main (void) {
 
     */
 
-    double coordinates_x[4] = {-0.5*rad, 0.5*rad, 0.5*rad, -0.5*rad};
-    double coordinates_y[4] = {-0.5*rad, -0.5*rad, 0.5*rad, 0.5*rad};
+    double coordinates_x[4] = {-0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD, -0.5*YAC_RAD};
+    double coordinates_y[4] = {-0.5*YAC_RAD, -0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD};
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
@@ -223,8 +223,8 @@ int main (void) {
   {
     /* Half of the above Quad */
 
-    double coordinates_x[3] = {-0.5*rad, 0.5*rad, 0.5*rad};
-    double coordinates_y[3] = {-0.5*rad, -0.5*rad, 0.5*rad};
+    double coordinates_x[3] = {-0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD};
+    double coordinates_y[3] = {-0.5*YAC_RAD, -0.5*YAC_RAD, 0.5*YAC_RAD};
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
@@ -264,8 +264,8 @@ int main (void) {
   }
 
   {
-    double coordinates_x[3] = {150.0*rad, 180.0*rad, 180.0*rad};
-    double coordinates_y[3] = {-60.0*rad, -60.0*rad, -90.0*rad};
+    double coordinates_x[3] = {150.0*YAC_RAD, 180.0*YAC_RAD, 180.0*YAC_RAD};
+    double coordinates_y[3] = {-60.0*YAC_RAD, -60.0*YAC_RAD, -90.0*YAC_RAD};
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
@@ -319,8 +319,8 @@ int main (void) {
 
     */
 
-    double coordinates_x[4] = {0.0*rad, 90.0*rad, -180.0*rad, -90.0*rad};
-    double coordinates_y[4] = {89.5*rad, 89.5*rad, 89.5*rad, 89.5*rad};
+    double coordinates_x[4] = {0.0*YAC_RAD, 90.0*YAC_RAD, -180.0*YAC_RAD, -90.0*YAC_RAD};
+    double coordinates_y[4] = {89.5*YAC_RAD, 89.5*YAC_RAD, 89.5*YAC_RAD, 89.5*YAC_RAD};
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
@@ -356,8 +356,8 @@ int main (void) {
 
   {
 
-    double coordinates_x[4] = {-180.0*rad, -150.0*rad, -150.0*rad, -180.0*rad};
-    double coordinates_y[4] = {60.0*rad, 60.0*rad, 90.0*rad, 90.0*rad};
+    double coordinates_x[4] = {-180.0*YAC_RAD, -150.0*YAC_RAD, -150.0*YAC_RAD, -180.0*YAC_RAD};
+    double coordinates_y[4] = {60.0*YAC_RAD, 60.0*YAC_RAD, 90.0*YAC_RAD, 90.0*YAC_RAD};
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
@@ -393,8 +393,8 @@ int main (void) {
 
   {
 
-    double coordinates_x[4] = {-180.0*rad, -150.0*rad, -150.0*rad, -180.0*rad};
-    double coordinates_y[4] = {-90.0*rad, -90.0*rad, -60.0*rad, -60.0*rad};
+    double coordinates_x[4] = {-180.0*YAC_RAD, -150.0*YAC_RAD, -150.0*YAC_RAD, -180.0*YAC_RAD};
+    double coordinates_y[4] = {-90.0*YAC_RAD, -90.0*YAC_RAD, -60.0*YAC_RAD, -60.0*YAC_RAD};
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
@@ -432,8 +432,8 @@ int main (void) {
 
   {
 
-    double coordinates_x[5] = {-180.0*rad, -150.0*rad, 0.0*rad, -150.0*rad, -180.0*rad};
-    double coordinates_y[5] = {60.0*rad, 60.0*rad, 90.0*rad, 90.0*rad, 90.0*rad};
+    double coordinates_x[5] = {-180.0*YAC_RAD, -150.0*YAC_RAD, 0.0*YAC_RAD, -150.0*YAC_RAD, -180.0*YAC_RAD};
+    double coordinates_y[5] = {60.0*YAC_RAD, 60.0*YAC_RAD, 90.0*YAC_RAD, 90.0*YAC_RAD, 90.0*YAC_RAD};
 
     Quin.coordinates_x = coordinates_x;
     Quin.coordinates_y = coordinates_y;
@@ -469,10 +469,10 @@ int main (void) {
 
   {
 
-    double coordinates_x[2][4] = {{0*rad, 1*rad, 1*rad, 0*rad},
-                                  {1*rad, 1*rad, 1*rad}};
-    double coordinates_y[2][4] = {{0*rad, 0*rad, 1*rad, 1*rad},
-                                  {0*rad, 0*rad, 1*rad}};
+    double coordinates_x[2][4] = {{0*YAC_RAD, 1*YAC_RAD, 1*YAC_RAD, 0*YAC_RAD},
+                                  {1*YAC_RAD, 1*YAC_RAD, 1*YAC_RAD}};
+    double coordinates_y[2][4] = {{0*YAC_RAD, 0*YAC_RAD, 1*YAC_RAD, 1*YAC_RAD},
+                                  {0*YAC_RAD, 0*YAC_RAD, 1*YAC_RAD}};
 
     Quad.coordinates_x = coordinates_x[0];
     Quad.coordinates_y = coordinates_y[0];
@@ -490,8 +490,8 @@ int main (void) {
 
       if ((1-dx[i]) == 1) continue;
 
-      coordinates_x[0][1] = (1-dx[i])*rad;
-      coordinates_x[1][0] = (1-dx[i])*rad;
+      coordinates_x[0][1] = (1-dx[i])*YAC_RAD;
+      coordinates_x[1][0] = (1-dx[i])*YAC_RAD;
 
       for (int i = 0; i < Tri.num_corners; ++i)
         LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
@@ -567,12 +567,12 @@ int main (void) {
 #endif
      for ( unsigned i = 1; i < 11; ++i ) {
 
-	double edge_length_m  = edge_length_deg * rad * YAC_EARTH_RADIUS * 1.0e3;
+	double edge_length_m  = edge_length_deg * YAC_RAD * YAC_EARTH_RADIUS * 1.0e3;
 
-        coordinates_x[1] = edge_length_deg*rad;
-        coordinates_x[2] = edge_length_deg*rad;
-        coordinates_y[2] = edge_length_deg*rad;
-        coordinates_y[3] = edge_length_deg*rad;
+        coordinates_x[1] = edge_length_deg*YAC_RAD;
+        coordinates_x[2] = edge_length_deg*YAC_RAD;
+        coordinates_y[2] = edge_length_deg*YAC_RAD;
+        coordinates_y[3] = edge_length_deg*YAC_RAD;
 
         for (int i = 0; i < Quad.num_corners; ++i)
           LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
@@ -599,8 +599,8 @@ int main (void) {
 
     for (double y = -90; y <= 90; y += 5) {
 
-      double coordinates_x[2] = {0.0 * rad, 20.0 * rad};
-      double coordinates_y[2] = {y * rad, y * rad};
+      double coordinates_x[2] = {0.0 * YAC_RAD, 20.0 * YAC_RAD};
+      double coordinates_y[2] = {y * YAC_RAD, y * YAC_RAD};
       enum yac_edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y,
@@ -616,8 +616,8 @@ int main (void) {
       double ref_area;
 
       {
-        double coordinates_x[3] = {0.0 * rad, 20.0 * rad, 0.0 * rad};
-        double coordinates_y[3] = {y * rad, y * rad, 0};
+        double coordinates_x[3] = {0.0 * YAC_RAD, 20.0 * YAC_RAD, 0.0 * YAC_RAD};
+        double coordinates_y[3] = {y * YAC_RAD, y * YAC_RAD, 0};
         enum yac_edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
         struct grid_cell cell = {.coordinates_x = coordinates_x,
                                  .coordinates_y = coordinates_y,
@@ -634,11 +634,11 @@ int main (void) {
           if (y < 0) {
             ref_area = (coordinates_x[1] - coordinates_x[0]) *
                         (1 - cos(M_PI_2 + coordinates_y[0]));
-            coordinates_y[2] = -90.0 * rad;
+            coordinates_y[2] = -90.0 * YAC_RAD;
           } else {
             ref_area = (coordinates_x[1] - coordinates_x[0]) *
                         (1 - cos(M_PI_2 - coordinates_y[0]));
-            coordinates_y[2] = 90.0 * rad;
+            coordinates_y[2] = 90.0 * YAC_RAD;
           }
           for (int i = 0; i < cell.num_corners; ++i)
             LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
@@ -655,13 +655,13 @@ int main (void) {
 
   { // cell with lon lat edges and one edge on the equator
 
-    double ref_area = sin(0.5 * rad) * (0.5 * rad);
+    double ref_area = sin(0.5 * YAC_RAD) * (0.5 * YAC_RAD);
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
-    double coordinates_x[2][4] = {{-0.5 * rad, 0.0 * rad, 0.0 * rad, -0.5 * rad},
-                                  { 0.0 * rad, 0.5 * rad, 0.5 * rad,  0.0 * rad}};
-    double coordinates_y[2][4] = {{-0.5 * rad, -0.5 * rad, 0.0 * rad, 0.0 * rad},
-                                  { 0.0 * rad,  0.0 * rad, 0.5 * rad, 0.5 * rad}};
+    double coordinates_x[2][4] = {{-0.5 * YAC_RAD, 0.0 * YAC_RAD, 0.0 * YAC_RAD, -0.5 * YAC_RAD},
+                                  { 0.0 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD,  0.0 * YAC_RAD}};
+    double coordinates_y[2][4] = {{-0.5 * YAC_RAD, -0.5 * YAC_RAD, 0.0 * YAC_RAD, 0.0 * YAC_RAD},
+                                  { 0.0 * YAC_RAD,  0.0 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD}};
     enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
     for (int x = 0; x < 2; ++x) {
@@ -684,11 +684,11 @@ int main (void) {
 
   { // cell with lon lat edges (both lat edges on the different side of the
     // equator)
-    double ref_area = (2.0 * sin(0.5 * rad)) * (1.0 * rad);
+    double ref_area = (2.0 * sin(0.5 * YAC_RAD)) * (1.0 * YAC_RAD);
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
 
-    double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
-    double coordinates_y[4] = {-0.5 * rad, -0.5 * rad, 0.5 * rad, 0.5 * rad};
+    double coordinates_x[4] = {-0.5 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD, -0.5 * YAC_RAD};
+    double coordinates_y[4] = {-0.5 * YAC_RAD, -0.5 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD};
     enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
     struct grid_cell cell = {.coordinates_x = coordinates_x,
                              .coordinates_y = coordinates_y,
@@ -705,14 +705,14 @@ int main (void) {
   }
 
   { // cell with lon lat edges (both lat edges on the same side of the equator)
-    double ref_area = (sin(1.0 * rad)-sin(0.5 * rad)) * (1.0 * rad);
+    double ref_area = (sin(1.0 * YAC_RAD)-sin(0.5 * YAC_RAD)) * (1.0 * YAC_RAD);
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
     
     for (int i = 0; i < 2; ++i) {
 
-      double coordinates_x[4] = {-0.5 * rad, 0.5 * rad, 0.5 * rad, -0.5 * rad};
-      double coordinates_y[2][4] = {{ 0.5 * rad, 0.5 * rad, 1.0 * rad,  1.0 * rad},
-                                    {-0.5 * rad,-0.5 * rad,-1.0 * rad, -1.0 * rad}};
+      double coordinates_x[4] = {-0.5 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD, -0.5 * YAC_RAD};
+      double coordinates_y[2][4] = {{ 0.5 * YAC_RAD, 0.5 * YAC_RAD, 1.0 * YAC_RAD,  1.0 * YAC_RAD},
+                                    {-0.5 * YAC_RAD,-0.5 * YAC_RAD,-1.0 * YAC_RAD, -1.0 * YAC_RAD}};
       enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y[i],
@@ -733,37 +733,37 @@ int main (void) {
 
     struct point intersections[2];
 
-    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*rad,
-                                               .lat = 59.0*rad},
-                                 .points[1] = {.lon =  0.0*rad,
-                                               .lat = 80.0*rad},
+    if (!yac_intersect((struct edge){.points[0] = {.lon = 20.0*YAC_RAD,
+                                               .lat = 59.0*YAC_RAD},
+                                 .points[1] = {.lon =  0.0*YAC_RAD,
+                                               .lat = 80.0*YAC_RAD},
                                  .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =   0.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
+                   (struct edge){.points[0] = {.lon =   0.0*YAC_RAD,
+                                               .lat =  60.0*YAC_RAD},
+                                 .points[1] = {.lon =  20.0*YAC_RAD,
+                                               .lat =  60.0*YAC_RAD},
                                  .edge_type = LAT_CIRCLE},
                      intersections+0))
       return EXIT_FAILURE;
-    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*rad,
-                                               .lat =  59.0*rad},
-                                 .points[1] = {.lon = -20.0*rad,
-                                               .lat =  59.0*rad},
+    if (!yac_intersect((struct edge){.points[0] = {.lon =  20.0*YAC_RAD,
+                                               .lat =  59.0*YAC_RAD},
+                                 .points[1] = {.lon = -20.0*YAC_RAD,
+                                               .lat =  59.0*YAC_RAD},
                                  .edge_type = GREAT_CIRCLE},
-                   (struct edge){.points[0] = {.lon =   0.0*rad,
-                                               .lat =  60.0*rad},
-                                 .points[1] = {.lon =  20.0*rad,
-                                               .lat =  60.0*rad},
+                   (struct edge){.points[0] = {.lon =   0.0*YAC_RAD,
+                                               .lat =  60.0*YAC_RAD},
+                                 .points[1] = {.lon =  20.0*YAC_RAD,
+                                               .lat =  60.0*YAC_RAD},
                                  .edge_type = LAT_CIRCLE},
                      intersections+1))
       return EXIT_FAILURE;
 
-    struct grid_cell partial_ref_cell = {.coordinates_x = (double[]){20.0*rad,
+    struct grid_cell partial_ref_cell = {.coordinates_x = (double[]){20.0*YAC_RAD,
                                                                      intersections[0].lon,
                                                                      intersections[1].lon},
-                                         .coordinates_y = (double[]){59.0*rad,
-                                                                     60.0*rad,
-                                                                     60.0*rad},
+                                         .coordinates_y = (double[]){59.0*YAC_RAD,
+                                                                     60.0*YAC_RAD,
+                                                                     60.0*YAC_RAD},
                                          .coordinates_xyz = (double[3*3]){-1},
                                          .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                              LAT_CIRCLE,
@@ -779,18 +779,18 @@ int main (void) {
 
     double ref_area = 2 * partial_area;
 
-    struct grid_cell cells[2] = {{.coordinates_x = (double[]){20.0*rad,
+    struct grid_cell cells[2] = {{.coordinates_x = (double[]){20.0*YAC_RAD,
                                                                intersections[0].lon,
                                                                intersections[1].lon,
                                                               -intersections[1].lon,
                                                               -intersections[0].lon,
-                                                              -20.0*rad},
-                                  .coordinates_y = (double[]){59.0*rad,
-                                                              60.0*rad,
-                                                              60.0*rad,
-                                                              60.0*rad,
-                                                              60.0*rad,
-                                                              59.0*rad},
+                                                              -20.0*YAC_RAD},
+                                  .coordinates_y = (double[]){59.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              59.0*YAC_RAD},
                                   .coordinates_xyz = (double[6*3]){-1},
                                   .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                       LAT_CIRCLE,
@@ -799,18 +799,18 @@ int main (void) {
                                                                       GREAT_CIRCLE,
                                                                       GREAT_CIRCLE},
                                   .num_corners = 6},
-                                 {.coordinates_x = (double[]){20.0*rad,
+                                 {.coordinates_x = (double[]){20.0*YAC_RAD,
                                                                intersections[0].lon,
                                                               -intersections[0].lon,
-                                                              -20.0*rad,
+                                                              -20.0*YAC_RAD,
                                                               -intersections[1].lon,
                                                                intersections[1].lon},
-                                  .coordinates_y = (double[]){59.0*rad,
-                                                              60.0*rad,
-                                                              60.0*rad,
-                                                              59.0*rad,
-                                                              60.0*rad,
-                                                              60.0*rad},
+                                  .coordinates_y = (double[]){59.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              59.0*YAC_RAD,
+                                                              60.0*YAC_RAD,
+                                                              60.0*YAC_RAD},
                                   .coordinates_xyz = (double[6*3]){-1},
                                   .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                       LAT_CIRCLE,
@@ -831,78 +831,78 @@ int main (void) {
 
   { // case extracted from ICON example, which requires a high accuracy in the
     // area computation
-    struct grid_cell cells[] = {{.coordinates_x = (double[]){-151.1489316535362661*rad,
-                                                             -151.7087167856307133*rad,
-                                                             -150.6174180645230933*rad},
-                                 .coordinates_y = (double[]){  10.6333746562670566*rad,
-                                                               11.5836995038666437*rad,
-                                                               11.6243355661022782*rad},
+    struct grid_cell cells[] = {{.coordinates_x = (double[]){-151.1489316535362661*YAC_RAD,
+                                                             -151.7087167856307133*YAC_RAD,
+                                                             -150.6174180645230933*YAC_RAD},
+                                 .coordinates_y = (double[]){  10.6333746562670566*YAC_RAD,
+                                                               11.5836995038666437*YAC_RAD,
+                                                               11.6243355661022782*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-152.8132296086113513*rad,
-                                                             -153.8786613849353557*rad,
-                                                             -151.6929566531634066*rad},
-                                 .coordinates_y = (double[]){ 13.4512385235805798*rad,
-                                                              11.4650630285209161*rad,
-                                                              11.5568484830228009*rad},
+                                {.coordinates_x = (double[]){-152.8132296086113513*YAC_RAD,
+                                                             -153.8786613849353557*YAC_RAD,
+                                                             -151.6929566531634066*YAC_RAD},
+                                 .coordinates_y = (double[]){ 13.4512385235805798*YAC_RAD,
+                                                              11.4650630285209161*YAC_RAD,
+                                                              11.5568484830228009*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-152.8132296086113513*rad,
-                                                             -151.6929566531634066*rad,
-                                                             -150.6265735326831532*rad},
-                                 .coordinates_y = (double[]){ 13.4512385235805798*rad,
-                                                              11.5568484830228009*rad,
-                                                              13.5446528932721275*rad},
+                                {.coordinates_x = (double[]){-152.8132296086113513*YAC_RAD,
+                                                             -151.6929566531634066*YAC_RAD,
+                                                             -150.6265735326831532*YAC_RAD},
+                                 .coordinates_y = (double[]){ 13.4512385235805798*YAC_RAD,
+                                                              11.5568484830228009*YAC_RAD,
+                                                              13.5446528932721275*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-153.8786613849353557*rad,
-                                                             -151.6929566531634066*rad,
-                                                             -152.7627337461449031*rad},
-                                 .coordinates_y = (double[]){ 11.4650630285209161*rad,
-                                                              11.5568484830228009*rad,
-                                                               9.5827293336264265*rad},
+                                {.coordinates_x = (double[]){-153.8786613849353557*YAC_RAD,
+                                                             -151.6929566531634066*YAC_RAD,
+                                                             -152.7627337461449031*YAC_RAD},
+                                 .coordinates_y = (double[]){ 11.4650630285209161*YAC_RAD,
+                                                              11.5568484830228009*YAC_RAD,
+                                                               9.5827293336264265*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
-                                                             -152.7627337461449031*rad,
-                                                             -150.5840076321059371*rad},
-                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
-                                                               9.5827293336264265*rad,
-                                                               9.6520960946755832*rad},
+                                {.coordinates_x = (double[]){-151.6929566531634066*YAC_RAD,
+                                                             -152.7627337461449031*YAC_RAD,
+                                                             -150.5840076321059371*YAC_RAD},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*YAC_RAD,
+                                                               9.5827293336264265*YAC_RAD,
+                                                               9.6520960946755832*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
-                                                             -150.6265735326831532*rad,
-                                                             -149.5139953075027108*rad},
-                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
-                                                              13.5446528932721275*rad,
-                                                              11.6284420125700851*rad},
+                                {.coordinates_x = (double[]){-151.6929566531634066*YAC_RAD,
+                                                             -150.6265735326831532*YAC_RAD,
+                                                             -149.5139953075027108*YAC_RAD},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*YAC_RAD,
+                                                              13.5446528932721275*YAC_RAD,
+                                                              11.6284420125700851*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,
                                                                      GREAT_CIRCLE},
                                  .num_corners = 3},
-                                {.coordinates_x = (double[]){-151.6929566531634066*rad,
-                                                             -149.5139953075027108*rad,
-                                                             -150.5840076321059371*rad},
-                                 .coordinates_y = (double[]){ 11.5568484830228009*rad,
-                                                              11.6284420125700851*rad,
-                                                               9.6520960946755832*rad},
+                                {.coordinates_x = (double[]){-151.6929566531634066*YAC_RAD,
+                                                             -149.5139953075027108*YAC_RAD,
+                                                             -150.5840076321059371*YAC_RAD},
+                                 .coordinates_y = (double[]){ 11.5568484830228009*YAC_RAD,
+                                                              11.6284420125700851*YAC_RAD,
+                                                               9.6520960946755832*YAC_RAD},
                                  .coordinates_xyz = (double[3*3]){-1},
                                  .edge_type = (enum yac_edge_type[]){GREAT_CIRCLE,
                                                                      GREAT_CIRCLE,

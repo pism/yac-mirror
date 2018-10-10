@@ -281,12 +281,12 @@ int main (void) {
       XYZtoLL(c, &c_lon, &c_lat);
       XYZtoLL(d, &d_lon, &d_lat);
 
-      test_loncxlatc(a_lon*deg, a_lat*deg, // point a
-                     b_lon*deg, b_lat*deg, // point b
-                     c_lon*deg, c_lat*deg, // point c
-                     d_lon*deg, d_lat*deg, // point d
-                     a_lon*deg, c_lat*deg, // reference point p
-                     a_lon*deg+180.0, c_lat*deg, // reference point q
+      test_loncxlatc(a_lon/YAC_RAD, a_lat/YAC_RAD, // point a
+                     b_lon/YAC_RAD, b_lat/YAC_RAD, // point b
+                     c_lon/YAC_RAD, c_lat/YAC_RAD, // point c
+                     d_lon/YAC_RAD, d_lat/YAC_RAD, // point d
+                     a_lon/YAC_RAD, c_lat/YAC_RAD, // reference point p
+                     a_lon/YAC_RAD+180.0, c_lat/YAC_RAD, // reference point q
                      p_between_ab + p_between_cd); // reference return value
    }
 

@@ -177,13 +177,13 @@ int main (void) {
       component_ranks[i], component_sizes[i]);
 
     for (int i = 0; i < nbr_vertices; ++i) {
-      x_vertices[i] *= deg;
-      y_vertices[i] *= deg;
+      x_vertices[i] /= YAC_RAD;
+      y_vertices[i] /= YAC_RAD;
     }
 
     for (int i = 0; i < nbr_cells; ++i) {
-      x_cells[i] *= deg;
-      y_cells[i] *= deg;
+      x_cells[i] /= YAC_RAD;
+      y_cells[i] /= YAC_RAD;
     }
 
     int subdomain_id;
@@ -231,7 +231,7 @@ int main (void) {
       field_data[i][j] = malloc(nbr_cells * sizeof(*(field_data[i][j])));
       for (unsigned k = 0; k < nbr_cells; ++k)
         field_data[i][j][k] =
-          sin(x_cells[k] * 2 * rad) * cos(y_cells[k] * 3 * rad);
+          sin(x_cells[k] * 2 * YAC_RAD) * cos(y_cells[k] * 3 * YAC_RAD);
 
       num_fields++;
     }

@@ -136,11 +136,11 @@ int main () {
 
   for (int i = 0; i < NUM_CELLS_X+3; ++i)
     global_x_vertices[i] =
-      (0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1)) * rad;
+      (0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1)) * YAC_RAD;
   for (int i = 0; i < NUM_CELLS_Y; ++i)
     global_y_vertices[i] =
-      (-90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i) * rad;
-  global_y_vertices[NUM_CELLS_Y] = 90.0 * rad;
+      (-90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i) * YAC_RAD;
+  global_y_vertices[NUM_CELLS_Y] = 90.0 * YAC_RAD;
 
   if (cyclic[0])
     x_vertices = global_x_vertices + 1;
@@ -311,8 +311,8 @@ int main () {
   for (size_t i = 0; i < NUM_POINTS; ++i) {
 
     int cell_pos[2] = {global_ids[i]%NUM_CELLS_X, global_ids[i]/NUM_CELLS_X};
-    coordinates_x[i] = ((dx * 0.5) + ((double)(cell_pos[0])) * dx) * rad;
-    coordinates_y[i] = ((dy * 0.5 - 90.0) + ((double)(cell_pos[1])) * dy) * rad;
+    coordinates_x[i] = ((dx * 0.5) + ((double)(cell_pos[0])) * dx) * YAC_RAD;
+    coordinates_y[i] = ((dy * 0.5 - 90.0) + ((double)(cell_pos[1])) * dy) * YAC_RAD;
     LLtoXYZ(coordinates_x[i], coordinates_y[i], coordinates_xyz[i]);
   }
 

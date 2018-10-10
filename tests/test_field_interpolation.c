@@ -97,8 +97,8 @@ int main(void) {
 
          for ( unsigned i = 0; i < 2; ++i ) {
             for ( unsigned j = 0; j < 3; ++j ) {
-               coordinates_x[i][j] *= rad;
-               coordinates_y[i][j] *= rad;
+               coordinates_x[i][j] *= YAC_RAD;
+               coordinates_y[i][j] *= YAC_RAD;
             }
          }
 
@@ -321,8 +321,8 @@ int main(void) {
 
          for ( unsigned i = 0; i < 2; ++i ) {
             for ( unsigned j = 0; j < 3; ++j ) {
-               coordinates_x[i][j] *= rad;
-               coordinates_y[i][j] *= rad;
+               coordinates_x[i][j] *= YAC_RAD;
+               coordinates_y[i][j] *= YAC_RAD;
             }
          }
 
@@ -552,8 +552,8 @@ int main(void) {
 
          for ( unsigned i = 0; i < 2; ++i ) {
             for ( unsigned j = 0; j < 3; ++j ) {
-               coordinates_x_p1[i][j] *= rad;
-               coordinates_y_p1[i][j] *= rad;
+               coordinates_x_p1[i][j] *= YAC_RAD;
+               coordinates_y_p1[i][j] *= YAC_RAD;
             }
          }
 
@@ -593,8 +593,8 @@ int main(void) {
          double coordinates_x_p2[3] = {0,1,2};
          double coordinates_y_p2[5] = {0,1,2,3,4};
 
-         for (unsigned i = 0; i < 3; ++i) coordinates_x_p2[i] *= rad;
-         for (unsigned i = 0; i < 5; ++i) coordinates_y_p2[i] *= rad;
+         for (unsigned i = 0; i < 3; ++i) coordinates_x_p2[i] *= YAC_RAD;
+         for (unsigned i = 0; i < 5; ++i) coordinates_y_p2[i] *= YAC_RAD;
 
          grid_p2 = yac_reg2d_grid_new(coordinates_x_p2, coordinates_y_p2,
                                       num_cells_p2, cyclic);
@@ -799,8 +799,8 @@ int main(void) {
 
          for ( unsigned i = 0; i < 2; ++i ) {
             for ( unsigned j = 0; j < 3; ++j ) {
-               coordinates_x[i][j] *= rad;
-               coordinates_y[i][j] *= rad;
+               coordinates_x[i][j] *= YAC_RAD;
+               coordinates_y[i][j] *= YAC_RAD;
             }
          }
 

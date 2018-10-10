@@ -93,8 +93,8 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[3] = {-1*rad,0,1*rad};
-         double coordinates_y[3] = {-1*rad,0,1*rad};
+         double coordinates_x[3] = {-1*YAC_RAD,0,1*YAC_RAD};
+         double coordinates_y[3] = {-1*YAC_RAD,0,1*YAC_RAD};
 
          grid_p1 = yac_reg2d_grid_new(coordinates_x, coordinates_y,
                                       num_cells, cyclic);
@@ -323,8 +323,8 @@ int main (void) {
          struct grid * grid_p1;
          unsigned num_cells[2] = {2,2};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x[3] = {-1*rad,0,1*rad};
-         double coordinates_y[3] = {-1*rad,0,1*rad};
+         double coordinates_x[3] = {-1*YAC_RAD,0,1*YAC_RAD};
+         double coordinates_y[3] = {-1*YAC_RAD,0,1*YAC_RAD};
 
          grid_p1 = yac_reg2d_grid_new(coordinates_x, coordinates_y,
                                       num_cells, cyclic);
@@ -402,8 +402,8 @@ int main (void) {
          double cell_coordinates_y[2] = {-0.5, 0.5};
 
          for ( j = 0; j < 2; ++j ) {
-            cell_coordinates_x[j] *= rad;
-            cell_coordinates_y[j] *= rad;
+            cell_coordinates_x[j] *= YAC_RAD;
+            cell_coordinates_y[j] *= YAC_RAD;
          }
 
          yac_init_points(&points_p1, grid_p1, CELL,
@@ -557,8 +557,8 @@ int main (void) {
          struct grid * grid_src;
          unsigned num_cells_src[2] = {4,2};
          unsigned cyclic[2] = {0,0};
-         double coordinates_x_src[5] = {-3*rad,-2*rad,-1*rad,0,1*rad};
-         double coordinates_y_src[3] = {-1*rad,0,1*rad};
+         double coordinates_x_src[5] = {-3*YAC_RAD,-2*YAC_RAD,-1*YAC_RAD,0,1*YAC_RAD};
+         double coordinates_y_src[3] = {-1*YAC_RAD,0,1*YAC_RAD};
 
          grid_src = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src,
                                        num_cells_src, cyclic);
@@ -590,8 +590,8 @@ int main (void) {
 
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {1,1};
-         double coordinates_x_tgt[3] = {-0.5*rad,0.5*rad};
-         double coordinates_y_tgt[3] = {-0.5*rad,0.5*rad};
+         double coordinates_x_tgt[3] = {-0.5*YAC_RAD,0.5*YAC_RAD};
+         double coordinates_y_tgt[3] = {-0.5*YAC_RAD,0.5*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_x_tgt, coordinates_y_tgt,
                                        num_cells_tgt, cyclic);
@@ -637,10 +637,12 @@ int main (void) {
          // points
 
          struct points points_src;
-         double cell_coordinates_x_src[8] = {-2.5*rad,-1.5*rad,-0.5*rad,0.5*rad,
-                                             -2.5*rad,-1.5*rad,-0.5*rad,0.5*rad};
-         double cell_coordinates_y_src[8] = {-0.5*rad,-0.5*rad,-0.5*rad,-0.5*rad,
-                                              0.5*rad, 0.5*rad, 0.5*rad, 0.5*rad};
+         double cell_coordinates_x_src[8] = {
+           -2.5*YAC_RAD,-1.5*YAC_RAD,-0.5*YAC_RAD,0.5*YAC_RAD,
+           -2.5*YAC_RAD,-1.5*YAC_RAD,-0.5*YAC_RAD,0.5*YAC_RAD};
+         double cell_coordinates_y_src[8] = {
+           -0.5*YAC_RAD,-0.5*YAC_RAD,-0.5*YAC_RAD,-0.5*YAC_RAD,
+            0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD, 0.5*YAC_RAD};
 
          yac_init_points(&points_src, grid_src, CELL,
                      cell_coordinates_x_src, cell_coordinates_y_src);
@@ -820,8 +822,8 @@ int main (void) {
 
          for ( i = 0; i < 2; ++i ) {
             for ( j = 0; j < 4; ++j ) {
-               coordinates_src_x[i][j] *= rad;
-               coordinates_src_y[i][j] *= rad;
+               coordinates_src_x[i][j] *= YAC_RAD;
+               coordinates_src_y[i][j] *= YAC_RAD;
             }
          }
 
@@ -862,8 +864,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-         double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
+         double coordinates_tgt_x[5] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_tgt_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
                                        num_cells_tgt, cyclic_tgt);
@@ -1235,8 +1237,8 @@ int main (void) {
 
          for ( i = 0; i < 2; ++i ) {
             for ( j = 0; j < 4; ++j ) {
-               coordinates_src_x[i][j] *= rad;
-               coordinates_src_y[i][j] *= rad;
+               coordinates_src_x[i][j] *= YAC_RAD;
+               coordinates_src_y[i][j] *= YAC_RAD;
             }
          }
 
@@ -1277,8 +1279,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-         double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
+         double coordinates_tgt_x[5] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_tgt_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
                                        num_cells_tgt, cyclic_tgt);
@@ -1598,12 +1600,12 @@ int main (void) {
          unsigned num_cells_src_p1_0[2] = {3,3};
          unsigned num_cells_src_p1_1[2] = {3,2};
          unsigned cyclic_src[2] = {0,0};
-         double coordinates_src_x_p0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_y_p0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_x_p1_0[4] = {1*rad,2*rad,3*rad,4*rad};
-         double coordinates_src_y_p1_0[4] = {0,1*rad,2*rad,3*rad};
-         double coordinates_src_x_p1_1[4] = {1*rad,2*rad,3*rad,4*rad};
-         double coordinates_src_y_p1_1[3] = {1*rad,2*rad,3*rad};
+         double coordinates_src_x_p0[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coordinates_src_y_p0[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coordinates_src_x_p1_0[4] = {1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_src_y_p1_0[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
+         double coordinates_src_x_p1_1[4] = {1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_src_y_p1_1[3] = {1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_src_p0 = yac_reg2d_grid_new(coordinates_src_x_p0, coordinates_src_y_p0, num_cells_src_p0, cyclic_src);
          grid_src_p1[0] = yac_reg2d_grid_new(coordinates_src_x_p1_0, coordinates_src_y_p1_0, num_cells_src_p1_0, cyclic_src);
@@ -1657,8 +1659,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-         double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
+         double coordinates_tgt_x[5] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_tgt_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
                                        num_cells_tgt, cyclic_tgt);
@@ -2039,8 +2041,8 @@ int main (void) {
 
          for ( i = 0; i < 2; ++i ) {
             for ( j = 0; j < 4; ++j ) {
-               coordinates_src_x[i][j] *= rad;
-               coordinates_src_y[i][j] *= rad;
+               coordinates_src_x[i][j] *= YAC_RAD;
+               coordinates_src_y[i][j] *= YAC_RAD;
             }
          }
 
@@ -2081,8 +2083,8 @@ int main (void) {
          struct grid * grid_tgt;
          unsigned num_cells_tgt[2] = {4,3};
          unsigned cyclic_tgt[2] = {0,0};
-         double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-         double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
+         double coordinates_tgt_x[5] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+         double coordinates_tgt_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
          grid_tgt = yac_reg2d_grid_new(coordinates_tgt_x, coordinates_tgt_y,
                                        num_cells_tgt, cyclic_tgt);
@@ -2439,10 +2441,10 @@ int main (void) {
          double coordinates_y[21];
 
          for (unsigned i = 0; i < 20; ++i)
-            coordinates_x[i] = (0.0 + (double)i * 18.0) * rad;
+            coordinates_x[i] = (0.0 + (double)i * 18.0) * YAC_RAD;
 
          for (unsigned i = 0; i < 21; ++i)
-            coordinates_y[i] = (-90.0 + (double)i * 9.0) * rad;
+            coordinates_y[i] = (-90.0 + (double)i * 9.0) * YAC_RAD;
 
          grid_src = yac_reg2d_grid_new(coordinates_x, coordinates_y,
                                        num_cells, cyclic);
@@ -2514,10 +2516,10 @@ int main (void) {
          double coordinates_cell_y[20];
 
          for (unsigned i = 0; i < 20; ++i)
-            coordinates_cell_x[i] = (9.0 + (double)i * 18.0) * rad;
+            coordinates_cell_x[i] = (9.0 + (double)i * 18.0) * YAC_RAD;
 
          for (unsigned i = 0; i < 20; ++i)
-            coordinates_cell_y[i] = (-85.5 + (double)i * 9.0) * rad;
+            coordinates_cell_y[i] = (-85.5 + (double)i * 9.0) * YAC_RAD;
 
          struct points points_src;
          yac_init_points(&points_src, grid_src, CELL, coordinates_cell_x,

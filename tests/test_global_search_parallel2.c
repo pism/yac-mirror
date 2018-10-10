@@ -167,8 +167,8 @@ void source_main(struct communicator * global_comm,
 
    for ( i = 0; i < 4; ++i ) {
       for ( j = 0; j < 8; ++j ) {
-         coordinates_x[i][j] *= rad;
-         coordinates_y[i][j] *= rad;
+         coordinates_x[i][j] *= YAC_RAD;
+         coordinates_y[i][j] *= YAC_RAD;
       }
    }
 
@@ -294,8 +294,8 @@ void target_main(struct communicator * global_comm,
    double coordinates_y[8] = {0,1,2,3,4,5,6,7};
 
    for ( unsigned i = 0; i < 8; ++i ) {
-      coordinates_x[i] *= rad;
-      coordinates_y[i] *= rad;
+      coordinates_x[i] *= YAC_RAD;
+      coordinates_y[i] *= YAC_RAD;
    }
 
    grid = yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);

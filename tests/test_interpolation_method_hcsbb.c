@@ -99,8 +99,8 @@ int main(void) {
     // define a domain on P1
     unsigned num_cells[2] = {2,2};
     unsigned cyclic[2] = {0,0};
-    double coordinates_x[3] = {-1*rad,0,1*rad};
-    double coordinates_y[3] = {-1*rad,0,1*rad};
+    double coordinates_x[3] = {-1*YAC_RAD,0,1*YAC_RAD};
+    double coordinates_y[3] = {-1*YAC_RAD,0,1*YAC_RAD};
 
     struct grid * grid_p1 =
       yac_reg2d_grid_new(coordinates_x, coordinates_y, num_cells, cyclic);
@@ -333,8 +333,8 @@ int main(void) {
 
     for (size_t i = 0;
          i < sizeof(coordinates_src_x)/sizeof(coordinates_src_x[0][0]); ++i) {
-      ((double*)&(coordinates_src_x[0][0]))[i] *= rad;
-      ((double*)&(coordinates_src_y[0][0]))[i] *= rad;
+      ((double*)&(coordinates_src_x[0][0]))[i] *= YAC_RAD;
+      ((double*)&(coordinates_src_y[0][0]))[i] *= YAC_RAD;
     }
 
     for (size_t i = 0; i < NUM_SRC; ++i)
@@ -383,8 +383,8 @@ int main(void) {
     struct grid * grid_tgt;
     unsigned num_cells_tgt[2] = {4,3};
     unsigned cyclic_tgt[2] = {0,0};
-    double coordinates_tgt_x[5] = {0,1*rad,2*rad,3*rad,4*rad};
-    double coordinates_tgt_y[4] = {0,1*rad,2*rad,3*rad};
+    double coordinates_tgt_x[5] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD,4*YAC_RAD};
+    double coordinates_tgt_y[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
     grid_tgt =
       yac_reg2d_grid_new(
@@ -686,10 +686,10 @@ int main(void) {
 
     for (size_t i = 0;
          i < sizeof(coordinates_src_x)/sizeof(coordinates_src_x[0][0]); ++i)
-      ((double*)&(coordinates_src_x[0][0]))[i] *= rad;
+      ((double*)&(coordinates_src_x[0][0]))[i] *= YAC_RAD;
     for (size_t i = 0;
          i < sizeof(coordinates_src_y)/sizeof(coordinates_src_y[0][0]); ++i)
-      ((double*)&(coordinates_src_y[0][0]))[i] *= rad;
+      ((double*)&(coordinates_src_y[0][0]))[i] *= YAC_RAD;
 
     for (size_t i = 0; i < NUM_SRC; ++i)
       grid_src[i] =
@@ -727,8 +727,8 @@ int main(void) {
     struct grid * grid_tgt;
     unsigned num_cells_tgt[2] = {1,1};
     unsigned cyclic_tgt[2] = {0,0};
-    double coordinates_tgt_x[2] = {-1*rad,1*rad};
-    double coordinates_tgt_y[2] = {-1*rad,1*rad};
+    double coordinates_tgt_x[2] = {-1*YAC_RAD,1*YAC_RAD};
+    double coordinates_tgt_y[2] = {-1*YAC_RAD,1*YAC_RAD};
 
     grid_tgt =
       yac_reg2d_grid_new(
@@ -1041,10 +1041,10 @@ int main(void) {
 
     for (size_t i = 0;
          i < sizeof(coordinates_src_x)/sizeof(coordinates_src_x[0][0]); ++i)
-      ((double*)&(coordinates_src_x[0][0]))[i] *= rad;
+      ((double*)&(coordinates_src_x[0][0]))[i] *= YAC_RAD;
     for (size_t i = 0;
          i < sizeof(coordinates_src_y)/sizeof(coordinates_src_y[0][0]); ++i)
-      ((double*)&(coordinates_src_y[0][0]))[i] *= rad;
+      ((double*)&(coordinates_src_y[0][0]))[i] *= YAC_RAD;
 
     for (size_t i = 0; i < NUM_SRC; ++i)
       grid_src[i] =
@@ -1115,8 +1115,8 @@ int main(void) {
 
     for (size_t i = 0; i < 10; ++i) {
 
-      coordinates_tgt_x[i] = (2.5 + 2.0 * ((double)i / 9.0)) * rad;
-      coordinates_tgt_y[i] = (2.5 + 2.0 * ((double)i / 9.0)) * rad;
+      coordinates_tgt_x[i] = (2.5 + 2.0 * ((double)i / 9.0)) * YAC_RAD;
+      coordinates_tgt_y[i] = (2.5 + 2.0 * ((double)i / 9.0)) * YAC_RAD;
     }
 
     grid_tgt =

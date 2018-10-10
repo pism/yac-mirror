@@ -64,10 +64,10 @@ int main (void) {
                        43.3361511230468750};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+         A_x [i] *= YAC_RAD;
+         A_y [i] *= YAC_RAD;
+         B_x [i] *= YAC_RAD;
+         B_y [i] *= YAC_RAD;
       }
 
       enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
@@ -110,10 +110,10 @@ int main (void) {
       double B_y [] = {89, 89, 89.5, 89.5};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+         A_x [i] *= YAC_RAD;
+         A_y [i] *= YAC_RAD;
+         B_x [i] *= YAC_RAD;
+         B_y [i] *= YAC_RAD;
       }
 
       enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
@@ -158,10 +158,10 @@ int main (void) {
       double B_y [] = {89.75, 89.5, 89.25, 89.5};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+         A_x [i] *= YAC_RAD;
+         A_y [i] *= YAC_RAD;
+         B_x [i] *= YAC_RAD;
+         B_y [i] *= YAC_RAD;
       }
 
       enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
@@ -220,15 +220,15 @@ int main (void) {
          .num_corners = 4};
 
       for (unsigned i = 0; i < A.num_corners; ++i ) {
-         A.coordinates_x[i] *= rad;
-         A.coordinates_y[i] *= rad;
+         A.coordinates_x[i] *= YAC_RAD;
+         A.coordinates_y[i] *= YAC_RAD;
          LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
                  A.coordinates_xyz + i * 3);
       }
 
       for (unsigned i = 0; i < B.num_corners; ++i ) {
-         B.coordinates_x[i] *= rad;
-         B.coordinates_y[i] *= rad;
+         B.coordinates_x[i] *= YAC_RAD;
+         B.coordinates_y[i] *= YAC_RAD;
          LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
                  B.coordinates_xyz + i * 3);
       }
@@ -253,10 +253,10 @@ int main (void) {
       double B_y [] = {-10, -10, 10, 10};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+         A_x [i] *= YAC_RAD;
+         A_y [i] *= YAC_RAD;
+         B_x [i] *= YAC_RAD;
+         B_y [i] *= YAC_RAD;
       }
 
       enum yac_edge_type edge_type[4] = {GREAT_CIRCLE, GREAT_CIRCLE,
@@ -300,10 +300,10 @@ int main (void) {
       double B_y [] = {0.5, 0.5, 1.5, 1.5};
 
       for ( unsigned i = 0; i < 4; ++i ) {
-         A_x [i] *= rad;
-         A_y [i] *= rad;
-         B_x [i] *= rad;
-         B_y [i] *= rad;
+         A_x [i] *= YAC_RAD;
+         A_y [i] *= YAC_RAD;
+         B_x [i] *= YAC_RAD;
+         B_y [i] *= YAC_RAD;
       }
 
       enum yac_edge_type edge_type[4] = {LAT_CIRCLE, GREAT_CIRCLE,

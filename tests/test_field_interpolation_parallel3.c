@@ -194,8 +194,8 @@ void submain_2(struct communicator * global_comm,
    for (i = 0; i < 2; ++i) {
       for (j = 0; j < 2; ++j) {
          for (k = 0; k < 3; ++k) {
-            coordinates_x[i][j][k] *= rad;
-            coordinates_y[i][j][k] *= rad;
+            coordinates_x[i][j][k] *= YAC_RAD;
+            coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
@@ -263,8 +263,8 @@ void submain_2(struct communicator * global_comm,
    for (i = 0; i < 2; ++i) {
       for (j = 0; j < 2; ++j) {
          for (k = 0; k < 2; ++k) {
-            cell_coordinates_x[i][j][k] *= rad;
-            cell_coordinates_y[i][j][k] *= rad;
+            cell_coordinates_x[i][j][k] *= YAC_RAD;
+            cell_coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
@@ -272,8 +272,8 @@ void submain_2(struct communicator * global_comm,
    for (i = 0; i < 2; ++i) {
       for (j = 0; j < 2; ++j) {
          for (k = 0; k < 12; ++k) {
-            edge_coordinates_x[i][j][k] *= rad;
-            edge_coordinates_y[i][j][k] *= rad;
+            edge_coordinates_x[i][j][k] *= YAC_RAD;
+            edge_coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
@@ -767,12 +767,12 @@ void submain_1(struct communicator * global_comm,
    double coordinates_y[2][2][2] = {{{2.5,3.5},{0.5,1.5}},{{3.5,4.5},{1.5,2.5}}};
 
    for (i = 0; i < 5; ++i)
-      coordinates_x[i] *= rad;
+      coordinates_x[i] *= YAC_RAD;
 
    for (i = 0; i < 2; ++i) {
       for (j = 0; j < 2; ++j) {
          for (k = 0; k < 2; ++k) {
-            coordinates_y[i][j][k] *= rad;
+            coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
@@ -836,8 +836,8 @@ void submain_1(struct communicator * global_comm,
    for (i = 0; i < 2; ++i) {
       for (j = 0; j < 2; ++j) {
          for (k = 0; k < 13; ++k) {
-            edge_coordinates_x[i][j][k] *= rad;
-            edge_coordinates_y[i][j][k] *= rad;
+            edge_coordinates_x[i][j][k] *= YAC_RAD;
+            edge_coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }

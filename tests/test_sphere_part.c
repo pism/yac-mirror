@@ -119,10 +119,10 @@ int main(void) {
       double coordinates_y[21];
 
       for (unsigned i = 0; i < 20; ++i)
-         coordinates_x[i] = (0.0 + (double)i * 18.0) * rad;
+         coordinates_x[i] = (0.0 + (double)i * 18.0) * YAC_RAD;
 
       for (unsigned i = 0; i < 21; ++i)
-         coordinates_y[i] = (-90.0 + (double)i * 9.0) * rad;
+         coordinates_y[i] = (-90.0 + (double)i * 9.0) * YAC_RAD;
 
       reg_grid = yac_reg2d_grid_new(coordinates_x, coordinates_y,
                                     num_cells, cyclic);
