@@ -416,29 +416,29 @@ static int point_in_cell_unstruct_quad(
       (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
       (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
 
-    double tmp = copysign(1.0, dotproduct(c, cross[0])) +
-                 copysign(1.0, dotproduct(d, cross[0])) +
-                 copysign(1.0, dotproduct(a, cross[1])) +
-                 copysign(1.0, dotproduct(d, cross[1])) +
-                 copysign(1.0, dotproduct(a, cross[2])) +
-                 copysign(1.0, dotproduct(b, cross[2])) +
-                 copysign(1.0, dotproduct(b, cross[3])) +
-                 copysign(1.0, dotproduct(c, cross[3]));
+    int tmp = dotproduct(c, cross[0]) >= 0.0;
+    tmp += dotproduct(d, cross[0]) >= 0.0;
+    tmp += dotproduct(a, cross[1]) >= 0.0;
+    tmp += dotproduct(d, cross[1]) >= 0.0;
+    tmp += dotproduct(a, cross[2]) >= 0.0;
+    tmp += dotproduct(b, cross[2]) >= 0.0;
+    tmp += dotproduct(b, cross[3]) >= 0.0;
+    tmp += dotproduct(c, cross[3]) >= 0.0;
     // check whether the quad is convex
-    if (tmp == 8.0)
-      return
-        copysign(1.0, dotproduct(point_coords, cross[0]) + yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[1]) + yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[2]) + yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[3]) + yac_angle_tol) ==
-        4.0;
-    else if (tmp == -8.0)
-      return
-        copysign(1.0, dotproduct(point_coords, cross[0]) - yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[1]) - yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[2]) - yac_angle_tol) +
-        copysign(1.0, dotproduct(point_coords, cross[3]) - yac_angle_tol) ==
-        -4.0;
+    if (!(tmp & 7)) {
+      if (tmp)
+        return
+          (dotproduct(point_coords, cross[0]) + yac_angle_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[1]) + yac_angle_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[2]) + yac_angle_tol >=  0.0) &&
+          (dotproduct(point_coords, cross[3]) + yac_angle_tol >=  0.0);
+      else
+        return
+          (dotproduct(point_coords, cross[0]) - yac_angle_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[1]) - yac_angle_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[2]) - yac_angle_tol <= -0.0) &&
+          (dotproduct(point_coords, cross[3]) - yac_angle_tol <= -0.0);
+    }
   }
 
   return point_in_cell_generic(point_coords, cell);
@@ -476,30 +476,32 @@ static int any_point_in_cell_unstruct_quad(
       (sq_sin_edge[2] > (yac_angle_tol * yac_angle_tol)) &&
       (sq_sin_edge[3] > (yac_angle_tol * yac_angle_tol))) {
 
-    double tmp = copysign(1.0, dotproduct(c, cross[0])) +
-                 copysign(1.0, dotproduct(d, cross[0])) +
-                 copysign(1.0, dotproduct(a, cross[1])) +
-                 copysign(1.0, dotproduct(d, cross[1])) +
-                 copysign(1.0, dotproduct(a, cross[2])) +
-                 copysign(1.0, dotproduct(b, cross[2])) +
-                 copysign(1.0, dotproduct(b, cross[3])) +
-                 copysign(1.0, dotproduct(c, cross[3]));
+    int tmp = dotproduct(c, cross[0]) >= 0.0;
+    tmp += dotproduct(d, cross[0]) >= 0.0;
+    tmp += dotproduct(a, cross[1]) >= 0.0;
+    tmp += dotproduct(d, cross[1]) >= 0.0;
+    tmp += dotproduct(a, cross[2]) >= 0.0;
+    tmp += dotproduct(b, cross[2]) >= 0.0;
+    tmp += dotproduct(b, cross[3]) >= 0.0;
+    tmp += dotproduct(c, cross[3]) >= 0.0;
     // check whether the quad is convex
-    if (tmp == 8.0) {
-      for (size_t i = 0; i < num_points; ++i) {
-        if (copysign(1.0, dotproduct(point_coords+3*i, cross[0]) + yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[1]) + yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[2]) + yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[3]) + yac_angle_tol) ==
-            4.0) return 1;
-      }
-    } else if (tmp == -8.0) {
-      for (size_t i = 0; i < num_points; ++i) {
-        if (copysign(1.0, dotproduct(point_coords+3*i, cross[0]) - yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[1]) - yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[2]) - yac_angle_tol) +
-            copysign(1.0, dotproduct(point_coords+3*i, cross[3]) - yac_angle_tol) ==
-            -4.0) return 1;
+    if (!(tmp & 7)) {
+      if (tmp) {
+        for (size_t i = 0; i < num_points; ++i) {
+          if ((dotproduct(point_coords+3*i, cross[0]) + yac_angle_tol >=  0.0) &&
+              (dotproduct(point_coords+3*i, cross[1]) + yac_angle_tol >=  0.0) &&
+              (dotproduct(point_coords+3*i, cross[2]) + yac_angle_tol >=  0.0) &&
+              (dotproduct(point_coords+3*i, cross[3]) + yac_angle_tol >=  0.0))
+            return 1;
+        }
+      } else {
+        for (size_t i = 0; i < num_points; ++i) {
+          if ((dotproduct(point_coords+3*i, cross[0]) - yac_angle_tol <= -0.0) &&
+              (dotproduct(point_coords+3*i, cross[1]) - yac_angle_tol <= -0.0) &&
+              (dotproduct(point_coords+3*i, cross[2]) - yac_angle_tol <= -0.0) &&
+              (dotproduct(point_coords+3*i, cross[3]) - yac_angle_tol <= -0.0))
+            return 1;
+        }
       }
     }
   } else {
