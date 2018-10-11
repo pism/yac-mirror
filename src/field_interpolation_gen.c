@@ -252,15 +252,11 @@ void yac_enddef_field_interpolation_gen
    interpolation_gen->vtable->enddef(interpolation_gen);
 }
 
-struct field_interpolation *
-yac_get_field_interpolation(struct field_interpolation_gen * interpolation_gen,
-                            char const * local_field_name,
-                            char const * remote_field_name) {
+struct field_interpolation * yac_get_field_interpolation(
+  struct field_interpolation_gen * interpolation_gen) {
 
   return
-    interpolation_gen->vtable->get_field_interpolation(interpolation_gen,
-                                                       local_field_name,
-                                                       remote_field_name);
+    interpolation_gen->vtable->get_field_interpolation(interpolation_gen);
 }
 
 void yac_field_interpolation_gen_add_weight_file_name(

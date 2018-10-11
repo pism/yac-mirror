@@ -98,8 +98,7 @@ struct field_interpolation_gen_vtable {
 
    void (*enddef)(field_interpolation_gen interpolation_gen);
    field_interpolation (*get_field_interpolation)
-     (field_interpolation_gen interpolation_gen, char const * local_field_name,
-      char const * remote_field_name);
+     (field_interpolation_gen interpolation_gen);
    void (*add_weight_file_name)
      (field_interpolation_gen interpolation_gen,
       char const * weight_file_name);
@@ -224,9 +223,7 @@ yac_new_field_interpolation_gen_mask(struct points *** points,
 void yac_enddef_field_interpolation_gen(struct field_interpolation_gen * interpolation_gen);
 
 struct field_interpolation *
-yac_get_field_interpolation(field_interpolation_gen interpolation_gen,
-                            char const * local_field_name,
-                            char const * remote_field_name);
+yac_get_field_interpolation(field_interpolation_gen interpolation_gen);
 
 void yac_field_interpolation_gen_add_weight_file_name(
   field_interpolation_gen interpolation_gen, char const * weight_file_name);

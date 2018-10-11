@@ -419,13 +419,9 @@ int main(int argc, char *argv[]) {
    struct field_interpolation * interpolation_src, * interpolation_tgt;
 
    if (is_source)
-      interpolation_src =
-        yac_get_field_interpolation(interpolation_gen_src, "source field",
-                                    "target field");
+      interpolation_src = yac_get_field_interpolation(interpolation_gen_src);
    if (is_target)
-      interpolation_tgt =
-         yac_get_field_interpolation(interpolation_gen_tgt, "target field",
-                                     "source field");
+      interpolation_tgt = yac_get_field_interpolation(interpolation_gen_tgt);
 
    if (is_source) {
 

@@ -39,9 +39,7 @@ static void
 field_interpolation_gen_src_tgt_enddef(struct field_interpolation_gen * interpolation_gen);
 static struct field_interpolation *
 field_interpolation_gen_src_tgt_get_field_interpolation
-  (struct field_interpolation_gen * interpolation_gen,
-   char const * local_field_name,
-   char const * remote_field_name);
+  (struct field_interpolation_gen * interpolation_gen);
 static void 
 field_interpolation_gen_src_tgt_add_weight_file_name
   (field_interpolation_gen interpolation_gen, char const * weight_file_name);
@@ -236,9 +234,7 @@ void yac_new_field_interpolation_gen_src_tgt_2(
 
 static struct field_interpolation *
 field_interpolation_gen_src_tgt_get_field_interpolation
-  (struct field_interpolation_gen * interpolation_gen,
-   char const * local_field_name,
-   char const * remote_field_name) {
+  (struct field_interpolation_gen * interpolation_gen) {
 
    struct field_interpolation_gen_src_tgt * interp_gen_src_tgt;
    struct field_interpolation_src_tgt * interp_src_tgt;
@@ -248,11 +244,9 @@ field_interpolation_gen_src_tgt_get_field_interpolation
 
    interp_src_tgt->vtable = &field_interpolation_src_tgt_vtable;
    interp_src_tgt->inter_src =
-     yac_get_field_interpolation(interp_gen_src_tgt->inter_src, local_field_name,
-                             remote_field_name);
+     yac_get_field_interpolation(interp_gen_src_tgt->inter_src);
    interp_src_tgt->inter_tgt =
-     yac_get_field_interpolation(interp_gen_src_tgt->inter_tgt, local_field_name,
-                             remote_field_name);
+     yac_get_field_interpolation(interp_gen_src_tgt->inter_tgt);
 
    return (struct field_interpolation*)interp_src_tgt;
 }

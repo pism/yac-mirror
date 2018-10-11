@@ -44,9 +44,7 @@ static void field_interpolation_gen_tgt_enddef (
   struct field_interpolation_gen * interpolation_gen);
 static struct field_interpolation *
 field_interpolation_gen_tgt_get_field_interpolation
-  (struct field_interpolation_gen * interpolation_gen,
-   char const * local_field_name,
-   char const * remote_field_name);
+  (struct field_interpolation_gen * interpolation_gen);
 static void
 field_interpolation_gen_tgt_add_weight_file_name
   (field_interpolation_gen interpolation_gen, char const * weight_file_name);
@@ -1607,8 +1605,7 @@ yac_new_field_interpolation_gen_tgt(struct points *** points,
 
 static struct field_interpolation *
 field_interpolation_gen_tgt_get_field_interpolation(
-  struct field_interpolation_gen * interpolation_gen,
-  char const * local_field_name, char const * remote_field_name) {
+  struct field_interpolation_gen * interpolation_gen) {
 
   struct field_interpolation_gen_tgt * interp_gen_tgt;
   struct field_interpolation_tgt * interp_tgt;

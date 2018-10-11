@@ -243,10 +243,8 @@ void submain_tgt(struct communicator * global_comm,
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
-      struct field_interpolation * interpolation;
-
-      interpolation = yac_get_field_interpolation(interpolation_gen, "field 2",
-                                                  "field 1");
+      struct field_interpolation * interpolation =
+        yac_get_field_interpolation(interpolation_gen);
 
       //---------------------
       // do the interpolation
@@ -538,10 +536,8 @@ void submain_src(struct communicator * global_comm,
 
       yac_enddef_field_interpolation_gen(interpolation_gen);
 
-      struct field_interpolation * interpolation;
-
-      interpolation = yac_get_field_interpolation(interpolation_gen, "field 1",
-                                                  "field 2");
+      struct field_interpolation * interpolation =
+        yac_get_field_interpolation(interpolation_gen);
 
       //---------------------
       // do the interpolation

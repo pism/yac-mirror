@@ -55,9 +55,7 @@ static void
 field_interpolation_gen_src_enddef(struct field_interpolation_gen * interpolation_gen);
 static struct field_interpolation *
 field_interpolation_gen_src_get_field_interpolation
-  (struct field_interpolation_gen * interpolation_gen,
-   char const * local_field_name,
-   char const * remote_field_name);
+  (struct field_interpolation_gen * interpolation_gen);
 static void
 field_interpolation_gen_src_add_weight_file_name
   (field_interpolation_gen interpolation_gen, char const * weight_file_name);
@@ -3972,9 +3970,7 @@ field_interpolation_gen_src_enddef(
 
 static struct field_interpolation *
 field_interpolation_gen_src_get_field_interpolation
-  (struct field_interpolation_gen * interpolation_gen,
-   char const * local_field_name,
-   char const * remote_field_name) {
+  (struct field_interpolation_gen * interpolation_gen) {
 
   //! \todo check that field_interpolation_gen_src_enddef has been called
   //!       before

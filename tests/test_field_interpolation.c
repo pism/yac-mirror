@@ -222,12 +222,8 @@ int main(void) {
 
       struct field_interpolation * interpolation[2];
 
-      interpolation[0] =
-        yac_get_field_interpolation(interpolation_gen[0], "source field",
-                                    "target field");
-      interpolation[1] =
-        yac_get_field_interpolation(interpolation_gen[1], "target field",
-                                    "source field");
+      interpolation[0] = yac_get_field_interpolation(interpolation_gen[0]);
+      interpolation[1] = yac_get_field_interpolation(interpolation_gen[1]);
 
       //---------------------
       // do the interpolation
@@ -450,12 +446,8 @@ int main(void) {
 
       struct field_interpolation * interpolation[2];
 
-      interpolation[0] =
-        yac_get_field_interpolation(interpolation_gen[0], "source field",
-                                    "target field");
-      interpolation[1] =
-        yac_get_field_interpolation(interpolation_gen[1], "target field",
-                                    "source field");
+      interpolation[0] = yac_get_field_interpolation(interpolation_gen[0]);
+      interpolation[1] = yac_get_field_interpolation(interpolation_gen[1]);
 
       //---------------------
       // do the interpolation
@@ -691,12 +683,8 @@ int main(void) {
 
       struct field_interpolation * interpolation[2];
 
-      interpolation[0] =
-        yac_get_field_interpolation(interpolation_gen[0], "target field",
-                                    "source field");
-      interpolation[1] =
-        yac_get_field_interpolation(interpolation_gen[1], "source field",
-                                    "target field");
+      interpolation[0] = yac_get_field_interpolation(interpolation_gen[0]);
+      interpolation[1] = yac_get_field_interpolation(interpolation_gen[1]);
 
       //---------------------
       // do the interpolation
@@ -920,12 +908,8 @@ int main(void) {
 
       struct field_interpolation * interpolation[2];
 
-      interpolation[0] =
-        yac_get_field_interpolation(interpolation_gen[0], "source field",
-                                    "target field");
-      interpolation[1] =
-        yac_get_field_interpolation(interpolation_gen[1], "target field",
-                                    "source field");
+      interpolation[0] = yac_get_field_interpolation(interpolation_gen[0]);
+      interpolation[1] = yac_get_field_interpolation(interpolation_gen[1]);
 
       //---------------------
       // do the interpolation

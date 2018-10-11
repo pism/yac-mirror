@@ -2547,11 +2547,8 @@ static void finalise_interpolations() {
     for (unsigned j = 0; j < curr_comp_pair->num_transients; ++j) {
 
       struct transient * curr_transient = curr_comp_pair->transients + j;
-      char const * curr_field_name =
-        yac_get_coupling_field_name(curr_transient->field);
       struct field_interpolation * curr_field_interpolation =
-        yac_get_field_interpolation(
-          curr_transient->interpolation_gen, curr_field_name, curr_field_name);
+        yac_get_field_interpolation(curr_transient->interpolation_gen);
 
       if (curr_transient->type == SRC) {
 
