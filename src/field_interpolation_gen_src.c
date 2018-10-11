@@ -526,15 +526,14 @@ generate_field_interpolation_gen_tag(struct field_interpolation_gen_src * interp
 
    max_tag_strlen = strlen(str_allreduce_num_weights_per_link);
 
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(local_comp_name) +
-                      strlen(remote_comp_name) +
-                      strlen(local_domain_name) +
-                      strlen(remote_domain_name) +
-                      strlen(local_field_name) +
-                      strlen(remote_field_name) + 1;
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(local_comp_name);
+   max_str_buf_size += strlen(remote_comp_name);
+   max_str_buf_size += strlen(local_domain_name);
+   max_str_buf_size += strlen(remote_domain_name);
+   max_str_buf_size += strlen(local_field_name);
+   max_str_buf_size += strlen(remote_field_name) + 1;
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, local_comp_name,
@@ -670,6 +669,9 @@ static void
 collect_target_requests_barrier_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
+
+   UNUSED(comm);
+   UNUSED(msg);
 
    struct temp_point_search_data * search_data =
       (struct temp_point_search_data *)user_data;
@@ -1092,13 +1094,13 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
   struct field_data_send_msg * curr_halo_send_msg = halo_send_msgs;
   buffer = (int*)(msg.buffer);
   int * global_ids_sort_idx = NULL;
-  unsigned global_ids_sort_idx_array_size = 0;
+  size_t global_ids_sort_idx_array_size = 0;
   unsigned * found_flag = NULL;
-  unsigned found_flag_array_size = 0;
+  size_t found_flag_array_size = 0;
   unsigned * matching_global_ids_idx = NULL;
-  unsigned matching_global_ids_idx_array_size = 0;
+  size_t matching_global_ids_idx_array_size = 0;
   unsigned * local_ids = NULL;
-  unsigned local_ids_array_size = 0;
+  size_t local_ids_array_size = 0;
 
   for (unsigned i = 0; i < halo_comm_size; ++i) {
 
@@ -1122,16 +1124,16 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
       if (num_points_per_pointset[j] == 0) continue;
 
       ENSURE_ARRAY_SIZE(global_ids_sort_idx, global_ids_sort_idx_array_size,
-                        num_points_per_pointset[j]);
+                        (size_t)(num_points_per_pointset[j]));
       ENSURE_ARRAY_SIZE(found_flag, found_flag_array_size,
-                        num_points_per_pointset[j]);
+                        (size_t)(num_points_per_pointset[j]));
       ENSURE_ARRAY_SIZE(matching_global_ids_idx,
                         matching_global_ids_idx_array_size,
-                        num_points_per_pointset[j]);
+                        (size_t)(num_points_per_pointset[j]));
       ENSURE_ARRAY_SIZE(local_ids, local_ids_array_size,
-                        num_points_per_pointset[j]);
+                        (size_t)(num_points_per_pointset[j]));
 
-      for (unsigned k = 0; k < num_points_per_pointset[j]; ++k) {
+      for (int k = 0; k < num_points_per_pointset[j]; ++k) {
         global_ids_sort_idx[k] = k;
         found_flag[k] = 0;
       }
@@ -1163,7 +1165,7 @@ alltoallv_interpolation_halo_callback(struct communicator * comm,
 
       buffer += num_points_per_pointset[j];
 
-      for (unsigned k = 0; k < num_points_per_pointset[j]; ++k)
+      for (int k = 0; k < num_points_per_pointset[j]; ++k)
         if (!found_flag[k])
           yac_internal_abort_message(
             "ERROR: could not find all received global ids in local data "
@@ -1236,6 +1238,8 @@ static void
 reduce_send_flags_callback(struct communicator * halo_comm,
                            struct comm_message msg,
                            void * user_data) {
+
+  UNUSED(halo_comm);
 
   struct temp_send_flag_data * send_flag_data =
     (struct temp_send_flag_data *)user_data;
@@ -1358,9 +1362,11 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
   unsigned num_links = temp_data->num_links;
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
 
-  int const link_pack_size =
-    yac_comm_pack_size(2, COMM_INT, halo_comm) + // src_index + tgt_index
-    yac_comm_pack_size(2, COMM_UINT, halo_comm) + // pointset_index + src_rank
+  int link_pack_size =
+    yac_comm_pack_size(2, COMM_INT, halo_comm); // src_index + tgt_index
+  link_pack_size +=
+    yac_comm_pack_size(2, COMM_UINT, halo_comm); // pointset_index + src_rank
+  link_pack_size +=
     yac_comm_pack_size(num_weights_per_link, COMM_DBLE, halo_comm); // weights
 
   unsigned num_remote_links = msg.count / link_pack_size;
@@ -1393,7 +1399,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
   qsort(links, num_links, sizeof(*links), compare_links_global_target_index);
 
   struct link_ * requested_links = NULL;
-  unsigned requested_links_array_size = 0;
+  size_t requested_links_array_size = 0;
 
   char * send_buffer = NULL;
   unsigned send_buffer_size = 0;
@@ -1456,17 +1462,23 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
 
       if ((link_count == 0) && (num_fixed_values == 0)) continue;
 
+      size_t min_send_buffer_size = link_count * link_pack_size;
+      min_send_buffer_size +=
+        yac_comm_pack_size(4, COMM_UINT, comm); // num_weights_per_link +
+                                                // num_requested_links +
+                                                // num_packed_fixed +
+                                                // num_tgt_indices_fixed
+      min_send_buffer_size +=
+        yac_comm_pack_size(
+          num_fixed_values, COMM_UINT, comm); // num_points_per_fixed_value
+      min_send_buffer_size +=
+        yac_comm_pack_size(
+          num_tgt_indices_fixed, COMM_INT, comm); // num_tgt_indices_fixed
+      min_send_buffer_size +=
+        yac_comm_pack_size(num_fixed_values, COMM_DBLE, comm); // fixed values
+
       ENSURE_ARRAY_SIZE(requested_links, requested_links_array_size, link_count);
-      ENSURE_ARRAY_SIZE(
-        send_buffer, send_buffer_size,
-        yac_comm_pack_size(4, COMM_UINT, comm) + // num_weights_per_link +
-                                                 // num_requested_links +
-                                                 // num_packed_fixed +
-                                                 // num_tgt_indices_fixed
-        yac_comm_pack_size(num_fixed_values, COMM_UINT, comm) + // num_points_per_fixed_value
-        yac_comm_pack_size(num_tgt_indices_fixed, COMM_INT, comm) + // num_tgt_indices_fixed
-        yac_comm_pack_size(num_fixed_values, COMM_DBLE, comm) + // fixed values
-        link_count * link_pack_size);
+      ENSURE_ARRAY_SIZE(send_buffer, send_buffer_size, min_send_buffer_size);
     }
 
     send_flags[tgt_rank] = 1;
@@ -1496,7 +1508,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
     qsort(requested_links, num_requested_links, sizeof(*requested_links),
           compare_links_pointset);
 
-    int pos = 0;
+    pos = 0;
 
     // pack number of weights per links
     yac_comm_pack(&num_weights_per_link, 1, COMM_UINT, send_buffer,
@@ -1538,7 +1550,7 @@ alltoallv_halo_data_callback(struct communicator * halo_comm,
       unsigned curr_num_fixed_global_tgt_ids = 0;
 
       for (unsigned i = 0, k = 0, l = 0; i < temp_data->num_fixed_values; ++i) {
-        for (unsigned j = 0; j < temp_data->num_tgt_per_fixed_value[i]; ++j, ++k) {
+        for (unsigned h = 0; h < temp_data->num_tgt_per_fixed_value[i]; ++h, ++k) {
 
           while ((l < target_request->num_points) &&
                  (target_request->global_ids[l] <
@@ -1639,9 +1651,9 @@ static int compare_field_data_recv_msgs (const void * a, const void * b) {
           ((struct field_data_recv_msg*)a)->rank);
 }
 
-void num_weights_per_link_allreduce_op(void * invec, void * inoutvec,
-                                       unsigned count,
-                                       enum yac_comm_data_type type) {
+static void num_weights_per_link_allreduce_op(void * invec, void * inoutvec,
+                                              unsigned count,
+                                              enum yac_comm_data_type type) {
 
   if (count != 1)
     yac_internal_abort_message(
@@ -1758,11 +1770,13 @@ exchange_halo_requests_target(
     calloc(halo_comm_size, sizeof(*send_size_per_rank));
   int pos = 0;
 
-  int const link_pack_size =
-    yac_comm_pack_size(2, COMM_INT, halo_comm) + // src_index + tgt_index
-    yac_comm_pack_size(2, COMM_UINT, halo_comm) + // pointset_index + src_rank
-    yac_comm_pack_size(interp_plan_data->num_weights_per_link, COMM_DBLE,
-                       halo_comm); // weights
+  int link_pack_size =
+    yac_comm_pack_size(2, COMM_INT, halo_comm); // src_index + tgt_index
+  link_pack_size +=
+    yac_comm_pack_size(2, COMM_UINT, halo_comm); // pointset_index + src_rank
+  link_pack_size +=
+    yac_comm_pack_size(
+      interp_plan_data->num_weights_per_link, COMM_DBLE, halo_comm); // weights
 
   unsigned k = 0;
   while ((k < num_links) && (links[k].rank == -1)) ++k;
@@ -1929,22 +1943,22 @@ exchange_halo_requests_source(
      if (num_points_per_rank[i] > 0) num_halo_recv_msgs++;
    }
 
-   interp_src->interp_data->halo_recv_msgs =
+   struct field_data_recv_msg * halo_recv_msgs =
       malloc(num_halo_recv_msgs *
              sizeof(*(interp_src->interp_data->halo_recv_msgs)));
+   interp_src->interp_data->halo_recv_msgs = halo_recv_msgs;
    interp_src->interp_data->num_halo_recv_msgs = num_halo_recv_msgs;
    interp_src->interp_data->total_num_halo_recv_points = total_num_halo_points;
 
-   struct field_data_recv_msg * curr_halo_recv_msg =
-      interp_src->interp_data->halo_recv_msgs;
+   num_halo_recv_msgs = 0;
    for (unsigned i = 0; i < halo_comm_size; ++i) {
      if (num_points_per_rank[i] > 0) {
-       curr_halo_recv_msg->recv_points =
+       halo_recv_msgs[num_halo_recv_msgs].recv_points =
           malloc(num_points_per_rank[i] *
-                 sizeof( *(curr_halo_recv_msg->recv_points)));
-       curr_halo_recv_msg->num_recv_points = 0;
-       curr_halo_recv_msg->rank = i;
-       curr_halo_recv_msg++;
+                 sizeof(*(halo_recv_msgs[num_halo_recv_msgs].recv_points)));
+       halo_recv_msgs[num_halo_recv_msgs].num_recv_points = 0;
+       halo_recv_msgs[num_halo_recv_msgs].rank = i;
+       num_halo_recv_msgs++;
      }
    }
 
@@ -1974,7 +1988,7 @@ exchange_halo_requests_source(
 
          unsigned rank = data_request[i].ranks[j];
          struct field_data_recv_msg * curr_halo_recv_msg =
-            interp_src->interp_data->halo_recv_msgs + rank_to_halo_msg[rank];
+            halo_recv_msgs + rank_to_halo_msg[rank];
          unsigned recv_point_idx = curr_halo_recv_msg->num_recv_points++;
          curr_halo_recv_msg->recv_points[recv_point_idx].position = j;
          curr_halo_recv_msg->recv_points[recv_point_idx].pointset_idx = i;
@@ -2012,17 +2026,15 @@ exchange_halo_requests_source(
    free(send_buffer);
 
    // reorder halo receive messages
-   for (unsigned i = 0; i < interp_src->interp_data->num_halo_recv_msgs; ++i)
-     if (interp_src->interp_data->halo_recv_msgs[i].rank <= halo_comm_rank)
-        interp_src->interp_data->halo_recv_msgs[i].rank += halo_comm_size;
+   for (unsigned i = 0; i < num_halo_recv_msgs; ++i)
+     if (halo_recv_msgs[i].rank <= halo_comm_rank)
+        halo_recv_msgs[i].rank += halo_comm_size;
    // the receive order is invers to the send order
-   qsort(interp_src->interp_data->halo_recv_msgs,
-         interp_src->interp_data->num_halo_recv_msgs,
-         sizeof(*(interp_src->interp_data->halo_recv_msgs)),
+   qsort(halo_recv_msgs, num_halo_recv_msgs, sizeof(*halo_recv_msgs),
          compare_field_data_recv_msgs);
-   for (unsigned i = 0; i < interp_src->interp_data->num_halo_recv_msgs; ++i)
-     if (interp_src->interp_data->halo_recv_msgs[i].rank >= halo_comm_size)
-        interp_src->interp_data->halo_recv_msgs[i].rank -= halo_comm_size;
+   for (unsigned i = 0; i < num_halo_recv_msgs; ++i)
+     if (halo_recv_msgs[i].rank >= halo_comm_size)
+        halo_recv_msgs[i].rank -= halo_comm_size;
 }
 
 static void
@@ -2433,7 +2445,7 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
    // pack and send halo data
    struct field_data_send_msg *
       curr_halo_send_msg = interp_data->halo_send_msgs;
-   void * send_buffer = NULL;
+   char * send_buffer = NULL;
    if (data_type == COMM_DBLE) {
       double * restrict send_buffer_dble =
          malloc(interp_data->total_num_halo_send_points * collection_size *
@@ -2537,6 +2549,8 @@ static void allreduce_num_links_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
 
+  UNUSED(comm);
+
   struct temp_link_io_proc_data * temp_data =
     (struct temp_link_io_proc_data *)user_data;
 
@@ -2554,6 +2568,8 @@ static void allreduce_num_links_callback(struct communicator * comm,
 static void allreduce_num_fixed_callback(struct communicator * comm,
                                          struct comm_message msg,
                                          void * user_data) {
+
+  UNUSED(comm);
 
   struct temp_fixed_io_proc_data * temp_data =
     (struct temp_fixed_io_proc_data *)user_data;
@@ -2590,10 +2606,10 @@ static void alltoallv_link_data_callback(struct communicator * comm,
 
   unsigned num_weights_per_link = temp_data->num_weights_per_link;
 
-  unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm) +
-                                  yac_comm_pack_size(1, COMM_UINT, comm) +
-                                  yac_comm_pack_size(num_weights_per_link,
-                                                     COMM_DBLE, comm);
+  unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
+  buffer_size_per_link += yac_comm_pack_size(1, COMM_UINT, comm);
+  buffer_size_per_link +=
+    yac_comm_pack_size(num_weights_per_link, COMM_DBLE, comm);
   unsigned num_links = msg.count / buffer_size_per_link;
 
   temp_data->num_links = num_links;
@@ -2723,11 +2739,11 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
     calloc(comm_size, sizeof(*send_buffer_size_per_proc));
   int * positions = malloc(num_io_procs * sizeof(*positions));
 
-  unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm) +
-                                  yac_comm_pack_size(1, COMM_UINT, comm) +
-                                  yac_comm_pack_size(
-                                    weight_file_data->link.num_weights_per_link,
-                                    COMM_DBLE, comm);
+  unsigned buffer_size_per_link = yac_comm_pack_size(2, COMM_INT, comm);
+  buffer_size_per_link += yac_comm_pack_size(1, COMM_UINT, comm);
+  buffer_size_per_link +=
+    yac_comm_pack_size(
+      weight_file_data->link.num_weights_per_link, COMM_DBLE, comm);
 
   for (unsigned i = 0; i < weight_file_data->link.num_links; ++i)
     ++num_links_per_io_proc[
@@ -2748,8 +2764,9 @@ redistribute_link_data(struct temp_weight_file_data * weight_file_data,
     accum += send_buffer_size_per_proc[i * io_proc_step];
   }
 
-  unsigned send_buffer_size = weight_file_data->link.num_links * buffer_size_per_link;
-  void * send_buffer = malloc(send_buffer_size);
+  unsigned send_buffer_size =
+    weight_file_data->link.num_links * buffer_size_per_link;
+  char * send_buffer = malloc(send_buffer_size);
 
   for(unsigned i = 0; i < weight_file_data->link.num_links; ++i) {
 
@@ -2875,8 +2892,9 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
        ++i) {
 
     unsigned fixed_value_idx = 0;
-    for (; weight_file_data->fixed.fixed_values[i] !=
-         weight_file_data->fixed.collected_fixed_values[fixed_value_idx].value;
+    for (; fabs(weight_file_data->fixed.fixed_values[i] -
+                weight_file_data->fixed.collected_fixed_values[
+                  fixed_value_idx].value) > 0.0;
          ++fixed_value_idx);
 
     for (unsigned j = 0; j < weight_file_data->fixed.num_tgt_per_fixed_value[i];
@@ -2904,7 +2922,7 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
     send_buffer_size += send_buffer_size_per_proc[i * io_proc_step];
   }
 
-  void * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = malloc(send_buffer_size);
 
   int accum = 0;
   for (unsigned i = 0; i < num_io_procs; ++i) {
@@ -2924,8 +2942,8 @@ redistribute_fixed_data(struct temp_weight_file_data * weight_file_data,
     unsigned offset = 0;
     unsigned fixed_value_idx = 0;
     for (; (fixed_value_idx < weight_file_data->fixed.num_fixed_values) &&
-         (weight_file_data->fixed.fixed_values[fixed_value_idx] !=
-          weight_file_data->fixed.collected_fixed_values[i].value);
+         fabs(weight_file_data->fixed.fixed_values[fixed_value_idx] -
+              weight_file_data->fixed.collected_fixed_values[i].value) > 0.0;
          offset +=
           weight_file_data->fixed.num_tgt_per_fixed_value[fixed_value_idx++]);
 
@@ -3042,9 +3060,9 @@ static void allreduce_weight_file_meta_data_callback(struct communicator * comm,
     redistribute_weight_file_data(weight_file_data, comm);
 }
 
-void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
-                                        unsigned count,
-                                        enum yac_comm_data_type type) {
+static void weight_file_meta_data_allreduce_op(void * invec, void * inoutvec,
+                                               unsigned count,
+                                               enum yac_comm_data_type type) {
 
   if (count < 5)
     yac_internal_abort_message(
@@ -3101,9 +3119,9 @@ unpack_fixed_meta_data(void * buffer, unsigned count,
                        unsigned * num_fixed_values,
                        int * min_tgt_index, int * max_tgt_index) {
 
-  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm) +
-                              yac_comm_pack_size(2, COMM_INT, comm) +
-                              yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm);
+  single_pack_size += yac_comm_pack_size(2, COMM_INT, comm);
+  single_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
 
   unsigned tmp_num_fixed_values = count / single_pack_size;
 
@@ -3181,11 +3199,11 @@ determine_unique_fixed_values(struct fixed_value_meta_data * fixed_values,
   new_num_fixed_values = 1;
   double prev_fixed_value = fixed_values[0].value;
   for (unsigned i = 1; i < old_num_fixed_values; ++i) {
-    if (prev_fixed_value == fixed_values[i].value) {
+    if (fabs(prev_fixed_value - fixed_values[i].value) > 0.0) {
+      ++new_num_fixed_values;
+    } else {
       prev_fixed_value = fixed_values[i].value;
       fixed_values[new_num_fixed_values-1].count += fixed_values[i].count;
-    } else {
-      ++new_num_fixed_values;
     }
   }
 
@@ -3259,14 +3277,14 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   // pack local meta data
   //---------------------
 
-  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm) +
-                              yac_comm_pack_size(2, COMM_INT, comm) +
-                              yac_comm_pack_size(1, COMM_UINT, comm);
+  unsigned single_pack_size = yac_comm_pack_size(1, COMM_DBLE, comm);
+  single_pack_size += yac_comm_pack_size(2, COMM_INT, comm);
+  single_pack_size += yac_comm_pack_size(1, COMM_UINT, comm);
 
   unsigned send_buffer_size =
     weight_file_data->fixed.num_fixed_values * single_pack_size;
 
-  void * send_buffer = malloc(send_buffer_size);
+  char * send_buffer = malloc(send_buffer_size);
 
   for (unsigned i = 0, offset = 0;
        i < weight_file_data->fixed.num_fixed_values;
@@ -3308,8 +3326,7 @@ allgather_num_fixed_values_callback(struct communicator * comm,
   free(send_buffer);
 }
 
-void
-handle_interp_stack_fixed_data(
+static void handle_interp_stack_fixed_data(
   struct field_interpolation_gen_src * interp_src,
   struct temp_interpolation_plan_data * interp_plan_data,
   struct temp_weight_file_data * weight_file_data) {
@@ -3354,10 +3371,11 @@ handle_interp_stack_fixed_data(
     interp_src->interp_data->halo_comm, weight_file_data,
     allgather_num_fixed_values_callback, MSG_PRIO_MIDDLE);
 }
-void
-handle_interp_stack_link_data(struct field_interpolation_gen_src * interp_src,
-                              struct temp_interpolation_plan_data * interp_plan_data,
-                              struct temp_weight_file_data * weight_file_data) {
+
+static void handle_interp_stack_link_data(
+  struct field_interpolation_gen_src * interp_src,
+  struct temp_interpolation_plan_data * interp_plan_data,
+  struct temp_weight_file_data * weight_file_data) {
 
   unsigned num_links = 0;
   for (unsigned i = 0; i < interp_src->interp_data->num_pointsets; ++i)
@@ -3634,6 +3652,8 @@ static void tgt_point_location_recv_callback(struct communicator * comm,
                                              struct comm_message msg,
                                              void * user_data) {
 
+  UNUSED(comm);
+
   struct temp_tgt_point_location_data * temp_data =
     (struct temp_tgt_point_location_data *)user_data;
 
@@ -3655,10 +3675,13 @@ static void tgt_point_location_bcast_callback(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
 
+   UNUSED(comm);
+
    struct temp_point_search_data * search_data =
       (struct temp_point_search_data *)user_data;
 
-   int target_point_location = *(int *)msg.buffer;
+   enum yac_location target_point_location =
+      (enum yac_location)(*(int *)msg.buffer);
 
    // call interpolation method stack
    yac_do_search_interpolation_method(
@@ -3666,13 +3689,6 @@ static void tgt_point_location_bcast_callback(struct communicator * comm,
      NULL, NULL, target_point_location, 0,
      search_data->num_interpolated_points_per_method,
      search_data->interp_src->interp_data->num_pointsets);
-}
-
-static void tgt_point_location_bcast_callback_dummy(struct communicator * comm,
-                                                    struct comm_message msg,
-                                                    void * user_data) {
-
-   return;
 }
 
 struct field_interpolation_gen *
@@ -3796,8 +3812,7 @@ yac_new_field_interpolation_gen_src_(struct points *** points,
 
    if (num_open_target_requests > 0) {
 
-      p_tgt_point_location_bcast_callback =
-         tgt_point_location_bcast_callback_dummy;
+      p_tgt_point_location_bcast_callback = NULL;
 
       for (unsigned i = 0; i < comm_size; ++i)
          if (yac_source_process_has_overlap_with(interp_src->search, i))
@@ -3874,15 +3889,16 @@ yac_new_field_interpolation_gen_src(struct points *** points,
       yac_internal_abort_message(
          "ERROR: no point set defined", __FILE__, __LINE__);
 
+   struct communicator * comm = yac_get_communicator(search);
+   char const * local_comp_name = yac_get_local_component_name(search);
+   char const * remote_comp_name = yac_get_remote_component_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
+
    struct field_interpolation_tags tags =
       yac_field_interpolation_generate_tag(
-         yac_get_communicator(search),
-         yac_get_local_component_name(search),
-         yac_get_remote_component_name(search),
-         yac_get_local_domain_name(search),
-         yac_get_remote_domain_name(search),
-         field_config_name,
-         other_field_config_name);
+         comm, local_comp_name, remote_comp_name, local_domain_name,
+         remote_domain_name, field_config_name, other_field_config_name);
 
    return
       (struct field_interpolation_gen*)yac_new_field_interpolation_gen_src_(
@@ -4195,7 +4211,7 @@ field_interpolation_src_put_mapping_on_tgt(
 
     if (interp_src->interp_data->mapping_on.tgt.send_msgs[i].num_points > 0) {
 
-      for (unsigned j = 0, l = 0; j < collection_size; ++j)
+      for (unsigned j = 0, l = 0; j < (unsigned)collection_size; ++j)
         for (unsigned k = 0;
              k < interp_src->interp_data->mapping_on.tgt.send_msgs[i].num_points;
              ++k, ++l)
@@ -4224,8 +4240,13 @@ static void
 field_interpolation_src_get(struct field_interpolation * interpolation,
                             double *** data, int collection_size) {
 
-   yac_internal_abort_message("ERROR: get operation is not defined for a source field "
-                              "interpolation\n", __FILE__, __LINE__);
+  UNUSED(interpolation);
+  UNUSED(data);
+  UNUSED(collection_size);
+
+  yac_internal_abort_message(
+    "ERROR: get operation is not defined for a source field interpolation\n",
+    __FILE__, __LINE__);
 }
 
 
