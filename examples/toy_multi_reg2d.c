@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file ICON_toy_reg2d.c
+ * @file toy_multi_reg2d.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -95,7 +95,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_icon.xml", "coupling.xsd");
+  yac_cinit ("coupling_toy_multi.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -337,7 +337,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_reg2d: Time for initialisation %f\n", time ); 
+  printf ("toy_multi_reg2d: Time for initialisation %f\n", time ); 
 
   /* Search. */
 
@@ -353,7 +353,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_reg2d: Time for search %f\n", time ); 
+  printf ("toy_multi_reg2d: Time for search %f\n", time ); 
 
   unsigned num_cells = nbr_cells[0] * nbr_cells[1];
   unsigned num_corners = nbr_points[0] * nbr_points[1];
@@ -523,7 +523,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_reg2d: Time for ping-pong %f\n", time );
+  printf ("toy_multi_reg2d: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -630,7 +630,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy ECHAM requires XML2\n");
+  fprintf(stderr, "ERROR: toy_multi_reg2d requires XML2\n");
 
   return EXIT_FAILURE;
 

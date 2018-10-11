@@ -1,8 +1,8 @@
 noinst_PROGRAMS =       \
-	ICON_toy_reg2d.x      \
-	ICON_toy_unstruct.x   \
-	ICON_toy_unstruct_2.x \
-	ICON_toy_cube.x       \
+	toy_multi_reg2d.x      \
+	toy_multi_unstruct.x   \
+	toy_multi_unstruct_2.x \
+	toy_multi_cube.x       \
 	OASIS3_MCT_example.x  \
 	toy_reg2d_atm.x       \
 	toy_reg2d_ocn.x       \
@@ -47,15 +47,15 @@ EXTRA_DIST=             \
 
 LDADD = ../src/libyac.a ../mtime/libmtime.a $(XML2_C_LIB) -lm $(LAPACK_C_LIB) $(NETCDF_C_LIB)
 
-ICON_toy_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+toy_multi_reg2d_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+toy_multi_unstruct_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+toy_multi_unstruct_2_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 OASIS3_MCT_example_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
+toy_multi_cube_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
 perf_toy_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(MPI_C_LIB)
 
@@ -93,13 +93,13 @@ dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-ICON_toy_reg2d_x_SOURCES = ICON_toy_reg2d.c
+toy_multi_reg2d_x_SOURCES = toy_multi_reg2d.c
 
-ICON_toy_unstruct_x_SOURCES = ICON_toy_unstruct.c
+toy_multi_unstruct_x_SOURCES = toy_multi_unstruct.c
 
-ICON_toy_unstruct_2_x_SOURCES = ICON_toy_unstruct_2.c
+toy_multi_unstruct_2_x_SOURCES = toy_multi_unstruct_2.c
 
-ICON_toy_cube_x_SOURCES = ICON_toy_cube.c
+toy_multi_cube_x_SOURCES = toy_multi_cube.c
 
 OASIS3_MCT_example_x_SOURCES = OASIS3_MCT_example.c
 

@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file ICON_toy_cube.c
+ * @file toy_multi_cube.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -104,7 +104,7 @@ int main () {
 
   tic=MPI_Wtime();
 
-  yac_cinit ("coupling_icon.xml", "coupling.xsd");
+  yac_cinit ("coupling_toy_multi.xml", "coupling.xsd");
 
   /* The usual component definition, here for two sequential components on the same process */
 
@@ -216,7 +216,7 @@ int main () {
   
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("CUBE: Time for initialisation %f\n", time ); 
+  printf ("toy_multi_cube: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -232,7 +232,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_cube: Time for search %f\n", time );
+  printf ("toy_multi_cube: Time for search %f\n", time );
 
   double * conserv_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
   double * conserv_in_unstruct_point_data = malloc(nbr_cells * sizeof(*conserv_in_unstruct_point_data));
@@ -544,7 +544,7 @@ int main () {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("CUBE: Time for ping-pong %f\n", time );
+  printf ("toy_multi_cube: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -687,7 +687,7 @@ int main () {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy CUBE requires XML2\n");
+  fprintf(stderr, "ERROR: toy_multi_cube requires XML2\n");
 
   return EXIT_FAILURE;
 

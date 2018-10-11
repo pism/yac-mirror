@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file ICON_toy_unstruct_2.c
+ * @file toy_multi_unstruct_2.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -100,7 +100,7 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-  char * configFilename = "coupling_icon.xml";
+  char * configFilename = "coupling_toy_multi.xml";
   if ( argc > 2 ) configFilename = argv[2];
 #ifdef VERBOSE
   printf ( "coupling configuration file: %s\n",configFilename);
@@ -144,13 +144,13 @@ int main (int argc, char *argv[]) {
 
   struct component * component;
 
-  /* Grid definition for the third component (MPIOM) */
+  /* Grid definition for the third component*/
 
   char * filename = "TP04_lsm.nc";
   //char * filename = "TP10_lsm.nc";
   //char * filename = "GR30_lsm.nc";
   if ( argc > 1 ) filename = argv[1];
-  printf ( "MPIOM input grid file: %s\n",filename );
+  printf ( "toy_multi_unstruct_2: input grid file: %s\n",filename );
 
   int nbr_vertices;
   int nbr_cells;
@@ -204,7 +204,7 @@ int main (int argc, char *argv[]) {
 
   yac_cconnect_subdomains ( comp_id, 1, &subdomain_id, &domain_id );
 
-  /* Field definition for the third component (MPIOM) */
+  /* Field definition for the third component */
 
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
@@ -227,7 +227,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for initialisation %f\n", time );
+  printf ("toy_multi_unstruct_2: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -243,7 +243,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for search %f\n", time );
+  printf ("toy_multi_unstruct_2: Time for search %f\n", time );
 
   double * conserv_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
   double * conserv_in_unstruct_point_data = malloc(nbr_cells * sizeof(*conserv_in_unstruct_point_data));
@@ -401,7 +401,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct2: Time for ping-pong %f\n", time );
+  printf ("toy_multi_unstruct_2: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -495,7 +495,7 @@ int main (int argc, char *argv[]) {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy MPIOM requires XML2\n");
+  fprintf(stderr, "ERROR: toy_multi_unstruct_2 requires XML2\n");
 
   return EXIT_FAILURE;
 

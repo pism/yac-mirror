@@ -288,7 +288,7 @@ AC_CONFIG_FILES([tests/test_communicator_mpi.sh              \
         tests/test_nnn_search_parallel.sh                    \
         tests/test_nnn_search_parallel_2.sh                  \
         examples/toy_coupling.sh                             \
-        examples/ICON_toy.sh                                 \
+        examples/toy_multi.sh                                \
         examples/OASIS3_MCT_example.sh                       \
         util/serialrun],[chmod a+x "$ac_file"])
 AC_CONFIG_FILES([input/coupling.xml                          \
@@ -310,7 +310,7 @@ AC_CONFIG_FILES([input/coupling.xml                          \
         input/coupling_woa_step2.xml                         \
         input/coupling_woa_step3.xml                         \
         input/coupling_grid.xml                              \
-        input/coupling_icon.xml                              \
+        input/coupling_toy_multi.xml                         \
         input/perf_toy.xml                                   \
         input/coupling_OASIS3_MCT.xml                        \
         input/mesh_compA_convex.txt                          \

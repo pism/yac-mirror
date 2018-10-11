@@ -1,7 +1,7 @@
 // #define VERBOSE
 
 /**
- * @file ICON_toy_unstruct.c
+ * @file toy_multi_unstruct.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -99,7 +99,7 @@ int main (int argc, char *argv[]) {
 
   tic=MPI_Wtime();
 
-  char * configFilename = "coupling_icon.xml";
+  char * configFilename = "coupling_toy_multi.xml";
   if ( argc > 2 ) configFilename = argv[2];
 #ifdef VERBOSE
   printf ( "coupling configuration file: %s\n",configFilename);
@@ -143,13 +143,13 @@ int main (int argc, char *argv[]) {
 
   struct component * component;
 
-  /* Grid definition for the first component (ICON-atmosphere) */
+  /* Grid definition for the first component*/
 
   char * filename = "iconR2B03-grid.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom.nc";
   //char * filename = "iconR2B04-ocean_etopo40_planet_newgeom_noinland.nc";
   if ( argc > 1 ) filename = argv[1];
-  printf ( "ICON input grid file: %s\n",filename );
+  printf ( "toy_multi_unstruct: input grid file: %s\n",filename );
 
   int nbr_vertices;
   int nbr_cells;
@@ -209,7 +209,7 @@ int main (int argc, char *argv[]) {
 
   yac_cdef_mask ( cell_mask, cell_point_id, &mask_id[0] );
 
-  /* Field definition for the first component (ICON-atmosphere) */
+  /* Field definition for the first component*/
 
   component = yac_unique_id_to_pointer(comp_id);
   global_comp_id = yac_component_get_global_id(component);
@@ -233,7 +233,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct: Time for initialisation %f\n", time ); 
+  printf ("toy_multi_unstruct: Time for initialisation %f\n", time );
 
   /* Search. */
 
@@ -249,7 +249,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct: Time for search %f\n", time );
+  printf ("toy_multi_unstruct: Time for search %f\n", time );
 
   double * conserv_in_reg2d_point_data = malloc(nbr_cells * sizeof(*conserv_in_reg2d_point_data));
   double * conserv_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*conserv_in_unstruct_2_point_data));
@@ -407,7 +407,7 @@ int main (int argc, char *argv[]) {
 
   toc=MPI_Wtime();
   time = toc-tic;
-  printf ("ICON_unstruct: Time for ping-pong %f\n", time );
+  printf ("toy_multi_unstruct: Time for ping-pong %f\n", time );
 
   //----------------------------------------------------------
   // write field to vtk output file
@@ -521,7 +521,7 @@ int main (int argc, char *argv[]) {
 
 #else
 
-  fprintf(stderr, "ERROR: ICON_toy ICON-atmosphere requires XML2\n");
+  fprintf(stderr, "ERROR: toy_multi_unstruct requires XML2\n");
 
   return EXIT_FAILURE;
 
