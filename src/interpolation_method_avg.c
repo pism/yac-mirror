@@ -1250,7 +1250,7 @@ static void do_search_interpolation_method_avg(
    // exchange results with other source processes
    // (processing continues asynchronously at do_search_continue_avg
    // once the results are exchanged between the source processes)
-   yac_exchange_results(method[0], global_ids, *num_interpolated_points,
+   yac_exchange_results(global_ids, *num_interpolated_points,
                         num_points, method_avg->tags.global_id_exchange,
                         yac_get_domain_comm(method_avg->domain),
                         do_search_continue_avg, user_data);

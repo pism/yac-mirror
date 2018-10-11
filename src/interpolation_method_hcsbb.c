@@ -3200,10 +3200,9 @@ static void nnn_finish_callback_2(
         compare_tgt_point_data_global_id);
 
   // exchange final results with other source processes
-  yac_exchange_results(
-    (struct interpolation_method*)method_hcsbb, global_ids, num_local_points,
-    num_local_points + num_remote_points, method_hcsbb->tags.exchange_results,
-    comm, finish_hcsbb_interpolation, data);
+  yac_exchange_results(global_ids, num_local_points, num_local_points +
+                       num_remote_points, method_hcsbb->tags.exchange_results,
+                       comm, finish_hcsbb_interpolation, data);
 }
 
 static int compare_d_request_points_results(const void * a, const void * b) {
@@ -3767,8 +3766,7 @@ static void do_search_interpolation_method_hcsbb(
   // processes and determine points for which multiple source processes have
   // found matching cells once this exchange is finished the algorithms
   // continues in the routine do_search_continue_nnn
-  yac_exchange_results((struct interpolation_method*)method_hcsbb,
-                       global_ids, num_matching_tgt_points, num_points,
+  yac_exchange_results(global_ids, num_matching_tgt_points, num_points,
                        method_hcsbb->tags.exchange_initial_results,
                        domain_comm, do_search_continue_hcsbb, data);
 }

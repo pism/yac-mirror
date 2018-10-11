@@ -299,7 +299,7 @@ do_search_interpolation_method_fixed(struct interpolation_method ** method,
    data->num_interpolated_points = num_interpolated_points;
 
    // exchange results with other source processes
-   yac_exchange_results(method[0], global_ids, *num_interpolated_points,
+   yac_exchange_results(global_ids, *num_interpolated_points,
                         num_points, method_fixed->tags.global_id_exchange,
                         method_fixed->comm, do_search_continue_fixed, data);
 

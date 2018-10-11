@@ -974,8 +974,7 @@ finish_nnn_interpolation(struct intermediate_method_data * data){
          sizeof(*data->search_data.tgt_point_data), compare_tgt_point_data);
 
    // exchange final results with other source processes
-   yac_exchange_results((struct interpolation_method*)method,
-                        data->global_ids, num_interpolated_points,
+   yac_exchange_results(data->global_ids, num_interpolated_points,
                         data->search_data.num_tgt_points,
                         method->tags.exchange_results,
                         comm, finish_nnn_interpolation_cont, data);
@@ -1198,8 +1197,7 @@ do_search_continue_nnn(void * user_data,
         data->global_ids[num_uninterpolated_points++] =
           data->search_data.tgt_point_data[i].global_id;
 
-   yac_exchange_results((struct interpolation_method*)method_nnn,
-                        data->global_ids, num_uninterpolated_points,
+   yac_exchange_results(data->global_ids, num_uninterpolated_points,
                         num_uninterpolated_points,
                         method_nnn->tags.global_id_exchange_2,
                         yac_get_domain_comm(method_nnn->domain),
@@ -1305,8 +1303,7 @@ do_search_interpolation_method_nnn(struct interpolation_method ** method,
   // processes and determine points for which multiple source processes have
   // found matching cells once this exchange is finished the algorithms
   // continues in the routine do_search_continue_nnn
-  yac_exchange_results((struct interpolation_method*)method_nnn,
-                       data->global_ids, num_matching_tgt_points, num_points,
+  yac_exchange_results(data->global_ids, num_matching_tgt_points, num_points,
                        method_nnn->tags.global_id_exchange_1,
                        domain_comm, do_search_continue_nnn, data);
 }

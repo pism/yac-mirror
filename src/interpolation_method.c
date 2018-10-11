@@ -223,8 +223,7 @@ static void recv_global_ids_callback(struct communicator * comm,
 }
 
 void
-yac_exchange_results(struct interpolation_method * method,
-                     int * global_ids, unsigned num_interpolated_values,
+yac_exchange_results(int * global_ids, unsigned num_interpolated_values,
                      unsigned num_values, unsigned tags[2],
                      struct communicator * comm,
                      void (*do_search_continue)(void * user_data,

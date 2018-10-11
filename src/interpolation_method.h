@@ -223,7 +223,6 @@ void yac_init_interpolation_method(struct interpolation_method * method,
  * interpolation method to adjust its results in order to avoid target points
  * to be handled by multiple source processes.
  *
- * @param[in]     method                  interpolation method
  * @param[in,out] global_ids              array containing the global ids of
  *                                        the target points
  * @param[in,out] num_interpolated_points number of interpolated points
@@ -245,8 +244,7 @@ void yac_init_interpolation_method(struct interpolation_method * method,
  *         call \ref yac_comm_wait for the provided tags\n
  *         while(yac_comm_wait(comm, tags[0]) || yac_comm_wait(comm, tags[1]));
  */
-void yac_exchange_results(struct interpolation_method * method,
-                          int * global_ids,
+void yac_exchange_results(int * global_ids,
                           unsigned num_interpolated_points,
                           unsigned num_points,
                           unsigned tags[2],
