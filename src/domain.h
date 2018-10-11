@@ -323,14 +323,11 @@ void yac_pack_domain(struct domain * domain, struct bounding_circle * extents,
  * @param[in] comm communicator that contains all processes that have a part of the same global %domain
  * @param[in] domain_name name of the respective global %domain
  * @param[in] dble_buf buffer containing double data of the packed %domain
- * @param[out] dble_buf_data_size number of elements the %domain occupied in dble_buf
  * @param[in] int_buf buffer containing integer data of the packed %domain
- * @param[out] int_buf_data_size number of elements the %domain occupied in int_buf
  *
  */
-void yac_unpack_domain(struct domain * domain, struct communicator * comm, char * domain_name,
-                       double * dble_buf, unsigned * dble_buf_data_size, int * int_buf,
-                       unsigned * int_buf_data_size);
+void yac_unpack_domain(struct domain * domain, struct communicator * comm,
+                       char * domain_name, double * dble_buf, int * int_buf);
 
 /**
  * gets the name of the domain

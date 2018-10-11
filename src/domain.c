@@ -779,32 +779,23 @@ void unpack_subdomain(struct subdomain * subdomain, struct communicator * comm,
 }
 
 void yac_unpack_domain(struct domain * domain, struct communicator * comm,
-                       char * domain_name, double * dble_buf,
-                       unsigned * dble_buf_data_size, int * int_buf,
-                       unsigned * int_buf_data_size) {
+                       char * domain_name, double * dble_buf, int * int_buf) {
 
-   unsigned num_subdomains;
+   unsigned num_subdomains = (unsigned)(int_buf[0]);
 
-   num_subdomains = (unsigned)(int_buf[0]);
-
-   unsigned i;
-
-   struct subdomain ** subdomains;
+   struct subdomain ** subdomains =
+      malloc(num_subdomains * sizeof(*subdomains));
 
    if (num_subdomains > 0) {
 
-      subdomains = malloc(num_subdomains * sizeof(*subdomains));
       subdomains[0] = malloc(num_subdomains * sizeof(**subdomains));
 
-      for (i = 1; i < num_subdomains; ++i)
+      for (unsigned i = 1; i < num_subdomains; ++i)
          subdomains[i] = subdomains[0] + i;
 
-      unsigned dble_offset, int_offset;
+      unsigned dble_offset = 0, int_offset = 1;
 
-      dble_offset = 0;
-      int_offset = 1;
-
-      for (i = 0; i < num_subdomains; ++i) {
+      for (unsigned i = 0; i < num_subdomains; ++i) {
 
          unsigned dble_data_size, int_data_size;
 
@@ -815,8 +806,7 @@ void yac_unpack_domain(struct domain * domain, struct communicator * comm,
          dble_offset += dble_data_size;
          int_offset += int_data_size;
       }
-   } else
-      subdomains = NULL;
+   }
 
    init_domain_data(domain, comm, subdomains, num_subdomains, domain_name);
 

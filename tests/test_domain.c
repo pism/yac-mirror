@@ -914,8 +914,7 @@ int main (void) {
 
          struct domain unpacked_domain;
 
-         yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                           int_buf, &int_data_size);
+         yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, int_buf);
 
          //---------------
          // cleanup
@@ -1005,8 +1004,8 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                              int_buf, &int_data_size);
+            yac_unpack_domain(
+              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
 
             free(dble_buf);
             free(int_buf);
@@ -1038,8 +1037,8 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                              int_buf, &int_data_size);
+            yac_unpack_domain(
+              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
 
             free(dble_buf);
             free(int_buf);
@@ -1071,8 +1070,8 @@ int main (void) {
 
             struct domain unpacked_domain;
 
-            yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, &dble_data_size,
-                              int_buf, &int_data_size);
+            yac_unpack_domain(
+              &unpacked_domain, comm, "dummy", dble_buf, int_buf);
 
             free(dble_buf);
             free(int_buf);
