@@ -133,25 +133,27 @@ void yac_init_subdomain_unstruct(struct subdomain * subdomain,
                                  int * global_edge_ids,
                                  unsigned * edge_is_on_rank) {
 
+   unsigned comm_size = yac_get_comm_size(comm);
+
    init_subdomain_unstruct_data(
       subdomain, grid, global_corner_ids, corner_is_on_rank,
       global_cell_ids, cell_is_on_rank, global_edge_ids, edge_is_on_rank);
 
    // if the global ids of the corners are provided
    if (global_corner_ids != NULL && corner_is_on_rank != NULL)
-      init_halo_data(corner_is_on_rank, yac_get_comm_size(comm),
+      init_halo_data(corner_is_on_rank, comm_size,
                      yac_get_num_grid_corners(grid),
                      &(subdomain->corner.halo_points));
 
    // if the global ids of the cells are provided
    if (global_cell_ids != NULL && cell_is_on_rank != NULL)
-      init_halo_data(cell_is_on_rank, yac_get_comm_size(comm),
+      init_halo_data(cell_is_on_rank, comm_size,
                      yac_get_num_grid_cells(grid),
                      &(subdomain->cell.halo_points));
 
    // if the global ids of the edges are provided
    if (global_edge_ids != NULL && edge_is_on_rank != NULL)
-      init_halo_data(edge_is_on_rank, yac_get_comm_size(comm),
+      init_halo_data(edge_is_on_rank, comm_size,
                      yac_get_num_grid_edges(grid),
                      &(subdomain->edge.halo_points));
 
@@ -485,6 +487,7 @@ void yac_match_global_ids(struct domain * domain, unsigned subdomain_idx,
 
 void yac_enddef_domain(struct domain * domain) {
 
+  UNUSED(domain);
   return;
 }
 
