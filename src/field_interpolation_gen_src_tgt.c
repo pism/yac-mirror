@@ -99,10 +99,12 @@ yac_new_field_interpolation_gen_src_tgt_mask(struct points *** points,
                                              unsigned io_proc_step,
                                              int mapping_on_source) {
 
-   int cmp_comp_names = strcmp(yac_get_local_component_name(search),
-                               yac_get_remote_component_name(search));
-   int cmp_domain_names = strcmp(yac_get_local_domain_name(search),
-                                 yac_get_remote_domain_name(search));
+   char const * local_component_name = yac_get_local_component_name(search);
+   char const * remote_component_name = yac_get_remote_component_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
+   int cmp_comp_names = strcmp(local_component_name, remote_component_name);
+   int cmp_domain_names = strcmp(local_domain_name, remote_domain_name);
    int cmp_field_names = strcmp(field_config_name, other_field_config_name);
 
    int order;
@@ -146,15 +148,16 @@ void yac_new_field_interpolation_gen_src_tgt_mask_2(
   struct field_interpolation_gen ** interp_gen_src,
   struct field_interpolation_gen ** interp_gen_tgt, int mapping_on_source) {
 
+  struct communicator * comm = yac_get_communicator(search_src);
+  char const * local_component_name = yac_get_local_component_name(search_src);
+  char const * remote_component_name = yac_get_remote_component_name(search_src);
+  char const * local_domain_name = yac_get_local_domain_name(search_src);
+  char const * remote_domain_name = yac_get_remote_domain_name(search_src);
   struct field_interpolation_tags tags =
      yac_field_interpolation_generate_tag(
-        yac_get_communicator(search_src),
-        yac_get_local_component_name(search_src),
-        yac_get_remote_component_name(search_src),
-        yac_get_local_domain_name(search_src),
-        yac_get_remote_domain_name(search_src),
-        field_config_name_src,
-        field_config_name_tgt);
+        comm, local_component_name, remote_component_name,
+        local_domain_name, remote_domain_name,
+        field_config_name_src, field_config_name_tgt);
 
   *interp_gen_src =
      yac_new_field_interpolation_gen_src_(
@@ -180,10 +183,12 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
                                         unsigned io_proc_step,
                                         int mapping_on_source) {
 
-   int cmp_comp_names = strcmp(yac_get_local_component_name(search),
-                               yac_get_remote_component_name(search));
-   int cmp_domain_names = strcmp(yac_get_local_domain_name(search),
-                                 yac_get_remote_domain_name(search));
+   char const * local_component_name = yac_get_local_component_name(search);
+   char const * remote_component_name = yac_get_remote_component_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
+   int cmp_comp_names = strcmp(local_component_name, remote_component_name);
+   int cmp_domain_names = strcmp(local_domain_name, remote_domain_name);
    int cmp_field_names = strcmp(field_config_name, other_field_config_name);
 
    int order;
@@ -192,9 +197,8 @@ yac_new_field_interpolation_gen_src_tgt(struct points *** points,
    else if (cmp_domain_names) order = cmp_domain_names > 0;
    else order = cmp_field_names > 0;
 
-   struct field_interpolation_gen_src_tgt * inter_src_tgt;
-
-   inter_src_tgt = malloc(1 * sizeof(*inter_src_tgt));
+   struct field_interpolation_gen_src_tgt * inter_src_tgt =
+      malloc(1 * sizeof(*inter_src_tgt));
 
    inter_src_tgt->vtable = &field_interpolation_gen_src_tgt_vtable;
 
