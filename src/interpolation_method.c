@@ -71,7 +71,7 @@ static int compare_int(const void * a, const void * b) {
   return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
 }
 
-int compare_global_ids_rank (const void * a, const void * b) {
+static int compare_global_ids_rank (const void * a, const void * b) {
 
   struct global_ids_rank const * a_ = a, * b_ = b;
 
@@ -81,7 +81,7 @@ int compare_global_ids_rank (const void * a, const void * b) {
   return b_->rank - a_->rank;
 }
 
-int compare_global_ids_rank_2 (const void * a, const void * b) {
+static int compare_global_ids_rank_2 (const void * a, const void * b) {
 
   struct global_ids_rank const * a_ = a, * b_ = b;
 
@@ -92,6 +92,8 @@ int compare_global_ids_rank_2 (const void * a, const void * b) {
 static void recv_global_ids_to_remove_callback(struct communicator * comm,
                                                struct comm_message msg,
                                                void * user_data) {
+
+  UNUSED(comm);
 
   struct temp_exchange_data * temp_data =
     (struct temp_exchange_data *)user_data;
@@ -203,9 +205,9 @@ static void recv_global_ids_callback(struct communicator * comm,
 
   // pack data for returning global ids to remove
   memset(num_values_per_rank, 0, comm_size * sizeof(*num_values_per_rank));
-  for (unsigned i = 0; i < num_global_ids_to_remove; ++i) {
-    global_ids[i] = global_ids_rank[i].global_id;
-    num_values_per_rank[global_ids_rank[i].rank]++;
+  for (unsigned j = 0; j < num_global_ids_to_remove; ++j) {
+    global_ids[j] = global_ids_rank[j].global_id;
+    num_values_per_rank[global_ids_rank[j].rank]++;
   }
 
   free(global_ids_rank);
@@ -267,13 +269,14 @@ yac_exchange_results(struct interpolation_method * method,
    }
 
    // pack sorted_global_ids into send buffers
-   int send_buffer_size = yac_comm_pack_size(2 * comm_size, COMM_UINT, comm) + 
-                          yac_comm_pack_size(num_values, COMM_INT, comm); 
+   int send_buffer_size = yac_comm_pack_size(2 * comm_size, COMM_UINT, comm);
+   send_buffer_size += yac_comm_pack_size(num_values, COMM_INT, comm);
    int * send_buffer_sizes = malloc(comm_size * sizeof(*send_buffer_sizes));
-   for (unsigned i = 0; i < comm_size; ++i)
-     send_buffer_sizes[i] = yac_comm_pack_size(2, COMM_UINT, comm) + 
-                            yac_comm_pack_size(num_values_per_rank[i],
-                                               COMM_INT, comm);
+   for (unsigned i = 0; i < comm_size; ++i) {
+     send_buffer_sizes[i] =  yac_comm_pack_size(2, COMM_UINT, comm);
+     send_buffer_sizes[i] +=
+        yac_comm_pack_size(num_values_per_rank[i], COMM_INT, comm);
+   }
    char * send_buffer = malloc(send_buffer_size);
    {
       unsigned * prefix = malloc(comm_size * sizeof(*prefix));
@@ -334,6 +337,8 @@ void yac_do_search_interpolation_method(struct interpolation_method ** method,
                                         unsigned num_values,
                                         unsigned * num_interpolated_values,
                                         unsigned num_pointsets) {
+
+   UNUSED(num_pointsets);
 
    struct interpolation_method_data_request ** data_request;
 
@@ -420,13 +425,12 @@ void yac_init_interpolation_method(struct interpolation_method * method,
                                struct global_search * search) {
 
    int id = 0;
-   int i;
 
    if (method == NULL || search == NULL)
       yac_internal_abort_message("ERROR(init_interpolation_method): invalid input data",
                                   __FILE__, __LINE__);
 
-   for (i = 0; i < num_ids_in_lookup; ++i) {
+   for (unsigned i = 0; i < num_ids_in_lookup; ++i) {
       if (search == id_lookup[i].search_pointer) ++id;
       if (method == id_lookup[i].method_pointer)
          yac_internal_abort_message("ERROR(init_interpolation_method): method was already initialised",
@@ -443,18 +447,18 @@ void yac_init_interpolation_method(struct interpolation_method * method,
 
 int yac_get_unique_id_interpolation_method(struct interpolation_method * method) {
 
-   int i;
-
    if (method == NULL)
-      yac_internal_abort_message("ERROR(get_unique_id_interpolation_method): invalid input data",
-                                 __FILE__, __LINE__);
+      yac_internal_abort_message(
+         "ERROR(get_unique_id_interpolation_method): invalid input data",
+         __FILE__, __LINE__);
 
-   for (i = 0; i < num_ids_in_lookup; ++i)
+   for (unsigned i = 0; i < num_ids_in_lookup; ++i)
       if (id_lookup[i].method_pointer == method)
          return id_lookup[i].id;
 
-   yac_internal_abort_message("ERROR(get_unique_id_interpolation_method): method was not initialised",
-                              __FILE__, __LINE__);
+   yac_internal_abort_message(
+      "ERROR(get_unique_id_interpolation_method): method was not initialised",
+      __FILE__, __LINE__);
    return -1;
 }
 
@@ -481,7 +485,7 @@ void yac_delete_interpolation_method(struct interpolation_method * method) {
       yac_internal_abort_message("ERROR(delete_interpolation_method): invalid input data",
                                  __FILE__, __LINE__);
 
-   for (int i = 0; i < num_ids_in_lookup; ++i) {
+   for (unsigned i = 0; i < num_ids_in_lookup; ++i) {
       if (id_lookup[i].method_pointer == method) {
          id_lookup[i].search_pointer = NULL;
          id_lookup[i].method_pointer = NULL;
@@ -533,7 +537,7 @@ void yac_sort_points(
 
   int * orig_order = malloc(num_points * sizeof(*orig_order));
 
-  for (int i = 0; i < (int)num_points; ++i) orig_order[i] = i;
+  for (int j = 0; j < (int)num_points; ++j) orig_order[j] = j;
 
   yac_quicksort_index(global_ids, num_points, orig_order);
 
@@ -543,11 +547,11 @@ void yac_sort_points(
   memcpy(tmp_coordinates_xyz, coordinates_xyz,
          num_points * sizeof(*coordinates_xyz));
 
-  for (size_t i = 0; i < num_points; ++i) {
+  for (size_t j = 0; j < num_points; ++j) {
 
-    coordinates_xyz[i][0] = tmp_coordinates_xyz[orig_order[i]][0];
-    coordinates_xyz[i][1] = tmp_coordinates_xyz[orig_order[i]][1];
-    coordinates_xyz[i][2] = tmp_coordinates_xyz[orig_order[i]][2];
+    coordinates_xyz[j][0] = tmp_coordinates_xyz[orig_order[j]][0];
+    coordinates_xyz[j][1] = tmp_coordinates_xyz[orig_order[j]][1];
+    coordinates_xyz[j][2] = tmp_coordinates_xyz[orig_order[j]][2];
   }
 
   free(tmp_coordinates_xyz);
