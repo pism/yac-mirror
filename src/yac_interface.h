@@ -347,6 +347,26 @@ extern int const YAC_LOCATION_EDGE;
 
 /* -------------------------------------------------------------------------------- */
 
+/** Definition of the coupling field
+
+     @param[in] field_name               - character string providing the name of the coupling field
+     @param[in] component_id             - component ID
+     @param[in] domain_id                - domain ID
+     @param[in] point_ids                - point IDs
+     @param[in] num_pointsets            - number of pointsets per subdomain
+     @param[in] field_id                 - returned field_id which has to be used to identify coupling fields
+                                       in yac_cput and yac_cget.
+*/
+
+       void yac_cdef_field_nomask ( char const * field_name,
+                                    int const component_id,
+                                    int const domain_id,
+                                    int const * point_ids,
+                                    int const num_pointsets,
+                                    int * field_id );
+
+/* -------------------------------------------------------------------------------- */
+
 /** Receiving of the coupling fields
 
      @param[in] field_id           -
