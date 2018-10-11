@@ -490,15 +490,6 @@ int main (int argc, char *argv[]) {
 
   MPI_Finalize();
 
-  free(num_vertices_per_cell);
-  free(cell_to_vertex);
-  free(x_vertices);
-  free(y_vertices);
-  free(cell_mask);
-  free(global_cell_id);
-  free(global_cell_id_rank);
-  free(global_corner_id);
-  free(global_corner_id_rank);
   free(conserv_in_reg2d_point_data);
   free(conserv_in_unstruct_2_point_data);
   free(conserv_in_cube_point_data);
