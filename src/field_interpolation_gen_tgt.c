@@ -147,7 +147,7 @@ struct link_data {
   double * weights;
   unsigned num_points;
   unsigned num_weights_per_link;
-} link_data;
+};
 
 struct mapping_data_tgt {
 
@@ -276,7 +276,7 @@ static void generate_tag_string(char * buf, char const * tag_base_str,
    strcat(buf, tag_str);
 }
 
-struct field_interpolation_gen_tgt_tags
+static struct field_interpolation_gen_tgt_tags
 yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
                                          char const * source_comp_name,
                                          char const * target_comp_name,
@@ -292,13 +292,14 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
 
    unsigned max_tag_strlen = strlen(str_scatter_interp_data_msg_count);
 
-   unsigned max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                               strlen(source_comp_name) +
-                               strlen(target_comp_name) +
-                               strlen(source_domain_name) +
-                               strlen(target_domain_name) +
-                               strlen(source_field_name) +
-                               strlen(target_field_name) + 1;
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name);
+   max_str_buf_size += strlen(source_field_name);
+   max_str_buf_size += strlen(target_field_name) + 1;
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, str_base_str, target_comp_name,
@@ -338,10 +339,10 @@ yac_field_interpolation_generate_tgt_tag(struct communicator * comm,
  * the matching call to comm_recv_callback can be found in
  * \ref send_interpolation_data
  */
-static void
-receive_interpolation_results_callback(struct communicator * comm,
-                                       struct comm_message msg,
-                                       void * user_data) {
+static void receive_interpolation_results_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
+
+   UNUSED(comm);
 
    struct temp_search_data * search_data = (struct temp_search_data*)user_data;
    struct mapping_data_src * mapping_on_src =
@@ -439,9 +440,10 @@ static void pack_points_data_cell(
       }
 
    unsigned max_buffer_size =
-      yac_comm_pack_size(*num_points_to_send, COMM_INT, comm) +
-      ((*has_coordinates)?
-        (yac_comm_pack_size(3 * *num_points_to_send, COMM_DBLE, comm)):(0));
+      yac_comm_pack_size(*num_points_to_send, COMM_INT, comm);
+   if (*has_coordinates)
+      max_buffer_size +=
+         yac_comm_pack_size(3 * *num_points_to_send, COMM_DBLE, comm);
    *buffer = malloc(max_buffer_size);
    *buffer_size = 0;
 
@@ -485,9 +487,9 @@ static void pack_points_data_cell(
          if (*has_coordinates) {
 
             double temp_coord_buffer[3];
-            LLtoXYZ(yac_get_corner_x_coord(point_grid, local_id),
-                    yac_get_corner_y_coord(point_grid, local_id),
-                    temp_coord_buffer);
+            double x_coord = yac_get_corner_x_coord(point_grid, local_id);
+            double y_coord = yac_get_corner_y_coord(point_grid, local_id);
+            LLtoXYZ(x_coord, y_coord, temp_coord_buffer);
             yac_comm_pack(temp_coord_buffer, 3, COMM_DBLE, *buffer,
                           max_buffer_size, (int*)buffer_size, comm);
          }
@@ -621,10 +623,10 @@ static void pack_points_data_corner_edge(
 
                if (j > 0) local_ids[0] = local_ids[j];
 
-               for (size_t i = j + 1; i < num_local_ids; ++i)
-                  if ((local_ids[curr_pos] != local_ids[i]) &&
-                      (global_ranks[local_ids[i]] == (unsigned)-1))
-                     local_ids[++curr_pos] = local_ids[i];
+               for (size_t k = j + 1; k < num_local_ids; ++k)
+                  if ((local_ids[curr_pos] != local_ids[k]) &&
+                      (global_ranks[local_ids[k]] == (unsigned)-1))
+                     local_ids[++curr_pos] = local_ids[k];
 
                num_local_ids = curr_pos + 1;
 
@@ -636,15 +638,15 @@ static void pack_points_data_corner_edge(
       }
 
       max_buffer_size =
-        *buffer_size + yac_comm_pack_size((unsigned)num_local_ids, COMM_INT, comm) +
-        (has_coordinates_?(yac_comm_pack_size(3 * (unsigned)num_local_ids, COMM_DBLE,
-                                              comm)):(0));
+        *buffer_size + yac_comm_pack_size((unsigned)num_local_ids, COMM_INT, comm);
+      if (has_coordinates_)
+        max_buffer_size +=
+          yac_comm_pack_size(3 * (unsigned)num_local_ids, COMM_DBLE, comm);
 
       *buffer = realloc(*buffer, max_buffer_size);
 
-      int const * subdomain_global_ids;
-
-      subdomain_global_ids = yac_get_global_ids(domain, i, point_location);
+      int const * subdomain_global_ids =
+        yac_get_global_ids(domain, i, point_location);
 
       if (subdomain_global_ids == NULL)
          yac_internal_abort_message(
@@ -871,7 +873,7 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
         += ((links[i].tgt_index != links[i-1].tgt_index) |
             (links[i].subdomain_id != links[i-1].subdomain_id));
 
-    struct link_data *link_data = &mapping_on_tgt->link_data;
+    struct link_data * link_data = &mapping_on_tgt->link_data;
     link_data->num_links_per_point
       = calloc(num_linked_points, sizeof(*(link_data->num_links_per_point)));
     link_data->src_indices
@@ -976,15 +978,15 @@ generate_interpolation_data(struct temp_interp_data * temp_interp_data,
       for (unsigned i = temp_num_values + 1, j = temp_num_values;
            i < num_values; ++i) {
 
-        if (mapping_on_tgt->fixed.values[j] ==
-            mapping_on_tgt->fixed.values[i]) {
+        if (fabs(mapping_on_tgt->fixed.values[j] - 
+                 mapping_on_tgt->fixed.values[i]) > 0.0) {
 
+          ++j;
+        } else {
           mapping_on_tgt->fixed.num_values_per_subdomain[subdomain_idx]--;
           mapping_on_tgt->fixed.num_points_per_value[j] +=
             mapping_on_tgt->fixed.num_points_per_value[i];
           mapping_on_tgt->fixed.num_points_per_value[i] = 0;
-        } else {
-          ++j;
         }
       }
       for (unsigned i = temp_num_values; i < num_values; ++i) {
@@ -1303,10 +1305,10 @@ receive_interp_data_callback(struct communicator * comm,
  * receives the number of link messges per processes from the root of the source
  * component
  */
-static void
-scatter_interp_data_msg_count_callback(struct communicator * comm,
-                                       struct comm_message msg,
-                                       void * user_data) {
+static void scatter_interp_data_msg_count_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(comm);
 
   struct temp_interp_data * interp_data = (struct temp_interp_data *)user_data;
   unsigned num_interp_data_msgs_to_receive = *(unsigned*)(msg.buffer);
@@ -1450,7 +1452,7 @@ static void init_mapping_data(union mapping_data * mapping_on,
     mapping_on->tgt.recv.num_msgs = 0;
     mapping_on->tgt.recv.total_buffer_size = 0;
   }
-};
+}
 
 struct field_interpolation_gen *
 yac_new_field_interpolation_gen_tgt_mask_(
@@ -1488,13 +1490,17 @@ yac_new_field_interpolation_gen_tgt_mask_(
    interp_tgt->tags.interp_data = tags.interp_data;
    interp_tgt->put_get_tags.get = tags.exchange;
 
+   struct communicator * domain_comm =
+      yac_get_domain_comm(yac_get_local_domain(search));
+   char const * remote_component_name = yac_get_remote_component_name(search);
+   char const * local_component_name = yac_get_local_component_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
    interp_tgt->tgt_tags =
       yac_field_interpolation_generate_tgt_tag(
-         yac_get_domain_comm(yac_get_local_domain(search)),
-         yac_get_remote_component_name(search),
-         yac_get_local_component_name(search),
-         yac_get_remote_domain_name(search), yac_get_local_domain_name(search),
-         other_field_config_name, field_config_name);
+         domain_comm, remote_component_name, local_component_name,
+         remote_domain_name, local_domain_name, other_field_config_name,
+         field_config_name);
 
    unsigned comm_size = yac_get_comm_size(comm);
    unsigned comm_rank = yac_get_comm_rank(comm);
@@ -1552,14 +1558,15 @@ yac_new_field_interpolation_gen_tgt_mask(
       yac_internal_abort_message(
          "ERROR: no point set defined\n", __FILE__, __LINE__);
 
+   struct communicator * comm = yac_get_communicator(search);
+   char const * remote_component_name = yac_get_remote_component_name(search);
+   char const * local_component_name = yac_get_local_component_name(search);
+   char const * remote_domain_name = yac_get_remote_domain_name(search);
+   char const * local_domain_name = yac_get_local_domain_name(search);
    struct field_interpolation_tags tags =
       yac_field_interpolation_generate_tag(
-         yac_get_communicator(search),
-         yac_get_remote_component_name(search),
-         yac_get_local_component_name(search),
-         yac_get_remote_domain_name(search),
-         yac_get_local_domain_name(search),
-         other_field_config_name,
+         comm, remote_component_name, local_component_name,
+         remote_domain_name, local_domain_name, other_field_config_name,
          field_config_name);
 
    return
@@ -1674,13 +1681,17 @@ static void field_interpolation_gen_tgt_enddef(
    }
 }
 
-static void
-field_interpolation_tgt_put(struct field_interpolation * interpolation,
-                            double **** data, int collection_size) {
+static void field_interpolation_tgt_put(
+  struct field_interpolation * interpolation, double **** data,
+  int collection_size) {
 
-   yac_internal_abort_message(
-      "ERROR: put operation is not defined for a target field interpolation\n",
-      __FILE__, __LINE__);
+  UNUSED(interpolation);
+  UNUSED(data);
+  UNUSED(collection_size);
+
+  yac_internal_abort_message(
+     "ERROR: put operation is not defined for a target field interpolation\n",
+     __FILE__, __LINE__);
 }
 
 static void
@@ -1753,7 +1764,7 @@ field_interpolation_tgt_get_mapping_on_src(
          unsigned num_points_to_copy =
             recv_msgs[i].list_to.num_deps_per_element[j];
 
-         for (unsigned h = 0; h < collection_size; ++h)
+         for (int h = 0; h < collection_size; ++h)
             for (unsigned k = 0; k < num_points_to_copy; ++k)
                data[h][j][copy_points_to[k]] =
                   curr_recv_buffer[h*num_points_to_copy+copy_points_from[k]];
@@ -1835,7 +1846,7 @@ field_interpolation_tgt_get_mapping_on_tgt(
   unsigned * restrict num_points_per_value =
     mapping_on_tgt->fixed.num_points_per_value;
 
-  for (unsigned collection_idx = 0; collection_idx < collection_size;
+  for (int collection_idx = 0; collection_idx < collection_size;
        ++collection_idx) {
 
     for (unsigned subdomain_idx = 0, points_idx_link = 0, weight_idx = 0,
@@ -1853,7 +1864,7 @@ field_interpolation_tgt_get_mapping_on_tgt(
                   recv_buffer[src_indices[weight_idx].index +
                               src_indices[weight_idx].collection_offset *
                               (collection_size - 1) +
-                              collection_idx *
+                              (unsigned)collection_idx *
                               src_indices[weight_idx].collection_stride];
 
         data[collection_idx][subdomain_idx]
@@ -1877,6 +1888,9 @@ field_interpolation_tgt_get_mapping_on_tgt(
 static void
 field_interpolation_gen_tgt_add_weight_file_name
   (field_interpolation_gen interpolation_gen, char const * weight_file_name) {
+
+  UNUSED(interpolation_gen);
+  UNUSED(weight_file_name);
 
   yac_internal_abort_message(
     "ERROR: add_weight_file_name is not defined for a target field "
