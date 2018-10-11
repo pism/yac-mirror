@@ -1163,7 +1163,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
       yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
                     timelag, reduction_operation,
-                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+                    yac_get_start_datetime(), yac_get_end_datetime());
 
   } else {
 
@@ -1185,7 +1185,7 @@ void generate_transient(struct domain_pair_couple * domain_pair,
 
       yac_event_add(curr_transient->event_id, timestepPtr, periodPtr, time_unit,
                     timelag, reduction_operation,
-                    yac_get_start_datetime(), yac_get_end_datetime(), NULL );
+                    yac_get_start_datetime(), yac_get_end_datetime());
 
   };
 

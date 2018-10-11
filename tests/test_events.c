@@ -93,8 +93,7 @@ int main (void) {
   yac_event_add ( event_id[0], model_time_step_Ptr, coupling_time_step_Ptr,
 		  time_unit, lag, time_operation,
                   "1850-01-01T00:00:00",
-                  "1850-01-01T00:01:00",
-                  NULL );
+                  "1850-01-01T00:01:00");
 
   /* --------------- Second event ----------------- */
 
@@ -113,8 +112,7 @@ int main (void) {
   yac_event_add ( event_id[1], model_time_step_Ptr, coupling_time_step_Ptr,
                  time_unit, lag, time_operation,
                  "1850-01-01T00:00:00",
-                 "1850-01-01T06:00:00",
-                 NULL );
+                 "1850-01-01T06:00:00");
 
   /* --------------- Check what's inside ---------- */
 

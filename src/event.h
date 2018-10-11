@@ -108,7 +108,6 @@ void yac_event_init ( int * event_id );
   * @param[in]  time_operation      online processing of coupling fields /average/accumulate/instant
   * @param[in]  start_date          start date of the job
   * @param[in]  stop_date           end date of the job
-  * @param[in]  offset              offset to the start_date for starting the time axis
   */
 void yac_event_add ( int event_id,
                      void *model_time_step,
@@ -117,8 +116,7 @@ void yac_event_add ( int event_id,
                      int lag,
                      enum yac_reduction_type time_operation,
                      const char * start_date,
-                     const char * stop_date,
-                     const char * offset );
+                     const char * stop_date);
 
 /**
  * Delete an event

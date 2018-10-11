@@ -72,8 +72,7 @@ void yac_event_add ( int event_id,
                      int lag,
                      enum yac_reduction_type time_operation,
                      const char * startdate,
-                     const char * stopdate,
-                     const char * offset ) {
+                     const char * stopdate) {
 
   /* Get the event from the handle */
 
@@ -200,7 +199,7 @@ void yac_event_add ( int event_id,
      a restart event which has to be performed lag times delta(t) before
      the final date is reached. */
   if ( event->lag > 0 ) {
-    for ( int lag = 0; lag < event->lag; ++lag )
+    for ( int i = 0; i < event->lag; ++i )
       event->currentdate = addTimeDeltaToDateTime ( event->currentdate, event->model_time_step, event->currentdate );
 #ifdef YAC_VERBOSE_EVENT
     printf ("- model   time lag:  %d\n", event->lag );
