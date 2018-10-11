@@ -85,6 +85,7 @@ PROGRAM dummy_atmosphere
   print *, "YAC Version: ", TRIM(yac_fget_version())
 
   CALL yac_fget_localcomm ( local_comm, comp_id )
+  print *, 'Local Comm', local_comm
 
 #ifdef USE_MPI
   CALL mpi_comm_rank ( local_comm, rank, ierror )
@@ -291,8 +292,8 @@ PROGRAM dummy_atmosphere
   ENDDO
 
   !
-  ! Send fields to oceanid
-  ! --------------------
+  ! Send fields from atmosphere to ocean
+  ! ------------------------------------
 
   ! meridional wind stress
   buffer(:,1) = 10.1_wp

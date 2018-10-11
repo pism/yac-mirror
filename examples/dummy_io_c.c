@@ -20,7 +20,7 @@ int main () {
                                 "atmos_out2",
                                 "atmos_out3",
                                 "atmos_out4",
-								"ocean_out1",
+                                "ocean_out1",
                                 "ocean_out2",
                                 "ocean_out3",
                                 "ocean_out4"};
@@ -33,16 +33,14 @@ int main () {
   char * grid_name[] = { "ocean_grid",
                          "atmos_grid"};
 
-  int ierror;
-  int comp_id;
-
   const int nbr_subdomain_ids = NBR_SUBDOMAIN_IDS;
 
   const int nbr_cells = NBR_CELLS;
   const int nbr_vertices = NBR_VERTICES;
   int nbr_vertices_per_cell[NBR_CELLS];
 
-  int i;
+  int i, ierror;
+  int comp_id;
 
   int cell_point_ids[2];
   int cell_mask_ids[2];
@@ -79,6 +77,8 @@ int main () {
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
 
+  printf ( "YAC Version %s\n", yac_cget_version() );
+
   yac_cget_localcomm ( &local_comm, comp_id );
 
 #ifdef USE_MPI
@@ -96,10 +96,8 @@ int main () {
 
   for ( int igrid = 0; igrid < 2; igrid++ ) {
 
-     // Announce one subdomain (patch) to the coupler
-
-
     // Announce one subdomain (patch) to the coupler
+
     yac_cdef_subdomain ( comp_id, grid_name[igrid], &subdomain_id );
 
     subdomain_ids[0] = subdomain_id;

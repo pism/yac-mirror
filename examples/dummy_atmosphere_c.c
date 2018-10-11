@@ -17,7 +17,7 @@ int main () {
   const int no_of_fields = 14;
 
   const char * fieldName[] = { "surface_downward_eastward_stress",  // bundled field containing two components
-		                       "surface_downward_northward_stress", // bundled field containing two components
+                               "surface_downward_northward_stress", // bundled field containing two components
                                "surface_fresh_water_flux",          // bundled field containing three components
                                "surface_temperature",
                                "total_heat_flux",                   // bundled field containing four components
@@ -45,7 +45,6 @@ int main () {
 
   int i, info, ierror;
   int comp_id;
-  int comp_ids[1];
 
   int cell_point_ids[1];
   int cell_mask_ids[1];
@@ -83,7 +82,6 @@ int main () {
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
-  comp_ids[0] = comp_id;
 
   printf ( "YAC Version %s\n", yac_cget_version() );
 
@@ -100,6 +98,7 @@ int main () {
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   // Announce one subdomain (patch) to the coupler
+
   yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
 
   subdomain_ids[0] = subdomain_id;
@@ -122,7 +121,7 @@ int main () {
 
   */
 
-  buffer_lon[0] =  0.0; buffer_lat[0] =  1.1;
+  buffer_lon[0] =  0.0; buffer_lat[0] =  1.0;
   buffer_lon[1] = -1.0; buffer_lat[1] =  0.0;
   buffer_lon[2] =  1.0; buffer_lat[2] =  0.0;
   buffer_lon[3] =  0.0; buffer_lat[3] = -1.0;
@@ -173,6 +172,7 @@ int main () {
                             owner_local );
 
   // Connect subdomains
+
   yac_cconnect_subdomains ( comp_id,
                             nbr_subdomain_ids,
                             subdomain_ids,
@@ -202,7 +202,7 @@ int main () {
                      1,
                      &field_id[i] );
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_ocean" );
   MPI_Comm_size ( local_comm, &size );
@@ -248,8 +248,8 @@ int main () {
 
   yac_cget_field_ids ( nbr_fields, field_id );
 
-  // Send fields to ocean
-  // --------------------
+  // Send fields from atmosphere to ocean
+  // ------------------------------------
 
   {
     double *point_set_data[5];
@@ -298,7 +298,6 @@ int main () {
     for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
     for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
 
-
     yac_cput ( field_id[4], 4, collection_data, &info, &ierror );
 
     // ice temperatures and melt potential
@@ -311,7 +310,6 @@ int main () {
     yac_cput ( field_id[5], 4, collection_data, &info, &ierror );
   }
 
-  //
   // Receive fields from ocean
   // -------------------------
 

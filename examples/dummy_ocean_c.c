@@ -17,7 +17,7 @@ int main () {
   const int no_of_fields = 14;
 
   const char * fieldName[] = { "surface_downward_eastward_stress",  // bundled field containing two components
-  	                           "surface_downward_northward_stress", // bundled field containing two components
+                               "surface_downward_northward_stress", // bundled field containing two components
                                "surface_fresh_water_flux",          // bundled field containing three components
                                "surface_temperature",
                                "total_heat_flux",                   // bundled field containing four components
@@ -45,7 +45,6 @@ int main () {
 
   int i, info, ierror;
   int comp_id;
-  int comp_ids[1];
 
   int cell_point_ids[1];
   int cell_mask_ids[1];
@@ -83,7 +82,6 @@ int main () {
 
   // Inform the coupler about what we are
   yac_cdef_comp ( comp_name, &comp_id );
-  comp_ids[0] = comp_id;
 
   printf ( "YAC Version %s\n", yac_cget_version() );
 
@@ -100,6 +98,7 @@ int main () {
   printf (" %s rank %d : local size %d \n", comp_name, rank, size );
 
   // Announce one subdomain (patch) to the coupler
+
   yac_cdef_subdomain ( comp_id, grid_name, &subdomain_id );
 
   subdomain_ids[0] = subdomain_id;
@@ -203,11 +202,27 @@ int main () {
                      1,
                      &field_id[i] );
 
-  yac_csearch ( 1, comp_ids, no_of_fields, field_id, &ierror );
+  yac_csearch ( 1, &comp_id, no_of_fields, field_id, &ierror );
 
   yac_cget_pair_rootcomm ( &local_comm, comp_name, "dummy_atmosphere" );
   MPI_Comm_size ( local_comm, &size );
   printf (" %s rank %d : size of pair is %d \n", comp_name, rank, size );
+
+  // these queries can only be fulfilled once the search has been completed.
+
+  char * timestep_string;
+  timestep_string = (char *) calloc ( 132, sizeof(timestep_string));
+
+  for ( i = 0; i < no_of_fields; ++i ) {
+    yac_cget_model_timestep_id ( field_id[i], timestep_string );
+    printf ( "Field ID %d: model step %s \n", field_id[i], timestep_string);
+  }
+
+  for ( i = 0; i < no_of_fields; ++i ) {
+    yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
+    printf ( "Field Name %s: coupling step: %s \n", fieldName[i], timestep_string);
+  }
+  free (timestep_string);
 
   free ( field_id );
 
