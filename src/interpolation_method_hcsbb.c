@@ -376,12 +376,12 @@ static void generate_tag_string(char * buf,  size_t buffer_size,
                                 char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%d%d%d%s", tag_base_str,
+  ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%u%d%s", tag_base_str,
                      source_comp_name, target_comp_name, source_domain_name,
                      target_domain_name, stack_name, points_idx,
                      use_source_mask, unique_interpolation_method_id, tag_str);
 
-  if (ret_val < 0 || ret_val >= buffer_size)
+  if (ret_val < 0 || (size_t)ret_val >= buffer_size)
     yac_internal_abort_message(
       "ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
@@ -407,18 +407,18 @@ static void generate_interpolation_method_hcsbb_tag(
    char const * source_domain_name = yac_get_local_domain_name(search);
    char const * target_domain_name = yac_get_remote_domain_name(search);
 
-   unsigned max_tag_strlen;
+   unsigned max_tag_strlen = strlen(str_exchange_inital_results_a);
 
-   max_tag_strlen = strlen(str_exchange_inital_results_a);
-
-   unsigned max_str_buf_size =
-    max_tag_strlen + strlen(str_base_str) + strlen(source_comp_name) +
-    strlen(target_comp_name) + strlen(source_domain_name) +
-    strlen(target_domain_name) + strlen(stack_name) + 10 + 2 + 10 + 1;
-    // (+ 10) for points_idx
-    // (+ 2)  for mask handling
-    // (+ 10) for unique_method_id
-    // (+ 1)  for '\0'
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name);
+   max_str_buf_size += strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                                                             // (+ 2)  for mask handling
+                                                             // (+ 10) for unique_method_id
+                                                             // (+ 1)  for '\0'
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
@@ -722,14 +722,16 @@ struct interpolation_method * yac_new_interpolation_method_hcsbb_mask(
     char const * target_comp_name = yac_get_remote_component_name(search);
     char const * source_domain_name = yac_get_local_domain_name(search);
     char const * target_domain_name = yac_get_remote_domain_name(search);
-    size_t str_buf_size =
-      strlen(str_nnn_search) + strlen(str_base_str) +
-      strlen(source_comp_name) + strlen(target_comp_name) +
-      strlen(source_domain_name) + strlen(target_domain_name) +
-      strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
-                                            // (+ 2)  for mask handling
-                                            // (+ 10) for unique_method_id
-                                            // (+ 1)  for '\0'
+    size_t str_buf_size = strlen(str_nnn_search);
+    str_buf_size += strlen(str_base_str);
+    str_buf_size += strlen(source_comp_name);
+    str_buf_size += strlen(target_comp_name);
+    str_buf_size += strlen(source_domain_name);
+    str_buf_size += strlen(target_domain_name);
+    str_buf_size += strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+                                                          // (+ 2)  for mask handling
+                                                          // (+ 10) for unique_method_id
+                                                          // (+ 1)  for '\0'
 
     unique_hcsbb_string = malloc(str_buf_size);
     generate_tag_string(
@@ -1248,7 +1250,7 @@ static void init_basic_patch_data(
     }
 
     curr_tgt_point_data += num_edges;
-    struct triangle_interp_data * triangle_data = patch_data->triangles;
+    triangle_data = patch_data->triangles;
 
     for (size_t i = 0, j = 0; i < num_triangles; ++i) {
 
@@ -2263,13 +2265,13 @@ static void compute_triangle_coefficients(
     memcpy(curr_buffer, c_ijk->data, curr_n * sizeof(*curr_buffer)); \
     n += curr_n; \
     double factor = - bw[edge_idx] * b_g[edge_idx][b_idx] * bw_factor; \
-    for (size_t i = 0; i < curr_n; ++i) curr_buffer[i].weight *= factor; \
+    for (size_t i_ = 0; i_ < curr_n; ++i_) curr_buffer[i_].weight *= factor; \
   }
 #define MULT_COEFF(edge_idx) \
   { \
     double factor = 1.0 / (2.0 * bw[edge_idx] * b_g[edge_idx][edge_idx]); \
-    for (size_t i = 0; i < n; ++i) \
-      weight_vector_data_buffer[i].weight *= factor; \
+    for (size_t i_ = 0; i_ < n; ++i_) \
+      weight_vector_data_buffer[i_].weight *= factor; \
   }
 #define COMPACT_WEIGHTS(edge_idx) \
   { \
@@ -2447,14 +2449,14 @@ static void adjust_src_point_data(
       tmp_global_ids, (int)num_tmp_global_ids, orig_pos);
 
     // match the tmp_global_ids with the global_ids from the data_request
-    for (size_t i = 0, j = 0; i < num_tmp_global_ids; ++i) {
+    for (size_t j = 0, k = 0; j < num_tmp_global_ids; ++j) {
 
-      int curr_tmp_global_id = tmp_global_ids[i];
-      while (global_ids[j] < curr_tmp_global_id) ++j;
+      int curr_tmp_global_id = tmp_global_ids[j];
+      while (global_ids[k] < curr_tmp_global_id) ++k;
 
-      // at this points (global_ids[j] == tmp_global_ids[i])
+      // at this points (global_ids[k] == tmp_global_ids[j])
       // -> we store the position
-      tmp_global_ids[i] = (int)j;
+      tmp_global_ids[j] = (int)k;
     }
 
     // get results into original order
@@ -2695,7 +2697,8 @@ static int compare_result_points_distance(const void * a, const void * b) {
   double cos_angle_b = result_b->cos_angle;
 
   // bigger cos_angle -> small angle
-  if (cos_angle_a != cos_angle_b) return (cos_angle_a > cos_angle_b)?1:-1;
+  if (fabs(cos_angle_a - cos_angle_b) > 0.0)
+    return (cos_angle_a > cos_angle_b)?1:-1;
 
   return result_a->global_id - result_b->global_id;
 }
@@ -2813,8 +2816,8 @@ static void compute_gauss_nnn_patch(
       double distance_sum = 0.0;
       size_t j, k;
 
-      for (size_t j = 0; j < num_unique_result_points; ++j)
-        inv_distances[j] = 0.0;
+      for (size_t l = 0; l < num_unique_result_points; ++l)
+        inv_distances[l] = 0.0;
 
       // for all results of the current request point
       for (j = 0, k = 0; j < HCSBB_GAUSS_NNN; ++j) {
@@ -2840,13 +2843,13 @@ static void compute_gauss_nnn_patch(
       if (j == HCSBB_GAUSS_NNN) {
 
         distance_sum = 1.0 / distance_sum;
-        for (size_t j = 0; j < num_unique_result_points; ++j)
-          w_nnn[j][i] = inv_distances[j] * distance_sum;
+        for (size_t l = 0; l < num_unique_result_points; ++l)
+          w_nnn[l][i] = inv_distances[l] * distance_sum;
 
       } else {
 
-        for (size_t j = 0; j < num_unique_result_points; ++j)
-          w_nnn[j][i] = 0.0;
+        for (size_t l = 0; l < num_unique_result_points; ++l)
+          w_nnn[l][i] = 0.0;
         w_nnn[k][i] = 1.0;
       }
     }
@@ -3245,7 +3248,7 @@ static int compare_bnd_triangle_gid(void const * a, void const * b) {
   if (bnd_triangle_a == bnd_triangle_b) return 0;
 
   for (size_t i = 0; i < 9; ++i)
-    if (bnd_triangle_a[i] != bnd_triangle_b[i])
+    if (fabs(bnd_triangle_a[i] - bnd_triangle_b[i]) > 0.0)
       return (bnd_triangle_a[i] > bnd_triangle_b[i]) -
              (bnd_triangle_a[i] < bnd_triangle_b[i]);
 
@@ -3320,10 +3323,10 @@ static void nnn_finish_callback(
 
       // get coordinates of result points
       double coordinate_xyz[HCSBB_D_NNN][3];
-      for (size_t i = 0; i < HCSBB_D_NNN; ++i) {
-        coordinate_xyz[i][0] = curr_request_point->results[i].coordinate_xyz[0];
-        coordinate_xyz[i][1] = curr_request_point->results[i].coordinate_xyz[1];
-        coordinate_xyz[i][2] = curr_request_point->results[i].coordinate_xyz[2];
+      for (size_t j = 0; j < HCSBB_D_NNN; ++j) {
+        coordinate_xyz[j][0] = curr_request_point->results[j].coordinate_xyz[0];
+        coordinate_xyz[j][1] = curr_request_point->results[j].coordinate_xyz[1];
+        coordinate_xyz[j][2] = curr_request_point->results[j].coordinate_xyz[2];
       }
 
       // compute bounding triangle for current result points
@@ -3575,15 +3578,15 @@ static void check_src_point_cell(
       yac_quicksort_index(&(curr_global_ids[0]), 3, (int*)&(local_ids[0]));
 
       double triangle_vertices[3][3];
-      LLtoXYZ(yac_get_corner_x_coord(point_grid, local_ids[0]),
-              yac_get_corner_y_coord(point_grid, local_ids[0]),
-              &(triangle_vertices[0][0]));
-      LLtoXYZ(yac_get_corner_x_coord(point_grid, local_ids[1]),
-              yac_get_corner_y_coord(point_grid, local_ids[1]),
-              &(triangle_vertices[1][0]));
-      LLtoXYZ(yac_get_corner_x_coord(point_grid, local_ids[2]),
-              yac_get_corner_y_coord(point_grid, local_ids[2]),
-              &(triangle_vertices[2][0]));
+      double x_coord[3] = {yac_get_corner_x_coord(point_grid, local_ids[0]),
+                           yac_get_corner_x_coord(point_grid, local_ids[1]),
+                           yac_get_corner_x_coord(point_grid, local_ids[2])};
+      double y_coord[3] = {yac_get_corner_y_coord(point_grid, local_ids[0]),
+                           yac_get_corner_y_coord(point_grid, local_ids[1]),
+                           yac_get_corner_y_coord(point_grid, local_ids[2])};
+      LLtoXYZ(x_coord[0], y_coord[0], &(triangle_vertices[0][0]));
+      LLtoXYZ(x_coord[1], y_coord[1], &(triangle_vertices[1][0]));
+      LLtoXYZ(x_coord[2], y_coord[2], &(triangle_vertices[2][0]));
 
       double sb_coords[3] = {
         tgt_point_data->coordinate_xyz[0],
@@ -3676,7 +3679,7 @@ static void do_search_interpolation_method_hcsbb(
       method_hcsbb->masks[subdomain_idx][method_hcsbb->points_idx]->mask:NULL;
     struct grid * point_grid = yac_get_point_grid(points);
     enum yac_location src_location = method_hcsbb->src_location;
-    int const * global_ids =
+    int const * subdomain_global_ids =
       yac_get_global_ids(domain, (unsigned)subdomain_idx, src_location);
 
     struct dep_list tgt_to_src_point_cell;
@@ -3698,8 +3701,9 @@ static void do_search_interpolation_method_hcsbb(
       for (size_t j = 0; j < num_src_point_cell_ids; ++j) {
 
         check_src_point_cell(
-          curr_tgt_point_data, point_grid, global_ids, src_point_cell_ids[j],
-          (unsigned)subdomain_idx, &tmp_buffer, &tmp_buffer_size);
+          curr_tgt_point_data, point_grid, subdomain_global_ids,
+          src_point_cell_ids[j], (unsigned)subdomain_idx, &tmp_buffer,
+          &tmp_buffer_size);
 
         // if some matching source points were found
         if (curr_tgt_point_data->status_flag == LOCAL) {
