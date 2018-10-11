@@ -323,18 +323,16 @@ void generate_global_search_tags(struct global_search_tags * tags,
    char const * str_global_search_ranks_domain_header      = "domain ranks header";
    char const * str_global_search_ranks_domain             = "domain ranks";
 
-   unsigned max_tag_strlen;
-
-   max_tag_strlen = strlen(str_global_search_multi_match_cells_header);
+   unsigned max_tag_strlen = strlen(str_global_search_multi_match_cells_header);
 
    char const * str_global_search = "global search";
 
-   unsigned max_str_buf_size;
-
-   max_str_buf_size =
-    max_tag_strlen + 2 * MAX(strlen(domain_a_name), strlen(domain_b_name)) +
-    2 * MAX(strlen(comp_a_name), strlen(comp_b_name)) +
-    strlen(str_global_search) + 1;
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(domain_a_name);
+   max_str_buf_size += strlen(domain_b_name);
+   max_str_buf_size += strlen(comp_a_name);
+   max_str_buf_size += strlen(comp_b_name);
+   max_str_buf_size += strlen(str_global_search) + 1;
 
    char * unique_generator_string = malloc(max_str_buf_size);
 
@@ -528,18 +526,18 @@ static void generate_global_search_domain_tags(
    char const * str_global_search_bcast_num_overlapping_ranks     = "bcast num overlapping ranks";
    char const * str_global_search_allgather_num_subdomains        = "allgather num subdomains";
 
-   unsigned max_tag_strlen;
-
-   max_tag_strlen = strlen(str_global_search_allgather_num_overlapping_ranks);
+   unsigned max_tag_strlen =
+      strlen(str_global_search_allgather_num_overlapping_ranks);
 
    char const * str_global_search = "global search";
 
-   unsigned max_str_buf_size;
+   unsigned max_str_buf_size = max_tag_strlen;
 
-   max_str_buf_size =
-    max_tag_strlen + 2 * MAX(strlen(domain_a_name), strlen(domain_b_name)) +
-    2 * MAX(strlen(comp_a_name), strlen(comp_b_name)) +
-    strlen(str_global_search) + 1;
+   max_str_buf_size += strlen(domain_a_name);
+   max_str_buf_size += strlen(domain_b_name);
+   max_str_buf_size += strlen(comp_a_name);
+   max_str_buf_size += strlen(comp_b_name);
+   max_str_buf_size += strlen(str_global_search) + 1;
 
    char * unique_generator_string = malloc(max_str_buf_size);
 
@@ -639,11 +637,12 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
    if (search->num_overlapping_src_processes == 1)
       return;
 
-   int * curr_global_tgt_id_per_rank = calloc(search->num_overlapping_src_processes,
-                                              sizeof(*curr_global_tgt_id_per_rank));
+   unsigned * curr_global_tgt_id_per_rank =
+      calloc(search->num_overlapping_src_processes,
+      sizeof(*curr_global_tgt_id_per_rank));
 
    int smallest_idx[2];
-   int * other_src_ranks =
+   unsigned * other_src_ranks =
       malloc(search->num_overlapping_src_processes * sizeof(*other_src_ranks));
    int * pack_buffer_per_rank_array_size =
       calloc(search->num_overlapping_src_processes,
@@ -713,7 +712,7 @@ void pack_multi_overlap_cells(struct global_search * search, int ** pack_buffer_
          int num_other_src_ranks = 0;
 
          // how many ranks with the same global_tgt_id are there
-         for (int i = 0; i < search->num_overlapping_src_processes; ++i)
+         for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
             if ((curr_global_tgt_id_per_rank[i] <
                  search->tgt_search_results[i].num_global_tgt_ids) &&
                 (search->tgt_search_results[i].global_tgt_ids[curr_global_tgt_id_per_rank[i]] ==
@@ -772,7 +771,7 @@ static void return_multi_match_cells(struct global_search * search) {
 
    pack_multi_overlap_cells(search, pack_buffer_per_rank, pack_size_per_rank);
 
-   for (int i = 0; i < search->num_overlapping_src_processes; ++i) {
+   for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i) {
 
       // send to source
       if (pack_size_per_rank[i] != 0)
@@ -785,7 +784,7 @@ static void return_multi_match_cells(struct global_search * search) {
                      search->comm);
    }
 
-   for (int i = 0; i < search->num_overlapping_src_processes; ++i)
+   for (unsigned i = 0; i < search->num_overlapping_src_processes; ++i)
       free(pack_buffer_per_rank[i]);
    free(pack_size_per_rank);
    free(pack_buffer_per_rank);
@@ -816,8 +815,7 @@ static void set_source_search_results(
 
 static void add_source_search_results (
    struct source_search_results * results,
-   struct intermediate_source_search_results * temp_results,
-   unsigned num_subdomains) {
+   struct intermediate_source_search_results * temp_results) {
 
    unsigned temp =
       results->num_overlapping_src_cells_per_subdomain[
@@ -907,8 +905,7 @@ finalise_src_search_results(
 
       if (curr_intermediate_src_search_results->global_id == prev_global_id)
          add_source_search_results(curr_search_results,
-                                   curr_intermediate_src_search_results,
-                                   num_subdomains);
+                                   curr_intermediate_src_search_results);
       else {
          curr_search_results++;
          search->num_src_search_results++;
@@ -1048,6 +1045,8 @@ static
 void global_search_receive_results_cont_callback(
    struct communicator * comm, struct comm_message msg, void * user_data) {
 
+   UNUSED(comm);
+
    struct intermediate_global_search_data * search_data =
       (struct intermediate_global_search_data *)user_data;
    struct global_search * search = search_data->search;
@@ -1128,12 +1127,14 @@ static
 void global_search_receive_multi_match_tgt_cells_cont_callback(
    struct communicator * comm, struct comm_message msg, void * user_data) {
 
+   UNUSED(comm);
+
    struct intermediate_global_search_data * search_data =
       (struct intermediate_global_search_data *)user_data;
 
    int * recv_buffer = msg.buffer;
 
-   int i = 0;
+   unsigned i = 0;
 
    while (i < msg.count) {
 
@@ -1439,9 +1440,11 @@ void unpack_extents(double * buf, struct bounding_circle * extents,
    }
 }
 
-static
-void global_search_scatterv_overlapping_ranks_callback
-   (struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+static void global_search_scatterv_overlapping_ranks_callback
+  (struct communicator * domain_comm, struct comm_message msg,
+   void * user_data) {
+
+  UNUSED(domain_comm);
 
   struct intermediate_global_search_data * search_data =
     (struct intermediate_global_search_data*)user_data;
@@ -1469,7 +1472,9 @@ void global_search_scatterv_overlapping_ranks_callback
 
 static
 void global_search_recv_overlapping_ranks_callback
-   (struct communicator * comm, struct comm_message msg, void * user_data) {
+  (struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(comm);
 
   struct temp_recv_overlapping_ranks_data * temp_data =
     (struct temp_recv_overlapping_ranks_data *)user_data;
@@ -1555,9 +1560,10 @@ void global_search_receive_num_overlapping_ranks_callback
                          MSG_PRIO_HIGH);
 }
 
-static
-void global_search_gatherv_overlapping_ranks_callback(
+static void global_search_gatherv_overlapping_ranks_callback(
   struct communicator * domain_comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(domain_comm);
 
   struct intermediate_global_search_data * search_data =
     (struct intermediate_global_search_data *)user_data;
@@ -1704,7 +1710,8 @@ void global_search_bcast_extents_cont_callback(
       num_target_requests++;
 
       unsigned buffer_size =
-        yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm) +
+        yac_comm_pack_size(send_buffer_dble_size, COMM_DBLE, comm);
+      buffer_size +=
         yac_comm_pack_size(send_buffer_int_size, COMM_INT, comm);
       char * buffer = malloc(buffer_size);
 
@@ -1713,7 +1720,7 @@ void global_search_bcast_extents_cont_callback(
       yac_comm_bsend(cell_data_header, 4, COMM_UINT, remote_rank,
                      search->tags.global_search_send_grid_data_header, comm);
 
-      int position = 0;
+      position = 0;
 
       yac_comm_pack(send_buffer_dble, send_buffer_dble_size, COMM_DBLE,
                     buffer, buffer_size, &position, comm);
@@ -1761,6 +1768,8 @@ void global_search_bcast_extents_cont_callback(
 static
 void global_search_receive_extents_cont_callback(
   struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(comm);
 
   struct intermediate_global_search_data * search_data =
      (struct intermediate_global_search_data *)user_data;
@@ -1832,10 +1841,10 @@ void global_search_gather_extents(struct communicator * domain_comm,
   for (unsigned i = 0; i < domain_comm_size; ++i)
     total_extent_buffer_size += search_data->extent_buffer_sizes[i];
 
-  unsigned send_buffer_size = yac_comm_pack_size(domain_comm_size, COMM_UINT,
-                                                 comm) +
-                              yac_comm_pack_size(total_extent_buffer_size,
-                                                 COMM_DBLE, comm);
+  unsigned send_buffer_size =
+    yac_comm_pack_size(domain_comm_size, COMM_UINT, comm);
+  send_buffer_size +=
+    yac_comm_pack_size(total_extent_buffer_size, COMM_DBLE, comm);
 
   void * send_buffer = malloc(send_buffer_size);
   int position = 0;
@@ -1966,14 +1975,6 @@ void global_search_allgather_num_subdomains
 }
 
 static
-void global_search_receive_domain_ranks_dummy_cont(struct communicator * comm,
-                                                   struct comm_message msg,
-                                                   void * user_data) {
-
-   return;
-}
-
-static
 void global_search_receive_domain_ranks_dummy(struct communicator * comm,
                                               struct comm_message msg,
                                               void * user_data) {
@@ -1984,9 +1985,7 @@ void global_search_receive_domain_ranks_dummy(struct communicator * comm,
 
    yac_comm_recv_callback(search->local_domain_size, COMM_UINT, msg.src_rank,
                           search->tags.global_search_send_domain_ranks, comm,
-                          user_data,
-                          global_search_receive_domain_ranks_dummy_cont, NULL,
-                          MSG_PRIO_HIGH);
+                          user_data, NULL, NULL, MSG_PRIO_HIGH);
 }
 
 static
@@ -2160,7 +2159,7 @@ void global_search_receive_remote_domain_ranks
                           MSG_PRIO_HIGH);
 }
 
-struct global_search *
+static struct global_search *
 yac_global_search_new_(struct domain * local_domain,
                        char const * remote_domain_name,
                        struct global_search_tags tags,
