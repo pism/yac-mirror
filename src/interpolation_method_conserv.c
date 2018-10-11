@@ -325,13 +325,14 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%d%s", tag_base_str,
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%u%s", tag_base_str,
                        source_comp_name, target_comp_name, source_domain_name,
                        target_domain_name, stack_name, points_idx,
                        unique_interpolation_method_id, order, enforced_conserv,
-                       partial_coverage, normalisation, use_source_mask, tag_str);
+                       partial_coverage, (int)normalisation, use_source_mask,
+                       tag_str);
 
-  if ( ret_val < 0 || ret_val >= buffer_size )
+  if ( ret_val < 0 || (size_t)ret_val >= buffer_size )
     yac_internal_abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
 }
 
@@ -361,26 +362,22 @@ generate_interpolation_method_conserv_tag ( struct interpolation_method_conserv 
   char const * source_domain_name = yac_get_local_domain_name(search);
   char const * target_domain_name = yac_get_remote_domain_name(search);
 
-  unsigned max_tag_strlen;
+  unsigned max_tag_strlen = strlen(str_alltoallv_uncertain_tgt);
 
-  max_tag_strlen = strlen(str_alltoallv_uncertain_tgt);
-
-  unsigned max_str_buf_size;
-
-  max_str_buf_size = max_tag_strlen +
-                     strlen(str_base_str) +
-                     strlen(source_comp_name) +
-                     strlen(target_comp_name) +
-                     strlen(source_domain_name) +
-                     strlen(target_domain_name) +
-                     strlen(stack_name) + 10 // for points_idx
-                                        + 10 // for unique_method_id
-                                        + 1  // for order
-                                        + 1  // for enforced_conserv (boolean)
-                                        + 1  // for partial_cov (boolean)
-                                        + 10 // for normalisation
-                                        + 10 // for use_source_mask
-                                        + 1; //  for '\0'
+  unsigned max_str_buf_size = max_tag_strlen;
+  max_str_buf_size += strlen(str_base_str);
+  max_str_buf_size += strlen(source_comp_name);
+  max_str_buf_size += strlen(target_comp_name);
+  max_str_buf_size += strlen(source_domain_name);
+  max_str_buf_size += strlen(target_domain_name);
+  max_str_buf_size += strlen(stack_name) + 10 // for points_idx
+                                         + 10 // for unique_method_id
+                                         + 1  // for order
+                                         + 1  // for enforced_conserv (boolean)
+                                         + 1  // for partial_cov (boolean)
+                                         + 10 // for normalisation
+                                         + 10 // for use_source_mask
+                                         + 1; //  for '\0'
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string ( unique_generator_string, max_str_buf_size, str_base_str,
@@ -1006,7 +1003,7 @@ static void get_src_indices_1st_order(
   unsigned (**src_indices)[3], unsigned ** num_src_per_tgt, double ** weights,
   int comm_rank, unsigned num_interpolated_cells,
   struct weight_provenance * weight_provenance, int * remote_global_ids,
-  unsigned num_remote_global_ids, unsigned points_idx) {
+  unsigned points_idx) {
 
   size_t max_num_total_weights = 0;
   for (unsigned n = 0; n < num_interpolated_cells; ++n )
@@ -1034,7 +1031,7 @@ static void get_src_indices_1st_order(
 
       struct overlap * curr_overlap = overlaps + i;
 
-      if ((curr_overlap->weight != 0.0) &&
+      if ((fabs(curr_overlap->weight) > 1.e-16) &&
           (curr_overlap->rank != comm_rank)) num_remote_overlaps++;
     }
   }
@@ -1056,7 +1053,7 @@ static void get_src_indices_1st_order(
 
       struct overlap * curr_overlap = overlaps + i;
 
-      if (curr_overlap->weight == 0.0) continue;
+      if (fabs(curr_overlap->weight) < 1.e-16) continue;
 
       if (curr_overlap->rank != comm_rank ) {
 
@@ -1105,8 +1102,8 @@ static void get_src_indices_2nd_order(
   unsigned (**src_indices)[3], unsigned ** num_src_per_tgt, double ** weights,
   unsigned num_interpolated_cells, struct weight_provenance * weight_provenance,
   struct weight_vector_3d ** src_cell_gradients, int * remote_global_ids,
-  unsigned num_remote_global_ids, struct remote_cell * remote_cells,
-  unsigned points_idx, struct domain * domain) {
+  struct remote_cell * remote_cells, unsigned points_idx,
+  struct domain * domain) {
 
   size_t max_num_total_weights = 0;
   size_t max_num_weights = 0;
@@ -1161,7 +1158,7 @@ static void get_src_indices_2nd_order(
 
       struct overlap * curr_overlap = overlaps + i;
 
-      if (curr_overlap->weight == 0.0) continue;
+      if (fabs(curr_overlap->weight) < 1.e-16) continue;
 
       size_t num_weights =
         get_2nd_order_weights(curr_overlap, weight_buffer+weight_buffer_offset,
@@ -1269,7 +1266,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
       get_src_indices_1st_order(&src_indices, &num_src_per_tgt, &weights,
                                 comm_rank, *(data->num_interpolated_cells),
                                 weight_provenance, remote_global_ids,
-                                num_remote_global_ids, points_idx);
+                                points_idx);
       break;
     case(2): {
       struct remote_cell * remote_cells;
@@ -1279,8 +1276,7 @@ generate_interpolation_plan_conserv ( struct search_data_conserv * data,
       get_src_indices_2nd_order(&src_indices, &num_src_per_tgt, &weights,
                                 *(data->num_interpolated_cells),
                                 weight_provenance, data->src_cell_gradients,
-                                remote_global_ids, num_remote_global_ids,
-                                remote_cells, points_idx,
+                                remote_global_ids, remote_cells, points_idx,
                                 method_conserv->domain);
       break;
     }
@@ -1453,9 +1449,8 @@ compare_remote_overlap_cell_idx(const void * a, const void * b) {
 }
 
 static void set_local_ids_in_remote_overlaps(
-  int * remote_global_ids, size_t num_remote_global_ids,
-  struct remote_overlap * remote_overlaps, size_t num_remote_overlaps,
-  struct weight_provenance * weight_provenance) {
+  int * remote_global_ids, struct remote_overlap * remote_overlaps,
+  size_t num_remote_overlaps, struct weight_provenance * weight_provenance) {
 
   // translate global_ids to local_ids
   for (size_t i = 0, j = 0; i < num_remote_overlaps; ++i) {
@@ -1603,7 +1598,7 @@ static void set_local_ids_in_remote_cells(
       matching_ids_idx, &num_matching_ids, local_ids, 0);
 
     size_t k = 0;
-    for (unsigned j = 0; j < num_matching_ids; ++j) {
+    for (j = 0; j < num_matching_ids; ++j) {
       int curr_global_id = global_ids[matching_ids_idx[j]];
       while (remote_cells[k].global_id < curr_global_id) ++k;
       remote_cells[k].subdomain_id = i;
@@ -1732,7 +1727,7 @@ do_search_final_conserv ( struct search_data_conserv * data ) {
         remote_global_ids, num_remote_global_ids);
       // update local ids of all remote overlaps
       set_local_ids_in_remote_overlaps(
-        remote_global_ids, num_remote_global_ids, remote_overlaps,
+        remote_global_ids, remote_overlaps,
         num_remote_overlaps, data->weight_provenance);
       weight_vector_data_3d_buffer =
         data->remote_src_cell_gradients->weight_vector_data_3d_buffer;
@@ -1974,7 +1969,6 @@ static void compact_remote_gradients(
 
   {
     size_t new_num_remote_cells_;
-    int prev_global_id;
 
     if (new_num_remote_cells > 0) {
       new_num_remote_cells_ = 1;
@@ -2040,7 +2034,6 @@ static void compute_remote_overlap_local_id(
 
   set_local_ids_in_remote_overlaps(
     remote_src_cell_gradients->global_src_cell_ids,
-    remote_src_cell_gradients->num_gradients,
     remote_overlaps, num_remote_overlaps, weight_provenance);
 
   free(remote_overlaps);
@@ -2103,13 +2096,14 @@ do_search_interpolation_method_conserv_continue_2(
       for (int m = 0; m < weight_provenance[n].nbr_servant_ranks; ++m)
         send_rank_to_msg_idx[weight_provenance[n].servant_ranks[m]] = 1;
 
-  unsigned num_sends = 0;
   // count number of sends
+  unsigned num_sends = 0;
   for (unsigned i = 0; i < comm_size; ++i)
     if (send_rank_to_msg_idx[i]) ++num_sends;
 
   unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
-  for (unsigned i = 0, num_sends = 0; i < comm_size; ++i) {
+  num_sends = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
     unsigned tmp = send_rank_to_msg_idx[i];
     send_rank_to_msg_idx[i] = (int)num_sends;
     if (tmp) {
@@ -2844,9 +2838,9 @@ static void init_weight_provenance_data(
       for (size_t j = 0; j < num_grid_cells; ++j) {
 
         // if we have not computed a centroid for the current source cell
-        if ((curr_src_cell_centroids[j][0] == 0.0) &&
-            (curr_src_cell_centroids[j][1] == 0.0) &&
-            (curr_src_cell_centroids[j][2] == 0.0)) continue;
+        if ((curr_src_cell_centroids[j][0] < 0.5) &&
+            (curr_src_cell_centroids[j][1] < 0.5) &&
+            (curr_src_cell_centroids[j][2] < 0.5)) continue;
 
         size_t num_cell_edge_neighs = (size_t)yac_get_num_cell_corners(grid, j);
 
@@ -2897,9 +2891,9 @@ static void init_weight_provenance_data(
         size_t num_cell_edge_neighs = (size_t)yac_get_num_cell_corners(grid, j);
 
         // if we have not computed a centroid for the current source cell
-        if ((curr_src_cell_centroids[j][0] == 0.0) &&
-            (curr_src_cell_centroids[j][1] == 0.0) &&
-            (curr_src_cell_centroids[j][2] == 0.0)) continue;
+        if ((curr_src_cell_centroids[j][0] < 0.5) &&
+            (curr_src_cell_centroids[j][1] < 0.5) &&
+            (curr_src_cell_centroids[j][2] < 0.5)) continue;
 
         // get all source cells that have a shared edge with the current cell.
         // if we do not have enough neighbours, we cannot compute the gradient
@@ -2944,12 +2938,12 @@ static void init_weight_provenance_data(
         // orthogonalise_weight_vector
         // M = I_3 - C_i * C_i^-1
         double M[3][3];
-        for (size_t i = 0; i < 3; ++i)
-          for (size_t j = 0; j < 3; ++j)
-            M[i][j] = - centroid_triangle.coordinates_xyz[i] *
-                        centroid_triangle.coordinates_xyz[j];
-        for (size_t i = 0; i < 3; ++i)
-          M[i][i] += 1.0;
+        for (size_t k = 0; k < 3; ++k)
+          for (size_t l = 0; l < 3; ++l)
+            M[k][l] = - centroid_triangle.coordinates_xyz[k] *
+                        centroid_triangle.coordinates_xyz[l];
+        for (size_t k = 0; k < 3; ++k)
+          M[k][k] += 1.0;
 
         // We split the cell that is comprised of the barycenters of the edge
         // neigbours into triangles, which has the centroid of the current cell
@@ -3114,7 +3108,8 @@ do_search_interpolation_method_conserv_continue(
   free(recv_rank_flag_list);
 
   unsigned * send_rank_list = malloc(num_sends * sizeof(*send_rank_list));
-  for (unsigned i = 0, num_sends = 0; i < comm_size; ++i) {
+  num_sends = 0;
+  for (unsigned i = 0; i < comm_size; ++i) {
     unsigned tmp = send_rank_to_msg_idx[i];
     send_rank_to_msg_idx[i] = num_sends;
     if (tmp) {
@@ -3170,8 +3165,10 @@ do_search_interpolation_method_conserv_continue(
         int nbr_overlaps = (int)(weight_provenance[n].nbr_overlaps);
 
         curr_send_msg->buffer_size +=
-          yac_comm_pack_size(2, COMM_INT, comm) +
-          yac_comm_pack_size(nbr_overlaps, COMM_INT, comm) +
+          yac_comm_pack_size(2, COMM_INT, comm);
+        curr_send_msg->buffer_size +=
+          yac_comm_pack_size(nbr_overlaps, COMM_INT, comm);
+        curr_send_msg->buffer_size +=
           yac_comm_pack_size(nbr_overlaps, COMM_DBLE, comm);
       }
     }
@@ -3256,10 +3253,14 @@ do_search_interpolation_method_conserv_continue(
           size_t n = src_cell_gradients_per_send[i][j].weight_vector->n;
           num_src_cell_gradient_weights_per_send[i] += n;
           send_msg[i].buffer_size +=
-            yac_comm_pack_size(1, COMM_INT, comm) + // global_id
-            yac_comm_pack_size(1, COMM_SIZE_T, comm) + // n
-            n * yac_comm_pack_size(1, COMM_INT, comm) + // weight global_id
-            n * yac_comm_pack_size(1, COMM_UINT, comm) + // rank
+            yac_comm_pack_size(1, COMM_INT, comm); // global_id
+          send_msg[i].buffer_size +=
+            yac_comm_pack_size(1, COMM_SIZE_T, comm); // n
+          send_msg[i].buffer_size +=
+            n * yac_comm_pack_size(1, COMM_INT, comm); // weight global_id
+          send_msg[i].buffer_size +=
+            n * yac_comm_pack_size(1, COMM_UINT, comm); // rank
+          send_msg[i].buffer_size +=
             n * yac_comm_pack_size(3, COMM_DBLE, comm); // weights
         }
       }
@@ -3346,7 +3347,7 @@ do_search_interpolation_method_conserv_continue(
 
           for (size_t k = 0; k < n; ++k) {
 
-            int global_id =
+            global_id =
               subdomain_global_ids[curr_src_cell_gradient->data[k].id.local];
             unsigned rank =
               global_ranks[curr_src_cell_gradient->data[k].id.local];
@@ -3557,7 +3558,7 @@ static void alltoallv_uncertain_tgt_callback(
 
   // determine the master rank
   int prev_global_id;
-  int prev_master_rank;
+  int prev_master_rank = -1;
   if (num_received_tgt > 0) prev_global_id = tgt_points[0].global_id - 1;
 
   for (unsigned i = 0, j = 0; i < num_received_tgt; ++i) {
