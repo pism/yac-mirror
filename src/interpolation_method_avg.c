@@ -116,13 +116,13 @@ static void generate_tag_string(char * buf, size_t buffer_size,
                                 char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%d%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%d%u%d%s", tag_base_str,
                       source_comp_name, target_comp_name, source_domain_name,
                       target_domain_name, stack_name, points_idx,
                       distance_weighted, unique_interpolation_method_id,
                       tag_str);
 
-   if (ret_val < 0 || ret_val >= buffer_size)
+   if (ret_val < 0 || (size_t)ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation",
                                  __FILE__, __LINE__);
 }
@@ -150,21 +150,18 @@ generate_interpolation_method_avg_tag(struct interpolation_method_avg * method,
    char const * source_domain_name = yac_get_local_domain_name(search);
    char const * target_domain_name = yac_get_remote_domain_name(search);
 
-   unsigned max_tag_strlen;
+   unsigned max_tag_strlen = strlen(str_global_id_exchange_a);
 
-   max_tag_strlen = strlen(str_global_id_exchange_a);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(source_comp_name) +
-                      strlen(target_comp_name) +
-                      strlen(source_domain_name) +
-                      strlen(target_domain_name) +
-                      strlen(stack_name) + 10 + 10 + 1; // (+ 10) for points_idx
-                                                        // (+ 10) for distance_weighted
-                                                        // (+ 10) for unique_method_id
-                                                        // (+ 1)  for '\0'
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name);
+   max_str_buf_size += strlen(stack_name) + 10 + 10 + 1; // (+ 10) for points_idx
+                                                         // (+ 10) for distance_weighted
+                                                         // (+ 10) for unique_method_id
+                                                         // (+ 1)  for '\0'
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str, source_comp_name,
@@ -310,9 +307,9 @@ insertion_sort_int(int element, int * a, unsigned * curr_length) {
   * that the points specified in the put_to_front array are at the
   * beginning of the three arrays
   */
-static void
-reorder_points(int * global_ids, double (*coordinates_xyz)[3], int * put_to_front,
-               unsigned num_points, unsigned num_points_to_front) {
+static void reorder_points(
+  int * global_ids, double (*coordinates_xyz)[3], int * put_to_front,
+  unsigned num_points_to_front) {
 
    unsigned i, j;
 
@@ -406,7 +403,7 @@ remove_points (unsigned num_points_to_be_removed, int * global_ids_to_be_removed
 
       for (unsigned i = 0; i < new_num_points; ++i) {
 
-        int idx = remaining_points[i];
+        unsigned idx = (unsigned)(remaining_points[i]);
 
         if (i != idx) {
 
@@ -646,7 +643,6 @@ get_subdomain_indices(int * other_subdomain_points, unsigned num_other_subdomain
  *                                              other_subdomain_points
  * @param[in]  other_subdomain_points_local_ids local ids of the points listed in
  *                                              other_subdomain_points
- * @param[in]  num_other_subdomain_points       number of points in other_subdomain_points
  */
 static struct interpolation_plan_element *
 generate_interpolation_plan_avg(struct search_data_avg * data,
@@ -654,8 +650,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
                                 unsigned num_remote_points,
                                 int * other_subdomain_points,
                                 unsigned * other_subdomain_indices,
-                                unsigned * other_subdomain_points_local_ids,
-                                unsigned num_other_subdomain_points) {
+                                unsigned * other_subdomain_points_local_ids) {
 
    if (*(data->num_interpolated_points) == 0) return NULL;
 
@@ -746,9 +741,9 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
              // get the source vertex coordinates
              double source_xyz[3];
-             LLtoXYZ(yac_get_corner_x_coord(src_grid, src_points[k]),
-                     yac_get_corner_y_coord(src_grid, src_points[k]),
-                     source_xyz);
+             double source_x = yac_get_corner_x_coord(src_grid, src_points[k]);
+             double source_y = yac_get_corner_y_coord(src_grid, src_points[k]);
+             LLtoXYZ(source_x, source_y, source_xyz);
 
              // get the distance and use it as an equivalent for weight
 
@@ -784,7 +779,7 @@ generate_interpolation_plan_avg(struct search_data_avg * data,
 
                // special case: source and target at same location
 
-               for ( int jj = 0; jj < num_src_per_tgt[i]; ++jj )
+               for ( unsigned jj = 0; jj < num_src_per_tgt[i]; ++jj )
                  weights[num_src_indices+jj] = 0.0;
 
                weights[num_src_indices+k] = 1.0;
@@ -900,8 +895,7 @@ do_search_continue_avg(void * user_data,
                                                          num_remote_points,
                                                          other_subdomain_points,
                                                          other_subdomain_indices,
-                                                         other_subdomain_points_local_ids,
-                                                         num_other_subdomain_points);
+                                                         other_subdomain_points_local_ids);
 
    // advance interpolation plan stack if an interpolation plan was generated
    if (data->plan_stack[0] != NULL) data->plan_stack++;
@@ -1205,8 +1199,8 @@ static void do_search_interpolation_method_avg(
          // reorder global_ids and coordinates_xyz such that the interpolated
          // points are at the beginning of the array, while keeping the order of the
          // points that can be interpolated intact
-         reorder_points(global_ids, coordinates_xyz,
-                        point_can_be_interpolated, num_points, *num_interpolated_points);
+         reorder_points(global_ids, coordinates_xyz, point_can_be_interpolated,
+                        *num_interpolated_points);
 
          free(point_can_be_interpolated);
       }
