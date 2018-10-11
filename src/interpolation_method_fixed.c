@@ -100,7 +100,7 @@ generate_tag_string(char * buf, size_t buffer_size,
                       source_domain_name, target_domain_name,
                       unique_interpolation_method_id, tag_str);
 
-   if (ret_val < 0 || ret_val >= buffer_size)
+   if (ret_val < 0 || (size_t)ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation", __FILE__, __LINE__);
 }
 
@@ -126,18 +126,15 @@ generate_interpolation_method_fixed_tag(struct interpolation_method_fixed * meth
    char const * source_domain_name = yac_get_local_domain_name(search);
    char const * target_domain_name = yac_get_remote_domain_name(search);
 
-   unsigned max_tag_strlen;
+   unsigned max_tag_strlen = strlen(str_global_id_exchange_a);
 
-   max_tag_strlen = strlen(str_global_id_exchange_a);
-
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(source_comp_name) +
-                      strlen(target_comp_name) +
-                      strlen(source_domain_name) +
-                      strlen(target_domain_name) + 10 + 1; // (+ 10) for unique_method_id
-                                                           // (+ 1)  for '\0'
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name) + 10 + 1; // (+ 10) for unique_method_id
+                                                            // (+ 1)  for '\0'
 
    char * unique_generator_string = malloc(max_str_buf_size);
    generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
