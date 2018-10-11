@@ -21,7 +21,7 @@ Description of examples
   a) toy_icon_atm.c
 
      atmosphere component reading in an ICON grid
-  
+
   b) toy_icon_ocn.c
 
      ocean component reading in an ICON grid
@@ -33,7 +33,7 @@ Description of examples
   d) toy_reg2d_atm.c
 
      atmosphere component on a regular longitude-latitude grid
-   
+
   e)toy_reg2d_ocn.c
 
      atmosphere component on a regular longitude-latitude grid
@@ -127,8 +127,7 @@ of toy is provided
 
      mpirun -np 1 dummy_atmosphere_c.x : np 1 dummy_ocean_c.x
      mpirun -np 1 dummy_atmosphere.x : np 1 dummy_ocean.x
-     
-  
+
 
 5.) Performance measurement
 ---------------------------
@@ -137,18 +136,41 @@ a) perf_toy_cube.c
 b) perf_toy_icon.c
 
 
-6.) ???
+6.) Multiple component coupling
+-------------------------------
 
-ICON_toy_cube.c
-ICON_toy_reg2d.c
-ICON_toy_unstruct.c
-ICON_toy_unstruct_2.c
+  a) toy_multi_cube.c
 
-ICON_toy.sh.in
-ICON_toy_mistral_batch.sh
+    component on a cubed sphere grid
+
+  b) toy_multi_reg2d.c
+
+    component on a regular longitude-latitude grid
+
+  c) toy_multi_unstruct.c
+
+    component reading in a ICON grid
+
+  d) toy_multi_unstruct_2.c
+
+    component reading in a MPIOM grid
+
+  A mpmd run with any combination of these toy can be run (e.g. only two
+  components or all). Each component can be run with an arbitrary number of
+  processes, as long as enough cells per process is available.
+
+  The coupling configuration for this example is in coupling_toy_multi.xml. It
+  contains for all two component pairs multiple different interpolations in both
+  directions each.
+
+  The runscript toy_multi.sh contains an example run configuration.
+
+  Each process writes out a vtk file containing the interpolation results. The
+  output fields of the components are all based on a analytic function.
 
 
 7.) Comparison of functionality with OASIS3-MCT
+-----------------------------------------------
 
 OASIS3_MCT_example.c
 OASIS3_MCT_example.sh.in
@@ -158,4 +180,4 @@ OASIS3_MCT_example.sh.in
 -----------------
 
 A first test implementation of an IO server component is provided with
-yac_ioserver.c . The corresponding xml file is provided as coupling.xml. 
+yac_ioserver.c . The corresponding xml file is provided as coupling.xml.
