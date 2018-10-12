@@ -57,7 +57,7 @@ static int mmdotprod ( double* A, int d_a1, int d_a2, double* B, int d_b1, int d
 
 unsigned yac_get_number_of_quadrature_points ( unsigned order ) {
   if ( order < 1 || order > 12 ) {
-    printf ( "Quadrature of order %i not supported.\n", order );
+    printf ( "Quadrature of order %u not supported.\n", order );
     yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
   return num_gauss_points[order];
@@ -69,7 +69,7 @@ static unsigned const num_polynomial_coefficients[4] = {1,4,10,20};
 
 unsigned yac_get_num_polynomial_coefficients ( unsigned order ) {
   if ( order > 3 ) {
-    printf ( "Polynom order %i not supported.\n", order );
+    printf ( "Polynom order %u not supported.\n", order );
     yac_internal_abort_message ( "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
   return num_polynomial_coefficients[order];
@@ -81,15 +81,13 @@ void yac_linear_gauss_legendre ( unsigned order, double * abscissa ) {
 
   double const epsilon = 1.0e-14; // relative precision 
 
-  int i, j, m;
-
   double p1, p2, p3, pp, z, z1;
 
   /* roots are symmetric in the interval so we only have to find half of them */
 
-  m = (order+1)/2;
+  unsigned m = (order+1)/2;
 
-  for ( i = 0; i < m; ++i ) {
+  for ( unsigned i = 0; i < m; ++i ) {
 
     z = cos ( M_PI * ( i + 0.75 ) / ( order + 0.5 ) );
 
@@ -101,7 +99,7 @@ void yac_linear_gauss_legendre ( unsigned order, double * abscissa ) {
       p1 = 1.0;
       p2 = 0.0;
 
-      for ( j = 0; j < order; ++j ) {
+      for ( unsigned j = 0; j < order; ++j ) {
         p3 = p2;
         p2 = p1;
         p1 = (( 2.0 * j + 1.0  ) * z * p2 - j * p3 ) / ( j + 1 );
@@ -486,7 +484,7 @@ void yac_triangle_gauss_legendre ( unsigned gauss_order, double * abscissa ) {
     abscissa[65] = 0.116251915907597;
   }
   else {
-    printf ( "Quadrature of order %i not supported.\n", gauss_order );
+    printf ( "Quadrature of order %u not supported.\n", gauss_order );
     yac_internal_abort_message (
       "ERROR: Quadrature of order not supported", __FILE__, __LINE__ );
   }
@@ -654,7 +652,8 @@ void yac_reference_to_xyz_quadrilateral ( unsigned gauss_order, struct grid_cell
      transformed_location[3*num_lowerhalf+i] = buffer_3d[i];
 
   if ( num_lowerhalf+num_upperhalf != gauss_order*gauss_order ) {
-     printf ("compared %d %d %d \n",  num_lowerhalf, num_upperhalf, gauss_order*gauss_order );
+     printf("compared %u %u %u \n",  num_lowerhalf, num_upperhalf,
+            gauss_order * gauss_order );
      yac_internal_abort_message ( "ERROR: Quadrature points do not match", __FILE__, __LINE__ );
   }
 
@@ -691,21 +690,20 @@ void get_barycenter ( unsigned num_vertices, struct xyz_polygon polygon, double 
       barycenter[n] /= length;
 }
 
-void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
+void yac_reference_to_xyz_polygon ( unsigned num_gauss_points_,
                                     struct xyz_polygon polygon,
                                     double * reference_3Dlocation,
                                     double * transformed_location ) {
 
    /* the total number of transformed locations to be returned
-      equals num_gauss_points*num_vertices */
+      equals num_gauss_points_*num_vertices */
 
-   unsigned const dim3 = 3;
    unsigned n, ngp;
 
-   double barycenter[dim3];
+   double barycenter[3];
    struct xyz_triangle xyz_triangle;
 
-   double buffer_3d[dim3*num_gauss_points];
+   double buffer_3d[3 * num_gauss_points_];
 
    /* the barycenter should always give us a point inside a convex polygon */
 
@@ -713,7 +711,7 @@ void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
 
    get_barycenter ( num_vertices, polygon, barycenter );
 
-   for ( n = 0; n < dim3; ++n )
+   for ( n = 0; n < 3; ++n )
       xyz_triangle.c[n] = barycenter[n];
 
    for ( n = 0; n < num_vertices; ++n ) {
@@ -729,11 +727,12 @@ void yac_reference_to_xyz_polygon ( unsigned num_gauss_points,
       xyz_triangle.b[1] = polygon.y[n1];
       xyz_triangle.b[2] = polygon.z[n1];
 
-      yac_reference_to_xyz_triangle ( num_gauss_points, xyz_triangle, reference_3Dlocation, buffer_3d );
+      yac_reference_to_xyz_triangle(
+        num_gauss_points_, xyz_triangle, reference_3Dlocation, buffer_3d);
 
-      unsigned offset = n * num_gauss_points * dim3;
+      unsigned offset = n * num_gauss_points_ * 3;
 
-      for ( ngp = 0; ngp < dim3*num_gauss_points; ++ngp )
+      for ( ngp = 0; ngp < 3 * num_gauss_points_; ++ngp )
          transformed_location[offset+ngp] = buffer_3d[ngp];
    }
 }
