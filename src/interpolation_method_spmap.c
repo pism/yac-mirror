@@ -208,13 +208,13 @@ generate_tag_string(char * buf,  size_t buffer_size,
                     char const * tag_str) {
 
    int ret_val;
-   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%d%d%d%s", tag_base_str,
+   ret_val = snprintf(buf, buffer_size, "%s%s%s%s%s%s%u%u%d%s", tag_base_str,
                       source_comp_name, target_comp_name,
                       source_domain_name, target_domain_name, stack_name,
                       points_idx, use_source_mask,
                       unique_interpolation_method_id, tag_str);
 
-   if (ret_val < 0 || ret_val >= buffer_size)
+   if (ret_val < 0 || (size_t)ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation",
       __FILE__, __LINE__);
 }
@@ -247,14 +247,13 @@ generate_interpolation_method_spmap_tag(
 
    unsigned max_tag_strlen = strlen(str_request_answer_header);
 
-   unsigned max_str_buf_size;
-
-   max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-                      strlen(source_comp_name) +
-                      strlen(target_comp_name) +
-                      strlen(source_domain_name) +
-                      strlen(target_domain_name) +
-                      strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
+   unsigned max_str_buf_size = max_tag_strlen;
+   max_str_buf_size += strlen(str_base_str);
+   max_str_buf_size += strlen(source_comp_name);
+   max_str_buf_size += strlen(target_comp_name);
+   max_str_buf_size += strlen(source_domain_name);
+   max_str_buf_size += strlen(target_domain_name);
+   max_str_buf_size += strlen(stack_name) + 10 + 2 + 10 + 1; // (+ 10) for points_idx
                                                             // (+ 2)  for mask handling
                                                             // (+ 10) for unique_method_id
                                                             // (+ 1)  for '\0'
@@ -1190,7 +1189,6 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
     unsigned dist_dir_data_idx = 0;
 
     unsigned curr_num_src_points = *(recv_buffer++);
-    dist_dir_data_idx = 0;
 
     for (unsigned i = 0, tgt_idx = 0; i < curr_num_src_points; ++i) {
 
@@ -1228,14 +1226,14 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
         break;
 
     // if there are target points that have to be interpolated and have not yet
-    // an master process assigned to them
+    // a master process assigned to them
     if (dist_dir_data_idx != num_tgt_global_ids) {
 
       recv_buffer = (int*)(msg.buffer);
       for (unsigned rank = 0; rank < comm_size; ++rank) {
 
         unsigned curr_num_tgt_global_ids = *(recv_buffer++);
-        unsigned dist_dir_data_idx = 0;
+        dist_dir_data_idx = 0;
 
         for (unsigned i = 0; i < curr_num_tgt_global_ids; ++i) {
 
@@ -1344,12 +1342,12 @@ alltoallv_dist_dir_data_callback(struct communicator * comm,
 
         send_buffer[send_buffer_size++] =
           dist_dir_data[dist_dir_data_idx].num_src;
-        for (unsigned i = 0; i < dist_dir_data[dist_dir_data_idx].num_src; ++i)
+        for (unsigned j = 0; j < dist_dir_data[dist_dir_data_idx].num_src; ++j)
           send_buffer[send_buffer_size++] =
-            dist_dir_data[dist_dir_data_idx].src_global_ids[i];
-        for (unsigned i = 0; i < dist_dir_data[dist_dir_data_idx].num_src; ++i)
+            dist_dir_data[dist_dir_data_idx].src_global_ids[j];
+        for (unsigned j = 0; j < dist_dir_data[dist_dir_data_idx].num_src; ++j)
           send_buffer[send_buffer_size++] =
-            dist_dir_data[dist_dir_data_idx].src_owner[i];
+            dist_dir_data[dist_dir_data_idx].src_owner[j];
       }
     }
 
@@ -1445,19 +1443,21 @@ check_search_results(struct search_data search_data) {
 
   for (unsigned src_idx = 0; src_idx < search_data.num_src_points; ++src_idx) {
 
-    // if no target point was found for a local source point
-    if ((search_data.src_point_data[src_idx].circle.inc_angle.sin == 0.0) &&
-        (search_data.src_point_data[src_idx].circle.inc_angle.cos == -1.0)){
+    // if a target point was found for a local source point
+    if ((fabs(search_data.src_point_data[
+                src_idx].circle.inc_angle.sin) > 0.0) ||
+        (fabs(search_data.src_point_data[
+                src_idx].circle.inc_angle.cos + 1.0) > 0.0))
+      continue;
 
-      char str_err[1024];
-      sprintf(str_err, "ERROR(interpolation_method_spmap) for source point %d "
-              "(%lf, %lf, %lf) not matching target point was found\n",
-              search_data.src_point_data[src_idx].global_id,
-              search_data.src_point_data[src_idx].circle.base_vector[0],
-              search_data.src_point_data[src_idx].circle.base_vector[1],
-              search_data.src_point_data[src_idx].circle.base_vector[2]);
-      yac_internal_abort_message(str_err, __FILE__, __LINE__);
-    }
+    char str_err[1024];
+    sprintf(str_err, "ERROR(interpolation_method_spmap) for source point %d "
+            "(%lf, %lf, %lf) not matching target point was found\n",
+            search_data.src_point_data[src_idx].global_id,
+            search_data.src_point_data[src_idx].circle.base_vector[0],
+            search_data.src_point_data[src_idx].circle.base_vector[1],
+            search_data.src_point_data[src_idx].circle.base_vector[2]);
+    yac_internal_abort_message(str_err, __FILE__, __LINE__);
   }
 }
 
@@ -1473,9 +1473,10 @@ compare_src_point_data_tgt(const void * a, const void * b) {
   return ret;
 }
 
-static void
-do_search_spmap_continue(struct communicator * comm,
-                         struct comm_message msg, void * user_data) {
+static void do_search_spmap_continue(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(msg);
 
   struct intermediate_method_data * data =
     (struct intermediate_method_data *)user_data;
@@ -1551,17 +1552,17 @@ unpack_search_request_answer(struct search_data search_data, void * buffer,
 
       int is_better;
 
-      // if the new target point has the same distance than the current one
-      if ((search_data.src_point_data[src_idx].circle.inc_angle.sin ==
-           inc_angle.sin) &&
-          (search_data.src_point_data[src_idx].circle.inc_angle.cos ==
-           inc_angle.cos))
-        is_better = tgt_global_id <
-                    search_data.src_point_data[src_idx].tgt_point.global_id;
-      else
+      // if the new target point has a differnt distance than the current one
+      if ((fabs(search_data.src_point_data[src_idx].circle.inc_angle.sin -
+                inc_angle.sin) > 0.0) ||
+          (fabs(search_data.src_point_data[src_idx].circle.inc_angle.cos -
+                inc_angle.cos) > 0.0))
         is_better =
           compare_angles(search_data.src_point_data[src_idx].circle.inc_angle,
                          inc_angle) > 0;
+      else
+        is_better = tgt_global_id <
+                    search_data.src_point_data[src_idx].tgt_point.global_id;
 
       if (is_better) {
 
@@ -1718,7 +1719,8 @@ pack_and_send_requests(struct intermediate_method_data * data) {
 
   // number of bytes required to pack each source point
   int src_point_pack_size =
-    yac_comm_pack_size(2, COMM_INT, domain_comm) + // global_id (src + tgt)
+    yac_comm_pack_size(2, COMM_INT, domain_comm);  // global_id (src + tgt)
+  src_point_pack_size +=
     yac_comm_pack_size(5, COMM_DBLE, domain_comm); // bnd_circle
 
   int send_buffer_size = src_point_pack_size * total_num_points_to_send;
@@ -1830,19 +1832,22 @@ pack_and_send_search_request_answer(
 
     if (curr_src_point_data->tgt_point.rank != local_rank)
       buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // -1
-    else
-      buffer_size += yac_comm_pack_size(1, COMM_UINT, comm) + // rank
-                     yac_comm_pack_size(1, COMM_INT, comm) +  // tgt_global_id
-                     yac_comm_pack_size(2, COMM_DBLE, comm);  // inc_angle
+    else {
+      buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // rank
+      buffer_size += yac_comm_pack_size(1, COMM_INT, comm);  // tgt_global_id
+      buffer_size += yac_comm_pack_size(2, COMM_DBLE, comm); // inc_angle
+    }
 
     if (curr_src_point_data->num_to_be_checked_ranks == 0)
       buffer_size += yac_comm_pack_size(1, COMM_UINT, comm); // -1
-    else
+    else {
       buffer_size +=
-        yac_comm_pack_size(1, COMM_UINT, comm) + // num_to_be_checked_ranks
+        yac_comm_pack_size(1, COMM_UINT, comm); // num_to_be_checked_ranks
+      buffer_size +=
         yac_comm_pack_size(
           curr_src_point_data->num_to_be_checked_ranks,
-          COMM_UINT, comm);                      // to_be_checked_ranks
+          COMM_UINT, comm);                     // to_be_checked_ranks
+    }
   }
 
   char * buffer = malloc(buffer_size);
@@ -1896,6 +1901,8 @@ static void
 recv_search_request_callback_cancel(struct communicator * comm,
                                     void * user_data) {
 
+  UNUSED(comm);
+
   struct search_request_user_data * search_request_data =
     (struct search_request_user_data *)user_data;
 
@@ -1915,9 +1922,8 @@ recv_search_request_cont_callback(struct communicator * comm,
     (struct search_request_user_data *)user_data;
 
   // number of bytes required to pack each source point
-  int src_point_pack_size =
-    yac_comm_pack_size(2, COMM_INT, comm) + // global_id (src + tgt)
-    yac_comm_pack_size(5, COMM_DBLE, comm); // bnd_circle
+  int src_point_pack_size = yac_comm_pack_size(2, COMM_INT, comm); // global_id (src + tgt)
+  src_point_pack_size += yac_comm_pack_size(5, COMM_DBLE, comm); // bnd_circle
 
   struct search_data search_data;
 
