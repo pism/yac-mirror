@@ -23,11 +23,10 @@ struct grid * read_fesom_grid(char * filename);
  * @param[out] y_vertices            latitudes of vertices
  * @param[out] x_cells               longitudes of cell center
  * @param[out] y_cells               latitudes of cell center
- * @param[out] cellmask              mask value for cells
  *
  */
 void read_fesom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
                                  int ** cell_to_vertex, double ** x_vertices,
                                  double ** y_vertices, double ** x_cells,
-                                 double ** y_cells, int ** cellmask);
+                                 double ** y_cells);

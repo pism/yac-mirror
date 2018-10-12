@@ -12,6 +12,7 @@
 #include "points.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
+#include "read_fesom_grid.h"
 
 static void open_fesom_file    ( int *ncid, const char *filename);
 
@@ -28,9 +29,10 @@ static void get_fesom_cell_center ( int ncid,
                                     double **cell_lat,
                                     size_t *nbr_cells );
 
-void remove_duplicated_vertices(double * temp_vertex_lon,
-                                double * temp_vertex_lat,
-                                int * temp_nbr_vertices, int * old_to_new_id);
+static void remove_duplicated_vertices(double * temp_vertex_lon,
+                                       double * temp_vertex_lat,
+                                       int * temp_nbr_vertices,
+                                       int * old_to_new_id);
 
 static void handle_error(int status);
 
@@ -38,7 +40,7 @@ void read_fesom_grid_information(const char * filename, int * nbr_vertices,
                                  int * nbr_cells, int ** num_vertices_per_cell,
                                  int ** cell_to_vertex, double ** x_vertices,
                                  double ** y_vertices, double ** x_cells,
-                                 double ** y_cells, int ** cell_mask) {
+                                 double ** y_cells) {
 
    int ncid;
 
@@ -124,8 +126,6 @@ struct grid * read_fesom_grid(char * filename) {
    int * num_vertices_per_cell = NULL;
    int * cell_to_vertex = NULL;
 
-   int * cell_mask = NULL;
-
    double * x_vertices = NULL;
    double * y_vertices = NULL;
    double * x_cells = NULL;
@@ -134,11 +134,10 @@ struct grid * read_fesom_grid(char * filename) {
    read_fesom_grid_information(filename, &nbr_vertices, &nbr_cells,
                               &num_vertices_per_cell, &cell_to_vertex, 
                               &x_vertices, &y_vertices,
-                              &x_cells, &y_cells, &cell_mask);
+                              &x_cells, &y_cells);
 
    free(x_cells);
    free(y_cells);
-   free(cell_mask);
 
    struct dep_list cell_to_vertex_dep_list;
 
@@ -340,7 +339,7 @@ struct point_with_index {
   int i;
 };
 
-int compare_point_with_index(const void * a,const void * b) {
+static int compare_point_with_index(const void * a,const void * b) {
 
    const struct point_with_index * a_ = (struct point_with_index*)a;
    const struct point_with_index * b_ = (struct point_with_index*)b;
@@ -361,9 +360,10 @@ int compare_point_with_index(const void * a,const void * b) {
     return 0;
 }
 
-void remove_duplicated_vertices(double * temp_vertex_lon,
-                                double * temp_vertex_lat,
-                                int * temp_nbr_vertices, int * old_to_new_id) {
+static void remove_duplicated_vertices(double * temp_vertex_lon,
+                                       double * temp_vertex_lat,
+                                       int * temp_nbr_vertices,
+                                       int * old_to_new_id) {
 
    struct point_with_index * sort_array =
       malloc(*temp_nbr_vertices * sizeof(*sort_array));
