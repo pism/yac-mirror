@@ -32,6 +32,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #include "utils.h"
 #include "interpolation_plan.h"
@@ -1228,7 +1229,7 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
   unsigned num_unique_fixed_values = 1;
   double prev_fixed_value = tmp_fixed_values[0].value;
   for (unsigned i = 1; i < total_num_fixed_values; ++i) {
-    if (prev_fixed_value != tmp_fixed_values[i].value) {
+    if (fabs(prev_fixed_value - tmp_fixed_values[i].value) > 0.0) {
       prev_fixed_value = tmp_fixed_values[i].value;
       ++num_unique_fixed_values;
     }
@@ -1241,7 +1242,7 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
     malloc(total_num_tgt_indices * sizeof(*tmp_global_tgt_indices));
   *fixed_values = malloc(num_unique_fixed_values * sizeof(**fixed_values));
 
-  prev_fixed_value = (tmp_fixed_values[0].value == 1.0)?(-1.0):(1.0);
+  prev_fixed_value = (fabs(tmp_fixed_values[0].value - 1.0) > 0.0)?(1.0):(-1.0);
 
   /* using size_t here because PGI 15.4 miscompiles with unsigned */
   for (size_t i = 0, k = -1, offset = 0; i < total_num_fixed_values; ++i) {
@@ -1253,7 +1254,7 @@ void yac_get_fixed_data(struct interpolation_plan_element ** plan_stack,
            global_tgt_indices_per_plan[curr_plan_idx],
            curr_num_tgt_indices * sizeof(*tmp_global_tgt_indices));
 
-    if (prev_fixed_value != tmp_fixed_values[i].value) {
+    if (fabs(prev_fixed_value - tmp_fixed_values[i].value) > 0.0) {
       prev_fixed_value = tmp_fixed_values[i].value;
       ++k;
       (*fixed_values)[k] = tmp_fixed_values[i].value;
