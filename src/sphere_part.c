@@ -1097,7 +1097,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
     size_t curr_tree_depth = 0;
     struct point_id_xyz * points = NULL;
-    size_t num_points = 0;
+    size_t curr_num_points = 0;
 
     // get the matching leaf for the current point
     do {
@@ -1118,13 +1118,13 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
         if (curr_node->flags & U_IS_LEAF) {
           if (curr_node->U_size > 0) {
             points = (struct point_id_xyz*)(curr_node->U);
-            num_points = curr_node->U_size;
+            curr_num_points = curr_node->U_size;
             break;
           } else {
             flags[curr_tree_depth] = T_FLAG;
             if (curr_node->flags & T_IS_LEAF) {
               points = (struct point_id_xyz*)(curr_node->T);
-              num_points = curr_node->T_size;
+              curr_num_points = curr_node->T_size;
               break;
             } else {
               curr_node = curr_node->T;
@@ -1140,13 +1140,13 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
         if (curr_node->flags & T_IS_LEAF) {
           if (curr_node->T_size > 0) {
             points = (struct point_id_xyz*)(curr_node->T);
-            num_points = curr_node->T_size;
+            curr_num_points = curr_node->T_size;
             break;
           } else {
             flags[curr_tree_depth] = U_FLAG;
             if (curr_node->flags & U_IS_LEAF) {
               points = (struct point_id_xyz*)(curr_node->U);
-              num_points = curr_node->U_size;
+              curr_num_points = curr_node->U_size;
               break;
             } else {
               curr_node = curr_node->U;
@@ -1160,7 +1160,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
 
     // if we do not have to do a finer search
     if (leaf_contains_matching_points(
-          points, num_points, curr_coordinates_xyz, local_point_ids,
+          points, curr_num_points, curr_coordinates_xyz, local_point_ids,
           local_point_ids_array_size, result_coordinates_xyz,
           result_coordinates_xyz_array_size, total_num_local_point_ids,
           num_local_point_ids + i)) {
@@ -1176,7 +1176,7 @@ void yac_point_sphere_part_search_NN(struct point_sphere_part_search * search,
       bnd_circle.inc_angle = SIN_COS_M_PI;
 
       check_leaf_NN(
-        points, num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
+        points, curr_num_points, curr_coordinates_xyz, &(bnd_circle.inc_angle),
         result_coordinates_xyz, result_coordinates_xyz_array_size,
         local_point_ids, local_point_ids_array_size, total_num_local_point_ids,
         num_local_point_ids + i);
@@ -1239,7 +1239,8 @@ static size_t initial_point_bnd_search_NNN(
 
   for (num_results = n;
        (num_results < num_points) &&
-       (min_cos_angle == results_[num_results].cos_angle); ++num_results);
+       !(fabs(min_cos_angle - results_[num_results].cos_angle) > 0.0);
+       ++num_results);
 
   return num_results;
 }
@@ -1295,11 +1296,11 @@ static struct sin_cos_angle inline check_leaf_NNN(
     if (num_results_ > n) {
 
       size_t new_num_results;
-      double min_cos_angle = results_[n - 1].cos_angle;
+      min_cos_angle = results_[n - 1].cos_angle;
 
       for (new_num_results = n;
            (new_num_results < num_results_) &&
-           (min_cos_angle == results_[new_num_results].cos_angle);
+           !(fabs(min_cos_angle - results_[new_num_results].cos_angle) > 0.0);
            ++new_num_results);
       num_results_ = new_num_results;
     }
@@ -1468,7 +1469,7 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
 
     size_t curr_tree_depth = 0;
     struct point_id_xyz * points = search->points;
-    size_t num_points = 0;
+    size_t curr_num_points = 0;
 
     // get the matching leaf for the current point
     do {
@@ -1487,12 +1488,12 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
         if (curr_node->U_size < n) {
 
           flags[curr_tree_depth] = U_FLAG + T_FLAG;
-          num_points = curr_node->U_size + curr_node->T_size;
+          curr_num_points = curr_node->U_size + curr_node->T_size;
           break;
         } else if (curr_node->flags & U_IS_LEAF) {
 
           flags[curr_tree_depth] = U_FLAG;
-          num_points = curr_node->U_size;
+          curr_num_points = curr_node->U_size;
           break;
         } else {
 
@@ -1505,13 +1506,13 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
         if (curr_node->T_size < n) {
 
           flags[curr_tree_depth] = U_FLAG + T_FLAG;
-          num_points = curr_node->U_size + curr_node->T_size;
+          curr_num_points = curr_node->U_size + curr_node->T_size;
           break;
         } else if (curr_node->flags & T_IS_LEAF) {
 
           points += curr_node->U_size;
           flags[curr_tree_depth] = T_FLAG;
-          num_points = curr_node->T_size;
+          curr_num_points = curr_node->T_size;
           break;
         } else {
 
@@ -1524,11 +1525,11 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
       curr_tree_depth++;
     } while (1);
 
-    assert(num_points > 0);
+    assert(curr_num_points > 0);
 
     size_t num_results =
       initial_point_bnd_search_NNN(
-        n, points, num_points, curr_coordinates_xyz,
+        n, points, curr_num_points, curr_coordinates_xyz,
         &results, &results_array_size);
 
     // do a detailed search
@@ -1560,14 +1561,14 @@ void yac_point_sphere_part_search_NNN(struct point_sphere_part_search * search,
       result_coordinates_xyz_ = NULL;
     }
 
-    for (size_t i = 0; i < num_results; ++i) {
+    for (size_t j = 0; j < num_results; ++j) {
 
-      local_point_ids_[i] = results[i].idx;
-      if (cos_angles_ != NULL) cos_angles_[i] = results[i].cos_angle;
+      local_point_ids_[j] = results[j].idx;
+      if (cos_angles_ != NULL) cos_angles_[j] = results[j].cos_angle;
       if (result_coordinates_xyz_ != NULL) {
-        result_coordinates_xyz_[i][0] = results[i].coordinates_xyz[0];
-        result_coordinates_xyz_[i][1] = results[i].coordinates_xyz[1];
-        result_coordinates_xyz_[i][2] = results[i].coordinates_xyz[2];
+        result_coordinates_xyz_[j][0] = results[j].coordinates_xyz[0];
+        result_coordinates_xyz_[j][1] = results[j].coordinates_xyz[1];
+        result_coordinates_xyz_[j][2] = results[j].coordinates_xyz[2];
       }
     }
 
@@ -1823,8 +1824,9 @@ static void sphere_part_do_point_search_c(struct grid_search * search,
 
    for (size_t i = 0; i < num_corners; ++i) {
       double point_3d[3];
-      LLtoXYZ(yac_get_corner_x_coord(grid_data, i),
-              yac_get_corner_y_coord(grid_data, i), point_3d);
+      double x_coord = yac_get_corner_x_coord(grid_data, i);
+      double y_coord = yac_get_corner_y_coord(grid_data, i);
+      LLtoXYZ(x_coord, y_coord, point_3d);
 
       num_temp_search_results = 0;
 
