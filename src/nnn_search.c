@@ -127,7 +127,7 @@ static void generate_tag_string(char * buf, size_t buffer_size,
    int ret_val =
     snprintf(buf, buffer_size, "%s%s%s", tag_base_str, unique_string, tag_str);
 
-   if (ret_val < 0 || ret_val >= buffer_size)
+   if (ret_val < 0 || (size_t)ret_val >= buffer_size)
       yac_internal_abort_message("ERROR(generate_tag_string): truncation",
                                  __FILE__, __LINE__);
 }
@@ -146,8 +146,9 @@ static void generate_nnn_search_tags(
 
   unsigned max_tag_strlen = strlen(str_results_or_search_request_header);
 
-  unsigned max_str_buf_size =
-   max_tag_strlen + strlen(str_base_str) + strlen(unique_string) + 1;
+  unsigned max_str_buf_size = max_tag_strlen;
+  max_str_buf_size += strlen(str_base_str);
+  max_str_buf_size += strlen(unique_string) + 1;
 
   char * unique_generator_string = malloc(max_str_buf_size);
   generate_tag_string(unique_generator_string, max_str_buf_size, str_base_str,
@@ -235,7 +236,8 @@ static void generate_point_sphere_part_searches(
     struct mask * mask = (masks != NULL)?masks[subdomain_id][points_idx]:NULL;
 
     size_t num_points =
-      (size_t)yac_get_subdomain_data_size(domain, subdomain_id, location) -
+      (size_t)yac_get_subdomain_data_size(domain, subdomain_id, location);
+    num_points -=
       (size_t)yac_get_num_total_halo_points(domain, subdomain_id, location);
 
     // get the local ids for the non halo points of the current subdomain
@@ -356,7 +358,7 @@ struct nnn_search * yac_nnn_search_new(
 }
 
 static void init_request_point(
-  struct request_point * request_point, unsigned nnn, double coordinate_xyz[3],
+  struct request_point * request_point, double coordinate_xyz[3],
   int global_id, double cos_angle) {
 
   request_point->global_id = global_id;
@@ -374,7 +376,7 @@ compare_request_points(const void * a, const void * b) {
 }
 
 static struct request_point * generate_request_points(
-  unsigned nnn, size_t num_points, double (*coordinates_xyz)[3],
+  size_t num_points, double (*coordinates_xyz)[3],
   int * global_ids, int ** reorder_idx) {
 
   struct request_point * request_points =
@@ -382,7 +384,7 @@ static struct request_point * generate_request_points(
 
   for (size_t i = 0; i < num_points; ++i)
     init_request_point(
-      request_points+i, nnn, coordinates_xyz[i], global_ids[i], -1.0);
+      request_points+i, coordinates_xyz[i], global_ids[i], -1.0);
 
   int sort_flag = 0;
   for (size_t i = 1; i < num_points; ++i)
@@ -805,7 +807,7 @@ static void unpack_results(
 
   size_t j = 0;
 
-  while (position < buffer_size) {
+  while (position < (int)buffer_size) {
 
     int global_id;
     unsigned num_found_src_points;
@@ -865,10 +867,11 @@ static void pack_and_send_search_request(
     size_t num_points = request_records[i].num_global_ids;
     size_t send_buffer_size =
       (size_t)yac_comm_pack_size(
-        (unsigned)(4*num_points), COMM_DBLE, comm) + // coordinate_xyz +
-                                                     // cos_angle
+        (unsigned)(4*num_points), COMM_DBLE, comm); // coordinate_xyz +
+                                                    // cos_angle
+    send_buffer_size +=
       (size_t)yac_comm_pack_size(
-        (unsigned)(1*num_points), COMM_INT, comm);   // global_id
+        (unsigned)(1*num_points), COMM_INT, comm);  // global_id
     int position = 0;
 
     ENSURE_ARRAY_SIZE(send_buffer, send_buffer_array_size, send_buffer_size);
@@ -920,6 +923,9 @@ static void free_nnn_search_data(struct nnn_search_data * search_data) {
 static void finish_barrier_cont_callback(
   struct communicator * comm, struct comm_message msg, void * user_data) {
 
+  UNUSED(comm);
+  UNUSED(msg);
+
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
   struct nnn_search * search = search_data->search;
 
@@ -955,6 +961,8 @@ static void finish_barrier_cont_callback(
 
 static void finish_barrier_callback(
   struct communicator * comm, struct comm_message msg, void * user_data) {
+
+  UNUSED(msg);
 
   struct nnn_search_data * search_data = (struct nnn_search_data *)user_data;
   struct nnn_search * search = search_data->search;
@@ -1034,7 +1042,7 @@ recv_results_callback(struct communicator * comm, struct comm_message msg,
 
 static struct request_point * unpack_request_points(
   void * buffer, unsigned buffer_size, int * position, size_t num_points,
-  unsigned n, struct communicator * comm) {
+  struct communicator * comm) {
 
   struct request_point * request_points =
     malloc(num_points * sizeof(*request_points));
@@ -1056,7 +1064,7 @@ static struct request_point * unpack_request_points(
 
     // initialise the specific target point information
     init_request_point(
-      request_points + i, n, &(coordinate_xyz[0]), global_tgt_id, cos_angle);
+      request_points + i, &(coordinate_xyz[0]), global_tgt_id, cos_angle);
 
   }
 
@@ -1201,8 +1209,7 @@ static void receive_search_request_cont_callback(
 
   temp_search_data.search = search;
   temp_search_data.request_points =
-    unpack_request_points(
-      msg.buffer, msg.count, &position, num_points, search_data->n, comm);
+    unpack_request_points(msg.buffer, msg.count, &position, num_points, comm);
   temp_search_data.finish_callback = NULL;
   temp_search_data.finish_user_data = NULL;
   temp_search_data.n = search_data->n;
@@ -1310,7 +1317,7 @@ void yac_nnn_search_do_search(struct nnn_search * search, unsigned n,
   search_data->search = search;
   search_data->request_points =
     generate_request_points(
-      n, (size_t)num_points, coordinates_xyz, global_ids,
+      (size_t)num_points, coordinates_xyz, global_ids,
       &(search_data->reorder_idx));
   search_data->n = (size_t)n;
   search_data->num_points = (size_t)num_points;
