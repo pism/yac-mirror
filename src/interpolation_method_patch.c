@@ -145,10 +145,10 @@ struct overlap {
 //! target cell
 struct weight_provenance {
   int target_cell_id;           //!< id of the target cell
-  int master_rank;              //!< rank of the source process that is
+  unsigned master_rank;         //!< rank of the source process that is
                                 //!< responsible for interpolating this
                                 //!< target cell
-  int num_other_src_ranks;      //!< number of source processes (not including
+  unsigned num_other_src_ranks; //!< number of source processes (not including
                                 //!< the master) that have cells, which have
                                 //!< an overlap with the target cell (this is
                                 //!< only available on the respective master)
@@ -166,8 +166,8 @@ struct weight_provenance {
 
 struct send_buffer {
   unsigned num_target_cells;        //!< number of target cells to be sent
-  unsigned buffer_array_size;       //!< size of buffer
-  int buffer_size;                  //!< size of buffer
+  size_t buffer_array_size;         //!< size of buffer
+  size_t buffer_size;               //!< size of buffer
   int position;                     //!< position of packed buffer
   int * ibuffer;                    //!< int buffer
   char * cbuffer;                   //!< buffer for packing
@@ -221,14 +221,14 @@ generate_tag_string ( char * buf, size_t buffer_size,
                       char const * tag_str) {
 
   int ret_val;
-  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%d%d%d%s",
+  ret_val = snprintf ( buf, buffer_size, "%s%s%s%s%s%s%d%d%d%d%u%u%u%s",
                        tag_base_str, source_comp_name, target_comp_name,
                        source_domain_name, target_domain_name, stack_name,
                        points_idx, unique_interpolation_method_id,
                        polynom_order, gauss_order, extend_source_patch,
                        allow_extrapolation, use_source_mask, tag_str );
 
-  if ( ret_val < 0 || ret_val >= buffer_size )
+  if ( ret_val < 0 || (size_t)ret_val >= buffer_size )
     yac_internal_abort_message ( "ERROR(generate_tag_string): truncation", __FILE__, __LINE__ );
 }
 
@@ -260,21 +260,20 @@ generate_interpolation_method_patch_tag ( struct interpolation_method_patch * me
   char const * source_domain_name = yac_get_local_domain_name(search);
   char const * target_domain_name = yac_get_remote_domain_name(search);
 
-  unsigned max_tag_strlen;
+  unsigned max_tag_strlen = strlen(str_global_id_exchange);
 
-  max_tag_strlen = strlen(str_global_id_exchange);
-
-  unsigned max_str_buf_size;
-
-  max_str_buf_size = max_tag_strlen + strlen(str_base_str) +
-    strlen(source_comp_name) + strlen(target_comp_name) +
-    strlen(source_domain_name) + strlen(target_domain_name) +
-    strlen(stack_name) + 10      // for points_idx
-                       + 10      // for unique_method_id
-                       + 20      // for polynom and gauss order
-                       + 20      // for extend and extrapolation
-                       + 10      // for use of source mask
-                       +  1;     // for '\0'
+  unsigned max_str_buf_size = max_tag_strlen;
+  max_str_buf_size += strlen(str_base_str);
+  max_str_buf_size += strlen(source_comp_name);
+  max_str_buf_size += strlen(target_comp_name);
+  max_str_buf_size += strlen(source_domain_name);
+  max_str_buf_size += strlen(target_domain_name);
+  max_str_buf_size += strlen(stack_name) + 10      // for points_idx
+                                         + 10      // for unique_method_id
+                                         + 20      // for polynom and gauss order
+                                         + 20      // for extend and extrapolation
+                                         + 10      // for use of source mask
+                                         +  1;     // for '\0'
 
 
    char * unique_generator_string = malloc(max_str_buf_size);
@@ -441,7 +440,7 @@ yac_new_interpolation_method_patch ( struct global_search * search,
 // -----------------------------------------------------------------------------
 
 static int
-index_location_patch ( unsigned len, int * list, unsigned list_req ) {
+index_location_patch ( unsigned len, int * list, int list_req ) {
 
    //
    // simple bisection algorithm, list must be ordered.
@@ -478,12 +477,50 @@ index_location_patch ( unsigned len, int * list, unsigned list_req ) {
    return location;
 }
 
+static int
+index_location_patch_uint ( size_t len, unsigned * list, unsigned list_req ) {
+
+   //
+   // simple bisection algorithm, list must be ordered.
+   // -------------------------------------------------
+
+   int j1, j2, j3;
+
+   // Initialize lower and upper limits
+
+   int location = -1;
+
+   j1 = 0;
+
+   j3 = (int)len;
+
+   while ( (j3-j1) > 0 ) {
+
+      // Compute midpoint
+
+      j2 = (j3+j1)/2;
+
+      // replace lower or upper limit
+
+      if ( (list[len-1] > list[0]) == (list_req > list[j2]) )
+         j1 = j2;
+      else
+         j3 = j2;
+
+      if ( list_req == list[j2] ) {
+         location = j2;
+         break;
+      }
+   }
+   return location;
+}
+
 // -----------------------------------------------------------------------------
 
 static void
-insertion_sort_int ( int element, int * a, unsigned * curr_length ) {
+insertion_sort_uint ( unsigned element, unsigned * a, size_t * curr_length ) {
 
-   unsigned i, j;
+   size_t i, j;
 
    if (*curr_length > 0) {
 
@@ -555,16 +592,15 @@ remove_overlaps ( struct overlap *overlaps, unsigned *num_overlaps ) {
 static void
 reorder_cells ( int * global_ids, double (*coordinates_xyz)[3],
       struct weight_provenance * weight_provenance,
-      unsigned num_cells, unsigned num_cells_to_front ) {
+      unsigned num_cells_to_front ) {
 
-   unsigned i, j;
-
-   for (i = 0; i < num_cells_to_front; ++i) {
+   for (unsigned i = 0; i < num_cells_to_front; ++i) {
 
       if ( !weight_provenance[i].cell_can_be_interpolated ) {
 
          // find a cell to replace the current one
-         for (j = i + 1;!weight_provenance[j].cell_can_be_interpolated;++j);
+         unsigned j;
+         for (j = i + 1; !weight_provenance[j].cell_can_be_interpolated; ++j);
 
          int temp_id;
          struct weight_provenance temp_weight_provenance;
@@ -689,10 +725,10 @@ remove_cells ( unsigned num_cells_to_be_removed, int * global_ids_to_be_removed,
 
             // if a cell is to be removed
 
-            for (unsigned j = 0; j < data->weight_provenance[i].num_overlaps;
-                 ++j)
+            for (unsigned k = 0; k < data->weight_provenance[i].num_overlaps;
+                 ++k)
               yac_free_grid_cell(
-                &(data->weight_provenance[i].overlaps[j].SourceCell));
+                &(data->weight_provenance[i].overlaps[k].SourceCell));
 
             data->weight_provenance[i].num_overlaps = 0;
 
@@ -736,8 +772,8 @@ check_for_remote_cells ( unsigned * num_remote_cells,
   int comm_rank = yac_get_comm_rank(comm);
 
   unsigned i, j, k;
-  int remote_cells_size = 0;
-  int remote_cell_ranks_size = 0;
+  size_t remote_cells_size = 0;
+  size_t remote_cell_ranks_size = 0;
 
   struct weight_provenance * weight_provenance = data->weight_provenance;
 
@@ -847,8 +883,10 @@ generate_interpolation_plan_patch ( struct search_data_patch * data,
 
            // source cell weights come from a remote rank
 
-           int index = index_location_patch ( num_remote_cells, remote_cells,
-                                              weight_provenance[n].overlaps[i].global_cell_id );
+           int index =
+             index_location_patch(
+               num_remote_cells, remote_cells,
+               weight_provenance[n].overlaps[i].global_cell_id);
 
            if (index == -1)
               yac_internal_abort_message("ERROR: could not find source point in remote data\n",
@@ -985,14 +1023,14 @@ detect_local_points(struct search_data_patch * data) {
          unsigned new_num_local_points = 0;
 
          // remove the points that have already been found
-         for (unsigned i = 0; i < num_local_points; ++i) {
+         for (unsigned j = 0; j < num_local_points; ++j) {
 
-            if (local_points[i].tgt_cell_idx == -1) continue;
+            if (local_points[j].tgt_cell_idx == -1) continue;
 
-            if (i != new_num_local_points) {
+            if (j != new_num_local_points) {
 
-               global_ids[new_num_local_points] = global_ids[i];
-               local_points[new_num_local_points] = local_points[i];
+               global_ids[new_num_local_points] = global_ids[j];
+               local_points[new_num_local_points] = local_points[j];
             }
 
             new_num_local_points++;
@@ -1051,8 +1089,7 @@ do_search_final_patch ( struct search_data_patch * data ) {
      // move cells to the end for further treatment that cannot be interpolated
 
      reorder_cells ( data->global_ids, data->coordinates_xyz,
-                     data->weight_provenance, data->num_cells,
-                     num_interpolated_cells );
+                     data->weight_provenance, num_interpolated_cells );
   }
 
   // detect local points for which the local_id and the subdomain_id is not known
@@ -1406,13 +1443,11 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   // be processed (are accepted) by the master. Thus, these can be erased on the
   // servant side (see recv_callback_accepts)
 
-  int n, m, i;
-
-  int * sends_rank_list = NULL;
+  unsigned * sends_rank_list = NULL;
+  size_t sends_rank_list_size = 0;
   struct send_buffer * send_msg = NULL;
 
-  unsigned num_sends = 0;
-  int sends_rank_list_size = 0;
+  size_t num_sends = 0;
 
   user_data->num_interpolated_cells[0] = 0;
 
@@ -1422,17 +1457,17 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
   struct interpolation_method_patch * method_patch =
     (struct interpolation_method_patch *) (user_data->method_stack[0]);
   struct communicator * comm = yac_get_domain_comm(yac_get_local_domain(method_patch->search));
-  int comm_rank = yac_get_comm_rank(comm);
+  unsigned comm_rank = yac_get_comm_rank(comm);
 
-  for ( n = 0; n < user_data->num_cells; ++n ) {
+  for ( unsigned n = 0; n < user_data->num_cells; ++n ) {
 
     if ( weight_provenance[n].master_rank == comm_rank ) {
 
-      for ( m = 0; m < weight_provenance[n].num_other_src_ranks; ++m ) {
+      for ( unsigned m = 0; m < weight_provenance[n].num_other_src_ranks; ++m ) {
 
         ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size, num_sends+1 );
 
-        insertion_sort_int ( weight_provenance[n].servant_ranks[m],
+        insertion_sort_uint ( weight_provenance[n].servant_ranks[m],
                              sends_rank_list, &num_sends );
       }
     }
@@ -1440,16 +1475,17 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
   send_msg = malloc(num_sends * sizeof(*send_msg));
 
-  for ( i = 0; i < num_sends; ++i ) {
+  for ( size_t i = 0; i < num_sends; ++i ) {
     send_msg[i].ibuffer          = NULL;
     send_msg[i].buffer_size      = 0;
     send_msg[i].num_target_cells = 0;
   }
 
-  for ( n = 0; n < user_data->num_cells; ++n ) {
+  for ( unsigned n = 0; n < user_data->num_cells; ++n ) {
 
      if ( weight_provenance[n].master_rank == comm_rank ) {
 
+        unsigned i;
         if ( allow_extrapolation )
            i = 0;
         else {
@@ -1499,11 +1535,12 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
            weight_provenance[n].cell_can_be_interpolated = 1;
 
-           for ( m = 0; m < weight_provenance[n].num_other_src_ranks; ++m ) {
+           for ( unsigned j = 0; j < weight_provenance[n].num_other_src_ranks; ++j ) {
 
-              int index = index_location_patch ( num_sends,
-                                                 sends_rank_list,
-                                                 weight_provenance[n].servant_ranks[m] );
+              int index =
+                index_location_patch_uint(
+                  num_sends, sends_rank_list,
+                  weight_provenance[n].servant_ranks[j]);
 
               ENSURE_ARRAY_SIZE ( send_msg[index].ibuffer,
                                   send_msg[index].buffer_size,
@@ -1519,9 +1556,9 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
            unsigned reorder = 0;
 
-           for ( i = 1; i < weight_provenance[n].num_overlaps; ++i )
-              if ( weight_provenance[n].overlaps[i].global_cell_id <=
-                   weight_provenance[n].overlaps[i-1].global_cell_id ) reorder = 1;
+           for ( unsigned j = 1; j < weight_provenance[n].num_overlaps; ++j )
+              if ( weight_provenance[n].overlaps[j].global_cell_id <=
+                   weight_provenance[n].overlaps[j-1].global_cell_id ) reorder = 1;
 
            if ( reorder == 1 )
               qsort(weight_provenance[n].overlaps, weight_provenance[n].num_overlaps,
@@ -1529,12 +1566,12 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
            int last_valid_id = -1;
 
-           for (i = 0; i < weight_provenance[n].num_overlaps; ++i) {
+           for ( unsigned j = 0; j < weight_provenance[n].num_overlaps; ++j) {
 
-              if ( weight_provenance[n].overlaps[i].global_cell_id == last_valid_id ) {
-                 weight_provenance[n].overlaps[i].local_cell_id = -1;
+              if ( weight_provenance[n].overlaps[j].global_cell_id == last_valid_id ) {
+                 weight_provenance[n].overlaps[j].local_cell_id = -1;
               } else {
-                 last_valid_id = weight_provenance[n].overlaps[i].global_cell_id;
+                 last_valid_id = weight_provenance[n].overlaps[j].global_cell_id;
               }
            }
 
@@ -1553,14 +1590,15 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
   // send target IDs that can be treated
 
-  for ( i = 0; i < num_sends; ++i ) {
+  for ( size_t i = 0; i < num_sends; ++i ) {
 
     // send data before sending header, this does not give a
     // conflict as messages are identified by their tag.
 
     if ( send_msg[i].num_target_cells > 0 ) {
-      yac_comm_bsend ( send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT, sends_rank_list[i],
-                       method_patch->tags.accepts_exchange, comm );
+      yac_comm_bsend(
+        send_msg[i].ibuffer, send_msg[i].num_target_cells, COMM_INT,
+        sends_rank_list[i], method_patch->tags.accepts_exchange, comm);
 
       free(send_msg[i].ibuffer);
 
@@ -1568,8 +1606,9 @@ do_search_interpolation_method_patch_continue ( struct search_data_patch * user_
 
     // send header
 
-    yac_comm_bsend ( &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
-                     method_patch->tags.header2_exchange, comm );
+    yac_comm_bsend(
+      &send_msg[i].num_target_cells, 1, COMM_UINT, sends_rank_list[i],
+      method_patch->tags.header2_exchange, comm );
   }
 
   free(sends_rank_list);
@@ -1586,10 +1625,10 @@ translate_rank(unsigned rank, unsigned * ranks) {
    return translated_rank;
 }
 
-static int
-compare_int(const void * a, const void * b) {
+static int compare_uint(const void * a, const void * b) {
 
-  return ((*(int*)a) > (*(int*)b)) - (*((int*)a) < (*(int*)b));
+  return ((*(unsigned*)a) > (*(unsigned*)b)) -
+         ((*(unsigned*)a) < (*(unsigned*)b));
 }
 
 // -----------------------------------------------------------------------------
@@ -1833,16 +1872,16 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   // from here on we work with the weight_provenance data, which does not
   // contain any halo cells
 
-  int *sends_rank_list    = NULL;
+  unsigned * sends_rank_list    = NULL;
+  size_t sends_rank_list_size = 0;
   unsigned num_receives;
-  unsigned num_sends = 0;
+  size_t num_sends = 0;
 
   // determine the send and receive operations
 
-  int *receives_rank_list = NULL;
-  unsigned receives_rank_list_size = 0;
+  unsigned * receives_rank_list = NULL;
+  size_t receives_rank_list_size = 0;
   unsigned temp_num_receives = 0;
-  unsigned sends_rank_list_size = 0;
 
   for (unsigned n = 0; n < num_cells; ++n) {
 
@@ -1872,8 +1911,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
         // build/fill send lists
 
-        ENSURE_ARRAY_SIZE ( sends_rank_list, sends_rank_list_size,
-                            num_sends+1 );
+        ENSURE_ARRAY_SIZE(sends_rank_list, sends_rank_list_size, num_sends+1);
 
         sends_rank_list[num_sends++] = weight_provenance[n].master_rank;
       }
@@ -1882,7 +1920,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   // sort receive ranks
   yac_mergesort(receives_rank_list, temp_num_receives,
-                sizeof(*receives_rank_list), compare_int);
+                sizeof(*receives_rank_list), compare_uint);
 
   // count number of unique entries in receives_rank_list
   num_receives = temp_num_receives > 0;
@@ -1894,13 +1932,13 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
   // sort send ranks
   yac_mergesort(sends_rank_list, num_sends, sizeof(*sends_rank_list),
-                compare_int);
+                compare_uint);
 
   // remove duplicated ranks
-  yac_remove_duplicates_int(sends_rank_list, &num_sends);
+  yac_remove_duplicates_uint(sends_rank_list, &num_sends);
 
-  sends_rank_list = realloc(sends_rank_list, num_sends *
-                            sizeof(*sends_rank_list));
+  sends_rank_list =
+    realloc(sends_rank_list, num_sends * sizeof(*sends_rank_list));
 
   struct search_data_patch * user_data;
   user_data = malloc(1 * sizeof(*user_data));
@@ -1915,7 +1953,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
   user_data->num_cells                           = num_cells;
   user_data->num_interpolated_cells              = num_interpolated_cells;
   user_data->num_patch_cells_messages_to_receive = num_receives;
-  user_data->num_accepts_messages_to_receive     = num_sends;
+  user_data->num_accepts_messages_to_receive     = (unsigned)num_sends;
   user_data->target_cell_ids_to_remove           = NULL;
   user_data->num_target_cell_ids_to_remove       = 0;
   user_data->weight_provenance                   = weight_provenance;
@@ -1935,7 +1973,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      send_msg = calloc ( num_sends, sizeof(*send_msg) );
 
-     for ( unsigned index = 0; index < num_sends; ++index ) {
+     for ( size_t index = 0; index < num_sends; ++index ) {
          send_msg[index].buffer_size = 0;
          send_msg[index].buffer_array_size = 0;
          send_msg[index].position = 0;
@@ -1948,15 +1986,24 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
              ( weight_provenance[n].num_other_src_ranks != 0    ) ) {
 
-           int index = index_location_patch ( num_sends, sends_rank_list,
-                 weight_provenance[n].master_rank );
+           int index =
+              index_location_patch_uint(
+                num_sends, sends_rank_list, weight_provenance[n].master_rank);
 
-           send_msg[index].buffer_size += yac_comm_pack_size(3*weight_provenance[n].num_overlaps + 2, COMM_INT, domain_comm);
+           send_msg[index].buffer_size +=
+              (size_t)yac_comm_pack_size(
+                  3*weight_provenance[n].num_overlaps + 2, COMM_INT,
+                  domain_comm);
 
            for ( unsigned i = 0; i < weight_provenance[n].num_overlaps; ++i ) {
-              unsigned num_corners = weight_provenance[n].overlaps[i].SourceCell.num_corners;
-              send_msg[index].buffer_size += yac_comm_pack_size(num_corners, COMM_INT, domain_comm);
-              send_msg[index].buffer_size += yac_comm_pack_size(2*num_corners, COMM_DBLE, domain_comm);
+              unsigned num_corners =
+                 weight_provenance[n].overlaps[i].SourceCell.num_corners;
+              send_msg[index].buffer_size +=
+                 (size_t)yac_comm_pack_size(
+                    num_corners, COMM_INT, domain_comm);
+              send_msg[index].buffer_size +=
+                 (size_t)yac_comm_pack_size(
+                    2*num_corners, COMM_DBLE, domain_comm);
            }
 
         }
@@ -1964,8 +2011,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      // allocate sufficient memory
 
-     for ( unsigned index = 0; index < num_sends; ++index )
-        ENSURE_ARRAY_SIZE(send_msg[index].cbuffer, send_msg[index].buffer_array_size, send_msg[index].buffer_size);
+     for ( size_t index = 0; index < num_sends; ++index )
+        ENSURE_ARRAY_SIZE(send_msg[index].cbuffer,
+                          send_msg[index].buffer_array_size,
+                          send_msg[index].buffer_size);
 
      // incrementally fill send buffer
 
@@ -1974,14 +2023,15 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
         if ( ( weight_provenance[n].master_rank != domain_comm_rank ) &&
              ( weight_provenance[n].num_other_src_ranks != 0    ) ) {
 
-           int index = index_location_patch ( num_sends, sends_rank_list,
-                       weight_provenance[n].master_rank );
+           int index =
+             index_location_patch_uint(
+               num_sends, sends_rank_list, weight_provenance[n].master_rank);
 
            yac_comm_pack(&(weight_provenance[n].target_cell_id), 1, COMM_INT,
                          send_msg[index].cbuffer, send_msg[index].buffer_size,
                          &send_msg[index].position, domain_comm);
 
-           yac_comm_pack(&(weight_provenance[n].num_overlaps), 1, COMM_INT,
+           yac_comm_pack(&(weight_provenance[n].num_overlaps), 1, COMM_UINT,
                          send_msg[index].cbuffer, send_msg[index].buffer_size,
                          &send_msg[index].position, domain_comm);
 
@@ -2003,7 +2053,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
                int edge_type[num_corners];
 
-               for ( int inum = 0; inum < num_corners; ++inum )
+               for ( unsigned inum = 0; inum < num_corners; ++inum )
                   edge_type[inum] = weight_provenance[n].overlaps[i].SourceCell.edge_type[inum];
 
                yac_comm_pack(edge_type, num_corners, COMM_INT,
@@ -2032,7 +2082,7 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
                               MSG_PRIO_HIGH );
   }
 
-  for ( unsigned i = 0; i < num_sends; ++i ) {
+  for ( size_t i = 0; i < num_sends; ++i ) {
 
      // send data before sending header, this does not give a
      // conflict as messages are identified by their tag.
@@ -2040,8 +2090,10 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
      if ( send_msg[i].buffer_size > 0 ) {
 
         // send data
-        yac_comm_bsend(send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED, sends_rank_list[i],
-                       method_patch->tags.patch_cells_exchange, domain_comm);
+        yac_comm_bsend(
+          send_msg[i].cbuffer, send_msg[i].buffer_size, COMM_PACKED,
+          sends_rank_list[i], method_patch->tags.patch_cells_exchange,
+          domain_comm);
 
         free(send_msg[i].cbuffer);
      }
@@ -2050,9 +2102,9 @@ do_search_interpolation_method_patch ( struct interpolation_method ** method,
 
      {
        unsigned header[2] = {send_msg[i].num_target_cells,
-                             send_msg[i].buffer_size};
+                             (unsigned)(send_msg[i].buffer_size)};
        yac_comm_bsend(&header, 2, COMM_UINT, sends_rank_list[i],
-                      method_patch->tags.header1_exchange, domain_comm );
+                      method_patch->tags.header1_exchange, domain_comm);
      }
   }
 
@@ -2145,21 +2197,19 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
 
   free(temp_data);
 
-  unsigned i, n;
-  unsigned offset = 0;
   int position = 0;
 
-  for ( n = 0; n < num_target_cells; ++n ) {
+  for ( unsigned n = 0; n < num_target_cells; ++n ) {
 
      unsigned m;
      int target_cell_id;
-     int num_overlaps;
+     unsigned num_overlaps;
 
      yac_comm_unpack(msg.buffer, msg.count, &position,
                      &target_cell_id, 1, COMM_INT, comm);
 
      yac_comm_unpack(msg.buffer, msg.count, &position,
-                     &num_overlaps, 1, COMM_INT, comm);
+                     &num_overlaps, 1, COMM_UINT, comm);
 
      for ( m = 0; m < data->num_cells; ++m )
        if ( target_cell_id == data->weight_provenance[m].target_cell_id ) break;
@@ -2173,10 +2223,10 @@ recv_callback_patch_cells_cont ( struct communicator * comm,
                 ( data->weight_provenance[m].num_overlaps + num_overlaps ) *
                 sizeof(*(data->weight_provenance[m].overlaps)) );
 
-     offset = data->weight_provenance[m].num_overlaps;
+     unsigned offset = data->weight_provenance[m].num_overlaps;
      data->weight_provenance[m].num_overlaps += num_overlaps;
 
-     for ( i = 0; i < num_overlaps; ++i ) {
+     for ( unsigned i = 0; i < num_overlaps; ++i ) {
 
         yac_comm_unpack(msg.buffer, msg.count, &position,
                         &(data->weight_provenance[m].overlaps[offset+i].rank),
