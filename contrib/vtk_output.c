@@ -69,7 +69,7 @@ void vtk_write_point_data(VTK_FILE * vtk_file, double * point_data, unsigned num
 
    unsigned i;
 
-   fprintf(file, "POINTS %d double\n", num_points);
+   fprintf(file, "POINTS %u double\n", num_points);
 #ifdef WRITE_ASCII
    for (i = 0; i < num_points; ++i)
       fprintf(file, "%f %f %f\n", point_data[i*3+0], point_data[i*3+1], point_data[i*3+2]);
@@ -92,14 +92,14 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
    for (i = 0; i < num_cells; ++i)
       total_num_cell_corners += num_points_per_cell[i];
 
-   fprintf(file, "CELLS %d %d\n", num_cells, total_num_cell_corners + num_cells);
+   fprintf(file, "CELLS %u %u\n", num_cells, total_num_cell_corners + num_cells);
 
    for (i = 0, k = 0; i < num_cells; ++i) {
 
 #ifdef WRITE_ASCII
-      fprintf(file, "%d", num_points_per_cell[i]);
+      fprintf(file, "%u", num_points_per_cell[i]);
       for (j = 0; j < num_points_per_cell[i]; ++j)
-         fprintf(file, " %d", cell_corners[k++]);
+         fprintf(file, " %u", cell_corners[k++]);
       fprintf(file, "\n");
 #else
       fwrite(num_points_per_cell+i, sizeof(*num_points_per_cell), 1, file);
@@ -111,7 +111,7 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
    fprintf(file, "\n");
 #endif
 
-   fprintf(file, "CELL_TYPES %d\n", num_cells);
+   fprintf(file, "CELL_TYPES %u\n", num_cells);
    for (i = 0; i < num_cells; ++i) {
 
     unsigned type;
@@ -128,7 +128,7 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
     };
 
 #ifdef WRITE_ASCII
-      fprintf(file, "%d\n", type);
+      fprintf(file, "%u\n", type);
 #else
       fwrite(&type, sizeof(type), 1, file);
 #endif
@@ -139,8 +139,9 @@ void vtk_write_cell_data(VTK_FILE * vtk_file, unsigned * cell_corners,
 
 }
 
-void vtk_write_cell_scalars(VTK_FILE * vtk_file, void * scalars,
-                            unsigned num_cells, char * name, enum scalars_dt dt) {
+static void vtk_write_cell_scalars(
+  VTK_FILE * vtk_file, void * scalars, unsigned num_cells, char * name,
+  enum scalars_dt dt) {
 
    if (vtk_file->num_cells != num_cells)
       yac_internal_abort_message("ERROR: vtk_write_cell_scalars number of cells does not match\n",
@@ -176,8 +177,9 @@ void vtk_write_cell_scalars(VTK_FILE * vtk_file, void * scalars,
    memcpy(vtk_file->scalars_cell_data[scalar_index].name, name, strlen(name) + 1);
 }
 
-void vtk_write_point_scalars(VTK_FILE * vtk_file, void * scalars,
-                             unsigned num_points, char * name, enum scalars_dt dt) {
+static void vtk_write_point_scalars(
+  VTK_FILE * vtk_file, void * scalars, unsigned num_points, char * name,
+  enum scalars_dt dt) {
 
    if (vtk_file->num_points != num_points)
       yac_internal_abort_message("ERROR: vtk_write_point_scalars number of points does not match\n",
@@ -266,13 +268,13 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
                                   unsigned num_data_points) {
 
 
-   for (int i = 0; i < num_scalars_data; ++i) {
+   for (unsigned i = 0; i < num_scalars_data; ++i) {
 
       fprintf(file, "SCALARS %s %s 1\n", data[i].name,
               scalars_dt_names[data[i].dt]);
       fprintf(file, "LOOKUP_TABLE default\n");
 
-      for (int j = 0; j < num_data_points; ++j) {
+      for (unsigned j = 0; j < num_data_points; ++j) {
 #ifdef WRITE_ASCII
          switch (data[i].dt) {
 
@@ -280,7 +282,7 @@ static void vtk_flush_scalar_data(FILE * file, struct scalars_data * data,
                fprintf(file, "%d\n", ((int*)(data[i].data))[j]);
                break;
             case (UINT) :
-               fprintf(file, "%d\n", ((unsigned*)(data[i].data))[j]);
+               fprintf(file, "%u\n", ((unsigned*)(data[i].data))[j]);
                break;
             case (FLOAT) :
                fprintf(file, "%f\n", ((float*)(data[i].data))[j]);
@@ -317,13 +319,13 @@ static void vtk_flush_scalar_cell_data(VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
 
-   fprintf(file, "CELL_DATA %d\n", vtk_file->num_cells);
+   fprintf(file, "CELL_DATA %u\n", vtk_file->num_cells);
 
    fprintf(file, "SCALARS cell_ids int 1\n");
    fprintf(file, "LOOKUP_TABLE default\n");
-   for (int i = 0; i < vtk_file->num_cells; ++i) {
+   for (unsigned i = 0; i < vtk_file->num_cells; ++i) {
 #ifdef WRITE_ASCII
-      fprintf(file, "%d\n", i);
+      fprintf(file, "%u\n", i);
 #else
       fwrite(&i, sizeof(i), 1, file);
 #endif
@@ -341,13 +343,13 @@ static void vtk_flush_scalar_point_data(VTK_FILE * vtk_file) {
 
    FILE * file = vtk_file->file;
 
-   fprintf(file, "POINT_DATA %d\n", vtk_file->num_points);
+   fprintf(file, "POINT_DATA %u\n", vtk_file->num_points);
 
    fprintf(file, "SCALARS point_ids int 1\n");
    fprintf(file, "LOOKUP_TABLE default\n");
-   for (int i = 0; i < vtk_file->num_points; ++i) {
+   for (unsigned i = 0; i < vtk_file->num_points; ++i) {
 #ifdef WRITE_ASCII
-      fprintf(file, "%d\n", i);
+      fprintf(file, "%u\n", i);
 #else
       fwrite(&i, sizeof(i), 1, file);
 #endif
