@@ -13,6 +13,7 @@
 #include "points.h"
 #include "grid_unstruct.h"
 #include "dep_list.h"
+#include "read_mpiom_grid.h"
 
 static void open_mpiom_file    ( int *ncid, const char *filename);
 
@@ -35,14 +36,14 @@ static void get_mpiom_cell_mask ( int ncid,
                                   int **cell_mask, // data for mask
                                   size_t *nbr_cells );
 
-void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
-                                size_t * temp_nbr_vertices, int * old_to_new_id,
-                                int vertex_type);
+static void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
+                                       size_t * temp_nbr_vertices, int * old_to_new_id,
+                                       int vertex_type);
 
-void remove_duplicated_cells ( void * temp_cell_lon, void * temp_cell_lat,
-                               int * temp_cell_mask,
-                               size_t * temp_nbr_cells, int * old_to_new_id,
-                               int cell_type);
+static void remove_duplicated_cells ( void * temp_cell_lon, void * temp_cell_lat,
+                                      int * temp_cell_mask,
+                                      size_t * temp_nbr_cells, int * old_to_new_id,
+                                      int cell_type);
 
 static void handle_error(int status);
 
@@ -85,7 +86,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
          *x_vertices = malloc(temp_nbr_vertices * sizeof(**x_vertices));
          *y_vertices = malloc(temp_nbr_vertices * sizeof(**y_vertices));
 
-         for (int i = 0; i < temp_nbr_vertices; ++i) {
+         for (size_t i = 0; i < temp_nbr_vertices; ++i) {
 
             (*x_vertices)[i] = ((float*)temp_vertex_lon)[i];
             (*y_vertices)[i] = ((float*)temp_vertex_lat)[i];
@@ -152,7 +153,7 @@ void read_mpiom_grid_information(const char * filename, int * nbr_vertices,
          *x_cells = malloc(temp_nbr_cells * sizeof(**x_cells));
          *y_cells = malloc(temp_nbr_cells * sizeof(**y_cells));
 
-         for (int i = 0; i < temp_nbr_cells; ++i) {
+         for (size_t i = 0; i < temp_nbr_cells; ++i) {
 
             (*x_cells)[i] = ((float*)temp_cell_lon)[i];
             (*y_cells)[i] = ((float*)temp_cell_lat)[i];
@@ -665,7 +666,7 @@ static void get_mpiom_cell_mask ( int ncid,
   dimlen_mask = malloc ( mask_ndims * sizeof(*dimlen_mask)) ; // dimension size for mask
 
   start = (size_t * ) malloc ( mask_ndims * sizeof(size_t) ) ;
-  for ( unsigned i = 0; i < mask_ndims; ++ i ) start[i] = 0;
+  for ( int i = 0; i < mask_ndims; ++ i ) start[i] = 0;
 
 
   switch(mask_ndims) {
@@ -743,9 +744,9 @@ static inline int compare_point_with_index(const void * a,const void * b) {
    return ( (*(int64_t*)a < *(int64_t*)b) - (*(int64_t*)a > *(int64_t*)b) );
 }
 
-void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
-                                size_t * temp_nbr_vertices, int * old_to_new_id,
-                                int vertex_type) {
+static void remove_duplicated_vertices(
+  void * temp_vertex_lon, void * temp_vertex_lat, size_t * temp_nbr_vertices,
+  int * old_to_new_id, int vertex_type) {
 
    struct point_with_index * sort_array =
       malloc(*temp_nbr_vertices * sizeof(*sort_array));
@@ -755,12 +756,12 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
       float const scale = (float)(2 << 20);
       int const periode = 360 * scale;
 
-      for (int i = 0; i < *temp_nbr_vertices; ++i) {
+      for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
 
          int32_t curr_lon, curr_lat;
 
-         curr_lon = ((float*)temp_vertex_lon)[i] * scale;
-         curr_lat = ((float*)temp_vertex_lat)[i] * scale;
+         curr_lon = (int32_t)(((float*)temp_vertex_lon)[i] * scale);
+         curr_lat = (int32_t)(((float*)temp_vertex_lat)[i] * scale);
 
          if (curr_lon <= 0)
             curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
@@ -775,14 +776,14 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
    } else {
 
       double const scale = (double)(2 << 20);
-      int32_t const periode = 360 * scale;
+      int32_t const periode = (int32_t)(360.0 * scale);
 
-      for (int i = 0; i < *temp_nbr_vertices; ++i) {
+      for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
 
-         int curr_lon, curr_lat;
+         int32_t curr_lon, curr_lat;
 
-         curr_lon = ((double*)temp_vertex_lon)[i] * scale;
-         curr_lat = ((double*)temp_vertex_lat)[i] * scale;
+         curr_lon = (int32_t)(((double*)temp_vertex_lon)[i] * scale);
+         curr_lat = (int32_t)(((double*)temp_vertex_lat)[i] * scale);
 
          if (curr_lon <= 0)
             curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
@@ -803,7 +804,7 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
 
    int last_unique_idx = sort_array[0].i;
 
-   for (int i = 1; i < *temp_nbr_vertices; ++i) {
+   for (size_t i = 1; i < *temp_nbr_vertices; ++i) {
 
       if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
@@ -820,7 +821,7 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
 
    size_t new_nbr_vertices = 0;
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+   for (size_t i = 0; i < *temp_nbr_vertices; ++i) {
 
       if (old_to_new_id[i] == 1) {
 
@@ -840,7 +841,7 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
       }
    }
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i)
+   for (size_t i = 0; i < *temp_nbr_vertices; ++i)
       if (old_to_new_id[i] <= 0)
          old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
 
@@ -849,10 +850,10 @@ void remove_duplicated_vertices(void * temp_vertex_lon, void * temp_vertex_lat,
 
 /* ---------------------------------------------------------------- */
 
-void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
-                             int * temp_cell_mask,
-                             size_t * temp_nbr_cells, int * old_to_new_id,
-                             int cell_type) {
+static void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
+                                    int * temp_cell_mask,
+                                    size_t * temp_nbr_cells, int * old_to_new_id,
+                                    int cell_type) {
 
    struct point_with_index * sort_array =
       malloc(*temp_nbr_cells * sizeof(*sort_array));
@@ -862,12 +863,12 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
       float const scale = (float)(2 << 20);
       int const periode = 360 * scale;
 
-      for (int i = 0; i < *temp_nbr_cells; ++i) {
+      for (size_t i = 0; i < *temp_nbr_cells; ++i) {
 
          int32_t curr_lon, curr_lat;
 
-         curr_lon = ((float*)temp_cell_lon)[i] * scale;
-         curr_lat = ((float*)temp_cell_lat)[i] * scale;
+         curr_lon = (int32_t)(((float*)temp_cell_lon)[i] * scale);
+         curr_lat = (int32_t)(((float*)temp_cell_lat)[i] * scale);
 
          if (curr_lon <= 0)
             curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
@@ -882,14 +883,14 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
    } else {
 
       double const scale = (double)(2 << 20);
-      int32_t const periode = 360 * scale;
+      int32_t const periode = (int32_t)(360.0 * scale);
 
-      for (int i = 0; i < *temp_nbr_cells; ++i) {
+      for (size_t i = 0; i < *temp_nbr_cells; ++i) {
 
-         int curr_lon, curr_lat;
+         int32_t curr_lon, curr_lat;
 
-         curr_lon = ((double*)temp_cell_lon)[i] * scale;
-         curr_lat = ((double*)temp_cell_lat)[i] * scale;
+         curr_lon = (int32_t)(((double*)temp_cell_lon)[i] * scale);
+         curr_lat = (int32_t)(((double*)temp_cell_lat)[i] * scale);
 
          if (curr_lon <= 0)
             curr_lon = curr_lon - (((curr_lon - periode) / periode) * periode);
@@ -910,7 +911,7 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
 
    int last_unique_idx = (int)(sort_array[0].i);
 
-   for (int i = 1; i < *temp_nbr_cells; ++i) {
+   for (size_t i = 1; i < *temp_nbr_cells; ++i) {
 
       if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
@@ -927,7 +928,7 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
 
    size_t new_nbr_cells = 0;
 
-   for (int i = 0; i < *temp_nbr_cells; ++i) {
+   for (size_t i = 0; i < *temp_nbr_cells; ++i) {
 
       if (old_to_new_id[i] == 1) {
 
@@ -947,7 +948,7 @@ void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
       }
    }
 
-   for (int i = 0; i < *temp_nbr_cells; ++i)
+   for (size_t i = 0; i < *temp_nbr_cells; ++i)
       if (old_to_new_id[i] <= 0)
          old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
 
