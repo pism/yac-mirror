@@ -696,34 +696,19 @@ static void get_mpiom_cell_mask ( int ncid,
 
   /* read mask */
 
-  switch(this_mask_type) {
+  int * temp_cell_mask = malloc ( *nbr_cells * sizeof ( *temp_cell_mask ) );
 
-  float * temp_cell_mask;
+  status = nc_get_vara_int (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
+  if (status != NC_NOERR) handle_error(status);
 
-  case NC_FLOAT:
-
-    temp_cell_mask = malloc ( *nbr_cells * sizeof ( float ) );
-
-    status = nc_get_vara (ncid, mask_id, start, dimlen_mask, temp_cell_mask);
-    if (status != NC_NOERR) handle_error(status);
-
-    if ( mask_ndims == 4 ) {
-      for ( int i = 0; i < *nbr_cells; ++i ) {
-         if (temp_cell_mask[i] == 1) temp_cell_mask[i] = 0;
-         else temp_cell_mask[i] = 1;
-      }
+  if ( mask_ndims == 4 ) {
+    for ( size_t i = 0; i < *nbr_cells; ++i ) {
+       if (temp_cell_mask[i] == 1) temp_cell_mask[i] = 0;
+       else temp_cell_mask[i] = 1;
     }
-
-    *cell_mask = (int*) (temp_cell_mask);
-
-    break;
-
-  default:
-
-    printf ( " ERROR reading mask data type! \n" );
-    exit(EXIT_FAILURE);
-
   }
+
+  *cell_mask = temp_cell_mask;
 
   free(start);
   free(dimlen_mask);
@@ -941,6 +926,7 @@ static void remove_duplicated_cells(void * temp_cell_lon, void * temp_cell_lat,
             ((double*)temp_cell_lon)[new_nbr_cells] = ((double*)temp_cell_lon)[i];
             ((double*)temp_cell_lat)[new_nbr_cells] = ((double*)temp_cell_lat)[i];
          }
+         temp_cell_mask[new_nbr_cells] = temp_cell_mask[i];
 
          old_to_new_id[i] = new_nbr_cells;
 
