@@ -180,10 +180,10 @@ static const char NUMERIC_VALUE_INVALID[] = "Value '%s' is not a numeric value."
 static const char WRONG_TIME_UNIT[] = "Unsupported time unit '%s'.";
 
 //! holds the document tree
-xmlDocPtr document;
+static xmlDocPtr document;
 
 //! holds the root element
-xmlNodePtr coupling;
+static xmlNodePtr coupling;
 
 static int no_of_components = -1;
 static int no_of_transients = -1;
@@ -1950,26 +1950,26 @@ static void error_message_invalid_component_reference_value(const int line) {
    char message[256];
    snprintf(message, sizeof(message), "Invalid reference to component. ");
    strcat(message, "Reference has to be in [1,2].");
-   yac_internal_abort_message(message, __FILE__, __LINE__);
+   yac_internal_abort_message(message, __FILE__, line);
 }
 
-static int get_number_of_component_elements(const xmlNodePtr coupling) {
-   xmlNodePtr components = get_node_by_name(coupling, COMPONENTS);
+static int get_number_of_component_elements(const xmlNodePtr coupling_node) {
+   xmlNodePtr components = get_node_by_name(coupling_node, COMPONENTS);
    return get_number_of_elements_of_name(components, COMPONENT);
 }
 
-static int get_number_of_transient_elements(const xmlNodePtr coupling) {
-   xmlNodePtr transients = get_node_by_name(coupling, TRANSIENTS);
+static int get_number_of_transient_elements(const xmlNodePtr coupling_node) {
+   xmlNodePtr transients = get_node_by_name(coupling_node, TRANSIENTS);
    return get_number_of_elements_of_name(transients, TRANSIENT);
 }
 
-static int get_number_of_grid_elements(const xmlNodePtr coupling) {
-   xmlNodePtr grids = get_node_by_name(coupling, GRIDS);
+static int get_number_of_grid_elements(const xmlNodePtr coupling_node) {
+   xmlNodePtr grids = get_node_by_name(coupling_node, GRIDS);
    return get_number_of_elements_of_name(grids, GRID);
 }
 
-static int get_number_of_couple_elements(const xmlNodePtr coupling) {
-   xmlNodePtr couples = get_node_by_name(coupling, COUPLES);
+static int get_number_of_couple_elements(const xmlNodePtr coupling_node) {
+   xmlNodePtr couples = get_node_by_name(coupling_node, COUPLES);
    return get_number_of_elements_of_name(couples, COUPLE);
 }
 
@@ -1981,13 +1981,13 @@ static xmlNodePtr get_child_element_by_id_attribute(const xmlNodePtr node,
    char * id = buffer;
    int found = 0;
    while (child) {
-      xmlChar * id_value = xmlGetProp(child, (const xmlChar *) ID);
-      if (!xmlStrcmp(id_value, (const xmlChar *) id)) {
-         xmlFree(id_value);
+      xmlChar * id_value_ = xmlGetProp(child, (const xmlChar *) ID);
+      if (!xmlStrcmp(id_value_, (const xmlChar *) id)) {
+         xmlFree(id_value_);
          found = 1;
          break;
       }
-      xmlFree(id_value);
+      xmlFree(id_value_);
       child = child->next;
    }
    if (found) {
