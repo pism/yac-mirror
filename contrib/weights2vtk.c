@@ -82,23 +82,21 @@ struct grid_config {
   enum grid_type type;
 };
 
-int file_exists(char const * filename);
-void read_link_data(char const * weight_filename, int src_address_offset,
-                    int tgt_address_offset, struct link_data ** links,
-                    unsigned * num_links, enum yac_location ** src_locations,
-                    enum yac_location * tgt_location, unsigned * max_src_idx,
-                    unsigned * max_tgt_idx);
-void write_data_to_file(char const * filename, struct grid * src_grid,
-                        struct grid * tgt_grid, struct link_data * links,
-                        enum yac_location * src_locations,
-                        enum yac_location tgt_location,
-                        unsigned num_links);
-void parse_arguments(int argc, char ** argv,
-                     struct grid_config * src_grid_config,
-                     struct grid_config * tgt_grid_config,
-                     char const ** weight_filename,
-                     char const ** vtk_filename);
-struct grid * create_grid(struct grid_config grid_config);
+static int file_exists(char const * filename);
+static void read_link_data(char const * weight_filename, int src_address_offset,
+                           int tgt_address_offset, struct link_data ** links,
+                           unsigned * num_links, enum yac_location ** src_locations,
+                           enum yac_location * tgt_location, unsigned * max_src_idx,
+                           unsigned * max_tgt_idx);
+static void write_data_to_file(char const * filename, struct grid * src_grid,
+                               struct grid * tgt_grid, struct link_data * links,
+                               unsigned num_links);
+static void parse_arguments(int argc, char ** argv,
+                            struct grid_config * src_grid_config,
+                            struct grid_config * tgt_grid_config,
+                            char const ** weight_filename,
+                            char const ** vtk_filename);
+static struct grid * create_grid(struct grid_config grid_config);
 
 #ifdef HAVE_C_NETCDF
 int main(int argc, char ** argv) {
@@ -139,8 +137,7 @@ int main(int argc, char ** argv) {
   //---------------
   // write vtk file
   //---------------
-  write_data_to_file(vtk_filename, src_grid, tgt_grid, links, src_locations,
-                     tgt_location, num_links);
+  write_data_to_file(vtk_filename, src_grid, tgt_grid, links, num_links);
 
   //---------
   // clean up
@@ -307,11 +304,11 @@ void read_link_data(char const * weight_filename, int src_address_offset,
   }
 
   // get number of links per pointset
-  int * num_links_per_pointset =
+  unsigned * num_links_per_pointset =
     malloc(num_pointsets * sizeof(*num_links_per_pointset));
   status = nc_inq_varid(ncid, "num_links_per_src_field", &var_id);
   if (status != NC_NOERR) handle_error(status);
-  status = nc_get_var_int(ncid, var_id, num_links_per_pointset);
+  status = nc_get_var_uint(ncid, var_id, num_links_per_pointset);
   if (status != NC_NOERR) handle_error(status);
 
   for (unsigned points_idx = 0, link_idx = 0; points_idx < num_pointsets;
@@ -333,8 +330,8 @@ void read_link_data(char const * weight_filename, int src_address_offset,
     if (idx < 0) {
       fprintf(stderr, "invalid src index (%d)\n", idx);
       exit(EXIT_FAILURE);
-    } else if (idx > *max_src_idx) *max_src_idx = idx;
-    (*links)[i].src_idx = idx;
+    } else if ((unsigned)idx > *max_src_idx) *max_src_idx = (unsigned)idx;
+    (*links)[i].src_idx = (unsigned)idx;
   }
 
   status = nc_inq_varid(ncid, "dst_address", &var_id);
@@ -347,8 +344,8 @@ void read_link_data(char const * weight_filename, int src_address_offset,
     if (idx < 0) {
       fprintf(stderr, "invalid tgt index (%d)\n", idx);
       exit(EXIT_FAILURE);
-    } else if (idx > *max_tgt_idx) *max_tgt_idx = idx;
-    (*links)[i].tgt_idx = idx;
+    } else if ((unsigned)idx > *max_tgt_idx) *max_tgt_idx = (unsigned)idx;
+    (*links)[i].tgt_idx = (unsigned)idx;
   }
   free(address);
 
@@ -370,7 +367,7 @@ void read_link_data(char const * weight_filename, int src_address_offset,
 #endif
 }
 
-void get_grid_xyz_coordinates(struct grid * grid, double * points) {
+static void get_grid_xyz_coordinates(struct grid * grid, double * points) {
 
    unsigned i, num_corners;
    double lon, lat;
@@ -384,8 +381,8 @@ void get_grid_xyz_coordinates(struct grid * grid, double * points) {
    }
 }
 
-void get_cell_middle_point(struct grid * grid, unsigned cell_index,
-                           double * point) {
+static void get_cell_middle_point(struct grid * grid, unsigned cell_index,
+                                  double * point) {
 
   unsigned num_cell_corners = yac_get_num_cell_corners(grid, cell_index);
   unsigned const * cell_corner_indices =
@@ -415,33 +412,9 @@ void get_cell_middle_point(struct grid * grid, unsigned cell_index,
   point[2] *= scale;
 }
 
-void get_link_point_xyz_coordinates(int idx, enum yac_location location,
-                                    struct grid * grid, double * point) {
-
-  switch (location) {
-    case(CELL):
-      get_cell_middle_point(grid, idx, point);
-      break;
-    case(CORNER):
-      LLtoXYZ(yac_get_corner_x_coord(grid, idx),
-              yac_get_corner_y_coord(grid, idx), point);
-      break;
-    case(EDGE):
-      yac_internal_abort_message("ERROR(get_link_point_xyz_coordinates): "
-                                 "location EDGE is currently not supported",
-                                 __FILE__, __LINE__);
-      break;
-    default:
-      yac_internal_abort_message("ERROR(get_link_point_xyz_coordinates): "
-                                 "invalid location", __FILE__, __LINE__);
-  }
-}
-
-void get_link_xyz_coordinates(struct link_data * links, unsigned num_links,
-                              struct grid * src_grid, struct grid * tgt_grid,
-                              enum yac_location * src_locations,
-                              enum yac_location tgt_location,
-                              double * points) {
+static void get_link_xyz_coordinates(
+  struct link_data * links, unsigned num_links,
+  struct grid * src_grid, struct grid * tgt_grid, double * points) {
 
   for (unsigned i = 0; i < num_links; ++i) {
 
@@ -450,7 +423,7 @@ void get_link_xyz_coordinates(struct link_data * links, unsigned num_links,
   }
 }
 
-void get_grid_cell_data(struct grid * grid, unsigned * cell_data,
+static void get_grid_cell_data(struct grid * grid, unsigned * cell_data,
                         unsigned offset) {
 
    unsigned i, j, k;
@@ -471,18 +444,16 @@ void get_grid_cell_data(struct grid * grid, unsigned * cell_data,
    }
 }
 
-void get_link_address_data(struct link_data * links, unsigned num_links,
-                           unsigned * polygon_data, unsigned offset) {
+static void get_link_address_data(
+  unsigned num_links, unsigned * polygon_data, unsigned offset) {
 
   for (unsigned i = 0; i < 2 * num_links; ++i)
     polygon_data[i] = i + offset;
 }
 
-void write_data_to_file(char const * filename, struct grid * src_grid,
-                        struct grid * tgt_grid, struct link_data * links,
-                        enum yac_location * src_locations,
-                        enum yac_location tgt_location,
-                        unsigned num_links) {
+static void write_data_to_file(char const * filename, struct grid * src_grid,
+                               struct grid * tgt_grid, struct link_data * links,
+                               unsigned num_links) {
 
   //------------------------------------
   // generate cell data for the vtk file
@@ -502,9 +473,9 @@ void write_data_to_file(char const * filename, struct grid * src_grid,
   // get the point data of the grids
   get_grid_xyz_coordinates(src_grid, points);
   get_grid_xyz_coordinates(tgt_grid, points + num_grid_corners[0] * 3);
-  get_link_xyz_coordinates(links, num_links, src_grid, tgt_grid,
-                           src_locations, tgt_location, points +
-                           (num_grid_corners[0] + num_grid_corners[1]) * 3);
+  get_link_xyz_coordinates(
+    links, num_links, src_grid, tgt_grid,
+    points + (num_grid_corners[0] + num_grid_corners[1]) * 3);
 
   unsigned * num_points_per_polygon =
     malloc(total_num_polygons * sizeof(*num_points_per_polygon));
@@ -529,10 +500,9 @@ void write_data_to_file(char const * filename, struct grid * src_grid,
   get_grid_cell_data(src_grid, polygon_data, 0);
   get_grid_cell_data(tgt_grid, polygon_data + num_points_per_polygon_sum[0],
                      num_grid_corners[0]);
-  get_link_address_data(links, num_links, polygon_data +
-                                          num_points_per_polygon_sum[0] +
-                                          num_points_per_polygon_sum[1],
-                       num_grid_corners[0] + num_grid_corners[1]);
+  get_link_address_data(
+    num_links, polygon_data + num_points_per_polygon_sum[0] +
+    num_points_per_polygon_sum[1], num_grid_corners[0] + num_grid_corners[1]);
 
   //------------------------------------
   // generate scalar data
@@ -573,7 +543,7 @@ void write_data_to_file(char const * filename, struct grid * src_grid,
   free(points);
 }
 
-int interpret_grid_arg(struct grid_config * grid_config, char * arg, char * str) {
+static int interpret_grid_arg(struct grid_config * grid_config, char * arg, char * str) {
 
   if (arg == NULL) {
     fprintf(stderr, "-%c argument is missing\n", str[0]);
@@ -603,7 +573,7 @@ int interpret_grid_arg(struct grid_config * grid_config, char * arg, char * str)
   return 0;
 }
 
-void print_help(char * command) {
+static void print_help(char * command) {
   fprintf(stderr, "Usage: %s -S src_grid_type -T tgt_grid_type "
                   "-s src_filename -t tgt_filename -w weight_filename "
                   "-o vtk_filename\n\n"
@@ -728,7 +698,7 @@ void parse_arguments(int argc, char ** argv,
   }
 }
 
-struct grid * create_grid(struct grid_config grid_config) {
+static struct grid * create_grid(struct grid_config grid_config) {
 
   switch(grid_config.type) {
     case CUBE:
