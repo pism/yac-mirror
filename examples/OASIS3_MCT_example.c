@@ -177,14 +177,14 @@ int main (void) {
       &global_cell_id_rank, &global_corner_id, &global_corner_id_rank,
       component_ranks[i], component_sizes[i]);
 
-    for (int i = 0; i < nbr_vertices; ++i) {
-      x_vertices[i] /= YAC_RAD;
-      y_vertices[i] /= YAC_RAD;
+    for (int j = 0; j < nbr_vertices; ++j) {
+      x_vertices[j] /= YAC_RAD;
+      y_vertices[j] /= YAC_RAD;
     }
 
-    for (int i = 0; i < nbr_cells; ++i) {
-      x_cells[i] /= YAC_RAD;
-      y_cells[i] /= YAC_RAD;
+    for (int j = 0; j < nbr_cells; ++j) {
+      x_cells[j] /= YAC_RAD;
+      y_cells[j] /= YAC_RAD;
     }
 
     int subdomain_id;

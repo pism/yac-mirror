@@ -80,8 +80,8 @@ int * owner_local;
 
 int * field_id;
 
-void dummy_compA ();
-void dummy_compB ();
+static void dummy_compA ();
+static void dummy_compB ();
 
 /* -------------------------------------------------------------------- */
 
@@ -125,7 +125,7 @@ struct point_with_index {
   int i;
 };
 
-int compare_point_with_index(const void * a,const void * b) {
+static int compare_point_with_index(const void * a,const void * b) {
 
    const struct point_with_index * a_ = (struct point_with_index*)a;
    const struct point_with_index * b_ = (struct point_with_index*)b;
@@ -146,15 +146,15 @@ int compare_point_with_index(const void * a,const void * b) {
     return 0;
 }
 
-void remove_duplicated_vertices(double * temp_vertex_lon,
-                                double * temp_vertex_lat,
-                                int * temp_nbr_vertices,
-                                int * old_to_new_id) {
+static void remove_duplicated_vertices(double * temp_vertex_lon,
+                                       double * temp_vertex_lat,
+                                       int * temp_nbr_vertices,
+                                       int * old_to_new_id) {
 
    struct point_with_index * sort_array =
       malloc(*temp_nbr_vertices * sizeof(*sort_array));
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+   for (i = 0; i < *temp_nbr_vertices; ++i) {
 
       double curr_lon, curr_lat;
 
@@ -177,7 +177,7 @@ void remove_duplicated_vertices(double * temp_vertex_lon,
 
    int last_unique_idx = sort_array[0].i;
 
-   for (int i = 1; i < *temp_nbr_vertices; ++i) {
+   for (i = 1; i < *temp_nbr_vertices; ++i) {
 
       if (compare_point_with_index(sort_array + i - 1, sort_array + i)) {
 
@@ -194,7 +194,7 @@ void remove_duplicated_vertices(double * temp_vertex_lon,
 
    size_t new_nbr_vertices = 0;
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i) {
+   for (i = 0; i < *temp_nbr_vertices; ++i) {
 
       if (old_to_new_id[i] == 1) {
 
@@ -207,17 +207,17 @@ void remove_duplicated_vertices(double * temp_vertex_lon,
       }
    }
 
-   for (int i = 0; i < *temp_nbr_vertices; ++i)
+   for (i = 0; i < *temp_nbr_vertices; ++i)
       if (old_to_new_id[i] <= 0)
          old_to_new_id[i] = old_to_new_id[-old_to_new_id[i]];
 
    *temp_nbr_vertices = new_nbr_vertices;
 }
 
-void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
-                          int ** num_vertices_per_cell, int ** cell_to_vertex,
-                          double ** buffer_lonv, double ** buffer_latv,
-                          double ** buffer_lon, double ** buffer_lat) {
+static void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
+                                 int ** num_vertices_per_cell, int ** cell_to_vertex,
+                                 double ** buffer_lonv, double ** buffer_latv,
+                                 double ** buffer_lon, double ** buffer_lat) {
 
   *nbr_cells = 20;
 #ifdef EXACT
@@ -321,12 +321,12 @@ void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
 
   int count = 0;
 
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (i = 0; i < *nbr_cells; ++i) {
 
     (*cell_to_vertex)[count++] = old_to_new_id[i * nbr_vertices_per_cell];
     (*num_vertices_per_cell)[i] = 1;
 
-    for (int j = 1; j < nbr_vertices_per_cell; ++j) {
+    for (j = 1; j < nbr_vertices_per_cell; ++j) {
 
       if (old_to_new_id[i * nbr_vertices_per_cell + j - 1] !=
           old_to_new_id[i * nbr_vertices_per_cell + j]) {
@@ -342,7 +342,7 @@ void read_compA_grid_data(int * nbr_vertices, int * nbr_cells,
   free(old_to_new_id);
 }
 
-void dummy_compA () {
+static void dummy_compA () {
 
   int size, rank;
 
@@ -493,7 +493,7 @@ void dummy_compA () {
   sprintf(vtk_filename, "compA_out_%d.vtk", rank);
 
   double point_data[nbr_vertices][3];
-  for (int i = 0; i < nbr_vertices; ++i) {
+  for (i = 0; i < nbr_vertices; ++i) {
    LLtoXYZ_deg(buffer_lonv[i], buffer_latv[i], point_data[i]);
   }
 
@@ -538,7 +538,7 @@ void dummy_compA () {
 
 /* -------------------------------------------------------------------- */
 
-void dummy_compB () {
+static void dummy_compB () {
 
   int size, rank;
 
@@ -717,8 +717,8 @@ void dummy_compB () {
   //----------------------------------------------------------
 
   double * point_data = malloc(nbr_vertices[0] * nbr_vertices[1] * 3 * sizeof(*point_data));
-  for (int i = 0; i < nbr_vertices[1]; ++i) {
-    for (int j = 0; j < nbr_vertices[0]; ++j) {
+  for (i = 0; i < nbr_vertices[1]; ++i) {
+    for (j = 0; j < nbr_vertices[0]; ++j) {
       LLtoXYZ_deg(buffer_lonv[j], buffer_latv[i], &point_data[3*(i * nbr_vertices[0] + j)]);
     }
   }
@@ -726,7 +726,7 @@ void dummy_compB () {
   unsigned * cell_corners = malloc(total_nbr_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = malloc(total_nbr_cells * sizeof(*num_points_per_cell));
 
-  for (int i = 0; i < total_nbr_cells; ++i) {
+  for (i = 0; i < total_nbr_cells; ++i) {
 
     unsigned x_index, y_index;
 

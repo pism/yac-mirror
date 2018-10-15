@@ -256,10 +256,10 @@ int main () {
     double **domain_data[5];
     double ***collection_data[5];
 
-    for (int i = 0; i < 5; ++i) {
-      point_set_data[i] = buffer + i * nbr_cells;
-      domain_data[i] = &(point_set_data[i]);
-      collection_data[i] = &(domain_data[i]);
+    for (int j = 0; j < 5; ++j) {
+      point_set_data[j] = buffer + j * nbr_cells;
+      domain_data[j] = &(point_set_data[j]);
+      collection_data[j] = &(domain_data[j]);
     }
 
     // meridional wind stress
@@ -317,9 +317,9 @@ int main () {
     double *domain_data[5];
     double **collection_data[5];
 
-    for (int i = 0; i < 5; ++i) {
-      domain_data[i] = buffer + i * nbr_cells;
-      collection_data[i] = &(domain_data[i]);
+    for (int j = 0; j < 5; ++j) {
+      domain_data[j] = buffer + j * nbr_cells;
+      collection_data[j] = &(domain_data[j]);
     }
 
     // SST

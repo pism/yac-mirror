@@ -197,7 +197,7 @@ int main (int argc, char *argv[]) {
 
   // the data and mask
 
-  unsigned num_cells = nbr_cells[0] * nbr_cells[1];
+  unsigned num_cells = (unsigned)(nbr_cells[0] * nbr_cells[1]);
 
   void * global_temperature;
   void * global_salinity;
@@ -246,8 +246,8 @@ int main (int argc, char *argv[]) {
 
   int * cell_mask = malloc (num_cells * sizeof(*cell_mask));
 
-  for ( unsigned j = 0; j < nbr_cells[1]; ++j ) {
-    for ( unsigned i = 0; i < nbr_cells[0]; ++i ) {
+  for ( int j = 0; j < nbr_cells[1]; ++j ) {
+    for ( int i = 0; i < nbr_cells[0]; ++i ) {
       unsigned ii = ( joff + j ) * NUM_CELLS_X  + ioff + i;
       salinity[iii] = (double) sbuffer[ii];
       temperature[iii] = (double) tbuffer[ii];
@@ -442,7 +442,7 @@ int main (int argc, char *argv[]) {
   unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     {
       unsigned x_index, y_index;
@@ -473,7 +473,7 @@ int main (int argc, char *argv[]) {
     num_points_per_cell[i] = 4;
   }
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
     cell_in_conserv_data[i] = -999;
     cell_in_patch_data[i]   = -999;
   }
@@ -538,7 +538,7 @@ int main (int argc, char *argv[]) {
   // compute error
   //----------------------------------------------------------
 
-  for ( int i = 0; i < num_cells; ++i ) {
+  for ( unsigned i = 0; i < num_cells; ++i ) {
 
     cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
     cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
@@ -576,7 +576,7 @@ int main (int argc, char *argv[]) {
   vtk_write_cell_scalars_double(vtk_file, temperature, num_cells, "temperature");
   vtk_close(vtk_file);
 
-  for ( int i = 0; i < num_cells; ++i ) {
+  for ( unsigned i = 0; i < num_cells; ++i ) {
       cell_out_conserv_data[i] = cell_in_conserv_data[i];
       cell_out_patch_data[i]   = cell_in_patch_data[i];
       cell_in_conserv_data[i] = -999;

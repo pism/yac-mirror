@@ -79,7 +79,7 @@ const char * fieldName[] = {"reg2d_conserv_field_out",
                             "unstruct_2_2nd_conserv_field_out",
                             "cube_2nd_conserv_field_out"};
 
-void generate_part_cube_grid_information(
+static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
@@ -305,13 +305,11 @@ int main () {
   int err;
   int info;
 
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     cell_out_point_data[i] = test_func_deg(x_center[i], y_center[i]);
 
-  for (int i = 0; i < nbr_vertices; ++i) {
-
+  for (unsigned i = 0; i < nbr_vertices; ++i)
     corner_out_point_data[i] = test_func_deg(x_points[i], y_points[i]);
-  }
 
   MPI_Barrier(MPI_COMM_WORLD);
 
@@ -401,18 +399,18 @@ int main () {
 
       if (global_cell_id_rank[i] == -1) {
 
-        if ((conserv_in_reg2d_point_data[i] != -6.0) &&
-            (conserv_in_reg2d_point_data[i] != -10.0))
+        if ((fabs(conserv_in_reg2d_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_in_reg2d_point_data[i] + 10.0) > 0.0))
           conserv_reg2d_err =
             (conserv_in_reg2d_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((conserv_in_unstruct_point_data[i] != -6.0) &&
-            (conserv_in_unstruct_point_data[i] != -10.0))
+        if ((fabs(conserv_in_unstruct_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_in_unstruct_point_data[i] + 10.0) > 0.0))
           conserv_unstruct_err =
             (conserv_in_unstruct_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((conserv_in_unstruct_2_point_data[i] != -6.0) &&
-            (conserv_in_unstruct_2_point_data[i] != -10.0))
+        if ((fabs(conserv_in_unstruct_2_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_in_unstruct_2_point_data[i] + 10.0) > 0.0))
           conserv_unstruct_2_err =
             (conserv_in_unstruct_2_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
@@ -423,18 +421,18 @@ int main () {
           patch_in_unstruct_point_data[i] - cell_out_point_data[i];
         patch_unstruct_2_err =
           patch_in_unstruct_2_point_data[i] - cell_out_point_data[i];
-        if ((hcsbb_in_reg2d_point_data[i] != -5.0) &&
-            (hcsbb_in_reg2d_point_data[i] != -10.0))
+        if ((fabs(hcsbb_in_reg2d_point_data[i] + 5.0) > 0.0) &&
+            (fabs(hcsbb_in_reg2d_point_data[i] + 10.0) > 0.0))
           hcsbb_reg2d_err =
             (hcsbb_in_reg2d_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((hcsbb_in_unstruct_point_data[i] != -5.0) &&
-            (hcsbb_in_unstruct_point_data[i] != -10.0))
+        if ((fabs(hcsbb_in_unstruct_point_data[i] + 5.0) > 0.0) &&
+            (fabs(hcsbb_in_unstruct_point_data[i] + 10.0) > 0.0))
           hcsbb_unstruct_err =
             (hcsbb_in_unstruct_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((hcsbb_in_unstruct_2_point_data[i] != -5.0) &&
-            (hcsbb_in_unstruct_2_point_data[i] != -10.0))
+        if ((fabs(hcsbb_in_unstruct_2_point_data[i] + 5.0) > 0.0) &&
+            (fabs(hcsbb_in_unstruct_2_point_data[i] + 10.0) > 0.0))
           hcsbb_unstruct_2_err =
             (hcsbb_in_unstruct_2_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
@@ -446,18 +444,18 @@ int main () {
         max_hcsbb_unstruct_err = MAX(max_hcsbb_unstruct_err, hcsbb_unstruct_err);
         max_hcsbb_unstruct_2_err = MAX(max_hcsbb_unstruct_2_err, hcsbb_unstruct_2_err);
 
-        if ((conserv_2nd_in_reg2d_point_data[i] != -6.0) &&
-            (conserv_2nd_in_reg2d_point_data[i] != -10.0))
+        if ((fabs(conserv_2nd_in_reg2d_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_2nd_in_reg2d_point_data[i] + 10.0) > 0.0))
           conserv_2nd_reg2d_err =
             (conserv_2nd_in_reg2d_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((conserv_2nd_in_unstruct_point_data[i] != -6.0) &&
-            (conserv_2nd_in_unstruct_point_data[i] != -10.0))
+        if ((fabs(conserv_2nd_in_unstruct_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_2nd_in_unstruct_point_data[i] + 10.0) > 0.0))
           conserv_2nd_unstruct_err =
             (conserv_2nd_in_unstruct_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
-        if ((conserv_2nd_in_unstruct_2_point_data[i] != -6.0) &&
-            (conserv_2nd_in_unstruct_2_point_data[i] != -10.0))
+        if ((fabs(conserv_2nd_in_unstruct_2_point_data[i] + 6.0) > 0.0) &&
+            (fabs(conserv_2nd_in_unstruct_2_point_data[i] + 10.0) > 0.0))
           conserv_2nd_unstruct_2_err =
             (conserv_2nd_in_unstruct_2_point_data[i] - cell_out_point_data[i]) /
             fabs(cell_out_point_data[i]);
@@ -554,7 +552,7 @@ int main () {
   sprintf(vtk_filename, "cube_out_%d.vtk", rank);
 
   double point_data[nbr_vertices][3];
-  for (int i = 0; i < nbr_vertices; ++i) {
+  for (unsigned i = 0; i < nbr_vertices; ++i) {
    LLtoXYZ_deg(x_vertices[i], y_vertices[i], point_data[i]);
   }
 
@@ -693,7 +691,7 @@ int main () {
 #endif // USE_XML2
 }
 
-void generate_part_cube_grid_information(
+static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
@@ -739,8 +737,8 @@ void generate_part_cube_grid_information(
   // determine local rank
   int num_cells_per_process = (*nbr_cells + size - 1)/size;
   int local_start = rank * num_cells_per_process;
-  int num_local_cells = MIN(num_cells_per_process,
-                            *nbr_cells - local_start);
+  int num_local_cells =
+    MIN(num_cells_per_process, (int)(*nbr_cells) - local_start);
 
   // mask for required vertices and cells
   int * required_vertices = calloc(*nbr_vertices, sizeof(*required_vertices));
@@ -754,7 +752,7 @@ void generate_part_cube_grid_information(
   for (int i = local_start; i < local_start + num_local_cells; ++i) {
 
     required_cells[i] = 1;
-    for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
+    for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j)
       required_vertices[(*cell_to_vertex)[offset+j]] = 1;
 
     offset += (*num_vertices_per_cell)[i];
@@ -765,11 +763,11 @@ void generate_part_cube_grid_information(
 
   // mark all halo cells as required and generate cell_is_on_rank
   offset = 0;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (unsigned i = 0; i < *nbr_cells; ++i) {
 
     if (!required_cells[i]) {
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
 
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
@@ -791,14 +789,14 @@ void generate_part_cube_grid_information(
 
   // mark all halo vertices as required and generate vertex_is_on_rank
   offset = 0;
-  for (int i = 0; i < *nbr_vertices; ++i)
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
     if (required_vertices[i])
       vertex_is_on_rank[i] = -1;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (unsigned i = 0; i < *nbr_cells; ++i) {
 
     if (required_cells[i] && cell_is_on_rank[i] != -1) {
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
 
         if (!required_vertices[(*cell_to_vertex)[offset+j]]) {
 
@@ -814,10 +812,10 @@ void generate_part_cube_grid_information(
   // count the number of cells and vertices
   int part_num_vertices = 0;
   int part_num_cells = 0;
-  for (int i = 0; i < *nbr_vertices; ++i)
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
     if (required_vertices[i])
       part_num_vertices++;
-  for (int i = 0; i < *nbr_cells; ++i)
+  for (unsigned i = 0; i < *nbr_cells; ++i)
     if(required_cells[i])
       part_num_cells++;
 
@@ -834,7 +832,7 @@ void generate_part_cube_grid_information(
   // generate final vertex data
   part_num_vertices = 0;
   int * global_to_local_vertex = malloc(*nbr_vertices * sizeof(*global_to_local_vertex));
-  for (int i = 0; i < *nbr_vertices; ++i) {
+  for (unsigned i = 0; i < *nbr_vertices; ++i) {
 
     if (required_vertices[i]) {
 
@@ -855,7 +853,7 @@ void generate_part_cube_grid_information(
   int num_cell_vertex_dependencies = 0;
   part_num_cells = 0;
   offset = 0;
-  for (int i = 0; i < *nbr_cells; ++i) {
+  for (unsigned i = 0; i < *nbr_cells; ++i) {
 
     if (required_cells[i]) {
 
@@ -865,7 +863,7 @@ void generate_part_cube_grid_information(
 
       
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
         (*cell_to_vertex)[num_cell_vertex_dependencies+j] =
           global_to_local_vertex[(*cell_to_vertex)[offset+j]];
       }

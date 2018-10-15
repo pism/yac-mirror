@@ -272,7 +272,7 @@ int main (int argc, char *argv[]) {
   double * conserv_2nd_in_unstruct_2_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_unstruct_2_point_data));
   double * conserv_2nd_in_cube_point_data = malloc(nbr_cells * sizeof(*conserv_2nd_in_cube_point_data));
 
-  for (unsigned i = 0; i < nbr_cells; ++i) {
+  for (int i = 0; i < nbr_cells; ++i) {
     conserv_in_reg2d_point_data[i] = -10;
     conserv_in_unstruct_2_point_data[i] = -10;
     conserv_in_cube_point_data[i] = -10;
@@ -286,7 +286,7 @@ int main (int argc, char *argv[]) {
     conserv_2nd_in_cube_point_data[i] = -10;
   }
 
-  for (unsigned i = 0; i < nbr_vertices; ++i) {
+  for (int i = 0; i < nbr_vertices; ++i) {
     avg_in_reg2d_point_data[i] = -10;
     avg_in_unstruct_2_point_data[i] = -10;
     avg_in_cube_point_data[i] = -10;

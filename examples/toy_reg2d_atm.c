@@ -424,7 +424,7 @@ int main (int argc, char *argv[]) {
   unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     {
       unsigned x_index, y_index;
@@ -455,7 +455,7 @@ int main (int argc, char *argv[]) {
     num_points_per_cell[i] = 4;
   }
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     double curr_x, curr_y;
 
@@ -467,7 +467,7 @@ int main (int argc, char *argv[]) {
     cell_data_field[i] = test_func_deg(curr_x, curr_y);
   }
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     cell_out_conserv_data[i] = cell_data_field[i];
     cell_out_patch_data[i] = cell_data_field[i];
@@ -540,7 +540,7 @@ int main (int argc, char *argv[]) {
     // compute error
     //----------------------------------------------------------
 
-    for ( int i = 0; i < num_cells; ++i ) {
+    for ( unsigned i = 0; i < num_cells; ++i ) {
 
       cell_in_conserv_err_abs[i] = fabs(cell_in_conserv_data[i] - cell_data_field[i]);
       cell_in_patch_err_abs[i] = fabs(cell_in_patch_data[i] - cell_data_field[i]);
@@ -582,7 +582,7 @@ int main (int argc, char *argv[]) {
 
     vtk_close(vtk_file);
 
-    for ( int i = 0; i < num_cells; ++i ) {
+    for ( unsigned i = 0; i < num_cells; ++i ) {
       cell_out_conserv_data[i] = cell_in_conserv_data[i];
       cell_out_patch_data[i]   = cell_in_patch_data[i];
       cell_in_conserv_data[i] = -10;

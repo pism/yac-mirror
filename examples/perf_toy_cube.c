@@ -60,7 +60,7 @@
 
 const char * fieldName[] = {"icon_out", "cube_out"};
 
-void generate_part_cube_grid_information(
+static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
@@ -222,7 +222,7 @@ int main () {
   int err;
   int info;
 
-  for (int i = 0; i < nbr_cells; ++i)
+  for (unsigned i = 0; i < nbr_cells; ++i)
     cell_out[i] = test_func_deg(x_center[i], y_center[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
@@ -312,7 +312,7 @@ int main () {
 #endif // USE_XML2
 }
 
-void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
+static void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
 
   unsigned nbr_cells = n * n * 6;
 
@@ -320,7 +320,7 @@ void decompose_domain_simple(unsigned n, int size, int * cell_owner) {
     cell_owner[i] = (i * size + size - 1) / nbr_cells;
 }
 
-void compute_reg2d_decomp(int size, int * num_procs) {
+static void compute_reg2d_decomp(int size, int * num_procs) {
 
   int best_num_procs[2] = {size, 1};
   float curr_proc_ratio = (float)size;
@@ -332,7 +332,9 @@ void compute_reg2d_decomp(int size, int * num_procs) {
 
       curr_proc_ratio = (float)(i) / (float)(size/i);
 
-      if (fabs(1.0 - curr_proc_ratio) < fabs(1.0 - best_proc_ratio)) {
+      double temp[2] =
+        {fabs(1.0 - curr_proc_ratio), fabs(1.0 - best_proc_ratio)};
+      if (temp[0] < temp[1]) {
         best_num_procs[0] = i;
         best_num_procs[1] = size/i;
         best_proc_ratio = curr_proc_ratio;
@@ -344,7 +346,7 @@ void compute_reg2d_decomp(int size, int * num_procs) {
   num_procs[1] = best_num_procs[1];
 }
 
-void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
+static void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
 
   // distribute processes among all six sides of the cubed sphere
   int proc_start[6 + 1];
@@ -381,7 +383,7 @@ void decompose_domain_2d(unsigned n, int size, int * cell_owner) {
   }
 }
 
-void decompose_domain(unsigned n, int size, int * cell_owner) {
+static void decompose_domain(unsigned n, int size, int * cell_owner) {
 
   if (size <= 6) {
     decompose_domain_simple(n, size, cell_owner);
@@ -390,7 +392,7 @@ void decompose_domain(unsigned n, int size, int * cell_owner) {
   }
 }
 
-void generate_part_cube_grid_information(
+static void generate_part_cube_grid_information(
   unsigned n, unsigned * nbr_vertices, unsigned * nbr_cells,
   unsigned ** num_vertices_per_cell, unsigned ** cell_to_vertex,
   double ** x_vertices, double ** y_vertices, double ** x_cells,
@@ -442,7 +444,7 @@ void generate_part_cube_grid_information(
   int * required_cells = calloc(*nbr_cells, sizeof(*required_cells));
 
   // mark all local cells and their vertices as required
-  for (int i = 0, offset = 0; i < *nbr_cells;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
        offset += (*num_vertices_per_cell)[i++]) {
 
     if (cell_is_on_rank[i] != rank) continue;
@@ -450,17 +452,17 @@ void generate_part_cube_grid_information(
     cell_is_on_rank[i] = -1;
 
     required_cells[i] = 1;
-    for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j)
+    for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j)
       required_vertices[(*cell_to_vertex)[offset+j]] = 1;
   }
 
   // mark all halo cells as required and generate cell_is_on_rank
-  for (int i = 0, offset = 0; i < *nbr_cells;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
        offset += (*num_vertices_per_cell)[i++]) {
 
     if (!required_cells[i]) {
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
 
         if (required_vertices[(*cell_to_vertex)[offset+j]]) {
 
@@ -476,15 +478,15 @@ void generate_part_cube_grid_information(
   int * vertex_is_on_rank = malloc(*nbr_vertices * sizeof(*vertex_is_on_rank));
 
   // mark all halo vertices as required and generate vertex_is_on_rank
-  for (int i = 0; i < *nbr_vertices; ++i)
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
     if (required_vertices[i])
       vertex_is_on_rank[i] = -1;
-  for (int i = 0, offset = 0; i < *nbr_cells;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
        offset += (*num_vertices_per_cell)[i++]) {
 
     if (required_cells[i] && cell_is_on_rank[i] != -1) {
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
 
         if (!required_vertices[(*cell_to_vertex)[offset+j]]) {
 
@@ -498,10 +500,10 @@ void generate_part_cube_grid_information(
   // count the number of cells and vertices
   int part_num_vertices = 0;
   int part_num_cells = 0;
-  for (int i = 0; i < *nbr_vertices; ++i)
+  for (unsigned i = 0; i < *nbr_vertices; ++i)
     if (required_vertices[i])
       part_num_vertices++;
-  for (int i = 0; i < *nbr_cells; ++i)
+  for (unsigned i = 0; i < *nbr_cells; ++i)
     if(required_cells[i])
       part_num_cells++;
 
@@ -518,7 +520,7 @@ void generate_part_cube_grid_information(
   // generate final vertex data
   part_num_vertices = 0;
   int * global_to_local_vertex = malloc(*nbr_vertices * sizeof(*global_to_local_vertex));
-  for (int i = 0; i < *nbr_vertices; ++i) {
+  for (unsigned i = 0; i < *nbr_vertices; ++i) {
 
     if (required_vertices[i]) {
 
@@ -538,7 +540,7 @@ void generate_part_cube_grid_information(
   // generate final cell data
   int num_cell_vertex_dependencies = 0;
   part_num_cells = 0;
-  for (int i = 0, offset = 0; i < *nbr_cells;
+  for (unsigned i = 0, offset = 0; i < *nbr_cells;
        offset += (*num_vertices_per_cell)[i++]) {
 
     if (required_cells[i]) {
@@ -549,7 +551,7 @@ void generate_part_cube_grid_information(
 
       
 
-      for (int j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
+      for (unsigned j = 0; j < (*num_vertices_per_cell)[i]; ++j) {
         (*cell_to_vertex)[num_cell_vertex_dependencies+j] =
           global_to_local_vertex[(*cell_to_vertex)[offset+j]];
       }

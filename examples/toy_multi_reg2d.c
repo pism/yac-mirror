@@ -411,7 +411,7 @@ int main () {
 
   unsigned * cell_corners = malloc(num_cells * 4 * sizeof(*cell_corners));
   unsigned * num_points_per_cell = malloc(num_cells * sizeof(*num_points_per_cell));
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     {
       unsigned x_index, y_index;
@@ -442,7 +442,7 @@ int main () {
     num_points_per_cell[i] = 4;
   }
 
-  for (int i = 0; i < num_cells; ++i) {
+  for (unsigned i = 0; i < num_cells; ++i) {
 
     double curr_x, curr_y;
 
@@ -454,7 +454,7 @@ int main () {
     cell_out_point_data[i] = test_func_deg(curr_x, curr_y);
   }
 
-  for (int i = 0; i < num_corners; ++i)
+  for (unsigned i = 0; i < num_corners; ++i)
     corner_out_point_data[i] = test_func_deg(x_corner_points[i%nbr_points[0]],
                                              y_corner_points[i/nbr_points[0]]);
 
