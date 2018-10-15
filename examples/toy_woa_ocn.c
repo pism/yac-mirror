@@ -486,6 +486,10 @@ int main (int argc, char *argv[]) {
     }
   }
 
+  time_min_acc = 0.0;
+  time_max_acc = 0.0;
+  time_ave_acc = 0.0;
+
   MPI_Barrier(MPI_COMM_WORLD);
 
   tic=MPI_Wtime();
