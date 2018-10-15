@@ -47,10 +47,13 @@
 #include "area.h"
 #include "test_common.h"
 
-void test_clipping(struct grid_cell cells[2], struct grid_cell * ref_cells,
-                   unsigned num_ref_cells);
+#pragma warning disable 981
 
-int compare_cells(struct grid_cell a, struct grid_cell b);
+static void test_clipping(struct grid_cell cells[2],
+                          struct grid_cell * ref_cells,
+                          unsigned num_ref_cells);
+
+static int compare_cells(struct grid_cell a, struct grid_cell b);
 
 int main (void) {
 
@@ -516,7 +519,8 @@ int main (void) {
                                      .edge_type = gc_edges,
                                      .num_corners = 5}};
 
-    for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
       generate_XYZ(ref_cells[i]);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
@@ -558,7 +562,8 @@ int main (void) {
                    .edge_type = gc_edges,
                    .num_corners = 4};
 
-                for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
+                for (size_t i = 0;
+                     i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
                   generate_XYZ(SourceCells[i]);
 
                 generate_XYZ(TargetCell);
@@ -634,7 +639,7 @@ int main (void) {
                                      .edge_type = gc_edges,
                                      .num_corners = 3}};
 
-    for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
+    for (size_t i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
       generate_XYZ(ref_cells[i]);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
@@ -676,7 +681,8 @@ int main (void) {
                    .edge_type = gc_edges,
                    .num_corners = 4};
 
-                for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
+                for (size_t i = 0;
+                     i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
                   generate_XYZ(SourceCells[i]);
 
                 generate_XYZ(TargetCell);
@@ -5818,7 +5824,7 @@ int main (void) {
   return TEST_EXIT_CODE;
 }
 
-int compare_cells(struct grid_cell a, struct grid_cell b) {
+static int compare_cells(struct grid_cell a, struct grid_cell b) {
 
   double const tol = 1e-8;
 
@@ -5830,11 +5836,11 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
   if (a.num_corners == 0) return 0;
 
   for (int order = -1; order <= 1; order += 2) {
-    for (int start = 0; start < a.num_corners; ++start) {
+    for (unsigned start = 0; start < a.num_corners; ++start) {
 
       int differences = 0;
 
-      for (int i = 0; i < a.num_corners; ++i) {
+      for (unsigned i = 0; i < a.num_corners; ++i) {
 
         int j = (a.num_corners + start + order * i) % a.num_corners;
 
@@ -5860,10 +5866,12 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
   return 1;
 }
 
-void test_clipping(struct grid_cell cells[2],
-                   struct grid_cell * ref_cells, unsigned num_ref_cells) {
+static void test_clipping(struct grid_cell cells[2],
+                          struct grid_cell * ref_cells,
+                          unsigned num_ref_cells) {
 
-  int order[2], start[2];
+  int order[2];
+  unsigned start[2];
   double mem_dummy[2][2][128];
   double mem_dummy_[2][128*3];
   enum yac_edge_type edge_dummy[2][128];
@@ -5879,8 +5887,7 @@ void test_clipping(struct grid_cell cells[2],
                                     .num_corners = cells[1].num_corners}},
                    overlap_cell;
 
-  for (int i = 0; i < num_ref_cells; ++i)
-    generate_XYZ(ref_cells[i]);
+  for (unsigned i = 0; i < num_ref_cells; ++i) generate_XYZ(ref_cells[i]);
 
   yac_init_grid_cell(&overlap_cell);
 
@@ -5890,7 +5897,7 @@ void test_clipping(struct grid_cell cells[2],
         for (start[1] = 0; start[1] < cells[1].num_corners; ++start[1]) {
 
           for (int k = 0; k <= 1; ++k) {
-            for (int i = 0; i < cells[k].num_corners; ++i) {
+            for (unsigned i = 0; i < cells[k].num_corners; ++i) {
               int j = (cells[k].num_corners+start[k]+i*order[k])%cells[k].num_corners;
               test_cells[k].coordinates_x[i] = cells[k].coordinates_x[j];
               test_cells[k].coordinates_y[i] = cells[k].coordinates_y[j];

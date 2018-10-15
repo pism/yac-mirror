@@ -38,7 +38,7 @@
 #include "geometry.h"
 #include "test_cxc.h"
 
-int test_points(struct point p, struct point ref_p) {
+static int test_points(struct point p, struct point ref_p) {
 
    double const shift [3] = {-2*M_PI, 0, 2*M_PI};
    double const tol = 1.0e-6;
@@ -61,9 +61,9 @@ int test_points(struct point p, struct point ref_p) {
    return 1;
 }
 
-void test_results(struct point p,     struct point q,     int ret_val,
-                  struct point ref_p, struct point ref_q,
-                  unsigned ref_ret_value) {
+static void test_results(struct point p,     struct point q,     int ret_val,
+                         struct point ref_p, struct point ref_q,
+                         unsigned ref_ret_value) {
 
    unsigned num_matching_points = 0;
    unsigned const mask_p = 1 + 4;
@@ -132,16 +132,16 @@ void test_results(struct point p,     struct point q,     int ret_val,
    if (ref_ret_value == 0 && ret_val != 0) PUT_ERR("error in return value (e)\n")
 }
 
-int test_points_vec(double p[3], double ref_p[3]) {
+static int test_points_vec(double p[3], double ref_p[3]) {
 
    double const tol = 1.0e-12;
 
    return get_vector_angle(p, ref_p) < tol;
 }
 
-void test_results_vec(double p[3], double q[3], int ret_val,
-                      double ref_p[3], double ref_q[3],
-                      int ref_ret_value) {
+static void test_results_vec(double p[3], double q[3], int ret_val,
+                             double ref_p[3], double ref_q[3],
+                             int ref_ret_value) {
 
    int num_matching_points = 0;
    int const mask_p = 1 + 4;

@@ -229,7 +229,6 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        unsigned ref_num_src_fields,
                        int const * ref_num_links_per_src_field,
                        int const * ref_tgt_address_fixed,
-                       unsigned ref_num_fixed_tgt,
                        double const * ref_fixed_values,
                        int const * ref_num_tgt_per_fixed_value,
                        unsigned ref_num_fixed_values,
@@ -504,10 +503,11 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
            ref_offset += ref_num_tgt_per_fixed_value[i++]) {
         for (unsigned j = 0, offset = 0; j < num_fixed_values;
              offset += num_tgt_per_fixed_value[j++]) {
-          if ((!used_flag[j]) && (ref_fixed_values[i] == fixed_values[j]) &&
+          if ((!used_flag[j]) &&
+              !(fabs(ref_fixed_values[i] - fixed_values[j]) > 0.0) &&
               (ref_num_tgt_per_fixed_value[i] == num_tgt_per_fixed_value[j])) {
 
-            for (unsigned k = 0; k < num_tgt_per_fixed_value[j]; ++k) {
+            for (int k = 0; k < num_tgt_per_fixed_value[j]; ++k) {
               if (ref_tgt_address_fixed[ref_offset + k] !=
                   tgt_address_fixed[offset + k] - 1)
                 PUT_ERR("wrong fixed target address\n");

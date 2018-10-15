@@ -29,9 +29,8 @@
 #include "tests.h"
 #include "interval_tree.h"
 
-static void
-do_test(struct interval_node *tree, size_t num_nodes,
-        struct overlaps *overlaps);
+static void do_test(struct interval_node *tree, size_t num_nodes,
+                    struct overlaps *overlaps);
 
 enum {
   ntests = 100,
@@ -39,9 +38,7 @@ enum {
 };
 
 
-int
-main()
-{
+int main(void) {
   struct interval_node *tree;
   struct overlaps overlaps = (struct overlaps){ 0, 0, NULL };
   size_t nmax = 1550;
@@ -62,22 +59,19 @@ main()
   return TEST_EXIT_CODE;
 }
 
-static inline struct interval
-rand_interval()
-{
+static inline struct interval rand_interval() {
   double x, y;
   struct interval iv;
-  x = random() - RAND_MAX/2;
-  y = x + random();
+  x = (double)(random() - RAND_MAX/2);
+  y = (double)(x + random());
   iv.left = x;
   iv.right = y;
   return iv;
 }
 
 
-static void
-do_test(struct interval_node *tree, size_t num_nodes,
-        struct overlaps *overlaps)
+static void do_test(struct interval_node *tree, size_t num_nodes,
+                    struct overlaps *overlaps)
 {
   size_t j, noverlaps;
   unsigned i;

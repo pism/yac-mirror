@@ -49,15 +49,20 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
+#pragma warning disable 981
+
 double const tol = 1e-7;
 
-double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
-                        double * src_values, unsigned num_src_idx,
-                        double tgt_coord_xyz[3]);
+static double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
+                               double * src_values, unsigned num_src_idx,
+                               double tgt_coord_xyz[3]);
+
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
 
 int main (void) {
-
-   unsigned i, j, k;
 
    { // interpolation on a single process (1 src and 1 tgt)
      // 1, 3 and 4 nearest neighbours per target point
@@ -202,17 +207,17 @@ int main (void) {
                                         {-0.75,  0.75, -0.75, 0.75}};
       double coordinates_xyz_tgt[3][4][3];
 
-      for ( i = 0; i < 3; ++i )
-         for ( j = 0; j < 4; ++j )
+      for (unsigned i = 0; i < 3; ++i )
+         for (unsigned j = 0; j < 4; ++j )
             LLtoXYZ_deg(coordinates_x_tgt[i][j],
                         coordinates_y_tgt[i][j],
                         coordinates_xyz_tgt[i][j]);
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i],
             coordinates_xyz_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
       //---------------------
@@ -224,7 +229,7 @@ int main (void) {
       double ** input[1 + 1] = {NULL, input_per_subdomain[0]};
       double output[3][4];
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
                                                 input, output[i]);
 
@@ -236,7 +241,7 @@ int main (void) {
       struct interpolation_method_data_request * data_request[3][1] =
          {{data_request_[0]}, {data_request_[1]}, {data_request_[2]}};
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i],
                                                        data_request[i], 1);
 
@@ -245,8 +250,8 @@ int main (void) {
                                  {(0+1+3+4)/4.0, (3+4+6+7)/4.0,
                                   (1+2+4+5)/4.0, (4+5+7+8)/4.0}};
 
-      for (i = 0; i < 3; ++i)
-         for (j = 0; j < 4; ++j)
+      for (unsigned i = 0; i < 3; ++i)
+         for (unsigned j = 0; j < 4; ++j)
             if (fabs(output[i][j] - ref_output[i][j]) > tol)
                PUT_ERR("wrong result output buffer a\n");
 
@@ -258,8 +263,8 @@ int main (void) {
       yac_delete_interpolation_method(method_3nn);
       yac_delete_interpolation_method(method_4nn);
 
-      for (j = 0; j < 3; ++j) {
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
+      for (unsigned j = 0; j < 3; ++j) {
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
                          sizeof(interpolation_plan_element_stack[0][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -393,7 +398,7 @@ int main (void) {
          double cell_coordinates_x[2] = {-0.5, 0.5};
          double cell_coordinates_y[2] = {-0.5, 0.5};
 
-         for ( j = 0; j < 2; ++j ) {
+         for (unsigned j = 0; j < 2; ++j ) {
             cell_coordinates_x[j] *= YAC_RAD;
             cell_coordinates_y[j] *= YAC_RAD;
          }
@@ -441,17 +446,17 @@ int main (void) {
                                         {-0.5, -0.5,  0.5, 0.5}};
       double coordinates_xyz_tgt[3][4][3];
 
-      for ( i = 0; i < 3; ++i )
-         for ( j = 0; j < 4; ++j )
+      for (unsigned i = 0; i < 3; ++i )
+         for (unsigned j = 0; j < 4; ++j )
             LLtoXYZ_deg(coordinates_x_tgt[i][j],
                         coordinates_y_tgt[i][j],
                         coordinates_xyz_tgt[i][j]);
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_do_search_interpolation_method(interpolation_method_stack[i],
             interpolation_plan_element_stack[i], global_ids[i],
             coordinates_xyz_tgt[i], CELL, num_points, num_interpolated_points+i, 0);
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
       //---------------------
@@ -463,7 +468,7 @@ int main (void) {
       double ** input[1 + 1] = {NULL, input_per_subdomain[0]};
       double output[3][4];
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
                                                 input, output[i]);
 
@@ -475,14 +480,14 @@ int main (void) {
       struct interpolation_method_data_request * data_request[3][1] =
          {{data_request_[0]}, {data_request_[1]}, {data_request_[2]}};
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i],
                                                        data_request[i], 1);
 
       double ref_output[4] = {0, 1, 2, 3};
 
-      for (i = 0; i < 3; ++i)
-         for (j = 0; j < 4; ++j)
+      for (unsigned i = 0; i < 3; ++i)
+         for (unsigned j = 0; j < 4; ++j)
             if (fabs(output[i][j] - ref_output[j]) > tol)
                PUT_ERR("wrong result output buffer a\n");
 
@@ -494,8 +499,8 @@ int main (void) {
       yac_delete_interpolation_method(method_3nn);
       yac_delete_interpolation_method(method_4nn);
 
-      for (j = 0; j < 3; ++j) {
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
+      for (unsigned j = 0; j < 3; ++j) {
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
                          sizeof(interpolation_plan_element_stack[0][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -709,11 +714,11 @@ int main (void) {
       yac_get_source_exchange_data_interpolation_method(
         interpolation_method_stack, data_request, 1);
 
-      double ref_output = 0;
+      double ref_output = 0.0;
 
       if (num_interpolated_points[0] != 1) {
         PUT_ERR("wrong number of result in output buffer\n");
-      } else if (output != ref_output)
+      } else if (double_are_unequal(output, ref_output))
         PUT_ERR("wrong result output buffer\n");
 
       //---------------
@@ -722,7 +727,7 @@ int main (void) {
 
       yac_delete_interpolation_method(method_1nn);
 
-      for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+      for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack) /
                       sizeof(interpolation_plan_element_stack[0]); ++i) {
          yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
          free(interpolation_plan_element_stack[i]);
@@ -812,8 +817,8 @@ int main (void) {
          double coordinates_src_x[2][4] = {{0,1,2,3},{1,2,3,4}};
          double coordinates_src_y[2][4] = {{0,1,2,3},{0,1,2,3}};
 
-         for ( i = 0; i < 2; ++i ) {
-            for ( j = 0; j < 4; ++j ) {
+         for (unsigned i = 0; i < 2; ++i ) {
+            for (unsigned j = 0; j < 4; ++j ) {
                coordinates_src_x[i][j] *= YAC_RAD;
                coordinates_src_y[i][j] *= YAC_RAD;
             }
@@ -838,7 +843,7 @@ int main (void) {
                                                 {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1,
                                                  0,0,-1,0,-1,-1,-1, 0,-1,-1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_src+i, grid_src[i], comm_named_src[i],
                                         global_corner_ids_src[i], corner_is_on_rank_src[i],
                                         global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -926,7 +931,7 @@ int main (void) {
 
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
             search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
@@ -994,21 +999,21 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
       double coordinates_xyz_tgt[2][3][12][3];
 
-      for ( i = 0; i < 2; ++i )
-         for ( j = 0; j < 3; ++j )
-            for ( k = 0; k < 12; ++k )
+      for (unsigned i = 0; i < 2; ++i )
+         for (unsigned j = 0; j < 3; ++j )
+            for (unsigned k = 0; k < 12; ++k )
                LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
                            coordinates_y_tgt[i][j][k],
                            coordinates_xyz_tgt[i][j][k]);
       
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_enddef_interpolation_method(interpolation_method_stack[i][j]);
 
       //------------------------------------
@@ -1020,8 +1025,8 @@ int main (void) {
          {{data_request_[0]+0, data_request_[0]+1, data_request_[0]+2},
           {data_request_[1]+0, data_request_[1]+1, data_request_[1]+2}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i][j],
                                                           data_request[i]+j, 1);
 
@@ -1049,13 +1054,13 @@ int main (void) {
       double output[2][3][9];
 
       // set requested remote data
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_values; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i][j],
                                                    input[i][j], output[i][j]);
 
@@ -1085,20 +1090,20 @@ int main (void) {
                                       (7+8+12+13)/4.0,(8+9+13+14)/4.0,
                                       (12+13+17+18)/4.0,(13+14+18+19)/4.0}}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
                PUT_ERR("wrong num of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
                   PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer b\n");
 
@@ -1106,15 +1111,15 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          yac_delete_interpolation_method(method_1nn[i]);
          yac_delete_interpolation_method(method_3nn[i]);
          yac_delete_interpolation_method(method_4nn[i]);
       }
 
-      for (k = 0; k < 2; ++k) {
-         for (j = 0; j < 3; ++j) {
-            for (i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
+      for (unsigned k = 0; k < 2; ++k) {
+         for (unsigned j = 0; j < 3; ++j) {
+            for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
                             sizeof(interpolation_plan_element_stack[0][0][0]); ++i) {
                yac_free_interpolation_plan_element(interpolation_plan_element_stack[k][j][i]);
                free(interpolation_plan_element_stack[k][j][i]);
@@ -1227,8 +1232,8 @@ int main (void) {
          double coordinates_src_x[2][4] = {{0,1,2,3},{1,2,3,4}};
          double coordinates_src_y[2][4] = {{0,1,2,3},{0,1,2,3}};
 
-         for ( i = 0; i < 2; ++i ) {
-            for ( j = 0; j < 4; ++j ) {
+         for (unsigned i = 0; i < 2; ++i ) {
+            for (unsigned j = 0; j < 4; ++j ) {
                coordinates_src_x[i][j] *= YAC_RAD;
                coordinates_src_y[i][j] *= YAC_RAD;
             }
@@ -1253,7 +1258,7 @@ int main (void) {
                                                 {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1,
                                                  0,0,-1,0,-1,-1,-1, 0,-1,-1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_src+i, grid_src[i], comm_named_src[i],
                                         global_corner_ids_src[i], corner_is_on_rank_src[i],
                                         global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -1341,7 +1346,7 @@ int main (void) {
 
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
             search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
@@ -1377,21 +1382,21 @@ int main (void) {
                                            {{-1}, {-1}, {-1}}};
       double coordinates_xyz_tgt[2][3][3][3];
 
-      for ( i = 0; i < 2; ++i )
-         for ( j = 0; j < 3; ++j )
-            for ( k = 0; k < 3; ++k )
+      for (unsigned i = 0; i < 2; ++i )
+         for (unsigned j = 0; j < 3; ++j )
+            for (unsigned k = 0; k < 3; ++k )
                LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
                            coordinates_y_tgt[i][j][k],
                            coordinates_xyz_tgt[i][j][k]);
       
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                (num_points[i]>0)?coordinates_xyz_tgt[i][j]:NULL, CELL,
                num_points[i], num_interpolated_points[i]+j, 0);
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_enddef_interpolation_method(interpolation_method_stack[i][j]);
 
       //------------------------------------
@@ -1403,8 +1408,8 @@ int main (void) {
          {{data_request_[0]+0, data_request_[0]+1, data_request_[0]+2},
           {data_request_[1]+0, data_request_[1]+1, data_request_[1]+2}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i][j],
                                                           data_request[i]+j, 1);
 
@@ -1431,19 +1436,19 @@ int main (void) {
                                        {input_remote_data[1]+2, input_per_subdomain+1}}};
       double output[2][3][3];
 
-      for (i = 0; i < 2; ++i)
-        for (j = 0; j < 3; ++j)
-          for (k = 0; k < 3; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+        for (unsigned j = 0; j < 3; ++j)
+          for (unsigned k = 0; k < 3; ++k)
             output[i][j][k] = -1;
 
       // set requested remote data
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_values; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i][j],
                                                    input[i][j], output[i][j]);
 
@@ -1463,20 +1468,20 @@ int main (void) {
                                      {(0+1+5+6)/4.0,(5+6+10+11)/4.0,(10+11+15+16)/4.0}},
                                     {{-1}, {-1}, {-1}}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
                PUT_ERR("wrong num of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
                   PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer b\n");
 
@@ -1484,15 +1489,15 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          yac_delete_interpolation_method(method_1nn[i]);
          yac_delete_interpolation_method(method_3nn[i]);
          yac_delete_interpolation_method(method_4nn[i]);
       }
 
-      for (k = 0; k < 2; ++k) {
-         for (j = 0; j < 3; ++j) {
-            for (i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
+      for (unsigned k = 0; k < 2; ++k) {
+         for (unsigned j = 0; j < 3; ++j) {
+            for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
                             sizeof(interpolation_plan_element_stack[0][0][0]); ++i) {
                yac_free_interpolation_plan_element(interpolation_plan_element_stack[k][j][i]);
                free(interpolation_plan_element_stack[k][j][i]);
@@ -1734,7 +1739,7 @@ int main (void) {
         }
       }
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
             search[i], domain_src+i, "nnn stack", points_set[i], 1, 0, 1, 0);
@@ -1794,21 +1799,21 @@ int main (void) {
                                               1.75, 2.25, 3.25, 3.25, 3.25}}};
       double coordinates_xyz_tgt[2][3][11][3];
 
-      for ( i = 0; i < 2; ++i )
-         for ( j = 0; j < 3; ++j )
-            for ( k = 0; k < 11; ++k )
+      for (unsigned i = 0; i < 2; ++i )
+         for (unsigned j = 0; j < 3; ++j )
+            for (unsigned k = 0; k < 11; ++k )
                LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
                            coordinates_y_tgt[i][j][k],
                            coordinates_xyz_tgt[i][j][k]);
       
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i][j], 0);
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_enddef_interpolation_method(interpolation_method_stack[i][j]);
 
       //------------------------------------
@@ -1820,8 +1825,8 @@ int main (void) {
          {{data_request_[0]+0, data_request_[0]+1, data_request_[0]+2},
           {data_request_[1]+0, data_request_[1]+1, data_request_[1]+2}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i][j],
                                                           data_request[i]+j, 1);
 
@@ -1851,21 +1856,21 @@ int main (void) {
       double output[2][3][11];
 
       // set requested remote data
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_values; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < 11; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < 11; ++k)
                output[i][j][k] = -1;
 
-      for (i = 0; i < 2; ++i) {
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i) {
+         for (unsigned j = 0; j < 3; ++j)
             yac_execute_interpolation_plan_element(interpolation_plan_element_stack[0][j],
                                                    input_p0[j], output[0][j]);
-         for (j = 0; j < 3; ++j)
+         for (unsigned j = 0; j < 3; ++j)
             yac_execute_interpolation_plan_element(interpolation_plan_element_stack[1][j],
                                                    input_p1[j], output[1][j]);
       }
@@ -1896,23 +1901,23 @@ int main (void) {
                                      {1337, 1337, 1337, 1337, 1337, 1337, 1337,
                                       1337, 1337, 1337, 1337}}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < 2; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < 2; ++k)
                if (ref_num_interpolated_points[i][j][k] !=
                    num_interpolated_points[i][j][k])
                   PUT_ERR("wrong num of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j][0] +
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j][0] +
                  num_interpolated_points[i][j][1]; ++k)
                if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
                   PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j][0] +
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j][0] +
                  num_interpolated_points[i][j][1]; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer\n");
@@ -1921,7 +1926,7 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          yac_delete_interpolation_method(method_1nn[i]);
          yac_delete_interpolation_method(method_3nn[i]);
          yac_delete_interpolation_method(method_21nn[i]);
@@ -1929,9 +1934,9 @@ int main (void) {
           yac_delete_interpolation_method(method_fixed[j][i]);
       }
 
-      for (k = 0; k < 2; ++k) {
-         for (j = 0; j < 3; ++j) {
-            for (i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
+      for (unsigned k = 0; k < 2; ++k) {
+         for (unsigned j = 0; j < 3; ++j) {
+            for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
                             sizeof(interpolation_plan_element_stack[0][0][0]); ++i) {
                yac_free_interpolation_plan_element(interpolation_plan_element_stack[k][j][i]);
                free(interpolation_plan_element_stack[k][j][i]);
@@ -2031,8 +2036,8 @@ int main (void) {
          double coordinates_src_x[2][4] = {{0,1,2,3},{1,2,3,4}};
          double coordinates_src_y[2][4] = {{0,1,2,3},{0,1,2,3}};
 
-         for ( i = 0; i < 2; ++i ) {
-            for ( j = 0; j < 4; ++j ) {
+         for (unsigned i = 0; i < 2; ++i ) {
+            for (unsigned j = 0; j < 4; ++j ) {
                coordinates_src_x[i][j] *= YAC_RAD;
                coordinates_src_y[i][j] *= YAC_RAD;
             }
@@ -2057,7 +2062,7 @@ int main (void) {
                                                 {0,0,-1,-1,-1,-1,-1, 0,0,-1,0,-1,-1,-1,
                                                  0,0,-1,0,-1,-1,-1, 0,-1,-1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_src+i, grid_src[i], comm_named_src[i],
                                         global_corner_ids_src[i], corner_is_on_rank_src[i],
                                         global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -2145,7 +2150,7 @@ int main (void) {
 
       struct interpolation_method * method_1nn[2], * method_3nn[2], * method_4nn[2];
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          method_1nn[i] =
           yac_new_interpolation_method_nnn(
             search[i], domain_src+i, "nnn stack", points_set[i], 1, 1, 1, 0);
@@ -2213,21 +2218,21 @@ int main (void) {
                                               2.25, 2.25, 2.25, 2.25}}};
       double coordinates_xyz_tgt[2][3][12][3];
 
-      for ( i = 0; i < 2; ++i )
-         for ( j = 0; j < 3; ++j )
-            for ( k = 0; k < 12; ++k )
+      for (unsigned i = 0; i < 2; ++i )
+         for (unsigned j = 0; j < 3; ++j )
+            for (unsigned k = 0; k < 12; ++k )
                LLtoXYZ_deg(coordinates_x_tgt[i][j][k],
                            coordinates_y_tgt[i][j][k],
                            coordinates_xyz_tgt[i][j][k]);
       
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_do_search_interpolation_method(interpolation_method_stack[i][j],
                interpolation_plan_element_stack[i][j], global_ids[i][j],
                coordinates_xyz_tgt[i][j], CELL, num_points,
                num_interpolated_points[i]+j, 0);
-      for (j = 0; j < 3; ++j)
-         for (i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 3; ++j)
+         for (unsigned i = 0; i < 2; ++i)
             yac_enddef_interpolation_method(interpolation_method_stack[i][j]);
 
       //------------------------------------
@@ -2239,8 +2244,8 @@ int main (void) {
          {{data_request_[0]+0, data_request_[0]+1, data_request_[0]+2},
           {data_request_[1]+0, data_request_[1]+1, data_request_[1]+2}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i][j],
                                                           data_request[i]+j, 1);
 
@@ -2268,13 +2273,13 @@ int main (void) {
       double output[2][3][9];
 
       // set requested remote data
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < data_request_[i][j].num_values; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < data_request_[i][j].num_values; ++k)
                input_remote_data[i][j][k] = data_request_[i][j].global_ids[k];
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i][j],
                                                    input[i][j], output[i][j]);
 
@@ -2341,20 +2346,20 @@ int main (void) {
            get_weighted_nnn(points_src+1, (unsigned[]){10,11,14,15}, (double[]){13,14,18,19}, 4,
                             coordinates_xyz_tgt[1][2][5])}}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
             if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
                PUT_ERR("wrong num of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (ref_interpolated_global_ids[i][j][k] != global_ids[i][j][k])
                   PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 3; ++j)
-            for (k = 0; k < num_interpolated_points[i][j]; ++k)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 3; ++j)
+            for (unsigned k = 0; k < num_interpolated_points[i][j]; ++k)
                if (fabs(ref_output[i][j][k] - output[i][j][k]) > tol)
                   PUT_ERR("wrong result output buffer b\n");
 
@@ -2362,15 +2367,15 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          yac_delete_interpolation_method(method_1nn[i]);
          yac_delete_interpolation_method(method_3nn[i]);
          yac_delete_interpolation_method(method_4nn[i]);
       }
 
-      for (k = 0; k < 2; ++k) {
-         for (j = 0; j < 3; ++j) {
-            for (i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
+      for (unsigned k = 0; k < 2; ++k) {
+         for (unsigned j = 0; j < 3; ++j) {
+            for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0][0]) /
                             sizeof(interpolation_plan_element_stack[0][0][0]); ++i) {
                yac_free_interpolation_plan_element(interpolation_plan_element_stack[k][j][i]);
                free(interpolation_plan_element_stack[k][j][i]);
@@ -2588,11 +2593,11 @@ int main (void) {
       if (20*20 != num_interpolated_points)
          PUT_ERR("wrong num of interpolated points\n");
 
-      for (k = 0; k < num_interpolated_points; ++k)
+      for (unsigned k = 0; k < num_interpolated_points; ++k)
          if (k != global_ids[k])
             PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (k = 0; k < num_interpolated_points; ++k)
+      for (unsigned k = 0; k < num_interpolated_points; ++k)
          if (fabs((double)k - output[k]) > tol)
             PUT_ERR("wrong result output buffer b\n");
 
@@ -2629,9 +2634,9 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
-                        double * src_values, unsigned num_src_idx,
-                        double tgt_coord_xyz[3]) {
+static double get_weighted_nnn(struct points * src_points, unsigned * src_idx,
+                               double * src_values, unsigned num_src_idx,
+                               double tgt_coord_xyz[3]) {
 
   double distances[num_src_idx];
   double distances_sum = 0;

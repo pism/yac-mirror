@@ -45,9 +45,14 @@
 #include "config.h"
 #endif
 
-void random_test(size_t const num_points);
-void single_point_test();
-void empty_branch_test();
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
+static void random_test(size_t const num_points);
+static void single_point_test();
+static void empty_branch_test();
 
 int main(void) {
 
@@ -85,7 +90,7 @@ static int compare_distance_index(const void * a, const void * b) {
   return ret;
 }
 
-void point_sphere_test_NNN(
+static void point_sphere_test_NNN(
   struct point_sphere_part_search * search, size_t n,
   double (*xyz_coordinates)[3], size_t num_points, size_t ** local_point_ids,
   size_t * local_point_ids_array_size,
@@ -102,8 +107,9 @@ void point_sphere_test_NNN(
 
     size_t ref_num_local_points = 1, m = 0;
     for (; (ref_num_local_points < num_points); ++ref_num_local_points)
-      if (curr_distances[ref_num_local_points-1].distance !=
-          curr_distances[ref_num_local_points].distance)
+      if (double_are_unequal(
+            curr_distances[ref_num_local_points-1].distance,
+            curr_distances[ref_num_local_points].distance))
         if (++m == n) break;
 
     if (num_local_point_ids[j] != ref_num_local_points) {
@@ -124,7 +130,7 @@ void point_sphere_test_NNN(
   }
 }
 
-void random_test(size_t const num_points) {
+static void random_test(size_t const num_points) {
 
   double (*coordinates_xyz)[3];
   double (*coordinates_xyz_a)[3];
@@ -178,7 +184,7 @@ void random_test(size_t const num_points) {
   free(coordinates_xyz);
 }
 
-void single_point_test() {
+static void single_point_test() {
 
   struct point_sphere_part_search * search;
   {
@@ -213,7 +219,7 @@ void single_point_test() {
   yac_delete_point_sphere_part_search(search);
 }
 
-void empty_branch_test() {
+static void empty_branch_test() {
 
   double x_coordinates_a[] = {0.0,0.0,0.0,0.0};
   double y_coordinates_a[] = {1.0,2.0,3.0,4.0};
@@ -263,8 +269,9 @@ void empty_branch_test() {
     size_t ref_num_local_points;
     for (ref_num_local_points = 1;
          (ref_num_local_points < num_points_a); ++ref_num_local_points)
-      if (curr_distances[ref_num_local_points-1].distance !=
-          curr_distances[ref_num_local_points].distance) break;
+      if (double_are_unequal(
+            curr_distances[ref_num_local_points-1].distance,
+            curr_distances[ref_num_local_points].distance)) break;
 
     if (num_local_point_ids[j] != ref_num_local_points) {
       PUT_ERR("wrong number of local points found\n");

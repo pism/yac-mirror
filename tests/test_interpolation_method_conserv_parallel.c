@@ -32,7 +32,6 @@
  *
  */
 
-
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
@@ -53,11 +52,11 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
 
 int main (void) {
 
@@ -99,10 +98,8 @@ int main (void) {
 #endif
 }
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
-
-   unsigned i;
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
    // corner and cell ids for a 6 x 5 grid
    //
@@ -311,7 +308,7 @@ void source_main(struct communicator * global_comm,
    if (ref_num_interpolated_points[my_source_rank] != num_interpolated_points[0])
       PUT_ERR("wrong number of interpolated points\n");
 
-   for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
+   for (unsigned i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
       if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i])
          PUT_ERR("wrong global id order\n");
       // since the cells are on the sphere, we do not have perfect
@@ -324,10 +321,10 @@ void source_main(struct communicator * global_comm,
    // cleanup
    //---------------
 
-   for (i = 0; i < sizeof(method_stack)/sizeof(method_stack[0]); ++i)
+   for (unsigned i = 0; i < sizeof(method_stack)/sizeof(method_stack[0]); ++i)
       if (method_stack[i] != NULL)
          yac_delete_interpolation_method(method_stack[i]);
-   for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+   for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack) /
         sizeof(interpolation_plan_element_stack[0]); ++i) {
       yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
       free(interpolation_plan_element_stack[i]);
@@ -342,8 +339,8 @@ void source_main(struct communicator * global_comm,
    yac_reset_interpolation_method();
 }
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
 
    // corner and cell ids for a 5 x 6 grid

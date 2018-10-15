@@ -57,7 +57,7 @@ int main (void) {
   */
 
   double area[1024];
-  double tgt_area, ref_area;
+  double tgt_area;
   double weight[100];
   double weight_sum;
 
@@ -764,7 +764,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(SourceCell[0]);
+    double ref_area = yac_pole_area(SourceCell[0]);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -847,7 +847,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -923,7 +923,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -1039,7 +1039,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -1124,7 +1124,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -1201,7 +1201,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -1268,7 +1268,7 @@ int main (void) {
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
-    ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell);
     double area_sum = 0.0;
     for (size_t n = 0; n < nSourceCells; ++n)
       area_sum += area[n];
@@ -1292,7 +1292,7 @@ int main (void) {
   printf (" ---------- test 16.) ----------- \n");
 #endif
   {
-    struct grid_cell SourceCell[] =
+    struct grid_cell SourceCell_[] =
       {{.coordinates_x = (double[]){4.9999997254688875,
                                     4.9999997254688875,
                                     5.0078539201557488,
@@ -1338,7 +1338,7 @@ int main (void) {
         .edge_type = quad_type,
         .num_corners = 4}};
 
-    struct grid_cell TargetCell =
+    struct grid_cell TargetCell_ =
       {.coordinates_x = (double[]){5.0069132916587327,
                                    5.0130492148102759,
                                    5.0130492148102759,
@@ -1352,20 +1352,20 @@ int main (void) {
                                            LAT_CIRCLE, LON_CIRCLE},
        .num_corners = 4};
 
-    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    nSourceCells = sizeof(SourceCell_)/sizeof(SourceCell_[0]);
 
-    double area[nSourceCells];
+    double src_area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      generate_XYZ(SourceCell[i]);
-    generate_XYZ(TargetCell);
+      generate_XYZ(SourceCell_[i]);
+    generate_XYZ(TargetCell_);
 
-    yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
+    yac_compute_overlap_areas ( nSourceCells, SourceCell_, TargetCell_, src_area );
 
-    double ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell_);
     double area_sum = 0.0;
     for (unsigned n = 0; n < nSourceCells; ++n)
-      area_sum += area[n];
+      area_sum += src_area[n];
 
     if ( compare_area(ref_area, area_sum) )
       PUT_ERR("test 16.) error in partial area computation\n");
@@ -1375,7 +1375,7 @@ int main (void) {
   printf (" ---------- test 17.) ----------- \n");
 #endif
   {
-    struct grid_cell SourceCell[] =
+    struct grid_cell SourceCell_[] =
       {{.coordinates_x = (double[]){-2.8655528147976832,
                                     -2.9038195735214831,
                                     -2.8254194450162888},
@@ -1395,7 +1395,7 @@ int main (void) {
         .edge_type = quad_type,
         .num_corners = 3}};
 
-    struct grid_cell TargetCell =
+    struct grid_cell TargetCell_ =
       {.coordinates_x = (double[]){-2.8460897445189417,
                                    -2.8659852121839959,
                                    -2.8853055611946927},
@@ -1406,20 +1406,20 @@ int main (void) {
        .edge_type = quad_type,
        .num_corners = 3};
 
-    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    nSourceCells = sizeof(SourceCell_)/sizeof(SourceCell_[0]);
 
-    double area[nSourceCells];
+    double src_area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      generate_XYZ(SourceCell[i]);
-    generate_XYZ(TargetCell);
+      generate_XYZ(SourceCell_[i]);
+    generate_XYZ(TargetCell_);
 
-    yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
+    yac_compute_overlap_areas(nSourceCells, SourceCell_, TargetCell_, src_area );
 
-    double ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell_);
     double area_sum = 0.0;
     for (unsigned n = 0; n < nSourceCells; ++n)
-      area_sum += area[n];
+      area_sum += src_area[n];
 
     if ( compare_area(ref_area, area_sum) )
       PUT_ERR("test 17.) error in partial area computation\n");
@@ -1429,7 +1429,7 @@ int main (void) {
   printf (" ---------- test 18.) ----------- \n");
 #endif
   {
-    struct grid_cell SourceCell[] =
+    struct grid_cell SourceCell_[] =
       {{.coordinates_x = (double[]){2.9198084624304621,
                                     2.9720969737232750,
                                     3.0078074923914948},
@@ -1485,7 +1485,7 @@ int main (void) {
         .edge_type = quad_type,
         .num_corners = 3}};
 
-    struct grid_cell TargetCell =
+    struct grid_cell TargetCell_ =
       {.coordinates_x = (double[]){3.0127596408133406,
                                    2.9702182441873108,
                                    2.9943996418061438},
@@ -1496,20 +1496,20 @@ int main (void) {
        .edge_type = quad_type,
        .num_corners = 3};
 
-    size_t nSourceCells = sizeof(SourceCell)/sizeof(SourceCell[0]);
+    nSourceCells = sizeof(SourceCell_)/sizeof(SourceCell_[0]);
 
-    double area[nSourceCells];
+    double src_area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      generate_XYZ(SourceCell[i]);
-    generate_XYZ(TargetCell);
+      generate_XYZ(SourceCell_[i]);
+    generate_XYZ(TargetCell_);
 
-    yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
+    yac_compute_overlap_areas(nSourceCells, SourceCell_, TargetCell_, src_area );
 
-    double ref_area = yac_pole_area(TargetCell);
+    double ref_area = yac_pole_area(TargetCell_);
     double area_sum = 0.0;
     for (unsigned n = 0; n < nSourceCells; ++n)
-      area_sum += area[n];
+      area_sum += src_area[n];
 
     if ( compare_area(ref_area, area_sum) )
       PUT_ERR("test 18.) error in partial area computation\n");

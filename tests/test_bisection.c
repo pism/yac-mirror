@@ -42,14 +42,14 @@
 
 int main (void) {
 
-   unsigned const axis_length = 511;
-   unsigned const data_length = 8;
-   unsigned const test_length = 100;
-   unsigned const nbr_tests   = 10;
+#define AXIS_LENGTH (511)
+#define DATA_LENGTH (8)
+#define TEST_LENGTH (100)
+#define NBR_TESTS (10)
 
-   double axis_data[axis_length];
-   double search_data[data_length];
-   double test_data[test_length];
+   double axis_data[AXIS_LENGTH];
+   double search_data[DATA_LENGTH];
+   double test_data[TEST_LENGTH];
 
    double frac;
 
@@ -57,8 +57,8 @@ int main (void) {
 
    unsigned i;
 
-   position = malloc(MAX(data_length, test_length) * sizeof(*position));
-   found = malloc(MAX(data_length, test_length) * sizeof(*found));
+   position = malloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*position));
+   found = malloc(MAX(DATA_LENGTH, TEST_LENGTH) * sizeof(*found));
 
    // set the test data
    search_data[0] = -0.5;
@@ -66,24 +66,24 @@ int main (void) {
    search_data[2] =  0.5;
    search_data[3] = 40;
    search_data[4] = 250.5;
-   search_data[5] = (double)(axis_length-1) - 0.5;
-   search_data[6] = (double)(axis_length-1);
-   search_data[7] = (double)(axis_length-1) + 0.5;
+   search_data[5] = (double)(AXIS_LENGTH-1) - 0.5;
+   search_data[6] = (double)(AXIS_LENGTH-1);
+   search_data[7] = (double)(AXIS_LENGTH-1) + 0.5;
 
 #ifdef VERBOSE
    puts ("----- ascending axis data -----");
 #endif
    
    // generate the axis data
-   for (i = 0; i < axis_length; ++i) {
+   for (i = 0; i < AXIS_LENGTH; ++i) {
       axis_data[i] = (double)i;
    }
 
-   yac_bisection_search(search_data, data_length, axis_data, axis_length, position,
+   yac_bisection_search(search_data, DATA_LENGTH, axis_data, AXIS_LENGTH, position,
                         found, 0);
 
 #ifdef VERBOSE
-   for (i = 0; i < data_length; ++i) {
+   for (i = 0; i < DATA_LENGTH; ++i) {
       if (found[i])
          printf("%6.1f in box %3d : %6.1f - %6.1f %c\n", search_data[i], position[i], axis_data[position[i]], axis_data[position[i]+1], found[i]?'T':'F');
       else
@@ -94,16 +94,16 @@ int main (void) {
 #endif
 
    // generate the axis data
-   for (i = 0; i < axis_length; ++i) {
+   for (i = 0; i < AXIS_LENGTH; ++i) {
 
-      axis_data[i] = (double)(axis_length-1-i);
+      axis_data[i] = (double)(AXIS_LENGTH-1-i);
    }
 
-   yac_bisection_search(search_data, data_length, axis_data, axis_length, position,
+   yac_bisection_search(search_data, DATA_LENGTH, axis_data, AXIS_LENGTH, position,
                         found, 0);
 
 #ifdef VERBOSE
-   for (i = 0; i < data_length; ++i) {
+   for (i = 0; i < DATA_LENGTH; ++i) {
       if (found[i])
          printf("%6.1f in box %3d : %6.1f - %6.1f %c\n", search_data[i], position[i], axis_data[position[i]], axis_data[position[i]+1], found[i]?'T':'F');
       else
@@ -113,19 +113,19 @@ int main (void) {
 
    // do some longer test for performance analysis
 
-   frac = (double)(axis_length) / (double)(test_length);
+   frac = (double)(AXIS_LENGTH) / (double)(TEST_LENGTH);
 
    // re-generate the axis data
-   for (i = 0; i < axis_length; ++i) {
+   for (i = 0; i < AXIS_LENGTH; ++i) {
       axis_data[i] = (double)i;
    }
    // generate the test data
-   for (i=0; i < test_length;  ++i) {
+   for (i=0; i < TEST_LENGTH;  ++i) {
      test_data[i] = (double)(i+1) * frac;
    }
 
-   for (i = 0; i < nbr_tests; ++i) {
-      yac_bisection_search(test_data, test_length, axis_data, axis_length, position,
+   for (i = 0; i < NBR_TESTS; ++i) {
+      yac_bisection_search(test_data, TEST_LENGTH, axis_data, AXIS_LENGTH, position,
                            found, 0);
    }
 

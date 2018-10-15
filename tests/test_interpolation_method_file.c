@@ -59,6 +59,11 @@ double const err_tol = 1e-14;
 
 static void finish_callback(void * user_data);
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 int main (void) {
 
 #ifndef HAVE_C_NETCDF
@@ -335,7 +340,7 @@ int main (void) {
             if (ref_global_ids[i][j] != global_ids[i][j])
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (double_are_unequal(send_buffer[i][j], ref_out_data[i][j]))
                PUT_ERR("wrong result buffer\n");
          }
 

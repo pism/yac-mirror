@@ -53,11 +53,11 @@
 
 double const tol = 1e-7;
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
 
 int main (void) {
 
@@ -65,26 +65,20 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator * global_comm;
-
-   global_comm = yac_mpi_comm_new();
+   struct communicator * global_comm = yac_mpi_comm_new();
 
    if (yac_get_comm_size(global_comm) == 5)
    {
-      int my_global_rank = yac_get_comm_rank(global_comm);
+      unsigned my_global_rank = yac_get_comm_rank(global_comm);
 
       // split processes into source and target
 
       unsigned target = my_global_rank < 1;
 
-      struct communicator * comm;
+      struct communicator * comm = yac_comm_split(global_comm, target, 0);
 
-      comm = yac_comm_split(global_comm, target, 0);
-
-      if (target)
-         target_main(global_comm, comm);
-      else
-         source_main(global_comm, comm);
+      if (target) target_main(global_comm, comm);
+      else        source_main(global_comm, comm);
 
       yac_free_communicator(comm);
    }
@@ -97,10 +91,8 @@ int main (void) {
 #endif
 }
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
-
-   unsigned i, j;
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
    // 1 and 5 nearest neighbours per target point with fixed value fallback
 
@@ -176,7 +168,7 @@ void source_main(struct communicator * global_comm,
    // set up global search
    //--------------------
 
-   int my_source_rank = yac_get_comm_rank(source_comm);
+   unsigned my_source_rank = yac_get_comm_rank(source_comm);
 
    // define a domain on P1
 
@@ -188,8 +180,8 @@ void source_main(struct communicator * global_comm,
    double coordinates_y[4][8] = {{0,1,2,3},{1,2,3,4,5,6},
                                  {1,2,3,4,5,6},{4,5,6,7}};
 
-   for ( i = 0; i < 4; ++i ) {
-      for ( j = 0; j < 8; ++j ) {
+   for (unsigned i = 0; i < 4; ++i ) {
+      for (unsigned j = 0; j < 8; ++j ) {
          coordinates_x[i][j] *= YAC_RAD;
          coordinates_y[i][j] *= YAC_RAD;
       }
@@ -407,17 +399,17 @@ void source_main(struct communicator * global_comm,
                                        6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
    double coordinates_xyz_tgt[2][49][3];
 
-   for ( i = 0; i < 2; ++i )
-      for ( j = 0; j < 49; ++j )
+   for (unsigned i = 0; i < 2; ++i )
+      for (unsigned j = 0; j < 49; ++j )
          LLtoXYZ_deg(coordinates_x_tgt[i][j],
                      coordinates_y_tgt[i][j],
                      coordinates_xyz_tgt[i][j]);
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_do_search_interpolation_method(interpolation_method_stack[i],
          interpolation_plan_element_stack[i], global_ids[i],
          coordinates_xyz_tgt[i], CORNER, num_points, num_interpolated_points+i, 0);
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_enddef_interpolation_method(interpolation_method_stack[i]);
 
    //------------------------------------
@@ -428,7 +420,7 @@ void source_main(struct communicator * global_comm,
    struct interpolation_method_data_request * data_request[2][1] =
       {{data_request_+0},{data_request_+1}};
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_get_source_exchange_data_interpolation_method(interpolation_method_stack[i],
                                                     data_request[i], 1);
 
@@ -464,15 +456,15 @@ void source_main(struct communicator * global_comm,
    double output[2][21];
 
    // set requested remote data
-   for (i = 0; i < 2; ++i)
-      for (j = 0; j < data_request_[i].num_values; ++j)
+   for (unsigned i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < data_request_[i].num_values; ++j)
          input_remote_data[i][j] = data_request_[i].global_ids[j];
 
-   for (i = 0; i < 2; ++i)
-      for (j = 0; j < 21; ++j)
+   for (unsigned i = 0; i < 2; ++i)
+      for (unsigned j = 0; j < 21; ++j)
          output[i][j] = -1;
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_execute_interpolation_plan_element(interpolation_plan_element_stack[i],
                                              input[i], output[i]);
 
@@ -516,17 +508,17 @@ void source_main(struct communicator * global_comm,
                                        (51+52+59+60+61)/5.0,(52+53+60+61+62)/5.0,
                                        (53+55+60+61+62)/5.0,(47+53+55+61+62)/5.0}}};
 
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
             if (ref_num_interpolated_points[my_source_rank] != num_interpolated_points[i])
                PUT_ERR("wrong num of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
             if (ref_interpolated_global_ids[my_source_rank][j] != global_ids[i][j])
                PUT_ERR("wrong global ids interpolated by a process\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points[my_source_rank]; ++j)
             if (fabs(ref_output[my_source_rank][i][j] - output[i][j]) > tol)
                PUT_ERR("wrong result output buffer\n");
 
@@ -537,8 +529,8 @@ void source_main(struct communicator * global_comm,
    yac_delete_interpolation_method(method_1nn);
    yac_delete_interpolation_method(method_5nn);
 
-   for (j = 0; j < 2; ++j) {
-      for (i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
+   for (unsigned j = 0; j < 2; ++j) {
+      for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[0]) /
                       sizeof(interpolation_plan_element_stack[0][0]); ++i) {
          yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
          free(interpolation_plan_element_stack[j][i]);
@@ -555,8 +547,8 @@ void source_main(struct communicator * global_comm,
    yac_reset_interpolation_method();
 }
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
    struct grid * grid;
    unsigned num_cells[2] = {7,7};

@@ -37,10 +37,10 @@
 #include "test_cxc.h"
 #include "search.h"
 
-void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                    double lon_c, double lat_c, double lon_d, double lat_d,
-                    double lon_ref_p, double lat_ref_p,
-                    double lon_ref_q, double lat_ref_q, int ref_ret_val);
+static void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+                           double lon_c, double lat_c, double lon_d, double lat_d,
+                           double lon_ref_p, double lat_ref_p,
+                           double lon_ref_q, double lat_ref_q, int ref_ret_val);
 
 int main (void) {
 
@@ -183,10 +183,10 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
-                    double lon_c, double lat_c, double lon_d, double lat_d,
-                    double lon_ref_p, double lat_ref_p,
-                    double lon_ref_q, double lat_ref_q, int ref_ret_val) {
+static void test_latcxlatc(double lon_a, double lat_a, double lon_b, double lat_b,
+                           double lon_c, double lat_c, double lon_d, double lat_d,
+                           double lon_ref_p, double lat_ref_p,
+                           double lon_ref_q, double lat_ref_q, int ref_ret_val) {
 
    test_cxc(lon_a, lat_a, lon_b, lat_b, lon_c, lat_c, lon_d, lat_d,
             LAT_CIRCLE, LAT_CIRCLE,

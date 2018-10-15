@@ -58,12 +58,21 @@
 
 #define MAX_COLLECTION_SIZE (10)
 
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
+static int double_are_equal(double a, double b) {
+
+  return (a > b) == (a < b);
+}
 
 int mapping_on_source;
 
@@ -161,12 +170,10 @@ int main(int argc, char *argv[]) {
  *    |       |       |       |       |       |
  *    00--00--00--00--10--10--10--10--10--10--10
  */
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
-   unsigned i, my_rank;
-
-   my_rank = yac_get_comm_rank(source_comm);
+   unsigned my_rank = yac_get_comm_rank(source_comm);
 
    unsigned num_subdomains;
 
@@ -188,7 +195,7 @@ void source_main(struct communicator * global_comm,
    double coordinates_y_p1[4] = {0,1*YAC_RAD,2*YAC_RAD,3*YAC_RAD};
 
    if (my_rank == 0)
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
          grid[i] = yac_reg2d_grid_new(coordinates_x_p0[i], coordinates_y_p0[i],
                                       num_cells_p0[i], cyclic);
    else
@@ -220,7 +227,7 @@ void source_main(struct communicator * global_comm,
       {-1,-1,-1,-1,-1,-1,-1,-1,-1};
 
    if (my_rank == 0)
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
          yac_init_subdomain_unstruct(subdomain+i, grid[i], source_comm,
                                      global_corner_ids_p0[i], corner_is_on_rank_p0[i],
                                      global_cell_ids_p0[i], cell_is_on_rank_p0[i], NULL, NULL);
@@ -244,7 +251,7 @@ void source_main(struct communicator * global_comm,
    struct points points[2];
 
    if (my_rank == 0)
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
          yac_init_points(points+i, grid[i], CORNER,
                          coordinates_x_p0[i], coordinates_y_p0[i]);
    else
@@ -328,24 +335,24 @@ void source_main(struct communicator * global_comm,
       source_data[i] = source_field_p0_subdomain0__[i];
 
    for (unsigned i = 1; i < MAX_COLLECTION_SIZE; ++i) {
-      for (unsigned j = 0;
+      for (size_t j = 0;
            j < sizeof(source_field_p0_subdomain0[0]) /
                sizeof(source_field_p0_subdomain0[0][0]); ++j)
-         if (source_field_p0_subdomain0[0][j] != -1)
+         if (double_are_unequal(source_field_p0_subdomain0[0][j], -1))
             source_field_p0_subdomain0[i][j] =
                source_field_p0_subdomain0[0][j] + i * 100;
          else source_field_p0_subdomain0[i][j] = -1;
-      for (unsigned j = 0;
+      for (size_t j = 0;
            j < sizeof(source_field_p0_subdomain1[0]) /
                sizeof(source_field_p0_subdomain1[0][0]); ++j)
-         if (source_field_p0_subdomain1[0][j] != -1)
+         if (double_are_unequal(source_field_p0_subdomain1[0][j], -1))
             source_field_p0_subdomain1[i][j] =
                source_field_p0_subdomain1[0][j] + i * 100;
          else source_field_p0_subdomain1[i][j] = -1;
-      for (unsigned j = 0;
+      for (size_t j = 0;
            j < sizeof(source_field_p1[0]) /
                sizeof(source_field_p1[0][0]); ++j)
-         if (source_field_p1[0][j] != -1)
+         if (double_are_unequal(source_field_p1[0][j], -1.0))
             source_field_p1[i][j] =
                source_field_p1[0][j] + i * 100;
          else source_field_p1[i][j] = -1;
@@ -372,7 +379,7 @@ void source_main(struct communicator * global_comm,
    if (my_rank == 0) yac_free_points(&(points[1]));
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   for (i = 0; i < num_subdomains; ++i)
+   for (unsigned i = 0; i < num_subdomains; ++i)
       yac_delete_grid(grid[i]);
 
    yac_reset_interpolation_method();
@@ -413,12 +420,10 @@ void source_main(struct communicator * global_comm,
  *    |       |       |       |       |       |       |
  *    00--00--00--00--00--00--00--10--10--10--10--10--10
  */
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
-   int my_rank;
-
-   my_rank = yac_get_comm_rank(target_comm);
+   int my_rank = yac_get_comm_rank(target_comm);
 
    struct grid * grid;
    unsigned num_cells[2] = {3,3};
@@ -527,12 +532,15 @@ void target_main(struct communicator * global_comm,
 
       for (unsigned i = 0; i < collection_size; ++i) {
         for (unsigned j = 0; j < field_size[my_rank]; ++j) {
-          if ((ref_target_data[my_rank][j] == -1) ||
-              (ref_target_data[my_rank][j] == 1337)) {
-            if (target_data[i][0][j] != ref_target_data[my_rank][j])
+          if ((double_are_equal(ref_target_data[my_rank][j], -1.0)) ||
+              (double_are_equal(ref_target_data[my_rank][j], 1337.0))) {
+            if (double_are_unequal(target_data[i][0][j],
+                                   ref_target_data[my_rank][j]))
                PUT_ERR("error in interpolated data on target side\n");
           } else {
-            if (target_data[i][0][j] != ref_target_data[my_rank][j] + i * 100)
+            if (double_are_unequal(
+                  target_data[i][0][j],
+                  ref_target_data[my_rank][j] + (double)(i * 100)))
                PUT_ERR("error in interpolated data on target side\n");
           }
         }

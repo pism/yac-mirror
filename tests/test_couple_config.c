@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_couple_config.c
  *

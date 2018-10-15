@@ -91,8 +91,6 @@ void write_weight_file(char const * file_name, int const * src_id,
  *                                        field
  * @param[in] ref_tgt_id_fixed reference target indices for all points that
  *                             receive a fixed value
- * @param[in] ref_num_fixed_tgt reference number of target points that receive a
- *                              fixed value
  * @param[in] ref_fixed_values reference fixed values to be used
  * @param[in] ref_num_tgt_per_fixed_value number of target points per fixed
  *                                        value
@@ -109,7 +107,7 @@ void check_weight_file(char const * file_name, int const * ref_src_address,
                        enum yac_location const * ref_src_locations,
                        unsigned ref_num_src_fields,
                        int const * ref_num_links_per_src_field,
-                       int const * ref_tgt_id_fixed, unsigned ref_num_fixed_tgt,
+                       int const * ref_tgt_id_fixed,
                        double const * ref_fixed_values,
                        int const * ref_num_tgt_per_fixed_value,
                        unsigned ref_num_fixed_values,

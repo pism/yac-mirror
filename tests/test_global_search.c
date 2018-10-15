@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_global_search.c
  *
@@ -47,7 +46,7 @@
 #include "domain.h"
 #include "global_search.h"
 
-int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
+static int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
 
    unsigned i, j, num_matches = 0;
 
@@ -62,8 +61,6 @@ int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
 }
 
 int main (void) {
-
-   unsigned i, j, k, l;
 
    { // one directional global search with two domains on two processes with one subdomain each
 
@@ -182,7 +179,7 @@ int main (void) {
       yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
-      for (i = 0; i < 4; ++i) {
+      for (unsigned i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
@@ -390,7 +387,7 @@ int main (void) {
       yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
-      for (i = 0; i < 4; ++i) {
+      for (unsigned i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
@@ -561,7 +558,7 @@ int main (void) {
       yac_get_search_results_for_tgt_cells(search[0], ref_global_tgt_ids, 4,
                                        src_search_results);
 
-      for (i = 0; i < 4; ++i) {
+      for (unsigned i = 0; i < 4; ++i) {
 
          struct source_search_results const * curr_result =
             yac_get_search_results_for_tgt_cell(search[0], ref_global_tgt_ids[i]);
@@ -728,14 +725,14 @@ int main (void) {
                                            {{0,1,2,3},{1,3},{2,3},{3}}};
       int ref_global_tgt_ids[4] = {0,1,2,3};
 
-      for (k = 0; k < 2; ++k) {
+      for (unsigned k = 0; k < 2; ++k) {
 
          struct source_search_results const * src_search_results[4];
 
          yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids, 4,
                                           src_search_results);
 
-         for (i = 0; i < 4; ++i) {
+         for (unsigned i = 0; i < 4; ++i) {
 
             struct source_search_results const * curr_result =
                yac_get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[i]);
@@ -789,7 +786,7 @@ int main (void) {
 
       struct dep_list const * matching_local_cells;
 
-      for (k = 0; k < 2; ++k) {
+      for (unsigned k = 0; k < 2; ++k) {
 
          matching_local_cells = yac_get_matching_local_cell_ids(search[k], k^1);
 
@@ -911,7 +908,7 @@ int main (void) {
          double coordinates_target_x[4] = {0.5,1.5,2.5,3.5};
          double coordinates_target_y[4] = {0.5,1.5,2.5,3.5};
 
-         for ( i = 0; i < 4; ++i ) {
+         for ( unsigned i = 0; i < 4; ++i ) {
             coordinates_target_x[i] *= YAC_RAD;
             coordinates_target_y[i] *= YAC_RAD;
          }
@@ -976,14 +973,14 @@ int main (void) {
       unsigned ref_num_other_src_ranks[2][9] = {{1,1,1,1,1,1,1,1,1},{1,1,1,1,1,1,1,1,1}};
       unsigned ref_other_src_ranks[2][9] = {{1,1,1,1,1,1,1,1,1},{0,0,0,0,0,0,0,0,0}};
 
-      for (k = 0; k < 2; ++k) {
+      for (unsigned k = 0; k < 2; ++k) {
 
          struct source_search_results const * src_search_results[9];
 
          yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k], 9,
                                           src_search_results);
 
-         for (i = 0; i < 9; ++i) {
+         for (unsigned i = 0; i < 9; ++i) {
 
             struct source_search_results const * curr_result =
                yac_get_search_results_for_tgt_cell(search[k], ref_global_tgt_ids[k][i]);
@@ -1048,7 +1045,7 @@ int main (void) {
 
       struct dep_list const * matching_local_cells;
 
-      for (k = 0; k < 2; ++k) {
+      for (unsigned k = 0; k < 2; ++k) {
 
          matching_local_cells = yac_get_matching_local_cell_ids(search[2], k);
 
@@ -1131,7 +1128,7 @@ int main (void) {
             for ( unsigned j = 0; j < 5; ++j )
                coordinates_y_p1[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_p1[i] = yac_reg2d_grid_new(coordinates_x_p1[i], coordinates_y_p1[i],
                                             num_cells_p1, cyclic_p1);
 
@@ -1148,7 +1145,7 @@ int main (void) {
          int *global_edge_ids_p1 = NULL;
          unsigned *edge_is_on_rank_p1 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_p1+i, grid_p1[i], comm_named[0],
                                     global_corner_ids_p1[i], corner_is_on_rank_p1[i],
                                     global_cell_ids_p1[i], cell_is_on_rank_p1[i],
@@ -1168,15 +1165,15 @@ int main (void) {
          double coordinates_x_p2[2][5] = {{0.5,1.5,2.5,3.5,4.5},{0.5,1.5,2.5,3.5,4.5}};
          double coordinates_y_p2[2][3] = {{-0.5,0.5,1.5},{2.5,3.5,4.5}};
 
-         for ( i = 0; i < 2; ++i )
-            for ( j = 0; j < 5; ++j )
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 5; ++j )
                coordinates_x_p2[i][j] *= YAC_RAD;
 
-         for ( i = 0; i < 2; ++i )
-            for ( j = 0; j < 3; ++j )
+         for ( unsigned i = 0; i < 2; ++i )
+            for ( unsigned j = 0; j < 3; ++j )
                coordinates_y_p2[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_p2[i] = yac_reg2d_grid_new(coordinates_x_p2[i], coordinates_y_p2[i],
                                             num_cells_p2, cyclic_p2);
 
@@ -1193,7 +1190,7 @@ int main (void) {
          int *global_edge_ids_p2 = NULL;
          unsigned *edge_is_on_rank_p2 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_p2+i, grid_p2[i], comm_named[1],
                                     global_corner_ids_p2[i], corner_is_on_rank_p2[i],
                                     global_cell_ids_p2[i], cell_is_on_rank_p2[i],
@@ -1246,7 +1243,7 @@ int main (void) {
                                     12, 13, 14, 15};
 
       // for both processes
-      for (k = 0; k < 2; ++k) {
+      for (unsigned k = 0; k < 2; ++k) {
 
          struct source_search_results const * src_search_results[16];
 
@@ -1254,7 +1251,7 @@ int main (void) {
                                           src_search_results);
 
          // for all target points
-         for (j = 0; j < 16; ++j) {
+         for (unsigned j = 0; j < 16; ++j) {
 
             struct source_search_results const * curr_result =
                yac_get_search_results_for_tgt_cell(search[k], j);
@@ -1296,7 +1293,7 @@ int main (void) {
                           "other source ranks(bidirectional 2 PEs 2 subdomains)\n");
 
                // for all subdomains
-               for (i = 0; i < 2; ++i) {
+               for (unsigned i = 0; i < 2; ++i) {
 
                   if (curr_result->num_overlapping_src_cells_per_subdomain[i] !=
                       ref_num_src_per_tgt[k][i][j])
@@ -1455,7 +1452,7 @@ int main (void) {
          PUT_ERR("error in routine source_process_has_overlap_with\n");
 
       // for all global target cell ids
-      for (i = 0; i < 4; ++i)
+      for (unsigned i = 0; i < 4; ++i)
          if (yac_get_search_results_for_tgt_cell(search[0], i) != NULL)
             PUT_ERR("error in routine get_search_results_for_tgt_cell "
                     "(onedirectional 2 PEs)\n");
@@ -1517,7 +1514,7 @@ int main (void) {
             for ( unsigned j = 0; j < 5; ++j )
                coordinates_y_d1[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_d1[i] = yac_reg2d_grid_new(coordinates_x_d1[i], coordinates_y_d1[i],
                                             num_cells_d1, cyclic_d1);
 
@@ -1534,7 +1531,7 @@ int main (void) {
          int *global_edge_ids_d1 = NULL;
          unsigned *edge_is_on_rank_d1 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
                                     global_corner_ids_d1[i], corner_is_on_rank_d1[i],
                                     global_cell_ids_d1[i], cell_is_on_rank_d1[i],
@@ -1544,7 +1541,7 @@ int main (void) {
 
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
@@ -1563,7 +1560,7 @@ int main (void) {
             for ( unsigned j = 0; j < 4; ++j )
                coordinates_y_d2[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_d2[i] = yac_reg2d_grid_new(coordinates_x_d2[i], coordinates_y_d2[i],
                                             num_cells_d2, cyclic_d2);
 
@@ -1580,7 +1577,7 @@ int main (void) {
          int *global_edge_ids_d2 = NULL;
          unsigned *edge_is_on_rank_d2 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
                                     global_corner_ids_d2[i], corner_is_on_rank_d2[i],
                                     global_cell_ids_d2[i], cell_is_on_rank_d2[i],
@@ -1590,11 +1587,11 @@ int main (void) {
 
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
-         for (i = 0; i < 2; ++i) {
+         for (unsigned i = 0; i < 2; ++i) {
             yac_enddef_domain(domain_d1+i);
             yac_enddef_domain(domain_d2+i);
          }
@@ -1617,7 +1614,7 @@ int main (void) {
 
       // finish initialisation of global search
 
-      for (i = 0; i < 4; ++i)
+      for (unsigned i = 0; i < 4; ++i)
          yac_enddef_global_search(search[i]);
 
       //---------------------
@@ -1659,10 +1656,10 @@ int main (void) {
                                     11, 12, 13, 14, 15};
 
       // for both domains
-      for (l = 0; l < 2; ++l) {
+      for (unsigned l = 0; l < 2; ++l) {
 
          // for both processes
-         for (k = 0; k < 2; ++k) {
+         for (unsigned k = 0; k < 2; ++k) {
 
             struct source_search_results const * src_search_results[16];
 
@@ -1670,7 +1667,7 @@ int main (void) {
                                              16, src_search_results);
 
             // for all target points
-            for (j = 0; j < 16; ++j) {
+            for (unsigned j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   yac_get_search_results_for_tgt_cell(search[l*2+k], j);
@@ -1726,7 +1723,7 @@ int main (void) {
                }
             }
 
-            for (i = 0; i < 3; ++i)
+            for (unsigned i = 0; i < 3; ++i)
                if (yac_source_process_has_overlap_with(search[l*2+k], i) !=
                    ref_has_overlap_with[l][i])
                   PUT_ERR("error in routine source_process_has_overlap_with "
@@ -1737,10 +1734,10 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      for (i = 0; i < 4; ++i)
+      for (unsigned i = 0; i < 4; ++i)
          yac_global_search_delete(search[i]);
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
 
          yac_free_domain(domain_d1+i);
          yac_free_domain(domain_d2+i);
@@ -1749,13 +1746,13 @@ int main (void) {
          yac_delete_grid(grid_d2[i]);
       }
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
 
          yac_free_communicator(domain_comm_a[i]);
          yac_free_communicator(domain_comm_b[i]);
       }
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_free_communicator(global_comm[i]);
    }
 
@@ -1797,7 +1794,7 @@ int main (void) {
             for ( unsigned j = 0; j < 5; ++j )
                coordinates_y_d1[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_d1[i] = yac_reg2d_grid_new(coordinates_x_d1[i], coordinates_y_d1[i],
                                             num_cells_d1, cyclic_d1);
 
@@ -1814,7 +1811,7 @@ int main (void) {
          int *global_edge_ids_d1 = NULL;
          unsigned *edge_is_on_rank_d1 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_d1+i, grid_d1[i], domain_comm_a[i],
                                     global_corner_ids_d1[i], corner_is_on_rank_d1[i],
                                     global_cell_ids_d1[i], cell_is_on_rank_d1[i],
@@ -1824,7 +1821,7 @@ int main (void) {
 
          struct subdomain * subdomains_d1[2][1] = {{subdomain_d1+0},{subdomain_d1+1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_domain(domain_d1+i, domain_comm_a[i], subdomains_d1[i], 1, "domain a");
 
          // define the domain b
@@ -1843,7 +1840,7 @@ int main (void) {
             for ( unsigned j = 0; j < 4; ++j )
                coordinates_y_d2[i][j] *= YAC_RAD;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             grid_d2[i] = yac_reg2d_grid_new(coordinates_x_d2[i], coordinates_y_d2[i],
                                             num_cells_d2, cyclic_d2);
 
@@ -1860,7 +1857,7 @@ int main (void) {
          int *global_edge_ids_d2 = NULL;
          unsigned *edge_is_on_rank_d2 = NULL;
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_subdomain_unstruct(subdomain_d2+i, grid_d2[i], domain_comm_b[i],
                                     global_corner_ids_d2[i], corner_is_on_rank_d2[i],
                                     global_cell_ids_d2[i], cell_is_on_rank_d2[i],
@@ -1870,11 +1867,11 @@ int main (void) {
 
          struct subdomain * subdomains_d2[2][1] = {{subdomain_d2+0},{subdomain_d2+1}};
 
-         for (i = 0; i < 2; ++i)
+         for (unsigned i = 0; i < 2; ++i)
             yac_init_domain(domain_d2+i, domain_comm_b[i], subdomains_d2[i], 1, "domain b");
 
          // finish domain definition
-         for (i = 0; i < 2; ++i) {
+         for (unsigned i = 0; i < 2; ++i) {
             yac_enddef_domain(domain_d1+i);
             yac_enddef_domain(domain_d2+i);
          }
@@ -1897,7 +1894,7 @@ int main (void) {
 
       // finish initialisation of global search
 
-      for (i = 0; i < 4; ++i)
+      for (unsigned i = 0; i < 4; ++i)
          yac_enddef_global_search(search[i]);
 
       //---------------------
@@ -1940,10 +1937,10 @@ int main (void) {
                                     11, 12, 13, 14, 15};
 
       // for both domains
-      for (l = 0; l < 2; ++l) {
+      for (unsigned l = 0; l < 2; ++l) {
 
          // for both processes
-         for (k = 0; k < 2; ++k) {
+         for (unsigned k = 0; k < 2; ++k) {
 
             struct source_search_results const * src_search_results[16];
 
@@ -1951,7 +1948,7 @@ int main (void) {
                                              16, src_search_results);
 
             // for all target points
-            for (j = 0; j < 16; ++j) {
+            for (unsigned j = 0; j < 16; ++j) {
 
                struct source_search_results const * curr_result =
                   yac_get_search_results_for_tgt_cell(search[l*2+k], j);
@@ -2007,7 +2004,7 @@ int main (void) {
                }
             }
 
-            for (i = 0; i < 3; ++i)
+            for (unsigned i = 0; i < 3; ++i)
                if (yac_source_process_has_overlap_with(search[l*2+k], i) !=
                    ref_has_overlap_with[l][i])
                   PUT_ERR("error in routine source_process_has_overlap_with "
@@ -2018,10 +2015,10 @@ int main (void) {
       //---------------
       // cleanup
       //---------------
-      for (i = 0; i < 4; ++i)
+      for (unsigned i = 0; i < 4; ++i)
          yac_global_search_delete(search[i]);
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
 
          yac_free_domain(domain_d1+i);
          yac_free_domain(domain_d2+i);
@@ -2030,13 +2027,13 @@ int main (void) {
          yac_delete_grid(grid_d2[i]);
       }
 
-      for (i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
 
          yac_free_communicator(domain_comm_a[i]);
          yac_free_communicator(domain_comm_b[i]);
       }
 
-      for (i = 0; i < 3; ++i)
+      for (unsigned i = 0; i < 3; ++i)
          yac_free_communicator(global_comm[i]);
    }
 
@@ -2087,17 +2084,17 @@ int main (void) {
       #define NUM_TGT 2
       struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_src[i] = yac_local_comm_new();
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_tgt[i] = yac_local_comm_new();
 
       // named comms for the domains on both processes
       struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
       // define domains on source
@@ -2117,7 +2114,7 @@ int main (void) {
          for ( unsigned i = 0; i < 4; ++i )
          coordinates_y_src[j][i] *= YAC_RAD;
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          grid_src[i] = yac_reg2d_grid_new(coordinates_x_src, coordinates_y_src[i],
                                           num_cells_src[i], cyclic_src);
 
@@ -2136,7 +2133,7 @@ int main (void) {
                                                    {0,0,0,0, -1,-1,-1,-1, -1,-1,-1,-1, 2,2,2,2},
                                                    {1,1,1,1, -1,-1,-1,-1}};
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
                                  global_corner_ids_src[i], corner_is_on_rank_src[i],
                                  global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -2148,7 +2145,7 @@ int main (void) {
                                                 &subdomain_src[1],
                                                 &subdomain_src[2]};
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
       // define a domain on the target
@@ -2166,7 +2163,7 @@ int main (void) {
          for ( unsigned j = 0; j < NUM_TGT; ++j )
             coordinates_y_tgt[j][i] *= YAC_RAD;
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt,
                                           coordinates_y_tgt[i],
                                           num_cells_tgt, cyclic_tgt);
@@ -2182,7 +2179,7 @@ int main (void) {
       unsigned cell_is_on_rank_tgt[NUM_TGT][6] = {{-1,-1,-1, -1,1,1},
                                                   {0,-1,-1, -1,-1,-1}};
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
                                  global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
                                  global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
@@ -2193,13 +2190,13 @@ int main (void) {
       struct subdomain * blocks_tgt[NUM_TGT] = {&subdomain_tgt[0],
                                                 &subdomain_tgt[1]};
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
       // finish domain definition
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_enddef_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_enddef_domain(&l_domain_tgt[i]);
 
       //-------------------------------------
@@ -2208,11 +2205,11 @@ int main (void) {
 
       struct global_search * search[NUM_SRC + NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          search[i] =
             yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
                                   1,0, "component_src", "component_tgt");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          search[NUM_SRC + i] =
             yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
                                   0,1, "component_tgt", "component_src");
@@ -2221,7 +2218,7 @@ int main (void) {
       // finish initialisation of global search
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_enddef_global_search(search[i]);
 
       //---------------------
@@ -2258,21 +2255,21 @@ int main (void) {
                                      {3,4,4, 4,4,4, -4,-4,-4}};
 
       // for all src processes
-      for (k = 0; k < 3; ++k) {
+      for (unsigned k = 0; k < 3; ++k) {
 
          struct source_search_results const *
             src_search_results[ref_num_tgt_cells[k]];
 
-         yac_get_search_results_for_tgt_cells(search[k], ref_global_tgt_ids[k],
-                                          ref_num_tgt_cells[k],
-                                          src_search_results);
+         yac_get_search_results_for_tgt_cells(
+            search[k], ref_global_tgt_ids[k], ref_num_tgt_cells[k],
+            src_search_results);
 
          // for all overlapping target points
-         for (int j = 0; j < ref_num_tgt_cells[k]; ++j) {
+         for (unsigned j = 0; j < ref_num_tgt_cells[k]; ++j) {
 
             struct source_search_results const * curr_result =
-               yac_get_search_results_for_tgt_cell(search[k],
-                                               ref_global_tgt_ids[k][j]);
+               yac_get_search_results_for_tgt_cell(
+                  search[k], ref_global_tgt_ids[k][j]);
 
             if (curr_result != src_search_results[j])
                PUT_ERR("error in get_search_results_for_tgt_cells\n");
@@ -2320,7 +2317,7 @@ int main (void) {
             }
          }
 
-         for (i = 3; i < 4; ++i)
+         for (unsigned i = 3; i < 4; ++i)
             if (!yac_source_process_has_overlap_with(search[k], i))
                PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
@@ -2329,27 +2326,27 @@ int main (void) {
       // clean up
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_domain(&l_domain_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_delete_grid(grid_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_delete_grid(grid_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_named_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
    }
 
@@ -2420,17 +2417,17 @@ int main (void) {
 
       struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_src[i] = yac_local_comm_new();
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_tgt[i] = yac_local_comm_new();
 
       // named comms for the domains on both processes
       struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
       // define domains on source
@@ -2450,7 +2447,7 @@ int main (void) {
          }
       }
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i],
                                           coordinates_y_src[i],
                                           num_cells_src[i], cyclic_src);
@@ -2529,7 +2526,7 @@ int main (void) {
                                                      3, 3, 3, 3, 3, 3, 3,
                                                      3, 3, 3, 3, 3, 3, 3}};
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
                                  global_corner_ids_src[i], corner_is_on_rank_src[i],
                                  global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -2542,7 +2539,7 @@ int main (void) {
       for (unsigned i = 0; i < NUM_SRC; ++i)
          blocks_src[i] = &subdomain_src[i];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
       // define a domain on the target
@@ -2560,7 +2557,7 @@ int main (void) {
          }
       }
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt[i],
                                           coordinates_y_tgt[i],
                                           num_cells_tgt[i], cyclic_tgt);
@@ -2598,7 +2595,7 @@ int main (void) {
                                                     -1,-1,-1,-1,-1,-1,-1,
                                                     -1,-1,-1,-1,-1,-1,-1}};
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
                                  global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
                                  global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
@@ -2611,13 +2608,13 @@ int main (void) {
       for (unsigned i = 0; i < NUM_TGT; ++i)
          blocks_tgt[i] = &subdomain_tgt[i];
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
       // finish domain definition
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_enddef_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_enddef_domain(&l_domain_tgt[i]);
 
       //-------------------------------------
@@ -2626,11 +2623,11 @@ int main (void) {
 
       struct global_search * search[NUM_SRC + NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          search[i] =
             yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
                                   1,0, "component_src", "component_tgt");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          search[NUM_SRC + i] =
             yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
                                   0,1, "component_tgt", "component_src");
@@ -2639,7 +2636,7 @@ int main (void) {
       // finish initialisation of global search
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_enddef_global_search(search[i]);
 
       //---------------------
@@ -2647,9 +2644,9 @@ int main (void) {
       //---------------------
 
       // for all src processes
-      for (k = 0; k < NUM_SRC; ++k) {
+      for (unsigned k = 0; k < NUM_SRC; ++k) {
 
-         for (i = 0; i < NUM_TGT; ++i)
+         for (unsigned i = 0; i < NUM_TGT; ++i)
             if (yac_source_process_has_overlap_with(search[k], i))
                PUT_ERR("error in routine source_process_has_overlap_with\n");
       }
@@ -2658,27 +2655,27 @@ int main (void) {
       // clean up
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_domain(&l_domain_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_delete_grid(grid_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_delete_grid(grid_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_named_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
    }
 
@@ -2780,17 +2777,17 @@ int main (void) {
 
       struct communicator * comm_src[NUM_SRC], * comm_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_tgt[i] = yac_local_comm_new();
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_src[i] = yac_local_comm_new();
 
       // named comms for the domains on both processes
       struct communicator * comm_named_src[NUM_SRC], * comm_named_tgt[NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          comm_named_src[i] = yac_named_local_comm_new(comm_src[i], "src");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          comm_named_tgt[i] = yac_named_local_comm_new(comm_tgt[i], "tgt");
 
       // define domains on source
@@ -2810,7 +2807,7 @@ int main (void) {
          }
       }
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          grid_src[i] = yac_reg2d_grid_new(coordinates_x_src[i],
                                           coordinates_y_src[i],
                                           num_cells_src[i], cyclic_src);
@@ -2838,7 +2835,7 @@ int main (void) {
          {0,0,0,1, -1,-1,-1,3, -1,-1,-1,3, -1,-1,-1,3},
          {0,1,1,1, 2,-1,-1,-1, 2,-1,-1,-1, 2,-1,-1,-1}};
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_subdomain_unstruct(&subdomain_src[i], grid_src[i], comm_named_src[i],
                                  global_corner_ids_src[i], corner_is_on_rank_src[i],
                                  global_cell_ids_src[i], cell_is_on_rank_src[i],
@@ -2851,7 +2848,7 @@ int main (void) {
       for (unsigned i = 0; i < NUM_SRC; ++i)
          blocks_src[i] = &subdomain_src[i];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_init_domain(&l_domain_src[i], comm_named_src[i], &blocks_src[i], 1, "domain_src");
 
       // define a domain on the target
@@ -2875,7 +2872,7 @@ int main (void) {
          }
       }
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          grid_tgt[i] = yac_reg2d_grid_new(coordinates_x_tgt[i],
                                           coordinates_y_tgt[i],
                                           num_cells_tgt[i], cyclic_tgt);
@@ -2903,7 +2900,7 @@ int main (void) {
          {0,0,0, -1,-1,3, -1,-1,3, -1,-1,3},
          {0,0,1,1, 2,-1,-1,-1, 2,-1,-1,-1, 2,-1,-1,-1}};
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_subdomain_unstruct(&subdomain_tgt[i], grid_tgt[i], comm_named_tgt[i],
                                  global_corner_ids_tgt[i], corner_is_on_rank_tgt[i],
                                  global_cell_ids_tgt[i], cell_is_on_rank_tgt[i],
@@ -2916,13 +2913,13 @@ int main (void) {
       for (unsigned i = 0; i < NUM_TGT; ++i)
          blocks_tgt[i] = &subdomain_tgt[i];
 
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_init_domain(&l_domain_tgt[i], comm_named_tgt[i], &blocks_tgt[i], 1, "domain_tgt");
 
       // finish domain definition
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_enddef_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_enddef_domain(&l_domain_tgt[i]);
 
       //-------------------------------------
@@ -2931,11 +2928,11 @@ int main (void) {
 
       struct global_search * search[NUM_SRC + NUM_TGT];
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          search[i] =
             yac_global_search_new(&l_domain_src[i], "domain_tgt", comm_src[i],
                                   1,0, "component_src", "component_tgt");
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          search[NUM_SRC + i] =
             yac_global_search_new(&l_domain_tgt[i], "domain_src", comm_tgt[i],
                                   0,1, "component_tgt", "component_src");
@@ -2944,7 +2941,7 @@ int main (void) {
       // finish initialisation of global search
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_enddef_global_search(search[i]);
 
       //---------------------
@@ -2975,7 +2972,7 @@ int main (void) {
       struct source_search_results const * src_search_results[4][30];
 
       // for all src processes
-      for (i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
         yac_get_search_results_for_tgt_cells(search[i], global_tgt_ids, 30,
                                              src_search_results[i]);
 
@@ -2990,7 +2987,7 @@ int main (void) {
                 (ref_src_per_tgt[i][j] == global_cell_ids_src[k][l]) << k;
 
         // for all src processes
-        for (j = 0; j < NUM_SRC; ++j) {
+        for (unsigned j = 0; j < NUM_SRC; ++j) {
 
           unsigned src_overlaps_with_tgt_cell = src_proc_mask & (1 << j);
 
@@ -3061,27 +3058,27 @@ int main (void) {
       // clean up
       //---------------------------------------
 
-      for (int i = 0; i < NUM_SRC + NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_SRC + NUM_TGT; ++i)
          yac_global_search_delete(search[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_domain(&l_domain_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_domain(&l_domain_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_delete_grid(grid_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_delete_grid(grid_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_tgt[i]);
 
-      for (int i = 0; i < NUM_SRC; ++i)
+      for (unsigned i = 0; i < NUM_SRC; ++i)
          yac_free_communicator(comm_named_src[i]);
-      for (int i = 0; i < NUM_TGT; ++i)
+      for (unsigned i = 0; i < NUM_TGT; ++i)
          yac_free_communicator(comm_named_tgt[i]);
    }
 

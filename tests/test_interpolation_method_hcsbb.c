@@ -54,10 +54,10 @@
 
 double const tol = 1e-7;
 
-void compute_field_data_XYZ(
+static void compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v);
 
-void compute_field_data(
+static void compute_field_data(
   double * coordinates_x, double * coordinates_y,
   size_t num_vertices, double * f_v);
 
@@ -656,17 +656,21 @@ int main(void) {
       {{1.5,1.5,1.5,1.5,1.5, 0.5,0.5,0.5,0.5, -0.5,-0.5,-0.5, -1.5,-1.5, -2.5}};
     unsigned num_vertices_per_cell_src[NUM_SRC][16] =
       {{3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3}};
-    int vertices_of_cell_src[NUM_SRC][16][3] =
+    unsigned vertices_of_cell_src[NUM_SRC][16][3] =
     {{{0,1,5},{1,5,6},{5,6,9},{6,9,10},{9,10,12},{10,12,13},{12,13,14},
       {10,11,13},{7,10,11},{6,7,10},{2,6,7},{1,2,6},{2,3,7},{3,4,8},{3,7,8},
       {7,8,11}}};
+    unsigned * p_num_vertices_per_cell_src;
+    unsigned * p_vertices_of_cell_src;
     struct dep_list cell_to_vertex_src[NUM_SRC];
 
-    for (size_t i = 0; i < NUM_SRC; ++i)
+    for (size_t i = 0; i < NUM_SRC; ++i) {
+      p_num_vertices_per_cell_src = TO_POINTER(num_vertices_per_cell_src[i]);
+      p_vertices_of_cell_src = TO_POINTER(vertices_of_cell_src[i]);
       yac_set_dependencies(
         &(cell_to_vertex_src[i]), num_cells_src[i],
-        TO_POINTER(num_vertices_per_cell_src[i]),
-        TO_POINTER(vertices_of_cell_src[i]));
+        p_num_vertices_per_cell_src, p_vertices_of_cell_src);
+    }
 
     for (size_t i = 0;
          i < sizeof(coordinates_src_x)/sizeof(coordinates_src_x[0][0]); ++i)
@@ -897,9 +901,8 @@ int main(void) {
           if (interp_flag[global_id])
             PUT_ERR("tgt point interpolated by multiple src procs");
           interp_flag[global_id] = 1;
-          double err = fabs(ref_output[global_id] - output[i][k]) /
-                       MAX(fabs(ref_output[global_id]), fabs(output[i][k]));
-          if (err > 1e-3) PUT_ERR("wrong interpolation result");
+          if (fabs(1.0 - ref_output[global_id] / output[i][k]) > 1e-3)
+            PUT_ERR("wrong interpolation result");
         }
       }
     }
@@ -1309,9 +1312,8 @@ int main(void) {
           if (interp_flag[global_id])
             PUT_ERR("tgt point interpolated by multiple src procs");
           interp_flag[global_id] = 1;
-          double err = fabs(ref_output[global_id] - output[i][k]) /
-                       MAX(fabs(ref_output[global_id]), fabs(output[i][k]));
-          if (err > 1e-2) PUT_ERR("wrong interpolation result");
+          if (fabs(1.0 - ref_output[global_id] / output[i][k]) > 1e-2)
+            PUT_ERR("wrong interpolation result");
         }
       }
     }
@@ -1360,7 +1362,7 @@ int main(void) {
   return TEST_EXIT_CODE;
 }
 
-void compute_field_data_XYZ(
+static void compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v) {
 
   for (size_t i = 0; i < num_vertices; ++i) {
@@ -1370,7 +1372,9 @@ void compute_field_data_XYZ(
     double z = vertices[i][2];
 
     // f = 1 + x^8 + e^(2y^3) + e^(2x^2) + 10xyz
-    f_v[i] = 1.0 + pow(x, 8.0) + exp(2.0*y*y*y) + exp(2.0*x*x) + 10.0*x*y*z;
+    f_v[i] = 1.0 + pow(x, 8.0);
+    f_v[i] += exp(2.0*y*y*y);
+    f_v[i] += exp(2.0*x*x) + 10.0*x*y*z;
 
     // f = x^3 + 3.0 * x*y^2 + 5 * x*y*z
     // f_v[i] = x*x*x + 3.0*x*y*y + 5.0*x*y*z + 1.0;
@@ -1379,7 +1383,7 @@ void compute_field_data_XYZ(
   }
 }
 
-void compute_field_data(
+static void compute_field_data(
   double * coordinates_x, double * coordinates_y,
   size_t num_vertices, double * f_v) {
 

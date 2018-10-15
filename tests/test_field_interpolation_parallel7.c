@@ -58,6 +58,11 @@
 
 int mapping_on_source;
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 int main(int argc, char *argv[]) {
 
 #ifndef USE_MPI
@@ -493,7 +498,8 @@ int main(int argc, char *argv[]) {
       unsigned field_size[2] = {16,16};
 
       for (unsigned i = 0; i < field_size[my_rank_tgt]; ++i)
-         if (target_data[0][0][i] != ref_target_data[my_rank_tgt][i])
+         if (double_are_unequal(
+              target_data[0][0][i], ref_target_data[my_rank_tgt][i]))
             PUT_ERR("error in interpolated data on target side\n");
    }
 

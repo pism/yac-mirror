@@ -55,12 +55,10 @@
 #include "config.h"
 #endif
 
-int file_exists(const char * filename);
-
 #ifdef HAVE_C_NETCDF
 
-void write_dummy_grid_file(char * name);
-void check_grid(struct grid * grid);
+static void write_dummy_grid_file(char * name);
+static void check_grid(struct grid * grid);
 
 int main(void) {
 
@@ -84,17 +82,6 @@ int main(void) {
    return TEST_EXIT_CODE;
 }
 
-int file_exists(const char * filename) {
-
-   FILE * file = fopen(filename, "r");
-
-   if (file != NULL) {
-      fclose(file);
-      return 1;
-   }
-   return 0;
-}
-
 static void handle_error(int status) {
   const char *err_string;
   err_string = nc_strerror(status);
@@ -104,7 +91,7 @@ static void handle_error(int status) {
   }
 }
 
-void write_dummy_grid_file(char * file_name) {
+static void write_dummy_grid_file(char * file_name) {
 
   int ncid, status;
 
@@ -174,7 +161,7 @@ void write_dummy_grid_file(char * file_name) {
   if (status != NC_NOERR) handle_error(status);
 }
 
-void check_grid(struct grid * grid) {
+static void check_grid(struct grid * grid) {
 
   unsigned ref_num_cells = 8;
 

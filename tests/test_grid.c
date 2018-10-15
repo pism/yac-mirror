@@ -46,6 +46,9 @@
 #include "ensure_array_size.h"
 #include "area.h"
 #include "test_common.h"
+#include "utils.h"
+
+#pragma warning disable 981
 
 enum grid_type {
 
@@ -56,8 +59,14 @@ enum grid_type {
 
 static double const tol = 1.0e-12;
 
-int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
-                          struct grid_cell cell_b, unsigned corner_index_b) {
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
+static int test_grid_cell_corner(
+   struct grid_cell cell_a, unsigned corner_index_a,
+   struct grid_cell cell_b, unsigned corner_index_b) {
 
    double temp;
 
@@ -75,7 +84,7 @@ int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                              cell_b.coordinates_xyz+corner_index_b*3) < tol));
 }
 
-int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
+static int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
 
    unsigned i, j;
 
@@ -112,8 +121,9 @@ int test_grid_cell (struct grid_cell cell_a, struct grid_cell cell_b) {
    return 1;
 }
 
-int test_corner_indices (unsigned const * indices_a, unsigned const * indices_b,
-                         unsigned num_indices) {
+static int test_corner_indices(
+   unsigned const * indices_a, unsigned const * indices_b,
+   unsigned num_indices) {
 
    unsigned i, j;
 
@@ -144,8 +154,8 @@ int test_corner_indices (unsigned const * indices_a, unsigned const * indices_b,
    return 1;
 }
 
-int test_indices(unsigned const * indices_a, unsigned const * indices_b,
-                 unsigned num_indices) {
+static int test_indices(unsigned const * indices_a, unsigned const * indices_b,
+                        unsigned num_indices) {
 
    unsigned i, j;
 
@@ -167,7 +177,7 @@ int test_indices(unsigned const * indices_a, unsigned const * indices_b,
    return count == num_indices;
 }
 
-void test_grid_1x1 (struct grid * grid, char * grid_name) {
+static void test_grid_1x1(struct grid * grid, char * grid_name) {
 
   struct grid_cell cell, ref_cell;
 
@@ -189,6 +199,8 @@ void test_grid_1x1 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
   printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
   if (yac_get_num_grid_corners(grid) != 4) PUT_ERR("error in get_num_grid_corners\n")
@@ -208,7 +220,8 @@ void test_grid_1x1 (struct grid * grid, char * grid_name) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,1,2} and y coord == {0,1,2}
-void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
+static void test_grid_2x2(
+   struct grid * grid, char * grid_name, enum grid_type type) {
 
    unsigned i, j, k;
 
@@ -255,6 +268,8 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    if (yac_get_num_grid_corners(grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
@@ -404,7 +419,8 @@ void test_grid_2x2 (struct grid * grid, char * grid_name, enum grid_type type) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,1,2} and y coord == {0,1,2,3}
-void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
+static void test_grid_2x3(
+   struct grid * grid, char * grid_name, enum grid_type type) {
 
    unsigned i, j, k;
 
@@ -456,6 +472,8 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    if (yac_get_num_grid_corners(grid) != 12) PUT_ERR("error in get_num_grid_corners\n")
@@ -605,7 +623,8 @@ void test_grid_2x3 (struct grid * grid, char * grid_name, enum grid_type type) {
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {60,180,300,420} and y coord == {-60,0,60}
-void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type type) {
+static void test_grid_3x2_1x0
+   (struct grid * grid, char * grid_name, enum grid_type type) {
 
    unsigned i, j, k, l;
 
@@ -662,6 +681,8 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
    unsigned ref_aux_grid_cell_indices_[9][4] = {{-1},{-1},{-1}, {0,1,4,3},{1,2,5,4},{2,0,3,5}, {-1},{-1},{-1}};
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    if (yac_get_num_grid_corners(grid) != 9) PUT_ERR("error in get_num_grid_corners\n")
@@ -868,7 +889,8 @@ void test_grid_3x2_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
 // this test assumes that the underlying grid data is based on a regular
 // 2d grid with x coords == {0,120,240,360} and y coord == {-90,-30,30,90}
-void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type type) {
+static void test_grid_3x3_1x0(
+   struct grid * grid, char * grid_name, enum grid_type type) {
 
    unsigned i, j, k, l;
 
@@ -927,6 +949,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    if (yac_get_num_grid_corners(grid) != 12) PUT_ERR("error in get_num_grid_corners\n")
@@ -935,7 +959,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 
    yac_get_2d_grid_extent(grid, grid_extent);
    if (((grid_extent[0][1] - grid_extent[0][0]) < 360*YAC_RAD-tol) ||
-        (grid_extent[1][0] != -90*YAC_RAD) || (grid_extent[1][1] != 90*YAC_RAD))
+        double_are_unequal(grid_extent[1][0], -90*YAC_RAD) ||
+        double_are_unequal(grid_extent[1][1], 90*YAC_RAD))
       PUT_ERR("error in get_2d_grid_extent\n")
 
    num_matching_cells = 0;
@@ -1101,7 +1126,8 @@ void test_grid_3x3_1x0 (struct grid * grid, char * grid_name, enum grid_type typ
 //  6  7  8
 //  3  4  5
 //  0  1  2
-void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_3x3_0x0(
+   struct grid * grid, char * grid_name) {
 
    unsigned cell_neigh_dependencies[9][8] = {{1,4,3,-1,-1,-1,-1,-1}, // neighs of cell 0
                                              {2,5,4,3,0,-1,-1,-1}, // neighs of cell 1
@@ -1123,6 +1149,8 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    ref_num_deps = 40;
@@ -1173,7 +1201,8 @@ void test_grid_cell_neigh_dep_3x3_0x0 (struct grid * grid, char * grid_name) {
 // cell indices:
 //  3  4  5
 //  0  1  2
-void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_3x2_0x0(
+   struct grid * grid, char * grid_name) {
 
    unsigned cell_neigh_dependencies[6][5] = {{1,4,3,-1,-1}, // neighs of cell 0
                                              {2,5,4,3,0}, // neighs of cell 1
@@ -1192,6 +1221,8 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    ref_num_deps = 22;
@@ -1243,7 +1274,8 @@ void test_grid_cell_neigh_dep_3x2_0x0 (struct grid * grid, char * grid_name) {
 //  6  7  8
 //  3  4  5
 //  0  1  2
-void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_3x3_1x0(
+   struct grid * grid, char * grid_name) {
 
    unsigned cell_neigh_dependencies[9][8] = {{1,4,3,5,2,-1,-1,-1}, // neighs of cell 0
                                              {2,5,4,3,0,-1,-1,-1}, // neighs of cell 1
@@ -1265,6 +1297,8 @@ void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    ref_num_deps = 54;
@@ -1315,7 +1349,8 @@ void test_grid_cell_neigh_dep_3x3_1x0 (struct grid * grid, char * grid_name) {
 // cell indices:
 //  3  4  5
 //  0  1  2
-void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_3x2_1x0(
+   struct grid * grid, char * grid_name) {
 
    unsigned cell_neigh_dependencies[6][5] = {{  1,2,3,4,5}, // neighs of cell 0
                                              {0,  2,3,4,5}, // neighs of cell 1
@@ -1334,6 +1369,8 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    ref_num_deps = 30;
@@ -1383,7 +1420,8 @@ void test_grid_cell_neigh_dep_3x2_1x0 (struct grid * grid, char * grid_name) {
 // 2d grid with 4x1 cells and cyclic == {0,0}
 // cell indices:
 //  0  1  2  3
-void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_4x1_0x0(
+   struct grid * grid, char * grid_name) {
 
    unsigned cell_neigh_dependencies[4][2] = {{   1}, // neighs of cell 0
                                              {0, 2}, // neighs of cell 1
@@ -1400,6 +1438,8 @@ void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
 
 #ifdef VERBOSE
    printf("testing grid: %s\n", grid_name);
+#else
+   UNUSED(grid_name);
 #endif
 
    ref_num_deps = 6;
@@ -1452,27 +1492,25 @@ void test_grid_cell_neigh_dep_4x1_0x0 (struct grid * grid, char * grid_name) {
 //  2
 //  1
 //  0
-void test_grid_cell_neigh_dep_1x4_0x0 (struct grid * grid, char * grid_name) {
+static void test_grid_cell_neigh_dep_1x4_0x0 (struct grid * grid, char * grid_name) {
 
    test_grid_cell_neigh_dep_4x1_0x0(grid, grid_name);
 }
 
-int compare_cells(struct grid_cell a, struct grid_cell b) {
-
-  double const tol = 1e-8;
+static int compare_cells(struct grid_cell a, struct grid_cell b) {
 
   if (a.num_corners != b.num_corners) return 1;
 
   if (a.num_corners == 0) return 0;
 
   for (int order = -1; order <= 1; order += 2) {
-    for (int start = 0; start < a.num_corners; ++start) {
+    for (unsigned start = 0; start < a.num_corners; ++start) {
 
       int differences = 0;
 
-      for (int i = 0; i < a.num_corners; ++i) {
+      for (unsigned i = 0; i < a.num_corners; ++i) {
 
-        int j = (a.num_corners + start + order * i) % a.num_corners;
+        unsigned j = (a.num_corners + start + order * i) % a.num_corners;
 
         if (get_vector_angle(a.coordinates_xyz + i * 3,
                              b.coordinates_xyz + j * 3) > tol)
@@ -1495,13 +1533,20 @@ int compare_cells(struct grid_cell a, struct grid_cell b) {
   return 1;
 }
 
-void compare_grid(struct grid * grid_a, struct grid * grid_b) {
+static void compare_grid(struct grid * grid_a, struct grid * grid_b) {
 
-  if (yac_get_num_grid_cells(grid_a) != yac_get_num_grid_cells(grid_b)) {
+  unsigned num_grid_cells_a = yac_get_num_grid_cells(grid_a);
+  unsigned num_grid_cells_b = yac_get_num_grid_cells(grid_b);
+  unsigned num_grid_corners_a = yac_get_num_grid_corners(grid_a);
+  unsigned num_grid_corners_b = yac_get_num_grid_corners(grid_b);
+  unsigned num_grid_edges_a = yac_get_num_grid_edges(grid_a);
+  unsigned num_grid_edges_b = yac_get_num_grid_edges(grid_b);
+
+  if (num_grid_cells_a != num_grid_cells_b) {
     PUT_ERR("ERROR(compare_grid): yac_get_num_grid_cells\n");
-  } else if (yac_get_num_grid_corners(grid_a) != yac_get_num_grid_corners(grid_b)) {
+  } else if (num_grid_corners_a != num_grid_corners_b) {
     PUT_ERR("ERROR(compare_grid): yac_get_num_grid_corners\n");
-  } else if (yac_get_num_grid_edges(grid_a) != yac_get_num_grid_edges(grid_b)) {
+  } else if (num_grid_edges_a != num_grid_edges_b) {
     PUT_ERR("ERROR(compare_grid): yac_get_num_grid_edges\n");
   } else {
     unsigned num_cells = yac_get_num_grid_cells(grid_a);
@@ -1546,18 +1591,19 @@ void compare_grid(struct grid * grid_a, struct grid * grid_b) {
   }
 }
 
-void test_edge_grid(struct grid * edge_grid, struct grid * orig_grid,
-                    double * edge_point_coord_x, double * edge_point_coord_y) {
+static void test_edge_grid(
+  struct grid * edge_grid, struct grid * orig_grid,
+  double * edge_point_coord_x, double * edge_point_coord_y) {
 
   // generate reference grid
   struct grid * ref_edge_grid;
   struct dep_list edge_grid_cell_to_vertex;
   {
     unsigned num_edge_grid_cells = 0;
+    unsigned count = yac_get_num_grid_cells(orig_grid);
+    count += yac_get_num_grid_corners(orig_grid);
     unsigned * num_corners_per_edge_grid_cell =
-      malloc((yac_get_num_grid_cells(orig_grid) +
-              yac_get_num_grid_corners(orig_grid)) *
-              sizeof(*num_corners_per_edge_grid_cell));
+      malloc(count * sizeof(*num_corners_per_edge_grid_cell));
     unsigned * corners_of_edge_grid_cells = NULL;
     size_t corners_of_edge_grid_cells_array_size = 0;
     size_t total_num_corners_per_edge_grid_cell = 0;
@@ -1678,7 +1724,7 @@ void test_edge_grid(struct grid * edge_grid, struct grid * orig_grid,
   yac_free_dep_list(&edge_grid_cell_to_vertex);
 }
 
-void check_cell_triangulation(
+static void check_cell_triangulation(
   double * coordinates_x, double * coordinates_y, unsigned num_corners) {
 
   double tmp_coordinates_x[2][num_corners];
@@ -1718,12 +1764,12 @@ void check_cell_triangulation(
      .array_size = num_corners};
 
   // check both directions
-  for (int order = -1; order < 2; order += 2) {
+  for (unsigned order = -1; order < 2; order += 2) {
 
     // for all start corners
-    for (int j = 0; j < num_corners; ++j) {
+    for (unsigned j = 0; j < num_corners; ++j) {
 
-      for (int k = 0; k < num_corners; ++k) {
+      for (unsigned k = 0; k < num_corners; ++k) {
         unsigned idx = (order*k+j+num_corners)%num_corners;
         tmp_cell.coordinates_x[k] = tmp_coordinates_x[0][idx];
         tmp_cell.coordinates_y[k] = tmp_coordinates_y[0][idx];
@@ -1814,12 +1860,13 @@ int main (void) {
       unsigned num_cells = 4;
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -1909,12 +1956,13 @@ int main (void) {
       unsigned num_cells = 6;
       unsigned num_corners_per_cell[6] = {4,4,4,4,4,4};
       unsigned cell_to_corner_dep[24] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7, 6,7,10,9, 7,8,11,10};
+         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2007,13 +2055,14 @@ int main (void) {
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10,
                                          8,9,13,12, 9,10,14,13, 10,11,15,14};
+         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2089,12 +2138,13 @@ int main (void) {
       unsigned num_corners_per_cell[6] = {4,4,4,4,4,4};
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2169,12 +2219,13 @@ int main (void) {
       unsigned num_cells = 4;
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[4*4] = {0,1,6,5, 1,2,7,6, 2,3,8,7, 3,4,9,8};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2249,13 +2300,14 @@ int main (void) {
       unsigned num_cells = 4;
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[4*4] = {0,1,3,2, 2,3,5,4, 4,5,7,6, 6,7,9,8};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2385,13 +2437,14 @@ int main (void) {
       unsigned cell_to_corner_dep[36] = {0,1,5,4, 1,2,6,5, 2,3,7,6,
                                          4,5,9,8, 5,6,10,9, 6,7,11,10,
                                          8,9,13,12, 9,10,14,13, 10,11,15,14};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
       cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
@@ -2453,13 +2506,14 @@ int main (void) {
       unsigned num_cells = 4;
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,5, 4,3,8,7, 4,5,6,7, 1,4,3,2};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
       cell_grid = yac_generate_cell_grid(unstruct_grid, cell_point_coord_x, cell_point_coord_y);
@@ -2625,13 +2679,14 @@ int main (void) {
       unsigned cell_to_corner_dep[36] = {0,1,4,3, 1,2,5,4, 2,0,3,5,
                                          3,4,7,6, 4,5,8,7, 5,3,6,8,
                                          6,7,10,9, 7,8,11,10, 8,6,9,11};
+      unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
       struct dep_list cell_to_vertex;
       struct grid * unstruct_grid, * cell_grid, * edge_grid;
 
       yac_init_dep_list(&cell_to_vertex);
       yac_set_dependencies(
-        &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-        TO_POINTER(cell_to_corner_dep));
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2758,12 +2813,13 @@ int main (void) {
          unsigned num_cells = 1;
          unsigned num_corners_per_cell[1] = {3};
          unsigned cell_to_corner_dep[3] = {0,1,2};
+         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
          yac_set_dependencies(
-            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-            TO_POINTER(cell_to_corner_dep));
+            &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2773,7 +2829,7 @@ int main (void) {
 
          if (grid_extent[0][1] - grid_extent[0][0] < 360.0*YAC_RAD - tol ||
              grid_extent[1][0] > 85.0*YAC_RAD + tol ||
-             grid_extent[1][1] != 90.0*YAC_RAD)
+             double_are_unequal(grid_extent[1][1], 90.0*YAC_RAD))
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
@@ -2793,12 +2849,13 @@ int main (void) {
          unsigned num_cells = 3;
          unsigned num_corners_per_cell[3] = {3,3,3};
          unsigned cell_to_corner_dep[9] = {0,1,2, 1,2,3, 0,1,3};
+         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
 
          yac_set_dependencies(
-            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-            TO_POINTER(cell_to_corner_dep));
+            &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -2808,7 +2865,7 @@ int main (void) {
 
          if (grid_extent[0][1] - grid_extent[0][0] < 360*YAC_RAD - tol ||
              grid_extent[1][0] > 85.0*YAC_RAD + tol ||
-             grid_extent[1][1] != 90*YAC_RAD)
+             double_are_unequal(grid_extent[1][1], 90*YAC_RAD))
             PUT_ERR("error in get_2d_grid_extent\n")
 
          yac_delete_grid(unstruct_grid);
@@ -2878,13 +2935,14 @@ int main (void) {
                                             6,7,13,12, 7,8,14,13, 8,9,15,14, 9,10,16,15, 10,11,17,16, 11,6,12,17,
                                             12,13,19,18, 13,14,20,19, 14,15,21,20, 15,16,22,21, 16,17,23,22, 17,12,18,23,
                                             18,19,25,24, 19,20,26,25, 20,21,27,26, 21,22,28,27, 22,23,29,28, 23,18,24,29};
+         unsigned * p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+         unsigned * p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
          struct dep_list cell_to_vertex;
          struct grid * unstruct_grid;
          struct grid * subgrid;
 
          yac_set_dependencies(
-            &cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-            TO_POINTER(cell_to_corner_dep));
+            &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
          unstruct_grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 

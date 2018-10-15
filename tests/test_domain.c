@@ -45,6 +45,13 @@
 #include "communicator_local.h"
 #include "domain.h"
 
+static struct sin_cos_angle sin_cos_angle_new_deg(double angle) {
+
+  double sin_angle = sin(angle * YAC_RAD);
+  double cos_angle = cos(angle * YAC_RAD);
+  return sin_cos_angle_new(sin_angle, cos_angle);
+}
+
 int main (void) {
 
    { // tests with a single "process"
@@ -652,7 +659,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(3.0 * YAC_RAD), cos(3.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(3.0);
 
           unsigned num_ranks;
 
@@ -673,7 +680,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.0 * YAC_RAD, 0.0 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(4.0 * YAC_RAD), cos(4.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(4.0);
 
           unsigned num_ranks;
 
@@ -694,7 +701,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(0.0, 0.0, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -715,7 +722,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(1.5 * YAC_RAD, 3.5 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -736,7 +743,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(1.5 * YAC_RAD, 2.5 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -757,7 +764,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.0 * YAC_RAD, 2.0 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -778,7 +785,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(2.5 * YAC_RAD, 4.5 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -799,7 +806,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(3.5 * YAC_RAD, 4.5 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 
@@ -820,7 +827,7 @@ int main (void) {
         {
           struct bounding_circle circle;
           LLtoXYZ(5.5 * YAC_RAD, 5.5 * YAC_RAD, circle.base_vector);
-          circle.inc_angle = sin_cos_angle_new(sin(1.0 * YAC_RAD), cos(1.0 * YAC_RAD));
+          circle.inc_angle = sin_cos_angle_new_deg(1.0);
 
           unsigned num_ranks;
 

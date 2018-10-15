@@ -49,14 +49,19 @@ int main (void) {
 
    unsigned num_elements = 4;
    unsigned num_deps_per_element[4] = {1,2,2,4};
+   unsigned * p_num_deps_per_element;
    unsigned dependencies[9] = {0, 0,1, 0,2, 0,1,2,3};
+   unsigned * p_dependencies;
 
    unsigned i, j;
 
    // test initialisation of dependency list
    yac_init_dep_list(&list);
 
-   yac_set_dependencies(&list, num_elements, TO_POINTER(num_deps_per_element), TO_POINTER(dependencies));
+   p_num_deps_per_element = TO_POINTER(num_deps_per_element);
+   p_dependencies = TO_POINTER(dependencies);
+   yac_set_dependencies(
+      &list, num_elements, p_num_deps_per_element, p_dependencies);
 
    //---------------
    // testing

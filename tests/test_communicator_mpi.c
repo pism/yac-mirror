@@ -1,5 +1,3 @@
-#define VERBOSE
-
 /**
  * @file test_communicator_mpi.c
  *
@@ -47,67 +45,69 @@
 #include "communicator.h"
 #include "communicator_mpi.h"
 #include "yacpar.h"
+#include "utils.h"
 
 unsigned num_errors = 0;
 unsigned num_received_messages = 0;
 unsigned num_canceled_messages = 0;
 
 // callback function passed to comm_recv_callback
-void recv_callback(struct communicator * comm, struct comm_message message, void * orig_data);
-void recv_callback_cancel(struct communicator * comm, void * orig_data);
-void recv_callback_cancel_2(struct communicator * comm, void * orig_data);
+static void recv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
+static void recv_callback_cancel(struct communicator * comm, void * orig_data);
+static void recv_callback_cancel_2(struct communicator * comm, void * orig_data);
 
 // callback function to test message priorities
-void prio_recv_callback(struct communicator * comm, struct comm_message message,
-                        void * user_data);
+static void prio_recv_callback(
+  struct communicator * comm, struct comm_message message, void * user_data);
 
 // callback function passed to yac_comm_bcast_callback
-void bcast_callback(struct communicator * comm, struct comm_message message,
-                    void * orig_data);
+static void bcast_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_gatherv_callback
-void gatherv_callback(struct communicator * comm, struct comm_message message,
-                      void * orig_data);
+static void gatherv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_allgather_callback
-void allgather_callback(struct communicator * comm, struct comm_message message,
-                        void * orig_data);
+static void allgather_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_allgatherv_callback
-void allgatherv_callback(struct communicator * comm, struct comm_message message,
-                         void * orig_data);
+static void allgatherv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_scatter_callback
-void scatter_callback(struct communicator * comm, struct comm_message message,
-                      void * orig_data);
+static void scatter_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_scatterv_callback
-void scatterv_callback(struct communicator * comm, struct comm_message message,
-                       void * orig_data);
+static void scatterv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_alltoallv_callback
-void alltoallv_callback(struct communicator * comm, struct comm_message message,
-                        void * orig_data);
+static void alltoallv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_alltoallv_callback (in random test)
-void alltoallv_rand_callback(struct communicator * comm,
-                             struct comm_message message, void * orig_data);
+static void alltoallv_rand_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_alltoallv_callback (using character data)
-void alltoallv_char_callback(struct communicator * comm,
-                             struct comm_message message, void * orig_data);
+static void alltoallv_char_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_reduce_callback
-void reduce_callback(struct communicator * comm,
-                     struct comm_message message, void * orig_data);
+static void reduce_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_allreduce_callback
-void allreduce_callback(struct communicator * comm,
-                        struct comm_message message, void * orig_data);
+static void allreduce_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 // callback function passed to yac_comm_barrier_callback
-void barrier_callback(struct communicator * comm,
-                      struct comm_message message, void * orig_data);
+static void barrier_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data);
 
 int main (void) {
 
@@ -345,8 +345,9 @@ int main (void) {
         unsigned * uint_data = calloc(2, sizeof(*uint_data));
         double * dble_data = calloc(24, sizeof(*dble_data));
 
-        unsigned pack_buffer_size = yac_comm_pack_size(2, COMM_UINT, comm) +
-                                    yac_comm_pack_size(24, COMM_DBLE, comm);
+        unsigned pack_buffer_size = 0;
+        pack_buffer_size += yac_comm_pack_size(2, COMM_UINT, comm);
+        pack_buffer_size += yac_comm_pack_size(24, COMM_DBLE, comm);
         void * pack_buffer = malloc(pack_buffer_size);
 
         int position = 0;
@@ -599,9 +600,7 @@ int main (void) {
       //---------------
       // setup
       //---------------
-      struct communicator * comm;
-
-      comm = yac_mpi_comm_new();
+      struct communicator * comm = yac_mpi_comm_new();
 
       // split if there are more than two process
       if (yac_get_comm_size(comm) > 2) {
@@ -625,9 +624,7 @@ int main (void) {
 
       if (yac_get_comm_size(comm) == 2) {
 
-         unsigned rank;
-
-         rank = yac_get_comm_rank(comm);
+         unsigned comm_rank = yac_get_comm_rank(comm);
 
          { // test sending of two data packages with different tags
 
@@ -635,12 +632,12 @@ int main (void) {
 
             num_received_messages = 0;
 
-            yac_comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 0, comm);
-            yac_comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 1, comm);
+            yac_comm_bsend(send_data[0], 4, COMM_UINT, comm_rank^1, 0, comm);
+            yac_comm_bsend(send_data[1], 4, COMM_UINT, comm_rank^1, 1, comm);
 
-            yac_comm_recv_callback(4, COMM_UINT, rank^1, 1, comm, send_data[1],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank^1, 1, comm, send_data[1],
                                    recv_callback, NULL, MSG_PRIO_HIGH);
-            yac_comm_recv_callback(4, COMM_UINT, rank^1, 0, comm, send_data[0],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank^1, 0, comm, send_data[0],
                                    recv_callback, NULL, MSG_PRIO_HIGH);
 
             while (yac_comm_wait(comm, 0) ||
@@ -658,12 +655,12 @@ int main (void) {
 
             num_received_messages = 0;
 
-            yac_comm_bsend(send_data[0], 4, COMM_UINT, rank, 0, comm);
-            yac_comm_bsend(send_data[1], 4, COMM_UINT, rank, 1, comm);
+            yac_comm_bsend(send_data[0], 4, COMM_UINT, comm_rank, 0, comm);
+            yac_comm_bsend(send_data[1], 4, COMM_UINT, comm_rank, 1, comm);
 
-            yac_comm_recv_callback(4, COMM_UINT, rank, 1, comm, send_data[1],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank, 1, comm, send_data[1],
                                recv_callback, NULL, MSG_PRIO_HIGH);
-            yac_comm_recv_callback(4, COMM_UINT, rank, 0, comm, send_data[0],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank, 0, comm, send_data[0],
                                recv_callback, NULL, MSG_PRIO_HIGH);
 
             while (yac_comm_wait(comm, 0) ||
@@ -681,13 +678,13 @@ int main (void) {
 
             num_received_messages = 0;
 
-            yac_comm_recv_callback(4, COMM_UINT, rank^1, 1+rank, comm, send_data[0],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank^1, 1+comm_rank, comm, send_data[0],
                                    recv_callback, NULL, MSG_PRIO_HIGH);
-            yac_comm_recv_callback(4, COMM_UINT, rank^1, 3+rank, comm, send_data[1],
+            yac_comm_recv_callback(4, COMM_UINT, comm_rank^1, 3+comm_rank, comm, send_data[1],
                                    recv_callback, NULL, MSG_PRIO_HIGH);
 
-            yac_comm_bsend(send_data[0], 4, COMM_UINT, rank^1, 1+(rank^1), comm);
-            yac_comm_bsend(send_data[1], 4, COMM_UINT, rank^1, 3+(rank^1), comm);
+            yac_comm_bsend(send_data[0], 4, COMM_UINT, comm_rank^1, 1+(comm_rank^1), comm);
+            yac_comm_bsend(send_data[1], 4, COMM_UINT, comm_rank^1, 3+(comm_rank^1), comm);
 
             while (yac_comm_wait(comm, 1) ||
                    yac_comm_wait(comm, 2) ||
@@ -706,27 +703,28 @@ int main (void) {
             int      send_data_int [2][2] = {{4,5},{6,7}};
             unsigned send_data_uint[2][2] = {{8,9},{10,11}};
 
-            unsigned buffer_size;
-            
-            buffer_size = yac_comm_pack_size(2, COMM_DBLE, comm) +
-                          yac_comm_pack_size(2, COMM_INT,  comm) +
-                          yac_comm_pack_size(2, COMM_UINT, comm);
+            unsigned buffer_size = 0;
+            buffer_size += yac_comm_pack_size(2, COMM_DBLE, comm);
+            buffer_size += yac_comm_pack_size(2, COMM_INT,  comm);
+            buffer_size += yac_comm_pack_size(2, COMM_UINT, comm);
 
             char send_buffer[buffer_size];
             int position = 0;
 
-            yac_comm_pack(send_data_dble[rank], 2, COMM_DBLE, send_buffer, buffer_size,
-                          &position, comm);
-            yac_comm_pack(send_data_int[rank], 2, COMM_INT, send_buffer, buffer_size,
-                          &position, comm);
-            yac_comm_pack(send_data_uint[rank], 2, COMM_UINT, send_buffer, buffer_size,
-                          &position, comm);
+            yac_comm_pack(send_data_dble[comm_rank], 2, COMM_DBLE, send_buffer,
+                          buffer_size, &position, comm);
+            yac_comm_pack(send_data_int[comm_rank], 2, COMM_INT, send_buffer,
+                          buffer_size, &position, comm);
+            yac_comm_pack(send_data_uint[comm_rank], 2, COMM_UINT, send_buffer,
+                          buffer_size, &position, comm);
 
-            yac_comm_bsend(send_buffer, buffer_size, COMM_PACKED, rank^1, 0, comm);
+            yac_comm_bsend(
+              send_buffer, buffer_size, COMM_PACKED, comm_rank^1, 0, comm);
 
             char recv_buffer[buffer_size];
 
-            yac_comm_recv(recv_buffer, &buffer_size, COMM_PACKED, rank^1, 0, comm);
+            yac_comm_recv(
+              recv_buffer, &buffer_size, COMM_PACKED, comm_rank^1, 0, comm);
 
             double   recv_data_dble[2];
             int      recv_data_int [2];
@@ -743,17 +741,18 @@ int main (void) {
 
             for (int j = 0; j < 2; ++j) {
 
-               if (recv_data_dble[j] != send_data_dble[rank^1][j])
+               if ((recv_data_dble[j] > send_data_dble[comm_rank^1][j]) !=
+                   (recv_data_dble[j] < send_data_dble[comm_rank^1][j]))
                   PUT_ERR("error in packing/unpacking (dble)\n");
-               if (recv_data_int[j] != send_data_int[rank^1][j])
+               if (recv_data_int[j] != send_data_int[comm_rank^1][j])
                   PUT_ERR("error in packing/unpacking (int)\n");
-               if (recv_data_uint[j] != send_data_uint[rank^1][j])
+               if (recv_data_uint[j] != send_data_uint[comm_rank^1][j])
                   PUT_ERR("error in packing/unpacking (uint)\n");
             }
          }
 
         {
-          if (rank == 0) {
+          if (comm_rank == 0) {
 
             unsigned prio_buffer[3] = {-1, -1, -1};
             unsigned * prio_buffer_p = prio_buffer;
@@ -779,7 +778,7 @@ int main (void) {
               if (prio_buffer[i] != ref_prio_buffer[i])
                 PUT_ERR("error in message priority handling\n");
 
-          } else { // rank == 1
+          } else { // comm_rank == 1
 
             unsigned dummy_buffer = -1;
             unsigned data_size = 1;
@@ -863,11 +862,10 @@ int main (void) {
 
         { // test gatherv with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((rank + 1) * sizeof(data));
-          for (unsigned i = 0; i <= rank; ++i)
-            data[i] = rank * (rank + 1) / 2 + i;
+          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          for (unsigned i = 0; i <= comm_rank; ++i)
+            data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
           unsigned * counts = malloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
@@ -893,8 +891,7 @@ int main (void) {
 
         { // test allgather with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
-          unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+          unsigned data[2] = {comm_rank * 2 + 0, comm_rank * 2 + 1};
           unsigned tag = 1;
           unsigned count = 2;
           unsigned user_data[2] = {count, -1};
@@ -909,11 +906,10 @@ int main (void) {
 
         { // test allgatherv with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((rank + 1) * sizeof(data));
-          for (unsigned i = 0; i <= rank; ++i)
-            data[i] = rank * (rank + 1) / 2 + i;
+          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          for (unsigned i = 0; i <= comm_rank; ++i)
+            data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
           unsigned * counts = malloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
@@ -989,15 +985,14 @@ int main (void) {
         { // test alltoallv with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
-          unsigned * data = malloc(size * (rank + 1) * sizeof(*data));
+          unsigned * data = malloc(size * (comm_rank + 1) * sizeof(*data));
           for (unsigned i = 0, offset = 0; i < size; ++i)
-            for (unsigned j = 0; j <= rank; ++j, ++offset)
-              data[offset] = (rank * (rank + 1)) / 2 + j;
+            for (unsigned j = 0; j <= comm_rank; ++j, ++offset)
+              data[offset] = (comm_rank * (comm_rank + 1)) / 2 + j;
           unsigned tag = 1;
           unsigned * counts = malloc(size * sizeof(*counts));
           for (unsigned i = 0; i < size; ++i)
-              counts[i] = rank + 1;
+              counts[i] = comm_rank + 1;
           unsigned user_data = 0;
 
           yac_comm_alltoallv_callback(data, counts, COMM_UINT, tag, comm,
@@ -1016,7 +1011,6 @@ int main (void) {
         { // test reduce with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned count = 3;
           unsigned * user_data = calloc(3 + count, sizeof(*user_data));
           user_data[1] = count;
@@ -1026,7 +1020,7 @@ int main (void) {
             }
           }
           unsigned * data = malloc(count * sizeof(*data));
-          for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
+          for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
           for (unsigned root = 0; root < size; ++root) {
@@ -1051,7 +1045,6 @@ int main (void) {
         { // test allreduce with callback
 
           unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned count = 3;
           unsigned * user_data = calloc(2 + count, sizeof(*user_data));
           user_data[1] = count;
@@ -1061,7 +1054,7 @@ int main (void) {
             }
           }
           unsigned * data = malloc(count * sizeof(*data));
-          for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
+          for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
           yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
@@ -1105,9 +1098,7 @@ int main (void) {
       // setup
       //---------------
 
-      struct communicator * comm;
-
-      comm = yac_mpi_comm_new();
+      struct communicator * comm = yac_mpi_comm_new();
 
       // split if there is more than one process
       if (yac_get_comm_size(comm) > 1) {
@@ -1221,40 +1212,41 @@ int main (void) {
          comm = temp_comm;
       }
 
-      int rank = yac_get_comm_rank(comm);
+      unsigned comm_rank = yac_get_comm_rank(comm);
+      unsigned comm_size = yac_get_comm_size(comm);
 
       // split if there is more than one process
       if (yac_get_comm_size(comm) == 4) {
 
          { // testing comm_split_intercomm
-            struct communicator * intercomm;
 
             // generate intercommunicator with process 0 in one group and 1,2,3 in the other
-            intercomm = yac_comm_split_intercomm(comm, rank?1:0, NULL, NULL);
+            struct communicator * intercomm =
+              yac_comm_split_intercomm(comm, comm_rank?1:0, NULL, NULL);
 
-            int comm_size;
+            int intercomm_size = yac_get_comm_size(intercomm);
 
-            comm_size = yac_get_comm_size(intercomm);
-
-            if (((rank == 0) && (comm_size != 1)) || ((rank != 0) && (comm_size != 3)))
+            if (((comm_rank == 0) && (intercomm_size != 1)) ||
+                ((comm_rank != 0) && (intercomm_size != 3)))
                PUT_ERR("error in get_comm_size intercomm\n");
 
-            comm_size = yac_get_comm_remote_size(intercomm);
+            intercomm_size = yac_get_comm_remote_size(intercomm);
 
-            if (((rank == 0) && (comm_size != 3)) || ((rank != 0) && (comm_size != 1)))
+            if (((comm_rank == 0) && (intercomm_size != 3)) ||
+                ((comm_rank != 0) && (intercomm_size != 1)))
                PUT_ERR("error in get_comm_remote_size intercomm\n");
 
-            if ((rank == 0) || (rank == 1)) {
+            if ((comm_rank == 0) || (comm_rank == 1)) {
 
                int recv_buffer;
                unsigned count;
 
                count = 1;
 
-               yac_comm_bsend(&rank, count, COMM_INT, 0, 0, intercomm);
+               yac_comm_bsend(&comm_rank, count, COMM_INT, 0, 0, intercomm);
                yac_comm_recv(&recv_buffer, &count, COMM_INT, 0, 0, intercomm);
 
-               if (rank != (recv_buffer^1))
+               if (comm_rank != (recv_buffer^1))
                   PUT_ERR("error in comm_recv intercomm\n");
             }
 
@@ -1263,25 +1255,22 @@ int main (void) {
 
          { // test comm_translate_ranks
 
-            struct communicator * temp_comm;
-
-            temp_comm = yac_comm_split(comm, rank&1, rank>>1);
+            struct communicator * temp_comm =
+              yac_comm_split(comm, comm_rank&1, comm_rank>>1);
 
             unsigned ref_ranks[2][2] = {{0,2},{1,3}};
             unsigned ranks[2];
 
             yac_comm_translate_ranks(comm, temp_comm, ranks);
 
-            if ((ranks[0] != ref_ranks[rank&1][0]) ||
-                (ranks[1] != ref_ranks[rank&1][1]))
+            if ((ranks[0] != ref_ranks[comm_rank&1][0]) ||
+                (ranks[1] != ref_ranks[comm_rank&1][1]))
                PUT_ERR("error in comm_translate_ranks\n");
 
             yac_free_communicator(temp_comm);
          }
 
         { // test broadcast with callback
-
-          unsigned comm_size = yac_get_comm_size(comm);
 
           // for all possible root's
           for (unsigned i = 0; i < comm_size; ++i) {
@@ -1303,17 +1292,15 @@ int main (void) {
 
         { // test gatherv with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
-          unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((rank + 1) * sizeof(data));
-          for (unsigned i = 0; i <= rank; ++i)
-            data[i] = rank * (rank + 1) / 2 + i;
+          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          for (unsigned i = 0; i <= comm_rank; ++i)
+            data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
-          for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
+          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           // for all possible root's
-          for (unsigned i = 0; i < size; ++i) {
+          for (unsigned i = 0; i < comm_size; ++i) {
 
             unsigned root = i;
 
@@ -1333,8 +1320,7 @@ int main (void) {
 
         { // test allgather with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
-          unsigned data[2] = {rank * 2 + 0, rank * 2 + 1};
+          unsigned data[2] = {comm_rank * 2 + 0, comm_rank * 2 + 1};
           unsigned tag = 1;
           unsigned count = 2;
           // contents {number of elements per process, 1 if the message was
@@ -1351,14 +1337,12 @@ int main (void) {
 
         { // test allgatherv with callback
 
-          unsigned rank = yac_get_comm_rank(comm);
-          unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc((rank + 1) * sizeof(data));
-          for (unsigned i = 0; i <= rank; ++i)
-            data[i] = rank * (rank + 1) / 2 + i;
+          unsigned * data = malloc((comm_rank + 1) * sizeof(data));
+          for (unsigned i = 0; i <= comm_rank; ++i)
+            data[i] = comm_rank * (comm_rank + 1) / 2 + i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
-          for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
+          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
           unsigned user_data[1] = {-1};
 
           yac_comm_allgatherv_callback(data, counts, COMM_UINT, tag, comm,
@@ -1373,14 +1357,13 @@ int main (void) {
 
         { // test scatter with callback
 
-          unsigned size = yac_get_comm_size(comm);
           unsigned count = 6;
-          unsigned * data = malloc(size * count * sizeof(data));
-          for (unsigned i = 0; i < size * count; ++i) data[i] = i;
+          unsigned * data = malloc(comm_size * count * sizeof(data));
+          for (unsigned i = 0; i < comm_size * count; ++i) data[i] = i;
           unsigned tag = 1;
 
           // for all possible root's
-          for (unsigned i = 0; i < size; ++i) {
+          for (unsigned i = 0; i < comm_size; ++i) {
 
             unsigned root = i;
 
@@ -1401,15 +1384,14 @@ int main (void) {
 
         { // test scatterv with callback
 
-          unsigned size = yac_get_comm_size(comm);
-          unsigned * data = malloc(size * (size + 1) / 2 * sizeof(data));
-          for (unsigned i = 0; i < size * (size + 1) / 2; ++i) data[i] = i;
+          unsigned * data = malloc(comm_size * (comm_size + 1) / 2 * sizeof(data));
+          for (unsigned i = 0; i < comm_size * (comm_size + 1) / 2; ++i) data[i] = i;
           unsigned tag = 1;
-          unsigned * counts = malloc(size * sizeof(*counts));
-          for (unsigned i = 0; i < size; ++i) counts[i] = i + 1;
+          unsigned * counts = malloc(comm_size * sizeof(*counts));
+          for (unsigned i = 0; i < comm_size; ++i) counts[i] = i + 1;
 
           // for all possible root's
-          for (unsigned i = 0; i < size; ++i) {
+          for (unsigned i = 0; i < comm_size; ++i) {
 
             unsigned root = i;
 
@@ -1431,21 +1413,19 @@ int main (void) {
 
         { // test reduce with callback
 
-          unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned count = 3;
           unsigned * user_data = calloc(3 + count, sizeof(*user_data));
           user_data[1] = count;
-          for (unsigned i = 0; i < size; ++i) {
+          for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
               user_data[3 + j] += i * count + j;
             }
           }
           unsigned * data = malloc(count * sizeof(*data));
-          for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
+          for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
-          for (unsigned root = 0; root < size; ++root) {
+          for (unsigned root = 0; root < comm_size; ++root) {
 
             user_data[0] = 0;
             user_data[2] = root;
@@ -1466,18 +1446,16 @@ int main (void) {
 
         { // test allreduce with callback
 
-          unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
           unsigned count = 3;
           unsigned * user_data = calloc(2 + count, sizeof(*user_data));
           user_data[1] = count;
-          for (unsigned i = 0; i < size; ++i) {
+          for (unsigned i = 0; i < comm_size; ++i) {
             for (unsigned j = 0; j < count; ++j) {
               user_data[2 + j] += i * count + j;
             }
           }
           unsigned * data = malloc(count * sizeof(*data));
-          for (unsigned j = 0; j < count; ++j) data[j] = rank * count + j;
+          for (unsigned j = 0; j < count; ++j) data[j] = comm_rank * count + j;
           unsigned tag = 1;
 
           yac_comm_allreduce_callback(data, count, COMM_UINT, COMM_OP_SUM, tag,
@@ -1508,8 +1486,6 @@ int main (void) {
 
         { // test irecv/waitall
           unsigned tag = 1;
-          unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
 
           for (unsigned i = 0; i < 2; ++i) {
 
@@ -1517,22 +1493,20 @@ int main (void) {
             struct comm_request * requests[1];
 
             if (i == 0)
-              yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm);
-            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (rank-1+size)%size, tag,
+              yac_comm_bsend(&comm_rank, 1, COMM_UINT, (comm_rank+1)%comm_size, tag, comm);
+            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (comm_rank-1+comm_size)%comm_size, tag,
                            comm, requests);
             if (i == 1)
-              yac_comm_bsend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm);
+              yac_comm_bsend(&comm_rank, 1, COMM_UINT, (comm_rank+1)%comm_size, tag, comm);
             yac_comm_waitall(1, requests);
 
-            if (recv_rank != (rank-1+size)%size)
+            if (recv_rank != (comm_rank-1+comm_size)%comm_size)
               PUT_ERR("error in irecv/waitall\n");
           }
         }
 
         { // test isend/irecv/waitall
           unsigned tag = 1;
-          unsigned size = yac_get_comm_size(comm);
-          unsigned rank = yac_get_comm_rank(comm);
 
           for (unsigned i = 0; i < 2; ++i) {
 
@@ -1540,16 +1514,16 @@ int main (void) {
             struct comm_request * requests[2];
 
             if (i == 0)
-              yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm,
+              yac_comm_isend(&comm_rank, 1, COMM_UINT, (comm_rank+1)%comm_size, tag, comm,
                              &(requests[0]));
-            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (rank-1+size)%size, tag,
+            yac_comm_irecv(&recv_rank, 1, COMM_UINT, (comm_rank-1+comm_size)%comm_size, tag,
                            comm, &(requests[1]));
             if (i == 1)
-              yac_comm_isend(&rank, 1, COMM_UINT, (rank+1)%size, tag, comm,
+              yac_comm_isend(&comm_rank, 1, COMM_UINT, (comm_rank+1)%comm_size, tag, comm,
                              &(requests[0]));
             yac_comm_waitall(2, requests);
 
-            if (recv_rank != (rank-1+size)%size)
+            if (recv_rank != (comm_rank-1+comm_size)%comm_size)
               PUT_ERR("error in isend/irecv/waitall\n");
           }
         }
@@ -1573,12 +1547,12 @@ int main (void) {
 
       unsigned comm_size = yac_get_comm_size(comm);
 
-      for (unsigned i = 3; i <= comm_size; ++i) {
+      for (unsigned n = 3; n <= comm_size; ++n) {
 
         struct communicator * split_comm =
-          yac_comm_split(comm, yac_get_comm_rank(comm) / i, 0);
+          yac_comm_split(comm, yac_get_comm_rank(comm) / n, 0);
 
-        if (yac_get_comm_size(split_comm) != i) continue;
+        if (yac_get_comm_size(split_comm) != n) continue;
 
         // func == 0 => no callback routine is provided
         // func == 1 => callback routine is provided
@@ -1586,10 +1560,10 @@ int main (void) {
 
           { // test broadcast with callback
 
-            unsigned comm_size = yac_get_comm_size(split_comm);
+            unsigned split_comm_size = yac_get_comm_size(split_comm);
 
             // for all possible root's
-            for (unsigned i = 0; i < comm_size; ++i) {
+            for (unsigned i = 0; i < split_comm_size; ++i) {
 
               unsigned data[3] = {0,1,2};
               unsigned tag = 1;
@@ -1784,8 +1758,7 @@ int main (void) {
             unsigned size = yac_get_comm_size(split_comm);
             unsigned rank = yac_get_comm_rank(split_comm);
             char * data = malloc(size * sizeof(*data));
-            for (unsigned i = 0; i < size; ++i)
-              data[i] = rank;
+            for (unsigned i = 0; i < size; ++i) data[i] = (char)rank;
             unsigned tag = 1;
             unsigned * counts = malloc(size * sizeof(*counts));
             for (unsigned i = 0; i < size; ++i)
@@ -1985,8 +1958,8 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-void recv_callback(struct communicator * comm, struct comm_message message,
-                   void * orig_data) {
+static void recv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
    if (message.count != 4)
       PUT_ERR("error in message.count\n")
@@ -2004,21 +1977,25 @@ void recv_callback(struct communicator * comm, struct comm_message message,
    num_received_messages++;
 }
 
-void recv_callback_cancel_2(struct communicator * comm, void * orig_data) {
+static void recv_callback_cancel_2(
+  struct communicator * comm, void * orig_data) {
 
+   UNUSED(orig_data);
    // just to be mean we set up a new recv_callback here  :-)
    // (done to ensure, that yac_free_communicator really cancels all messages)
    yac_comm_recv_callback(1, COMM_UINT, 0, 0, comm, NULL, NULL,
                           recv_callback_cancel, MSG_PRIO_HIGH);
 }
 
-void recv_callback_cancel(struct communicator * comm, void * orig_data) {
+static void recv_callback_cancel(struct communicator * comm, void * orig_data) {
 
+   UNUSED(comm);
+   UNUSED(orig_data);
    num_canceled_messages++;
 }
 
-void prio_recv_callback(struct communicator * comm, struct comm_message msg,
-                        void * user_data) {
+static void prio_recv_callback(
+  struct communicator * comm, struct comm_message msg, void * user_data) {
 
   unsigned ** prio_buffer = (unsigned**)user_data;
   unsigned msg_prio = *((unsigned*)(msg.buffer));
@@ -2034,8 +2011,8 @@ void prio_recv_callback(struct communicator * comm, struct comm_message msg,
   yac_comm_recv(&dummy_buffer, &data_size, COMM_UINT, 1, msg_prio+10, comm);
 }
 
-void bcast_callback(struct communicator * comm, struct comm_message message,
-                    void * orig_data) {
+static void bcast_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned root = ((unsigned *)orig_data)[0];
   unsigned ref_count = ((unsigned *)orig_data)[1];
@@ -2057,8 +2034,8 @@ void bcast_callback(struct communicator * comm, struct comm_message message,
   ((unsigned *)orig_data)[2] = 1;
 }
 
-void gatherv_callback(struct communicator * comm, struct comm_message message,
-                     void * orig_data) {
+static void gatherv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned root = ((unsigned *)orig_data)[0];
   unsigned comm_size = yac_get_comm_size(comm);
@@ -2082,8 +2059,8 @@ void gatherv_callback(struct communicator * comm, struct comm_message message,
   ((unsigned *)orig_data)[1] = 1;
 }
 
-void allgather_callback(struct communicator * comm, struct comm_message message,
-                        void * orig_data) {
+static void allgather_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -2106,8 +2083,8 @@ void allgather_callback(struct communicator * comm, struct comm_message message,
   ((unsigned *)orig_data)[1] = 1;
 }
 
-void allgatherv_callback(struct communicator * comm, struct comm_message message,
-                        void * orig_data) {
+static void allgatherv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -2130,8 +2107,8 @@ void allgatherv_callback(struct communicator * comm, struct comm_message message
   ((unsigned *)orig_data)[0] = 1;
 }
 
-void scatter_callback(struct communicator * comm, struct comm_message message,
-                      void * orig_data) {
+static void scatter_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned root = ((unsigned *)orig_data)[0];
   unsigned count = ((unsigned *)orig_data)[1];
@@ -2154,8 +2131,8 @@ void scatter_callback(struct communicator * comm, struct comm_message message,
   ((unsigned *)orig_data)[2] = 1;
 }
 
-void scatterv_callback(struct communicator * comm, struct comm_message message,
-                       void * orig_data) {
+static void scatterv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned root = ((unsigned *)orig_data)[0];
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -2179,8 +2156,8 @@ void scatterv_callback(struct communicator * comm, struct comm_message message,
   ((unsigned *)orig_data)[1] = 1;
 }
 
-void alltoallv_callback(struct communicator * comm,
-                        struct comm_message message, void * orig_data) {
+static void alltoallv_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -2203,8 +2180,8 @@ void alltoallv_callback(struct communicator * comm,
   ((unsigned*)orig_data)[0]++;
 }
 
-void alltoallv_rand_callback(struct communicator * comm,
-                             struct comm_message message, void * orig_data) {
+static void alltoallv_rand_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned ref_count = ((unsigned*)orig_data)[1];
   unsigned * ref_data = (unsigned*)orig_data + 2;
@@ -2228,8 +2205,8 @@ void alltoallv_rand_callback(struct communicator * comm,
   ((unsigned*)orig_data)[0]++;
 }
 
-void alltoallv_char_callback(struct communicator * comm,
-                             struct comm_message message, void * orig_data) {
+static void alltoallv_char_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_size = yac_get_comm_size(comm);
   unsigned comm_rank = yac_get_comm_rank(comm);
@@ -2251,8 +2228,8 @@ void alltoallv_char_callback(struct communicator * comm,
   ((unsigned*)orig_data)[0]++;
 }
 
-void reduce_callback(struct communicator * comm,
-                     struct comm_message message, void * orig_data) {
+static void reduce_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned count = ((unsigned*)(orig_data))[1];
@@ -2279,8 +2256,8 @@ void reduce_callback(struct communicator * comm,
   ((unsigned*)orig_data)[0]++;
 }
 
-void allreduce_callback(struct communicator * comm,
-                        struct comm_message message, void * orig_data) {
+static void allreduce_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   unsigned comm_rank = yac_get_comm_rank(comm);
   unsigned count = ((unsigned*)(orig_data))[1];
@@ -2303,8 +2280,8 @@ void allreduce_callback(struct communicator * comm,
   ((unsigned*)orig_data)[0]++;
 }
 
-void barrier_callback(struct communicator * comm, struct comm_message message,
-                      void * orig_data) {
+static void barrier_callback(
+  struct communicator * comm, struct comm_message message, void * orig_data) {
 
   if (0 != message.count)
     PUT_ERR("error in message.count\n");

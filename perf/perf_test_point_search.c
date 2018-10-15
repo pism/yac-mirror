@@ -5,8 +5,8 @@
 #include "grid.h"
 #include "grid_reg2d.h"
 
-struct grid * generate_grid(double offset[2], double range[2][2],
-                            unsigned * num_cells, unsigned * cyclic) {
+static struct grid * generate_grid(double offset[2], double range[2][2],
+                                   unsigned * num_cells, unsigned * cyclic) {
 
    double *coords_x, *coords_y;
 

@@ -37,6 +37,11 @@
 #include "grid_reg2d.h"
 #include "points.h"
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 int main (void) {
 
    unsigned i;
@@ -83,8 +88,8 @@ int main (void) {
       double coordinates[2];
       for (i = 0; i < 9; ++i) {
          yac_get_point_coordinates(&points, i, coordinates);
-         if (coordinates[0] != ref_coordinates[i][0] ||
-             coordinates[1] != ref_coordinates[i][1])
+         if (double_are_unequal(coordinates[0], ref_coordinates[i][0]) ||
+             double_are_unequal(coordinates[1], ref_coordinates[i][1]))
             PUT_ERR("error in get_point_coordinates");
       }
 
@@ -133,8 +138,8 @@ int main (void) {
       double coordinates[2];
       for (i = 0; i < 4; ++i) {
          yac_get_point_coordinates(&points, i, coordinates);
-         if (coordinates[0] != ref_coordinates[i][0] ||
-             coordinates[1] != ref_coordinates[i][1])
+         if (double_are_unequal(coordinates[0], ref_coordinates[i][0]) ||
+             double_are_unequal(coordinates[1], ref_coordinates[i][1]))
             PUT_ERR("error in get_point_coordinates");
       }
 
@@ -174,8 +179,8 @@ int main (void) {
       double coordinates[2];
       for (i = 0; i < 4; ++i) {
          yac_get_point_coordinates(&points, i, coordinates);
-         if (coordinates[0] != points_coord_x[i] ||
-             coordinates[1] != points_coord_y[i])
+         if (double_are_unequal(coordinates[0], points_coord_x[i]) ||
+             double_are_unequal(coordinates[1], points_coord_y[i]))
             PUT_ERR("error in get_point_coordinates");
       }
 

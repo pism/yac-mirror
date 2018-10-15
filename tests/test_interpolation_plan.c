@@ -1,5 +1,3 @@
-#define VERBOSE
-
 /**
  * @file test_interpolation_plan.c
  *
@@ -37,9 +35,12 @@
 #include "tests.h"
 #include "interpolation_plan.h"
 
-int main (void) {
+static int double_are_unequal(double a, double b) {
 
-   unsigned i;
+  return (a > b) != (a < b);
+}
+
+int main (void) {
 
    {
       struct interpolation_plan_element plan;
@@ -58,8 +59,9 @@ int main (void) {
       double ref_output_data[] = {fixed_value, fixed_value, fixed_value,
                                   fixed_value, fixed_value, -1};
 
-      for (i = 0; i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
-         if (ref_output_data[i] != output_data[i])
+      for (size_t i = 0;
+           i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
+         if (double_are_unequal(ref_output_data[i], output_data[i]))
             PUT_ERR("error in output_data\n");
 
       yac_free_interpolation_plan_element(&plan);
@@ -96,8 +98,9 @@ int main (void) {
 
       double ref_output_data[] = {1, 1.5, 1.5, 4.5, 4, fixed_value, fixed_value, fixed_value, -1};
 
-      for (i = 0; i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
-         if (ref_output_data[i] != output_data[i])
+      for (size_t i = 0;
+           i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
+         if (double_are_unequal(ref_output_data[i], output_data[i]))
             PUT_ERR("error in output_data\n");
 
       yac_free_interpolation_plan_element(&plan_1);
@@ -131,8 +134,9 @@ int main (void) {
       double ref_output_data[] =
          {1, 2, 3, 5, 4, fixed_value, fixed_value, fixed_value, -1};
 
-      for (i = 0; i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
-         if (ref_output_data[i] != output_data[i])
+      for (size_t i = 0;
+           i < sizeof(ref_output_data) / sizeof(ref_output_data[0]); ++i)
+         if (double_are_unequal(ref_output_data[i], output_data[i]))
             PUT_ERR("error in output_data\n");
 
       yac_free_interpolation_plan_element(&plan_1);
@@ -237,7 +241,7 @@ int main (void) {
               PUT_ERR("wrong source index\n");
             if (pointset_indices[offset] != ref_pointset_indices[offset])
               PUT_ERR("wrong pointset index\n");
-            if (weights[offset] != ref_weights[offset])
+            if (double_are_unequal(weights[offset], ref_weights[offset]))
               PUT_ERR("wrong weight\n");
           }
 
@@ -285,7 +289,7 @@ int main (void) {
         for (unsigned i = 0; i < num_fixed_values; ++i) {
           if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
             PUT_ERR("wrong number of targets per fixed value\n");
-          if (fixed_values[i] != ref_fixed_values[i])
+          if (double_are_unequal(fixed_values[i], ref_fixed_values[i]))
             PUT_ERR("wrong fixed value\n");
         }
 
@@ -396,7 +400,7 @@ int main (void) {
               PUT_ERR("wrong source index\n");
             if (pointset_indices[offset] != ref_pointset_indices[offset])
               PUT_ERR("wrong pointset index\n");
-            if (weights[offset] != ref_weights[offset])
+            if (double_are_unequal(weights[offset], ref_weights[offset]))
               PUT_ERR("wrong weight\n");
           }
 
@@ -444,7 +448,7 @@ int main (void) {
         for (unsigned i = 0; i < num_fixed_values; ++i) {
           if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
             PUT_ERR("wrong number of targets per fixed value\n");
-          if (fixed_values[i] != ref_fixed_values[i])
+          if (double_are_unequal(fixed_values[i], ref_fixed_values[i]))
             PUT_ERR("wrong fixed value\n");
         }
 
@@ -560,7 +564,7 @@ int main (void) {
               PUT_ERR("wrong source index\n");
             if (pointset_indices[offset] != ref_pointset_indices[offset])
               PUT_ERR("wrong pointset index\n");
-            if (weights[offset] != ref_weights[offset])
+            if (double_are_unequal(weights[offset], ref_weights[offset]))
               PUT_ERR("wrong weight\n");
           }
 
@@ -608,7 +612,7 @@ int main (void) {
         for (unsigned i = 0; i < num_fixed_values; ++i) {
           if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
             PUT_ERR("wrong number of targets per fixed value\n");
-          if (fixed_values[i] != ref_fixed_values[i])
+          if (double_are_unequal(fixed_values[i], ref_fixed_values[i]))
             PUT_ERR("wrong fixed value\n");
         }
 
@@ -724,7 +728,7 @@ int main (void) {
               PUT_ERR("wrong source index\n");
             if (pointset_indices[offset] != ref_pointset_indices[offset])
               PUT_ERR("wrong pointset index\n");
-            if (weights[offset] != ref_weights[offset])
+            if (double_are_unequal(weights[offset], ref_weights[offset]))
               PUT_ERR("wrong weight\n");
           }
 
@@ -772,7 +776,7 @@ int main (void) {
         for (unsigned i = 0; i < num_fixed_values; ++i) {
           if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
             PUT_ERR("wrong number of targets per fixed value\n");
-          if (fixed_values[i] != ref_fixed_values[i])
+          if (double_are_unequal(fixed_values[i], ref_fixed_values[i]))
             PUT_ERR("wrong fixed value\n");
         }
 
@@ -888,7 +892,7 @@ int main (void) {
               PUT_ERR("wrong source index\n");
             if (pointset_indices[offset] != ref_pointset_indices[offset])
               PUT_ERR("wrong pointset index\n");
-            if (weights[offset] != ref_weights[offset])
+            if (double_are_unequal(weights[offset], ref_weights[offset]))
               PUT_ERR("wrong weight\n");
           }
 
@@ -936,7 +940,7 @@ int main (void) {
         for (unsigned i = 0; i < num_fixed_values; ++i) {
           if (num_tgt_per_fixed_value[i] != ref_num_tgt_per_fixed_value[i])
             PUT_ERR("wrong number of targets per fixed value\n");
-          if (fixed_values[i] != ref_fixed_values[i])
+          if (double_are_unequal(fixed_values[i], ref_fixed_values[i]))
             PUT_ERR("wrong fixed value\n");
         }
 

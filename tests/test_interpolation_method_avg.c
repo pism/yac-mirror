@@ -50,14 +50,19 @@
 #include "geometry.h"
 #include "test_interpolation_method_common.h"
 
+#pragma warning disable 981
+
 static double compute_distance_weighted_ref_value(
   double tgt_coord_x, double tgt_coord_y,
   double * src_coords_x, double * src_coords_y,
   double * src_data_values, unsigned num_src_points);
 
-int main (void) {
+static int double_are_unequal(double a, double b) {
 
-   unsigned i, j;
+  return (a > b) != (a < b);
+}
+
+int main (void) {
 
    { // Test 1a
      // linear point interpolation (fixed is backup) with two source processes and a
@@ -312,18 +317,18 @@ int main (void) {
       int ref_global_ids[2][9] = {{0},{0,1,2,3,4,5,6,7,8}};
       double ref_out_data[2][9] = {{0},{1337,1337,1337,1337,1337,1337,1337,1337,1337}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 2; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 2; ++j)
             if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
                PUT_ERR("wrong number of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
 
             if (ref_global_ids[i][j] != global_ids[i][j])
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (double_are_unequal(send_buffer[i][j], ref_out_data[i][j]))
                PUT_ERR("wrong result buffer\n");
          }
 
@@ -331,12 +336,12 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (j = 0; j < 2; ++j) {
-         for (i = 0; i < sizeof(method_stack[j]) /
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
                yac_delete_interpolation_method(method_stack[j][i]);
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -625,18 +630,18 @@ int main (void) {
       int ref_global_ids[2][9] = {{0},{0,1,2,3,4,5,6,7,8}};
       double ref_out_data[2][9] = {{0},{1337,1337,1337,1337,1337,1337,1337,1337,1337}};
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 2; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 2; ++j)
             if (ref_num_interpolated_points[i][j] != num_interpolated_points[i][j])
                PUT_ERR("wrong number of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
 
-            if (ref_global_ids[i][j] != global_ids[i][j])
+            if (double_are_unequal(ref_global_ids[i][j], global_ids[i][j]))
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (double_are_unequal(send_buffer[i][j], ref_out_data[i][j]))
                PUT_ERR("wrong result buffer\n");
          }
 
@@ -644,12 +649,12 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (j = 0; j < 2; ++j) {
-         for (i = 0; i < sizeof(method_stack[j]) /
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
                yac_delete_interpolation_method(method_stack[j][i]);
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -753,8 +758,8 @@ int main (void) {
          double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
          double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         for ( i = 0; i < 2; ++i ) {
-            for ( j = 0; j < 3; ++j ) {
+         for (unsigned i = 0; i < 2; ++i ) {
+            for (unsigned j = 0; j < 3; ++j ) {
                coordinates_x_src[i][j] *= YAC_RAD;
                coordinates_y_src[i][j] *= YAC_RAD;
             }
@@ -946,17 +951,17 @@ int main (void) {
 
       int ref_global_ids[2][2] = {{0,3},{-1}};
 
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
          if (ref_num_interpolated_points[i] != num_interpolated_points[i])
             PUT_ERR("wrong number of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points[i]; ++j) {
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points[i]; ++j) {
 
-            if (ref_global_ids[i][j] != global_ids[j])
+            if (double_are_unequal(ref_global_ids[i][j], global_ids[j]))
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (double_are_unequal(send_buffer[i][j], ref_out_data[i][j]))
                PUT_ERR("wrong result buffer d\n");
          }
 
@@ -964,12 +969,12 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (j = 0; j < 2; ++j) {
-         for (i = 0; i < sizeof(method_stack[j]) /
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
                yac_delete_interpolation_method(method_stack[j][i]);
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -1071,8 +1076,8 @@ int main (void) {
          double coordinates_x_src[2][3] = {{0,1,2}, {1,2,3}};
          double coordinates_y_src[2][3] = {{0,1,2}, {0,1,2}};
 
-         for ( i = 0; i < 2; ++i ) {
-            for ( j = 0; j < 3; ++j ) {
+         for (unsigned i = 0; i < 2; ++i ) {
+            for (unsigned j = 0; j < 3; ++j ) {
                coordinates_x_src[i][j] *= YAC_RAD;
                coordinates_y_src[i][j] *= YAC_RAD;
             }
@@ -1259,26 +1264,28 @@ int main (void) {
       check_data_request(data_request[1][0], &ref_data_request, 1);
 
       unsigned ref_num_interpolated_points[2] = {2,0};
-      double ref_out_data[2][2] =
-         {{compute_distance_weighted_ref_value(
-              0.5*YAC_RAD, 0.5*YAC_RAD,
-              (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
-              (double[]){0.0*YAC_RAD, 0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD},
-              (double[]){0.0, 1.0, 5.0, 4.0}, 4),
-           compute_distance_weighted_ref_value(
-              0.5*YAC_RAD, 1.5*YAC_RAD,
-              (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
-              (double[]){1.0*YAC_RAD, 1.0*YAC_RAD, 2.0*YAC_RAD, 2.0*YAC_RAD},
-              (double[]){4.0, 5.0, 9.0, 8.0}, 4)},{-1}};
+      double ref_out_data[2][2] = {{-1},{-1}};
+      ref_out_data[0][0] =
+        compute_distance_weighted_ref_value(
+          0.5*YAC_RAD, 0.5*YAC_RAD,
+          (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
+          (double[]){0.0*YAC_RAD, 0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD},
+          (double[]){0.0, 1.0, 5.0, 4.0}, 4);
+      ref_out_data[0][1] =
+        compute_distance_weighted_ref_value(
+          0.5*YAC_RAD, 1.5*YAC_RAD,
+          (double[]){0.0*YAC_RAD, 1.0*YAC_RAD, 1.0*YAC_RAD, 0.0*YAC_RAD},
+          (double[]){1.0*YAC_RAD, 1.0*YAC_RAD, 2.0*YAC_RAD, 2.0*YAC_RAD},
+          (double[]){4.0, 5.0, 9.0, 8.0}, 4);
 
       int ref_global_ids[2][2] = {{0,3},{-1}};
 
-      for (i = 0; i < 2; ++i)
+      for (unsigned i = 0; i < 2; ++i)
          if (ref_num_interpolated_points[i] != num_interpolated_points[i])
             PUT_ERR("wrong number of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points[i]; ++j) {
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points[i]; ++j) {
 
             if (ref_global_ids[i][j] != global_ids[j])
                PUT_ERR("wrong global id order\n");
@@ -1293,12 +1300,12 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (j = 0; j < 2; ++j) {
-         for (i = 0; i < sizeof(method_stack[j]) /
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
                yac_delete_interpolation_method(method_stack[j][i]);
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);

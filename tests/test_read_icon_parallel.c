@@ -1,5 +1,5 @@
 /**
- * @file test_read_icon.c
+ * @file test_read_icon_parallel.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -58,6 +58,11 @@
 #include <mpi.h>
 #endif
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 /* the grid file contains the following grid
  * (numbers == global cell/vertex indices, XX == masked cell)
  *
@@ -100,7 +105,7 @@ int cells_of_vertex[6][15] = {{1, 1,11,13,14,1, 2, 9,14,3, 4, 8,5,6,7},
 
 #if defined(HAVE_C_NETCDF) && defined(USE_MPI)
 
-void write_test_grid_file(char const * file_name);
+static void write_test_grid_file(char const * file_name);
 
 int main(void) {
 
@@ -116,10 +121,10 @@ int main(void) {
     exit(EXIT_FAILURE);
   }
 
-  for (int i = 0; i < sizeof(vlon) / sizeof(vlon[0]); ++i) vlon[i] *= YAC_RAD;
-  for (int i = 0; i < sizeof(vlat) / sizeof(vlat[0]); ++i) vlat[i] *= YAC_RAD;
-  for (int i = 0; i < sizeof(clon) / sizeof(clon[0]); ++i) clon[i] *= YAC_RAD;
-  for (int i = 0; i < sizeof(clat) / sizeof(clat[0]); ++i) clat[i] *= YAC_RAD;
+  for (size_t i = 0; i < sizeof(vlon) / sizeof(vlon[0]); ++i) vlon[i] *= YAC_RAD;
+  for (size_t i = 0; i < sizeof(vlat) / sizeof(vlat[0]); ++i) vlat[i] *= YAC_RAD;
+  for (size_t i = 0; i < sizeof(clon) / sizeof(clon[0]); ++i) clon[i] *= YAC_RAD;
+  for (size_t i = 0; i < sizeof(clat) / sizeof(clat[0]); ++i) clat[i] *= YAC_RAD;
 
   char const filename[] = "test_read_icon_parallel_grid.nc";
 
@@ -128,7 +133,7 @@ int main(void) {
   // ensure that the grid file exists
   MPI_Barrier(MPI_COMM_WORLD);
 
-  for (int i = -1; i < comm_size + 2; ++i) {
+  for (int n = -1; n < comm_size + 2; ++n) {
 
     int nbr_vertices, nbr_cells;
     int * num_vertices_per_cell;
@@ -206,9 +211,11 @@ int main(void) {
         PUT_ERR("wrong global cell id\n");
       if (cell_owner[i] != ref_cell_owner[i])
         PUT_ERR("wrong cell owner\n");
-      if (x_cells[i] != clon[ref_global_cell_ids[comm_rank][i]])
+      if (double_are_unequal(x_cells[i],
+                             clon[ref_global_cell_ids[comm_rank][i]]))
         PUT_ERR("wrong cell longitude\n");
-      if (y_cells[i] != clat[ref_global_cell_ids[comm_rank][i]])
+      if (double_are_unequal(y_cells[i],
+                             clat[ref_global_cell_ids[comm_rank][i]]))
         PUT_ERR("wrong cell latitude\n");
       if (cell_mask[i] != mask[ref_global_cell_ids[comm_rank][i]])
         PUT_ERR("wrong cell mask\n");
@@ -217,9 +224,11 @@ int main(void) {
       if (global_vertex_ids[i] != ref_global_vertex_ids[comm_rank][i])
         PUT_ERR("wrong global vertex id\n");
       if (vertex_owner[i] != ref_vertex_owner[i]) PUT_ERR("wrong vertex owner\n");
-      if (x_vertices[i] != vlon[ref_global_vertex_ids[comm_rank][i]])
+      if (double_are_unequal(x_vertices[i],
+                             vlon[ref_global_vertex_ids[comm_rank][i]]))
         PUT_ERR("wrong vertex longitude\n");
-      if (y_vertices[i] != vlat[ref_global_vertex_ids[comm_rank][i]])
+      if (double_are_unequal(y_vertices[i],
+                            vlat[ref_global_vertex_ids[comm_rank][i]]))
         PUT_ERR("wrong vertex latitude\n");
     }
 
@@ -247,7 +256,7 @@ int main(void) {
 
 static void handle_error(int status);
 
-void write_test_grid_file(char const * file_name) {
+static void write_test_grid_file(char const * file_name) {
 
   int ncid;
 

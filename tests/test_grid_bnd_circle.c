@@ -44,9 +44,10 @@
 #include "test_common.h"
 
 // tests whether all corners of grid are withing the bouding circle
-void test_circle(struct grid * grid, struct bounding_circle circle);
+static void test_circle(struct grid * grid, struct bounding_circle circle);
 // tests whether a point is within the bounding circle
-unsigned point_in_circle(double lon, double lat, struct bounding_circle circle);
+static unsigned point_in_circle(
+  double lon, double lat, struct bounding_circle circle);
 
 int main (void) {
 
@@ -90,6 +91,8 @@ int main (void) {
       unsigned num_cells = 4;
       unsigned num_corners_per_cell[4] = {4,4,4,4};
       unsigned cell_to_corner_dep[16] = {0,1,4,3, 1,2,5,4, 3,4,7,6, 4,5,8,7};
+      unsigned * p_num_corners_per_cell;
+      unsigned * p_cell_to_corner_dep;
       struct dep_list cell_to_vertex;
       struct grid * grid;
 
@@ -97,8 +100,10 @@ int main (void) {
       for (unsigned i = 0; i < 9; ++i) coord_y[i] *= YAC_RAD;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-                           TO_POINTER(cell_to_corner_dep));
+      p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -129,6 +134,8 @@ int main (void) {
       unsigned num_corners_per_cell[8] = {4,4,4,4,4,4,4,4};
       unsigned cell_to_corner_dep[4*8] = {0,1,9,8, 1,2,10,9, 2,3,11,10, 3,4,12,11,
                                           4,5,13,12, 5,6,14,13, 6,7,15,14, 7,0,8,15};
+      unsigned * p_num_corners_per_cell;
+      unsigned * p_cell_to_corner_dep;
       struct dep_list cell_to_vertex;
       struct grid * grid;
 
@@ -136,8 +143,10 @@ int main (void) {
       for (unsigned i = 0; i < 16; ++i) coord_y[i] *= YAC_RAD;
 
       yac_init_dep_list(&cell_to_vertex);
-      yac_set_dependencies(&cell_to_vertex, num_cells, TO_POINTER(num_corners_per_cell),
-                           TO_POINTER(cell_to_corner_dep));
+      p_num_corners_per_cell = TO_POINTER(num_corners_per_cell);
+      p_cell_to_corner_dep = TO_POINTER(cell_to_corner_dep);
+      yac_set_dependencies(
+        &cell_to_vertex, num_cells, p_num_corners_per_cell, p_cell_to_corner_dep);
 
       grid = yac_unstruct_grid_new(coord_x, coord_y, num_corners, cell_to_vertex);
 
@@ -160,7 +169,7 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-void test_circle(struct grid * grid, struct bounding_circle circle) {
+static void test_circle(struct grid * grid, struct bounding_circle circle) {
 
    unsigned i, num_corners;
 
@@ -168,16 +177,15 @@ void test_circle(struct grid * grid, struct bounding_circle circle) {
 
    for (i = 0; i < num_corners; ++i) {
 
-      if (!point_in_circle(yac_get_corner_x_coord(grid, i),
-                           yac_get_corner_y_coord(grid, i),
-                           circle)) {
-
+      double x_coord = yac_get_corner_x_coord(grid, i);
+      double y_coord = yac_get_corner_y_coord(grid, i);
+      if (!point_in_circle(x_coord, y_coord, circle))
          PUT_ERR("point is not in bounding circle\n");
-      }
    }
 }
 
-unsigned point_in_circle(double lon, double lat, struct bounding_circle circle) {
+static unsigned point_in_circle(
+  double lon, double lat, struct bounding_circle circle) {
 
    double xyz[3];
 

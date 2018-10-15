@@ -48,7 +48,7 @@ int main (void) {
 
   unsigned num_points;
 
-  int i, n, gauss_order;
+  unsigned gauss_order;
 
   double *abscissa;
 
@@ -77,7 +77,7 @@ int main (void) {
     yac_linear_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
-    for ( i = 0; i < gauss_order; ++i )
+    for (unsigned i = 0; i < gauss_order; ++i )
       printf ( "gauss_order = %i : abscissa[%i] = %f \n", gauss_order, i, abscissa[i] );
     printf ( " ----------- \n");
 #endif
@@ -87,8 +87,8 @@ int main (void) {
 
   /* gauss integration points for quadrilaterals */
 
-  int const dim2 = 2;
-  int const dim3 = 3;
+  unsigned const dim2 = 2;
+  unsigned const dim3 = 3;
 
 #ifdef VERBOSE
   printf ( "\n + + +  gauss integration points for quadrilaterals + + + \n\n");
@@ -101,7 +101,7 @@ int main (void) {
     yac_quad_2d_locations ( gauss_order, abscissa );
 
 #ifdef VERBOSE
-    for ( i = 0; i < gauss_order; ++i )
+    for (unsigned i = 0; i < gauss_order; ++i )
       for ( int j = 0; j < gauss_order; ++j )
         printf ( "gauss_order = %i : %i %i abscissa = %f %f\n", gauss_order, i, j, abscissa[(i*gauss_order+j)*dim2], abscissa[(i*gauss_order+j)*dim2+1] );
     printf ( " ----------- \n");
@@ -135,7 +135,7 @@ int main (void) {
 #ifdef VERBOSE
   printf ( "\n + + + transformation from reference to real world quadrilateral + + + \n\n");
 
-  for ( i = 0; i < num_points; ++i )
+  for (unsigned i = 0; i < num_points; ++i )
     printf ( "reference quadrilateral vertices %f %f \n", abscissa[i*dim2], abscissa[i*dim2+1] );
 #endif
 
@@ -146,14 +146,14 @@ int main (void) {
                                        abscissa, quad_xyzlocation );
 
 #ifdef VERBOSE
-  for ( i = 0; i < num_points; ++i )
+  for (unsigned i = 0; i < num_points; ++i )
     printf ( "reference in 3D real world %f %f %f\n", quad_xyzlocation[i*dim3], quad_xyzlocation[i*dim3+1] , quad_xyzlocation[i*dim3+2] );
 #endif
 
   /* transformation of reference locations into the test cell
      in 2d lon-lat space. resulting points are stored in quad_locations. */
 
-  for ( i = 0; i < dim2 * num_points; ++i )
+  for (unsigned i = 0; i < dim2 * num_points; ++i )
      abscissa[i] = 2.0 * abscissa[i] - 1.0;
 
   test_cell.coordinates_x[0] /= YAC_RAD; test_cell.coordinates_y[0] /= YAC_RAD;
@@ -164,7 +164,7 @@ int main (void) {
   yac_reference_to_xy_quadrilateral ( num_points, test_cell, abscissa, quad_location );
 
 #ifdef VERBOSE
-  for ( i = 0; i < num_points; ++i )
+  for (unsigned i = 0; i < num_points; ++i )
     printf ( "reference in real world %f %f \n", quad_location[i*dim2], quad_location[i*dim2+1] );
 #endif
 
@@ -190,7 +190,7 @@ int main (void) {
     yac_triangle_gauss_legendre ( gauss_order, abscissa );
 
 #ifdef VERBOSE
-    for ( i = 0; i < num_points; ++i )
+    for (unsigned i = 0; i < num_points; ++i )
       printf ( "gauss_order = %i : abscissa %f %f\n", gauss_order,
                  abscissa[2*i], abscissa[2*i+1] );
     printf ( " ----------- \n");
@@ -224,14 +224,14 @@ int main (void) {
 
   double * abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
 
-  for ( i = 0; i < num_points; ++ i ) {
+  for (unsigned i = 0; i < num_points; ++ i ) {
      abscissa_3d[i*3+0] = abscissa[i*2+0];
      abscissa_3d[i*3+1] = abscissa[i*2+1];
      abscissa_3d[i*3+2] = 0.0;
   }
 
 #ifdef VERBOSE
-  for ( i = 0; i < num_points; ++i )
+  for (unsigned i = 0; i < num_points; ++i )
     printf ( "locations in reference %f %f %f\n", abscissa_3d[i*dim3], abscissa_3d[i*dim3+1], abscissa_3d[i*dim3+2] );
 #endif
 
@@ -244,11 +244,11 @@ int main (void) {
   yac_xyz_triangle_to_reference ( num_points, triangle, test_location, triangle_location );
 
 #ifdef VERBOSE
-  for ( i = 0; i < num_points; ++i )
+  for (unsigned i = 0; i < num_points; ++i )
     printf ( "locations in reference %f %f %f\n", test_location[i*dim3], test_location[i*dim3+1], test_location[i*dim3+2] );
 #endif
 
-  for ( i = 0; i < dim3*num_points; ++i )
+  for (unsigned i = 0; i < dim3*num_points; ++i )
     if ( fabs(abscissa_3d[i]-test_location[i]) > epsilon )
       PUT_ERR("error in forward and backward transformation \n");
 
@@ -315,8 +315,6 @@ int main (void) {
 
   unsigned num_sampling_points;
 
-  unsigned static num_cells = NUM_CELLS;
-
   double node_coordinates[2*(NUM_CELLS-1)] = { 1.0, 0.0, 3.0, 0.0, 5.0, 0.0,
                                                0.0, 2.0, 2.0, 2.0, 4.0, 2.0, 6.0, 2.0, 
                                                1.0, 4.0, 3.0, 4.0, 5.0, 4.0,
@@ -348,11 +346,11 @@ int main (void) {
 
   struct xyz_triangle cell[NUM_CELLS];
 
-  for ( i = 0; i < 2*(num_cells-1); ++i ) node_coordinates[i] *= cscale;
-  for ( i = 0; i < num_cells; ++i ) cell_value[i] *= fscale;
+  for (unsigned i = 0; i < 2*(NUM_CELLS-1); ++i ) node_coordinates[i] *= cscale;
+  for (unsigned i = 0; i < NUM_CELLS; ++i ) cell_value[i] *= fscale;
 
-  for ( i = 0; i < num_cells; ++i ) {
-     for ( n = 0; n < 3; ++n ) {
+  for (unsigned i = 0; i < NUM_CELLS; ++i) {
+     for (unsigned n = 0; n < 3; ++n) {
 
         int ci = connectivity[i*3+n];
 
@@ -399,7 +397,7 @@ int main (void) {
 
   LLtoXYZ( target_location[0]*YAC_RAD, target_location[1]*YAC_RAD, target_location );
 
-  // for ( i = 0; i < 3; ++i ) reference[i] = target_location[i];
+  // for (unsigned i = 0; i < 3; ++i ) reference[i] = target_location[i];
 
   error_min =  9999999.9;
   error_max = -9999999.9;
@@ -413,14 +411,14 @@ int main (void) {
 
         abscissa = malloc ( 2 * num_points * sizeof(*abscissa) );
 
-        num_sampling_points = num_cells * num_points;
+        num_sampling_points = NUM_CELLS * num_points;
 
         yac_triangle_gauss_legendre ( gauss_order, abscissa );
       }
 
       else
 
-         num_sampling_points = num_cells-1;
+         num_sampling_points = NUM_CELLS-1;
 
       /* Get the gauss integration points (triangle_location)
          and values (gauss_values) at each integration point
@@ -435,7 +433,7 @@ int main (void) {
 
       if ( gauss_order == 0 ) {
          // for more clarity this should better be the cell centers
-        for ( i = 0; i < num_sampling_points; ++ i ) {
+        for (unsigned i = 0; i < num_sampling_points; ++ i ) {
           LLtoXYZ( node_coordinates[i*2]*YAC_RAD, node_coordinates[i*2+1]*YAC_RAD, &triangle_location[i*3] );
           gauss_values[i] = cell_value[i];
         }
@@ -443,17 +441,17 @@ int main (void) {
 
       else {
 
-        double * abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
+        abscissa_3d = malloc ( 3 * num_points * sizeof(*abscissa_3d) );
 
-        for ( i = 0; i < num_points; ++ i ) {
+        for (unsigned i = 0; i < num_points; ++ i ) {
            abscissa_3d[i*dim3+0] = abscissa[i*dim2+0];
            abscissa_3d[i*dim3+1] = abscissa[i*dim2+1];
            abscissa_3d[i*dim3+2] = 0.0;
         }
 
-        for ( i = 0; i < num_cells; ++ i ) {
+        for (unsigned i = 0; i < NUM_CELLS; ++ i ) {
           yac_reference_to_xyz_triangle ( num_points, cell[i], abscissa_3d, &triangle_location[i*3*num_points] );
-          for ( n = 0; n < num_points; ++n )
+          for (unsigned n = 0; n < num_points; ++n)
             gauss_values[i*num_points+n] = cell_value[i];
         }
         free (abscissa);
@@ -481,18 +479,18 @@ int main (void) {
 
          /* 3rd) Get the new value at the target point */
 
-         double *weights = malloc ( num_cells * sizeof(*weights) );
+         double *weights = malloc ( NUM_CELLS * sizeof(*weights) );
 
-         unsigned *num_gausspoints_per_cell = malloc ( num_cells * sizeof(*num_gausspoints_per_cell) );
+         unsigned *num_gausspoints_per_cell = malloc ( NUM_CELLS * sizeof(*num_gausspoints_per_cell) );
 
-         for ( n = 0; n < num_cells; ++n )
+         for (unsigned n = 0; n < NUM_CELLS; ++n)
             num_gausspoints_per_cell[n] = num_points;
 
-         yac_patch_P0weights_opt ( num_sampling_points, num_coeff, num_cells, num_gausspoints_per_cell, PT, weights );
+         yac_patch_P0weights_opt ( num_sampling_points, num_coeff, NUM_CELLS, num_gausspoints_per_cell, PT, weights );
 
          free(num_gausspoints_per_cell);
 
-         double value = yac_patch_P0value ( num_cells, weights, cell_value );
+         double value = yac_patch_P0value ( NUM_CELLS, weights, cell_value );
 
          error_rel = fabs(value-cell_value[7]) / cell_value[7] * 100.0;
 #ifdef VERBOSE
@@ -558,8 +556,8 @@ int main (void) {
          }
 
          if ( error_rel > 100.0 ) {
-            for ( i = 0; i < num_coeff; ++i )
-               printf ( "Polynom coefficients Pa[%i] = %f * %f \n", i, target_pterm[i], a[i] );
+            for (unsigned i = 0; i < num_coeff; ++i )
+               printf ( "Polynom coefficients Pa[%u] = %f * %f \n", i, target_pterm[i], a[i] );
             printf ("value at test point %f %f %f is %f\n", target_location[0], target_location[1], target_location[2], value );
             PUT_ERR("error in patch recovery, rel error too large \n");
          }

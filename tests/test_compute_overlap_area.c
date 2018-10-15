@@ -115,7 +115,7 @@ int main (void) {
 
     // this should give a bit identical results as we do not perform any triangulation
     yac_compute_concave_overlap_areas ( N, &Pentagon, Triangle, Triangle_node_xyz, &area );
-    if ( ref_area != area )
+    if ((ref_area > area) != (ref_area < area))
       PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the pentagon the result should not differ that much
@@ -191,7 +191,7 @@ int main (void) {
 
     // this should give a bit identical results as we do not perform any triangulation
     yac_compute_concave_overlap_areas ( N, &Square, Triangle, Triangle_node_xyz, &area );
-    if ( ref_area != area )
+    if ((ref_area > area) != (ref_area < area))
       PUT_ERR("error compute_concave_overlap_areas, bit identical results expected.\n");
 
     // with triangulation of the square the result should not differ that much

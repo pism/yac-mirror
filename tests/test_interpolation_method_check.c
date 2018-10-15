@@ -1,5 +1,5 @@
 /**
- * @file test_interpolation_method_avg.c
+ * @file test_interpolation_method_check.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -32,7 +32,6 @@
  *
  */
 
-
 #include <stdlib.h>
 #include <stdio.h>
 
@@ -50,13 +49,18 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
-void do_search_callback(
+static void do_search_callback(
   int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data);
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 int main (void) {
 
-   unsigned i, j;{ // linear point interpolation (fixed is backup) with two source processes and a
+   { // linear point interpolation (fixed is backup) with two source processes and a
      // single target process the source fields have two struct points per subdomain
      // (the test check how the interpolation methods handle NULL target coordinates )
 
@@ -324,24 +328,24 @@ int main (void) {
 
       unsigned ref_user_data[2][2] = {{9,9},{0,0}};
 
-      for (i = 0; i < 2; ++i)
-        for (j = 0; j < 2; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+        for (unsigned j = 0; j < 2; ++j)
           if (ref_user_data[i][j] != user_data[i][j])
             PUT_ERR("error in user_data");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < 2; ++j)
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < 2; ++j)
             if (ref_num_interpolated_points[i][j] !=
                     num_interpolated_points[i][j])
                PUT_ERR("wrong number of interpolated points\n");
 
-      for (i = 0; i < 2; ++i)
-         for (j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
+      for (unsigned i = 0; i < 2; ++i)
+         for (unsigned j = 0; j < ref_num_interpolated_points_per_process[i]; ++j) {
 
             if (ref_global_ids[i][j] != global_ids[i][j])
                PUT_ERR("wrong global id order\n");
 
-            if (send_buffer[i][j] != ref_out_data[i][j])
+            if (double_are_unequal(send_buffer[i][j], ref_out_data[i][j]))
                PUT_ERR("wrong result buffer\n");
          }
 
@@ -349,12 +353,12 @@ int main (void) {
       // cleanup
       //---------------
 
-      for (j = 0; j < 2; ++j) {
-         for (i = 0; i < sizeof(method_stack[j]) /
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned i = 0; i < sizeof(method_stack[j]) /
                          sizeof(method_stack[j][0]); ++i)
             if (method_stack[j][i] != NULL)
                yac_delete_interpolation_method(method_stack[j][i]);
-         for (i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
+         for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack[j]) /
                          sizeof(interpolation_plan_element_stack[j][0]); ++i) {
             yac_free_interpolation_plan_element(interpolation_plan_element_stack[j][i]);
             free(interpolation_plan_element_stack[j][i]);
@@ -390,13 +394,14 @@ int main (void) {
       yac_reset_interpolation_method();
    }
 
-
    return TEST_EXIT_CODE;
 }
 
-void do_search_callback(
+static void do_search_callback(
   int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data) {
 
+  UNUSED(global_ids);
+  UNUSED(coordinates_xyz);
   ((unsigned*)user_data)[0] = num_points;
 }

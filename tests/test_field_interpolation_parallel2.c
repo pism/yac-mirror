@@ -56,11 +56,16 @@
 #include "field_interpolation_gen_src_tgt.h"
 #include "test_common.h"
 
-void submain_1(struct communicator * global_comm,
-               struct communicator * domain_comm);
+static void submain_1(struct communicator * global_comm,
+                      struct communicator * domain_comm);
 
-void submain_2(struct communicator * global_comm,
-               struct communicator * domain_comm);
+static void submain_2(struct communicator * global_comm,
+                      struct communicator * domain_comm);
+
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
 
 int mapping_on_source;
 
@@ -175,8 +180,8 @@ int main(int argc, char *argv[]) {
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_2(struct communicator * global_comm,
-               struct communicator * domain_comm) {
+static void submain_2(struct communicator * global_comm,
+                      struct communicator * domain_comm) {
 
    unsigned i, j, k, my_rank;
 
@@ -330,7 +335,8 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 9; ++i)
          for (j = 0; j < 2; ++j)
-            if (target_data[0][j][i] != ref_target_data[my_rank][j][i])
+            if (double_are_unequal(
+                  target_data[0][j][i], ref_target_data[my_rank][j][i]))
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -420,7 +426,8 @@ void submain_2(struct communicator * global_comm,
 
       for (i = 0; i < 9; ++i)
          for (j = 0; j < 2; ++j)
-            if (target_data[0][j][i] != ref_target_data[my_rank][j][i])
+            if (double_are_unequal(
+                  target_data[0][j][i], ref_target_data[my_rank][j][i]))
                PUT_ERR("error in interpolated data on target side\n");
 
       //--------
@@ -690,8 +697,8 @@ void submain_2(struct communicator * global_comm,
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_1(struct communicator * global_comm,
-               struct communicator * domain_comm) {
+static void submain_1(struct communicator * global_comm,
+                      struct communicator * domain_comm) {
 
    int my_rank, i, j, k;
 
@@ -843,7 +850,8 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 10; ++i)
          for (j = 0; j < 2; ++j)
-            if (target_data[0][j][i] != ref_target_data[my_rank][j][i])
+            if (double_are_unequal(
+                  target_data[0][j][i], ref_target_data[my_rank][j][i]))
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------
@@ -929,7 +937,8 @@ void submain_1(struct communicator * global_comm,
 
       for (i = 0; i < 10; ++i)
          for (j = 0; j < 2; ++j)
-            if (target_data[0][j][i] != ref_target_data[my_rank][j][i])
+            if (double_are_unequal(
+                  target_data[0][j][i], ref_target_data[my_rank][j][i]))
                PUT_ERR("error in interpolated data on target side\n");
 
       //---------

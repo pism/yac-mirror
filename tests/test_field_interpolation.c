@@ -56,12 +56,16 @@
 #include "utils.h"
 #include "weight_file_common.h"
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 int main(void) {
 
 #ifndef HAVE_C_NETCDF
    return EXIT_SKIP_TEST;
 #endif
-   unsigned i;
 
    int component_id = yac_pointer_to_unique_id(NULL);
 
@@ -245,8 +249,8 @@ int main(void) {
       // testing results of interpolation
       //---------------------------------
 
-      for (i = 0; i < 9; ++i)
-         if (target_field[i] != fixed_value)
+      for (unsigned i = 0; i < 9; ++i)
+         if (double_are_unequal(target_field[i], fixed_value))
             PUT_ERR("error in results\n");
 
       //---------------
@@ -469,8 +473,8 @@ int main(void) {
       // testing results of interpolation
       //---------------------------------
 
-      for (i = 0; i < 9; ++i)
-         if (target_field[i] != -1)
+      for (unsigned i = 0; i < 9; ++i)
+         if (double_are_unequal(target_field[i], -1.0))
             PUT_ERR("error in results\n");
 
       //---------------
@@ -708,13 +712,17 @@ int main(void) {
       // testing results of interpolation
       //---------------------------------
 
-      for (unsigned i = 0; i < 2; ++i)
-         for (unsigned j = 0; j < 9; ++j)
+      for (unsigned i = 0; i < 2; ++i) {
+         for (unsigned j = 0; j < 9; ++j) {
+            int target_field_is_not_global_corner_id =
+              fabs(target_field[i][j] - global_corner_ids_p1[i][j]) > 0.0;
+            int target_field_is_set = fabs(target_field[i][j] + 1.0) > 0.0;
             if (((corner_is_on_rank_p1[i][j] == -1) &&
-                 (target_field[i][j] != global_corner_ids_p1[i][j])) ||
-                ((corner_is_on_rank_p1[i][j] != -1) &&
-                 (target_field[i][j] != -1)))
+                 target_field_is_not_global_corner_id) ||
+                ((corner_is_on_rank_p1[i][j] != -1) && target_field_is_set))
                PUT_ERR("error in results\n");
+         }
+      }
 
       //---------------
       // cleanup
@@ -932,8 +940,8 @@ int main(void) {
       // testing results of interpolation
       //---------------------------------
 
-      for (i = 0; i < 9; ++i)
-         if (target_data[0][0][i] != -1)
+      for (unsigned i = 0; i < 9; ++i)
+         if (double_are_unequal(target_data[0][0][i], -1.0))
             PUT_ERR("error in results\n");
 
       //---------------

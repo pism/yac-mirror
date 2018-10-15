@@ -68,9 +68,9 @@ int main (void) {
       {yac_comm_split(global_comm, define_comp[0], 0),
        yac_comm_split(global_comm, define_comp[1], 0)};
 
-    for (unsigned i = 1; i < 4; ++i) {
+    for (unsigned domain_flag = 1; domain_flag < 4; ++domain_flag) {
 
-      unsigned domain_is_source[2] = {i & 1, i & 2};
+      unsigned domain_is_source[2] = {domain_flag & 1, domain_flag & 2};
 
       struct grid * grids[2];
       struct subdomain subdomains[2];
@@ -79,9 +79,9 @@ int main (void) {
       char component_names[2][16] = {"component 1", "component 2"};
       struct domain domains[2];
 
-      for (unsigned j = 0; j < 2; ++j) {
+      for (unsigned order_flag = 0; order_flag < 2; ++order_flag) {
 
-        unsigned domain_idx = j ^ order;
+        unsigned domain_idx = order_flag ^ order;
 
         if (!define_comp[domain_idx]) continue;
 

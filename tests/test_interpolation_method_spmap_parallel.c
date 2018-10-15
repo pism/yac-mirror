@@ -48,11 +48,16 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
+
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
 
 int main (void) {
 
@@ -60,26 +65,20 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator * global_comm;
-
-   global_comm = yac_mpi_comm_new();
+   struct communicator * global_comm = yac_mpi_comm_new();
 
    if (yac_get_comm_size(global_comm) == 8)
    { 
-      int my_global_rank = yac_get_comm_rank(global_comm);
+      unsigned my_global_rank = yac_get_comm_rank(global_comm);
 
       // split processes into source and target
 
       unsigned target = my_global_rank < 4;
 
-      struct communicator * comm;
+      struct communicator * comm = yac_comm_split(global_comm, target, 0);
 
-      comm = yac_comm_split(global_comm, target, 0);
-
-      if (target)
-         target_main(global_comm, comm);
-      else
-         source_main(global_comm, comm);
+      if (target) target_main(global_comm, comm);
+      else        source_main(global_comm, comm);
 
       yac_free_communicator(comm);
    } else {
@@ -94,11 +93,8 @@ int main (void) {
 #endif
 }
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
-
-   unsigned i;
-
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
    // corner and cell ids for a 6 x 5 grid (x == target point position)
    //
@@ -143,7 +139,7 @@ void source_main(struct communicator * global_comm,
    // set up global search
    //--------------------
 
-   int my_source_rank = yac_get_comm_rank(source_comm);
+   unsigned my_source_rank = yac_get_comm_rank(source_comm);
 
    // define domains on source
 
@@ -309,8 +305,8 @@ void source_main(struct communicator * global_comm,
       {{0, NULL, NULL} ,{0, NULL, NULL} ,{0, NULL, NULL} ,{0, NULL, NULL}};
 
    unsigned ref_num_interpolated_points[4] = {2,3,6,9};
-   unsigned ref_global_ids[4][9] = {{0,1}, {2,3,4}, {5,6,10,11,15,16},
-                                    {7,8,9,12,13,14,17,18,19}};
+   int ref_global_ids[4][9] = {{0,1}, {2,3,4}, {5,6,10,11,15,16},
+                               {7,8,9,12,13,14,17,18,19}};
 
    double ref_out_data[4][9] = {{1+2+7+8,3+9}, {4+10,5+11,6+12},
                                 {13+14,15,19+20,21,25+26,27},
@@ -320,14 +316,14 @@ void source_main(struct communicator * global_comm,
 
    if (ref_num_interpolated_points[my_source_rank] != num_interpolated_points[0]) {
      PUT_ERR("wrong number of interpolated points\n");
-     printf ( "wrong number of points [%d] : %d %d \n", my_source_rank,
+     printf ( "wrong number of points [%u] : %u %u \n", my_source_rank,
               ref_num_interpolated_points[my_source_rank], num_interpolated_points[0]);
    }
 
-   for (i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
+   for (unsigned i = 0; i < ref_num_interpolated_points[my_source_rank]; ++i) {
      if (ref_global_ids[my_source_rank][i] != global_ids[my_source_rank][i]) {
        PUT_ERR("wrong global id order\n");
-       printf ("wrong id order         [%d] : %d %d %d \n", my_source_rank,
+       printf ("wrong id order         [%u] : %u %d %d \n", my_source_rank,
                i, ref_global_ids[my_source_rank][i], global_ids[my_source_rank][i]);
      }
 
@@ -335,12 +331,12 @@ void source_main(struct communicator * global_comm,
 
      // in this test results should be identical, however on some systems it differs
      // in the last bits
-     if (send_buffer[i] != ref_out_data[my_source_rank][i]) {
+     if (double_are_unequal(send_buffer[i], ref_out_data[my_source_rank][i])) {
        PUT_ERR("wrong result buffer\n");
        printf ("wrong results global ID    %d %d:\n",
                       ref_global_ids[my_source_rank][i],
                       global_ids[my_source_rank][i]);
-       printf ("wrong results           [%d] %d : %.15f %.15f \n",
+       printf ("wrong results           [%u] %u : %.15f %.15f \n",
                my_source_rank, i, send_buffer[i], ref_out_data[my_source_rank][i] );
      }
    }
@@ -349,10 +345,10 @@ void source_main(struct communicator * global_comm,
    // cleanup
    //---------------
 
-   for (i = 0; i < sizeof(method_stack)/sizeof(method_stack[0]); ++i)
+   for (unsigned i = 0; i < sizeof(method_stack)/sizeof(method_stack[0]); ++i)
       if (method_stack[i] != NULL)
          yac_delete_interpolation_method(method_stack[i]);
-   for (i = 0; i < sizeof(interpolation_plan_element_stack) /
+   for (unsigned i = 0; i < sizeof(interpolation_plan_element_stack) /
         sizeof(interpolation_plan_element_stack[0]); ++i) {
       yac_free_interpolation_plan_element(interpolation_plan_element_stack[i]);
       free(interpolation_plan_element_stack[i]);
@@ -367,8 +363,8 @@ void source_main(struct communicator * global_comm,
    yac_reset_interpolation_method();
 }
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
    // corner and cell ids for a 5 x 6 grid (x == target point position)
    //
@@ -419,7 +415,7 @@ void target_main(struct communicator * global_comm,
    // set up global search
    //--------------------
 
-   int my_target_rank = yac_get_comm_rank(target_comm);
+   unsigned my_target_rank = yac_get_comm_rank(target_comm);
 
    // define a domain on the target
 

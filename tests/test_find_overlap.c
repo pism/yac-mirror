@@ -58,7 +58,9 @@ int main (void) {
    struct dep_list src_to_tgt;
 
    unsigned initial_num_deps_per_element[4] = {1,1,1,1};
+   unsigned * p_initial_num_deps_per_element;
    unsigned initial_dependencies[4] = {0,0,0,0};
+   unsigned * p_initial_dependencies;
 
    unsigned ref_num_overlap_per_cell[4] = {1,2,2,4};
    unsigned ref_overlaps[4][4] = {{0,-1,-1,-1},
@@ -76,8 +78,10 @@ int main (void) {
 
    // set up initial_src_to_tgt
    yac_init_dep_list(&initial_src_to_tgt);
-   yac_set_dependencies(&initial_src_to_tgt, 4, TO_POINTER(initial_num_deps_per_element),
-                    TO_POINTER(initial_dependencies));
+   p_initial_num_deps_per_element = TO_POINTER(initial_num_deps_per_element);
+   p_initial_dependencies = TO_POINTER(initial_dependencies);
+   yac_set_dependencies(&initial_src_to_tgt, 4, p_initial_num_deps_per_element,
+                        p_initial_dependencies);
 
    //---------------
    // testing

@@ -49,18 +49,18 @@
 #include "domain.h"
 #include "global_search.h"
 
-void submain_1(struct communicator * global_comm,
-               struct communicator * domain_comm);
+static void submain_1(struct communicator * global_comm,
+                      struct communicator * domain_comm);
 
-void submain_2(struct communicator * global_comm,
-               struct communicator * domain_comm);
+static void submain_2(struct communicator * global_comm,
+                      struct communicator * domain_comm);
 
-int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
+static int check_ids(int const * ids_a, int const * ids_b, unsigned num_ids) {
 
-   unsigned i, j, num_matches = 0;
+   unsigned num_matches = 0;
 
-   for (i = 0; i < num_ids; ++i)
-      for (j = 0; j < num_ids; ++j)
+   for (unsigned i = 0; i < num_ids; ++i)
+      for (unsigned j = 0; j < num_ids; ++j)
          if (ids_a[i] == ids_b[j]) {
             num_matches++;
             break;
@@ -149,12 +149,10 @@ int main (void) {
  *    |       |       |       |       |
  *    00------00------11------11------11
  */
-void submain_2(struct communicator * global_comm,
-               struct communicator * domain_comm) {
+static void submain_2(struct communicator * global_comm,
+                      struct communicator * domain_comm) {
 
-   unsigned i, j, k, my_rank;
-
-   my_rank = yac_get_comm_rank(domain_comm);
+   unsigned my_rank = yac_get_comm_rank(domain_comm);
 
    struct grid * grid[2];
    unsigned num_cells[2] = {2,2};
@@ -162,16 +160,16 @@ void submain_2(struct communicator * global_comm,
    double coordinates_x[2][2][3] = {{{0,1,2}, {2,3,4}},{{0,1,2}, {2,3,4}}};
    double coordinates_y[2][2][3] = {{{0,1,2}, {2,3,4}},{{2,3,4}, {0,1,2}}};
 
-   for (i = 0; i < 2; ++i) {
-      for (j = 0; j < 2; ++j) {
-         for (k = 0; k < 3; ++k) {
+   for (unsigned i = 0; i < 2; ++i) {
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned k = 0; k < 3; ++k) {
             coordinates_x[i][j][k] *= YAC_RAD;
             coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       grid[i] = yac_reg2d_grid_new(coordinates_x[my_rank][i], coordinates_y[my_rank][i],
                                    num_cells, cyclic);
 
@@ -188,7 +186,7 @@ void submain_2(struct communicator * global_comm,
    unsigned cell_is_on_rank[2][2][4] =
       {{{-1,-1,-1,-1},{-1,-1,-1,-1}},{{-1,-1,-1,-1},{-1,-1,-1,-1}}};
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
                                   global_corner_ids[my_rank][i],
                                   corner_is_on_rank[my_rank][i],
@@ -242,7 +240,7 @@ void submain_2(struct communicator * global_comm,
    yac_get_search_results_for_tgt_cells(search, ref_global_tgt_ids, 16,
                                         src_search_results);
 
-   for (i = 0; i < 16; ++i) {
+   for (unsigned i = 0; i < 16; ++i) {
 
       struct source_search_results const * curr_result =
          yac_get_search_results_for_tgt_cell(search, ref_global_tgt_ids[i]);
@@ -343,7 +341,7 @@ void submain_2(struct communicator * global_comm,
 
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
 }
 
@@ -390,12 +388,10 @@ void submain_2(struct communicator * global_comm,
  *    |      4 |       |       |       |
  *    01------01------01------01------01
  */
-void submain_1(struct communicator * global_comm,
-               struct communicator * domain_comm) {
+static void submain_1(struct communicator * global_comm,
+                      struct communicator * domain_comm) {
 
-   int my_rank, i, j, k;
-
-   my_rank = yac_get_comm_rank(domain_comm);
+   unsigned my_rank = yac_get_comm_rank(domain_comm);
 
    struct grid * grid[2];
    unsigned num_cells[2] = {4,1};
@@ -403,18 +399,18 @@ void submain_1(struct communicator * global_comm,
    double coordinates_x[5] = {0.5,1.5,2.5,3.5,4.5};
    double coordinates_y[2][2][2] = {{{2.5,3.5},{0.5,1.5}},{{3.5,4.5},{1.5,2.5}}};
 
-   for (i = 0; i < 5; ++i)
+   for (unsigned i = 0; i < 5; ++i)
       coordinates_x[i] *= YAC_RAD;
 
-   for (i = 0; i < 2; ++i) {
-      for (j = 0; j < 2; ++j) {
-         for (k = 0; k < 2; ++k) {
+   for (unsigned i = 0; i < 2; ++i) {
+      for (unsigned j = 0; j < 2; ++j) {
+         for (unsigned k = 0; k < 2; ++k) {
             coordinates_y[i][j][k] *= YAC_RAD;
          }
       }
    }
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       grid[i] = yac_reg2d_grid_new(coordinates_x, coordinates_y[my_rank][i],
                                    num_cells, cyclic);
 
@@ -431,7 +427,7 @@ void submain_1(struct communicator * global_comm,
    unsigned cell_is_on_rank[2][2][4] =
       {{{-1,-1,-1,-1},{-1,-1,-1,-1}},{{-1,-1,-1,-1},{-1,-1,-1,-1}}};
 
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_init_subdomain_unstruct(subdomain+i, grid[i], domain_comm,
                                   global_corner_ids[my_rank][i],
                                   corner_is_on_rank[my_rank][i],
@@ -485,7 +481,7 @@ void submain_1(struct communicator * global_comm,
    yac_get_search_results_for_tgt_cells(search, ref_global_tgt_ids, 16,
                                         src_search_results);
 
-   for (i = 0; i < 16; ++i) {
+   for (unsigned i = 0; i < 16; ++i) {
 
       struct source_search_results const * curr_result =
          yac_get_search_results_for_tgt_cell(search, ref_global_tgt_ids[i]);
@@ -579,6 +575,6 @@ void submain_1(struct communicator * global_comm,
 
    yac_global_search_delete(search);
    yac_free_domain(&domain);
-   for (i = 0; i < 2; ++i)
+   for (unsigned i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
 }

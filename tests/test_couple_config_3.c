@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_couple_config_3.c
  *
@@ -74,16 +73,16 @@ int main (void) {
 #include "test_couple_config_3_xml_string.h"
 ;
 
-  for (unsigned i = 0; i < 1 << 6; ++i) {
+  for (unsigned n = 0; n < 1 << 6; ++n) {
 
     MPI_Barrier(MPI_COMM_WORLD);
     if (rank == 0) {
       // generate xml file
       FILE * xml_config_file = fopen(xml_config_filename, "w+");
       fprintf(xml_config_file, xml_config_file_format,
-              str_logical[!(i & (1 << 0))], str_logical[!(i & (1 << 1))],
-              str_logical[!(i & (1 << 2))], str_logical[!(i & (1 << 3))],
-              str_logical[!(i & (1 << 4))], str_logical[!(i & (1 << 5))]);
+              str_logical[!(n & (1 << 0))], str_logical[!(n & (1 << 1))],
+              str_logical[!(n & (1 << 2))], str_logical[!(n & (1 << 3))],
+              str_logical[!(n & (1 << 4))], str_logical[!(n & (1 << 5))]);
       fclose(xml_config_file);
     }
     MPI_Barrier(MPI_COMM_WORLD);
@@ -227,44 +226,28 @@ int main (void) {
 #endif // USE_XML2 && USE_MPI
 }
 
-void check_constructor(void * user_data) {
+// static int get_num_unique_configurations(unsigned tgt_config[3][4],
+                                         // unsigned src_config[3][4]) {
 
-  ++*(int*)user_data;
+  // unsigned num_configs = 0;
 
-  return;
-}
+  // for (unsigned i = 0; i < 4; ++i) {
 
-void check_do_search(int const * global_ids, double const * x_coordinates,
-                     double const * y_coordinates, unsigned num_points,
-                     void * user_data) {
+    // unsigned k;
 
-  ++*(int*)user_data;
+    // for (k = i + 1; k < 4; ++k) {
 
-  return;
-}
+      // int differs = 0;
 
-int get_num_unique_configurations(unsigned tgt_config[3][4],
-                                  unsigned src_config[3][4]) {
+      // for (unsigned j = 0; j < 3; ++j)
+        // differs |= (tgt_config[j][i] != tgt_config[j][k]) ||
+                   // (src_config[j][i] != src_config[j][k]);
 
-  unsigned num_configs = 0;
+      // if (!differs) break;
+    // }
 
-  for (unsigned i = 0; i < 4; ++i) {
+    // num_configs += k == 4;
+  // }
 
-    unsigned k;
-
-    for (k = i + 1; k < 4; ++k) {
-
-      int differs = 0;
-
-      for (unsigned j = 0; j < 3; ++j)
-        differs |= (tgt_config[j][i] != tgt_config[j][k]) ||
-                   (src_config[j][i] != src_config[j][k]);
-
-      if (!differs) break;
-    }
-
-    num_configs += k == 4;
-  }
-
-  return num_configs;
-}
+  // return num_configs;
+// }

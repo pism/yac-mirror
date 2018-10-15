@@ -59,7 +59,7 @@ void check_data_request(
 
        if (request[i].ranks[j] != ref_request[i].ranks[j]) {
           PUT_ERR("point from wrong rank requested\n");
-          printf("check_data_request subdomain %u rank %u : %u %u\n",
+          printf("check_data_request subdomain %u rank %u : %d %d\n",
                  i, j, request[i].ranks[j], ref_request[i].ranks[j]);
        }
     }

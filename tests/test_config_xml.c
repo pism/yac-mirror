@@ -747,7 +747,9 @@ int main(void) {
          "Parameter value (double) of attribute '%s' (couple %d, transient couple %d, interpolation %d): %f \n",
          parameter, FIRST, SECOND, SECOND, parameter_value_double);
 #endif
-   if (parameter_value_double != 2.0) PUT_ERR ("ERROR: wrong double value for parameter.\n");
+   if ((parameter_value_double > 2.0) !=
+       (parameter_value_double < 2.0))
+     PUT_ERR ("ERROR: wrong double value for parameter.\n");
 
    if (yac_xml_use_source_mask_is_set(FIRST, FIRST)) {
      int use_source_mask = yac_xml_get_use_source_mask(FIRST, FIRST);

@@ -57,16 +57,16 @@ int main (void) {
   {
     struct test_struct a[128];
     struct test_struct ref[128];
-    int len = sizeof(a)/sizeof(a[0]);
+    size_t len = sizeof(a)/sizeof(a[0]);
 
-    for (int i = 0; i < len; ++i) {
+    for (size_t i = 0; i < len; ++i) {
       a[i].dummy = -1;
       a[i].dummy_ = -1;
       ref[i].dummy = -1;
       ref[i].dummy_ = -1;
     }
 
-    for (int i = 0; i < len; ++i) {
+    for (size_t i = 0; i < len; ++i) {
       a[i].idx = i;
       ref[i].idx = i;
     }
@@ -74,24 +74,22 @@ int main (void) {
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
     yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
-    for (int i = 0; i < len; ++i)
-      if (a[i].idx != ref[i].idx)
-        INC_ERR;
+    for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
 
   {
     struct test_struct a[128];
     struct test_struct ref[128];
 
-    int len = sizeof(a)/sizeof(a[0]);
-    for (int i = 0; i < len; ++i) {
+    size_t len = sizeof(a)/sizeof(a[0]);
+    for (size_t i = 0; i < len; ++i) {
       a[i].dummy = -1;
       a[i].dummy_ = -1;
       ref[i].dummy = -1;
       ref[i].dummy_ = -1;
     }
 
-    for (int i = 0; i < len; ++i) {
+    for (size_t i = 0; i < len; ++i) {
       a[i].idx = len - i;
       ref[i].idx = len - i;
     }
@@ -99,32 +97,30 @@ int main (void) {
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
     yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
-    for (int i = 0; i < len; ++i)
-      if (a[i].idx != ref[i].idx)
-        INC_ERR;
+    for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
 
   {
     struct test_struct a[128];
     struct test_struct ref[128];
 
-    int len = sizeof(a)/sizeof(a[0]);
-    for (int i = 0; i < len; ++i) {
+    size_t len = sizeof(a)/sizeof(a[0]);
+    for (size_t i = 0; i < len; ++i) {
       a[i].dummy = -1;
       a[i].dummy_ = -1;
       ref[i].dummy = -1;
       ref[i].dummy_ = -1;
     }
 
-    for (int i = 0; i < len; ++i) {
+    for (size_t i = 0; i < len; ++i) {
       a[i].idx = i;
       ref[i].idx = i;
     }
-    for (int i = 32; i < 64; ++i) {
+    for (size_t i = 32; i < 64; ++i) {
       a[i].idx = 63 - i;
       ref[i].idx = 63 - i;
     }
-    for (int i = 96; i < 128; ++i) {
+    for (size_t i = 96; i < 128; ++i) {
       a[i].idx = 127 - i;
       ref[i].idx = 127 - i;
     }
@@ -132,32 +128,30 @@ int main (void) {
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
     yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
-    for (int i = 0; i < len; ++i)
-      if (a[i].idx != ref[i].idx)
-        INC_ERR;
+    for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
 
   {
     struct test_struct a[128];
     struct test_struct ref[128];
 
-    int len = sizeof(a)/sizeof(a[0]);
-    for (int i = 0; i < len; ++i) {
+    size_t len = sizeof(a)/sizeof(a[0]);
+    for (size_t i = 0; i < len; ++i) {
       a[i].dummy = -1;
       a[i].dummy_ = -1;
       ref[i].dummy = -1;
       ref[i].dummy_ = -1;
     }
 
-    for (int i = 0; i < len; ++i) {
+    for (size_t i = 0; i < len; ++i) {
       a[i].idx = 127 - i;
       ref[i].idx = 127 - i;
     }
-    for (int i = 32; i < 64; ++i) {
+    for (size_t i = 32; i < 64; ++i) {
       a[i].idx = i;
       ref[i].idx = i;
     }
-    for (int i = 96; i < 128; ++i) {
+    for (size_t i = 96; i < 128; ++i) {
       a[i].idx = i;
       ref[i].idx = i;
     }
@@ -165,9 +159,7 @@ int main (void) {
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
     yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
-    for (int i = 0; i < len; ++i)
-      if (a[i].idx != ref[i].idx)
-        INC_ERR;
+    for (size_t i = 0; i < len; ++i) if (a[i].idx != ref[i].idx) INC_ERR;
   }
 
   for (int i = 0; i < 10; ++i) {
@@ -175,24 +167,20 @@ int main (void) {
     struct test_struct a[128];
     struct test_struct ref[128];
 
-    int len = sizeof(a)/sizeof(a[0]);
-    for (int i = 0; i < len; ++i) {
-      a[i].dummy = -1;
-      a[i].dummy_ = -1;
-      ref[i].dummy = -1;
-      ref[i].dummy_ = -1;
+    size_t len = sizeof(a)/sizeof(a[0]);
+    for (size_t j = 0; j < len; ++j) {
+      a[j].dummy = -1;
+      a[j].dummy_ = -1;
+      ref[j].dummy = -1;
+      ref[j].dummy_ = -1;
     }
 
-    for (int i = 0; i < len; ++i) {
-      ref[i].idx = a[i].idx = rand();
-    }
+    for (size_t j = 0; j < len; ++j) ref[j].idx = a[j].idx = rand();
 
     qsort(ref, len, sizeof(ref[0]), compare_test_struct);
     yac_mergesort(a, len, sizeof(ref[0]), compare_test_struct);
 
-    for (int i = 0; i < len; ++i)
-      if (a[i].idx != ref[i].idx)
-        INC_ERR;
+    for (size_t j = 0; j < len; ++j) if (a[j].idx != ref[j].idx) INC_ERR;
   }
 
    return TEST_EXIT_CODE;

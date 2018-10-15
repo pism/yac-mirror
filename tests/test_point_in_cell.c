@@ -62,7 +62,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -89,7 +89,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -116,7 +116,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -143,7 +143,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -170,7 +170,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -197,7 +197,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -224,7 +224,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -251,7 +251,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -283,7 +283,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -325,7 +325,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 
@@ -343,7 +343,7 @@ int main (void) {
          y_coords[i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          for (int j = 0; j < 3; ++j) {
             enum yac_edge_type edge_type[2][3] =
                {{GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
@@ -377,7 +377,7 @@ int main (void) {
          y_coords[1][i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          enum yac_edge_type edge_type[3] = {LAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
          LLtoXYZ(5.0*YAC_RAD, 10*YAC_RAD, point_3d);
@@ -405,7 +405,7 @@ int main (void) {
          y_coords[1][i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          enum yac_edge_type edge_type[3] =
             {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
 
@@ -433,7 +433,7 @@ int main (void) {
          y_coords[i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          enum yac_edge_type edge_type[2][3] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
@@ -462,7 +462,7 @@ int main (void) {
          y_coords[i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
@@ -491,7 +491,7 @@ int main (void) {
          y_coords[i] *= YAC_RAD;
       }
 
-      for (int i = 0; i < 2; ++i) {
+      for (unsigned i = 0; i < 2; ++i) {
          enum yac_edge_type edge_type[2][4] =
             {{LON_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE},
              {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE}};
@@ -554,7 +554,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 3;
 
-      for (int i = 0; i < cell.num_corners; ++i)
+      for (unsigned i = 0; i < cell.num_corners; ++i)
         LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
                 cell.coordinates_xyz + 3 * i);
 

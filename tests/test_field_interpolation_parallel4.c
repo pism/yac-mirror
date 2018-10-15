@@ -56,11 +56,11 @@
 #include "field_interpolation_gen_src.h"
 #include "field_interpolation_gen_tgt.h"
 
-void submain_src(struct communicator * global_comm,
+static void submain_src(struct communicator * global_comm,
                  struct communicator * domain_comm);
 
-void submain_tgt(struct communicator * global_comm,
-                 struct communicator * domain_comm);
+static void submain_tgt(struct communicator * global_comm,
+                        struct communicator * domain_comm);
 
 int mapping_on_source;
 
@@ -175,8 +175,8 @@ int main(int argc, char *argv[]) {
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_tgt(struct communicator * global_comm,
-                 struct communicator * domain_comm) {
+static void submain_tgt(struct communicator * global_comm,
+                        struct communicator * domain_comm) {
 
    unsigned i, j, k, my_rank;
 
@@ -608,8 +608,8 @@ void submain_tgt(struct communicator * global_comm,
  *    |       |       |       |       |
  *    +-------+-------+-------+-------+
  */
-void submain_src(struct communicator * global_comm,
-                 struct communicator * domain_comm) {
+static void submain_src(struct communicator * global_comm,
+                        struct communicator * domain_comm) {
 
    int my_rank, i, j, k;
 

@@ -1,4 +1,3 @@
-#define VERBOSE
 /**
  * @file test_couple_config_2.c
  *
@@ -55,14 +54,14 @@
 #include "interpolation_method_check.h"
 #include "yac_interface.h"
 
-void check_constructor(void * user_data);
+static void check_constructor(void * user_data);
 
-void check_do_search(
+static void check_do_search(
   int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data);
 
-int get_num_unique_configurations(unsigned tgt_config[3][4][2],
-                                  unsigned src_config[3][4][2]);
+static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
+                                         unsigned src_config[3][4][2]);
 
 int main (void) {
 
@@ -152,14 +151,14 @@ int main (void) {
   char check_constructor_key[2][1024];
   char check_do_search_key[2][1024];
 
-  sprintf(check_constructor_key[0], "check_constructor_%d_to_%d",
+  sprintf(check_constructor_key[0], "check_constructor_%u_to_%u",
           (rank % num_components) + 1,(((rank % num_components) + 1) % 3) + 1);
-  sprintf(check_constructor_key[1], "check_constructor_%d_to_%d",
+  sprintf(check_constructor_key[1], "check_constructor_%u_to_%u",
           (rank % num_components) + 1,(((rank % num_components) + 2) % 3) + 1);
 
-  sprintf(check_do_search_key[0], "check_do_search_%d_to_%d",
+  sprintf(check_do_search_key[0], "check_do_search_%u_to_%u",
           (rank % num_components) + 1,(((rank % num_components) + 1) % 3) + 1);
-  sprintf(check_do_search_key[1], "check_do_search_%d_to_%d",
+  sprintf(check_do_search_key[1], "check_do_search_%u_to_%u",
           (rank % num_components) + 1,(((rank % num_components) + 2) % 3) + 1);
 
   int num_interpolation_method_stacks[2][2];
@@ -275,11 +274,11 @@ int main (void) {
 
       for (unsigned i = 0; i < 4; ++i) {
 
-        sprintf(domain_names[0][i], "grid_%d_in", i+1);
+        sprintf(domain_names[0][i], "grid_%u_in", i+1);
         yac_init_domain(&domain[0][i], component_comm, subdomains[0][i], 1,
                         domain_names[0][i]);
 
-        sprintf(domain_names[1][i], "grid_%d_out", i+1);
+        sprintf(domain_names[1][i], "grid_%u_out", i+1);
         yac_init_domain(&domain[1][i], component_comm, subdomains[1][i], 1,
                         domain_names[1][i]);
       }
@@ -310,9 +309,9 @@ int main (void) {
           if ((rank % num_components) == i) continue;
 
           for (unsigned j = 1; j <= 4; ++j) {
-            sprintf(field_name_out[count], "transient_from_%d_to_%d_%d",
+            sprintf(field_name_out[count], "transient_from_%u_to_%u_%u",
                     (rank % num_components)+1, i+1, j);
-            sprintf(field_name_in[count], "transient_from_%d_to_%d_%d", i+1,
+            sprintf(field_name_in[count], "transient_from_%u_to_%u_%u", i+1,
                     (rank % num_components)+1, j);
             ++count;
           }
@@ -388,24 +387,28 @@ int main (void) {
 #endif // USE_XML2 && USE_MPI
 }
 
-void check_constructor(void * user_data) {
+static void check_constructor(void * user_data) {
 
   ++*(int*)user_data;
 
   return;
 }
 
-void check_do_search(
+static void check_do_search(
   int const * global_ids, double const (*coordinates_xyz)[3],
   unsigned num_points, void * user_data) {
 
+  UNUSED(global_ids);
+  UNUSED(coordinates_xyz);
+  UNUSED(num_points);
+
   ++*(int*)user_data;
 
   return;
 }
 
-int get_num_unique_configurations(unsigned tgt_config[3][4][2],
-                                  unsigned src_config[3][4][2]) {
+static int get_num_unique_configurations(unsigned tgt_config[3][4][2],
+                                         unsigned src_config[3][4][2]) {
 
   unsigned num_configs = 0;
 

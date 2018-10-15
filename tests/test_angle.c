@@ -114,59 +114,66 @@ int main (void) {
         PUT_ERR("error in compute_angle");
 
     for (size_t i = 0; i < NUM_TESTS; ++i) {
-      double angle;
-      generate_rand_angle(&angle, &sin_cos_angle);
-      if (fabs(angle - compute_angle(sin_cos_angle)) > yac_angle_tol)
+      double temp_angle;
+      generate_rand_angle(&temp_angle, &sin_cos_angle);
+      if (fabs(temp_angle - compute_angle(sin_cos_angle)) > yac_angle_tol)
         PUT_ERR("error in compute_angle");
     }
   }
 
   { // test routine compare_angles and sin_cos_angle_to_dble
-    for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i)
-      for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j)
-        check_compare_angles(angles[i], angles[j],
-                             compute_sin_cos_angle(angles[i]),
-                             compute_sin_cos_angle(angles[j]));
-
-    for (size_t i = 0; i < NUM_TESTS; ++i) {
-      double angles[2];
-      struct sin_cos_angle sin_cos_angles[2];
-      for (size_t j = 0; j < 2; ++j)
-        generate_rand_angle(&(angles[j]), &(sin_cos_angles[j]));
-      for (size_t j = 0; j < 2; ++j)
-        for (size_t k = 0; k < 2; ++k)
-          check_compare_angles(angles[j], angles[k],
-                               sin_cos_angles[j], sin_cos_angles[k]);
+    for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i) {
+      for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j) {
+        struct sin_cos_angle temp_sin_cos_angles[2] =
+          {compute_sin_cos_angle(angles[i]), compute_sin_cos_angle(angles[j])};
+        check_compare_angles(
+          angles[i], angles[j], temp_sin_cos_angles[0], temp_sin_cos_angles[1]);
+      }
     }
 
-    for (size_t i = 0; i < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++i)
-      for (size_t j = 0; j < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++j)
-        if ((compare_size_t(i, j) !=
-             compare_angles(sin_cos_angles[i], sin_cos_angles[j])) ||
-            (compare_size_t(i, j) !=
-             compare_double(sin_cos_angle_to_dble(sin_cos_angles[i]),
-                            sin_cos_angle_to_dble(sin_cos_angles[j]))))
+    for (size_t i = 0; i < NUM_TESTS; ++i) {
+      double temp_angles[2];
+      struct sin_cos_angle temp_sin_cos_angles[2];
+      for (size_t j = 0; j < 2; ++j)
+        generate_rand_angle(&(temp_angles[j]), &(temp_sin_cos_angles[j]));
+      for (size_t j = 0; j < 2; ++j)
+        for (size_t k = 0; k < 2; ++k)
+          check_compare_angles(temp_angles[j], temp_angles[k],
+                               temp_sin_cos_angles[j], temp_sin_cos_angles[k]);
+    }
+
+    for (size_t i = 0; i < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++i) {
+      for (size_t j = 0; j < sizeof(sin_cos_angles)/sizeof(sin_cos_angles[0]); ++j) {
+        double temp[2] = {sin_cos_angle_to_dble(sin_cos_angles[i]),
+                          sin_cos_angle_to_dble(sin_cos_angles[j])};
+        int compare_ij = compare_size_t(i, j);
+        if ((compare_ij != compare_angles(sin_cos_angles[i], sin_cos_angles[j])) ||
+            (compare_ij != compare_double(temp[0], temp[1])))
           PUT_ERR("error in compare_angles");
+      }
+    }
   }
 
   { // test routine sum_angles, sub_angles
-    for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i)
-      for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j)
-        check_angle_sum_sub(
-          compute_sin_cos_angle(angles[i]),
-          compute_sin_cos_angle(angles[j]),
-          angles[i] + angles[j], angles[i] - angles[j]);
+    for (size_t i = 0; i < sizeof(angles)/sizeof(angles[0]); ++i) {
+      for (size_t j = 0; j < sizeof(angles)/sizeof(angles[0]); ++j) {
+        struct sin_cos_angle temp_sin_cos_angles[2] =
+        {compute_sin_cos_angle(angles[i]), compute_sin_cos_angle(angles[j])};
+        check_angle_sum_sub(temp_sin_cos_angles[0], temp_sin_cos_angles[1],
+                            angles[i] + angles[j], angles[i] - angles[j]);
+      }
+    }
 
     for (size_t i = 0; i < NUM_TESTS; ++i) {
-      double angles[2];
-      struct sin_cos_angle sin_cos_angles[2];
+      double temp_angles[2];
+      struct sin_cos_angle temp_sin_cos_angles[2];
       for (size_t j = 0; j < 2; ++j)
-        generate_rand_angle(&(angles[j]), &(sin_cos_angles[j]));
+        generate_rand_angle(&(temp_angles[j]), &(temp_sin_cos_angles[j]));
       for (size_t j = 0; j < 2; ++j)
         for (size_t k = 0; k < 2; ++k)
           check_angle_sum_sub(
-            sin_cos_angles[j], sin_cos_angles[k],
-            angles[j] + angles[k], angles[j] - angles[k]);
+            temp_sin_cos_angles[j], temp_sin_cos_angles[k],
+            temp_angles[j] + temp_angles[k], temp_angles[j] - temp_angles[k]);
     }
   }
 
@@ -215,7 +222,9 @@ static void generate_rand_angle(
 
 static struct sin_cos_angle compute_sin_cos_angle(double angle) {
 
-  return sin_cos_angle_new(sin(angle), cos(angle));
+  double sin_angle = sin(angle);
+  double cos_angle = cos(angle);
+  return sin_cos_angle_new(sin_angle, cos_angle);
 }
 
 static int compare_double(double a, double b) {
@@ -254,7 +263,8 @@ static void check_compare_angles(double dble_angle_a, double dble_angle_b,
   int ret = compare_double(dble_angle_a, dble_angle_b);
   if (ret != compare_angles(sin_cos_angle_a, sin_cos_angle_b))
     PUT_ERR("error in compare_angles");
-  if (ret != compare_double(sin_cos_angle_to_dble(sin_cos_angle_a),
-                            sin_cos_angle_to_dble(sin_cos_angle_b)))
+  double temp[2] = {sin_cos_angle_to_dble(sin_cos_angle_a),
+                    sin_cos_angle_to_dble(sin_cos_angle_b)};
+  if (ret != compare_double(temp[0], temp[1]))
     PUT_ERR("error in sin_cos_angle_to_dble");
 }

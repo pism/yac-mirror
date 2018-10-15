@@ -58,19 +58,24 @@
 
 /* ------------------------------------------------- */
 
-void compute_reg2d_decomp(
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
+static void compute_reg2d_decomp(
   unsigned num_points[2], unsigned total_num_procs, unsigned * num_procs);
 
-void nnn_finish_callback(
+static void nnn_finish_callback(
   void * user_data, struct request_point * request_points);
 
 static struct communicator * global_comm;
 #ifdef USE_MPI
-static int my_rank;
+static unsigned my_rank;
 #endif
-static int my_size;
+static unsigned my_size;
 
-int main () {
+int main (void) {
 
 #ifndef USE_MPI
   return EXIT_SKIP_TEST;
@@ -134,10 +139,10 @@ int main () {
   double * x_vertices;
   double * y_vertices;
 
-  for (int i = 0; i < NUM_CELLS_X+3; ++i)
+  for (unsigned i = 0; i < NUM_CELLS_X+3; ++i)
     global_x_vertices[i] =
       (0.0 + (360.0 / ((double)NUM_CELLS_X)) * (double)(i-1)) * YAC_RAD;
-  for (int i = 0; i < NUM_CELLS_Y; ++i)
+  for (unsigned i = 0; i < NUM_CELLS_Y; ++i)
     global_y_vertices[i] =
       (-90.0 + (180.0 / ((double)NUM_CELLS_Y)) * (double)i) * YAC_RAD;
   global_y_vertices[NUM_CELLS_Y] = 90.0 * YAC_RAD;
@@ -163,9 +168,9 @@ int main () {
   // compute domain data
   //--------------------
 
-  unsigned * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
-  int * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
-  unsigned * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
+  int * global_global_cell_id = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id));
+  unsigned * global_global_cell_id_rank = malloc(NUM_CELLS_Y * (NUM_CELLS_X + 2) * sizeof(*global_global_cell_id_rank));
+  int * global_global_corner_id = malloc((NUM_CELLS_Y + 1) * (NUM_CELLS_X + 3) * sizeof(*global_global_corner_id));
 
   for (unsigned j = 0, id = 0; j < NUM_CELLS_Y; ++j) {
 
@@ -350,29 +355,31 @@ int main () {
 #endif
 }
 
-void compute_reg2d_decomp(
+static void compute_reg2d_decomp(
   unsigned num_points[2], unsigned total_num_procs, unsigned * num_procs) {
 
   int flag = num_points[0] > num_points[1];
-  float ratio = (flag)?((float)(num_points[0]) / (float)(num_points[1])) :
-                ((float)(num_points[1]) / (float)(num_points[1]));
+  double ratio = (flag)?((double)(num_points[0]) / (double)(num_points[1])) :
+                ((double)(num_points[1]) / (double)(num_points[1]));
 
   unsigned prev_num_procs[2];
-  float curr_proc_ratio, prev_proc_ratio;
+  double curr_proc_ratio, prev_proc_ratio;
 
   prev_num_procs[!flag] = total_num_procs;
   prev_num_procs[flag] = 1;
 
-  prev_proc_ratio = total_num_procs;
-  curr_proc_ratio = total_num_procs;
+  prev_proc_ratio = (double)total_num_procs;
+  curr_proc_ratio = (double)total_num_procs;
 
   for (unsigned i = total_num_procs-1; i > 0; --i) {
 
     if (total_num_procs%i == 0) {
 
-      curr_proc_ratio = (float)(i) / (float)(total_num_procs/i);
+      curr_proc_ratio = (double)(i) / (double)(total_num_procs/i);
 
-      if (fabs(ratio - curr_proc_ratio) < fabs(ratio - prev_proc_ratio)) {
+      double temp[2] = {fabs(ratio - curr_proc_ratio),
+                        fabs(ratio - prev_proc_ratio)};
+      if (temp[0] < temp[1]) {
         prev_num_procs[!flag] = i;
         prev_num_procs[flag] = total_num_procs/i;
         prev_proc_ratio = curr_proc_ratio;
@@ -384,7 +391,7 @@ void compute_reg2d_decomp(
   num_procs[1] = prev_num_procs[1];
 }
 
-void nnn_finish_callback(
+static void nnn_finish_callback(
   void * user_data, struct request_point * request_points) {
 
   unsigned num_points = *(unsigned*)user_data;
@@ -399,12 +406,12 @@ void nnn_finish_callback(
     yac_comm_allgather(
       &num_result_points, 1, all_num_result_points, 1, COMM_UINT, global_comm);
 
-    unsigned * total_result_global_ids;
+    int * total_result_global_ids;
     double * total_result_distances;
     int test_flag = 1;
 
     unsigned total_num_result_points = 0;
-    for (int j = 0; j < my_size; ++j) {
+    for (unsigned j = 0; j < my_size; ++j) {
       if (num_result_points != all_num_result_points[j]) {
         PUT_ERR("wrong number of result points");
         test_flag = 0;
@@ -437,14 +444,15 @@ void nnn_finish_callback(
 
       for (unsigned j = 0; j < num_result_points; ++j) {
 
-        for (int k = 1; k < my_size; ++k) {
+        for (unsigned k = 1; k < my_size; ++k) {
 
           if (total_result_global_ids[j] !=
               total_result_global_ids[j + k * num_result_points])
             PUT_ERR("wrong result global id");
 
-          if (total_result_distances[j] !=
-              total_result_distances[j + k * num_result_points])
+          if (double_are_unequal(
+                total_result_distances[j],
+                total_result_distances[j + k * num_result_points]))
             PUT_ERR("wrong result distance");
         }
       }

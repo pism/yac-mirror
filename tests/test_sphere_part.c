@@ -46,7 +46,7 @@
 #include "config.h"
 #endif
 
-int file_exists(const char * filename);
+static int file_exists(const char * filename);
 
 #ifdef HAVE_C_NETCDF
 
@@ -149,7 +149,7 @@ int main(void) {
    return TEST_EXIT_CODE;
 }
 
-int file_exists(const char * filename) {
+static int file_exists(const char * filename) {
 
    FILE * file = fopen(filename, "r");
 

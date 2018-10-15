@@ -1,5 +1,5 @@
 /**
- * @file test_dep_list.c
+ * @file test_dummy_coupling_c.c
  *
  * @copyright Copyright  (C)  2013 DKRZ, MPI-M
  *
@@ -49,6 +49,11 @@
 #define NBR_VERTICES 4
 #define NBR_SUBDOMAIN_IDS 1
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 const char * fieldName[] = { "TAUX",    // bundled field containing two components
                              "TAUY",    // bundled field containing two components
                              "SFWFLX",  // bundled field containing three components
@@ -71,7 +76,7 @@ const int nbr_cells = NBR_CELLS;
 const int nbr_vertices = NBR_VERTICES;
 int nbr_vertices_per_cell[NBR_CELLS];
 
-int i, info, ierror;
+int info, ierror;
 int comp_id;
 int comp_ids[1];
 
@@ -91,12 +96,12 @@ double * buffer_lon;
 double * buffer_lat;
 int * cell_to_vertex;
 
-int * cell_mask;
 int * field_id;
+int * cell_mask;
 
-void dummy_atmosphere ();
-void dummy_ocean ();
-void dummy_io ();
+static void dummy_atmosphere ();
+static void dummy_ocean ();
+static void dummy_io ();
 
 int main (void) {
 
@@ -137,7 +142,7 @@ int main (void) {
 
 #ifdef USE_MPI
 
-void dummy_atmosphere () {
+static void dummy_atmosphere () {
 
   int size, rank;
 
@@ -196,7 +201,7 @@ void dummy_atmosphere () {
   cell_to_vertex[0] = 0; cell_to_vertex[1] = 1; cell_to_vertex[2] = 2; // cell 1
   cell_to_vertex[3] = 1; cell_to_vertex[4] = 3; cell_to_vertex[5] = 2; // cell 2
 
-  for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
+  for (unsigned i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
 
   // Description of elements, here as unstructured grid
 
@@ -225,7 +230,7 @@ void dummy_atmosphere () {
 
   // Decomposition information
 
-  for ( i = 0; i < nbr_cells; ++i ) {
+  for (unsigned i = 0; i < nbr_cells; ++i ) {
     global_index[i] = i;
     owner_local[i] = -1;
   }
@@ -246,7 +251,7 @@ void dummy_atmosphere () {
 
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
-  for ( i = 0; i < nbr_cells; ++i )
+  for (unsigned i = 0; i < nbr_cells; ++i )
     cell_mask[i] = 0;
 
   yac_cdef_mask ( cell_mask,
@@ -257,7 +262,7 @@ void dummy_atmosphere () {
 
   field_id = malloc ( no_of_fields * sizeof(*field_id));
 
-  for ( i = 0; i < no_of_fields; ++i )
+  for (unsigned i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      domain_id,
@@ -273,12 +278,12 @@ void dummy_atmosphere () {
   char * timestep_string;
   timestep_string = (char *) calloc ( 132, sizeof(timestep_string));
 
-  for ( i = 0; i < no_of_fields; ++i ) {
+  for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_model_timestep_id ( field_id[i], timestep_string );
     if (strcmp(timestep_string,"PT10M")) PUT_ERR ( "wrong model time step\n");
   }
 
-  for ( i = 0; i < no_of_fields; ++i ) {
+  for (unsigned i = 0; i < no_of_fields; ++i ) {
     yac_cget_coupling_timestep_name ( fieldName[i], timestep_string );
     if (strcmp(timestep_string,"PT01H")) PUT_ERR ( "wrong coupling time step\n");
   }
@@ -323,45 +328,45 @@ void dummy_atmosphere () {
     }
 
     // meridional wind stress
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 10.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 10.2;
 
     yac_cput ( field_id[0], 2, collection_data, &info, &ierror );
 
     // zonal  wind stress
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 20.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 20.2;
 
     yac_cput ( field_id[1], 2, collection_data, &info, &ierror );
 
     // surface fresh water flux
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 30.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 30.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 30.3;
 
     yac_cput ( field_id[2], 3, collection_data, &info, &ierror );
 
     // surface temperature
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 40.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 40.1;
 
     yac_cput ( field_id[3], 1, collection_data, &info, &ierror );
 
     // total heat flux
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 50.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 50.2;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 50.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 50.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 50.3;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 50.4;
 
     yac_cput ( field_id[4], 4, collection_data, &info, &ierror );
 
     // ice temperatures and melt potential
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 60.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 60.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 60.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 60.3;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 60.4;
 
     yac_cput ( field_id[5], 4, collection_data, &info, &ierror );
   }
@@ -382,17 +387,20 @@ void dummy_atmosphere () {
     // SST
 
     yac_cget ( field_id[6], 1, collection_data, &info, &ierror );
-    if (info > 0 && buffer[0] != 110.1 ) PUT_ERR ( "wrong atmosphere CPL SST\n");
+    if (info > 0 && double_are_unequal(buffer[0], 110.1 ))
+      PUT_ERR("wrong atmosphere CPL SST\n");
 
     // zonal velocity
 
     yac_cget ( field_id[7], 1, collection_data, &info, &ierror );
-    if (info > 0 && buffer[0] != 120.1 ) PUT_ERR ( "wrong atmosphere CPL OCEANU\n");
+    if (info > 0 && double_are_unequal(buffer[0], 120.1 ))
+      PUT_ERR("wrong atmosphere CPL OCEANU\n");
 
     // meridional velocity
 
     yac_cget ( field_id[8], 1, collection_data, &info, &ierror );
-    if (info > 0 && buffer[0] != 130.1 ) PUT_ERR ( "wrong atmosphere CPL OCEANV\n");
+    if (info > 0 && double_are_unequal(buffer[0], 130.1 ))
+      PUT_ERR("wrong atmosphere CPL OCEANV\n");
 
     // Ice thickness, concentration, T1 and T2
 
@@ -400,15 +408,15 @@ void dummy_atmosphere () {
 
     for (int i = 0; i < nbr_cells; ++i) {
       if ( info > 0 ) {
-        if (info > 0 && buffer[0*nbr_cells + i] != 140.1 )
+        if (info > 0 && double_are_unequal(buffer[0*nbr_cells + i], 140.1 ))
           PUT_ERR ( "wrong atmosphere CPL ice 1\n");
-        if (info > 0 && buffer[1*nbr_cells + i] != 140.2 )
+        if (info > 0 && double_are_unequal(buffer[1*nbr_cells + i], 140.2 ))
           PUT_ERR ( "wrong atmosphere CPL ice 2\n");
-        if (info > 0 && buffer[2*nbr_cells + i] != 140.3 )
+        if (info > 0 && double_are_unequal(buffer[2*nbr_cells + i], 140.3 ))
           PUT_ERR ( "wrong atmosphere CPL ice 3\n");
-        if (info > 0 && buffer[3*nbr_cells + i] != 140.4 )
+        if (info > 0 && double_are_unequal(buffer[3*nbr_cells + i], 140.4 ))
           PUT_ERR ( "wrong atmosphere CPL ice 4\n");
-        if (info > 0 && buffer[4*nbr_cells + i] != 140.5 )
+        if (info > 0 && double_are_unequal(buffer[4*nbr_cells + i], 140.5 ))
           PUT_ERR ( "wrong atmosphere CPL ice 5\n");
       }
     }
@@ -423,7 +431,7 @@ void dummy_atmosphere () {
 
 /* -------------------------------------------------------------------- */
 
-void dummy_ocean () {
+static void dummy_ocean () {
 
   int size, rank;
 
@@ -482,7 +490,7 @@ void dummy_ocean () {
   cell_to_vertex[0] = 0; cell_to_vertex[1] = 1; cell_to_vertex[2] = 2; // cell 1
   cell_to_vertex[3] = 1; cell_to_vertex[4] = 3; cell_to_vertex[5] = 2; // cell 2
 
-  for ( i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
+  for (unsigned i = 0; i < nbr_cells; ++i ) nbr_vertices_per_cell[i] = 3;
 
   // Description of elements, here as unstructured grid
 
@@ -511,7 +519,7 @@ void dummy_ocean () {
 
   // Decomposition information
 
-  for ( i = 0; i < nbr_cells; ++i ) {
+  for (unsigned i = 0; i < nbr_cells; ++i ) {
     global_index[i] = i;
     owner_local[i] = -1;
   }
@@ -533,7 +541,7 @@ void dummy_ocean () {
 
   cell_mask = malloc (nbr_cells * sizeof(*cell_mask));
 
-  for ( i = 0; i < nbr_cells; ++i )
+  for (unsigned i = 0; i < nbr_cells; ++i )
     cell_mask[i] = 0;
 
   yac_cdef_mask ( cell_mask,
@@ -544,7 +552,7 @@ void dummy_ocean () {
 
   field_id = malloc ( no_of_fields * sizeof(*field_id));
 
-  for ( i = 0; i < no_of_fields; ++i )
+  for (unsigned i = 0; i < no_of_fields; ++i )
     yac_cdef_field ( fieldName[i],
                      comp_id,
                      domain_id,
@@ -587,36 +595,36 @@ void dummy_ocean () {
     double **domain_data[5];
     double ***collection_data[5];
 
-    for (int i = 0; i < 5; ++i) {
+    for (unsigned i = 0; i < 5; ++i) {
       point_set_data[i] = buffer + i * nbr_cells;
       domain_data[i] = &(point_set_data[i]);
       collection_data[i] = &(domain_data[i]);
     }
 
     // SST
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 110.1;
 
     yac_cput ( field_id[6], 1, collection_data, &info, &ierror );
 
     // zonal velocity
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 120.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 120.1;
 
     yac_cput ( field_id[7], 1, collection_data, &info, &ierror );
 
     // meridional velocity
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 130.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 130.1;
 
     yac_cput ( field_id[8], 1, collection_data, &info, &ierror );
 
     // Ice thickness, concentration, T1 and T2
 
-    for ( i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 140.1;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 140.2;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 140.3;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 140.4;
-    for ( i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[0*nbr_cells+i] = 140.1;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[1*nbr_cells+i] = 140.2;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[2*nbr_cells+i] = 140.3;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[3*nbr_cells+i] = 140.4;
+    for (unsigned i = 0; i < nbr_cells; ++i ) buffer[4*nbr_cells+i] = 140.5;
 
     yac_cput ( field_id[9], 5, collection_data, &info, &ierror );
   }
@@ -628,7 +636,7 @@ void dummy_ocean () {
     double *domain_data[5];
     double **collection_data[5];
 
-    for (int i = 0; i < 5; ++i) {
+    for (unsigned i = 0; i < 5; ++i) {
       domain_data[i] = buffer + i * nbr_cells;
       collection_data[i] = &(domain_data[i]);
     }
@@ -667,14 +675,14 @@ void dummy_ocean () {
 
 /* -------------------------------------------------------------------- */
 
-void dummy_io () {
+static void dummy_io () {
 
   int size, rank;
 
   MPI_Comm local_comm;
 
   int no_fields = 0;
-  int field_id[1] = {0};
+  field_id = NULL;
 
   char * comp_name = "dummy_io";
 

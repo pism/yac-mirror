@@ -52,6 +52,11 @@
 #include "sphere_part.h"
 #include "nnn_search.h"
 
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
+
 // corner and cell ids for a 7 x 7 grid (x == request point position)
 
 // 56-----57-----58-----59-----60-----61-----62-----63
@@ -225,7 +230,7 @@ unsigned mask_values[4][36] = {{1,0,0,0,0,0,0,0,
                                 0,0,0,0,0,0,1,0,
                                 0,0,0,0,0,0,0,1}};
 
-void nnn_finish_callback(
+static void nnn_finish_callback(
   void * user_data, struct request_point * request_points);
 
 struct nnn_test_user_data {
@@ -233,7 +238,7 @@ struct nnn_test_user_data {
   struct request_point * ref_request_points;
 };
 
-struct request_point * generate_ref_request_points(
+static struct request_point * generate_ref_request_points(
   int * global_ids, double (*coordinates_xyz)[3], size_t num_points, unsigned n,
   unsigned my_rank);
 
@@ -311,7 +316,7 @@ int main (void) {
   //------------------------------
 
   {
-    int global_ids[NUM_PROCS][49] =
+    int point_global_ids[NUM_PROCS][49] =
       {{ 0, 1, 2, 3, 4, 5, 6,
          7, 8, 9,10,11,12,13,
         14,15,16,17,18,19,20,
@@ -340,7 +345,7 @@ int main (void) {
         28,29,30,31,32,33,34,
         35,36,37,38,39,40,41,
         42,43,44,45,46,47,48},};
-    double coordinates_x[NUM_PROCS][49] =
+    double point_coordinates_x[NUM_PROCS][49] =
       {{0.75,1.75,2.75,3.75,4.75,5.75,6.75,
         0.75,1.75,2.75,3.75,4.75,5.75,6.75,
         0.75,1.75,2.75,3.75,4.75,5.75,6.75,
@@ -369,7 +374,7 @@ int main (void) {
         0.75,1.75,2.75,3.75,4.75,5.75,6.75,
         0.75,1.75,2.75,3.75,4.75,5.75,6.75,
         0.75,1.75,2.75,3.75,4.75,5.75,6.75}};
-    double coordinates_y[NUM_PROCS][49] =
+    double point_coordinates_y[NUM_PROCS][49] =
       {{0.75,0.75,0.75,0.75,0.75,0.75,0.75,
         1.75,1.75,1.75,1.75,1.75,1.75,1.75,
         2.75,2.75,2.75,2.75,2.75,2.75,2.75,
@@ -398,24 +403,26 @@ int main (void) {
         4.75,4.75,4.75,4.75,4.75,4.75,4.75,
         5.75,5.75,5.75,5.75,5.75,5.75,5.75,
         6.75,6.75,6.75,6.75,6.75,6.75,6.75}};
-    double coordinates_xyz[NUM_PROCS][49][3];
+    double point_coordinates_xyz[NUM_PROCS][49][3];
 
-    size_t num_points = sizeof(global_ids[0]) / sizeof(global_ids[0][0]);
+    size_t num_points =
+      sizeof(point_global_ids[0]) / sizeof(point_global_ids[0][0]);
     for (size_t rank = 0; rank < NUM_PROCS; ++rank)
       for (size_t i = 0; i < num_points; ++i)
-        LLtoXYZ(coordinates_x[rank][i]*YAC_RAD, coordinates_y[rank][i]*YAC_RAD,
-                &(coordinates_xyz[rank][i][0]));
+        LLtoXYZ(point_coordinates_x[rank][i]*YAC_RAD,
+                point_coordinates_y[rank][i]*YAC_RAD,
+                &(point_coordinates_xyz[rank][i][0]));
     unsigned n = 1;
     struct nnn_test_user_data data =
       {.num_points = num_points,
        .ref_request_points =
          generate_ref_request_points(
-           &(global_ids[my_rank][0]), coordinates_xyz[my_rank],
+           &(point_global_ids[my_rank][0]), point_coordinates_xyz[my_rank],
            num_points, n, my_rank)};
 
     yac_nnn_search_do_search(
-      search, n, data.num_points, coordinates_xyz[my_rank],
-      &(global_ids[my_rank][0]), (void*)(&data), nnn_finish_callback);
+      search, n, data.num_points, point_coordinates_xyz[my_rank],
+      &(point_global_ids[my_rank][0]), (void*)(&data), nnn_finish_callback);
 
     yac_nnn_search_wait(search);
 
@@ -441,7 +448,7 @@ int main (void) {
 #endif
 }
 
-void check_request_points(
+static void check_request_points(
   struct request_point * request_points,
   struct request_point * ref_request_points, size_t num_points) {
 
@@ -450,12 +457,12 @@ void check_request_points(
     if (request_points[i].global_id != ref_request_points[i].global_id)
       PUT_ERR("wrong global id");
 
-    if ((request_points[i].coordinate_xyz[0] !=
-         ref_request_points[i].coordinate_xyz[0]) ||
-        (request_points[i].coordinate_xyz[1] !=
-         ref_request_points[i].coordinate_xyz[1]) ||
-        (request_points[i].coordinate_xyz[2] !=
-         ref_request_points[i].coordinate_xyz[2]))
+    if (double_are_unequal(request_points[i].coordinate_xyz[0],
+                           ref_request_points[i].coordinate_xyz[0]) ||
+        double_are_unequal(request_points[i].coordinate_xyz[1],
+                           ref_request_points[i].coordinate_xyz[1]) ||
+        double_are_unequal(request_points[i].coordinate_xyz[2],
+                           ref_request_points[i].coordinate_xyz[2]))
       PUT_ERR("wrong coordinate_xyz");
 
     if (fabs(request_points[i].cos_angle - ref_request_points[i].cos_angle) >
@@ -472,12 +479,15 @@ void check_request_points(
                  ref_request_points[i].results[j].cos_angle) > 1e-9)
           PUT_ERR("wrong results[j].cos_angle");
 
-        if ((request_points[i].results[j].coordinate_xyz[0] !=
-             ref_request_points[i].results[j].coordinate_xyz[0]) ||
-            (request_points[i].results[j].coordinate_xyz[1] !=
-             ref_request_points[i].results[j].coordinate_xyz[1]) ||
-            (request_points[i].results[j].coordinate_xyz[2] !=
-             ref_request_points[i].results[j].coordinate_xyz[2]))
+        if (double_are_unequal(
+              request_points[i].results[j].coordinate_xyz[0],
+              ref_request_points[i].results[j].coordinate_xyz[0]) ||
+            double_are_unequal(
+              request_points[i].results[j].coordinate_xyz[1],
+              ref_request_points[i].results[j].coordinate_xyz[1]) ||
+            double_are_unequal(
+              request_points[i].results[j].coordinate_xyz[2],
+              ref_request_points[i].results[j].coordinate_xyz[2]))
           PUT_ERR("wrong results[j].coordinate_xyz");
 
         if (request_points[i].results[j].global_id !=
@@ -504,7 +514,7 @@ void check_request_points(
   }
 }
 
-void nnn_finish_callback(
+static void nnn_finish_callback(
   void * user_data, struct request_point * request_points) {
 
   struct nnn_test_user_data * data = (struct nnn_test_user_data *)user_data;

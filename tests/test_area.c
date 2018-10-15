@@ -48,29 +48,31 @@ static void test_area(struct grid_cell cell, double ref_area,
 
 int main (void) {
 
-  enum yac_edge_type edge_types[5] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE,
-                                      GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type gc_edges[5] =
+    {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+  enum yac_edge_type lat_edges[4] =
+    {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
   struct grid_cell Quin = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
                            .coordinates_xyz = (double[]){-1,-1,-1,-1,-1,
                                                          -1,-1,-1,-1,-1,
                                                          -1,-1,-1,-1,-1},
-                           .edge_type = edge_types,
+                           .edge_type = gc_edges,
                            .num_corners = 5};
   struct grid_cell Quad = {.coordinates_x = NULL,
                            .coordinates_y = NULL,
                            .coordinates_xyz = (double[]){-1,-1,-1,-1,
                                                          -1,-1,-1,-1,
                                                          -1,-1,-1,-1},
-                           .edge_type = edge_types,
+                           .edge_type = gc_edges,
                            .num_corners = 4};
   struct grid_cell Tri = {.coordinates_x = NULL,
                           .coordinates_y = NULL,
                           .coordinates_xyz = (double[]){-1,-1,-1,
                                                         -1,-1,-1,
                                                         -1,-1,-1},
-                          .edge_type = edge_types,
+                          .edge_type = gc_edges,
                           .num_corners = 3};
 
   double area;
@@ -572,15 +574,16 @@ int main (void) {
 
   { // cell with two edges (one great circle and one circle of latitude)
 
-    for (double y = -90; y <= 90; y += 5) {
+    for (int y = -90; y <= 90; y += 5) {
 
       double coordinates_x[2] = {0.0 * YAC_RAD, 20.0 * YAC_RAD};
-      double coordinates_y[2] = {y * YAC_RAD, y * YAC_RAD};
-      enum yac_edge_type edge_types[2] = {GREAT_CIRCLE, LAT_CIRCLE};
+      double coordinates_y[2] = {(double)y * YAC_RAD, (double)y * YAC_RAD};
       struct grid_cell cell = {.coordinates_x = coordinates_x,
                                .coordinates_y = coordinates_y,
                                .coordinates_xyz = (double[2*3]){-1},
-                               .edge_type = edge_types,
+                               .edge_type =
+                                 (enum yac_edge_type[])
+                                   {GREAT_CIRCLE, LAT_CIRCLE},
                                .num_corners = 2};
 
       generate_XYZ(cell);
@@ -589,33 +592,34 @@ int main (void) {
       double ref_area;
 
       {
-        double coordinates_x[3] = {0.0 * YAC_RAD, 20.0 * YAC_RAD, 0.0 * YAC_RAD};
-        double coordinates_y[3] = {y * YAC_RAD, y * YAC_RAD, 0};
-        enum yac_edge_type edge_types[3] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
-        struct grid_cell cell = {.coordinates_x = coordinates_x,
-                                 .coordinates_y = coordinates_y,
-                                 .coordinates_xyz = (double[3*3]){-1},
-                                 .edge_type = edge_types,
-                                 .num_corners = 3};
+        struct grid_cell tmp_cell = {.coordinates_x = (double[]){
+                                       0.0 * YAC_RAD, 20.0 * YAC_RAD, 0.0 * YAC_RAD},
+                                     .coordinates_y = (double[]){
+                                       (double)y * YAC_RAD, (double)y * YAC_RAD, 0},
+                                     .coordinates_xyz = (double[3*3]){-1},
+                                     .edge_type =
+                                       (enum yac_edge_type[]){
+                                         GREAT_CIRCLE,GREAT_CIRCLE, GREAT_CIRCLE},
+                                     .num_corners = 3};
 
-        if ((fabs(y) == 90.0) || (fabs(y) == 0.0)) {
+        if ((y == -90) || (y == 90) || (y == 0)) {
 
-          ref_area = 0;
+          ref_area = 0.0;
 
         } else {
 
           if (y < 0) {
-            ref_area = (coordinates_x[1] - coordinates_x[0]) *
-                        (1 - cos(M_PI_2 + coordinates_y[0]));
-            coordinates_y[2] = -90.0 * YAC_RAD;
+            ref_area = (tmp_cell.coordinates_x[1] - tmp_cell.coordinates_x[0]) *
+                        (1 - cos(M_PI_2 + tmp_cell.coordinates_y[0]));
+            tmp_cell.coordinates_y[2] = -90.0 * YAC_RAD;
           } else {
-            ref_area = (coordinates_x[1] - coordinates_x[0]) *
-                        (1 - cos(M_PI_2 - coordinates_y[0]));
-            coordinates_y[2] = 90.0 * YAC_RAD;
+            ref_area = (tmp_cell.coordinates_x[1] - tmp_cell.coordinates_x[0]) *
+                        (1 - cos(M_PI_2 - tmp_cell.coordinates_y[0]));
+            tmp_cell.coordinates_y[2] = 90.0 * YAC_RAD;
           }
-          generate_XYZ(cell);
+          generate_XYZ(tmp_cell);
           // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
-          ref_area -= yac_huiliers_area(cell);
+          ref_area -= yac_huiliers_area(tmp_cell);
         }
       }
 
@@ -633,14 +637,13 @@ int main (void) {
                                   { 0.0 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD,  0.0 * YAC_RAD}};
     double coordinates_y[2][4] = {{-0.5 * YAC_RAD, -0.5 * YAC_RAD, 0.0 * YAC_RAD, 0.0 * YAC_RAD},
                                   { 0.0 * YAC_RAD,  0.0 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD}};
-    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
 
     for (int x = 0; x < 2; ++x) {
       for (int y = 0; y < 2; ++y) {
         struct grid_cell cell = {.coordinates_x = coordinates_x[x],
                                  .coordinates_y = coordinates_y[y],
                                  .coordinates_xyz = (double[4*3]){-1},
-                                 .edge_type = edge_types,
+                                 .edge_type = lat_edges,
                                  .num_corners = 4};
 
         generate_XYZ(cell);
@@ -658,11 +661,10 @@ int main (void) {
 
     double coordinates_x[4] = {-0.5 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD, -0.5 * YAC_RAD};
     double coordinates_y[4] = {-0.5 * YAC_RAD, -0.5 * YAC_RAD, 0.5 * YAC_RAD, 0.5 * YAC_RAD};
-    enum yac_edge_type edge_types[4] = {LAT_CIRCLE, LON_CIRCLE, LAT_CIRCLE, LON_CIRCLE};
     struct grid_cell cell = {.coordinates_x = coordinates_x,
                              .coordinates_y = coordinates_y,
                              .coordinates_xyz = (double[4*3]){-1},
-                             .edge_type = edge_types,
+                             .edge_type = lat_edges,
                              .num_corners = 4};
 
     generate_XYZ(cell);
@@ -672,7 +674,9 @@ int main (void) {
   }
 
   { // cell with lon lat edges (both lat edges on the same side of the equator)
-    double ref_area = (sin(1.0 * YAC_RAD)-sin(0.5 * YAC_RAD)) * (1.0 * YAC_RAD);
+    double ref_area = sin(1.0 * YAC_RAD);
+    ref_area -= sin(0.5 * YAC_RAD);
+    ref_area *= 1.0 * YAC_RAD;
     // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
     
     for (int i = 0; i < 2; ++i) {
@@ -900,7 +904,6 @@ int main (void) {
 static void test_area(struct grid_cell cell, double ref_area,
                       double (*area_func)(struct grid_cell)) {
 
-  int order, start;
   double mem_dummy[2][128];
   double mem_dummy_[128*3];
   enum yac_edge_type edge_dummy[128];
@@ -910,17 +913,17 @@ static void test_area(struct grid_cell cell, double ref_area,
                                 .edge_type = edge_dummy,
                                 .num_corners = cell.num_corners};
 
-  for (order = -1; order <= 1; order += 2) {
-    for (start = 0; start < cell.num_corners; ++start) {
+  for (int order = -1; order <= 1; order += 2) {
+    for (int start = 0; start < (int)(cell.num_corners); ++start) {
 
-      for (int i = 0; i < cell.num_corners; ++i) {
-        int j = (cell.num_corners+start+i*order)%cell.num_corners;
+      for (int i = 0; i < (int)(cell.num_corners); ++i) {
+        int j = ((int)(cell.num_corners)+start+i*order)%(int)(cell.num_corners);
         test_cell.coordinates_x[i] = cell.coordinates_x[j];
         test_cell.coordinates_y[i] = cell.coordinates_y[j];
         test_cell.coordinates_xyz[0+i*3] = cell.coordinates_xyz[0+j*3];
         test_cell.coordinates_xyz[1+i*3] = cell.coordinates_xyz[1+j*3];
         test_cell.coordinates_xyz[2+i*3] = cell.coordinates_xyz[2+j*3];
-        j = (cell.num_corners + j - (order < 0))%cell.num_corners;
+        j = ((int)(cell.num_corners) + j - (order < 0))%(int)(cell.num_corners);
         test_cell.edge_type[i] = cell.edge_type[j];
       }
 

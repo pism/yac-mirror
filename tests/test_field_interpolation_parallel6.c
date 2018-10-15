@@ -73,11 +73,11 @@ static void generate_input_weights();
 static void generate_ref_weights();
 #endif
 
-void submain_src(struct communicator * global_comm,
-                 struct communicator * domain_comm);
+static void submain_src(struct communicator * global_comm,
+                        struct communicator * domain_comm);
 
-void submain_tgt(struct communicator * global_comm,
-                 struct communicator * domain_comm);
+static void submain_tgt(struct communicator * global_comm,
+                        struct communicator * domain_comm);
 
 // link data for input weight file
 unsigned num_links_file = 4*NUM_CELLS_X_2*NUM_CELLS_Y_2;
@@ -93,7 +93,6 @@ int ref_tgt_address[NUM_CELLS_Y][NUM_CELLS_X][4];
 double ref_weights[NUM_CELLS_Y][NUM_CELLS_X][4];
 
 int const * ref_tgt_address_fixed = NULL;
-unsigned ref_num_fixed_tgt = 0;
 double const * ref_fixed_values = NULL;
 int const * ref_num_tgt_per_fixed_value = NULL;
 unsigned ref_num_fixed_values = 0;
@@ -162,8 +161,8 @@ int main(int argc, char *argv[]) {
 #endif
 }
 
-void submain_tgt(struct communicator * global_comm,
-                 struct communicator * domain_comm) {
+static void submain_tgt(struct communicator * global_comm,
+                        struct communicator * domain_comm) {
 
    struct grid * grid;
    unsigned num_cells[2] = {NUM_CELLS_Y, NUM_CELLS_X};
@@ -307,8 +306,8 @@ void submain_tgt(struct communicator * global_comm,
    yac_delete_grid(grid);
 }
 
-void submain_src(struct communicator * global_comm,
-                 struct communicator * domain_comm) {
+static void submain_src(struct communicator * global_comm,
+                        struct communicator * domain_comm) {
 
    char const filename_in[] = "weight_file_in.nc";
    char const filename_out[] = "weight_file_out.nc";
@@ -572,10 +571,9 @@ void submain_src(struct communicator * global_comm,
         check_weight_file(filename_out, &ref_src_address[0][0][0],
                           &ref_tgt_address[0][0][0], &ref_weights[0][0][0],
                           ref_num_links, ref_src_locations, 1, (int*)&ref_num_links,
-                          ref_tgt_address_fixed, ref_num_fixed_tgt,
-                          ref_fixed_values, ref_num_tgt_per_fixed_value,
-                          ref_num_fixed_values, ref_tgt_location,
-                          "domain 1", "domain 2");
+                          ref_tgt_address_fixed, ref_fixed_values,
+                          ref_num_tgt_per_fixed_value, ref_num_fixed_values,
+                          ref_tgt_location, "domain 1", "domain 2");
       }
 
       //---------

@@ -70,10 +70,10 @@ int main (void) {
       double start[] = {-M_PI, -M_PI_2, -M_PI_4, -M_1_PI, -tol, 0,
                         tol, M_1_PI, M_PI_4, M_PI_2, M_PI};
 
-      for (int i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i) {
-         for (int j = 0; j < sizeof(offsets) / sizeof(offsets[0]); ++j) {
-            for (int k = 0; k < sizeof(offsets) / sizeof(offsets[0]); ++k) {
-               for (int l = 0; l < sizeof(start) / sizeof(start[0]); ++l) {
+      for (size_t i = 0; i < sizeof(angles) / sizeof(angles[0]); ++i) {
+         for (size_t j = 0; j < sizeof(offsets) / sizeof(offsets[0]); ++j) {
+            for (size_t k = 0; k < sizeof(offsets) / sizeof(offsets[0]); ++k) {
+               for (size_t l = 0; l < sizeof(start) / sizeof(start[0]); ++l) {
 
                   double a_lon = start[l] + offsets[j] + angles[i];
                   double b_lon = start[l] + offsets[k];

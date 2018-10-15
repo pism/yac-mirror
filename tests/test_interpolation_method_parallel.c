@@ -53,11 +53,16 @@
 #include "utils.h"
 #include "test_interpolation_method_common.h"
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
+
+static int double_are_unequal(double a, double b) {
+
+  return (a > b) != (a < b);
+}
 
 int main (void) {
 
@@ -144,8 +149,8 @@ int main (void) {
  *    |       |       |       |       |       |
  *    00--00--00--00--10--10--10--10--10--10--10
  */
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
    unsigned my_rank, i;
 
@@ -322,7 +327,7 @@ void source_main(struct communicator * global_comm,
                                   fixed_value, fixed_value, fixed_value, fixed_value}};
 
    for (i = 0; i < num_interpolated_points[0] + num_interpolated_points[1]; ++i)
-      if (out_data[i] != ref_out_data[my_rank][i])
+      if (double_are_unequal(out_data[i], ref_out_data[my_rank][i]))
          PUT_ERR("wrong result buffer\n");
 
    // cleanup
@@ -376,8 +381,8 @@ void source_main(struct communicator * global_comm,
  *    |       |       |       |       |       |
  *    00--00--00--00--00--00--00--10--10--10--10
  */
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
    int my_rank;
 

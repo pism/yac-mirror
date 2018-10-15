@@ -43,181 +43,128 @@
 
 double const tol = 1.0e-10;
 
-void check_latlon_cell(double * coordinates_x, double * coordinates_y);
-void check_gc_triangle(double * coordinates_x, double * coordinates_y);
-void check_gc_quad(double * coordinates_x, double * coordinates_y);
+static void check_latlon_cell(double * coordinates_x, double * coordinates_y);
+static void check_gc_triangle(double * coordinates_x, double * coordinates_y);
+static void check_gc_quad(double * coordinates_x, double * coordinates_y);
 // tests whether all corners of cell are within the bounding circle
-void test_circle(struct grid_cell cell, struct bounding_circle circle);
-void test_cirumscribe_circle(struct grid_cell cell, struct bounding_circle circle);
+static void test_circle(struct grid_cell cell, struct bounding_circle circle);
+static void test_cirumscribe_circle(struct grid_cell cell, struct bounding_circle circle);
 // tests whether a point is within the bounding circle
-unsigned point_in_circle(double point[3], struct bounding_circle circle);
+static unsigned point_in_circle(double point[3], struct bounding_circle circle);
 
 int main (void) {
 
    { // test regular cell
 
-      check_latlon_cell((double[]){-1*YAC_RAD,
-                                    1*YAC_RAD,
-                                    1*YAC_RAD,
-                                   -1*YAC_RAD},
-                        (double[]){-1*YAC_RAD,
-                                   -1*YAC_RAD,
-                                    1*YAC_RAD,
-                                    1*YAC_RAD});
+      double coordinates_x[] = {-1.0, 1.0, 1.0, -1.0};
+      double coordinates_y[] = {-1.0, -1.0, 1.0, 1.0};
+      check_latlon_cell(coordinates_x, coordinates_y);
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){40*YAC_RAD,
-                                   45*YAC_RAD,
-                                   45*YAC_RAD,
-                                   40*YAC_RAD},
-                        (double[]){20*YAC_RAD,
-                                   20*YAC_RAD,
-                                   25*YAC_RAD,
-                                   25*YAC_RAD});
+      double coordinates_x[] = {40.0, 45.0, 45.0, 40.0};
+      double coordinates_y[] = {20.0, 20.0, 25.0, 25.0};
+      check_latlon_cell(coordinates_x, coordinates_y);
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){ 175*YAC_RAD,
-                                   -175*YAC_RAD,
-                                   -175*YAC_RAD,
-                                    175*YAC_RAD},
-                        (double[]){-5*YAC_RAD,
-                                   -5*YAC_RAD,
-                                    5*YAC_RAD,
-                                    5*YAC_RAD});
+      double coordinates_x[] = { 175.0, -175.0, -175.0, 175.0};
+      double coordinates_y[] = {-5.0, -5.0, 5.0, 5.0};
+      check_latlon_cell(coordinates_x, coordinates_y);
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){30*YAC_RAD,
-                                   40*YAC_RAD,
-                                   40*YAC_RAD,
-                                   30*YAC_RAD},
-                        (double[]){80*YAC_RAD,
-                                   80*YAC_RAD,
-                                   85*YAC_RAD,
-                                   85*YAC_RAD});
+
+      double coordinates_x[] = {30.0, 40.0, 40.0, 30.0};
+      double coordinates_y[] = {80.0, 80.0, 85.0, 85.0};
+      check_latlon_cell(coordinates_x, coordinates_y);
    }
 
    { // test regular cell
 
-      check_latlon_cell((double[]){30*YAC_RAD,
-                                   40*YAC_RAD,
-                                   40*YAC_RAD,
-                                   30*YAC_RAD},
-                        (double[]){80*YAC_RAD,
-                                   80*YAC_RAD,
-                                   90*YAC_RAD,
-                                   90*YAC_RAD});
+      double coordinates_x[] = {30.0, 40.0, 40.0, 30.0};
+      double coordinates_y[] = {80.0, 80.0, 90.0, 90.0};
+      check_latlon_cell(coordinates_x, coordinates_y);
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){-5*YAC_RAD,
-                                    5*YAC_RAD,
-                                    0*YAC_RAD},
-                        (double[]){-5*YAC_RAD,
-                                    5*YAC_RAD,
-                                   -5*YAC_RAD});
+      double coordinates_x[] = {-5.0, 5.0, 0.0};
+      double coordinates_y[] = {-5.0, 5.0, -5.0};
+      check_gc_triangle(coordinates_x, coordinates_y);
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){   0*YAC_RAD,
-                                    120*YAC_RAD,
-                                   -120*YAC_RAD},
-                        (double[]){85*YAC_RAD,
-                                   85*YAC_RAD,
-                                   85*YAC_RAD});
+      double coordinates_x[] = {0.0, 120.0, -120.0};
+      double coordinates_y[] = {85.0, 85.0, 85.0};
+      check_gc_triangle(coordinates_x, coordinates_y);
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){   0*YAC_RAD,
-                                    120*YAC_RAD,
-                                   -120*YAC_RAD},
-                        (double[]){-85*YAC_RAD,
-                                   -85*YAC_RAD,
-                                   -85*YAC_RAD});
+      double coordinates_x[] = {0.0, 120.0, -120.0};
+      double coordinates_y[] = {-85.0, -85.0, -85.0};
+      check_gc_triangle(coordinates_x, coordinates_y);
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){-5*YAC_RAD,
-                                    5*YAC_RAD,
-                                    1*YAC_RAD},
-                        (double[]){0*YAC_RAD,
-                                   0*YAC_RAD,
-                                   1*YAC_RAD});
+      double coordinates_x[] = {-5.0, 5.0, 1.0};
+      double coordinates_y[] = {0.0, 0.0, 1.0};
+      check_gc_triangle(coordinates_x, coordinates_y);
    }
 
    { // test triangle
 
-      check_gc_triangle((double[]){  0*YAC_RAD,
-                                   170*YAC_RAD,
-                                   260*YAC_RAD},
-                        (double[]){85*YAC_RAD,
-                                   85*YAC_RAD,
-                                   89*YAC_RAD});
+      double coordinates_x[] = {0.0, 170.0, 260.0};
+      double coordinates_y[] = {85.0, 85.0, 89.0};
+      check_gc_triangle(coordinates_x, coordinates_y);
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){-1*YAC_RAD,
-                                1*YAC_RAD,
-                                1*YAC_RAD,
-                               -1*YAC_RAD},
-                    (double[]){-1*YAC_RAD,
-                               -1*YAC_RAD,
-                                1*YAC_RAD,
-                                1*YAC_RAD});
+      double coordinates_x[] = {-1.0, 1.0, 1.0, -1.0};
+      double coordinates_y[] = {-1.0, -1.0, 1.0, 1.0};
+      check_gc_quad(coordinates_x, coordinates_y);
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*YAC_RAD,
-                                90*YAC_RAD,
-                               180*YAC_RAD,
-                               270*YAC_RAD},
-                    (double[]){85*YAC_RAD,
-                               85*YAC_RAD,
-                               85*YAC_RAD,
-                               85*YAC_RAD});
+      double coordinates_x[] = {0.0, 90.0, 180.0, 270.0};
+      double coordinates_y[] = {85.0, 85.0, 85.0, 85.0};
+      check_gc_quad(coordinates_x, coordinates_y);
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*YAC_RAD,
-                                90*YAC_RAD,
-                               180*YAC_RAD,
-                               270*YAC_RAD},
-                    (double[]){-85*YAC_RAD,
-                               -85*YAC_RAD,
-                               -85*YAC_RAD,
-                               -85*YAC_RAD});
+      double coordinates_x[] = {0.0, 90.0, 180.0, 270.0};
+      double coordinates_y[] = {-85.0, -85.0, -85.0, -85.0};
+      check_gc_quad(coordinates_x, coordinates_y);
    }
 
    { // test great circle quad
 
-      check_gc_quad((double[]){  0*YAC_RAD,
-                                10*YAC_RAD,
-                                 0*YAC_RAD,
-                               -10*YAC_RAD},
-                    (double[]){-10*YAC_RAD,
-                                 0*YAC_RAD,
-                                10*YAC_RAD,
-                                 0*YAC_RAD});
+
+      double coordinates_x[] = {0.0, 10.0, 0.0, -10.0};
+      double coordinates_y[] = {-10.0, 0.0, 10.0, 0.0};
+      check_gc_quad(coordinates_x, coordinates_y);
    }
 
    return TEST_EXIT_CODE;
 }
 
-void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
+static void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
 
    enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE, GREAT_CIRCLE};
+
+   for (unsigned i = 0; i < 3; ++i) {
+     coordinates_x[i] *= YAC_RAD;
+     coordinates_y[i] *= YAC_RAD;
+   }
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -263,10 +210,15 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
    }
 }
 
-void check_gc_quad(double * coordinates_x, double * coordinates_y) {
+static void check_gc_quad(double * coordinates_x, double * coordinates_y) {
 
    enum yac_edge_type edges[] = {GREAT_CIRCLE, GREAT_CIRCLE,
                                  GREAT_CIRCLE, GREAT_CIRCLE};
+
+   for (unsigned i = 0; i < 4; ++i) {
+     coordinates_x[i] *= YAC_RAD;
+     coordinates_y[i] *= YAC_RAD;
+   }
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -297,7 +249,12 @@ void check_gc_quad(double * coordinates_x, double * coordinates_y) {
    }
 }
 
-void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
+static void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
+
+   for (unsigned i = 0; i < 4; ++i) {
+     coordinates_x[i] *= YAC_RAD;
+     coordinates_y[i] *= YAC_RAD;
+   }
 
    for (int order = -1; order <= 1; order += 2) {
 
@@ -314,15 +271,15 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
             LLtoXYZ(temp_coordinates_x[i], temp_coordinates_y[i], coords[i]);
          }
 
+
          for (int i = 0; i < 4; ++i) {
-            if (temp_coordinates_x[i] == temp_coordinates_x[(i+3)%4] &&
-                temp_coordinates_y[i] != temp_coordinates_y[(i+3)%4])
-               edges[i] = LAT_CIRCLE;
-            else if (temp_coordinates_y[i] == temp_coordinates_y[(i+3)%4] &&
-                     temp_coordinates_x[i] != temp_coordinates_x[(i+3)%4])
-               edges[i] = LON_CIRCLE;
-            else
-               yac_internal_abort_message("internal error\n", __FILE__, __LINE__);
+            int temp[2] =
+             {fabs(temp_coordinates_x[i] - temp_coordinates_x[(i+3)%4]) > 0.0,
+              fabs(temp_coordinates_y[i] - temp_coordinates_y[(i+3)%4]) > 0.0};
+            if (temp[0] == temp[1])
+               yac_internal_abort_message(
+                  "internal error\n", __FILE__, __LINE__);
+            edges[i] = (temp[0])?(LON_CIRCLE):(LAT_CIRCLE);
          }
 
          struct grid_cell cell = {.coordinates_x = temp_coordinates_x,
@@ -356,15 +313,15 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
    }
 }
 
-void test_circle(struct grid_cell cell, struct bounding_circle circle) {
+static void test_circle(struct grid_cell cell, struct bounding_circle circle) {
 
    for (unsigned i = 0; i < cell.num_corners; ++i)
       if (!point_in_circle(cell.coordinates_xyz + i*3, circle))
          PUT_ERR("point is not in bounding circle\n");
 }
 
-void test_cirumscribe_circle(struct grid_cell cell,
-                             struct bounding_circle circle) {
+static void test_cirumscribe_circle(
+  struct grid_cell cell, struct bounding_circle circle) {
 
    for (unsigned i = 0; i < cell.num_corners; ++i) {
 
@@ -379,7 +336,7 @@ void test_cirumscribe_circle(struct grid_cell cell,
    }
 }
 
-unsigned point_in_circle(double point[3], struct bounding_circle circle) {
+static unsigned point_in_circle(double point[3], struct bounding_circle circle) {
 
    // double const tol = 1.0e-12;
    // double const pi = 3.14159265358979323846;

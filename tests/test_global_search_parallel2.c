@@ -49,11 +49,11 @@
 #include "domain.h"
 #include "global_search.h"
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm);
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm);
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm);
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm);
 
 int main (void) {
 
@@ -61,9 +61,7 @@ int main (void) {
    return EXIT_SKIP_TEST;
 #else
 
-   struct communicator * global_comm;
-
-   global_comm = yac_mpi_comm_new();
+   struct communicator * global_comm = yac_mpi_comm_new();
 
    if (yac_get_comm_size(global_comm) == 5)
    { 
@@ -93,10 +91,8 @@ int main (void) {
 #endif
 }
 
-void source_main(struct communicator * global_comm,
-                 struct communicator * source_comm) {
-
-   unsigned i, j;
+static void source_main(struct communicator * global_comm,
+                        struct communicator * source_comm) {
 
    // corner and cell ids for a 7 x 7 grid
 
@@ -165,8 +161,8 @@ void source_main(struct communicator * global_comm,
    double coordinates_y[4][8] = {{0,1,2,3},{1,2,3,4,5,6},
                                  {1,2,3,4,5,6},{4,5,6,7}};
 
-   for ( i = 0; i < 4; ++i ) {
-      for ( j = 0; j < 8; ++j ) {
+   for (unsigned i = 0; i < 4; ++i ) {
+      for (unsigned j = 0; j < 8; ++j ) {
          coordinates_x[i][j] *= YAC_RAD;
          coordinates_y[i][j] *= YAC_RAD;
       }
@@ -284,8 +280,8 @@ void source_main(struct communicator * global_comm,
    yac_delete_grid(grid);
 }
 
-void target_main(struct communicator * global_comm,
-                 struct communicator * target_comm) {
+static void target_main(struct communicator * global_comm,
+                        struct communicator * target_comm) {
 
    struct grid * grid;
    unsigned num_cells[2] = {7,7};
