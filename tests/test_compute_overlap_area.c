@@ -35,6 +35,7 @@
 #include "tests.h"
 #include "clipping.h"
 #include "geometry.h"
+#include "test_common.h"
 
 //#define VERBOSE
 
@@ -101,16 +102,10 @@ int main (void) {
     double Pentagon_node_xyz[3];
     double Triangle_node_xyz[3];
 
-    for (int i = 0; i < Pentagon.num_corners; ++i)
-        LLtoXYZ(Pentagon.coordinates_x[i], Pentagon.coordinates_y[i],
-                Pentagon.coordinates_xyz+i*3);
-
+    generate_XYZ(Pentagon);
     LLtoXYZ(10.5*YAC_RAD, 31.5*YAC_RAD, Pentagon_node_xyz);
 
-    for (int i = 0; i < Triangle.num_corners; ++i)
-        LLtoXYZ(Triangle.coordinates_x[i], Triangle.coordinates_y[i],
-                Triangle.coordinates_xyz+i*3);
-
+    generate_XYZ(Triangle);
     LLtoXYZ(10.5*YAC_RAD, 30.0*YAC_RAD, Triangle_node_xyz);
 
     size_t N = 1;
@@ -183,16 +178,10 @@ int main (void) {
     double Square_node_xyz[3];
     double Triangle_node_xyz[3];
 
-    for (int i = 0; i < Square.num_corners; ++i)
-        LLtoXYZ(Square.coordinates_x[i], Square.coordinates_y[i],
-                Square.coordinates_xyz+i*3);
-
+    generate_XYZ(Square);
     LLtoXYZ(0.0*YAC_RAD, 0.0*YAC_RAD, Square_node_xyz);
 
-    for (int i = 0; i < Triangle.num_corners; ++i)
-        LLtoXYZ(Triangle.coordinates_x[i], Triangle.coordinates_y[i],
-                Triangle.coordinates_xyz+i*3);
-
+    generate_XYZ(Triangle);
     LLtoXYZ(0.0*YAC_RAD, 0.0*YAC_RAD, Triangle_node_xyz);
 
     size_t N = 1;

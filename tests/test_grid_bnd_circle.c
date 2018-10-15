@@ -41,15 +41,7 @@
 #include "grid.h"
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
-
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
-
-void * to_pointer(void * data, size_t size_data) {
-
-  void * ret_value = malloc(size_data);
-  memcpy(ret_value, data, size_data);
-  return ret_value;
-}
+#include "test_common.h"
 
 // tests whether all corners of grid are withing the bouding circle
 void test_circle(struct grid * grid, struct bounding_circle circle);

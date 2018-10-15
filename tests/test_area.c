@@ -38,6 +38,7 @@
 #include "area.h"
 #include "tests.h"
 #include "geometry.h"
+#include "test_common.h"
 
 //#define VERBOSE
 
@@ -98,9 +99,7 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quad.num_corners; ++i)
-      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-              Quad.coordinates_xyz+i*3);
+    generate_XYZ(Quad);
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -136,9 +135,7 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
-    for (int i = 0; i < Tri.num_corners; ++i)
-      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
-              Tri.coordinates_xyz+i*3);
+    generate_XYZ(Tri);
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -186,9 +183,7 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quad.num_corners; ++i)
-      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-              Quad.coordinates_xyz+i*3);
+    generate_XYZ(Quad);
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -229,9 +224,7 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
-    for (int i = 0; i < Tri.num_corners; ++i)
-      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
-              Tri.coordinates_xyz+i*3);
+    generate_XYZ(Tri);
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -270,9 +263,7 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
-    for (int i = 0; i < Tri.num_corners; ++i)
-      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
-              Tri.coordinates_xyz+i*3);
+    generate_XYZ(Tri);
 
     area = yac_cell_approx_area ( Tri );
 #ifdef VERBOSE
@@ -325,9 +316,7 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quad.num_corners; ++i)
-      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-              Quad.coordinates_xyz+i*3);
+    generate_XYZ(Quad);
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -362,9 +351,7 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quad.num_corners; ++i)
-      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-              Quad.coordinates_xyz+i*3);
+    generate_XYZ(Quad);
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -399,9 +386,7 @@ int main (void) {
 
     Quad.coordinates_x = coordinates_x;
     Quad.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quad.num_corners; ++i)
-      LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-              Quad.coordinates_xyz+i*3);
+    generate_XYZ(Quad);
 
     area = yac_cell_approx_area ( Quad );
 #ifdef VERBOSE
@@ -438,9 +423,7 @@ int main (void) {
 
     Quin.coordinates_x = coordinates_x;
     Quin.coordinates_y = coordinates_y;
-    for (int i = 0; i < Quin.num_corners; ++i)
-      LLtoXYZ(Quin.coordinates_x[i], Quin.coordinates_y[i],
-              Quin.coordinates_xyz+i*3);
+    generate_XYZ(Quin);
 
     area = yac_cell_approx_area ( Quin );
 #ifdef VERBOSE
@@ -487,21 +470,16 @@ int main (void) {
     double dx[] = {1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1,
                    0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
 
-    for (int i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
+    for (size_t i = 0; i < sizeof(dx) / sizeof(dx[0]); ++i) {
 
-      if ((1-dx[i]) == 1) continue;
+      coordinates_x[0][1] = (1.0-dx[i])*YAC_RAD;
+      coordinates_x[1][0] = (1.0-dx[i])*YAC_RAD;
 
-      coordinates_x[0][1] = (1-dx[i])*YAC_RAD;
-      coordinates_x[1][0] = (1-dx[i])*YAC_RAD;
+      generate_XYZ(Tri);
+      generate_XYZ(Quad);
 
-      for (int i = 0; i < Tri.num_corners; ++i)
-        LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
-                Tri.coordinates_xyz+i*3);
-      for (int i = 0; i < Quad.num_corners; ++i)
-        LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-                Quad.coordinates_xyz+i*3);
-
-      double partial_area = yac_girards_area(Quad) + yac_girards_area(Tri);
+      double partial_area = yac_girards_area(Quad);
+      partial_area += yac_girards_area(Tri);
 
       if (compare_area(base_area, partial_area))
         PUT_ERR("girards_area computed wrong area\n");
@@ -520,9 +498,7 @@ int main (void) {
 
     Tri.coordinates_x = coordinates_x;
     Tri.coordinates_y = coordinates_y;
-    for (int i = 0; i < Tri.num_corners; ++i)
-      LLtoXYZ(Tri.coordinates_x[i], Tri.coordinates_y[i],
-              Tri.coordinates_xyz+i*3);
+    generate_XYZ(Tri);
 
     area = yac_girards_area(Tri);
 
@@ -575,9 +551,7 @@ int main (void) {
         coordinates_y[2] = edge_length_deg*YAC_RAD;
         coordinates_y[3] = edge_length_deg*YAC_RAD;
 
-        for (int i = 0; i < Quad.num_corners; ++i)
-          LLtoXYZ(Quad.coordinates_x[i], Quad.coordinates_y[i],
-                  Quad.coordinates_xyz+i*3);
+        generate_XYZ(Quad);
 
         double t_area = edge_length_m                * edge_length_m;
         double g_area = yac_girards_area(Quad)       * YAC_EARTH_RADIUS * YAC_EARTH_RADIUS * 1.0e6;
@@ -609,9 +583,7 @@ int main (void) {
                                .edge_type = edge_types,
                                .num_corners = 2};
 
-      for (int i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz+i*3);
+      generate_XYZ(cell);
 
       // compute reference area
       double ref_area;
@@ -641,9 +613,7 @@ int main (void) {
                         (1 - cos(M_PI_2 - coordinates_y[0]));
             coordinates_y[2] = 90.0 * YAC_RAD;
           }
-          for (int i = 0; i < cell.num_corners; ++i)
-            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                    cell.coordinates_xyz+i*3);
+          generate_XYZ(cell);
           // ref_area *= YAC_EARTH_RADIUS * YAC_EARTH_RADIUS;
           ref_area -= yac_huiliers_area(cell);
         }
@@ -673,9 +643,7 @@ int main (void) {
                                  .edge_type = edge_types,
                                  .num_corners = 4};
 
-        for (int i = 0; i < cell.num_corners; ++i)
-          LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                  cell.coordinates_xyz+i*3);
+        generate_XYZ(cell);
 
         test_area(cell, ref_area, yac_pole_area);
         test_area(cell, ref_area, yac_huiliers_area);
@@ -697,9 +665,7 @@ int main (void) {
                              .edge_type = edge_types,
                              .num_corners = 4};
 
-    for (int i = 0; i < cell.num_corners; ++i)
-      LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-              cell.coordinates_xyz+i*3);
+    generate_XYZ(cell);
 
     test_area(cell, ref_area, yac_pole_area);
     test_area(cell, ref_area, yac_huiliers_area);
@@ -721,9 +687,7 @@ int main (void) {
                                .edge_type = edge_types,
                                .num_corners = 4};
 
-      for (int i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz+i*3);
+      generate_XYZ(cell);
 
       test_area(cell, ref_area, yac_pole_area);
       test_area(cell, ref_area, yac_huiliers_area);
@@ -770,9 +734,7 @@ int main (void) {
                                                                              LAT_CIRCLE,
                                                                              GREAT_CIRCLE},
                                          .num_corners = 3}; // this cell is convex
-    for (int i = 0; i < partial_ref_cell.num_corners; ++i)
-      LLtoXYZ(partial_ref_cell.coordinates_x[i], partial_ref_cell.coordinates_y[i],
-              partial_ref_cell.coordinates_xyz+i*3);
+    generate_XYZ(partial_ref_cell);
     double partial_area = yac_pole_area(partial_ref_cell);
 
     if (compare_area(partial_area,
@@ -823,9 +785,7 @@ int main (void) {
                                   .num_corners = 6}};
 
     for (int i = 0; i < 2; ++i) {
-      for (int j = 0; j < cells[i].num_corners; ++j)
-        LLtoXYZ(cells[i].coordinates_x[j], cells[i].coordinates_y[j],
-                cells[i].coordinates_xyz+j*3);
+      generate_XYZ(cells[i]);
       test_area(cells[i], ref_area, yac_pole_area);
       test_area(cells[i], ref_area, yac_huiliers_area);
     }
@@ -912,10 +872,7 @@ int main (void) {
                                  .num_corners = 3}};
     size_t num_cells = sizeof(cells) / sizeof(cells[0]);
 
-    for (size_t i = 0; i < num_cells; ++i)
-      for (size_t j = 0; j < cells[i].num_corners; ++j)
-        LLtoXYZ(cells[i].coordinates_x[j], cells[i].coordinates_y[j],
-                cells[i].coordinates_xyz + 3 * j);
+    for (size_t i = 0; i < num_cells; ++i) generate_XYZ(cells[i]);
 
     struct grid_cell overlap_cells[sizeof(cells) / sizeof(cells[0]) - 1];
     for (size_t i = 0; i < num_cells-1; ++i)

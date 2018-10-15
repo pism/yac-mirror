@@ -38,6 +38,7 @@
 
 #include "tests.h"
 #include "search.h"
+#include "test_common.h"
 
 int main (void) {
 
@@ -84,12 +85,8 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      generate_XYZ(A);
+      generate_XYZ(B);
 
       //---------------
       // testing
@@ -130,12 +127,8 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      generate_XYZ(A);
+      generate_XYZ(B);
 
       //---------------
       // testing
@@ -178,12 +171,8 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      generate_XYZ(A);
+      generate_XYZ(B);
 
       //---------------
       // testing
@@ -222,16 +211,14 @@ int main (void) {
       for (unsigned i = 0; i < A.num_corners; ++i ) {
          A.coordinates_x[i] *= YAC_RAD;
          A.coordinates_y[i] *= YAC_RAD;
-         LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                 A.coordinates_xyz + i * 3);
       }
+      generate_XYZ(A);
 
       for (unsigned i = 0; i < B.num_corners; ++i ) {
          B.coordinates_x[i] *= YAC_RAD;
          B.coordinates_y[i] *= YAC_RAD;
-         LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                 B.coordinates_xyz + i * 3);
       }
+      generate_XYZ(B);
 
       //---------------
       // testing
@@ -273,12 +260,8 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      generate_XYZ(A);
+      generate_XYZ(B);
 
       //---------------
       // testing
@@ -320,12 +303,8 @@ int main (void) {
       B.num_corners = 4;
       B.edge_type = edge_type;
 
-      for (int i = 0; i < A.num_corners; ++i)
-        LLtoXYZ(A.coordinates_x[i], A.coordinates_y[i],
-                A.coordinates_xyz + i * 3);
-      for (int i = 0; i < B.num_corners; ++i)
-        LLtoXYZ(B.coordinates_x[i], B.coordinates_y[i],
-                B.coordinates_xyz + i * 3);
+      generate_XYZ(A);
+      generate_XYZ(B);
 
       //---------------
       // testing

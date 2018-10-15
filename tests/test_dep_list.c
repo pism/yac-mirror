@@ -34,18 +34,10 @@
  *
  */
 
+#include <string.h>
 #include "tests.h"
 #include "dep_list.h"
-#include <string.h>
-
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
-
-void * to_pointer(void * data, size_t size_data) {
-
-  void * ret_value = malloc(size_data);
-  memcpy(ret_value, data, size_data);
-  return ret_value;
-}
+#include "test_common.h"
 
 int main (void) {
 

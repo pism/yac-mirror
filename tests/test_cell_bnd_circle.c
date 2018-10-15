@@ -39,6 +39,7 @@
 #include "geometry.h"
 #include "grid_cell.h"
 #include "utils.h"
+#include "test_common.h"
 
 double const tol = 1.0e-10;
 
@@ -238,9 +239,7 @@ void check_gc_triangle(double * coordinates_x, double * coordinates_y) {
                                   .edge_type = edges,
                                   .num_corners = 3};
 
-         for (int i = 0; i < cell.num_corners; ++i)
-            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                    cell.coordinates_xyz + i * 3);
+         generate_XYZ(cell);
 
          struct bounding_circle bnd_circle[3];
 
@@ -287,9 +286,7 @@ void check_gc_quad(double * coordinates_x, double * coordinates_y) {
                                   .edge_type = edges,
                                   .num_corners = 4};
 
-         for (int i = 0; i < cell.num_corners; ++i)
-            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                    cell.coordinates_xyz + i * 3);
+         generate_XYZ(cell);
 
          struct bounding_circle bnd_circle;
 
@@ -334,9 +331,7 @@ void check_latlon_cell(double * coordinates_x, double * coordinates_y) {
                                   .edge_type = edges,
                                   .num_corners = 4};
 
-         for (int i = 0; i < cell.num_corners; ++i)
-            LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                    cell.coordinates_xyz + i * 3);
+         generate_XYZ(cell);
 
          struct bounding_circle bnd_circle[3];
 

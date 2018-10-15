@@ -45,9 +45,7 @@
 #include "geometry.h"
 #include "ensure_array_size.h"
 #include "area.h"
-
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
-  
+#include "test_common.h"
 
 enum grid_type {
 
@@ -57,13 +55,6 @@ enum grid_type {
 };
 
 static double const tol = 1.0e-12;
-
-void * to_pointer(void * data, size_t size_data) {
-
-  void * ret_value = malloc(size_data);
-  memcpy(ret_value, data, size_data);
-  return ret_value;
-}
 
 int test_grid_cell_corner(struct grid_cell cell_a, unsigned corner_index_a,
                           struct grid_cell cell_b, unsigned corner_index_b) {

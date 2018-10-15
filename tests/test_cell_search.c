@@ -44,15 +44,7 @@
 #include "grid_reg2d.h"
 #include "grid_unstruct.h"
 #include "ensure_array_size.h"
-
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
-
-void * to_pointer(void * data, size_t size_data) {
-
-  void * ret_value = malloc(size_data);
-  memcpy(ret_value, data, size_data);
-  return ret_value;
-}
+#include "test_common.h"
 
 typedef struct grid_search * (*grid_search_constructor)(struct grid *);
 

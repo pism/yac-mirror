@@ -45,6 +45,7 @@
 #include "geometry.h"
 #include "tests.h"
 #include "area.h"
+#include "test_common.h"
 
 void test_clipping(struct grid_cell cells[2], struct grid_cell * ref_cells,
                    unsigned num_ref_cells);
@@ -516,9 +517,7 @@ int main (void) {
                                      .num_corners = 5}};
 
     for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
-      for (int j = 0; j < ref_cells[i].num_corners; ++j)
-        LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
-                ref_cells[i].coordinates_xyz + j * 3);
+      generate_XYZ(ref_cells[i]);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -560,15 +559,9 @@ int main (void) {
                    .num_corners = 4};
 
                 for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
-                  for (int j = 0; j < SourceCells[i].num_corners; ++j)
-                    LLtoXYZ(SourceCells[i].coordinates_x[j],
-                            SourceCells[i].coordinates_y[j],
-                            SourceCells[i].coordinates_xyz + j * 3);
+                  generate_XYZ(SourceCells[i]);
 
-                for (int j = 0; j < TargetCell.num_corners; ++j)
-                  LLtoXYZ(TargetCell.coordinates_x[j],
-                          TargetCell.coordinates_y[j],
-                          TargetCell.coordinates_xyz + j * 3);
+                generate_XYZ(TargetCell);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
@@ -642,9 +635,7 @@ int main (void) {
                                      .num_corners = 3}};
 
     for (int i = 0; i < sizeof(ref_cells)/sizeof(ref_cells[0]); ++i)
-      for (int j = 0; j < ref_cells[i].num_corners; ++j)
-        LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
-                ref_cells[i].coordinates_xyz + j * 3);
+      generate_XYZ(ref_cells[i]);
 
     for (int src_order_a = -1; src_order_a <= 1; src_order_a += 2) {
       for (int src_order_b = -1; src_order_b <= 1; src_order_b += 2) {
@@ -686,15 +677,9 @@ int main (void) {
                    .num_corners = 4};
 
                 for (int i = 0; i < sizeof(SourceCells)/sizeof(SourceCells[0]); ++i)
-                  for (int j = 0; j < SourceCells[i].num_corners; ++j)
-                    LLtoXYZ(SourceCells[i].coordinates_x[j],
-                            SourceCells[i].coordinates_y[j],
-                            SourceCells[i].coordinates_xyz + j * 3);
+                  generate_XYZ(SourceCells[i]);
 
-                for (int j = 0; j < TargetCell.num_corners; ++j)
-                  LLtoXYZ(TargetCell.coordinates_x[j],
-                          TargetCell.coordinates_y[j],
-                          TargetCell.coordinates_xyz + j * 3);
+                generate_XYZ(TargetCell);
 
                 yac_cell_clipping ( 2, SourceCells, TargetCell, overlap_cell );
                 if (compare_cells(overlap_cell[0], ref_cells[0]) ||
@@ -5895,9 +5880,7 @@ void test_clipping(struct grid_cell cells[2],
                    overlap_cell;
 
   for (int i = 0; i < num_ref_cells; ++i)
-    for (int j = 0; j < ref_cells[i].num_corners; ++j)
-      LLtoXYZ(ref_cells[i].coordinates_x[j], ref_cells[i].coordinates_y[j],
-              ref_cells[i].coordinates_xyz + j * 3);
+    generate_XYZ(ref_cells[i]);
 
   yac_init_grid_cell(&overlap_cell);
 
@@ -5911,17 +5894,16 @@ void test_clipping(struct grid_cell cells[2],
               int j = (cells[k].num_corners+start[k]+i*order[k])%cells[k].num_corners;
               test_cells[k].coordinates_x[i] = cells[k].coordinates_x[j];
               test_cells[k].coordinates_y[i] = cells[k].coordinates_y[j];
-              LLtoXYZ(cells[k].coordinates_x[j], cells[k].coordinates_y[j],
-                      test_cells[k].coordinates_xyz + i * 3);
               j = (cells[k].num_corners + j - (order[k] < 0))%cells[k].num_corners;
               test_cells[k].edge_type[i] = cells[k].edge_type[j];
             }
+            generate_XYZ(test_cells[k]);
           }
 
           for (int k = 0; k <= 1; ++k) {
             yac_cell_clipping(1, test_cells + k, test_cells[k^1], &overlap_cell);
             int match = 0;
-            for (int i = 0; i < num_ref_cells; ++i)
+            for (unsigned i = 0; i < num_ref_cells; ++i)
               match |= !compare_cells(overlap_cell, ref_cells[i]);
             if (!match)
               PUT_ERR("ERROR: wrong clipping cell\n");

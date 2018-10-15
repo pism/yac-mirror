@@ -49,8 +49,7 @@
 #include "interpolation_method_hcsbb.h"
 #include "interpolation_method_fixed.h"
 #include "utils.h"
-
-#define TO_POINTER(a) (to_pointer(&a, sizeof(a)))
+#include "test_common.h"
 
 double const tol = 1e-7;
 
@@ -62,13 +61,6 @@ void
 delete_interpolation_method_data_request_stack(
    struct interpolation_method_data_request * request,
    unsigned num_points_per_subdomain);
-
-void * to_pointer(void * data, size_t size_data) {
-
-  void * ret_value = malloc(size_data);
-  memcpy(ret_value, data, size_data);
-  return ret_value;
-}
 
 void compute_field_data_XYZ(
   double (*vertices)[3], size_t num_vertices, double * f_v);

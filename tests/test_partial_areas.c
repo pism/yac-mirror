@@ -43,6 +43,7 @@
 #include "area.h"
 #include "tests.h"
 #include "geometry.h"
+#include "test_common.h"
 
 static int compare_area(double a, double b);
 
@@ -173,13 +174,8 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  1.0*YAC_RAD;
   SourceCell[3].coordinates_y[3] = -0.6*YAC_RAD;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < SourceCell[i].num_corners; ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < TargetCell.num_corners; ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -278,13 +274,8 @@ int main (void) {
   SourceCell[3].coordinates_x[3] =  -45.0*YAC_RAD;
   SourceCell[3].coordinates_y[3] =   88.5*YAC_RAD;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -352,13 +343,8 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*YAC_RAD;
   SourceCell[0].coordinates_y[3] =  -60.0*YAC_RAD;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -406,13 +392,8 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = -180.0*YAC_RAD;
   SourceCell[0].coordinates_y[3] =   90.0*YAC_RAD;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -498,13 +479,8 @@ int main (void) {
   SourceCell[2].coordinates_x[3] =   20.0*YAC_RAD;
   SourceCell[2].coordinates_y[3] =   80.0*YAC_RAD;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -571,13 +547,8 @@ int main (void) {
   SourceCell[0].coordinates_x[3] = 0.073631077818510776;
   SourceCell[0].coordinates_y[3] = 0.36815538909255391;
 
-  for (size_t i = 0; i < nSourceCells; ++i)
-    for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-      LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-              SourceCell[i].coordinates_xyz + j * 3);
-  for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-    LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-            TargetCell.coordinates_xyz + j * 3);
+  for (size_t i = 0; i < nSourceCells; ++i) generate_XYZ(SourceCell[i]);
+  generate_XYZ(TargetCell);
 
   yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -664,12 +635,8 @@ int main (void) {
     SourceCell[3].coordinates_y[3] =  1*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -730,12 +697,8 @@ int main (void) {
     SourceCell[0].coordinates_y[3] =  1*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -796,12 +759,8 @@ int main (void) {
     SourceCell[0].coordinates_y[2] =  0.5*YAC_RAD;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -883,12 +842,8 @@ int main (void) {
     SourceCell[3].coordinates_y[2] = 0.6044725603601205;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -963,12 +918,8 @@ int main (void) {
     SourceCell[2].coordinates_y[2] = 1.2515918327919406;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1083,12 +1034,8 @@ int main (void) {
     SourceCell[6].coordinates_y[3] = -0.0245436926061703;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1172,12 +1119,8 @@ int main (void) {
     SourceCell[3].coordinates_y[2] =  0.0026744751289656;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1253,12 +1196,8 @@ int main (void) {
     SourceCell[2].coordinates_y[2] = -0.9805860393425995;
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1324,12 +1263,8 @@ int main (void) {
     }
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1422,12 +1357,8 @@ int main (void) {
     double area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas ( nSourceCells, SourceCell, TargetCell, area );
 
@@ -1480,12 +1411,8 @@ int main (void) {
     double area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 
@@ -1574,12 +1501,8 @@ int main (void) {
     double area[nSourceCells];
 
     for (size_t i = 0; i < nSourceCells; ++i)
-      for (size_t j = 0; j < ((size_t)(SourceCell[i].num_corners)); ++j)
-        LLtoXYZ(SourceCell[i].coordinates_x[j], SourceCell[i].coordinates_y[j],
-                SourceCell[i].coordinates_xyz + j * 3);
-    for (size_t j = 0; j < ((size_t)(TargetCell.num_corners)); ++j)
-      LLtoXYZ(TargetCell.coordinates_x[j], TargetCell.coordinates_y[j],
-              TargetCell.coordinates_xyz + j * 3);
+      generate_XYZ(SourceCell[i]);
+    generate_XYZ(TargetCell);
 
     yac_compute_overlap_areas(nSourceCells, SourceCell, TargetCell, area );
 

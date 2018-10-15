@@ -36,6 +36,7 @@
 
 #include "tests.h"
 #include "search.h"
+#include "test_common.h"
 
 int main (void) {
 
@@ -357,9 +358,7 @@ int main (void) {
             cell.edge_type = edge_type[i];
             cell.num_corners = 3;
 
-            for (int i = 0; i < cell.num_corners; ++i)
-              LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                      cell.coordinates_xyz + 3 * i);
+            generate_XYZ(cell);
 
             if (!yac_point_in_cell(point_3d, cell))
                PUT_ERR("error in point_in_cell\n")
@@ -388,9 +387,7 @@ int main (void) {
          cell.edge_type = edge_type;
          cell.num_corners = 3;
 
-         for (int i = 0; i < cell.num_corners; ++i)
-           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                   cell.coordinates_xyz + 3 * i);
+         generate_XYZ(cell);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -419,9 +416,7 @@ int main (void) {
          cell.edge_type = edge_type;
          cell.num_corners = 3;
 
-         for (int i = 0; i < cell.num_corners; ++i)
-           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                   cell.coordinates_xyz + 3 * i);
+         generate_XYZ(cell);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -450,9 +445,7 @@ int main (void) {
          cell.edge_type = edge_type[i];
          cell.num_corners = 3;
 
-         for (int i = 0; i < cell.num_corners; ++i)
-           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                   cell.coordinates_xyz + 3 * i);
+         generate_XYZ(cell);
 
          if (yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -481,9 +474,7 @@ int main (void) {
          cell.edge_type = edge_type[i];
          cell.num_corners = 4;
 
-         for (int i = 0; i < cell.num_corners; ++i)
-           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                   cell.coordinates_xyz + 3 * i);
+         generate_XYZ(cell);
 
          if (!yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -512,9 +503,7 @@ int main (void) {
          cell.edge_type = edge_type[i];
          cell.num_corners = 4;
 
-         for (int i = 0; i < cell.num_corners; ++i)
-           LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                   cell.coordinates_xyz + 3 * i);
+         generate_XYZ(cell);
 
          if (yac_point_in_cell(point_3d, cell))
             PUT_ERR("error in point_in_cell\n")
@@ -539,9 +528,7 @@ int main (void) {
       cell.edge_type = edge_type;
       cell.num_corners = 4;
 
-      for (int i = 0; i < cell.num_corners; ++i)
-        LLtoXYZ(cell.coordinates_x[i], cell.coordinates_y[i],
-                cell.coordinates_xyz + 3 * i);
+      generate_XYZ(cell);
 
       for (unsigned i = 0; i < 4; ++i) {
          LLtoXYZ(x_coords[i], y_coords[i], point_3d);

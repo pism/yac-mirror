@@ -193,22 +193,22 @@ EXTRA_DIST = \
     test_dummy_coupling.F90 \
     test_dummy_coupling_c.c
 
-test_area_x_SOURCES = test_area.c tests.c tests.h
+test_area_x_SOURCES = test_area.c tests.c tests.h test_common.c test_common.h
 
 test_angle_x_SOURCES = test_angle.c tests.c tests.h
 
 test_patch_recovery_x_SOURCES = test_patch_recovery.c tests.c tests.h
 
-test_clipping_x_SOURCES = test_clipping.c tests.c tests.h
+test_clipping_x_SOURCES = test_clipping.c tests.c tests.h test_common.c test_common.h
 test_clipping_x_LDADD = ../contrib/libgridio.a $(LDADD)
 
 test_config_xml_x_SOURCES = test_config_xml.c tests.c tests.h
 
-test_partial_areas_x_SOURCES = test_partial_areas.c tests.c tests.h
+test_partial_areas_x_SOURCES = test_partial_areas.c tests.c tests.h test_common.c test_common.h
 
 test_bisection_x_SOURCES = test_bisection.c tests.c tests.h
 
-test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c tests.h
+test_point_in_cell_x_SOURCES = test_point_in_cell.c tests.c tests.h test_common.c test_common.h
 
 test_gcxlatc_x_SOURCES = test_gcxlatc.c test_cxc.c test_cxc.h tests.c tests.h
 
@@ -224,9 +224,9 @@ test_mask_x_SOURCES = test_mask.c tests.c tests.h
 
 test_points_x_SOURCES = test_points.c tests.c tests.h
 
-test_grid_x_SOURCES = test_grid.c tests.c tests.h
+test_grid_x_SOURCES = test_grid.c tests.c tests.h test_common.c test_common.h
 
-test_dep_list_x_SOURCES = test_dep_list.c tests.c tests.h
+test_dep_list_x_SOURCES = test_dep_list.c tests.c tests.h test_common.c test_common.h
 
 test_polecover_x_SOURCES = test_polecover.c tests.c tests.h
 
@@ -242,11 +242,11 @@ test_def_points_x_SOURCES = test_def_points.F90 utest.F90 test_macros.inc
 
 test_init_final_x_SOURCES = test_init_final.F90 utest.F90 test_macros.inc
 
-test_point_search_x_SOURCES = test_point_search.c tests.c tests.h
+test_point_search_x_SOURCES = test_point_search.c tests.c tests.h test_common.c test_common.h
 
-test_cell_search_x_SOURCES = test_cell_search.c tests.c tests.h
+test_cell_search_x_SOURCES = test_cell_search.c tests.c tests.h test_common.c test_common.h
 
-test_check_overlap_x_SOURCES = test_check_overlap.c tests.c tests.h
+test_check_overlap_x_SOURCES = test_check_overlap.c tests.c tests.h test_common.c test_common.h
 
 test_quicksort_x_SOURCES = test_quicksort.c tests.c tests.h
 
@@ -258,7 +258,7 @@ test_communicator_local_fail_x_SOURCES = test_communicator_local_fail.c tests.c 
 
 test_communicator_mpi_x_SOURCES = test_communicator_mpi.c tests.c tests.h
 
-test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c tests.h
+test_compute_overlap_area_x_SOURCES = test_compute_overlap_area.c tests.c tests.h test_common.c test_common.h
 
 test_domain_x_SOURCES = test_domain.c tests.c tests.h
 
@@ -266,7 +266,7 @@ test_dummy_coupling_c_x_SOURCES = test_dummy_coupling_c.c tests.c tests.h
 
 test_dummy_coupling_x_SOURCES = test_dummy_coupling.F90 utest.F90 test_macros.inc
 
-test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c tests.h
+test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c tests.h test_common.c test_common.h
 
 test_global_search_x_SOURCES = test_global_search.c tests.c tests.h
 
@@ -338,7 +338,7 @@ test_interpolation_method_spmap_parallel_x_SOURCES = test_interpolation_method_s
 
 test_interpolation_method_nnn_x_SOURCES = test_interpolation_method_nnn.c tests.c tests.h
 
-test_interpolation_method_hcsbb_x_SOURCES = test_interpolation_method_hcsbb.c tests.c tests.h
+test_interpolation_method_hcsbb_x_SOURCES = test_interpolation_method_hcsbb.c tests.c tests.h test_common.c test_common.h
 
 test_interpolation_method_nnn_parallel_x_SOURCES = test_interpolation_method_nnn_parallel.c tests.c tests.h
 
@@ -354,11 +354,11 @@ test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c tests.h test_cou
 
 test_couple_config_3_x_SOURCES = test_couple_config_3.c tests.c tests.h test_couple_config_3_xml_string.h
 
-test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h
+test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h test_common.c test_common.h^
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
-test_find_overlap_x_SOURCES = test_find_overlap.c tests.c tests.h
+test_find_overlap_x_SOURCES = test_find_overlap.c tests.c tests.h test_common.c test_common.h
 
 test_mergesort_x_SOURCES = test_mergesort.c tests.c tests.h
 
