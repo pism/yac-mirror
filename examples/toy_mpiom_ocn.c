@@ -77,7 +77,7 @@ int main (int argc, char *argv[]) {
 
   double tic, toc, time;
   double time_min, time_max, time_ave;
-  double time_min_acc, time_max_acc, time_ave_acc;
+  double time_min_acc = 0.0, time_max_acc = 0.0, time_ave_acc = 0.0;
   
   MPI_Barrier(MPI_COMM_WORLD);
 
