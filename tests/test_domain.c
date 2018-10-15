@@ -910,8 +910,6 @@ int main (void) {
 
          yac_free_domain(&domain);
 
-         unsigned dble_data_size, int_data_size;
-
          struct domain unpacked_domain;
 
          yac_unpack_domain(&unpacked_domain, comm, "dummy", dble_buf, int_buf);
@@ -1000,8 +998,6 @@ int main (void) {
             if (num_packed_cells != 18)
                PUT_ERR("wrong number of packed cells\n");
 
-            unsigned dble_data_size, int_data_size;
-
             struct domain unpacked_domain;
 
             yac_unpack_domain(
@@ -1033,8 +1029,6 @@ int main (void) {
             if (num_packed_cells != 4 + 2)
                PUT_ERR("wrong number of packed cells\n");
 
-            unsigned dble_data_size, int_data_size;
-
             struct domain unpacked_domain;
 
             yac_unpack_domain(
@@ -1065,8 +1059,6 @@ int main (void) {
             // 4 from subdomain 0 and 4 from subdomain 1
             if (num_packed_cells != 4 + 4)
                PUT_ERR("wrong number of packed cells\n");
-
-            unsigned dble_data_size, int_data_size;
 
             struct domain unpacked_domain;
 
