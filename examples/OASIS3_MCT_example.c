@@ -55,6 +55,7 @@
 #include "vtk_output.h"
 #include "read_icon_grid.h"
 #include "event.h"
+#include "test_function.h"
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 
@@ -229,9 +230,8 @@ int main (void) {
         &field_ids[num_fields]);
 
       field_data[i][j] = malloc(nbr_cells * sizeof(*(field_data[i][j])));
-      for (unsigned k = 0; k < nbr_cells; ++k)
-        field_data[i][j][k] =
-          sin(x_cells[k] * 2 * YAC_RAD) * cos(y_cells[k] * 3 * YAC_RAD);
+      for (int k = 0; k < nbr_cells; ++k)
+        field_data[i][j][k] = test_func_deg(x_cells[k], y_cells[k]);
 
       num_fields++;
     }

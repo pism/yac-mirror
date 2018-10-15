@@ -54,6 +54,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_icon_grid.h"
+#include "test_function.h"
 
 /* ------------------------------------------------- */
 
@@ -255,7 +256,7 @@ int main () {
 
     cell_to_vertex_offset += num_vertices_per_cell[i];
 
-    cell_out[i] = sin(point.lon * 2) * cos(point.lat * 3);
+    cell_out[i] = test_func_point(point);
   }
 
   MPI_Barrier(MPI_COMM_WORLD);

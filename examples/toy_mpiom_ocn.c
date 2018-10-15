@@ -54,6 +54,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_mpiom_grid.h"
+#include "test_function.h"
 
 /* ------------------------------------------------- */
 
@@ -274,10 +275,8 @@ int main (int argc, char *argv[]) {
 
     cell_in_conserv_data[i]  = -10;
     cell_in_patch_data[i]    = -10;
-    cell_out_conserv_data[i] = sin(point.lon * 2) *
-                               cos(point.lat * 3);
-    cell_out_patch_data[i]   = sin(point.lon * 2) *
-                               cos(point.lat * 3);
+    cell_out_conserv_data[i] = test_func_point(point);
+    cell_out_patch_data[i]   = test_func_point(point);
   }
 
   for ( int i = 0; i < num_cells; ++i ) {

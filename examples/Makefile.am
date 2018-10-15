@@ -14,7 +14,8 @@ noinst_PROGRAMS =       \
 	toy_mpiom_ocn.x       \
 	perf_toy_icon.x       \
 	perf_toy_cube.x       \
-	yac_ioserver.x
+	yac_ioserver.x        \
+	test_function.h
 
 AM_CFLAGS = $(XML2_C_INCLUDE) $(NETCDF_C_INCLUDE) -I$(srcdir)/../src -I$(srcdir)/../contrib  -I$(srcdir)/../tests -I$(srcdir)/../src/xml -I$(srcdir)/../mtime/include
 AM_FCFLAGS = -I../src
@@ -93,35 +94,35 @@ dummy_ocean_c_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
 yac_ioserver_x_LDADD = $(LDADD) $(MPI_C_LIB)
 
-toy_multi_reg2d_x_SOURCES = toy_multi_reg2d.c
+toy_multi_reg2d_x_SOURCES = toy_multi_reg2d.c test_function.h
 
-toy_multi_unstruct_x_SOURCES = toy_multi_unstruct.c
+toy_multi_unstruct_x_SOURCES = toy_multi_unstruct.c test_function.h
 
-toy_multi_unstruct_2_x_SOURCES = toy_multi_unstruct_2.c
+toy_multi_unstruct_2_x_SOURCES = toy_multi_unstruct_2.c test_function.h
 
-toy_multi_cube_x_SOURCES = toy_multi_cube.c
+toy_multi_cube_x_SOURCES = toy_multi_cube.c test_function.h
 
-OASIS3_MCT_example_x_SOURCES = OASIS3_MCT_example.c
+OASIS3_MCT_example_x_SOURCES = OASIS3_MCT_example.c test_function.h
 
-perf_toy_icon_x_SOURCES = perf_toy_icon.c
+perf_toy_icon_x_SOURCES = perf_toy_icon.c test_function.h
 
-perf_toy_cube_x_SOURCES = perf_toy_cube.c
+perf_toy_cube_x_SOURCES = perf_toy_cube.c test_function.h
 
-toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c
+toy_reg2d_atm_x_SOURCES = toy_reg2d_atm.c test_function.h
 
-toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c
+toy_reg2d_ocn_x_SOURCES = toy_reg2d_ocn.c test_function.h
 
-toy_icon_atm_x_SOURCES = toy_icon_atm.c
+toy_icon_atm_x_SOURCES = toy_icon_atm.c test_function.h
 
-toy_icon_ocn_x_SOURCES = toy_icon_ocn.c
+toy_icon_ocn_x_SOURCES = toy_icon_ocn.c test_function.h
 
-toy_icon_runoff_atm_x_SOURCES = toy_icon_runoff_atm.c
+toy_icon_runoff_atm_x_SOURCES = toy_icon_runoff_atm.c test_function.h
 
-toy_icon_runoff_ocn_x_SOURCES = toy_icon_runoff_ocn.c
+toy_icon_runoff_ocn_x_SOURCES = toy_icon_runoff_ocn.c test_function.h
 
 toy_woa_ocn_x_SOURCES = toy_woa_ocn.c
 
-toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c
+toy_mpiom_ocn_x_SOURCES = toy_mpiom_ocn.c test_function.h
 
 toy_coupling_x_SOURCES = toy_coupling.c
 

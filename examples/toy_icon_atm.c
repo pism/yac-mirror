@@ -54,6 +54,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_icon_grid.h"
+#include "test_function.h"
 
 /* ------------------------------------------------- */
 
@@ -318,7 +319,7 @@ int main (int argc, char *argv[]) {
     cell_in_conserv_data[i] = -10;
     cell_in_patch_data[i] = -10;
 
-    cell_data_field[i] =  sin(point.lon * 2) * cos(point.lat * 3);
+    cell_data_field[i] =  test_func_point(point);
   }
   
   for ( int i = 0; i < num_cells; ++i ) {

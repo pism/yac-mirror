@@ -54,6 +54,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "generate_cubed_sphere.h"
+#include "test_function.h"
 
 /* ------------------------------------------------- */
 
@@ -222,7 +223,7 @@ int main () {
   int info;
 
   for (int i = 0; i < nbr_cells; ++i)
-    cell_out[i] = sin(x_center[i] * 2 * YAC_RAD) * cos(y_center[i] * 3 * YAC_RAD);
+    cell_out[i] = test_func_deg(x_center[i], y_center[i]);
 
   MPI_Barrier(MPI_COMM_WORLD);
 

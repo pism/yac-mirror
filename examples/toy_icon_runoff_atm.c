@@ -53,6 +53,7 @@
 #include "geometry.h"
 #include "vtk_output.h"
 #include "read_icon_grid.h"
+#include "test_function.h"
 
 /* ------------------------------------------------- */
 
@@ -307,8 +308,7 @@ int main () {
 
     cell_in_runoff_data[i] = -10;
 
-    cell_out_runoff_data[i] = sin(point.lon * 2) *
-                              cos(point.lat * 3);
+    cell_out_runoff_data[i] = test_func_point(point);
   }
 
   for ( int i = 0; i < num_cells; ++i ) {
