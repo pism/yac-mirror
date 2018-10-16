@@ -54,10 +54,7 @@
 #include "fields.h"
 #include "field_interpolation_gen.h"
 #include "field_interpolation_gen_src_tgt.h"
-
-void check_data_request(struct interpolation_method_data_request * request,
-                        struct interpolation_method_data_request* ref_request,
-                        unsigned num_points_per_subdomain);
+#include "test_common.h"
 
 void submain_1(struct communicator * global_comm,
                struct communicator * domain_comm);
@@ -1227,26 +1224,4 @@ void submain_1(struct communicator * global_comm,
    yac_free_domain(&domain);
    for (i = 0; i < 2; ++i)
       yac_delete_grid(grid[i]);
-}
-
-void check_data_request(struct interpolation_method_data_request * request,
-                        struct interpolation_method_data_request * ref_request,
-                        unsigned num_points_per_subdomain) {
-
-   unsigned i, j;
-
-   for (i = 0; i < num_points_per_subdomain; ++i) {
-
-      if (request[i].num_values != ref_request[i].num_values)
-         PUT_ERR("wrong number of requested points\n");
-
-      for (j = 0; j < ref_request[i].num_values; ++j) {
-
-         if (request[i].global_ids[j] != ref_request[i].global_ids[j])
-            PUT_ERR("wrong global_id requested\n");
-
-         if (request[i].ranks[j] != ref_request[i].ranks[j])
-            PUT_ERR("point from wrong rank requested\n");
-      }
-   }
 }

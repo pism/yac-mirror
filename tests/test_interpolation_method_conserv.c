@@ -47,15 +47,7 @@
 #include "global_search.h"
 #include "interpolation_method_conserv.h"
 #include "utils.h"
-
-void check_data_request(struct interpolation_method_data_request * request,
-                        struct interpolation_method_data_request* ref_request,
-                        unsigned num_points_per_subdomain);
-
-void
-delete_interpolation_method_data_request_stack(
-   struct interpolation_method_data_request * request,
-   unsigned num_points_per_subdomain);
+#include "test_interpolation_method_common.h"
 
 int main (void) {
 
@@ -2988,40 +2980,3 @@ int main (void) {
    return TEST_EXIT_CODE;
 }
 
-void check_data_request(struct interpolation_method_data_request * request,
-                        struct interpolation_method_data_request * ref_request,
-                        unsigned num_points_per_subdomain) {
-
-   unsigned i, j;
-
-   for (i = 0; i < num_points_per_subdomain; ++i) {
-
-      if (request[i].num_values != ref_request[i].num_values)
-         PUT_ERR("wrong number of requested points\n");
-
-      for (j = 0; j < ref_request[i].num_values; ++j) {
-
-         if (request[i].global_ids[j] != ref_request[i].global_ids[j])
-            PUT_ERR("wrong global_id requested\n");
-
-         if (request[i].ranks[j] != ref_request[i].ranks[j])
-            PUT_ERR("point from wrong rank requested\n");
-      }
-   }
-}
-
-void
-delete_interpolation_method_data_request_stack(
-   struct interpolation_method_data_request * request,
-   unsigned num_points_per_subdomain) {
-
-   if (request != NULL) {
-
-      unsigned i;
-
-      for (i = 0; i < num_points_per_subdomain; ++i) {
-         free(request[i].global_ids);
-         free(request[i].ranks);
-      }
-   }
-}
