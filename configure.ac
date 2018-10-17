@@ -28,6 +28,7 @@ AS_IF([test x"$acx_cv_fortran_have_module_ISO_C_BINDING" != xyes],
   [AC_MSG_FAILURE([ISO_C_BINDING is not supported by the chosen Fortran compiler!])])
 # the following AR substitutions are needed to use extended archiver
 # features for IBM XL, Mac OS X multi-arch and Intel ipo builds
+ACX_SL_FC_MOD_SUFFIX(,[FCMODEXT=mod])
 AR="${AR:-ar}"
 ARFLAGS="${ARFLAGS:-cru}"
 AC_SUBST([AR])

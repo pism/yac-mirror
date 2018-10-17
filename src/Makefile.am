@@ -37,6 +37,9 @@
 
 lib_LIBRARIES = libyac.a
 
+include_HEADERS = yac_interface.h
+nodist_include_HEADERS = mo_yac_finterface.$(FCMODEXT)
+
 libyac_a_SOURCES =                              \
         area.h                                  \
         area.c                                  \
@@ -165,6 +168,9 @@ AM_CPPFLAGS += -DUSE_MPI  $(MPI_C_INCLUDE)
 endif
 
 yac_finterface.$(OBJEXT): mo_yac_finterface.$(OBJEXT)
+
+mo_yac_finterface.$(FCMODEXT): mo_yac_finterface.$(OBJEXT)
+	@if test ! -f $@; then rm -f $<; $(MAKE) $<; fi
 
 EXTRA_DIST = \
 	xml/interpolation.xml
