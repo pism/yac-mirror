@@ -2413,10 +2413,10 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
       curr_halo_recv_msg = interp_data->halo_recv_msgs;
    void * recv_buffer = NULL;
    if (data_type == COMM_DBLE) {
-      double * restrict recv_buffer_dble =
-         malloc(interp_data->total_num_halo_recv_points * collection_size *
-                sizeof(*recv_buffer_dble));
-      recv_buffer = (void*)recv_buffer_dble;
+      double * restrict recv_buffer_dble;
+      recv_buffer = malloc(interp_data->total_num_halo_recv_points *
+                           collection_size * sizeof(*recv_buffer_dble));
+      recv_buffer_dble = (double *)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
 
@@ -2427,10 +2427,10 @@ exchange_halo_data(struct field_interpolation_data_src * interp_data,
             curr_halo_recv_msg->num_recv_points * collection_size;
       }
    } else {
-      int * restrict recv_buffer_int =
-         malloc(interp_data->total_num_halo_recv_points * collection_size *
-                sizeof(*recv_buffer_int));
-      recv_buffer = (void*)recv_buffer_int;
+      int * restrict recv_buffer_int;
+      recv_buffer = malloc(interp_data->total_num_halo_recv_points *
+                           collection_size * sizeof(*recv_buffer_int));
+      recv_buffer_int = (int *)recv_buffer;
       for (unsigned i = 0; i < interp_data->num_halo_recv_msgs;
            ++i, ++curr_halo_recv_msg) {
 
