@@ -301,89 +301,41 @@ static double dotproduct(double a[], double b[]) {
 static int gc_cell_is_convex(struct grid_cell cell) {
 
   size_t num_corners = (size_t)cell.num_corners;
-  size_t i, j, prev_corner_idx;
-  int ordering = -1;
-  double edge_norm_vec[3];
 
-  prev_corner_idx = num_corners - 1;
+  double const sq_angle_tol = yac_angle_tol * yac_angle_tol;
+  double * restrict coordinates_xyz = cell.coordinates_xyz;
 
-  // find a valid edge
-  for (i = 0; i < num_corners; prev_corner_idx = i++) {
+  // for all edges (we skip the edge 0->num_corners-1; because we do not need it
+  // to determine whether a polygon is convex or not
+  for (size_t i = 0; i < num_corners-1; ++i) {
 
-    crossproduct_d(cell.coordinates_xyz + 3*prev_corner_idx,
-                   cell.coordinates_xyz + 3*i, edge_norm_vec);
+    // compute norm vector for current edge
+    double edge_norm_vec[3];
+    crossproduct_d(
+      coordinates_xyz + 3*i, coordinates_xyz + 3*(i+1), edge_norm_vec);
+    // (sin(edge_length))^2
+    double sq_sin_edge_length = edge_norm_vec[0] * edge_norm_vec[0] +
+                                edge_norm_vec[1] * edge_norm_vec[1] +
+                                edge_norm_vec[2] * edge_norm_vec[2];
+    // if the edge is too short -> skip edge
+    if (sq_sin_edge_length < sq_angle_tol) continue;
 
-    if ((edge_norm_vec[0] > tol) ||
-        (edge_norm_vec[1] > tol) ||
-        (edge_norm_vec[2] > tol)) break;
-  }
-
-  // if we could not find a valid edge
-  if (i == num_corners)
-    yac_internal_abort_message(
-      "ERROR(gc_cell_is_convex): invalid cell", __FILE__, __LINE__);
-
-  // generate norm vector for the found valid edge
-  normalise_vector(edge_norm_vec);
-
-  // find a corner that is not on the plane defined by the edge_norm_vec
-  for (j = i + 1; j < num_corners; ++j) {
-
-    double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
-
-    if (fabs(dot) > tol) {
-
-      // determine a ordering with respect to the current edge_norm_vec and
-      // the curren cornern
-      ordering = dot > 0.0;
-      break;
-    }
-  }
-
-  // if we could not find a corner that is not on the plane defined by
-  // edge_norm_vec
-  if (ordering == -1) return 1;
-
-  // check the remaining corners the polygon
-  for (j = j + 1; j < (num_corners-1); ++j) {
-
-    double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
-
-    // if the cell is not convex
-    if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
-  }
-
-  // check the remaining edges
-  for (; i < num_corners-1; ++i) {
-
-    crossproduct_d(cell.coordinates_xyz + 3*i, cell.coordinates_xyz + 3*(i+1),
-                   edge_norm_vec);
-
-    // if the current edge is invalid
-    if ((edge_norm_vec[0] < tol) &&
-        (edge_norm_vec[1] < tol) &&
-        (edge_norm_vec[2] < tol)) continue;
-
-    // compute the edge_norm_vec for the current edge
     normalise_vector(edge_norm_vec);
 
-    for (j = 0; j < i; ++j) {
+    size_t same_side_count = 0;
 
-      double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
+    // for the corners of the triangle
+    // (from corner index 0 to start of the edge)
+    for (size_t j = 0; j < i; ++j)
+      same_side_count += dotproduct(edge_norm_vec, coordinates_xyz + 3*j) > 0.0;
 
-      // if the cell is not convex
-      if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
-    }
+    // for the remaining corners
+    for (size_t j = i + 2; j < num_corners; ++j)
+      same_side_count += dotproduct(edge_norm_vec, coordinates_xyz + 3*j) > 0.0;
 
-    // skip vertices of current edge
-
-    for (j = i + 2; j < num_corners; ++j) {
-
-      double dot = dotproduct(edge_norm_vec, cell.coordinates_xyz + 3*j);
-
-      // if the cell is not convex
-      if ((fabs(dot) > tol) && ((dot > 0.0) != ordering)) return 0;
-    }
+    // if not all corners are on the same side of the current edge -> concave
+    if ((same_side_count != 0) &&
+        (same_side_count != num_corners - 2)) return 0;
   }
 
   // the cell is convex
