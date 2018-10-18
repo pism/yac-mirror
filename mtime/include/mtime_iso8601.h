@@ -23,10 +23,10 @@
 
 typedef enum
 {
-  FAILURE = 0,                     //String Failure.
-  DATETIME_MATCH = 1, 		   //**DateTime** String Detected.
-  DURATION_MATCH_STD = 2,	   // Duration STD ISO FORM (eg. PT30M10S) String Detected.
-  DURATION_MATCH_LONG = 3	   // Duration LONG FORM (eg. PT300S) String Detected.
+  FAILURE = 0,             //String Failure.
+  DATETIME_MATCH = 1,      //**DateTime** String Detected.
+  DURATION_MATCH_STD = 2,  // Duration STD ISO FORM (eg. PT30M10S) String Detected.
+  DURATION_MATCH_LONG = 3  // Duration LONG FORM (eg. PT300S) String Detected.
 } ISO8601_STATUS; 
 
 struct iso8601_duration

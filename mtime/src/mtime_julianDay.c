@@ -257,7 +257,7 @@ else
 /* Internal function. */
 /* Return jd1 >= jd2 */
 
-bool
+static bool
 compareJulianDay(struct _julianday* jd1, struct _julianday* jd2)
 {
   if (jd1->day > jd2->day)

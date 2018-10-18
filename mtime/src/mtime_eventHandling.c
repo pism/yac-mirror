@@ -679,7 +679,7 @@ isTriggerTimeInRange(struct _datetime* current_dt, struct _datetime* triggerNext
   deallocateTimeDelta(plus_slack_local);
   deallocateTimeDelta(minus_slack_local);
 
-  return cmp_val_flag;
+  return (compare_return_val)cmp_val_flag;
 }
 
 

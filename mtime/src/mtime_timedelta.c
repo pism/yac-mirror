@@ -44,7 +44,7 @@ newTimeDelta(const char* tds)
 {
   if ((tds != NULL) && (getCalendarType()))
     {
-      char duration_type_flag = 0;
+      ISO8601_STATUS duration_type_flag = FAILURE;
       /* Verify string is ISO8601 compliant. */
       struct iso8601_duration* isoDuration = new_iso8601_duration('+', 0, 0, 0, 0, 0, 0, 0);
       if (isoDuration == NULL )
@@ -70,7 +70,7 @@ newTimeDelta(const char* tds)
           return NULL ;
         }
 
-      duration_type_flag == 2?(td->flag_std_form = 1):(td->flag_std_form = 0);
+      td->flag_std_form = duration_type_flag == DURATION_MATCH_STD;
       /* IMPORTANT: Negative/Positive time delta is indicated using td->sign (-/+). year,month,day..etc are always positive integers or 0. */
       td->sign          = isoDuration->sign;
       td->year          = isoDuration->year;
@@ -421,9 +421,9 @@ compareTimeDelta(struct _timedelta* td1, struct _timedelta* td2)
 	}
       
       if (td1->sign == '+' && td2->sign == '+' )
-	return boolean;
+        return boolean;
       else if (td1->sign == '-' && td2->sign == '-' )
-	return boolean*(-1);
+        return (compare_return_val)(-1 * (int)boolean);
     }
   
   return compare_error;
@@ -474,6 +474,8 @@ struct _juliandelta*
 localTimeDeltaToJulianDelta_NonStandardTimeDelta(struct _timedelta* td, struct _datetime* base_dt, struct _juliandelta* jd_return)
   {
 
+    // base_dt is unused in this routine
+    (void)(base_dt);
     if ( td->sign == '-' )
       {
         /* Negative TimeDelta.  A negative juliandelta is represented in the following 
@@ -1899,74 +1901,6 @@ elementwiseScalarMultiplyTimeDelta(struct _timedelta* base_td, int64_t lambda, s
     return NULL;
 }
 
-
-/**
- * @brief Return the element-wise product of a REAL scalar and a timedelta.
- *
- * elementwiseScalarMultiplyTimeDeltaDP multiplies scalar lambda with
- * each element of timedelta and returns the result in scaled_td.
- * Scalar can be both positive and negative and so can the
- * timedelta. The timedelta can not have days,months or years however:
- * Only Timedeltas upto hours should call this routine. Also
- * scaled_td->hour >= 24 will lead to an error.
- *
- *
- * @param  base_td
- *         A pointer to struct _timedelta. The base timedelta.
- *
- * @param  lambda
- *         A scalar to be multiplied (double precision floating-point value).
- *
- * @param  scaled_td
- *         A pointer to struct _timedelta. The element-wise product of lambda and base_td is stored here.
- *
- * @return scaled_td
- *        A pointer to struct _timedelta. The filled structure containing the scaled timedelta values.    
- */
-struct _timedelta*
-elementwiseScalarMultiplyTimeDeltaDP(struct _timedelta* base_td, double lambda, struct _timedelta* scaled_td)
-{
-  if ((base_td != NULL) && (scaled_td != NULL) )
-    {
-      /* Scalar multiplication not supported for TimeDeltas consisting of day/month/year. */
-      if ( base_td->day > 0 || base_td->month > 0 || base_td->year > 0 )
-        return NULL;
-      /* Reset scaled_td to 0. */
-      memset(scaled_td,0,sizeof(struct _timedelta));
-      /* Scalar can be positive or negative. */
-      if (((lambda < 0.) && (base_td->sign == '+')) || ((lambda > 0.) && (base_td->sign == '-')))
-        scaled_td->sign = '-';
-      else
-        scaled_td->sign = '+';
-      /* Sign already handled above. Make lambda positive. */
-      if (lambda < 0.)
-        lambda *= -1.;
-
-      /* Multiply each element by scalar. */
-
-      scaled_td->hour = (int) lambda*base_td->hour;
-      /* Scalar multiplication can not give a value in excess of 24 hours. */
-      if ( scaled_td->hour >= NO_OF_HOURS_IN_A_DAY )
-        {
-          /* ERROR: Return on NULL. */
-          return NULL;
-        }
-      double remainder_minutes = 60.*(lambda*base_td->hour - scaled_td->hour);
-      scaled_td->minute = (int) (lambda*base_td->minute + remainder_minutes);
-      double remainder_seconds = 60.*(lambda*base_td->minute + remainder_minutes - scaled_td->minute);
-      scaled_td->second += (int) (lambda*base_td->second + remainder_seconds);
-      double remainder_ms      = 1000.*((lambda*base_td->second + remainder_seconds) - scaled_td->second);
-      scaled_td->ms = (int) (lambda*base_td->ms + remainder_ms);
-      scaled_td->day    = 0;
-      scaled_td->month  = 0;
-      scaled_td->year   = 0;
-      return scaled_td;
-    }
-  else
-    return NULL;
-}
-
-
 /**
  * @brief Return the element-wise sum of two timedeltas.
  *
@@ -2088,7 +2022,7 @@ moduloTimedelta(struct _timedelta *a, struct _timedelta *p, int64_t *quot)
 
   ldiv_t d = ldiv(d1, d2);
 
-  int64_t remainder = d.rem;
+  // int64_t remainder = d.rem;
   *quot = d.quot;
 
   return d.rem;
