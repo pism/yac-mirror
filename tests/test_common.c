@@ -34,6 +34,7 @@
  *
  */
 #include <string.h>
+#include <stdlib.h>
 
 #include "geometry.h"
 #include "test_common.h"
@@ -51,3 +52,13 @@ void * to_pointer(void * data, size_t size_data) {
   return ret_value;
 }
 
+int file_exists(const char * filename) {
+
+   FILE * file = fopen(filename, "r");
+
+   if (file != NULL) {
+      fclose(file);
+      return 1;
+   }
+   return 0;
+}

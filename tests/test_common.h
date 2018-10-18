@@ -42,5 +42,6 @@
 
 void generate_XYZ(struct grid_cell cell);
 void * to_pointer(void * data, size_t size_data);
+int file_exists(const char * filename);
 
 #endif // TEST_COMMON_H

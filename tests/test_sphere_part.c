@@ -31,11 +31,10 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-
 #include <stdlib.h>
-#include <stdio.h>
 
 #include "tests.h"
+#include "test_common.h"
 #include "grid_search.h"
 #include "read_icon_grid.h"
 #include "grid.h"
@@ -45,8 +44,6 @@
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
-
-static int file_exists(const char * filename);
 
 #ifdef HAVE_C_NETCDF
 
@@ -147,17 +144,6 @@ int main(void) {
    }
 
    return TEST_EXIT_CODE;
-}
-
-static int file_exists(const char * filename) {
-
-   FILE * file = fopen(filename, "r");
-
-   if (file != NULL) {
-      fclose(file);
-      return 1;
-   }
-   return 0;
 }
 
 #else

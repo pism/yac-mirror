@@ -33,13 +33,10 @@
  * along with YAC.  If not, see <http://www.gnu.org/licenses/gpl.txt>.
  *
  */
-
 #include <stdlib.h>
-#include <stdio.h>
-#include <string.h>
-#include <math.h>
 
 #include "tests.h"
+#include "test_common.h"
 #include "read_mpiom_grid.h"
 #include "grid.h"
 #include "grid2vtk.h"
@@ -48,17 +45,13 @@
 #include "config.h"
 #endif
 
-static int file_exists(const char * filename);
-
 #ifdef HAVE_C_NETCDF
 int main(void) {
-
-   struct grid * mpiom_grid;
 
    if (!file_exists("GR30_lsm.nc"))
       return EXIT_SKIP_TEST;
 
-   mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
+   struct grid * mpiom_grid = read_mpiom_grid("GR30_lsm.nc");
 
    if (yac_get_num_grid_cells(mpiom_grid) != 12120)
       PUT_ERR("wrong number of grid cells");
@@ -71,17 +64,6 @@ int main(void) {
    yac_delete_grid(mpiom_grid);
 
    return TEST_EXIT_CODE;
-}
-
-static int file_exists(const char * filename) {
-
-   FILE * file = fopen(filename, "r");
-
-   if (file != NULL) {
-      fclose(file);
-      return 1;
-   }
-   return 0;
 }
 #else
 

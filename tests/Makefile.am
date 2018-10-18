@@ -270,13 +270,13 @@ test_grid_bnd_circle_x_SOURCES = test_grid_bnd_circle.c tests.c tests.h test_com
 
 test_global_search_x_SOURCES = test_global_search.c tests.c tests.h
 
-test_read_icon_x_SOURCES = test_read_icon.c tests.c tests.h
+test_read_icon_x_SOURCES = test_read_icon.c tests.c tests.h test_common.c test_common.h
 test_read_icon_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_read_icon_parallel_x_SOURCES = test_read_icon_parallel.c tests.c tests.h
 test_read_icon_parallel_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
-test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c tests.h
+test_read_mpiom_x_SOURCES = test_read_mpiom.c tests.c tests.h test_common.c test_common.h
 test_read_mpiom_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_read_fesom_x_SOURCES = test_read_fesom.c tests.c tests.h
@@ -296,7 +296,7 @@ test_field_interpolation_parallel2_x_SOURCES = test_field_interpolation_parallel
 
 test_field_interpolation_parallel3_x_SOURCES = test_field_interpolation_parallel3.c tests.c tests.h test_common.c test_common.h
 
-test_sphere_part_x_SOURCES = test_sphere_part.c tests.c tests.h
+test_sphere_part_x_SOURCES = test_sphere_part.c tests.c tests.h test_common.c test_common.h
 test_sphere_part_x_LDADD = ../contrib/libgridio.a $(LDADD) $(NETCDF_C_LIB)
 
 test_point_sphere_part_x_SOURCES = test_point_sphere_part.c tests.c tests.h
@@ -354,7 +354,7 @@ test_couple_config_2_x_SOURCES = test_couple_config_2.c tests.c tests.h test_cou
 
 test_couple_config_3_x_SOURCES = test_couple_config_3.c tests.c tests.h test_couple_config_3_xml_string.h
 
-test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h test_common.c test_common.h^
+test_cell_bnd_circle_x_SOURCES = test_cell_bnd_circle.c tests.c tests.h test_common.c test_common.h
 
 test_events_x_SOURCES = test_events.c tests.c tests.h
 
